@@ -562,7 +562,6 @@ class ProjectPolicy < BasePolicy
     enable :update_container_image
     enable :destroy_container_image
     enable :destroy_container_image_tag
-    enable :destroy_container_registry_protection_tag_rule
     enable :create_environment
     enable :update_environment
     enable :destroy_environment
@@ -643,7 +642,6 @@ class ProjectPolicy < BasePolicy
     enable :create_runner
     enable :admin_project_runners
     enable :read_project_runners
-    enable :read_runners_registration_token
     enable :update_runners_registration_token
     enable :admin_project_google_cloud
     enable :admin_project_aws
@@ -784,7 +782,6 @@ class ProjectPolicy < BasePolicy
   rule { container_registry_disabled }.policy do
     prevent(*create_read_update_admin_destroy(:container_image))
     prevent :destroy_container_image_tag
-    prevent :destroy_container_registry_protection_tag_rule
   end
 
   rule { anonymous & ~public_project }.prevent_all
@@ -1042,7 +1039,6 @@ class ProjectPolicy < BasePolicy
 
   rule { ~runner_registration_token_enabled }.policy do
     prevent :register_project_runners
-    prevent :read_runners_registration_token
     prevent :update_runners_registration_token
   end
 

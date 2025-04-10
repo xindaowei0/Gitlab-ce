@@ -31950,6 +31950,12 @@ paths:
         type: boolean
         required: false
       - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
+        required: false
+      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -31966,12 +31972,6 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
-        required: false
-      - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
         required: false
       - in: query
         name: page
@@ -32433,6 +32433,12 @@ paths:
         type: boolean
         required: false
       - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
+        required: false
+      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -32449,12 +32455,6 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
-        required: false
-      - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
         required: false
       - in: query
         name: page
@@ -40093,6 +40093,12 @@ paths:
         type: boolean
         required: false
       - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
+        required: false
+      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -40109,12 +40115,6 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
-        required: false
-      - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
         required: false
       - in: query
         name: page
@@ -40424,6 +40424,12 @@ paths:
         type: boolean
         required: false
       - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
+        required: false
+      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -40440,12 +40446,6 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
-        required: false
-      - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
         required: false
       - in: query
         name: page
@@ -46587,6 +46587,10 @@ definitions:
           cluster_agents:
             type: string
             example: https://gitlab.example.com/api/v4/projects/4/cluster_agents
+      marked_for_deletion_at:
+        type: string
+      marked_for_deletion_on:
+        type: string
       packages_enabled:
         type: boolean
       empty_repo:
@@ -46745,6 +46749,9 @@ definitions:
         type: boolean
       ci_pipeline_variables_minimum_override_role:
         type: string
+      runners_token:
+        type: string
+        example: b8547b1dc37721d05889db52fa2f02
       runner_token_expiration_interval:
         type: integer
         format: int32
@@ -46765,9 +46772,6 @@ definitions:
         example: continuous
       ci_push_repository_for_job_token_allowed:
         type: boolean
-      runners_token:
-        type: string
-        example: b8547b1dc37721d05889db52fa2f02
       ci_config_path:
         type: string
         example: ''
@@ -46831,10 +46835,6 @@ definitions:
       mirror_overwrites_diverged_branches:
         type: string
       external_authorization_classification_label:
-        type: string
-      marked_for_deletion_at:
-        type: string
-      marked_for_deletion_on:
         type: string
       requirements_enabled:
         type: string
@@ -62168,6 +62168,10 @@ definitions:
           cluster_agents:
             type: string
             example: https://gitlab.example.com/api/v4/projects/4/cluster_agents
+      marked_for_deletion_at:
+        type: string
+      marked_for_deletion_on:
+        type: string
       packages_enabled:
         type: boolean
       empty_repo:
@@ -62326,6 +62330,9 @@ definitions:
         type: boolean
       ci_pipeline_variables_minimum_override_role:
         type: string
+      runners_token:
+        type: string
+        example: b8547b1dc37721d05889db52fa2f02
       runner_token_expiration_interval:
         type: integer
         format: int32
@@ -62346,9 +62353,6 @@ definitions:
         example: continuous
       ci_push_repository_for_job_token_allowed:
         type: boolean
-      runners_token:
-        type: string
-        example: b8547b1dc37721d05889db52fa2f02
       ci_config_path:
         type: string
         example: ''
@@ -62412,10 +62416,6 @@ definitions:
       mirror_overwrites_diverged_branches:
         type: string
       external_authorization_classification_label:
-        type: string
-      marked_for_deletion_at:
-        type: string
-      marked_for_deletion_on:
         type: string
       requirements_enabled:
         type: string

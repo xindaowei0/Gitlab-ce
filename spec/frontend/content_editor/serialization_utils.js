@@ -44,12 +44,7 @@ export const serializeWithOptions = (
   new MarkdownSerializer().serialize(
     {
       doc: doc(...content),
-      pristineDoc:
-        pristineDoc &&
-        docWithAttrs(
-          { referenceDefinitions },
-          ...(Array.isArray(pristineDoc) ? pristineDoc : [pristineDoc]),
-        ),
+      pristineDoc: pristineDoc && docWithAttrs({ referenceDefinitions }, pristineDoc),
     },
     options,
   );

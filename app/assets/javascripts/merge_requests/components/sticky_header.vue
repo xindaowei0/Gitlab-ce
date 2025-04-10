@@ -8,8 +8,7 @@ import {
   GlTooltipDirective,
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters, mapState as mapVuexState } from 'vuex';
-import { mapState } from 'pinia';
+import { mapGetters, mapState } from 'vuex';
 import { __ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -27,7 +26,6 @@ import SubscriptionsWidget from '~/sidebar/components/subscriptions/sidebar_subs
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
 import { badgeState } from '~/merge_requests/badge_state';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
 import titleSubscription from '../queries/title.subscription.graphql';
 
 export default {
@@ -101,11 +99,11 @@ export default {
     };
   },
   computed: {
-    ...mapVuexGetters(['getNoteableData', 'discussionTabCounter']),
-    ...mapVuexState({
+    ...mapGetters(['getNoteableData', 'discussionTabCounter']),
+    ...mapState({
+      activeTab: (state) => state.page.activeTab,
       doneFetchingBatchDiscussions: (state) => state.notes.doneFetchingBatchDiscussions,
     }),
-    ...mapState(useMrNotes, ['activeTab']),
     badgeState() {
       return badgeState;
     },
