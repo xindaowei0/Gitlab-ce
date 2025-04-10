@@ -1,5 +1,6 @@
 <script>
 import { GlButton, GlDisclosureDropdown, GlLabel } from '@gitlab/ui';
+import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { difference, unionBy } from 'lodash';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 import { __, n__, s__ } from '~/locale';
@@ -104,18 +105,24 @@ export default {
     isLoadingLabels() {
       return this.$apollo.queries.searchLabels.loading;
     },
+    labelsFilteredByTitle() {
+      // Backend filters by title and description, but we want to filter by title only
+      return this.searchTerm
+        ? fuzzaldrinPlus.filter(this.searchLabels, this.searchTerm, { key: ['title'] })
+        : this.searchLabels;
+    },
     listboxItems() {
-      const formattedSearchLabels = this.searchLabels.map(formatLabelForListbox);
+      const listboxLabels = this.labelsFilteredByTitle.map(formatLabelForListbox);
 
       if (this.searchTerm || this.widgetLabelsIds.length === 0) {
-        return formattedSearchLabels;
+        return listboxLabels;
       }
 
       const selectedLabels = this.labelsToShowAtTopOfListbox.map(formatLabelForListbox);
 
       return [
         { text: __('Selected'), options: selectedLabels },
-        { text: __('All'), textSrOnly: true, options: formattedSearchLabels },
+        { text: __('All'), textSrOnly: true, options: listboxLabels },
       ];
     },
     labelsWidget() {
