@@ -30,8 +30,7 @@ module Projects
 
     def send_project_deletion_notification
       return unless ::Feature.enabled?(:project_deletion_notification_email, project) &&
-        project.adjourned_deletion? &&
-        project.marked_for_deletion?
+        project.adjourned_deletion?
 
       ::NotificationService.new.project_scheduled_for_deletion(project)
     end
