@@ -28593,6 +28593,12 @@ msgstr ""
 msgid "GlobalSearch|Search labels"
 msgstr ""
 
+msgid "GlobalSearch|Search or go to… %{kbdStart}/%{kbdEnd}"
+msgstr ""
+
+msgid "GlobalSearch|Search or go to… (or use the / keyboard shortcut)"
+msgstr ""
+
 msgid "GlobalSearch|Search results are loading"
 msgstr ""
 
@@ -66699,6 +66705,9 @@ msgstr ""
 msgid "Vulnerability|Additional Info"
 msgstr ""
 
+msgid "Vulnerability|Archive pending"
+msgstr ""
+
 msgid "Vulnerability|Assert:"
 msgstr ""
 
@@ -66910,6 +66919,9 @@ msgid "Vulnerability|View training"
 msgstr ""
 
 msgid "Vulnerability|Vulnerability identifiers"
+msgstr ""
+
+msgid "Vulnerability|Vulnerability will be archived on %{date}. %{linkStart}Why will this vulnerability be archived?%{linkEnd}"
 msgstr ""
 
 msgid "Vulnerability|Vulnerable class:"
