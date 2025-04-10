@@ -33,7 +33,7 @@ import getPipelineAnalytics from '../graphql/queries/get_pipeline_analytics.quer
 
 import DashboardHeader from './dashboard_header.vue';
 import BranchCollapsibleListbox from './branch_collapsible_listbox.vue';
-import StatisticsList from './statistics_list.vue';
+import PipelineStats from './pipeline_stats.vue';
 import PipelineDurationChart from './pipeline_duration_chart.vue';
 import PipelineStatusChart from './pipeline_status_chart.vue';
 
@@ -46,7 +46,8 @@ export default {
     GlFormGroup,
     DashboardHeader,
     BranchCollapsibleListbox,
-    StatisticsList,
+
+    PipelineStats,
     PipelineDurationChart,
     PipelineStatusChart,
   },
@@ -114,16 +115,6 @@ export default {
         branch: this.branch,
         fromTime: getDateInPast(today, this.dateRange),
         toTime: today,
-      };
-    },
-    formattedCounts() {
-      const { count, successCount, failedCount, durationStatistics } =
-        this.pipelineAnalytics.aggregate;
-      return {
-        total: count === null ? '-' : count,
-        medianDuration: durationStatistics.p50,
-        successRatio: Number(count) ? (successCount / count) * 100 : 0,
-        failureRatio: Number(count) ? (failedCount / count) * 100 : 0,
       };
     },
   },
@@ -211,7 +202,7 @@ export default {
       </gl-form-group>
     </div>
     <div>
-      <statistics-list :loading="loading" :counts="formattedCounts" />
+      <pipeline-stats :loading="loading" :aggregate="pipelineAnalytics.aggregate" />
       <pipeline-duration-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
       <pipeline-status-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
     </div>
