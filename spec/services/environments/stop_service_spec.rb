@@ -48,8 +48,13 @@ RSpec.describe Environments::StopService, feature_category: :continuous_delivery
       context 'when an environment has already been stopped' do
         let!(:environment) { create(:environment, :stopped, project: project) }
 
-        it 'does not play the stop action' do
+        it 'does not play the stop action and returns a success status' do
+          # Reset #saved_change_to_attribute?, which returns true when
+          # the record has just been created.
+          environment.reload
+
           expect { subject }.not_to change { stop_review_job.reload.status }
+          expect(subject.status).to eq(:success)
         end
       end
     end

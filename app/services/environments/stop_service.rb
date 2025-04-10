@@ -20,6 +20,10 @@ module Environments
     # should only be used if initiated by a system action and a user
     # cannot be specified.
     def unsafe_execute!(environment)
+      if environment.stopped?
+        return ServiceResponse.success(payload: { environment: environment, actions: environment.stop_actions })
+      end
+
       if params[:force]
         actions = []
 
