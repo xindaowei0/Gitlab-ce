@@ -14586,6 +14586,9 @@ msgstr ""
 msgid "CodeownersValidation|Entries with spaces"
 msgstr ""
 
+msgid "CodeownersValidation|Group has no members with permission to approve merge requests"
+msgstr ""
+
 msgid "CodeownersValidation|Group needs at least Developer access to the project for its members to approve merge requests"
 msgstr ""
 
@@ -28593,6 +28596,12 @@ msgstr ""
 msgid "GlobalSearch|Search labels"
 msgstr ""
 
+msgid "GlobalSearch|Search or go to… %{kbdStart}/%{kbdEnd}"
+msgstr ""
+
+msgid "GlobalSearch|Search or go to… (or use the / keyboard shortcut)"
+msgstr ""
+
 msgid "GlobalSearch|Search results are loading"
 msgstr ""
 
@@ -40207,9 +40216,6 @@ msgid "No more seats in subscription"
 msgstr ""
 
 msgid "No more than %{max_frameworks} compliance frameworks can be updated at the same time."
-msgstr ""
-
-msgid "No more than %{max_issues} issues can be updated at the same time"
 msgstr ""
 
 msgid "No more than %{max_work_items} work items can be modified at the same time."
@@ -66699,6 +66705,9 @@ msgstr ""
 msgid "Vulnerability|Additional Info"
 msgstr ""
 
+msgid "Vulnerability|Archive pending"
+msgstr ""
+
 msgid "Vulnerability|Assert:"
 msgstr ""
 
@@ -66910,6 +66919,9 @@ msgid "Vulnerability|View training"
 msgstr ""
 
 msgid "Vulnerability|Vulnerability identifiers"
+msgstr ""
+
+msgid "Vulnerability|Vulnerability will be archived on %{date}. %{linkStart}Why will this vulnerability be archived?%{linkEnd}"
 msgstr ""
 
 msgid "Vulnerability|Vulnerable class:"
