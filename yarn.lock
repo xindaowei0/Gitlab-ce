@@ -1441,10 +1441,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.126.0.tgz#1c0bb95c11de808b78afd05dc95aca258c3b39f0"
   integrity sha512-7X8uzitNn7NDcVy+FVCw8npMNEUpLGHTO5Z+BJZqVILj/FD+0WveYdPxAEVa9hXYQn5qXWM0ZAknzB9LM6Id8w==
 
-"@gitlab/ui@112.2.3":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/9681688718/artifacts/raw/gitlab-ui.rollup-upgrade.tgz":
   version "112.2.3"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-112.2.3.tgz#96a336db58c7a6a5f1206a8b9cfeed7e1aa4b31c"
-  integrity sha512-Qi7jwMbhLCPrCXlzFxOvJQvg4MHuYwdfmoPpY1TKVY4HbvjCD8R5v3N6IhTfeLrJyXBHBa1GYAwZ2P33XbjQTg==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/9681688718/artifacts/raw/gitlab-ui.rollup-upgrade.tgz#30583bb4dc1a53bf4d65597cfe89429e79492618"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
