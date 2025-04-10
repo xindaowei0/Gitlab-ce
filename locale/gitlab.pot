@@ -34501,6 +34501,9 @@ msgstr ""
 msgid "JobToken|Packages"
 msgstr ""
 
+msgid "JobToken|Pipelines"
+msgstr ""
+
 msgid "JobToken|Read"
 msgstr ""
 
@@ -59021,6 +59024,9 @@ msgid "Successfully deactivated"
 msgstr ""
 
 msgid "Successfully deleted WebAuthn device."
+msgstr ""
+
+msgid "Successfully deleted requirement statuses"
 msgstr ""
 
 msgid "Successfully deleted requirement statuses."
