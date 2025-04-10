@@ -28593,6 +28593,12 @@ msgstr ""
 msgid "GlobalSearch|Search labels"
 msgstr ""
 
+msgid "GlobalSearch|Search or go to… %{kbdStart}/%{kbdEnd}"
+msgstr ""
+
+msgid "GlobalSearch|Search or go to… (or use the / keyboard shortcut)"
+msgstr ""
+
 msgid "GlobalSearch|Search results are loading"
 msgstr ""
 
@@ -56296,6 +56302,9 @@ msgstr ""
 msgid "ServiceDesk|Cannot convert issue to ticket because no email was provided or the format was invalid."
 msgstr ""
 
+msgid "ServiceDesk|Cannot convert to ticket because Service Desk is disabled."
+msgstr ""
+
 msgid "ServiceDesk|Cannot convert to ticket because it is already a ticket."
 msgstr ""
 
@@ -66699,6 +66708,9 @@ msgstr ""
 msgid "Vulnerability|Additional Info"
 msgstr ""
 
+msgid "Vulnerability|Archive pending"
+msgstr ""
+
 msgid "Vulnerability|Assert:"
 msgstr ""
 
@@ -66910,6 +66922,9 @@ msgid "Vulnerability|View training"
 msgstr ""
 
 msgid "Vulnerability|Vulnerability identifiers"
+msgstr ""
+
+msgid "Vulnerability|Vulnerability will be archived on %{date}. %{linkStart}Why will this vulnerability be archived?%{linkEnd}"
 msgstr ""
 
 msgid "Vulnerability|Vulnerable class:"

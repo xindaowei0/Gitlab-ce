@@ -3000,11 +3000,15 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
             author_id: Users::Internal.support_bot_id,
             service_desk_reply_to: 'user@example.com'
           )
+
+          reopen_note = issuable.notes.last
+          expect(reopen_note.author).to eq(Users::Internal.support_bot)
+          expect(reopen_note).to be_confidential
         end
       end
 
-      let_it_be_with_reload(:issuable) { issue }
-      let_it_be(:original_author) { issue.author }
+      let_it_be_with_reload(:issuable) { create(:issue, project: project) }
+      let_it_be(:original_author) { issuable.author }
 
       let(:content) { '/convert_to_ticket' }
       let(:expected_message) do
@@ -3012,6 +3016,11 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       end
 
       subject(:convert_to_ticket) { service.execute(content, issuable) }
+
+      before do
+        # Support bot only has abilities in project if Service Desk enabled
+        allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
+      end
 
       it 'is part of the available commands' do
         expect(service.available_commands(issuable)).to include(a_hash_including(name: :convert_to_ticket))
@@ -3067,12 +3076,18 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
             it_behaves_like 'a successful command execution'
           end
+
+          context 'when issuable is a work item of type issue' do
+            let_it_be_with_reload(:issuable) { create(:work_item, :issue, project: project) }
+
+            it_behaves_like 'a successful command execution'
+          end
         end
       end
 
       context 'when issue is Service Desk issue' do
         before do
-          issue.update!(
+          issuable.update!(
             author: support_bot,
             service_desk_reply_to: 'user@example.com'
           )
@@ -3085,6 +3100,16 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
       context 'with non-persisted issue' do
         let(:issuable) { build(:issue) }
+
+        it 'is not part of the available commands' do
+          expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :convert_to_ticket))
+        end
+      end
+
+      context 'when Service Desk is disabled' do
+        before do
+          allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(false)
+        end
 
         it 'is not part of the available commands' do
           expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :convert_to_ticket))
