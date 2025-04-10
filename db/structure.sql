@@ -15663,7 +15663,8 @@ CREATE TABLE incident_management_issuable_escalation_statuses (
     escalations_started_at timestamp with time zone,
     resolved_at timestamp with time zone,
     status smallint DEFAULT 0 NOT NULL,
-    namespace_id bigint
+    namespace_id bigint,
+    CONSTRAINT check_ad48232311 CHECK ((namespace_id IS NOT NULL))
 );
 
 CREATE SEQUENCE incident_management_issuable_escalation_statuses_id_seq
@@ -35753,6 +35754,8 @@ CREATE INDEX index_merge_request_diff_details_on_project_id ON merge_request_dif
 CREATE INDEX index_merge_request_diff_details_on_verification_state ON merge_request_diff_details USING btree (verification_state);
 
 CREATE INDEX index_merge_request_diff_details_pending_verification ON merge_request_diff_details USING btree (verified_at NULLS FIRST) WHERE (verification_state = 0);
+
+CREATE INDEX index_merge_request_diff_files_on_project_id ON merge_request_diff_files USING btree (project_id);
 
 CREATE INDEX index_merge_request_diffs_by_id_partial ON merge_request_diffs USING btree (id) WHERE ((files_count > 0) AND ((NOT stored_externally) OR (stored_externally IS NULL)));
 
