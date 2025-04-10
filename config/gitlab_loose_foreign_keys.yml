@@ -328,10 +328,6 @@ geo_node_namespace_links:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-group_push_rules:
-  - table: namespaces
-    column: group_id
-    on_delete: async_delete
 group_security_exclusions:
   - table: namespaces
     column: group_id
@@ -350,10 +346,6 @@ groups_visits:
     on_delete: async_delete
   - table: users
     column: user_id
-    on_delete: async_delete
-lfs_object_states:
-  - table: lfs_objects
-    column: lfs_object_id
     on_delete: async_delete
 member_approvals:
   - table: users
