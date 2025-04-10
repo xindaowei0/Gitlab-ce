@@ -368,7 +368,7 @@ module SearchHelper
       .limit(limit)
       .map do |group|
       {
-        category: "Groups",
+        category: s_("GlobalSearch|Groups I'm a member of"),
         id: group.id,
         value: search_result_sanitize(group.name),
         label: search_result_sanitize(group.full_name),
@@ -406,7 +406,7 @@ module SearchHelper
 
     projects.map do |p|
       {
-        category: "Projects",
+        category: s_("GlobalSearch|Projects I'm a member of"),
         id: p.id,
         value: search_result_sanitize(p.name),
         label: search_result_sanitize(p.full_name),
