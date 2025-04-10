@@ -325,6 +325,32 @@ RSpec.describe GroupsFinder, feature_category: :groups_and_projects do
       end
     end
 
+    context 'with marked_for_deletion_on' do
+      let_it_be(:deletion_date) { Date.parse('2024-01-01') }
+      let_it_be(:different_date) { Date.parse('2024-02-01') }
+      let_it_be(:group_with_schedule) { create(:group, :public) }
+      let_it_be(:group_with_different_date) { create(:group, :public) }
+
+      before do
+        create(:group_deletion_schedule, group: group_with_schedule, marked_for_deletion_on: deletion_date, deleting_user: user)
+        create(:group_deletion_schedule, group: group_with_different_date, marked_for_deletion_on: different_date, deleting_user: user)
+      end
+
+      it 'filters groups by marked_for_deletion_on' do
+        result = described_class.new(user, { marked_for_deletion_on: deletion_date }).execute
+
+        expect(result).to include(group_with_schedule)
+        expect(result).not_to include(group_with_different_date)
+      end
+
+      it 'does not filter by marked_for_deletion_on when parameter is not provided' do
+        result = described_class.new(user, {}).execute
+
+        expect(result).to include(group_with_schedule)
+        expect(result).to include(group_with_different_date)
+      end
+    end
+
     context 'with organization' do
       let_it_be(:organization_user) { create(:organization_user) }
       let_it_be(:organization) { organization_user.organization }
