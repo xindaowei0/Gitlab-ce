@@ -396,15 +396,60 @@ describe('Global Search Store Getters', () => {
   });
 
   describe('autocompleteGroupedSearchOptions', () => {
-    beforeEach(() => {
-      createState();
-      state.autocompleteOptions = MOCK_AUTOCOMPLETE_OPTIONS;
+    describe('without duplicates', () => {
+      beforeEach(() => {
+        createState();
+        state.autocompleteOptions = MOCK_AUTOCOMPLETE_OPTIONS;
+      });
+
+      it('returns the correct grouped array', () => {
+        expect(getters.autocompleteGroupedSearchOptions(state)).toStrictEqual(
+          MOCK_GROUPED_AUTOCOMPLETE_OPTIONS,
+        );
+      });
     });
 
-    it('returns the correct grouped array', () => {
-      expect(getters.autocompleteGroupedSearchOptions(state)).toStrictEqual(
-        MOCK_GROUPED_AUTOCOMPLETE_OPTIONS,
-      );
+    describe('with duplicates', () => {
+      beforeEach(() => {
+        createState();
+        const duplicateOptions = [
+          ...MOCK_AUTOCOMPLETE_OPTIONS,
+          {
+            category: 'Users',
+            id: 12457737,
+            value: 'Madelein van Niekerk (duplicate)',
+            label: 'maddievn',
+            url: '/maddievn',
+            avatar_url: '/uploads/-/system/user/avatar/12457737/avatar.png',
+          },
+          {
+            category: 'Projects',
+            id: 1,
+            label: 'Gitlab Org / MockProject1 (duplicate)',
+            value: 'MockProject1',
+            url: 'project/1',
+            avatar_url: '/project/avatar/1/avatar.png',
+          },
+        ];
+        state.autocompleteOptions = duplicateOptions;
+      });
+
+      it('returns the correct grouped array with duplicates removed', () => {
+        const result = getters.autocompleteGroupedSearchOptions(state);
+        expect(result.length).toBe(MOCK_GROUPED_AUTOCOMPLETE_OPTIONS.length);
+        const usersGroup = result.find((group) => group.name === 'Users');
+        expect(usersGroup.items.length).toBe(
+          MOCK_GROUPED_AUTOCOMPLETE_OPTIONS.find((g) => g.name === 'Users').items.length,
+        );
+        const projectsGroup = result.find((group) => group.name === 'Projects');
+        expect(projectsGroup.items.length).toBe(
+          MOCK_GROUPED_AUTOCOMPLETE_OPTIONS.find((g) => g.name === 'Projects').items.length,
+        );
+        expect(new Set(usersGroup.items.map((item) => item.id)).size).toBe(usersGroup.items.length);
+        expect(new Set(projectsGroup.items.map((item) => item.id)).size).toBe(
+          projectsGroup.items.length,
+        );
+      });
     });
   });
 
