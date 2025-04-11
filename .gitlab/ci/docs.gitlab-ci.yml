@@ -42,15 +42,12 @@ docs-lint markdown:
     - .default-retry
     - .docs:rules:docs-lint
     - .docs-markdown-lint-image
-    - .yarn-cache
   stage: lint
   needs: []
   script:
     - source ./scripts/utils.sh
     - |
       function docs_lint_markdown() {
-        yarn_install_script
-        install_gitlab_gem
         scripts/lint-doc.sh
         scripts/lint/check_mermaid.mjs
       }
