@@ -57,16 +57,16 @@ This guide describes how to set up Amazon Q in a GitLab Linux package running in
 ## Create and configure an AWS sandbox
 
 1. Follow the [same step](#install-and-configure-a-gitlab-linux-package-on-a-virtual-machine) described above on how to create an AWS sandbox if you haven't had one already.
-1. Login into the newly created AWS account and create an **Identity Provider** following this [instruction](../../user/duo_amazon_q/setup.md#create-an-iam-identity-provider) with slight modifications:
+1. Login into the newly created AWS account and create an **Identity Provider** following this [instruction](../../user/duo_amazon_q/manual_setup.md#create-an-iam-identity-provider) with slight modifications:
 
    - Provider URL: `https://glgo.staging.runway.gitlab.net/cc/oidc/<your_gitlab_instance_id>`
    - Audience: `gitlab-cc-<your_gitlab_instance_id>`
 
    The GitLab instance ID can be found at `<gitlab_url>/admin/ai/amazon_q_settings`
-1. Create a new role using the identity provider. For this, we can follow [this section](../../user/duo_amazon_q/setup.md#create-an-iam-role) exactly.
+1. Create a new role using the identity provider. For this, we can follow [this section](../../user/duo_amazon_q/manual_setup.md#create-an-iam-role) exactly.
 
 ## Add Amazon Q to GitLab
 
 1. Follow [Enter the ARN in GitLab and enable Amazon Q](../../user/duo_amazon_q/setup.md#enter-the-arn-in-gitlab-and-enable-amazon-q) exactly
-1. [Invite Amazon Q user to your project](../../user/duo_amazon_q/setup.md#add-the-amazon-q-user-to-your-project). For this step, we do not need to configure AI Gateway again, because we've already done it when configuring our GitLab instance.
+1. Invite Amazon Q user to your project. For this step, we do not need to configure AI Gateway again, because we've already done it when configuring our GitLab instance.
 1. Now Q should be working. We can test it like [this](https://gitlab.com/gitlab-com/ops-sub-department/aws-gitlab-ai-integration/integration-motion-planning/-/wikis/integration-docs#testing-q)
