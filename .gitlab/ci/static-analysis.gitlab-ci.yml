@@ -127,6 +127,16 @@ haml-lint ee:
   script:
     - bundle exec haml-lint --parallel ee/app/views
 
+haml-lint-docs:
+  extends:
+    - .docs:rules:docs-lint
+    - .static-analysis-base
+    - .ruby-cache
+  stage: lint
+  needs: []
+  script:
+    - bundle exec haml-lint
+
 rubocop:
   extends:
     - .static-analysis-base

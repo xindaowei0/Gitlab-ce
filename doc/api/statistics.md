@@ -14,6 +14,8 @@ title: Application statistics API
 
 Use this API to retrieve statistics from your GitLab instance.
 
+test change
+
 Prerequisites:
 
 - You must have administrator access to the instance.
