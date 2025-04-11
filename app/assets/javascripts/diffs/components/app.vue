@@ -28,7 +28,6 @@ import notesEventHub from '~/notes/event_hub';
 import { DynamicScroller, DynamicScrollerItem } from 'vendor/vue-virtual-scroller';
 import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/graphql/get_mr_codequality_and_security_reports.query.graphql';
 import { useFileBrowser } from '~/diffs/stores/file_browser';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { sortFindingsByFile } from '../utils/sort_findings_by_file';
 import {
   ALERT_OVERFLOW_HIDDEN,
@@ -219,12 +218,12 @@ export default {
     },
   },
   computed: {
-    ...mapPiniaState(useLegacyDiffs, {
+    ...mapState('diffs', {
       numTotalFiles: 'realSize',
       numVisibleFiles: 'size',
     }),
     ...mapState('findingsDrawer', ['activeDrawer']),
-    ...mapPiniaState(useLegacyDiffs, [
+    ...mapState('diffs', [
       'isLoading',
       'diffViewType',
       'commit',
@@ -247,6 +246,8 @@ export default {
       'branchName',
       'addedLines',
       'removedLines',
+    ]),
+    ...mapGetters('diffs', [
       'whichCollapsedTypes',
       'isParallelView',
       'currentDiffIndex',
@@ -441,7 +442,7 @@ export default {
   },
   methods: {
     ...mapActions(['startTaskList']),
-    ...mapPiniaActions(useLegacyDiffs, [
+    ...mapActions('diffs', [
       'moveToNeighboringCommit',
       'fetchDiffFilesMeta',
       'fetchDiffFilesBatch',
@@ -466,7 +467,7 @@ export default {
       'goToFile',
     ]),
     ...mapActions('findingsDrawer', ['setDrawer']),
-    ...mapPiniaActions(useFileBrowser, ['setFileBrowserVisibility']),
+    ...mapPiniaActions(useFileBrowser, ['setFileBrowserVisibility', 'toggleFileBrowserVisibility']),
     closeDrawer() {
       this.setDrawer({});
     },
@@ -736,6 +737,10 @@ export default {
         this.trackEvent(types[event.name]);
       }
     },
+    fileTreeToggled() {
+      this.toggleFileBrowserVisibility();
+      this.adjustView();
+    },
     isDiffViewActive(item) {
       return this.virtualScrollCurrentIndex >= 0 && this.currentDiffFileId === item.file_hash;
     },
@@ -785,9 +790,8 @@ export default {
         class="files gl-mt-2 gl-flex"
       >
         <diffs-file-tree
-          v-if="renderFileTree"
-          class="gl-px-5"
-          :total-files-count="numTotalFiles"
+          :visible="renderFileTree"
+          @toggled="fileTreeToggled"
           @clickFile="goToFile({ path: $event.path })"
         />
         <div class="col-12 col-md-auto diff-files-holder">
