@@ -6445,6 +6445,9 @@ msgstr ""
 msgid "AmazonQ|Amazon Q Configuration"
 msgstr ""
 
+msgid "AmazonQ|Amazon Q Developer console."
+msgstr ""
+
 msgid "AmazonQ|Amazon Q Settings have been saved."
 msgstr ""
 
@@ -6488,6 +6491,9 @@ msgid "AmazonQ|Copy to clipboard"
 msgstr ""
 
 msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions"
+msgstr ""
+
+msgid "AmazonQ|Create an Amazon Q Developer profile in the "
 msgstr ""
 
 msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
