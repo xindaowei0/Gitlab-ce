@@ -92,7 +92,7 @@ RSpec.shared_examples 'cleanup by a loose foreign key' do
     end
     # - Debug code to be removed.
 
-    process_loose_foreign_key_deletions(record: parent)
+    process_loose_foreign_key_deletions(record: parent) while any_outstanding_lfk_records?(parent)
     puts("## LFK's processed for parent ##")
 
     # + Debug code to be removed.
@@ -116,6 +116,19 @@ RSpec.shared_examples 'cleanup by a loose foreign key' do
 
     puts("##- Additional Debug Logs for LFK flakiness end -##")
   end
+
+  # rubocop:disable Cop/AvoidReturnFromBlocks -- Intentional Short Circuit
+  def any_outstanding_lfk_records?(parent)
+    Gitlab::Database::SharedModel.using_connection(parent.connection) do
+      Gitlab::Database::LooseForeignKeys.definitions_by_table.each_key do |table|
+        fully_qualified_table_name = "#{parent.connection.current_schema}.#{table}"
+        return true if LooseForeignKeys::DeletedRecord.load_batch_for_table(fully_qualified_table_name, 1000).any?
+      end
+    end
+
+    false
+  end
+  # rubocop:enable Cop/AvoidReturnFromBlocks
 end
 
 RSpec.shared_examples 'update by a loose foreign key' do
