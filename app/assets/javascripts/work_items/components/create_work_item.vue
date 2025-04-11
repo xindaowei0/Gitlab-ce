@@ -54,6 +54,7 @@ import {
   WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_NAME_LOWERCASE_MAP,
   WORK_ITEM_TYPE_NAME_MAP,
+  NAME_TO_ENUM_MAP,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_EPIC,
   WIDGET_TYPE_CUSTOM_FIELDS,
@@ -158,7 +159,7 @@ export default {
       required: false,
       default: '',
     },
-    preselectedWorkItemType: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: null,
@@ -287,7 +288,7 @@ export default {
         }
 
         const selectedWorkItemType = this.workItemTypes?.find(
-          (workItemType) => workItemType.name === this.preselectedWorkItemType,
+          (workItemType) => NAME_TO_ENUM_MAP[workItemType.name] === this.workItemTypeName,
         );
 
         if (selectedWorkItemType) {
@@ -394,9 +395,12 @@ export default {
     selectedWorkItemTypeIconName() {
       return this.selectedWorkItemType?.iconName;
     },
+    selectedWorkItemTypeEnum() {
+      return NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName];
+    },
     formOptions() {
       const options = [...this.workItemTypesForSelect];
-      if (!this.preselectedWorkItemType) {
+      if (!this.workItemTypeName) {
         options.unshift({ value: null, text: s__('WorkItem|Select type') });
       }
       return options;
@@ -621,7 +625,7 @@ export default {
           variables: {
             input: {
               fullPath: this.fullPath,
-              workItemType: this.selectedWorkItemTypeName,
+              workItemType: this.selectedWorkItemTypeName || this.workItemTypeName,
               [type]: value,
             },
           },
@@ -805,7 +809,8 @@ export default {
           numberOfDiscussionsResolved: this.numberOfDiscussionsResolved,
         });
 
-        const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, this.selectedWorkItemTypeName);
+        const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
+        const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
         clearDraft(autosaveKey);
       } catch {
         this.error = this.createErrorText;
@@ -825,7 +830,8 @@ export default {
       }
     },
     handleDiscardDraft() {
-      const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, this.selectedWorkItemTypeName);
+      const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
+      const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
       clearDraft(autosaveKey);
 
       const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
@@ -878,7 +884,7 @@ export default {
             v-model="selectedWorkItemTypeId"
             data-testid="work-item-types-select"
             :options="formOptions"
-            @change="$emit('changeType', selectedWorkItemTypeName)"
+            @change="$emit('changeType', selectedWorkItemTypeEnum)"
           />
         </gl-form-group>
       </div>
