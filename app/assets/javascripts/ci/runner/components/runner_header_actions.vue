@@ -1,10 +1,7 @@
 <script>
 import { GlDisclosureDropdown } from '@gitlab/ui';
-
-import RunnerDeleteButton from './runner_delete_button.vue';
 import RunnerEditButton from './runner_edit_button.vue';
 import RunnerPauseButton from './runner_pause_button.vue';
-
 import RunnerEditDisclosureDropdownItem from './runner_edit_disclosure_dropdown_item.vue';
 import RunnerPauseDisclosureDropdownItem from './runner_pause_disclosure_dropdown_item.vue';
 import RunnerDeleteDisclosureDropdownItem from './runner_delete_disclosure_dropdown_item.vue';
@@ -13,11 +10,8 @@ export default {
   name: 'RunnerHeaderActions',
   components: {
     GlDisclosureDropdown,
-
-    RunnerDeleteButton,
     RunnerEditButton,
     RunnerPauseButton,
-
     RunnerEditDisclosureDropdownItem,
     RunnerPauseDisclosureDropdownItem,
     RunnerDeleteDisclosureDropdownItem,
@@ -51,15 +45,9 @@ export default {
 
 <template>
   <div v-if="canUpdate || canDelete">
-    <!-- sm and up screens -->
-    <div class="gl-hidden gl-gap-3 sm:gl-flex">
-      <runner-edit-button v-if="canUpdate" :href="editPath" />
-      <runner-pause-button v-if="canUpdate" :runner="runner" />
-      <runner-delete-button v-if="canDelete" :runner="runner" @deleted="onDeleted" />
-    </div>
-
-    <!-- xs screens -->
-    <div class="sm:gl-hidden">
+    <div class="gl-flex gl-gap-3">
+      <runner-edit-button v-if="canUpdate" :href="editPath" class="gl-hidden sm:gl-flex" />
+      <runner-pause-button v-if="canUpdate" :runner="runner" class="gl-hidden sm:gl-flex" />
       <gl-disclosure-dropdown
         icon="ellipsis_v"
         :toggle-text="s__('Runner|Runner actions')"
@@ -67,8 +55,16 @@ export default {
         category="tertiary"
         no-caret
       >
-        <runner-edit-disclosure-dropdown-item v-if="canUpdate" :href="editPath" />
-        <runner-pause-disclosure-dropdown-item v-if="canUpdate" :runner="runner" />
+        <runner-edit-disclosure-dropdown-item
+          v-if="canUpdate"
+          :href="editPath"
+          class="sm:gl-hidden"
+        />
+        <runner-pause-disclosure-dropdown-item
+          v-if="canUpdate"
+          :runner="runner"
+          class="sm:gl-hidden"
+        />
         <runner-delete-disclosure-dropdown-item
           v-if="canDelete"
           :runner="runner"
