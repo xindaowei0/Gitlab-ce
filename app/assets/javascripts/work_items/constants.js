@@ -133,7 +133,7 @@ export const WORK_ITEMS_TYPE_MAP = {
   },
 };
 
-export const NAME_TO_ENUM_MAP = {
+export const WORK_ITEM_TYPE_VALUE_MAP = {
   [WORK_ITEM_TYPE_NAME_EPIC]: WORK_ITEM_TYPE_ENUM_EPIC,
   [WORK_ITEM_TYPE_NAME_INCIDENT]: WORK_ITEM_TYPE_ENUM_INCIDENT,
   [WORK_ITEM_TYPE_NAME_ISSUE]: WORK_ITEM_TYPE_ENUM_ISSUE,
@@ -269,18 +269,6 @@ export const NEW_EPIC_FEEDBACK_PROMPT_EXPIRY = '2024-12-31';
 export const NEW_ISSUE_FEEDBACK_PROMPT_EXPIRY = '2025-04-25';
 export const FEATURE_NAME = 'work_item_epic_feedback';
 
-export const ISSUE_WIT_FEEDBACK_BADGE = {
-  feedbackIssue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/523713',
-  feedbackIssueText: __('Provide feedback on the experience'),
-  featureName: 'work_item_epic_feedback',
-  badgeTitle: __('New look'),
-  badgePopoverTitle: __('New look for issues and epics'),
-  badgeContent: __(
-    'We’ve introduced improvements to issues and epics such as the ability to view full details from within lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?',
-  ),
-  expiry: '2025-04-25',
-};
-
 export const DETAIL_VIEW_QUERY_PARAM_NAME = 'show';
 export const DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME = 'version';
 export const ROUTES = {
@@ -379,31 +367,3 @@ export const CUSTOM_FIELDS_TYPE_NUMBER = 'NUMBER';
 export const CUSTOM_FIELDS_TYPE_TEXT = 'TEXT';
 export const CUSTOM_FIELDS_TYPE_SINGLE_SELECT = 'SINGLE_SELECT';
 export const CUSTOM_FIELDS_TYPE_MULTI_SELECT = 'MULTI_SELECT';
-
-export const optimisticUserPermissions = {
-  adminParentLink: false,
-  adminWorkItemLink: false,
-  createNote: false,
-  deleteWorkItem: false,
-  markNoteAsInternal: false,
-  moveWorkItem: false,
-  reportSpam: false,
-  setWorkItemMetadata: false,
-  summarizeComments: false,
-  updateWorkItem: false,
-  __typename: 'WorkItemPermissions',
-};
-
-export const newWorkItemOptimisticUserPermissions = {
-  adminParentLink: true,
-  adminWorkItemLink: true,
-  createNote: true,
-  deleteWorkItem: true,
-  markNoteAsInternal: true,
-  moveWorkItem: true,
-  reportSpam: true,
-  setWorkItemMetadata: true,
-  summarizeComments: true,
-  updateWorkItem: true,
-  __typename: 'WorkItemPermissions',
-};

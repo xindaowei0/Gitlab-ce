@@ -32,10 +32,10 @@ import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.muta
 
 import {
   convertWorkItemMutationResponse,
+  convertWorkItemMutationErrorResponse,
   updateWorkItemMutationResponse,
   updateWorkItemNotificationsMutationResponse,
-  convertWorkItemMutationErrorResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 jest.mock('~/lib/utils/common_utils');
 jest.mock('~/vue_shared/plugins/global_toast');
@@ -88,7 +88,7 @@ describe('WorkItemActions component', () => {
         text: x.text(),
       };
     });
-  const findNotificationsToggle = () => wrapper.findByTestId('notifications-toggle-form');
+  const findNotificationsToggle = () => wrapper.findByTestId('notifications-toggle');
   const findMoveButton = () => wrapper.findByTestId('move-action');
   const findMoveModal = () => wrapper.findComponent(MoveWorkItemModal);
 
@@ -130,7 +130,7 @@ describe('WorkItemActions component', () => {
     isGroup = false,
     isParentConfidential = false,
     okrsMvc = false,
-    subscribedToNotifications = false,
+    subscribed = false,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     notificationsMutationHandler,
     lockDiscussionMutationHandler = lockDiscussionMutationResolver,
@@ -143,7 +143,6 @@ describe('WorkItemActions component', () => {
     workItemsBeta = true,
     parentId = null,
     projectId = 'gid://gitlab/Project/1',
-    namespaceFullName = 'GitLab.org / GitLab Test',
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
@@ -170,7 +169,7 @@ describe('WorkItemActions component', () => {
         canMove,
         isConfidential,
         isDiscussionLocked,
-        subscribedToNotifications,
+        subscribed,
         isParentConfidential,
         workItemType,
         workItemReference,
@@ -180,7 +179,6 @@ describe('WorkItemActions component', () => {
         canCreateRelatedItem,
         parentId,
         projectId,
-        namespaceFullName,
         showSidebar: true,
         truncationEnabled: true,
       },
@@ -459,8 +457,8 @@ describe('WorkItemActions component', () => {
 
     it.each`
       scenario        | subscribedToNotifications | notificationsMutationHandler     | subscribed | toastMessage
-      ${'turned off'} | ${true}                   | ${toggleNotificationsOffHandler} | ${false}   | ${'Notifications turned off.'}
-      ${'turned on'}  | ${false}                  | ${toggleNotificationsOnHandler}  | ${true}    | ${'Notifications turned on.'}
+      ${'turned off'} | ${false}                  | ${toggleNotificationsOffHandler} | ${false}   | ${'Notifications turned off.'}
+      ${'turned on'}  | ${true}                   | ${toggleNotificationsOnHandler}  | ${true}    | ${'Notifications turned on.'}
     `(
       'calls mutation and displays toast when notification toggle is $scenario',
       async ({
@@ -469,9 +467,9 @@ describe('WorkItemActions component', () => {
         subscribed,
         toastMessage,
       }) => {
-        createComponent({ notificationsMutationHandler, subscribedToNotifications });
+        createComponent({ notificationsMutationHandler });
 
-        findNotificationsToggle().vm.$emit('action', !subscribedToNotifications);
+        findNotificationsToggle().vm.$emit('change', subscribedToNotifications);
         await waitForPromises();
 
         expect(notificationsMutationHandler).toHaveBeenCalledWith({
@@ -487,7 +485,7 @@ describe('WorkItemActions component', () => {
     it('emits error when the update notification mutation fails', async () => {
       createComponent({ notificationsMutationHandler: toggleNotificationsFailureHandler });
 
-      findNotificationsToggle().vm.$emit('action', false);
+      findNotificationsToggle().vm.$emit('change', false);
       await waitForPromises();
 
       expect(wrapper.emitted('error')).toEqual([['Failed to subscribe']]);
@@ -668,7 +666,6 @@ describe('WorkItemActions component', () => {
     it('passes related item data to create work item modal', () => {
       createComponent();
 
-      expect(findCreateWorkItemModal().props('namespaceFullName')).toBe('GitLab.org / GitLab Test');
       expect(findCreateWorkItemModal().props('relatedItem')).toEqual({
         id: 'gid://gitlab/WorkItem/1',
         reference: 'gitlab-org/gitlab-test#1',

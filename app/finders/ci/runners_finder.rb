@@ -158,17 +158,25 @@ module Ci
     end
 
     def by_owner(items)
-      return items unless @params[:owner_full_path].present?
+      owner_full_path = @params.dig(:owner, :full_path).presence
+      owner_wildcard = @params.dig(:owner, :wildcard).presence
 
-      routable = Routable.find_by_full_path(@params[:owner_full_path])
+      if owner_wildcard == :administrators
+        items.instance_type.created_by_admins
+      elsif owner_full_path.present?
+        routable = Routable.find_by_full_path(owner_full_path)
 
-      case routable
-      when ::Project
-        items.belonging_to_project(routable)
-      when ::Group
-        items.belonging_to_group(routable)
+        case routable
+        when ::Project
+          items.belonging_to_project(routable)
+        when ::Group
+          items.belonging_to_group(routable)
+        else
+          Ci::Runner.none
+        end
+
       else
-        Ci::Runner.none
+        items
       end
     end
 

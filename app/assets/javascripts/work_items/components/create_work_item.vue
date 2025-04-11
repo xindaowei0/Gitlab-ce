@@ -54,13 +54,10 @@ import {
   WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_NAME_LOWERCASE_MAP,
   WORK_ITEM_TYPE_NAME_MAP,
-  NAME_TO_ENUM_MAP,
+  WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_EPIC,
   WIDGET_TYPE_CUSTOM_FIELDS,
-  CUSTOM_FIELDS_TYPE_NUMBER,
-  CUSTOM_FIELDS_TYPE_TEXT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -185,11 +182,6 @@ export default {
       required: false,
       default: false,
     },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -288,7 +280,7 @@ export default {
         }
 
         const selectedWorkItemType = this.workItemTypes?.find(
-          (workItemType) => NAME_TO_ENUM_MAP[workItemType.name] === this.workItemTypeName,
+          (workItemType) => WORK_ITEM_TYPE_VALUE_MAP[workItemType.name] === this.workItemTypeName,
         );
 
         if (selectedWorkItemType) {
@@ -359,14 +351,6 @@ export default {
         return false;
       }
 
-      // Hide Parent widget on Epic or Issue creation according to license permissions
-      if (
-        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_ISSUE ||
-        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC
-      ) {
-        if (!this.validateAllowedParentTypes(this.selectedWorkItemTypeName).length) return false;
-      }
-
       return Boolean(this.workItemHierarchy);
     },
     workItemCrmContacts() {
@@ -396,7 +380,7 @@ export default {
       return this.selectedWorkItemType?.iconName;
     },
     selectedWorkItemTypeEnum() {
-      return NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName];
+      return WORK_ITEM_TYPE_VALUE_MAP[this.selectedWorkItemTypeName];
     },
     formOptions() {
       const options = [...this.workItemTypesForSelect];
@@ -508,11 +492,6 @@ export default {
       const isTitleFilled = Boolean(this.workItemTitle.trim());
       const isDescriptionFilled = Boolean(this.workItemDescription.trim());
       const defaultColorValue = DEFAULT_EPIC_COLORS;
-      const isCustomFieldsFilled = Boolean(
-        this.workItemCustomFields?.find(
-          (field) => field.value != null || field.selectedOptions?.length > 0,
-        ),
-      );
 
       return (
         isTitleFilled ||
@@ -526,8 +505,7 @@ export default {
         Boolean(this.workItemStartDateFixed) ||
         Boolean(this.workItemDueDateIsFixed) ||
         Boolean(this.workItemStartDateIsFixed) ||
-        Boolean(this.workItemIterationId) ||
-        (this.glFeatures.customFieldsFeature && isCustomFieldsFilled)
+        Boolean(this.workItemIterationId)
       );
     },
     shouldDatesRollup() {
@@ -591,14 +569,6 @@ export default {
     },
     updateTitle(newValue) {
       this.workItemTitle = newValue;
-    },
-    validateAllowedParentTypes(selectedWorkItemType) {
-      return (
-        this.workItemTypes
-          ?.find((type) => type.name === selectedWorkItemType)
-          ?.widgetDefinitions.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)
-          .allowedParentTypes?.nodes || []
-      );
     },
     isWidgetSupported(widgetType) {
       const widgetDefinitions =
@@ -744,32 +714,6 @@ export default {
         };
       }
 
-      if (this.isWidgetSupported(WIDGET_TYPE_CUSTOM_FIELDS)) {
-        const customFieldsMutationInput = this.workItemCustomFields?.map((field) => {
-          if (field.customField.fieldType === CUSTOM_FIELDS_TYPE_NUMBER) {
-            return {
-              customFieldId: field.customField.id,
-              numberValue: field.value,
-            };
-          }
-
-          if (field.customField.fieldType === CUSTOM_FIELDS_TYPE_TEXT) {
-            return {
-              customFieldId: field.customField.id,
-              textValue: field.value,
-            };
-          }
-
-          const selectedOptionsIds = field.selectedOptions?.map(({ id }) => id);
-          return {
-            customFieldId: field.customField.id,
-            selectedOptionIds: selectedOptionsIds,
-          };
-        });
-
-        workItemCreateInput.customFieldsWidget = customFieldsMutationInput;
-      }
-
       try {
         const { data } = await this.$apollo.mutate({
           mutation: createWorkItemMutation,
@@ -868,7 +812,6 @@ export default {
             v-model="selectedProjectFullPath"
             :full-path="fullPath"
             :is-group="isGroup"
-            :current-project-name="namespaceFullName"
           />
         </gl-form-group>
 

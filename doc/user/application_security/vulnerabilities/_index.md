@@ -28,9 +28,8 @@ For vulnerabilities in the [Common Vulnerabilities and Exposures (CVE)](https://
 catalog, these details also include:
 
 - CVSS score
-- EPSS score
-- KEV status
-- [Reachability status](../dependency_scanning/static_reachability.md) (Beta)
+- [EPSS score](risk_assessment_data.md#epss)
+- [KEV status](risk_assessment_data.md#kev)
 
 For further details on this additional data, see [vulnerability risk assessment data](risk_assessment_data.md).
 
@@ -45,7 +44,6 @@ the top of the vulnerability's page.
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - LLM: Anthropic [Claude 3 Haiku](https://docs.anthropic.com/en/docs/about-claude/models#claude-3-a-new-generation-of-ai)
-- LLM for Amazon Q: Amazon Q Developer
 
 {{< /details >}}
 
@@ -115,7 +113,6 @@ The following data is shared with third-party AI APIs:
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
-- LLM for Amazon Q: Amazon Q Developer
 
 {{< /details >}}
 

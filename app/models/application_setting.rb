@@ -28,8 +28,6 @@ class ApplicationSetting < ApplicationRecord
     lock_pypi_package_requests_forwarding
   ], remove_with: '18.1', remove_after: '2025-05-20'
 
-  ignore_column :duo_nano_features_enabled, remove_with: '18.1', remove_after: '2025-06-19'
-
   KROKI_URL_ERROR_MESSAGE = 'Please check your Kroki URL setting in ' \
     'Admin area > Settings > General > Kroki'
 
@@ -462,8 +460,6 @@ class ApplicationSetting < ApplicationRecord
 
   validate :check_valid_runner_registrars
 
-  validate :snowplow_and_product_usage_data_are_mutually_exclusive
-
   validate :terms_exist, if: :enforce_terms?
 
   validates :external_authorization_service_default_label,
@@ -519,11 +515,6 @@ class ApplicationSetting < ApplicationRecord
     pkey: :external_auth_client_key,
     pass: :external_auth_client_key_pass,
     if: ->(setting) { setting.external_auth_client_cert.present? }
-
-  jsonb_accessor :ci_cd_settings,
-    ci_job_live_trace_enabled: [:boolean, { default: false }]
-
-  validate :validate_object_storage_for_live_trace_configuration, if: -> { ci_job_live_trace_enabled? }
 
   validates :default_ci_config_path,
     format: { without: %r{(\.{2}|\A/)}, message: N_('cannot include leading slash or directory traversal.') },
@@ -684,8 +675,7 @@ class ApplicationSetting < ApplicationRecord
   validates :clickhouse, json_schema: { filename: "application_setting_clickhouse" }
 
   jsonb_accessor :service_ping_settings,
-    gitlab_environment_toolkit_instance: [:boolean, { default: false }],
-    gitlab_product_usage_data_enabled: [:boolean, { default: true }]
+    gitlab_environment_toolkit_instance: [:boolean, { default: false }]
 
   jsonb_accessor :rate_limits_unauthenticated_git_http,
     throttle_unauthenticated_git_http_enabled: [:boolean, { default: false }],
@@ -865,12 +855,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :cluster_agents, json_schema: { filename: 'application_setting_cluster_agents' }
 
-  jsonb_accessor :database_reindexing,
-    reindexing_minimum_index_size: [::Gitlab::Database::Type::JsonbInteger.new, { default: 1.gigabyte }],
-    reindexing_minimum_relative_bloat_size: [:float, { default: 0.2 }]
-
-  validates :database_reindexing, json_schema: { filename: "application_setting_database_reindexing" }
-
   attr_encrypted :external_auth_client_key, encryption_options_base_32_aes_256_gcm
   attr_encrypted :external_auth_client_key_pass, encryption_options_base_32_aes_256_gcm
   attr_encrypted :lets_encrypt_private_key, encryption_options_base_32_aes_256_gcm
@@ -973,13 +957,6 @@ class ApplicationSetting < ApplicationRecord
     previous_changes.key?('performance_bar_allowed_group_id')
   }
   after_commit :reset_deletion_warning_redis_key, if: :should_reset_inactive_project_deletion_warning?
-
-  def validate_object_storage_for_live_trace_configuration
-    return if Gitlab.config.artifacts.object_store.enabled
-
-    errors.add(:ci_job_live_trace_enabled,
-      'Incremental logging cannot be turned on without configuring object storage for artifacts.')
-  end
 
   def validate_grafana_url
     validate_url(parsed_grafana_url, :grafana_url, GRAFANA_URL_ERROR_MESSAGE)
@@ -1160,15 +1137,6 @@ class ApplicationSetting < ApplicationRecord
       :kroki_url,
       "is not valid. #{e}"
     )
-  end
-
-  def snowplow_and_product_usage_data_are_mutually_exclusive
-    return unless gitlab_product_usage_data_enabled_changed? || snowplow_enabled_changed?
-    return unless snowplow_enabled && gitlab_product_usage_data_enabled
-
-    message = _('Snowplow tracking and Product event tracking cannot be enabled at the same time. ' \
-      'Please disable one of them.')
-    errors.add(:base, message)
   end
 
   def validate_url(parsed_url, name, error_message)

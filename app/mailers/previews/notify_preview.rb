@@ -435,25 +435,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.repository_rewrite_history_failure_email(project, user, 'Error message')
   end
 
-  def project_scheduled_for_deletion
-    cleanup do
-      project.update!(marked_for_deletion_at: Time.current)
-
-      ::Notify.project_scheduled_for_deletion(user.id, project.id).message
-    end
-  end
-
-  def group_scheduled_for_deletion
-    cleanup do
-      group.create_deletion_schedule!(
-        marked_for_deletion_on: Time.current,
-        deleting_user: user
-      )
-
-      ::Notify.group_scheduled_for_deletion(user.id, group.id).message
-    end
-  end
-
   private
 
   def project

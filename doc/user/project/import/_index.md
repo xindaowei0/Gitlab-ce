@@ -138,12 +138,6 @@ all contributions display as associated with placeholders.
 For the behavior associated with subsequent imports to the same top-level group,
 see [placeholder user limits](#placeholder-user-limits).
 
-{{< alert type="note" >}}
-
-Ghost user contributions are handled differently. Contributions previously made by the ghost user (deleted user) on the source instance will automatically be mapped to the ghost user on the destination instance without creating placeholder users.
-
-{{< /alert >}}
-
 After the import has completed, you can:
 
 - Reassign memberships and contributions to existing users on the destination instance
@@ -157,7 +151,7 @@ When you reassign a contribution to a user on the destination instance, the user
 
 {{< alert type="note" >}}
 
-User contribution mapping is not supported when you import projects to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
+User contribution mapping is not supported when you import projects to a [personal namespace](../../../user/namespace/_index.md#types-of-namespaces).
 When you import to a personal namespace, all contributions are assigned to
 a single non-functional user called `Import User` and they cannot be reassigned.
 [Issue 525342](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) proposes to map all contributions to the importing user instead.
@@ -196,7 +190,7 @@ A placeholder user is created for each user on the source instance, except in th
   Contributions from these "ghost users" are mapped to the user who imported the project and not to a placeholder user.
 - You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users after exceeding your limit are
   mapped to a single non-functional user called `Import User`.
-- You are importing to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
+- You are importing to a [personal namespace](../../../user/namespace/_index.md#types-of-namespaces).
   Contributions are assigned to a single non-functional user called `Import User`.
   [Issue 525342](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) proposes to map all contributions to the importing user instead.
 
@@ -470,12 +464,6 @@ actual users later. Ensure all required reassignments are completed before keepi
 placeholders.
 
 You can keep contributions assigned to placeholder users either one at a time or in bulk.
-
-When applied in bulk, it affects the entire namespace and only users with the following
-**Reassignment status** values in the **Awaiting reassignment** tab:
-
-- `Not started`
-- `Rejected`
 
 To keep placeholder users one at a time:
 

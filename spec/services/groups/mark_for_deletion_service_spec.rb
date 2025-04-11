@@ -5,13 +5,13 @@ require 'spec_helper'
 RSpec.describe Groups::MarkForDeletionService, feature_category: :groups_and_projects do
   let_it_be(:user) { create(:user) }
   let(:licensed) { false }
-  let(:service) { described_class.new(group, user, {}) }
-  let_it_be_with_reload(:group) { create(:group, owners: user) }
 
-  subject(:result) { service.execute(licensed: licensed) }
+  subject(:result) { described_class.new(group, user, {}).execute(licensed: licensed) }
 
   context 'when marking the group for deletion' do
     context 'with user that can admin the group' do
+      let_it_be_with_reload(:group) { create(:group, owners: user) }
+
       context 'for a group that has not been marked for deletion' do
         it 'marks the group for deletion', :freeze_time do
           result
@@ -33,62 +33,6 @@ RSpec.describe Groups::MarkForDeletionService, feature_category: :groups_and_pro
           result
         end
 
-        context 'when notification feature flag is enabled and adjourned deletion is enabled' do
-          before do
-            stub_feature_flags(group_deletion_notification_email: true)
-            allow(group).to receive(:adjourned_deletion?).and_return(true)
-          end
-
-          it 'sends a notification email' do
-            expect_next_instance_of(NotificationService) do |service|
-              expect(service).to receive(:group_scheduled_for_deletion).with(group)
-            end
-
-            result
-          end
-        end
-
-        context 'when notification feature flag is disabled' do
-          before do
-            stub_feature_flags(group_deletion_notification_email: false)
-            allow(group).to receive(:adjourned_deletion?).and_return(true)
-          end
-
-          it 'does not send a notification email' do
-            expect(NotificationService).not_to receive(:new)
-
-            result
-          end
-        end
-
-        context 'when notification feature flag is enabled for specific group' do
-          before do
-            stub_feature_flags(group_deletion_notification_email: group)
-            allow(group).to receive(:adjourned_deletion?).and_return(true)
-          end
-
-          it 'sends a notification email' do
-            expect_next_instance_of(NotificationService) do |service|
-              expect(service).to receive(:group_scheduled_for_deletion).with(group)
-            end
-
-            result
-          end
-        end
-
-        context 'when adjourned deletion is disabled' do
-          before do
-            stub_feature_flags(group_deletion_notification_email: true)
-            allow(group).to receive(:adjourned_deletion?).and_return(false)
-          end
-
-          it 'does not send a notification email' do
-            expect(NotificationService).not_to receive(:new)
-
-            result
-          end
-        end
-
         context 'when marking for deletion fails' do
           before do
             expect_next_instance_of(GroupDeletionSchedule) do |group_deletion_schedule|
@@ -101,12 +45,6 @@ RSpec.describe Groups::MarkForDeletionService, feature_category: :groups_and_pro
 
           it 'returns error' do
             expect(result).to eq({ status: :error, message: 'error message' })
-          end
-
-          it 'does not send notification' do
-            expect(NotificationService).not_to receive(:new)
-
-            result
           end
         end
 

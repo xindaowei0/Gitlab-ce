@@ -30,7 +30,7 @@ import {
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_NAME_EPIC,
-  NAME_TO_ENUM_MAP,
+  WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEM_TYPE_NAME_ISSUE,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
@@ -379,7 +379,7 @@ export default {
       return BASE_ALLOWED_CREATE_TYPES;
     },
     workItemTypeNameEnum() {
-      return NAME_TO_ENUM_MAP[this.workItemType];
+      return WORK_ITEM_TYPE_VALUE_MAP[this.workItemType];
     },
     showMoveButton() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE && this.canMove;
@@ -551,7 +551,6 @@ export default {
         <gl-disclosure-dropdown-item
           class="gl-flex gl-w-full gl-justify-end"
           data-testid="notifications-toggle-form"
-          @action="toggleNotifications(!subscribedToNotifications)"
         >
           <template #list-item>
             <gl-toggle
@@ -559,6 +558,7 @@ export default {
               label-position="left"
               data-testid="notifications-toggle"
               class="work-item-dropdown-toggle gl-justify-between"
+              @change="toggleNotifications($event)"
             >
               <template #label>
                 <span :title="$options.i18n.notifications" class="gl-flex gl-gap-3 gl-pt-1">
@@ -693,7 +693,7 @@ export default {
         @action="handleToggleReportAbuseModal"
       >
         <template #list-item>
-          <gl-icon name="abuse" class="gl-mr-2" variant="subtle" />
+          <gl-icon name="review-warning" class="gl-mr-2" variant="subtle" />
           {{ $options.i18n.reportAbuse }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -791,9 +791,8 @@ export default {
       :always-show-work-item-type-select="!isGroup"
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
-      :preselected-work-item-type="workItemTypeNameEnum"
+      :work-item-type-name="workItemTypeNameEnum"
       :show-project-selector="!isEpic"
-      :namespace-full-name="namespaceFullName"
       :is-group="isGroup"
       hide-button
       @workItemCreated="$emit('workItemCreated')"

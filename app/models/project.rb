@@ -1378,7 +1378,6 @@ class Project < ApplicationRecord
   def ancestors(hierarchy_order: nil)
     group&.self_and_ancestors(hierarchy_order: hierarchy_order) || Group.none
   end
-  alias_method :group_and_ancestors, :ancestors
 
   def ancestors_upto_ids(...)
     ancestors_upto(...).pluck(:id)
@@ -2104,10 +2103,6 @@ class Project < ApplicationRecord
     return unless forked?
 
     forked_from_project || fork_network&.root_project
-  end
-
-  def valid_lfs_oids(oids_to_check)
-    lfs_objects.where(oid: oids_to_check).pluck(:oid)
   end
 
   def lfs_objects_for_repository_types(*types)
@@ -3351,7 +3346,7 @@ class Project < ApplicationRecord
   end
 
   def work_item_move_and_clone_flag_enabled?
-    Feature.enabled?(:work_item_move_and_clone, self, type: :beta) || group&.work_item_move_and_clone_flag_enabled?
+    Feature.enabled?(:work_item_move_and_clone, self, type: :wip) || group&.work_item_move_and_clone_flag_enabled?
   end
 
   def work_items_feature_flag_enabled?

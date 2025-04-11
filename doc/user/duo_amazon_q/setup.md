@@ -39,8 +39,6 @@ To set up GitLab Duo with Amazon Q, you must:
 - [Complete the prerequisites](#prerequisites)
 - [Create an identity provider](#create-an-iam-identity-provider)
 - [Create an IAM role](#create-an-iam-role)
-- [Add the policy](#add-the-policy)
-- [Allow administrators to use customer managed keys](#allow-administrators-to-use-customer-managed-keys)
 - [Enter the ARN in GitLab and enable Amazon Q](#enter-the-arn-in-gitlab-and-enable-amazon-q)
 - [Add the Amazon Q user to your project](#add-the-amazon-q-user-to-your-project)
 
@@ -48,10 +46,7 @@ To set up GitLab Duo with Amazon Q, you must:
 
 - You must have GitLab Self-Managed:
   - On GitLab 17.8 or later.
-  - On an instance in AWS. The instance must allow incoming network access to Amazon Q services originating from these IP addresses:
-    - `34.228.181.128`
-    - `44.219.176.187`
-    - `54.226.244.221`
+  - On an instance in AWS.
   - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
     For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
   - With an Ultimate subscription that is synchronized with GitLab. (No trial access.)
@@ -62,15 +57,10 @@ Start by creating an IAM identity provider.
 
 First, you need the some values from GitLab:
 
-Prerequisites:
-
-- You must be an administrator.
-
 1. Sign in to GitLab.
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
-1. Expand **GitLab Duo with Amazon Q**.
-1. Select **View configuration setup**.
+1. Expand **Configure GitLab Duo with Amazon Q**.
 1. Under step 1, copy the provider URL and audience. You will need them in the next step.
 
 Now, create an AWS identity provider:
@@ -101,7 +91,7 @@ After you set up the IAM role, you cannot change the AWS account that's associat
 1. Skip **Permissions policies** by selecting **Next**. You will create an inline policy later.
 1. Ensure the trust policy is correct. It should look like this:
 
-   ```json
+   ```plaintext
    {
     "Version": "2012-10-17",
     "Statement": [
@@ -124,8 +114,6 @@ After you set up the IAM role, you cannot change the AWS account that's associat
 
 1. Name the role, for example `QDeveloperAccess`, and select **Create role**.
 
-### Add the policy
-
 Now edit the role and add the policy:
 
 1. Find the role that you just created and select it.
@@ -142,42 +130,21 @@ Now edit the role and add the policy:
 
    ```json
    {
-     "Version": "2012-10-17",
-     "Statement": [
-       {
-         "Sid": "GitLabDuoUsagePermissions",
-         "Effect": "Allow",
-         "Action": [
-           "q:SendEvent",
-           "q:CreateAuthGrant",
-           "q:UpdateAuthGrant",
-           "q:GenerateCodeRecommendations",
-           "q:SendMessage",
-           "q:ListPlugins",
-           "q:VerifyOAuthAppConnection"
-         ],
-         "Resource": "*"
-       },
-       {
-         "Sid": "GitLabDuoManagementPermissions",
-         "Effect": "Allow",
-         "Action": [
-           "q:CreateOAuthAppConnection",
-           "q:DeleteOAuthAppConnection"
-         ],
-         "Resource": "*"
-       },
-       {
-         "Sid": "GitLabDuoPluginPermissions",
-         "Effect": "Allow",
-         "Action": [
-           "q:CreatePlugin",
-           "q:DeletePlugin",
-           "q:GetPlugin"
-         ],
-         "Resource": "arn:aws:qdeveloper:*:*:plugin/GitLabDuoWithAmazonQ/*"
-       }
-     ]
+      "Version": "2012-10-17",
+      "Statement": [
+         {
+            "Sid": "GitLabDuoPermissions",
+            "Effect": "Allow",
+            "Action": [
+               "q:SendEvent",
+               "q:CreateOAuthAppConnection",
+               "q:CreateAuthGrant",
+               "q:UpdateAuthGrant",
+               "q:UpdateOAuthAppConnection"
+            ],
+            "Resource": "*"
+         }
+      ]
    }
    ```
 
@@ -190,49 +157,6 @@ Now edit the role and add the policy:
    arn:aws:iam::123456789:role/QDeveloperAccess
    ```
 
-#### Allow administrators to use customer managed keys
-
-If you are an administrator, you can use AWS Key Management Service (AWS KMS)
-customer managed keys (CMKs) to encrypt customer data.
-
-Update the role policy to grant permission to use CMKs when you create your key policy on a configured role in the KMS console.
-
-The `kms:ViaService` condition key limits the use of a KMS key to requests from specified AWS services.
-Additionally, it's used to deny permission to use a KMS key when the request comes from particular services.
-With the condition key, you can limit who can use CMK for encrypting or decrypting content.
-
-```json
-{
-   "Version": "2012-10-17",
-   "Statement": [
-      {
-         "Sid": "Sid0",
-         "Effect": "Allow",
-         "Principal": {
-            "AWS": "arn:aws:iam::<awsAccountId>:role/<rolename>"
-         },
-         "Action": [
-            "kms:GenerateDataKeyWithoutPlaintext",
-            "kms:Decrypt",
-            "kms:ReEncryptFrom",
-            "kms:ReEncryptTo"
-         ],
-         "Resource": "*",
-         "Condition": {
-            "StringEquals": {
-                "kms:ViaService": [
-                    "q.<region>.amazonaws.com"
-                ]
-            }
-        }
-      }
-   ]
-}
-```
-
-For more information, see
-[`kms:ViaService` in the AWS KMS Developer Guide](https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html#conditions-kms-via-service).
-
 ### Enter the ARN in GitLab and enable Amazon Q
 
 Now, enter the ARN into GitLab and determine which groups and projects can access the feature.
@@ -244,7 +168,7 @@ Prerequisites:
 1. Sign in to GitLab.
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
-1. Expand **GitLab Duo with Amazon Q**.
+1. Expand **Configure GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
 1. Under **IAM role's ARN**, paste the ARN.
 1. To determine which groups and projects can use GitLab Duo with Amazon Q, choose an option:
@@ -287,10 +211,9 @@ Prerequisites:
 
 To turn off GitLab Duo with Amazon Q for the instance:
 
-1. Sign in to GitLab.
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
-1. Expand **GitLab Duo with Amazon Q**.
+1. Expand **Amazon Q**.
 1. Select **View configuration setup**.
 1. Select **Always off**.
 1. Select **Save changes**.
@@ -323,8 +246,3 @@ To turn off GitLab Duo with Amazon Q for a project:
 1. Select **Settings > General**.
 1. Under **Amazon Q**, turn the toggle off.
 1. Select **Save changes**.
-
-## Troubleshooting
-
-If you experience issues connecting GitLab to Amazon Q,
-ensure your GitLab installation meets [all the prerequisites](#prerequisites).

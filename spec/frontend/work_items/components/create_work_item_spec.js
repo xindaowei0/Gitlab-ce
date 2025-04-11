@@ -23,7 +23,7 @@ import {
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  NAME_TO_ENUM_MAP,
+  WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEM_TYPE_NAME_TASK,
   WORK_ITEMS_TYPE_MAP,
 } from '~/work_items/constants';
@@ -34,10 +34,10 @@ import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.grap
 import { resolvers } from '~/graphql_shared/issuable_client';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import {
-  createWorkItemMutationResponse,
   createWorkItemMutationErrorResponse,
+  createWorkItemMutationResponse,
   createWorkItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 jest.mock('~/alert');
 jest.mock('~/work_items/graphql/cache_utils', () => ({
@@ -90,9 +90,6 @@ describe('Create work item component', () => {
   const findFormButtons = () => wrapper.find('[data-testid="form-buttons"]');
   const findCreateButton = () => wrapper.find('[data-testid="create-button"]');
   const findCancelButton = () => wrapper.find('[data-testid="cancel-button"]');
-
-  const namespaceWorkItemTypes =
-    namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes;
 
   const createComponent = ({
     props = {},
@@ -194,10 +191,11 @@ describe('Create work item component', () => {
       'Clears cache on cancel for workItemType: %s with the correct data',
       async (type) => {
         const typeName = WORK_ITEMS_TYPE_MAP[type].value;
-        const expectedWorkItemTypeData = namespaceWorkItemTypes.find(
-          ({ name }) => name === typeName,
-        );
-        createComponent({ workItemTypeName: NAME_TO_ENUM_MAP[typeName] });
+        const expectedWorkItemTypeData =
+          namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
+            ({ name }) => name === typeName,
+          );
+        createComponent({ workItemTypeName: WORK_ITEM_TYPE_VALUE_MAP[typeName] });
         await waitForPromises();
 
         findCancelButton().vm.$emit('click');
@@ -241,13 +239,9 @@ describe('Create work item component', () => {
     );
 
     it('defaults the selected project to the injected `fullPath` value', async () => {
-      const namespaceFullName = 'GitLab.org / GitLab';
-      createComponent({
-        props: { showProjectSelector: true, namespaceFullName },
-      });
+      createComponent({ props: { showProjectSelector: true } });
       await waitForPromises();
 
-      expect(findProjectsSelector().props('currentProjectName')).toBe(namespaceFullName);
       expect(findProjectsSelector().props('selectedProjectFullPath')).toBe('full-path');
     });
   });
@@ -257,7 +251,8 @@ describe('Create work item component', () => {
       createComponent({ props: { workItemTypeName: null } });
       await waitForPromises();
       // +1 for the "Select type" option
-      const expectedOptions = namespaceWorkItemTypes.length + 1;
+      const expectedOptions =
+        namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.length + 1;
 
       expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
     });
@@ -285,7 +280,7 @@ describe('Create work item component', () => {
       await waitForPromises();
 
       expect(findSelect().attributes('options').split(',')).toHaveLength(
-        namespaceWorkItemTypes.length,
+        namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.length,
       );
     });
 
@@ -548,6 +543,10 @@ describe('Create work item component', () => {
 
       it('renders the work item milestone widget', () => {
         expect(findMilestoneWidget().exists()).toBe(true);
+      });
+
+      it('renders the work item parent widget', () => {
+        expect(findParentWidget().exists()).toBe(true);
       });
     });
   });

@@ -139,7 +139,13 @@ export default {
     WorkItemCreateBranchMergeRequestSplitButton,
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
-  inject: ['fullPath', 'groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
+  inject: [
+    'fullPath',
+    'reportAbusePath',
+    'groupPath',
+    'hasSubepicsFeature',
+    'hasLinkedItemsEpicsFeature',
+  ],
   props: {
     isModal: {
       type: Boolean,
@@ -339,9 +345,6 @@ export default {
     },
     canSummarizeComments() {
       return this.workItem.userPermissions?.summarizeComments;
-    },
-    hasBlockedWorkItemsFeature() {
-      return this.workItem.userPermissions?.blockedWorkItems;
     },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
@@ -1211,7 +1214,6 @@ export default {
               :work-item-type="workItem.workItemType.name"
               :can-admin-work-item-link="canAdminWorkItemLink"
               :active-child-item-id="activeChildItemId"
-              :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
               @showModal="openContextualView"
             />
 
@@ -1233,6 +1235,7 @@ export default {
               :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
               :can-set-work-item-metadata="canAssignUnassignUser"
               :can-summarize-comments="canSummarizeComments"
+              :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
               :new-comment-template-paths="newCommentTemplatePaths"

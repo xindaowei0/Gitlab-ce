@@ -184,10 +184,6 @@ module MergeRequestsHelper
     Feature.enabled?(:notifications_todos_buttons, current_user)
   end
 
-  def can_use_description_composer(_user, _merge_request)
-    false
-  end
-
   def diffs_tab_pane_data(project, merge_request, params)
     {
       "is-locked": merge_request.discussion_locked?,
@@ -590,11 +586,7 @@ module MergeRequestsHelper
                 helpContent: _('Reviewers left feedback, or requested changes from you, on these merge requests.'),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  reviewStates: %w[REVIEWED REQUESTED_CHANGES],
-                  not: {
-                    onlyReviewer: true,
-                    reviewerUsername: 'GitlabDuo'
-                  }
+                  reviewStates: %w[REVIEWED REQUESTED_CHANGES]
                 }
               },
               {
@@ -619,10 +611,7 @@ module MergeRequestsHelper
 
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  or: {
-                    reviewerWildcard: 'NONE',
-                    onlyReviewerUsername: 'GitlabDuo'
-                  }
+                  reviewerWildcardId: 'NONE'
                 }
               }
             ],

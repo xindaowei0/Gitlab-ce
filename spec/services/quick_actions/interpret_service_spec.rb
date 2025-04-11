@@ -402,11 +402,11 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           _, updates, _ = service.execute(content, issuable)
 
           expect(updates).to eq(spend_time: {
-            category: nil,
-            duration: 3600,
-            user_id: developer.id,
-            spent_at: DateTime.current
-          })
+                                  category: nil,
+                                  duration: 3600,
+                                  user_id: developer.id,
+                                  spent_at: DateTime.current
+                                })
         end
       end
     end
@@ -417,11 +417,11 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           _, updates, _ = service.execute(content, issuable)
 
           expect(updates).to eq(spend_time: {
-            category: nil,
-            duration: -7200,
-            user_id: developer.id,
-            spent_at: DateTime.current
-          })
+                                  category: nil,
+                                  duration: -7200,
+                                  user_id: developer.id,
+                                  spent_at: DateTime.current
+                                })
         end
       end
 
@@ -437,11 +437,11 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         _, updates, _ = service.execute(content, issuable)
 
         expect(updates).to eq(spend_time: {
-          category: nil,
-          duration: 1800,
-          user_id: developer.id,
-          spent_at: Date.parse(date)
-        })
+                                category: nil,
+                                duration: 1800,
+                                user_id: developer.id,
+                                spent_at: Date.parse(date)
+                              })
       end
     end
 
@@ -3353,7 +3353,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
               _, updates, message = service.execute(content, task_work_item)
 
               expect(updates).to be_empty
-              expect(message).to eq("This parent item does not exist or you don't have sufficient permission.")
+              expect(message).to eq("This parent does not exist or you don't have sufficient permission.")
               expect(task_work_item.reload.work_item_parent).to be_nil
             end
           end
@@ -3367,7 +3367,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
               _, updates, message = service.execute(content, task_work_item_with_parent)
 
               expect(updates).to be_empty
-              expect(message).to eq("#{task_work_item_with_parent.to_reference} has already been added to " \
+              expect(message).to eq("Work item #{task_work_item_with_parent.to_reference} has already been added to " \
                 "parent #{parent.to_reference}.")
               expect(task_work_item_with_parent.reload.work_item_parent).to eq parent
             end
@@ -3381,8 +3381,8 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
               _, updates, message = service.execute(content, task_work_item)
 
               expect(updates).to be_empty
-              expect(message).to eq("Cannot assign a confidential parent item to a non-confidential child item. Make " \
-                "the child item confidential and try again.")
+              expect(message).to eq("Cannot assign a confidential parent to a non-confidential work item. Make the " \
+                "work item confidential and try again")
               expect(task_work_item.reload.work_item_parent).to be_nil
             end
           end
@@ -3395,7 +3395,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
               _, updates, message = service.execute(content, task_work_item)
 
               expect(updates).to be_empty
-              expect(message).to eq("Cannot assign this child type to parent type.")
+              expect(message).to eq("Cannot assign this work item type to parent type")
               expect(task_work_item.reload.work_item_parent).to be_nil
             end
           end
@@ -3408,7 +3408,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
             _, updates, message = service.execute(content, task_work_item)
 
             expect(updates).to be_empty
-            expect(message).to eq("This parent item does not exist or you don't have sufficient permission.")
+            expect(message).to eq("This parent does not exist or you don't have sufficient permission.")
           end
         end
 

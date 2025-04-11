@@ -1,10 +1,10 @@
 <script>
+// eslint-disable-next-line no-restricted-imports
+import { mapMutations } from 'vuex';
 import { debounce } from 'lodash';
-import { mapActions } from 'pinia';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import { getCookie, setCookie } from '~/lib/utils/common_utils';
 import * as types from '~/diffs/store/mutation_types';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import {
   INITIAL_TREE_WIDTH,
   MIN_TREE_WIDTH,
@@ -28,11 +28,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    totalFilesCount: {
-      type: [Number, String],
-      default: undefined,
-      required: false,
     },
   },
   data() {
@@ -70,7 +65,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, {
+    ...mapMutations('diffs', {
       setCurrentDiffFile: types.SET_CURRENT_DIFF_FILE,
     }),
     onFileClick(file) {
@@ -138,7 +133,6 @@ export default {
       <tree-list
         :hide-file-stats="hideFileStats"
         :loaded-files="loadedFiles"
-        :total-files-count="totalFilesCount"
         @clickFile="onFileClick"
       />
     </div>
