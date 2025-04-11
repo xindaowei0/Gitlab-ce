@@ -68107,6 +68107,9 @@ msgstr ""
 msgid "WorkItemCustomField|Remove"
 msgstr ""
 
+msgid "WorkItemCustomField|Tip: Paste a list of items, one per line, to add multiple options at once."
+msgstr ""
+
 msgid "WorkItemCustomField|Type"
 msgstr ""
 
