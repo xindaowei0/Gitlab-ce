@@ -6508,6 +6508,9 @@ msgstr ""
 msgid "AmazonQ|Features are not available. However, any group, subgroup, or project can turn them on."
 msgstr ""
 
+msgid "AmazonQ|Get started"
+msgstr ""
+
 msgid "AmazonQ|GitLab Duo with Amazon Q"
 msgstr ""
 
@@ -6605,6 +6608,9 @@ msgid "AmazonQ|To completely remove GitLab Duo with Amazon Q, update the followi
 msgstr ""
 
 msgid "AmazonQ|Upgrade Java Maven application to Java 17"
+msgstr ""
+
+msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
 msgstr ""
 
 msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java."
@@ -67407,9 +67413,6 @@ msgstr ""
 msgid "Webhooks|Mask portions of URL"
 msgstr ""
 
-msgid "Webhooks|Member approval events"
-msgstr ""
-
 msgid "Webhooks|Member events"
 msgstr ""
 
@@ -67498,9 +67501,6 @@ msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failu
 msgstr ""
 
 msgid "Webhooks|Trigger"
-msgstr ""
-
-msgid "Webhooks|URL is triggered when a member promotion request is queued, approved, or denied"
 msgstr ""
 
 msgid "Webhooks|URL preview"
