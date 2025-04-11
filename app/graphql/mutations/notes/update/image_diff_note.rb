@@ -32,7 +32,7 @@ module Mutations
               'body or position arguments are required'
           end
 
-          super
+          super(**args)
         end
 
         private
@@ -40,11 +40,11 @@ module Mutations
         def pre_update_checks!(note, _args)
           return if note.is_a?(DiffNote) && note.position.on_image?
 
-          raise_resource_not_available_error! 'Resource is not an ImageDiffNote'
+          raise Gitlab::Graphql::Errors::ResourceNotAvailable, 'Resource is not an ImageDiffNote'
         end
 
         def note_params(note, args)
-          super.merge(
+          super(note, args).merge(
             position: position_params(note, args)
           ).compact
         end

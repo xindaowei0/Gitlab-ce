@@ -8,9 +8,9 @@ title: GitLab for Eclipse
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
 

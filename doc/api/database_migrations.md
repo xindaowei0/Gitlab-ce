@@ -18,11 +18,9 @@ title: Database migrations API
 
 {{< /history >}}
 
-Use this API to manage GitLab database migrations.
+This API is for managing database migrations used in the development of GitLab.
 
-Prerequisites:
-
-- You must have administrator access to the instance.
+All methods require administrator authorization.
 
 ## Mark a migration as successful
 

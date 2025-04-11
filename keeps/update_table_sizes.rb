@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative 'helpers/reviewer_roulette'
-require_relative './helpers/postgres_ai'
 
 module Keeps
   # This is an implementation of ::Gitlab::Housekeeper::Keep.
@@ -37,33 +36,22 @@ module Keeps
 
     def table_sizes
       table_sizes = {}
+      active_connection = Gitlab::Database::SharedModel.connection
 
       database_entries.each do |entry|
         connection = Gitlab::Database.schemas_to_base_models[entry.gitlab_schema]&.first&.connection
         next unless connection
-        next unless table_has_data?(entry.table_name)
+        next unless Gitlab::Database.db_config_name(connection) == Gitlab::Database.db_config_name(active_connection)
 
-        table_classification = fetch_table_classification(entry.table_name)
-        next unless table_classification
+        table_size = Gitlab::Database::PostgresTableSize.by_table_name(entry.table_name)
+        next unless table_size
 
-        table_sizes[entry.table_name] = table_classification
+        table_sizes[table_size.table_name] = table_size.size_classification
       end
 
       table_sizes
     end
     strong_memoize_attr :table_sizes
-
-    def table_has_data?(table_name)
-      result = postgres_ai.table_has_data?(table_name)
-
-      Gitlab::Utils.to_boolean(result.first.fetch('exists'))
-    end
-
-    def fetch_table_classification(table_name)
-      result = postgres_ai.fetch_postgres_table_size(table_name)
-
-      result.first.fetch('classification')
-    end
 
     def database_entries
       @database_entries ||= Gitlab::Database::Dictionary.entries
@@ -75,7 +63,6 @@ module Keeps
       database_entries.each do |entry|
         next unless entry.table_size != table_sizes[entry.table_name]
         next if table_sizes[entry.table_name].nil?
-        next if entry.gitlab_schema == 'gitlab_internal'
 
         tables_to_update[entry.table_name] = table_sizes[entry.table_name]
       end
@@ -135,29 +122,15 @@ module Keeps
     end
 
     def update_tables_in_config(config, tables_by_classification)
-      large_tables = config['Migration/UpdateLargeTable'].slice('LargeTables', 'OverLimitTables').values.flatten.uniq
-
       tables_by_classification.each do |size, new_tables|
         rubocop_classification = rubocop_size_classification(size)
-        demoted_tables = large_tables & new_tables.map(&:to_sym)
-
-        # At this point, we know if the table was promoted to "large" or "over limit", but we don't know if the table
-        # was demoted to "small" or "medium". If that's the case, we must remove the table from rubocop-migrations.yml.
-        remove_tables(demoted_tables, config) if !rubocop_classification && demoted_tables.any?
-
         next unless rubocop_classification
 
         existing_tables = config.dig('Migration/UpdateLargeTable', rubocop_classification) || []
         updated_tables = merge_and_sort_tables(existing_tables, new_tables)
 
         config['Migration/UpdateLargeTable'][rubocop_classification] = updated_tables
-      end
-    end
-
-    def remove_tables(tables, config)
-      tables.each do |table_to_remove|
-        config['Migration/UpdateLargeTable']['LargeTables'].delete(table_to_remove)
-        config['Migration/UpdateLargeTable']['OverLimitTables'].delete(table_to_remove)
+        @rubocop_migrations_config[rubocop_classification] = updated_tables
       end
     end
 
@@ -178,7 +151,7 @@ module Keeps
       [
         'database',
         'backend',
-        'group::database frameworks',
+        'group::database',
         'devops::data stores',
         'section::core platform',
         'maintenance::workflow',
@@ -198,10 +171,6 @@ module Keeps
 
     def roulette
       @roulette ||= Keeps::Helpers::ReviewerRoulette.new
-    end
-
-    def postgres_ai
-      @postgres_ai ||= Keeps::Helpers::PostgresAi.new
     end
   end
 end

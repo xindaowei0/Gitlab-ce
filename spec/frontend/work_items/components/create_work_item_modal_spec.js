@@ -40,19 +40,17 @@ describe('CreateWorkItemModal', () => {
   const createComponent = ({
     asDropdownItem = false,
     hideButton = false,
-    preselectedWorkItemType = 'EPIC',
+    workItemTypeName = 'EPIC',
     relatedItem = null,
     alwaysShowWorkItemTypeSelect = false,
-    namespaceFullName = 'GitLab.org / GitLab',
   } = {}) => {
     wrapper = shallowMount(CreateWorkItemModal, {
       propsData: {
-        preselectedWorkItemType,
+        workItemTypeName,
         asDropdownItem,
         hideButton,
         relatedItem,
         alwaysShowWorkItemTypeSelect,
-        namespaceFullName,
       },
       provide: {
         fullPath: 'full-path',
@@ -90,7 +88,6 @@ describe('CreateWorkItemModal', () => {
       await nextTick();
 
       expect(findCreateModal().props('visible')).toBe(true);
-      expect(findForm().props('namespaceFullName')).toBe('GitLab.org / GitLab');
       expect(mockEvent.preventDefault).toHaveBeenCalled();
     });
 
@@ -114,8 +111,8 @@ describe('CreateWorkItemModal', () => {
       expect(findTrigger().exists()).toBe(false);
     });
 
-    it('has text of "New item" when the `alwaysShowWorkItemTypeSelect` prop is `true` and we also have a `preselectedWorkItemType`', () => {
-      createComponent({ alwaysShowWorkItemTypeSelect: true, preselectedWorkItemType: 'ISSUE' });
+    it('has text of "New item" when the `alwaysShowWorkItemTypeSelect` prop is `true` and we also have a `workItemTypeName`', () => {
+      createComponent({ alwaysShowWorkItemTypeSelect: true, workItemTypeName: 'ISSUE' });
 
       expect(findTrigger().text()).toBe('New item');
     });
@@ -151,9 +148,9 @@ describe('CreateWorkItemModal', () => {
     expect(findCreateModal().props('visible')).toBe(false);
   });
 
-  for (const [preselectedWorkItemType, vals] of Object.entries(WORK_ITEMS_TYPE_MAP)) {
-    it(`has link to new work item page in modal header for ${preselectedWorkItemType}`, async () => {
-      createComponent({ preselectedWorkItemType });
+  for (const [workItemTypeName, vals] of Object.entries(WORK_ITEMS_TYPE_MAP)) {
+    it(`has link to new work item page in modal header for ${workItemTypeName}`, async () => {
+      createComponent({ workItemTypeName });
 
       const routeParamName = vals.routeParamName || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
 

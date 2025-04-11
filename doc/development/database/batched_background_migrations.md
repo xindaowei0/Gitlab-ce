@@ -259,7 +259,8 @@ from your migration:
 queue_batched_background_migration(
   JOB_CLASS_NAME,
   TABLE_NAME,
-  JOB_ARGUMENTS
+  JOB_ARGUMENTS,
+  JOB_INTERVAL
   )
 ```
 
@@ -394,6 +395,7 @@ class RequeueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migra
   restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   MIGRATION = "ResolveVulnerabilitiesForRemovedAnalyzers"
+  DELAY_INTERVAL = 2.minutes
   BATCH_SIZE = 10_000
   SUB_BATCH_SIZE = 100
 
@@ -405,6 +407,7 @@ class RequeueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migra
       MIGRATION,
       :vulnerability_reads,
       :id,
+      job_interval: DELAY_INTERVAL,
       batch_size: BATCH_SIZE,
       sub_batch_size: SUB_BATCH_SIZE
     )
@@ -438,7 +441,7 @@ A batched background migration in running state can be stopped and removed for s
 - When the migration is no longer relevant or required as the product use case changed.
 - The migration has to be superseded with another migration with a different logic.
 
-To stop and remove an in-progress batched background migration, you must:
+To stop and remove an inprogress batched background migration, you must:
 
 - In Release N, No-op the contents of the `#up` and `#down` methods of the scheduling database migration.
 
@@ -451,13 +454,13 @@ class BackfillNamespaceType < Gitlab::Database::Migration[2.1]
 end
 ```
 
-- In Release N, add a regular migration, to delete the existing batched migration.
-  Delete the existing batched background migration using the `delete_batched_background_migration` method at the
-  start of the `#up` method to ensure that any existing runs are cleaned up.
+- In Release N, add a regular migration, to delete the existing batched migration. Delete the existing batched background migration using the `delete_batched_background_migration` method at the start of the `#up` method to ensure that any existing runs are cleaned up.
 
 ```ruby
 class CleanupBackfillNamespaceType < Gitlab::Database::Migration[2.1]
   MIGRATION = "MyMigrationClass"
+  DELAY_INTERVAL = 2.minutes
+  BATCH_SIZE = 50_000
 
   restrict_gitlab_migration gitlab_schema: :gitlab_main
 
@@ -465,7 +468,9 @@ class CleanupBackfillNamespaceType < Gitlab::Database::Migration[2.1]
     delete_batched_background_migration(MIGRATION, :vulnerabilities, :id, [])
   end
 
-  def down; end
+  def down
+    delete_batched_background_migration(MIGRATION, :vulnerabilities, :id, [])
+  end
 end
 ```
 
@@ -483,7 +488,8 @@ Batched migrations scheduled with `queue_batched_background_migration` **must** 
 queue_batched_background_migration(
   'CopyColumnUsingBackgroundMigrationJob',
   TABLE_NAME,
-  'name', 'name_convert_to_text'
+  'name', 'name_convert_to_text',
+  job_interval: DELAY_INTERVAL
 )
 ```
 
@@ -590,6 +596,7 @@ as the batching strategy.
    ```ruby
    class BackfillNamespaceType < Gitlab::Database::Migration[2.1]
      MIGRATION = 'BackfillNamespaceType'
+     DELAY_INTERVAL = 2.minutes
 
      restrict_gitlab_migration gitlab_schema: :gitlab_main
 
@@ -597,7 +604,8 @@ as the batching strategy.
        queue_batched_background_migration(
          MIGRATION,
          :namespaces,
-         :id
+         :id,
+         job_interval: DELAY_INTERVAL
        )
      end
 
@@ -671,6 +679,7 @@ Database post-migration:
 ```ruby
 class ProjectsWithIssuesMigration < Gitlab::Database::Migration[2.1]
   MIGRATION = 'BatchProjectsWithIssues'
+  INTERVAL = 2.minutes
   BATCH_SIZE = 5000
   SUB_BATCH_SIZE = 500
   restrict_gitlab_migration gitlab_schema: :gitlab_main
@@ -681,6 +690,7 @@ class ProjectsWithIssuesMigration < Gitlab::Database::Migration[2.1]
       MIGRATION,
       :issues,
       :project_id,
+      job_interval: INTERVAL,
       batch_size: BATCH_SIZE,
       batch_class_name: 'LooseIndexScanBatchingStrategy', # Override the default batching strategy
       sub_batch_size: SUB_BATCH_SIZE
@@ -1189,43 +1199,6 @@ for more details.
    end
    ```
 
-1. If possible update the entire sub-batch in a single query
-   instead of updating each model separately.
-   This can be achieve in different ways, depending on the scenario.
-
-   - Generate an `UPDATE` query, and use `FROM` to join the tables
-   that provide the necessary values 
-   ([example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184051)).
-   - Generate an `UPDATE` query, and use `FROM(VALUES( ...))` to
-   pass values calculated beforehand
-   ([example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177993)).
-   - Pass all keys and values to `ActiveRelation#update`.
-
-   ```ruby
-   # good
-   def perform
-     each_sub_batch do |sub_batch|
-       connection.execute <<~SQL
-         UPDATE fork_networks
-         SET organization_id = projects.organization_id
-         FROM projects
-         WHERE fork_networks.id IN (#{sub_batch.pluck(:id)})
-         AND fork_networks.root_project_id = projects.id
-         AND fork_networks.organization_id IS NULL
-       SQL
-     end
-   end
-
-   # bad
-   def perform
-     each_sub_batch do |sub_batch|
-       sub_batch.each |fork_network|
-         fork_network.update!(organization_id: fork_network.root_project.organization_id)
-       end
-     end
-   end
-   ```
-
 ## Examples
 
 ### Routes use-case
@@ -1305,11 +1278,12 @@ background migration.
    end
    ```
 
-1. Update the created post-deployment migration with required batch sizes:
+1. Update the created post-deployment migration with required delay and batch sizes:
 
    ```ruby
    class QueueBackfillRoutesNamespaceId < Gitlab::Database::Migration[2.1]
      MIGRATION = 'BackfillRouteNamespaceId'
+     DELAY_INTERVAL = 2.minutes
      BATCH_SIZE = 1000
      SUB_BATCH_SIZE = 100
 
@@ -1320,6 +1294,7 @@ background migration.
          MIGRATION,
          :routes,
          :id,
+         job_interval: DELAY_INTERVAL,
          batch_size: BATCH_SIZE,
          sub_batch_size: SUB_BATCH_SIZE
        )
