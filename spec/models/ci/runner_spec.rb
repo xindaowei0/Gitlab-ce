@@ -1871,6 +1871,23 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       it { is_expected.not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
     end
+
+    context 'when many runners are created' do
+      let_it_be(:project_runners) { create_list(:ci_runner, 5, :project, projects: [project]) }
+      let_it_be(:group_runners) { create_list(:ci_runner, 5, :group, groups: [group]) }
+      let_it_be(:instance_runners) { create_list(:ci_runner, 5) }
+
+      let(:runners) { instance_runners + group_runners + project_runners }
+
+      # NOTE: It is important for runners to have (mostly) unique values, since these are used in same places
+      # as runner identifiers (namely in Prometheus metrics and Docker Machine executor machine identification)
+      it 'does not generate repeated short_sha values', :aggregate_failures do
+        expect(runners.map(&:short_sha).uniq).to match_array(runners.map(&:short_sha))
+        expect(project_runners.map(&:short_sha).uniq).to match_array(project_runners.map(&:short_sha))
+        expect(group_runners.map(&:short_sha).uniq).to match_array(group_runners.map(&:short_sha))
+        expect(instance_runners.map(&:short_sha).uniq).to match_array(instance_runners.map(&:short_sha))
+      end
+    end
   end
 
   it_behaves_like 'TokenAuthenticatable' do
