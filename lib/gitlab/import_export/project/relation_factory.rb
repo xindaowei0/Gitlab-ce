@@ -269,7 +269,19 @@ module Gitlab
 
         def max_relative_position
           Rails.cache.fetch("import:#{@importable.model_name.plural}:#{@importable.id}:hierarchy_max_issues_relative_position", expires_in: 24.hours) do
-            ::RelativePositioning.mover.context(Issue.in_projects(@importable.root_ancestor.all_projects).first)&.max_relative_position || ::Gitlab::RelativePositioning::START_POSITION
+            array_mapping_scope = ->(id_expression) { Issue.where(Issue.arel_table[:project_id].eq(id_expression)) }
+            finder_query = ->(_created_at_expression, id_expression) { Issue.where(Issue.arel_table[:id].eq(id_expression)) }
+
+            anchor_issue = Gitlab::Pagination::Keyset::InOperatorOptimization::QueryBuilder.new(
+              scope: Issue.order(:created_at, :id),
+              array_scope: @importable.root_ancestor.all_projects.select(:id),
+              array_mapping_scope: array_mapping_scope,
+              finder_query: finder_query
+            ).execute.limit(1).first
+
+            ::RelativePositioning
+               .mover
+               .context(anchor_issue)&.max_relative_position || 0
           end
         end
 
