@@ -215,3 +215,94 @@ services:
 | `min_gitlab_version` | string | Minimum required GitLab version (for example, `17.8`). If not set, available for all versions.                                                                |
 | `min_gitlab_version_for_free_access` | string | Minimum version for free access period (for example, `17.8`). If not set, available for all versions.                                                         |
 | `backend` | string | Name of the backend service hosting this feature, used as token audience claim (for example, `gitlab-ai-gateway`).                                          |
+
+
+### Environment-Specific Configuration Overrides
+
+To support safer testing of configuration changes, the Cloud Connector gem now supports **environment-specific overrides** for unit primitives. This allows you to modify settings in one environment (e.g., staging) without affecting production.
+
+#### Use Cases
+
+- Test new unit primitive configurations in **staging** without changing production behavior.
+- Enable **different add-ons or cut-off dates** in development.
+- Support **runtime feature flag toggling** without deployments.
+
+---
+
+### How It Works (Behind the Scenes)
+
+1. **YAML Structure and Environment Awareness**
+
+   The override configuration files follow a Rails-like convention. Each YAML file supports multiple environments using top-level keys such as `development`, `test`, `staging`, or `production`. Under each environment, overrides can be defined using the `unit_primitives` key.
+
+   Example structure:
+
+   ```yaml
+   staging:
+     unit_primitives:
+       duo_chat:
+         cut_off_date: 2025-12-31T00:00:00+00:00
+         add_ons:
+           - duo_staging
+   ```
+
+2. **Feature Flag Controlled Override**
+
+   The configuration override is only applied when the `:use_cloud_connector_override` feature flag is enabled. Configuration is evaluated per-environment and only applies in the environment section specified in the override file.
+
+3. **Configuration Is Already Wired Up**
+
+   The necessary initializer and `YamlDataLoader` logic are already in place. No additional setup is required to support this behavior.
+
+   #### Initializer Behavior
+
+   The Cloud Connector gem uses a lambda (`override_config`) to control whether environment-specific overrides should be loaded. This lambda checks the value of the feature flag and, if enabled, loads the appropriate section from the environment-specific YAML file. The file is only read once and cached in memory while the feature flag is active.
+
+   Example initializer snippet:
+
+   ```ruby
+   Gitlab::CloudConnector::Configuration.configure do |config|
+     cached_config = nil
+
+     config.override_config = lambda do
+       next unless Feature.enabled?(:use_cloud_connector_override, :instance, type: :ops)
+
+       cached_config ||= Rails.application.config_for(Rails.root.join('ee/config/cloud_connector.yml'))
+     end
+
+     config.memoize_data = false if Gitlab.staging?
+   end
+   ```
+
+   If needed, this initializer can be modified to change the configuration path, wrap the override with custom logic, or respond to additional feature flags or runtime signals.
+
+---
+
+### How to Override Configuration for Testing
+
+To apply environment-specific configuration overrides, edit one of the following files depending on the Rails client:
+
+- **GitLab Rails Monolith:**
+  `ee/config/cloud_connector.yml`
+  Use this file to test configuration behavior on GitLab.com or for self-managed models when testing in GitLab’s main codebase.
+
+- **CustomersDot:**
+  `config/cloud_connector.yml`
+  Use this file to test how configuration changes affect **Self-Managed** and **Dedicated** customers through the CustomersDot service.
+
+
+To test an override configuration for a unit primitive (e.g. `duo_chat`) in a specific environment (e.g. `staging`):
+
+1. Update the appropriate configuration file with overrides under the target environment section:
+
+   ```yaml
+   staging:
+     unit_primitives:
+       duo_chat:
+         add_ons:
+           - duo_nano
+   ```
+
+2. Ensure the `:use_cloud_connector_override` feature flag is enabled in staging.
+
+3. The override will take effect only in the specified environment, without impacting other environments.
