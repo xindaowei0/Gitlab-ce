@@ -16,9 +16,6 @@ import { GlFormGroup, GlFormInput, GlFormInputGroup, GlLink, GlTooltipDirective 
 import { uniqueId } from 'lodash';
 import { __, s__ } from '~/locale';
 
-const PREVIEW_COLOR_DEFAULT_CLASSES =
-  'gl-relative gl-w-7 gl-bg-subtle gl-rounded-tl-base gl-rounded-bl-base';
-
 export default {
   name: 'ColorPicker',
   components: {
@@ -69,17 +66,25 @@ export default {
         : s__('ColorPicker|Enter any hex color.');
     },
     previewColor() {
+      const defaultBorder = {
+        borderStyle: 'solid',
+        borderWidth: '1px',
+      };
+      const defaultBorderColor = 'var(--gl-control-border-color-default)';
+
       if (this.state) {
-        return { backgroundColor: this.value };
+        return {
+          ...defaultBorder,
+          backgroundColor: this.value,
+          borderColor: defaultBorderColor,
+        };
       }
+      const errorBorderColor = 'var(--gl-control-border-color-error)';
 
-      return {};
-    },
-    previewColorClasses() {
-      const borderStyle =
-        this.state === false ? 'gl-shadow-inner-1-red-500' : 'gl-shadow-inner-1-gray-400';
-
-      return `${PREVIEW_COLOR_DEFAULT_CLASSES} ${borderStyle}`;
+      return {
+        ...defaultBorder,
+        borderColor: this.state === false ? errorBorderColor : defaultBorderColor,
+      };
     },
     hasSuggestedColors() {
       return Object.keys(this.suggestedColors).length;
@@ -118,7 +123,11 @@ export default {
       >
         <!-- eslint-enable @gitlab/vue-require-i18n-attribute-strings -->
         <template #prepend>
-          <div :class="previewColorClasses" :style="previewColor" data-testid="color-preview">
+          <div
+            class="gl-relative gl-w-7 gl-rounded-bl-base gl-rounded-tl-base gl-bg-subtle"
+            :style="previewColor"
+            data-testid="color-preview"
+          >
             <gl-form-input
               :id="id"
               type="color"
