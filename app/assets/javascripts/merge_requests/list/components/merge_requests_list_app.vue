@@ -127,7 +127,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   inject: {
-    autocompleteAwardEmojisPath: { default: '' },
+    autocompleteAwardEmojisPat: { default: '' },
     fullPath: { default: '' },
     hasAnyMergeRequests: { default: false },
     hasScopedLabelsFeature: { default: false },
@@ -480,11 +480,7 @@ export default {
       );
     },
     sortOptions() {
-      return getSortOptions({
-        hasManualSort: false,
-        hasMergedDate: this.state === STATUS_MERGED,
-        hasDueDate: false,
-      });
+      return getSortOptions({ hasManualSort: false, hasMergedDate: this.state === STATUS_MERGED });
     },
     tabCounts() {
       const { openedMergeRequests, closedMergeRequests, mergedMergeRequests, allMergeRequests } =

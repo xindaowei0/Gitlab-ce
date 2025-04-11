@@ -72,7 +72,7 @@ export default {
       projectsLoadingError: false,
       sortKey: this.customSortKey ?? 'STORAGE_SIZE_DESC',
       initialSortBy: this.customSortKey ? null : 'storage',
-      enableSortableFields: !this.customSortKey,
+      sortableFields: { storage: !this.customSortKey },
     };
   },
   computed: {
@@ -116,6 +116,10 @@ export default {
       }
     },
     onSortChanged({ sortBy, sortDesc }) {
+      if (!this.sortableFields[sortBy]) {
+        return;
+      }
+
       const sortDir = sortDesc ? 'desc' : 'asc';
       const sortKey = `${convertToSnakeCase(sortBy)}_size_${sortDir}`.toUpperCase();
       this.sortKey = sortKey;
@@ -191,7 +195,7 @@ export default {
         :is-loading="$apollo.queries.projects.loading"
         :help-links="helpLinks"
         :sort-by="initialSortBy"
-        :enable-sortable-fields="enableSortableFields"
+        :sortable-fields="sortableFields"
         @sortChanged="onSortChanged"
       />
       <div class="gl-mt-5 gl-flex gl-justify-center">

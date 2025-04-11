@@ -24,13 +24,13 @@ module Mutations
               'position oldLine or newLine arguments are required'
           end
 
-          super
+          super(**args)
         end
 
         private
 
         def create_note_params(noteable, args)
-          super.merge({
+          super(noteable, args).merge({
             type: 'DiffNote',
             position: position(noteable, args),
             merge_request_diff_head_sha: args[:position][:head_sha]
