@@ -11,15 +11,9 @@ class PipelineNotificationWorker # rubocop:disable Scalability/IdempotentWorker
   data_consistency :delayed
 
   def perform(pipeline_id, args = {})
-    case args
-    when Hash
-      args = args.with_indifferent_access
-      ref_status = args[:ref_status]
-      recipients = args[:recipients]
-    else # TODO: backward compatible interface, can be removed in 12.10
-      recipients = args
-      ref_status = nil
-    end
+    args = args.with_indifferent_access
+    ref_status = args[:ref_status]
+    recipients = args[:recipients]
 
     pipeline = Ci::Pipeline.find_by_id(pipeline_id)
     return unless pipeline

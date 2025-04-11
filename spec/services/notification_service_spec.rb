@@ -3475,6 +3475,34 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
         let(:notification_trigger) { notification.review_requested_of_merge_request(merge_request, current_user, reviewer) }
       end
     end
+
+    describe '#aborted_merge_train' do
+      let(:merge_request) { build_stubbed(:merge_request) }
+
+      it 'sends emails to merge participants', :aggregate_failures do
+        notification.aborted_merge_train(merge_request, 'reason')
+
+        merge_request.merge_participants.each { |reviewer| should_email(reviewer) }
+        [
+          @u_watcher,
+          @u_participant_mentioned,
+          @subscriber,
+          @watcher_and_subscriber,
+          @u_guest_watcher,
+          @u_guest_custom,
+          @u_custom_global,
+          @unsubscriber,
+          @u_participating,
+          @u_disabled,
+          @u_lazy_participant
+        ].each { |user| should_not_email(user) }
+      end
+
+      it_behaves_like 'project emails are disabled' do
+        let(:notification_target)  { merge_request }
+        let(:notification_trigger) { notification.aborted_merge_train(merge_request, 'reason') }
+      end
+    end
   end
 
   describe 'Projects', :deliver_mails_inline do

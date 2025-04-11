@@ -814,6 +814,26 @@ class NotificationService
     end
   end
 
+  def aborted_merge_train(merge_request, reason)
+    recipients = merge_request.merge_participants
+
+    recipients = notifiable_users(
+      recipients, :subscription,
+      target: merge_request,
+      acting_user: merge_request.author,
+      custom_action: :aborted_merge_train
+    )
+
+    recipients.each do |recipient|
+      mailer.aborted_merge_train_email(
+        recipient.id,
+        merge_request.id,
+        merge_request.author.id, # TODO: recheck this
+        reason
+      ).deliver_later
+    end
+  end
+
   protected
 
   def new_resource_email(target, current_user, method)

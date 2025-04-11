@@ -41032,6 +41032,9 @@ msgstr ""
 msgid "Notify|Merge request %{merge_request} was merged"
 msgstr ""
 
+msgid "Notify|Merge request %{merge_request} was removed from the merge train"
+msgstr ""
+
 msgid "Notify|Merge request %{mr_link} was closed by %{closed_by}"
 msgstr ""
 
@@ -70826,6 +70829,9 @@ msgid "can not be true if shared runners are enabled"
 msgstr ""
 
 msgid "can only be changed by a group admin."
+msgstr ""
+
+msgid "can only be set for root group namespace"
 msgstr ""
 
 msgid "can only have a maximum of %{limit} active custom fields."
