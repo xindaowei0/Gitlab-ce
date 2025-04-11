@@ -4,12 +4,16 @@ import WorkItemTitle from '~/work_items/components/work_item_title.vue';
 
 describe('Work Item title', () => {
   let wrapper;
-  const mockTitle = 'Work Item title';
+  const mockTitle = 'Work Item title :smile:';
+  const mockTitleHtml =
+    'Work Item title <gl-emoji data-unicode-version="6.0" data-name="smile" title="grinning face with smiling eyes">😄</gl-emoji>';
+  const mockTitleText = 'Work Item title 😄';
 
   const createComponent = ({ isEditing = false, isModal = false } = {}) => {
     wrapper = shallowMountExtended(WorkItemTitle, {
       propsData: {
         title: mockTitle,
+        titleHtml: mockTitleHtml,
         isEditing,
         isModal,
       },
@@ -27,7 +31,7 @@ describe('Work Item title', () => {
 
     it('renders title', () => {
       expect(findTitle().exists()).toBe(true);
-      expect(findTitle().text()).toBe(mockTitle);
+      expect(findTitle().text()).toBe(mockTitleText);
     });
 
     it.each`

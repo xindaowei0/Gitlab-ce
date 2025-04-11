@@ -2,11 +2,15 @@
 import { uniqueId } from 'lodash';
 import { GlFormGroup, GlFormInput } from '@gitlab/ui';
 import { __ } from '~/locale';
+import SafeHtml from '~/vue_shared/directives/safe_html';
 
 export default {
   components: {
     GlFormGroup,
     GlFormInput,
+  },
+  directives: {
+    SafeHtml,
   },
   i18n: {
     titleLabel: __('Title (required)'),
@@ -14,6 +18,10 @@ export default {
   },
   props: {
     title: {
+      type: String,
+      required: true,
+    },
+    titleHtml: {
       type: String,
       required: true,
     },
@@ -67,6 +75,6 @@ export default {
     data-testid="work-item-title"
     class="gl-heading-1 !gl-m-0 gl-w-full"
   >
-    {{ title }}
+    <span v-safe-html="titleHtml"></span>
   </component>
 </template>
