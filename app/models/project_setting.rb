@@ -5,8 +5,11 @@ class ProjectSetting < ApplicationRecord
   include EachBatch
   include CascadingProjectSettingAttribute
   include Projects::SquashOption
+  include SafelyChangeColumnDefault
 
   ALLOWED_TARGET_PLATFORMS = %w[ios osx tvos watchos android].freeze
+
+  columns_changing_default :allow_composite_identities_to_run_pipelines
 
   belongs_to :project, inverse_of: :project_setting
 
