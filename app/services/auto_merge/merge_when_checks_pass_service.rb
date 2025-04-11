@@ -41,16 +41,13 @@ module AutoMerge
       end
     end
 
-    # availability_details are responsible for validating whether the service is available_for a merge request and sets
-    # an unavailable_reason if it is not
-    override :availability_details
-    def availability_details(merge_request)
+    override :available_for
+    def available_for?(merge_request)
       super do
-        default_reason = AutoMerge::AvailabilityCheck.error(unavailable_reason: :default)
-        next default_reason if merge_request.project.merge_trains_enabled?
-        next default_reason if merge_request.mergeable? && !merge_request.diff_head_pipeline_considered_in_progress?
+        next false if merge_request.project.merge_trains_enabled?
+        next false if merge_request.mergeable? && !merge_request.diff_head_pipeline_considered_in_progress?
 
-        AutoMerge::AvailabilityCheck.success
+        next true
       end
     end
 
