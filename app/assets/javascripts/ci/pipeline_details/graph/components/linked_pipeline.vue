@@ -126,6 +126,12 @@ export default {
         ? `${this.sourceJobName}: ${this.projectName}`
         : this.sourceJobName;
     },
+    downstreamTitleClass() {
+      if (this.downstreamTitle.match(/\s/, 'g')) {
+        return '';
+      }
+      return 'gl-break-all';
+    },
     graphqlPipelineId() {
       return convertToGraphQLId(TYPENAME_CI_PIPELINE, this.pipeline.id);
     },
@@ -300,7 +306,11 @@ export default {
         />
         <div v-else class="gl-pr-3"><gl-loading-icon size="sm" inline /></div>
         <div class="gl-flex gl-min-w-0 gl-flex-1 gl-flex-col">
-          <span class="gl-whitespace-normal" data-testid="downstream-title-content">
+          <span
+            class="gl-whitespace-normal"
+            :class="downstreamTitleClass"
+            data-testid="downstream-title-content"
+          >
             {{ downstreamTitle }}
           </span>
           <div class="gl-truncate">
