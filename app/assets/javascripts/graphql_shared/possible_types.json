@@ -153,6 +153,7 @@
     "PipelineExecutionPolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
+    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -170,6 +171,12 @@
   "PendingMemberInterface": [
     "PendingGroupMember",
     "PendingProjectMember"
+  ],
+  "PolicyFieldsUnion": [
+    "ApprovalPolicyFields",
+    "PipelineExecutionPolicyFieldsType",
+    "ScanExecutionPolicyFieldsType",
+    "VulnerabilityManagementPolicyFieldsType"
   ],
   "PipelineInterface": [
     "Pipeline",
