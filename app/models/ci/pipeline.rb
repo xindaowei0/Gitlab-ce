@@ -925,7 +925,13 @@ module Ci
     # rubocop: enable Metrics/CyclomaticComplexity
 
     def protected_ref?
-      strong_memoize(:protected_ref) { project.protected_for?(git_ref) }
+      strong_memoize(:protected_ref) do
+        if merge_request?
+          protected_for_merge_request?
+        else
+          project.protected_for?(source_ref_path)
+        end
+      end
     end
 
     def legacy_trigger
@@ -1547,6 +1553,15 @@ module Ci
           property: config_source
         }
       )
+    end
+
+    def protected_for_merge_request?
+      # return false unless Feature.enabled?(:protect_merge_request_pipelines, project)
+      return false unless merge_request?
+      return false unless project.protect_merge_request_pipelines?
+
+      project.protected_for?(merge_request.source_branch) &&
+        project.protected_for?(merge_request.target_branch)
     end
   end
 end

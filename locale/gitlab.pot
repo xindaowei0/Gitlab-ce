@@ -36343,6 +36343,9 @@ msgstr ""
 msgid "Make everyone on your team more productive regardless of their location. GitLab Geo creates read-only mirrors of your GitLab instance so you can reduce the time it takes to clone and fetch large repos."
 msgstr ""
 
+msgid "Make protected CI/CD variables available in merge requests. Protected variables are only exposed in merge requests if both the source and target branches are protected as well"
+msgstr ""
+
 msgid "Make sure you choose a strong, unique password."
 msgstr ""
 
@@ -37961,6 +37964,9 @@ msgid "MergeRequest|Error loading full diff. Please try again."
 msgstr ""
 
 msgid "MergeRequest|Failed to load the page"
+msgstr ""
+
+msgid "MergeRequest|Make Protected variables available in merge request pipelines"
 msgstr ""
 
 msgid "MergeRequest|No files found"
@@ -48833,6 +48839,9 @@ msgid "Protected Branch"
 msgstr ""
 
 msgid "Protected Branches"
+msgstr ""
+
+msgid "Protected CI/CD variables in merge requests"
 msgstr ""
 
 msgid "Protected Paths: requests"

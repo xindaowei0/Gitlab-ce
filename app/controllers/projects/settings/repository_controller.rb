@@ -135,7 +135,8 @@ module Projects
         [
           :issue_branch_template,
           :default_branch,
-          :autoclose_referenced_issues
+          :autoclose_referenced_issues,
+          :protect_merge_request_pipelines
         ]
       end
 

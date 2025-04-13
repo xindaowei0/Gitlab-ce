@@ -35,3 +35,5 @@
 
       - c.with_pagination do
         = paginate @protected_branches, theme: 'gitlab', params: { anchor: 'js-protected-branches-settings' }
+
+    = render 'protected_branches/protect_merge_request_pipelines', project: @project
