@@ -99,7 +99,7 @@ export default {
     return {
       isCreateModalVisible: false,
       isConfirmationModalVisible: false,
-      selectedWorkItemTypeName: convertTypeEnumToName(this.preselectedWorkItemType),
+      selectedWorkItemTypeName: this.preselectedWorkItemType,
       shouldDiscardDraft: false,
     };
   },
@@ -118,7 +118,7 @@ export default {
       if (this.selectedWorkItemTypeName && this.useVueRouter) {
         query += previousQueryParam ? '&' : '?';
         // eslint-disable-next-line @gitlab/require-i18n-strings
-        query += `type=${NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName]}`;
+        query += `type=${this.selectedWorkItemTypeName}`;
         previousQueryParam = true;
       }
       if (this.relatedItem) {
@@ -131,12 +131,14 @@ export default {
       return newWorkItemPath({
         fullPath: this.fullPath,
         isGroup: this.isGroup,
-        workItemTypeName: NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName],
+        workItemTypeName: this.selectedWorkItemTypeName,
         query: this.newWorkItemPathQuery,
       });
     },
     selectedWorkItemTypeLowercase() {
-      return WORK_ITEM_TYPE_NAME_LOWERCASE_MAP[this.selectedWorkItemTypeName];
+      return WORK_ITEM_TYPE_NAME_LOWERCASE_MAP[
+        convertTypeEnumToName(this.selectedWorkItemTypeName)
+      ];
     },
     newWorkItemButtonText() {
       return this.alwaysShowWorkItemTypeSelect && this.selectedWorkItemTypeName
@@ -168,10 +170,7 @@ export default {
     hideCreateModal() {
       this.$emit('hideModal');
       this.isCreateModalVisible = false;
-      this.resetSelectedWorkItemType();
-    },
-    resetSelectedWorkItemType() {
-      this.selectedWorkItemTypeName = convertTypeEnumToName(this.preselectedWorkItemType);
+      this.selectedWorkItemTypeName = this.preselectedWorkItemType;
     },
     showCreateModal(event) {
       if (Boolean(event) && isMetaClick(event)) {
@@ -204,7 +203,7 @@ export default {
       this.hideConfirmationModal();
     },
     handleDiscardDraft(modal) {
-      this.resetSelectedWorkItemType();
+      this.selectedWorkItemTypeName = this.preselectedWorkItemType;
 
       if (modal === 'createModal') {
         // This is triggered on the create modal when the user didn't update the form,
@@ -252,7 +251,7 @@ export default {
           name: ROUTES.new,
           query: {
             [RELATED_ITEM_ID_URL_QUERY_PARAM]: this.relatedItem?.id,
-            type: NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName],
+            type: this.selectedWorkItemTypeName,
           },
         });
       } else {
@@ -323,7 +322,7 @@ export default {
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"
         :title="title"
-        :preselected-work-item-type="selectedWorkItemTypeName"
+        :work-item-type-name="selectedWorkItemTypeName"
         :related-item="relatedItem"
         :should-discard-draft="shouldDiscardDraft"
         :namespace-full-name="namespaceFullName"
@@ -336,7 +335,7 @@ export default {
     </gl-modal>
     <create-work-item-cancel-confirmation-modal
       :is-visible="isConfirmationModalVisible"
-      :work-item-type="selectedWorkItemTypeName"
+      :work-item-type-name="selectedWorkItemTypeLowercase"
       @continueEditing="handleContinueEditing"
       @discardDraft="handleDiscardDraft('confirmModal')"
     />

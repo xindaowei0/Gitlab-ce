@@ -631,7 +631,7 @@ msgstr ""
 msgid "%{author} commented %{time}"
 msgstr ""
 
-msgid "%{author} has created a merge request that you can approve."
+msgid "%{author} has added you as an approver."
 msgstr ""
 
 msgid "%{author} requested to merge %{source_branch} %{copy_button} into %{target_branch} %{target_copy_button} %{created_at}"
@@ -1439,7 +1439,7 @@ msgstr ""
 msgid "%{strongStart}Tip:%{strongEnd} You can also %{linkStart}check out with merge request ID%{linkEnd}."
 msgstr ""
 
-msgid "%{strong_start}%{author}%{strong_end} has created a merge request that you can approve."
+msgid "%{strong_start}%{author}%{strong_end} has added you as an approver."
 msgstr ""
 
 msgid "%{strong_start}%{branch_count}%{strong_end} Branch"
@@ -2115,6 +2115,9 @@ msgid "A Jekyll site that uses Netlify for CI/CD instead of GitLab, but still wi
 msgstr ""
 
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
+msgstr ""
+
+msgid "A basic folder structure of Astro Starter Kit, to help you get started."
 msgstr ""
 
 msgid "A basic folder structure of a Laravel application, to help you get started."
@@ -5022,9 +5025,6 @@ msgstr ""
 msgid "AdminUsers|Cannot unblock LDAP blocked users"
 msgstr ""
 
-msgid "AdminUsers|Change access"
-msgstr ""
-
 msgid "AdminUsers|Cohorts"
 msgstr ""
 
@@ -5037,22 +5037,13 @@ msgstr ""
 msgid "AdminUsers|Confirm user %{username}?"
 msgstr ""
 
-msgid "AdminUsers|Could not load custom admin roles."
-msgstr ""
-
 msgid "AdminUsers|Could not load user group counts. Please refresh the page to try again."
 msgstr ""
 
 msgid "AdminUsers|Create"
 msgstr ""
 
-msgid "AdminUsers|Create admin role to populate this list."
-msgstr ""
-
 msgid "AdminUsers|Create service account"
-msgstr ""
-
-msgid "AdminUsers|Custom admin roles"
 msgstr ""
 
 msgid "AdminUsers|Deactivate"
@@ -6490,9 +6481,6 @@ msgstr ""
 msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions"
 msgstr ""
 
-msgid "AmazonQ|Create an Amazon Q Developer profile in the %{linkStart}Amazon Q Developer console.%{linkEnd}"
-msgstr ""
-
 msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
 msgstr ""
 
@@ -6518,6 +6506,9 @@ msgid "AmazonQ|Features are not available and cannot be turned on for any group,
 msgstr ""
 
 msgid "AmazonQ|Features are not available. However, any group, subgroup, or project can turn them on."
+msgstr ""
+
+msgid "AmazonQ|Get started"
 msgstr ""
 
 msgid "AmazonQ|GitLab Duo with Amazon Q"
@@ -6617,6 +6608,9 @@ msgid "AmazonQ|To completely remove GitLab Duo with Amazon Q, update the followi
 msgstr ""
 
 msgid "AmazonQ|Upgrade Java Maven application to Java 17"
+msgstr ""
+
+msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
 msgstr ""
 
 msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java."
@@ -6743,9 +6737,6 @@ msgid "An error occurred loading the project counts."
 msgstr ""
 
 msgid "An error occurred loading the projects. Please refresh the page to try again."
-msgstr ""
-
-msgid "An error occurred loading the tab counts."
 msgstr ""
 
 msgid "An error occurred previewing the blob"
@@ -7583,13 +7574,10 @@ msgstr ""
 msgid "Appearance was successfully updated."
 msgstr ""
 
-msgid "AppearanceSettings|Changes must be saved to appear."
-msgstr ""
-
 msgid "AppearanceSettings|Last edit"
 msgstr ""
 
-msgid "AppearanceSettings|Preview active settings:"
+msgid "AppearanceSettings|Preview last save:"
 msgstr ""
 
 msgid "Append the hostname of your GitLab instance to the status check name."
@@ -11558,9 +11546,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Allow composite identities to run pipelines"
-msgstr ""
-
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
@@ -11616,9 +11601,6 @@ msgid "CICD|Continuous deployment to production"
 msgstr ""
 
 msgid "CICD|Continuous deployment to production using timed incremental rollout"
-msgstr ""
-
-msgid "CICD|Controls whether AI agents can automatically run pipelines. When disabled, pipelines triggered by AI agents will require manual review and execution by a human user."
 msgstr ""
 
 msgid "CICD|Default (user membership and role)"
@@ -25269,9 +25251,6 @@ msgstr ""
 msgid "Everyone can contribute"
 msgstr ""
 
-msgid "Everything you need to create a GitLab Pages site using Astro"
-msgstr ""
-
 msgid "Everything you need to create a GitLab Pages site using Bridgetown"
 msgstr ""
 
@@ -29635,9 +29614,6 @@ msgstr ""
 msgid "GroupSAML|An error occurred resetting your SCIM token. Please try again."
 msgstr ""
 
-msgid "GroupSAML|Any Provider (Default)"
-msgstr ""
-
 msgid "GroupSAML|Are you sure you want to remove the SAML group link?"
 msgstr ""
 
@@ -29690,9 +29666,6 @@ msgid "GroupSAML|Generate a SCIM token to set up your System for Cross-Domain Id
 msgstr ""
 
 msgid "GroupSAML|Identifier"
-msgstr ""
-
-msgid "GroupSAML|Identity Provider"
 msgstr ""
 
 msgid "GroupSAML|Identity provider single sign-on URL"
@@ -29786,9 +29759,6 @@ msgid "GroupSAML|Users in this SAML group will be assigned a GitLab Duo Pro or G
 msgstr ""
 
 msgid "GroupSAML|Valid SAML Response"
-msgstr ""
-
-msgid "GroupSAML|When selected, group sync will only occur when both the SAML group name and provider match."
 msgstr ""
 
 msgid "GroupSAML|as %{access_level}"
@@ -30795,9 +30765,6 @@ msgid "Hostname"
 msgstr ""
 
 msgid "Hostname used in private commit emails. %{learn_more}"
-msgstr ""
-
-msgid "Hotspot indicator"
 msgstr ""
 
 msgid "Hour"
@@ -35559,12 +35526,6 @@ msgstr ""
 msgid "Learn more about GitLab"
 msgstr ""
 
-msgid "Learn more about Root Cause Analysis"
-msgstr ""
-
-msgid "Learn more about Root Cause Analysis in new tab"
-msgstr ""
-
 msgid "Learn more about Service Desk"
 msgstr ""
 
@@ -39796,9 +39757,6 @@ msgstr ""
 msgid "New branch unavailable"
 msgstr ""
 
-msgid "New chat conversation."
-msgstr ""
-
 msgid "New code quality findings"
 msgstr ""
 
@@ -40428,6 +40386,9 @@ msgstr ""
 msgid "No start date – %{dueDate}"
 msgstr ""
 
+msgid "No status"
+msgstr ""
+
 msgid "No suggestions found"
 msgstr ""
 
@@ -40756,9 +40717,6 @@ msgstr ""
 msgid "NotificationEvent|Merge request reviewers are changed"
 msgstr ""
 
-msgid "NotificationEvent|Merge request you're eligible to approve is created"
-msgstr ""
-
 msgid "NotificationEvent|Merge when pipeline succeeds"
 msgstr ""
 
@@ -40808,6 +40766,9 @@ msgid "NotificationEvent|Reopen issue"
 msgstr ""
 
 msgid "NotificationEvent|Reopen merge request"
+msgstr ""
+
+msgid "NotificationEvent|You are added as an approver on a merge request"
 msgstr ""
 
 msgid "NotificationLevel|Custom"
@@ -44772,9 +44733,6 @@ msgstr ""
 msgid "Pipelines|No trigger tokens have been created yet. Add one using the form above."
 msgstr ""
 
-msgid "Pipelines|Number of Pipelines"
-msgstr ""
-
 msgid "Pipelines|Owner"
 msgstr ""
 
@@ -44791,6 +44749,9 @@ msgid "Pipelines|Pipeline inputs now available!"
 msgstr ""
 
 msgid "Pipelines|Pipeline syntax is correct. %{linkStart}Learn more%{linkEnd}"
+msgstr ""
+
+msgid "Pipelines|Pipelines count"
 msgstr ""
 
 msgid "Pipelines|Project cache successfully reset."
@@ -45108,9 +45069,6 @@ msgstr ""
 msgid "Pipeline|Merged results pipeline runs on the contents of the merge request combined with the contents of the target branch."
 msgstr ""
 
-msgid "Pipeline|Minutes"
-msgstr ""
-
 msgid "Pipeline|New pipeline"
 msgstr ""
 
@@ -45151,6 +45109,9 @@ msgid "Pipeline|Run pipeline"
 msgstr ""
 
 msgid "Pipeline|Running"
+msgstr ""
+
+msgid "Pipeline|Seconds"
 msgstr ""
 
 msgid "Pipeline|Skipped"
@@ -48095,6 +48056,9 @@ msgstr ""
 msgid "ProjectTemplates|Android"
 msgstr ""
 
+msgid "ProjectTemplates|Astro Tailwind"
+msgstr ""
+
 msgid "ProjectTemplates|GitLab Cluster Management"
 msgstr ""
 
@@ -48135,9 +48099,6 @@ msgid "ProjectTemplates|Netlify/Plain HTML"
 msgstr ""
 
 msgid "ProjectTemplates|NodeJS Express"
-msgstr ""
-
-msgid "ProjectTemplates|Pages/Astro"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Bridgetown"
@@ -49539,9 +49500,6 @@ msgid "Quick help"
 msgstr ""
 
 msgid "Quick start guide"
-msgstr ""
-
-msgid "Quickly identify the root cause of an incident using AI-assisted analysis."
 msgstr ""
 
 msgid "README"
@@ -51289,9 +51247,6 @@ msgid "Roll up totals may reflect child items you don’t have access to."
 msgstr ""
 
 msgid "Rollback"
-msgstr ""
-
-msgid "Root Cause Analysis"
 msgstr ""
 
 msgid "Root Moved Permanently redirection response"
@@ -53656,7 +53611,7 @@ msgstr[1] ""
 msgid "Secrets"
 msgstr ""
 
-msgid "Secrets manager"
+msgid "Secrets represent sensitive information your CI job needs to complete work."
 msgstr ""
 
 msgid "Secrets|Actions"
@@ -54162,9 +54117,6 @@ msgid "SecurityInventory|DAST"
 msgstr ""
 
 msgid "SecurityInventory|DS"
-msgstr ""
-
-msgid "SecurityInventory|Group vulnerabilities"
 msgstr ""
 
 msgid "SecurityInventory|IaC"
@@ -63042,9 +62994,6 @@ msgstr ""
 msgid "Todos|assigned you"
 msgstr ""
 
-msgid "Todos|created a merge request you can approve"
-msgstr ""
-
 msgid "Todos|has requested access to %{what} %{which}"
 msgstr ""
 
@@ -63061,6 +63010,9 @@ msgid "Todos|requested an OKR update for %{which}"
 msgstr ""
 
 msgid "Todos|reviewed your merge request"
+msgstr ""
+
+msgid "Todos|set %{who} as an approver"
 msgstr ""
 
 msgid "Todos|you"
@@ -67446,9 +67398,6 @@ msgstr ""
 msgid "Webhooks|Mask portions of URL"
 msgstr ""
 
-msgid "Webhooks|Member approval events"
-msgstr ""
-
 msgid "Webhooks|Member events"
 msgstr ""
 
@@ -67537,9 +67486,6 @@ msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failu
 msgstr ""
 
 msgid "Webhooks|Trigger"
-msgstr ""
-
-msgid "Webhooks|URL is triggered when a member promotion request is queued, approved, or denied"
 msgstr ""
 
 msgid "Webhooks|URL preview"
@@ -68054,6 +68000,9 @@ msgid "Withdraw Access Request"
 msgstr ""
 
 msgid "Work Item type with id %{id} was not found"
+msgstr ""
+
+msgid "Work Item|Epic"
 msgstr ""
 
 msgid "Work in progress (open and unassigned)"
@@ -68676,9 +68625,6 @@ msgstr ""
 msgid "WorkItem|Related to"
 msgstr ""
 
-msgid "WorkItem|Related vulnerabilities"
-msgstr ""
-
 msgid "WorkItem|Remove"
 msgstr ""
 
@@ -68782,6 +68728,9 @@ msgid "WorkItem|Something went wrong when fetching iterations. Please try again.
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching labels. Please try again."
+msgstr ""
+
+msgid "WorkItem|Something went wrong when fetching status. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching work item types. Please try again"
@@ -70016,9 +69965,6 @@ msgstr ""
 msgid "You need permission."
 msgstr ""
 
-msgid "You need the Developer, Maintainer or Owner role in the project or group and in the security policy project."
-msgstr ""
-
 msgid "You need to do this before %{grace_period_deadline}."
 msgstr ""
 
@@ -70852,9 +70798,6 @@ msgstr ""
 msgid "can only be changed by a group admin."
 msgstr ""
 
-msgid "can only be set for root group namespace"
-msgstr ""
-
 msgid "can only have a maximum of %{limit} active custom fields."
 msgstr ""
 
@@ -71437,9 +71380,6 @@ msgstr ""
 msgid "does not match dast_site_validation.project"
 msgstr ""
 
-msgid "does not match the name of the predefined control."
-msgstr ""
-
 msgid "does not support select options."
 msgstr ""
 
@@ -71778,9 +71718,6 @@ msgid "is not one of"
 msgstr ""
 
 msgid "is not part of the given organization"
-msgstr ""
-
-msgid "is not valid."
 msgstr ""
 
 msgid "is not valid. The iteration group has to match the iteration cadence group."
