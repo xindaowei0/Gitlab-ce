@@ -34,6 +34,13 @@ describe('Project creation form fields component', () => {
   const findProjectNameInput = () => wrapper.findByTestId('project-name-input');
   const findProjectSlugInput = () => wrapper.findByTestId('project-slug-input');
   const findNamespaceSelect = () => wrapper.findComponent(NewProjectDestinationSelect);
+  const findDeploymentTargetSelect = () => wrapper.findByTestId('project-namespace-group');
+
+  describe('form', () => {
+    it('renders the optional deployment target select', () => {
+      expect(findDeploymentTargetSelect().exists()).toBe(true);
+    });
+  });
 
   it('updates project slug according to a project name', async () => {
     // NOTE: vue3 test needs the .setValue(value) and the vm.$emit('input'),
