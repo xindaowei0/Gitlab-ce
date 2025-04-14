@@ -16,6 +16,7 @@ title: Objectives and key results (OKR)
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103355) in GitLab 15.6 [with a flag](../administration/feature_flags.md) named `okrs_mvc`. Disabled by default.
+- [Moved]()[to the flag](../administration/feature_flags.md) named `okrs_work_items` feature flag to control this feature. Disabled by default.
 
 {{< /history >}}
 
@@ -332,6 +333,7 @@ Alternatively, use the `/promote_to objective` [quick action](project/quick_acti
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags.md) named `okrs_mvc`. For current flag state, see the top of this page.
+- [Moved]()[to the flag](../administration/feature_flags.md) named `okrs_work_items` feature flag to control this feature. Disabled by default.
 
 {{< /history >}}
 
@@ -521,6 +523,7 @@ To reorder them, drag them around.
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422761) in GitLab 16.4 [with a flag](../administration/feature_flags.md) named `okr_checkin_reminders`. Disabled by default.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
+- [Moved]()[to the flag](../administration/feature_flags.md) named `okrs_work_items` feature flag to control this feature. Disabled by default.
 
 {{< /history >}}
 

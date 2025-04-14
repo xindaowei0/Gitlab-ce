@@ -10,11 +10,11 @@ module Types
     end
 
     value 'OBJECTIVE', value: 'objective',
-      description: 'Objective issue type. Available only when feature flag `okrs_mvc` is enabled.',
+      description: 'Objective issue type. Available only when feature flag `okrs_work_items` is enabled.',
       experiment: { milestone: '15.6' }
 
     value 'KEY_RESULT', value: 'key_result',
-      description: 'Key Result issue type. Available only when feature flag `okrs_mvc` is enabled.',
+      description: 'Key Result issue type. Available only when feature flag `okrs_work_items` is enabled.',
       experiment: { milestone: '15.7' }
     value 'EPIC', value: 'epic',
       description: 'Epic issue type. ' \
