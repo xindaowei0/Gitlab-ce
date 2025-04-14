@@ -25,9 +25,7 @@ module Ci
       expires_at: :compute_token_expiration,
       format_with_prefix: :prefix_for_new_and_legacy_runner,
       routable_token: {
-        if: ->(token_owner_record) {
-          token_owner_record.owner && Feature.enabled?(:routable_runner_token, token_owner_record.owner)
-        },
+        if: ->(token_owner_record) { token_owner_record.owner },
         payload: {
           o: ->(token_owner_record) { token_owner_record.owner.try(:organization_id) },
           g: ->(token_owner_record) { token_owner_record.group_type? ? token_owner_record.sharding_key_id : nil },
@@ -497,21 +495,27 @@ module Ci
       ensure_runner_queue_value == value if value.present?
     end
 
-    def heartbeat(creation_state: nil)
+    def heartbeat
       ##
       # We can safely ignore writes performed by a runner heartbeat. We do
       # not want to upgrade database connection proxy to use the primary
       # database after heartbeat write happens.
       #
       ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
-        values = { contacted_at: Time.current }
-        values[:creation_state] = creation_state if creation_state.present?
+        values = { contacted_at: Time.current, creation_state: :finished }
 
         merge_cache_attributes(values)
 
         # We save data without validation, it will always change due to `contacted_at`
         update_columns(values) if persist_cached_data?
       end
+    end
+
+    def clear_heartbeat
+      cleared_attributes = { contacted_at: nil }
+
+      merge_cache_attributes(cleared_attributes)
+      update_columns(cleared_attributes)
     end
 
     def pick_build!(build)

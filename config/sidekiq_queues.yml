@@ -249,8 +249,6 @@
   - 1
 - - compliance_management_chain_of_custody_report
   - 1
-- - compliance_management_compliance_framework_project_compliance_statuses_removal
-  - 1
 - - compliance_management_compliance_framework_project_requirement_statuses_export_mailer
   - 1
 - - compliance_management_framework_export_mailer
@@ -832,8 +830,6 @@
 - - search_zoekt_default_branch_changed
   - 1
 - - search_zoekt_delete_project_event
-  - 1
-- - search_zoekt_force_update_overprovisioned_index_event
   - 1
 - - search_zoekt_index_mark_as_pending_eviction_event
   - 1

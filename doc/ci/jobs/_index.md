@@ -334,7 +334,7 @@ One or more `: [...]`, `X Y`, `X/Y`, or `X\Y` sequences are removed from the **e
 of job names only. Matching substrings found at the beginning or in the middle of
 job names are not removed.
 
-## Retry jobs
+## Retry a job
 
 You can retry a job after it completes, regardless of its final state (failed, success, or canceled).
 
@@ -343,17 +343,6 @@ When you retry a job:
 - A new job instance is created with a new job ID.
 - The job runs with the same parameters and variables as the original job.
 - If the job produces artifacts, new artifacts are created and stored.
-- The new job associates with the user who initiated the retry, not the user who created the original pipeline.
-- Any subsequent jobs that were previously skipped are reassigned to the user who initiated the retry.
-
-When you retry a [trigger job](../yaml/_index.md#trigger) that triggers a downstream pipeline:
-
-- The trigger job generates a new downstream pipeline.
-- The downstream pipeline also associates with the user who initiated the retry.
-- The downstream pipeline runs with the configuration that exists at the time of the retry,
-  which might be different from the original run.
-
-### Retry a job
 
 Prerequisites:
 
@@ -388,17 +377,17 @@ If a pipeline has multiple failed or canceled jobs, you can retry all of them at
    - Go to a merge request and select the **Pipelines** tab.
 1. For the pipeline with failed or canceled jobs, select **Retry all failed or canceled jobs** ({{< icon name="retry" >}}).
 
-## Cancel jobs
+## Cancel a job
 
-You can cancel a CI/CD job that hasn't completed yet.
+You can cancel a CI/CD job depending on its current state and the runner's capabilities.
 
-When you cancel a job, what happens next depends on its state and the GitLab Runner version:
+When you cancel a job, what happens next depends on the job state and runner capabilities:
 
-- For jobs that haven't started executing yet, the job is canceled immediately.
-- For running jobs:
-  - For GitLab Runner 16.10 and later with GitLab 17.0 and later, the job is marked as `canceling` while the runner runs the job's [`after_script`](../yaml/_index.md#after_script).
-    When `after_script` completes, the job is marked as `canceled`.
-  - For GitLab Runner 16.9 and earlier with GitLab 16.11 and earlier, the job is `canceled` immediately without running `after_script`.
+- For a `pending` job (not yet executing), the job is canceled immediately.
+- For a `running` job:
+  - If the runner supports graceful cancellation, the job enters the `canceling` state.
+    The runner can complete its [`after_script`](../yaml/_index.md#after_script) before the job is marked as `canceled`.
+  - If the runner doesn't support graceful cancellation, the job moves to the `canceled` state immediately.
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
@@ -407,7 +396,7 @@ stateDiagram-v2
     accDescr: Shows possible state transitions for CI/CD jobs, including cancellation paths.
 
     direction TB
-    state if_versions <>
+    state if_graceful <>
     [*] --> pending: Job created
     pending --> canceled: Cancel requested
     canceled --> [*]
@@ -416,15 +405,12 @@ stateDiagram-v2
     success --> [*]
     running --> failed: Job fails
     failed --> [*]
-    running --> if_versions: Cancel requested
-    if_versions --> canceling: GitLab 17.0 and later with GitLab Runner 16.10 and later
-    if_versions --> canceled: GitLab 16.11 and earlier with GitLab Runner 16.9 and earlier
-    canceling --> canceled: after_script complete
+    running --> if_graceful: Cancel requested
+    if_graceful --> canceling: Runner supports graceful cancellation
+    if_graceful --> canceled: Runner doesn't support graceful cancellation
+    canceling --> canceled: Graceful cancellation complete
+    note right of if_graceful: Does the runner support graceful cancellation?
 ```
-
-If you need to cancel a job immediately without waiting for the `after_script`, use [force cancel](#force-cancel-a-job).
-
-### Cancel a job
 
 Prerequisites:
 
@@ -469,24 +455,23 @@ You can cancel all jobs in a running pipeline at once.
 
 {{< /history >}}
 
-If you don't want to wait for `after_script` to finish or a job is unresponsive, you can force cancel it.
-Force cancel immediately moves a job from the `canceling` state to `canceled`.
-
-When you force cancel a job, the [job token](ci_job_token.md) is immediately revoked.
-If the runner is still executing the job, it loses access to GitLab.
-The runner aborts the job without waiting for `after_script` to complete.
+If a job is stuck in the `canceling` state, you can force it to the `canceled` state.
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
-- The job must be in the `canceling` state, which requires:
-  - GitLab 17.0 and later.
-  - GitLab Runner 16.10 and later.
 
 To force cancel a job:
 
-1. Go to the job's log page.
-1. In the upper-right corner, select **Force cancel**.
+- From the job log, select **Force cancel**.
+
+{{< alert type="warning" >}}
+
+When you force cancel a job, the [job token](ci_job_token.md) is revoked.
+If the runner is still trying to execute the job, it loses access to GitLab.
+The runner aborts the job without waiting for `after_script` to complete.
+
+{{< /alert >}}
 
 ## Troubleshoot a failed job
 

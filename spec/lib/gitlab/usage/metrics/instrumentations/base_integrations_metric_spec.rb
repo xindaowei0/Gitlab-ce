@@ -7,16 +7,18 @@ RSpec.describe Gitlab::Usage::Metrics::Instrumentations::BaseIntegrationsMetric,
   it "raises an exception if options are not present" do
     expect do
       described_class.new(options: {}, time_frame: 'all')
-    end.to raise_error(ArgumentError, %r{^'type' option is required})
+    end.to raise_error(ArgumentError, %r{^Type must be one of})
   end
 
-  it "is not available if options have an invalid value" do
-    available = described_class.new(options: { type: 'blahblah' }, time_frame: 'all').available?
-    expect(available).to be(false)
+  it "raises an exception if options have an invalid value" do
+    expect do
+      described_class.new(options: { type: 'blahblah' }, time_frame: 'all')
+    end.to raise_error(ArgumentError, %r{^Invalid type blahblah. Type must be one of})
   end
 
-  it "is available when options have a valid value" do
-    available = described_class.new(options: { type: 'pivotaltracker' }, time_frame: 'all').available?
-    expect(available).to be(true)
+  it "raises no exceptions when options have a valid value" do
+    expect do
+      described_class.new(options: { type: 'pivotaltracker' }, time_frame: 'all')
+    end.not_to raise_error
   end
 end

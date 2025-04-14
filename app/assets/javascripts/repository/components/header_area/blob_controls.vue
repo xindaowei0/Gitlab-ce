@@ -277,11 +277,7 @@ export default {
 };
 </script>
 <template>
-  <div
-    v-if="showBlobControls"
-    class="gl-flex gl-flex-wrap gl-items-center gl-gap-3"
-    data-testid="blob-controls"
-  >
+  <div v-if="showBlobControls" class="gl-flex gl-flex-wrap gl-items-center gl-gap-3">
     <open-mr-badge
       v-if="glFeatures.filterBlobPath"
       :project-path="projectPath"

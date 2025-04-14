@@ -28,8 +28,6 @@ class ApplicationSetting < ApplicationRecord
     lock_pypi_package_requests_forwarding
   ], remove_with: '18.1', remove_after: '2025-05-20'
 
-  ignore_column :duo_nano_features_enabled, remove_with: '18.1', remove_after: '2025-06-19'
-
   KROKI_URL_ERROR_MESSAGE = 'Please check your Kroki URL setting in ' \
     'Admin area > Settings > General > Kroki'
 
@@ -462,8 +460,6 @@ class ApplicationSetting < ApplicationRecord
 
   validate :check_valid_runner_registrars
 
-  validate :snowplow_and_product_usage_data_are_mutually_exclusive
-
   validate :terms_exist, if: :enforce_terms?
 
   validates :external_authorization_service_default_label,
@@ -684,8 +680,7 @@ class ApplicationSetting < ApplicationRecord
   validates :clickhouse, json_schema: { filename: "application_setting_clickhouse" }
 
   jsonb_accessor :service_ping_settings,
-    gitlab_environment_toolkit_instance: [:boolean, { default: false }],
-    gitlab_product_usage_data_enabled: [:boolean, { default: true }]
+    gitlab_environment_toolkit_instance: [:boolean, { default: false }]
 
   jsonb_accessor :rate_limits_unauthenticated_git_http,
     throttle_unauthenticated_git_http_enabled: [:boolean, { default: false }],
@@ -864,12 +859,6 @@ class ApplicationSetting < ApplicationRecord
     organization_cluster_agent_authorization_enabled: [:boolean, { default: false }]
 
   validates :cluster_agents, json_schema: { filename: 'application_setting_cluster_agents' }
-
-  jsonb_accessor :database_reindexing,
-    reindexing_minimum_index_size: [::Gitlab::Database::Type::JsonbInteger.new, { default: 1.gigabyte }],
-    reindexing_minimum_relative_bloat_size: [:float, { default: 0.2 }]
-
-  validates :database_reindexing, json_schema: { filename: "application_setting_database_reindexing" }
 
   attr_encrypted :external_auth_client_key, encryption_options_base_32_aes_256_gcm
   attr_encrypted :external_auth_client_key_pass, encryption_options_base_32_aes_256_gcm
@@ -1160,15 +1149,6 @@ class ApplicationSetting < ApplicationRecord
       :kroki_url,
       "is not valid. #{e}"
     )
-  end
-
-  def snowplow_and_product_usage_data_are_mutually_exclusive
-    return unless gitlab_product_usage_data_enabled_changed? || snowplow_enabled_changed?
-    return unless snowplow_enabled && gitlab_product_usage_data_enabled
-
-    message = _('Snowplow tracking and Product event tracking cannot be enabled at the same time. ' \
-      'Please disable one of them.')
-    errors.add(:base, message)
   end
 
   def validate_url(parsed_url, name, error_message)
