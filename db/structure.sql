@@ -796,77 +796,6 @@ RETURN NULL;
 END
 $$;
 
-CREATE FUNCTION sync_organization_push_rules_on_delete() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-  BEGIN
-    IF (OLD.organization_id IS NOT NULL AND OLD.is_sample = true) THEN
-      DELETE FROM organization_push_rules WHERE organization_id = OLD.organization_id;
-    END IF;
-    RETURN OLD;
-  END;
-$$;
-
-CREATE FUNCTION sync_organization_push_rules_on_insert_update() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
- BEGIN
-    IF (NEW.organization_id IS NOT NULL AND NEW.is_sample = TRUE) THEN
-      INSERT INTO organization_push_rules (
-        organization_id,
-        max_file_size,
-        member_check,
-        prevent_secrets,
-        reject_unsigned_commits,
-        commit_committer_check,
-        deny_delete_tag,
-        reject_non_dco_commits,
-        commit_committer_name_check,
-        commit_message_regex,
-        branch_name_regex,
-        commit_message_negative_regex,
-        author_email_regex,
-        file_name_regex,
-        created_at,
-        updated_at
-      ) VALUES (
-        NEW.organization_id,
-        NEW.max_file_size,
-        NEW.member_check,
-        NEW.prevent_secrets,
-        NEW.reject_unsigned_commits,
-        NEW.commit_committer_check,
-        NEW.deny_delete_tag,
-        NEW.reject_non_dco_commits,
-        NEW.commit_committer_name_check,
-        NEW.commit_message_regex,
-        NEW.branch_name_regex,
-        NEW.commit_message_negative_regex,
-        NEW.author_email_regex,
-        NEW.file_name_regex,
-        NEW.created_at,
-        NEW.updated_at
-      )
-      ON CONFLICT (organization_id) DO UPDATE SET
-        max_file_size = NEW.max_file_size,
-        member_check = NEW.member_check,
-        prevent_secrets = NEW.prevent_secrets,
-        reject_unsigned_commits = NEW.reject_unsigned_commits,
-        commit_committer_check = NEW.commit_committer_check,
-        deny_delete_tag = NEW.deny_delete_tag,
-        reject_non_dco_commits = NEW.reject_non_dco_commits,
-        commit_committer_name_check = NEW.commit_committer_name_check,
-        commit_message_regex = NEW.commit_message_regex,
-        branch_name_regex = NEW.branch_name_regex,
-        commit_message_negative_regex = NEW.commit_message_negative_regex,
-        author_email_regex = NEW.author_email_regex,
-        file_name_regex = NEW.file_name_regex,
-        updated_at = NEW.updated_at;
-    END IF;
-   RETURN NEW;
-  END;
- $$;
-
 CREATE FUNCTION sync_redirect_routes_namespace_id() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -8071,7 +8000,6 @@ CREATE TABLE ai_settings (
     duo_workflow_service_account_user_id bigint,
     duo_workflow_oauth_application_id bigint,
     duo_nano_features_enabled boolean,
-    enabled_instance_verbose_ai_logs boolean,
     CONSTRAINT check_3cf9826589 CHECK ((char_length(ai_gateway_url) <= 2048)),
     CONSTRAINT check_a02bd8868c CHECK ((char_length(amazon_q_role_arn) <= 2048)),
     CONSTRAINT check_singleton CHECK ((singleton IS TRUE))
@@ -20022,8 +19950,7 @@ CREATE TABLE pipl_users (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     initial_email_sent_at timestamp with time zone,
-    last_access_from_pipl_country_at timestamp with time zone NOT NULL,
-    state smallint DEFAULT 0 NOT NULL
+    last_access_from_pipl_country_at timestamp with time zone NOT NULL
 );
 
 CREATE TABLE plan_limits (
@@ -21430,7 +21357,7 @@ CREATE TABLE project_settings (
     pages_primary_domain text,
     extended_prat_expiry_webhooks_execute boolean DEFAULT false NOT NULL,
     merge_request_title_regex text,
-    protect_merge_request_pipelines boolean DEFAULT false NOT NULL,
+    auto_duo_code_review boolean DEFAULT false NOT NULL,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
     CONSTRAINT check_3ca5cbffe6 CHECK ((char_length(issue_branch_template) <= 255)),
@@ -41846,10 +41773,6 @@ CREATE TRIGGER trigger_projects_parent_id_on_insert AFTER INSERT ON projects FOR
 CREATE TRIGGER trigger_projects_parent_id_on_update AFTER UPDATE ON projects FOR EACH ROW WHEN ((old.namespace_id IS DISTINCT FROM new.namespace_id)) EXECUTE FUNCTION insert_projects_sync_event();
 
 CREATE TRIGGER trigger_sync_issues_dates_with_work_item_dates_sources AFTER INSERT OR UPDATE OF start_date, due_date ON work_item_dates_sources FOR EACH ROW EXECUTE FUNCTION sync_issues_dates_with_work_item_dates_sources();
-
-CREATE TRIGGER trigger_sync_organization_push_rules_delete BEFORE DELETE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_organization_push_rules_on_delete();
-
-CREATE TRIGGER trigger_sync_organization_push_rules_insert_update AFTER INSERT OR UPDATE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_organization_push_rules_on_insert_update();
 
 CREATE TRIGGER trigger_sync_redirect_routes_namespace_id BEFORE INSERT OR UPDATE ON redirect_routes FOR EACH ROW WHEN ((new.namespace_id IS NULL)) EXECUTE FUNCTION sync_redirect_routes_namespace_id();
 

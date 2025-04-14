@@ -126,7 +126,7 @@ export default {
         this.todo.action === TODO_ACTION_TYPE_APPROVAL_REQUIRED ||
         this.todo.action === TODO_ACTION_TYPE_ADDED_APPROVER
       ) {
-        name = s__('Todos|created a merge request you can approve');
+        name = sprintf(s__('Todos|set %{who} as an approver'), { who: this.actionSubject });
       }
 
       if (this.todo.action === TODO_ACTION_TYPE_UNMERGEABLE) {

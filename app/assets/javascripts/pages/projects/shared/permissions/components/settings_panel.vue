@@ -330,6 +330,10 @@ export default {
       required: false,
       default: false,
     },
+    mergeRequestReviewersSettingsPath: {
+      type: String,
+      required: true,
+    },
   },
   data() {
     const defaults = {
@@ -1110,6 +1114,25 @@ export default {
           name="project[project_setting_attributes][duo_features_enabled]"
           data-testid="duo_features_enabled_toggle"
         />
+        <div v-if="duoFeaturesEnabled" class="gl-mt-2 gl-text-secondary">
+          <ul class="gl-mb-0">
+            <li>
+              <gl-sprintf
+                :message="
+                  s__(
+                    'ProjectSettings|Duo Code Review is enabled for merge requests. %{linkStart}Configure%{linkEnd}',
+                  )
+                "
+              >
+                <template #link="{ content }">
+                  <gl-link :href="mergeRequestReviewersSettingsPath" target="_blank">{{
+                    content
+                  }}</gl-link>
+                </template>
+              </gl-sprintf>
+            </li>
+          </ul>
+        </div>
         <div
           v-if="amazonQAvailable"
           class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7"

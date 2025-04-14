@@ -476,7 +476,9 @@ module ProjectsHelper
       environmentsHelpPath: help_page_path('ci/environments/_index.md'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags.md'),
       releasesHelpPath: help_page_path('user/project/releases/_index.md'),
-      infrastructureHelpPath: help_page_path('user/infrastructure/_index.md')
+      infrastructureHelpPath: help_page_path('user/infrastructure/_index.md'),
+      mergeRequestReviewersSettingsPath: project_settings_merge_requests_path(project,
+        anchor: 'merge-request-reviewers-settings')
     }
   end
 
