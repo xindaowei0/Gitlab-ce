@@ -2,7 +2,7 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Error Tracking settings API
+title: Error tracking settings API
 ---
 
 {{< details >}}
@@ -12,12 +12,12 @@ title: Error Tracking settings API
 
 {{< /details >}}
 
-## Error Tracking project settings
+## Error tracking project settings
 
-The project settings API allows you to retrieve the [Error Tracking](../operations/error_tracking.md)
+The project settings API allows you to retrieve the [Error tracking](../operations/error_tracking.md)
 settings for a project. Only for users with Maintainer role for the project.
 
-### Get Error Tracking settings
+### Get Error tracking settings
 
 ```plaintext
 GET /projects/:id/error_tracking/settings
@@ -44,7 +44,7 @@ Example response:
 }
 ```
 
-### Create Error Tracking settings
+### Create Error tracking settings
 
 {{< history >}}
 
@@ -52,7 +52,7 @@ Example response:
 
 {{< /history >}}
 
-The API allows you to create Error Tracking settings for a project. Only for users with Maintainer role for
+The API allows you to create Error tracking settings for a project. Only for users with Maintainer role for
 the project.
 
 {{< alert type="note" >}}
@@ -92,9 +92,9 @@ Example response:
 }
 ```
 
-### Enable or disable the Error Tracking project settings
+### Enable or disable the Error tracking project settings
 
-The API allows you to enable or disable the Error Tracking settings for a project. Only for users with the
+The API allows you to enable or disable the Error tracking settings for a project. Only for users with the
 Maintainer role for the project.
 
 ```plaintext
@@ -124,7 +124,7 @@ Example response:
 }
 ```
 
-## Error Tracking client keys
+## Error tracking client keys
 
 For [integrated error tracking](https://gitlab.com/gitlab-org/gitlab/-/issues/329596) feature. Only for users with the
 Maintainer role for the project.

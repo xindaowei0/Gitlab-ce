@@ -64,7 +64,7 @@ Additionally, the following project features can have different visibility level
 - Snippets
 - Pages
 - Operations
-- Metrics Dashboard
+- Metrics dashboard
 
 These features can be set to "Everyone with Access" or "Only Project Members".
 They make sense only for public or internal projects because private projects

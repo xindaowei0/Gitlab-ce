@@ -65,7 +65,7 @@ To delete an SSH key in your instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
-1. Select the **SSH Keys** tab.
+1. Select the **SSH keys** tab.
 1. Next to the SSH key, select **Delete**.
 
 The SSH key is deleted and the user is notified.
@@ -78,4 +78,4 @@ To view information about GPG keys in your instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
-1. Select the **GPG Keys** tab.
+1. Select the **GPG keys** tab.

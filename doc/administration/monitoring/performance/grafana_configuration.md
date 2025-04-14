@@ -35,7 +35,7 @@ GitLab sidebar:
 1. Configure the **Grafana URL**. Enter the full URL of the Grafana instance.
 1. Select **Save changes**.
 
-GitLab displays your link in the **Admin** area under **Monitoring > Metrics Dashboard**.
+GitLab displays your link in the **Admin** area under **Monitoring > Metrics dashboard**.
 
 ## Required Scopes
 

@@ -17492,7 +17492,7 @@ paths:
       operationId: deleteApiV4ProjectsIdErrorTrackingClientKeysKeyId
   "/api/v4/projects/{id}/error_tracking/settings":
     get:
-      summary: Get Error Tracking settings
+      summary: Get Error tracking settings
       description: Get error tracking settings for the project. This feature was introduced
         in GitLab 12.7.
       produces:
@@ -17506,15 +17506,15 @@ paths:
         required: true
       responses:
         '200':
-          description: Get Error Tracking settings
+          description: Get Error tracking settings
           schema:
             "$ref": "#/definitions/API_Entities_ErrorTracking_ProjectSetting"
       tags:
       - error_tracking_project_settings
       operationId: getApiV4ProjectsIdErrorTrackingSettings
     patch:
-      summary: Enable or disable the Error Tracking project settings
-      description: The API allows you to enable or disable the Error Tracking settings
+      summary: Enable or disable the Error tracking project settings
+      description: The API allows you to enable or disable the Error tracking settings
         for a project.Only for users with the Maintainer role for the project.
       produces:
       - application/json
@@ -17534,7 +17534,7 @@ paths:
           "$ref": "#/definitions/patchApiV4ProjectsIdErrorTrackingSettings"
       responses:
         '200':
-          description: Enable or disable the Error Tracking project settings
+          description: Enable or disable the Error tracking project settings
           schema:
             "$ref": "#/definitions/API_Entities_ErrorTracking_ProjectSetting"
         '400':
@@ -17547,9 +17547,9 @@ paths:
       - error_tracking_project_settings
       operationId: patchApiV4ProjectsIdErrorTrackingSettings
     put:
-      summary: Update Error Tracking project settings. Available in GitLab 15.10 and
+      summary: Update Error tracking project settings. Available in GitLab 15.10 and
         later.
-      description: Update Error Tracking settings for a project. Only for users with
+      description: Update Error tracking settings for a project. Only for users with
         Maintainer role for the project.
       produces:
       - application/json
@@ -17569,7 +17569,7 @@ paths:
           "$ref": "#/definitions/putApiV4ProjectsIdErrorTrackingSettings"
       responses:
         '200':
-          description: Update Error Tracking project settings. Available in GitLab
+          description: Update Error tracking project settings. Available in GitLab
             15.10 and later.
           schema:
             "$ref": "#/definitions/API_Entities_ErrorTracking_ProjectSetting"
@@ -43524,8 +43524,6 @@ definitions:
         type: string
       repository_storage:
         type: string
-      duo_nano_features_enabled:
-        type: string
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
@@ -44052,10 +44050,6 @@ definitions:
       service_access_tokens_expiration_enforced:
         type: boolean
         description: To enforce token expiration for Service accounts users for group
-      duo_nano_features_enabled:
-        type: boolean
-        description: Indicates whether GitLab Duo Nano features are enabled for the
-          group
       duo_features_enabled:
         type: boolean
         description: Indicates whether GitLab Duo features are enabled for the group
@@ -44168,8 +44162,6 @@ definitions:
       wiki_access_level:
         type: string
       repository_storage:
-        type: string
-      duo_nano_features_enabled:
         type: string
       duo_features_enabled:
         type: string
@@ -51841,29 +51833,29 @@ definitions:
     properties:
       active:
         type: boolean
-        description: Pass true to enable the already configured Error Tracking settings
+        description: Pass true to enable the already configured Error tracking settings
           or false to disable it.
       integrated:
         type: boolean
-        description: Pass true to enable the integrated Error Tracking backend. Available
+        description: Pass true to enable the integrated Error tracking backend. Available
           in GitLab 14.2 and later.
     required:
     - active
-    description: Enable or disable the Error Tracking project settings
+    description: Enable or disable the Error tracking project settings
   putApiV4ProjectsIdErrorTrackingSettings:
     type: object
     properties:
       active:
         type: boolean
-        description: Pass true to enable the configured Error Tracking settings or
+        description: Pass true to enable the configured Error tracking settings or
           false to disable it.
       integrated:
         type: boolean
-        description: Pass true to enable the integrated Error Tracking backend.
+        description: Pass true to enable the integrated Error tracking backend.
     required:
     - active
     - integrated
-    description: Update Error Tracking project settings. Available in GitLab 15.10
+    description: Update Error tracking project settings. Available in GitLab 15.10
       and later.
   API_Entities_FeatureFlag:
     type: object

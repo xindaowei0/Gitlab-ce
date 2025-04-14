@@ -7,7 +7,7 @@ title: Development guide for GitLab CI/CD templates (Deprecated)
 
 {{< alert type="note" >}}
 
-With the introduction of the [CI/CD Catalog](../../ci/components/_index.md#cicd-catalog),
+With the introduction of the [CI/CD catalog](../../ci/components/_index.md#cicd-catalog),
 GitLab is no longer accepting contributions of new CI/CD templates to the codebase. Instead,
 we encourage team members to create [CI/CD components](../../ci/components/_index.md)
 for the catalog. This transition enhances the modularity and maintainability of our

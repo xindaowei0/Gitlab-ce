@@ -22,7 +22,7 @@ We recommend deleting unnecessary packages and assets. This page offers examples
 
 ## Check package registry storage use
 
-The Usage Quotas page (**Settings > Usage Quotas > Storage**) displays storage usage for Packages.
+The Usage quotas page (**Settings > Usage quotas > Storage**) displays storage usage for Packages.
 
 ## Delete a package
 

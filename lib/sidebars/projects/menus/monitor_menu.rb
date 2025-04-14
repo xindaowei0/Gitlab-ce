@@ -54,7 +54,7 @@ module Sidebars
           end
 
           ::Sidebars::MenuItem.new(
-            title: _('Error Tracking'),
+            title: _('Error tracking'),
             link: project_error_tracking_index_path(context.project),
             super_sidebar_parent: ::Sidebars::Projects::SuperSidebarMenus::MonitorMenu,
             active_routes: { controller: :error_tracking },

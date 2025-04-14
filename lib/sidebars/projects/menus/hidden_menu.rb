@@ -92,7 +92,7 @@ module Sidebars
           end
 
           ::Sidebars::MenuItem.new(
-            title: _('Issue Boards'),
+            title: _('Issue boards'),
             link: project_boards_path(context.project),
             active_routes: {},
             container_html_options: { class: 'shortcuts-issue-boards' },

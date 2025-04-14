@@ -85,7 +85,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
+1. Select **Settings > Usage quotas**.
 1. To view all members, select the **Seats** tab.
 
 On this page, you can view and manage all members in your namespace. For example,
@@ -136,7 +136,7 @@ For example, your company has Group A and Group B:
 
 Users that are not part of the top-level namespace require additional seats to
 remain active. For more information, see
-[buy seats for your subscription](../subscriptions/gitlab_com/_index.md#buy-seats-for-a-subscription).
+[add seats to your subscription](../subscriptions/gitlab_com/_index.md#add-seats-to-subscription).
 
 ## Increase the five-user limit
 

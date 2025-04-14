@@ -58,7 +58,7 @@ The following API resources are available in the project context:
 | [Draft Notes](draft_notes.md) (comments)                                       | `/projects/:id/merge_requests/.../draft_notes` |
 | [Emoji reactions](emoji_reactions.md)                                          | `/projects/:id/issues/.../award_emoji`, `/projects/:id/merge_requests/.../award_emoji`, `/projects/:id/snippets/.../award_emoji` |
 | [Environments](environments.md)                                                | `/projects/:id/environments` |
-| [Error Tracking](error_tracking.md)                                            | `/projects/:id/error_tracking/settings` |
+| [Error tracking](error_tracking.md)                                            | `/projects/:id/error_tracking/settings` |
 | [Events](events.md)                                                            | `/projects/:id/events` (also available for users and standalone) |
 | [External status checks](status_checks.md)                                     | `/projects/:id/external_status_checks` |
 | [Feature flag User Lists](feature_flag_user_lists.md)                          | `/projects/:id/feature_flags_user_lists` |

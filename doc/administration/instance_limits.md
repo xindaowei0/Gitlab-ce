@@ -418,7 +418,7 @@ Plan.default.actual_limits.update!(pull_mirror_interval_seconds: 200)
 GitLab ignores all incoming emails sent from auto-responders by looking for the `X-Autoreply`
 header. Such emails don't create comments on issues or merge requests.
 
-## Amount of data sent from Sentry through Error Tracking
+## Amount of data sent from Sentry through Error tracking
 
 {{< history >}}
 

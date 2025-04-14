@@ -528,7 +528,7 @@ bundle exec rake gitlab:graphql:update_all
 For information on updating audit event types documentation, see
 [Generate documentation](audit_event_guide/_index.md#generate-documentation).
 
-## Update OpenAPI client for Error Tracking feature
+## Update OpenAPI client for Error tracking feature
 
 {{< alert type="note" >}}
 

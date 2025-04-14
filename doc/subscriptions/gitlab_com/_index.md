@@ -252,7 +252,7 @@ amounts at which the alert displays.
 To view a list of seats being used:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
+1. Select **Settings > Usage quotas**.
 1. Select the **Seats** tab.
 
 For each user, a list shows groups and projects where the user is a direct member.
@@ -271,7 +271,7 @@ To view your subscription information and a summary of seat counts:
 1. Select **Settings > Billing**.
 
 - The usage statistics are updated once per day, which may cause a difference between the information
-  in the **Usage Quotas** page and the **Billing page**.
+  in the **Usage quotas** page and the **Billing page**.
 - The **Last login** field is updated when a user signs in after they have signed out. If there is an active session
   when a user re-authenticates (for example, after a 24 hour SAML session timeout), this field is not updated.
 
@@ -280,7 +280,7 @@ To view your subscription information and a summary of seat counts:
 To search seat usage:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
+1. Select **Settings > Usage quotas**.
 1. On the **Seats tab**, enter a string in the search field. A minimum of 3 characters are required.
 
 The search returns users whose first name, last name, or username contain the search string.
@@ -297,7 +297,7 @@ For example:
 To export seat usage data as a CSV file:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
+1. Select **Settings > Usage quotas**.
 1. In the **Seats** tab, select **Export list**.
 
 ## Export seat usage history
@@ -309,13 +309,13 @@ Prerequisites:
 To export seat usage history as a CSV file:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
+1. Select **Settings > Usage quotas**.
 1. In the **Seats** tab, select **Export seat usage history**.
 
 The generated list contains all seats being used,
 and is not affected by the current search.
 
-## Buy seats for a subscription
+## Add seats to subscription
 
 Your subscription cost is based on the maximum number of seats you use during the billing period.
 
@@ -324,12 +324,12 @@ Your subscription cost is based on the maximum number of seats you use during th
 - If restricted access is turned off, when there are no seats left in your subscription groups can continue to add billable
   users. GitLab [bills you for the overage](../quarterly_reconciliation.md).
 
-You cannot buy seats for your subscription if either:
+You cannot add seats to your subscription if either:
 
 - You purchased your subscription through an [authorized reseller](../customers_portal.md#customers-that-purchased-through-a-reseller) (including GCP and AWS marketplaces). Contact the reseller to add more seats.
 - You have a multi-year subscription. Contact the [sales team](https://customers.gitlab.com/contact_us) to add more seats.
 
-To buy seats for a subscription:
+To add seats to a subscription:
 
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/).
 1. Go to the **Subscriptions & purchases** page.
@@ -442,7 +442,7 @@ You can [disable automatic subscription renewal](../self_managed/_index.md#enabl
 ### For your personal namespace
 
 1. Sign in to GitLab.com.
-1. From either your personal homepage or the group's page, go to **Settings > Usage Quotas**.
+1. From either your personal homepage or the group's page, go to **Settings > Usage quotas**.
 1. Select the **Storage** tab.
 1. For each read-only project, total by how much its **Usage** exceeds the free quota and purchased
    storage. You must purchase the storage increment that exceeds this total.
@@ -467,7 +467,7 @@ main quota. You can find pricing for additional storage on the
 To purchase additional storage for your group on GitLab.com:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
+1. Select **Settings > Usage quotas**.
 1. Select the **Storage** tab.
 1. Select **Buy storage**. You are taken to the Customers Portal.
 1. In the **Subscription details** section, enter the desired quantity of storage packs.

@@ -35,9 +35,9 @@ To enable the Sentry integration:
    For the SaaS version of Sentry, you can find or generate the auth token at [https://sentry.io/api/](https://sentry.io/api/).
    Give the token at least the following scopes: `project:read`, `event:read`, and
    `event:write` (for resolving events).
-1. In GitLab, enable and configure Error Tracking:
+1. In GitLab, enable and configure Error tracking:
    1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Settings > Monitor**, then expand **Error Tracking**.
+   1. Select **Settings > Monitor**, then expand **Error tracking**.
    1. For **Enable error tracking**, select **Active**.
    1. For **Error tracking backend**, select **Sentry**.
    1. For **Sentry API URL**, enter your Sentry hostname. For example,
@@ -50,7 +50,7 @@ To enable the Sentry integration:
    1. From the **Project** list, choose a Sentry project to link to your GitLab project.
    1. Select **Save changes**.
 
-To view a list of Sentry errors, on your project's sidebar, go to **Monitor > Error Tracking**.
+To view a list of Sentry errors, on your project's sidebar, go to **Monitor > Error tracking**.
 
 ## Enable Sentry's integration with GitLab
 
@@ -59,7 +59,7 @@ in the [Sentry documentation](https://docs.sentry.io/organization/integrations/s
 
 ## Troubleshooting
 
-When working with Error Tracking, you might encounter the following issues.
+When working with Error tracking, you might encounter the following issues.
 
 ### Error `Connection failed. Check auth token and try again`
 

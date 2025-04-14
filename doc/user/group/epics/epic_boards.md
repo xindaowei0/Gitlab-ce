@@ -26,7 +26,7 @@ labels.
 On the top of each list, you can see the number of epics in the list ({{< icon name="epic" >}}) and the total weight of all its epics ({{< icon name="weight" >}}).
 
 <div class="video-fallback">
-  See the video: <a href="https://www.youtube.com/watch?v=eQUnHwbKEkY">Epics and Issue Boards - Project Management</a>.
+  See the video: <a href="https://www.youtube.com/watch?v=eQUnHwbKEkY">Epics and Issue boards - Project Management</a>.
 </div>
 <figure class="video-container">
   <iframe src="https://www.youtube-nocookie.com/embed/eQUnHwbKEkY" frameborder="0" allowfullscreen> </iframe>

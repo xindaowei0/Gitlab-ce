@@ -82,7 +82,7 @@ module Sidebars
           end
 
           ::Sidebars::MenuItem.new(
-            title: _('Harbor Registry'),
+            title: _('Harbor registry'),
             link: project_harbor_repositories_path(context.project),
             super_sidebar_parent: Sidebars::Projects::SuperSidebarMenus::DeployMenu,
             active_routes: { controller: 'projects/harbor/repositories' },

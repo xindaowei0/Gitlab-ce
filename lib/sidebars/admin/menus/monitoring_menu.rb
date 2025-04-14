@@ -69,7 +69,7 @@ module Sidebars
 
         def metrics_dashboard_menu_item
           build_menu_item(
-            title: _('Metrics Dashboard'),
+            title: _('Metrics dashboard'),
             link: Gitlab::CurrentSettings.current_application_settings.grafana_url,
             active_routes: { path: Gitlab::CurrentSettings.current_application_settings.grafana_url },
             item_id: :metrics_dashboard

@@ -34,7 +34,7 @@ To enable error tracking with GitLab as the backend:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to **Settings > Monitor**.
-1. Expand **Error Tracking**.
+1. Expand **Error tracking**.
 1. For **Enable error tracking**, select **Active**.
 1. For **Error tracking backend**, select **GitLab**.
 1. Select **Save changes**.
@@ -59,11 +59,11 @@ For more information about user identification, see the [Sentry documentation](h
 
 ## View tracked errors
 
-After your application emits errors to the Error Tracking API through the Sentry SDK,
+After your application emits errors to the Error tracking API through the Sentry SDK,
 those errors are available in the GitLab UI. To view them:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Go to **Monitor > Error Tracking** to see the list of open errors:
+1. Go to **Monitor > Error tracking** to see the list of open errors:
 
    ![MonitorListErrors](img/list_errors_v16_0.png)
 
@@ -111,7 +111,7 @@ the library used for the call
 
 ### Supported language SDKs & Sentry types
 
-GitLab Error Tracking supports these event types:
+GitLab Error tracking supports these event types:
 
 | Language | Tested SDK client and version   | Endpoint   | Supported item types              |
 | -------- | ------------------------------- | ---------- | --------------------------------- |
@@ -183,6 +183,6 @@ sending errors. Other options exist to output JSON before sending the data to th
 
 GitLab has a 90-day retention limit for all errors.
 
-To leave feedback about Error Tracking bugs or features, comment in the
+To leave feedback about Error tracking bugs or features, comment in the
 [feedback issue](https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/2362) or open a
 [new issue](https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/new).

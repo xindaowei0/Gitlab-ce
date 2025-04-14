@@ -31,18 +31,18 @@ dynamic behavior.
 CI/CD components are similar to the other kinds of [configuration added with the `include` keyword](../yaml/includes.md),
 but have several advantages:
 
-- Components can be listed in the [CI/CD Catalog](#cicd-catalog).
+- Components can be listed in the [CI/CD catalog](#cicd-catalog).
 - Components can be released and used with a specific version.
 - Multiple components can be defined in the same project and versioned together.
 
 Instead of creating your own components, you can also search for published components
-that have the functionality you need in the [CI/CD Catalog](#cicd-catalog).
+that have the functionality you need in the [CI/CD catalog](#cicd-catalog).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an introduction and hands-on examples, see [Efficient DevSecOps workflows with reusable CI/CD components](https://www.youtube.com/watch?v=-yvfSFKAgbA).
 <!-- Video published on 2024-01-22. DRI: Developer Relations, https://gitlab.com/groups/gitlab-com/marketing/developer-relations/-/epics/399 -->
 
-For common questions and additional support, see the [FAQ: GitLab CI/CD Catalog](https://about.gitlab.com/blog/2024/08/01/faq-gitlab-ci-cd-catalog/)
+For common questions and additional support, see the [FAQ: GitLab CI/CD catalog](https://about.gitlab.com/blog/2024/08/01/faq-gitlab-ci-cd-catalog/)
 blog post.
 
 ## Component project
@@ -194,12 +194,12 @@ In order of highest priority first, the component version can be:
 
 - A commit SHA, for example `e3262fdd0914fa823210cdb79a8c421e2cef79d8`.
 - A tag, for example: `1.0.0`. If a tag and commit SHA exist with the same name,
-  the commit SHA takes precedence over the tag. Components released to the CI/CD Catalog
+  the commit SHA takes precedence over the tag. Components released to the CI/CD catalog
   should be tagged with a [semantic version](#semantic-versioning).
 - A branch name, for example `main`. If a branch and tag exist with the same name,
   the tag takes precedence over the branch.
 - `~latest`, which always points to the latest semantic version
-  published in the CI/CD Catalog. Use `~latest` only if you want to use the absolute
+  published in the CI/CD catalog. Use `~latest` only if you want to use the absolute
   latest version at all times, which could include breaking changes. `~latest`
   does not include pre-releases, for example `1.0.1-rc`, which are not considered
   production-ready.
@@ -572,7 +572,7 @@ In other cases, CI/CD variables might still be preferred. For example:
   a component to match a user's project.
 - Ask users to store sensitive values as [masked or protected CI/CD variables in project settings](../variables/_index.md#define-a-cicd-variable-in-the-ui).
 
-## CI/CD Catalog
+## CI/CD catalog
 
 {{< details >}}
 
@@ -589,25 +589,25 @@ In other cases, CI/CD variables might still be preferred. For example:
 
 {{< /history >}}
 
-The [CI/CD Catalog](https://gitlab.com/explore/catalog) is a list of projects with published CI/CD components you can use
+The [CI/CD catalog](https://gitlab.com/explore/catalog) is a list of projects with published CI/CD components you can use
 to extend your CI/CD workflow.
 
 Anyone can [create a component project](#create-a-component-project) and add it to
-the CI/CD Catalog, or contribute to an existing project to improve the available components.
+the CI/CD catalog, or contribute to an existing project to improve the available components.
 
-For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitlab.navattic.com/cicd-catalog).
+For a click-through demo, see [the CI/CD catalog beta Product Tour](https://gitlab.navattic.com/cicd-catalog).
 <!-- Demo published on 2024-01-24 -->
 
-### View the CI/CD Catalog
+### View the CI/CD catalog
 
-To access the CI/CD Catalog and view the published components that are available to you:
+To access the CI/CD catalog and view the published components that are available to you:
 
 1. On the left sidebar, select **Search or go to**.
 1. Select **Explore**.
-1. Select **CI/CD Catalog**.
+1. Select **CI/CD catalog**.
 
 Alternatively, if you are already in the [pipeline editor](../pipeline_editor/_index.md)
-in your project, you can select **CI/CD Catalog**.
+in your project, you can select **CI/CD catalog**.
 
 Visibility of components in the CI/CD catalog follows the component source project's
 [visibility setting](../../user/public_access.md). Components with source projects set to:
@@ -637,7 +637,7 @@ To set the project as a catalog project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
-1. Turn on the **CI/CD Catalog project** toggle.
+1. Turn on the **CI/CD catalog project** toggle.
 
 The project only becomes findable in the catalog after you publish a new release.
 
@@ -704,7 +704,7 @@ For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions
 
 ### Unpublish a component project
 
-To remove a component project from the catalog, turn off the [**CI/CD Catalog resource**](#set-a-component-project-as-a-catalog-project)
+To remove a component project from the catalog, turn off the [**CI/CD catalog resource**](#set-a-component-project-as-a-catalog-project)
 toggle in the project settings.
 
 {{< alert type="warning" >}}

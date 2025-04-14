@@ -112,7 +112,7 @@ Use a CI/CD component to compose an entire pipeline configuration or a small par
 
 You can add a component to your pipeline configuration with `include:component`.
 
-Reusable components help reduce duplication, improve maintainability, and promote consistency across projects. Create a component project and publish it to the CI/CD Catalog to share your component across multiple projects.
+Reusable components help reduce duplication, improve maintainability, and promote consistency across projects. Create a component project and publish it to the CI/CD catalog to share your component across multiple projects.
 
 GitLab also has CI/CD component templates for common tasks and integrations.
 

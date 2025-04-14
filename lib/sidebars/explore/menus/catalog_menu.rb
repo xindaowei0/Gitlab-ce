@@ -11,7 +11,7 @@ module Sidebars
 
         override :title
         def title
-          _('CI/CD Catalog')
+          _('CI/CD catalog')
         end
 
         override :sprite_icon

@@ -29,7 +29,7 @@ When you turn off a feature, the following additional features are also unavaila
 
 - If you turn off the **Issues** feature, project users cannot use:
 
-  - **Issue Boards**
+  - **Issue boards**
   - **Service Desk**
   - Project users can still access **Milestones** from merge requests.
 

@@ -76,7 +76,7 @@ module Sidebars
           end
 
           ::Sidebars::MenuItem.new(
-            title: _('Harbor Registry'),
+            title: _('Harbor registry'),
             link: group_harbor_repositories_path(context.group),
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::DeployMenu,
             active_routes: { controller: 'groups/harbor/repositories' },
