@@ -1,0 +1,8 @@
+---
+migration_job_name: BackfillVersionForSbomOccurreneces
+description: Backfill migration to populate version column in sbom occurreneces
+feature_category: dependency_management
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187797
+milestone: '18.0'
+queued_migration_version: 20250411174923
+finalized_by: # version of the migration that finalized this BBM
