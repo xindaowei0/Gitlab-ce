@@ -2478,8 +2478,11 @@ class User < ApplicationRecord
   end
 
   # Load the current highest access by looking directly at the user's memberships
-  def current_highest_access_level
-    members.non_request.maximum(:access_level)
+  def current_highest_access_level(group = nil)
+    scope = members
+    scope = scope.in_hierarchy(group) if group
+
+    scope.non_request.maximum(:access_level)
   end
 
   def confirmation_required_on_sign_in?
