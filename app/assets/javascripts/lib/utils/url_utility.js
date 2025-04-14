@@ -718,6 +718,7 @@ export function constructWebIDEPath({
   sourceProjectFullPath,
   targetProjectFullPath = '',
   iid,
+  hash,
 } = {}) {
   if (!iid || !sourceProjectFullPath) {
     return window.gl?.webIDEPath;
@@ -726,7 +727,7 @@ export function constructWebIDEPath({
     {
       target_project: sourceProjectFullPath !== targetProjectFullPath ? targetProjectFullPath : '',
     },
-    webIDEUrl(`/${sourceProjectFullPath}/merge_requests/${iid}`),
+    webIDEUrl(`/${sourceProjectFullPath}/merge_requests/${iid}${hash}`),
   );
 }
 

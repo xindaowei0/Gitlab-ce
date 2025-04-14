@@ -52,6 +52,7 @@ export default class ShortcutsNavigation {
       sourceProjectFullPath: window.gl.mrWidgetData?.source_project_full_path,
       targetProjectFullPath: window.gl.mrWidgetData?.target_project_full_path,
       iid: window.gl.mrWidgetData?.iid,
+      hash: window.location.hash,
     });
     if (path) {
       visitUrl(path, true);

@@ -224,7 +224,8 @@ export default {
           }
         : {
             handle: () => {
-              visitUrl(this.webIdeUrl, true);
+              const url = `${this.webIdeUrl}${window.location.hash}`;
+              visitUrl(url, true);
             },
           };
 
