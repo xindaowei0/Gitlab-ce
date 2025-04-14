@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ru\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-04-09 08:45\n"
+"PO-Revision-Date: 2025-04-02 10:57\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} по %{end}"
@@ -844,9 +844,6 @@ msgstr "%{author} запросил(а) слияние %{source_branch} %{copy_bu
 msgid "%{board_target} not found"
 msgstr ""
 
-msgid "%{boldStart}Created by:%{boldEnd} %{value}"
-msgstr "%{boldStart}Создан:%{boldEnd} %{value}"
-
 msgid "%{boldStart}Merge blocked:%{boldEnd} %{count} check failed"
 msgid_plural "%{boldStart}Merge blocked:%{boldEnd} %{count} checks failed"
 msgstr[0] "%{boldStart}Слияние заблокировано:%{boldEnd} %{count} проверка не пройдена"
@@ -857,12 +854,6 @@ msgstr[3] "%{boldStart}Слияние заблокировано:%{boldEnd} %{co
 msgid "%{boldStart}Merge with caution%{boldEnd}: Override added"
 msgstr "%{boldStart}Сливать с осторожностью%{boldEnd}: Добавлено переопределение"
 
-msgid "%{boldStart}Pipeline:%{boldEnd} %{value}"
-msgstr "%{boldStart}Конвейер:%{boldEnd} %{value}"
-
-msgid "%{boldStart}Project:%{boldEnd} %{value}"
-msgstr "%{boldStart}Проект:%{boldEnd} %{value}"
-
 msgid "%{boldStart}Ready to be merged with caution%{boldEnd}: Override added"
 msgstr "%{boldStart}Готов к слиянию с осторожностью%{boldEnd}: Добавлено переопределение"
 
@@ -871,9 +862,6 @@ msgstr "%{boldStart}Готов к слиянию с помощью участн�
 
 msgid "%{boldStart}Ready to merge!%{boldEnd}"
 msgstr "%{boldStart}Готово к слиянию!%{boldEnd}"
-
-msgid "%{boldStart}Status:%{boldEnd} %{value}"
-msgstr "%{boldStart}Статус:%{boldEnd} %{value}"
 
 msgid "%{bold_start}%{count}%{bold_end} issue"
 msgid_plural "%{bold_start}%{count}%{bold_end} issues"
@@ -898,9 +886,6 @@ msgstr[3] "%{bold_start}%{count}%{bold_end} открытых запросов н
 
 msgid "%{chartTitle} no data series"
 msgstr ""
-
-msgid "%{child_reference} has already been added to parent %{parent_reference}."
-msgstr "Рабочий элемент %{child_reference} уже добавлен в родительский %{parent_reference}."
 
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr "%{codeStart}$%{codeEnd} будет рассматриваться как начало ссылки на другую переменную."
@@ -1306,9 +1291,6 @@ msgid "%{labelStart}Namespace:%{labelEnd} %{namespace}"
 msgstr "%{labelStart}Пространство имён:%{labelEnd} %{namespace}"
 
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
-msgstr ""
-
-msgid "%{labelStart}Reachable:%{labelEnd} %{reachability}"
 msgstr ""
 
 msgid "%{labelStart}Report type:%{labelEnd} %{reportType}"
@@ -1921,9 +1903,6 @@ msgstr "%{user} создал цель: %{epic_link}"
 msgid "%{user} user’s menu"
 msgstr ""
 
-msgid "%{value} /day"
-msgstr "%{value} /день"
-
 msgid "%{value} is a reserved name"
 msgstr ""
 
@@ -1937,7 +1916,7 @@ msgid "%{verb} this %{noun} as a draft."
 msgstr ""
 
 msgid "%{viewer} could not be displayed: %{reason}. Options to address this: %{options}."
-msgstr "Не удалось отобразить %{viewer} так как они %{reason}. Вы можете %{options}."
+msgstr "Не удалось отобразить %{viewer}. Причина: %{reason}. Варианты решения: %{options}."
 
 msgid "%{webhooks_link_start}%{webhook_type}%{webhooks_link_end} enable you to send notifications to web applications in response to events in a group or project."
 msgstr "%{webhooks_link_start}%{webhook_type}%{webhooks_link_end} позволяют вам отправлять уведомления веб-приложениям в ответ на события в группе или проекте."
@@ -2947,7 +2926,7 @@ msgid "AWS OpenSearch IAM credentials"
 msgstr ""
 
 msgid "AWS Role ARN"
-msgstr "ARN роли AWS"
+msgstr ""
 
 msgid "AWS Secret Access Key"
 msgstr "Секретный ключ доступа AWS"
@@ -4263,16 +4242,16 @@ msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documenta
 msgstr "Подробнее об изменениях в нашей %{linkStart}документации%{linkEnd}."
 
 msgid "AdherenceReport|No statuses found."
-msgstr "Статусы не найдены."
+msgstr ""
 
 msgid "AdherenceReport|Show old report"
 msgstr "Показать старый отчёт"
 
 msgid "AdherenceReport|There was an error loading adherence report."
-msgstr "Произошла ошибка при загрузке отчёта о соблюдении норм."
-
-msgid "AdherenceReport|We are replacing the standards adherence report with the compliance status report, which includes new features to enhance your compliance workflow."
 msgstr ""
+
+msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
+msgstr "Мы добавили в отчёт о соблюдении норм новые функции для улучшения вашего рабочего процесса."
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
 msgstr "Настройте частоту опроса обновлений в интерфейсе GitLab."
@@ -5963,14 +5942,8 @@ msgstr "Значение не может быть вычислено из-за �
 msgid "AiPowered|Always off"
 msgstr ""
 
-msgid "AiPowered|Amazon Q Setup"
-msgstr ""
-
 msgid "AiPowered|Assign seats"
 msgstr "Назначить лицензии"
-
-msgid "AiPowered|Automatic Code Reviews"
-msgstr ""
 
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr "Включая эти функции, вы принимаете %{linkStart}Соглашение о тестировании GitLab%{linkEnd}."
@@ -6029,9 +6002,6 @@ msgstr "Назначение лицензий GitLab Duo теперь наход
 msgid "AiPowered|GitLab Duo settings have moved"
 msgstr "Настройки GitLab Duo были перемещены"
 
-msgid "AiPowered|GitLab Duo with Amazon Q"
-msgstr ""
-
 msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr "Помогите сделать следующие релизы GitLab лучше. Как участник программы раннего доступа GitLab, вы можете повлиять на развитие GitLab, поделившись своим мнением о экспериментальных и бета-функциях GitLab Duo. Как работает эта программа?"
 
@@ -6085,9 +6055,6 @@ msgstr "Использовать бета-модели и функции в са
 
 msgid "AiPowered|View GitLab Duo settings"
 msgstr "Посмотреть настройки GitLab Duo"
-
-msgid "AiPowered|View configuration"
-msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
 msgstr "Когда GitLab Duo недоступен, экспериментальные или бета функции не могут быть включены."
@@ -6724,9 +6691,6 @@ msgstr "Интеграция с Amazon EKS позволяет вам предо�
 msgid "Amazon Q"
 msgstr ""
 
-msgid "Amazon Q connectivity check failed: %{message}"
-msgstr ""
-
 msgid "AmazonQ|Active cloud connector token not found."
 msgstr "Не найден активный токен облачного соединителя."
 
@@ -6769,6 +6733,9 @@ msgstr "Попросите GitLab Duo с Amazon Q предложить реше�
 msgid "AmazonQ|Audience"
 msgstr "Аудитория"
 
+msgid "AmazonQ|Automatic code reviews can only be enabled when Amazon Q is set to \"On by default\""
+msgstr "Автоматические проверки кода могут быть включены только когда Amazon Q установлен в режим «Включено по умолчанию»."
+
 msgid "AmazonQ|Availability"
 msgstr "Доступность"
 
@@ -6808,6 +6775,9 @@ msgstr "Удалите поставщика идентификации IAM, со
 msgid "AmazonQ|Delete the IAM role."
 msgstr "Удалите роль IAM."
 
+msgid "AmazonQ|Enable automatic code reviews"
+msgstr "Включить автоматические проверки кода"
+
 msgid "AmazonQ|Enter the IAM role's ARN."
 msgstr "Введите ARN роли IAM"
 
@@ -6831,9 +6801,6 @@ msgstr "GitLab Duo и Amazon Q были успешно отключены"
 
 msgid "AmazonQ|GitLab Duo with Amazon Q is ready to go! 🎉"
 msgstr "GitLab Duo и Amazon Q готовы к использованию! 🎉"
-
-msgid "AmazonQ|Have Amazon Q review code in merge requests automatically"
-msgstr "Автоматически запускать рецензию кода Amazon Q в запросах на слияние"
 
 msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services. Amazon Q Developer processes data across all US Regions and makes cross-region API calls when your requests require it."
 msgstr "Я понимаю, что при нажатии на кнопку «Сохранить изменения» GitLab создаст учётную запись службы для Amazon Q и отправит её учётные данные в AWS. Использование возможностей Amazon Q Developer в рамках GitLab Duo с Amazon Q регулируется %{helpStart}Соглашением клиента AWS%{helpEnd} или другим письменным соглашением между вами и AWS, регулирующим использование сервисов AWS. Amazon Q Developer обрабатывает данные во всех регионах США и выполняет межрегиональные API-запросы, если этого требуют ваши запросы."
@@ -6992,7 +6959,7 @@ msgid "An administrator changed the password for your GitLab account on %{link_t
 msgstr "Администратор изменил пароль вашей учётной записи GitLab на %{link_to}."
 
 msgid "An administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
-msgstr "Администратор установил максимальный срок действия %{maxDate}. %{helpLinkStart}Подробнее%{helpLinkEnd}."
+msgstr ""
 
 msgid "An alert has been resolved in %{project_path}."
 msgstr ""
@@ -7025,7 +6992,7 @@ msgid "An error occured while parsing comment temperature. Please try again."
 msgstr "Произошла ошибка при обработке температуры комментария. Повторите попытку."
 
 msgid "An error occurred creating the blob"
-msgstr "Произошла ошибка при создании объекта"
+msgstr ""
 
 msgid "An error occurred creating the new branch."
 msgstr "Произошла ошибка при создании новой ветки."
@@ -7034,7 +7001,7 @@ msgid "An error occurred deleting the group. Please refresh the page to try agai
 msgstr "Произошла ошибка при удалении группы. Обновите страницу и попробуйте снова."
 
 msgid "An error occurred editing the blob"
-msgstr "Произошла ошибка при изменении объекта"
+msgstr ""
 
 msgid "An error occurred fetching the approval rules."
 msgstr "Произошла ошибка при получении правил одобрения."
@@ -7044,6 +7011,9 @@ msgstr "Произошла ошибка при получении одобряю
 
 msgid "An error occurred fetching the dropdown data."
 msgstr "Произошла ошибка при извлечении данных выпадающего списка."
+
+msgid "An error occurred fetching the pipeline status."
+msgstr "Произошла ошибка при получении состояния конвейера."
 
 msgid "An error occurred fetching the project authors."
 msgstr "Произошла ошибка при загрузке авторов проекта."
@@ -7271,7 +7241,7 @@ msgid "An error occurred while loading projects."
 msgstr "При получении списка проектов произошла ошибка."
 
 msgid "An error occurred while loading the blob controls."
-msgstr "Произошла ошибка при загрузке элементов управления объектом."
+msgstr ""
 
 msgid "An error occurred while loading the file"
 msgstr "Произошла ошибка при загрузке файла"
@@ -7498,9 +7468,6 @@ msgstr "Не удалось загрузить метаданные простр
 
 msgid "Analytics| Last updated: %{recordedAt}"
 msgstr "Последнее обновление: %{recordedAt}"
-
-msgid "Analytics|%{linkStart}Learn more%{linkEnd} about managing and interacting with analytics dashboards."
-msgstr "%{linkStart}Подробнее%{linkEnd} об управлении и работе с аналитическими панелями."
 
 msgid "Analytics|A dashboard with that name already exists."
 msgstr "Панель с таким названием уже существует."
@@ -8511,9 +8478,6 @@ msgstr "Одобрить текущий запрос на слияние."
 msgid "Approved"
 msgstr "Одобрен"
 
-msgid "Approved by"
-msgstr ""
-
 msgid "Approved by others"
 msgstr "Одобрены другими"
 
@@ -8536,6 +8500,9 @@ msgstr[3] "Одобренные участники будут использов
 
 msgid "Approved the current merge request."
 msgstr "Текущий запрос на слияние одобрен."
+
+msgid "Approved-By"
+msgstr "Одобрено"
 
 msgid "Approver"
 msgstr "Одобряющий(ая)"
@@ -8708,6 +8675,9 @@ msgstr "Вы уверены, что хотите удалить %{email}?"
 
 msgid "Are you sure you want to remove %{topic_name}?"
 msgstr "Вы уверены, что хотите удалить %{topic_name}?"
+
+msgid "Are you sure you want to remove the attachment?"
+msgstr "Вы действительно хотите удалить вложение?"
 
 msgid "Are you sure you want to remove the license?"
 msgstr "Вы уверены, что хотите удалить лицензию?"
@@ -9842,9 +9812,6 @@ msgstr "Ниже приведены все группы, которые явля
 msgid "Best Regards,"
 msgstr "С уважением,"
 
-msgid "Best practices"
-msgstr "Лучшие практики"
-
 msgid "Beta"
 msgstr "Бета"
 
@@ -10178,13 +10145,6 @@ msgstr "Использованные бесплатные лицензии"
 msgid "Billings|Free tier and trial groups can invite a maximum of 20 members per day."
 msgstr "Группы на бесплатном тарифе и в пробной версии могут приглашать не более 20 участников в день."
 
-msgid "Billings|Groups in the Free tier are limited to %d seat"
-msgid_plural "Billings|Groups in the Free tier are limited to %d seats"
-msgstr[0] "Группы на бесплатном тарифе ограничены %d лицензией"
-msgstr[1] "Группы на бесплатном тарифе ограничены %d лицензиями"
-msgstr[2] "Группы на бесплатном тарифе ограничены %d лицензиями"
-msgstr[3] "Группы на бесплатном тарифе ограничены %d лицензиями"
-
 msgid "Billings|In a seat"
 msgstr "В лицензии"
 
@@ -10229,9 +10189,6 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
-
-msgid "Billing|Add additional seats"
-msgstr "Добавление дополнительных лицензий"
 
 msgid "Billing|Add seats"
 msgstr "Добавить лицензии"
@@ -10308,14 +10265,18 @@ msgstr ""
 msgid "Billing|Explore paid plans"
 msgstr "Обзор платных планов"
 
-msgid "Billing|Explore plans"
-msgstr "Изучить тарифы"
-
 msgid "Billing|Export list"
 msgstr ""
 
 msgid "Billing|Group invite"
 msgstr "Приглашение в группу"
+
+msgid "Billing|Groups in the Free tier are limited to %d seat"
+msgid_plural "Billing|Groups in the Free tier are limited to %d seats"
+msgstr[0] "Группы на бесплатном тарифе ограничены %d лицензией"
+msgstr[1] "Группы на бесплатном тарифе ограничены %d лицензиями"
+msgstr[2] "Группы на бесплатном тарифе ограничены %d лицензиями"
+msgstr[3] "Группы на бесплатном тарифе ограничены %d лицензиями"
 
 msgid "Billing|Invited group"
 msgstr "Приглашённая группа"
@@ -10359,9 +10320,6 @@ msgstr "Произошла ошибка при удалении дополнит
 msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr "Произошла ошибка при удалении дополнительного компонента у этого участника. Если проблема сохраняется, %{supportLinkStart}свяжитесь с поддержкой%{supportLinkEnd}."
 
-msgid "Billing|Start a free 60-day trial or upgrade to a paid tier to get an unlimited number of seats."
-msgstr "Начните бесплатный 60-дневный пробный период или перейдите на платный тариф для получения неограниченного числа лицензий."
-
 msgid "Billing|There are not enough seats to assign the GitLab Duo add-on to all selected members."
 msgstr "Недостаточно лицензий, чтобы назначить дополнение GitLab Duo всем выбранным участникам."
 
@@ -10382,11 +10340,17 @@ msgstr[3] "Это действие удалит лицензии GitLab Duo у %
 msgid "Billing|This user is scheduled for removal."
 msgstr ""
 
+msgid "Billing|To ensure all members can access the group when your trial ends, you can upgrade to a paid tier."
+msgstr "Чтобы все участники могли получить доступ к группе по завершении вашего пробного периода, вы можете перейти на платный тариф."
+
 msgid "Billing|Toggle seat details"
 msgstr "Переключить детали лицензий"
 
 msgid "Billing|Type %{username} to confirm"
 msgstr "Введите %{username} для подтверждения"
+
+msgid "Billing|Unlimited members during your trial"
+msgstr "Неограниченное количество участников во время пробного периода"
 
 msgid "Billing|User successfully scheduled for removal. This process might take some time. Refresh the page to see the changes."
 msgstr "Пользователь успешно запланирован на удаление. Этот процесс может занять некоторое время. Обновите страницу, чтобы увидеть изменения."
@@ -10440,7 +10404,7 @@ msgid "Blame|Older"
 msgstr "Старее"
 
 msgid "Blob"
-msgstr "Двоичный объект"
+msgstr ""
 
 msgid "BlobViewer|Copy contents"
 msgstr "Скопировать содержимое"
@@ -10849,9 +10813,6 @@ msgstr "Ветка не загружена - %{branchId}"
 
 msgid "Branch rules"
 msgstr "Правила веток"
-
-msgid "Branch settings"
-msgstr "Параметры ветки"
 
 msgid "Branch target"
 msgstr ""
@@ -11492,26 +11453,14 @@ msgstr "Массовое обновление"
 msgid "BulkImport| %{host} is running outdated GitLab version (v%{version})"
 msgstr "%{host} использует устаревшую версию GitLab (v%{version})"
 
-msgid "BulkImport|%{count} placeholder user matched to user."
-msgid_plural "BulkImport|%{count} placeholder users matched to users."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgid "BulkImport|%{count} placeholder users matched to users."
+msgstr "Пользователей, совпавших с заполнителями: %{count}."
 
-msgid "BulkImport|%{count} placeholder user not matched to user."
-msgid_plural "BulkImport|%{count} placeholder users not matched to users."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgid "BulkImport|%{count} placeholder users not matched to users."
+msgstr "Пользователей, не совпавших с заполнителями: %{count}."
 
-msgid "BulkImport|%{count} placeholder user skipped."
-msgid_plural "BulkImport|%{count} placeholder users skipped."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgid "BulkImport|%{count} placeholder users skipped."
+msgstr "Пользователи-заполнители пропущены: %{count}."
 
 msgid "BulkImport|%{feature} (require v%{version})"
 msgstr ""
@@ -11889,9 +11838,6 @@ msgstr ""
 msgid "CICDAnalytics|What is instance runner duration?"
 msgstr ""
 
-msgid "CICD| Incremental logging configuration"
-msgstr ""
-
 msgid "CICD|%{policy} to %{resource}"
 msgstr "%{policy} для %{resource}"
 
@@ -11973,9 +11919,6 @@ msgstr "Белый список токенов заданий CI/CD"
 msgid "CICD|CI/CD job token can be used to authenticate a Git push to this repository, using the permissions of the user that started the job."
 msgstr "Токен задания CI/CD может использоваться для аутентификации Git-отправки в этот репозиторий с правами пользователя, который запустил задание."
 
-msgid "CICD|Configure CI job log settings for all projects."
-msgstr ""
-
 msgid "CICD|Configure CI/CD job token settings for all projects."
 msgstr "Настройте параметры токена задания CI/CD для всех проектов."
 
@@ -12020,9 +11963,6 @@ msgstr "Группа или проект"
 
 msgid "CICD|Groups and projects on the allowlist are authorized to use a CI/CD job token to authenticate requests to this project. Entries added from the authentication log can be removed later if needed."
 msgstr "Группы и проекты в белом списке имеют право использовать токен задания CI/CD для аутентификации запросов к этому проекту. Записи, добавленные из журнала аутентификации, можно удалить позже, если потребуется."
-
-msgid "CICD|Job logs"
-msgstr ""
 
 msgid "CICD|Job token permissions"
 msgstr "Разрешения токена задания CI/CD"
@@ -12105,9 +12045,6 @@ msgstr "Произошла ошибка при получении количес
 msgid "CICD|This action removes all groups and projects that were auto-added from the authentication log."
 msgstr "Это действие удаляет все группы и проекты, которые были автоматически добавлены из журнала аутентификации."
 
-msgid "CICD|Turn on incremental logging"
-msgstr ""
-
 msgid "CICD|Unprotected branches will not have access to the cache from protected branches."
 msgstr "Не защищённые ветки не будут иметь доступ к кэшу защищённых веток."
 
@@ -12117,9 +12054,6 @@ msgstr "Использовать отдельные кэши для защищё
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
 msgstr "Когда эта опция включена, все проекты должны использовать свой белый список для управления доступом токенов заданий CI/CD между проектами. Опция разрешения доступа от всех групп и проектов будет скрыта. %{link_start}Подробнее.%{link_end}"
 
-msgid "CICD|When turned on, archived job logs are incrementally uploaded to object storage. %{link_start}Learn more.%{link_end}"
-msgstr ""
-
 msgid "CICD|You're about to add all entries from the authentication log to the allowlist for %{projectName}. This will also update the Job Token setting to %{codeStart}This project and any groups and projects in the allowlist%{codeEnd}, if not already set. Duplicate entries will be ignored."
 msgstr "Вы собираетесь добавить все записи из журнала аутентификации в белый список для %{projectName}. Это также установит настройку разрешений токена на %{codeStart}Только этот проект, а также все группы и проекты в белом списке%{codeEnd}, если она ещё не установлена. Дублирующиеся записи будут игнорироваться."
 
@@ -12128,6 +12062,9 @@ msgstr "группа включена"
 
 msgid "CICD|instance enabled"
 msgstr "экземпляр включен"
+
+msgid "CID|Job token permissions"
+msgstr "Разрешения токена задания CI/CD"
 
 msgid "CODEOWNERS rule violation"
 msgstr "Нарушение правил CODEOWNERS"
@@ -12253,7 +12190,7 @@ msgid "Can't create snippet: %{err}"
 msgstr "Не удалось создать сниппет: %{err}"
 
 msgid "Can't fetch content for the blob: %{err}"
-msgstr "Не удалось получить содержимое объекта: %{err}"
+msgstr ""
 
 msgid "Can't find HEAD commit for this branch"
 msgstr "Невозможно найти HEAD-коммит этой ветки"
@@ -12339,11 +12276,11 @@ msgstr "Отмена предпросмотра"
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
 msgstr ""
 
-msgid "Cannot assign a confidential parent item to a non-confidential child item. Make the child item confidential and try again."
-msgstr ""
+msgid "Cannot assign a confidential parent to a non-confidential work item. Make the work item confidential and try again"
+msgstr "Нельзя назначить конфиденциальный родительский элемент неконфиденциальному рабочему элементу. Сделайте рабочий элемент конфиденциальным и попробуйте снова."
 
-msgid "Cannot assign this child type to parent type."
-msgstr ""
+msgid "Cannot assign this work item type to parent type"
+msgstr "Нельзя назначить этот тип рабочего элемента родительскому типу"
 
 msgid "Cannot be merged automatically"
 msgstr "Нет возможности объединить автоматически"
@@ -12389,9 +12326,6 @@ msgstr ""
 
 msgid "Cannot make the epic confidential if it contains non-confidential issues"
 msgstr "Нельзя сделать цель конфиденциальной, если она содержит неконфиденциальные обсуждения"
-
-msgid "Cannot mark group for deletion: feature not supported"
-msgstr "Не удалось пометить группу для удаления: функция не поддерживается"
 
 msgid "Cannot mark the %{work_item_type} as duplicate of itself."
 msgstr "Нельзя пометить %{work_item_type} как дубликат самого себя."
@@ -12776,9 +12710,6 @@ msgstr "Проверка валидности ветки…"
 
 msgid "Checking group path availability…"
 msgstr "Проверка доступности пути группы…"
-
-msgid "Checking if %{message} failed: %{error}"
-msgstr ""
 
 msgid "Checking if merge request can be merged…"
 msgstr "Проверка возможности слияния…"
@@ -13470,7 +13401,7 @@ msgid "Clear templates search input"
 msgstr "Очистить шаблоны ввода данных для поиска"
 
 msgid "Clear the date to create access tokens without expiration."
-msgstr "Очистьте дату, чтобы создать токены доступа без срока действия."
+msgstr ""
 
 msgid "Clear this checkbox to use a personal access token instead."
 msgstr "Снимите этот флажок, чтобы вместо этого использовать личный токен доступа."
@@ -13648,7 +13579,7 @@ msgid "Closes this %{quick_action_target}."
 msgstr ""
 
 msgid "Closes this %{work_item_type}. Marks as related to, and a duplicate of, %{duplicate_param}."
-msgstr "Закрывает %{work_item_type}. Отмечает как связанное с %{duplicate_param} и как его дубликат."
+msgstr ""
 
 msgid "Closing %{issuableType}…"
 msgstr "Закрытие %{issuableType}…"
@@ -14872,11 +14803,11 @@ msgstr "Улучшите свой опыт программирования с �
 msgid "CodeSuggestions|Enterprise"
 msgstr "Enterprise"
 
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today by %{duo_ide_setup_page_link_start}setting up your IDE for success%{duo_ide_setup_page_link_end}."
-msgstr "Начните использовать GitLab Duo Pro уже сегодня, %{duo_ide_setup_page_link_start}настроив вашу IDE%{duo_ide_setup_page_link_end}."
+msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your efficiency and effectiveness by reducing the time required to write and understand code."
+msgstr "Начните использовать GitLab Duo Pro уже сегодня, чтобы повысить эффективность и сократить время, затрачиваемое на написание и понимание кода."
 
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today."
-msgstr "Начните использовать GitLab Duo Pro уже сегодня."
+msgid "CodeSuggestions|Get started with these Duo Pro features:"
+msgstr "Начните с этих функций Duo Pro:"
 
 msgid "CodeSuggestions|GitLab Duo Enterprise"
 msgstr "GitLab Duo Enterprise"
@@ -14920,9 +14851,6 @@ msgstr "Запустить проверку состояния"
 msgid "CodeSuggestions|Seats used"
 msgstr "Используемые лицензии"
 
-msgid "CodeSuggestions|See Duo Pro in action in a Code Suggestions %{code_suggestions_demo_link_start}click-through demo%{code_suggestions_demo_link_end}."
-msgstr ""
-
 msgid "CodeSuggestions|Subscription"
 msgstr "Подписка"
 
@@ -14956,17 +14884,14 @@ msgstr "Обновление..."
 msgid "CodeSuggestions|Welcome to GitLab Duo Pro!"
 msgstr "Добро пожаловать в GitLab Duo Pro!"
 
-msgid "CodeSuggestions|You have been assigned a GitLab Duo Pro seat"
-msgstr ""
-
 msgid "CodeSuggestions|You have successfully added a license that activates on %{date}."
 msgstr "Вы успешно добавили лицензию, которая активируется %{date}."
 
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}, which boost your efficiency and effectiveness by reducing the time required to write and understand code."
-msgstr ""
+msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}."
+msgstr "Теперь у вас есть доступ к GitLab Duo Pro, который включает %{code_suggestions_link_start}предложениям кода%{code_suggestions_link_end} и %{chat_link_start}чату%{chat_link_end}."
 
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat, which boost your efficiency and effectiveness by reducing the time required to write and understand code."
-msgstr ""
+msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat."
+msgstr "Теперь у вас есть доступ к GitLab Duo Pro, который включает предложения кода и чат."
 
 msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
 msgstr "Срок действия вашего пробного периода GitLab Duo Pro истёк"
@@ -14995,9 +14920,6 @@ msgstr "Содержит владельцев без прав на одобре�
 
 msgid "CodeownersValidation|Entries with spaces"
 msgstr "Записи с пробелами"
-
-msgid "CodeownersValidation|Group needs at least Developer access to the project for its members to approve merge requests"
-msgstr ""
 
 msgid "CodeownersValidation|Hide errors"
 msgstr "Скрыть ошибки"
@@ -15101,20 +15023,20 @@ msgstr ""
 msgid "Color"
 msgstr "Цвет"
 
-msgid "ColorMode|Auto (Beta)"
-msgstr "Авто (бета)"
+msgid "ColorMode|Auto (Experiment)"
+msgstr "Авто (экспериментальный)"
 
-msgid "ColorMode|Dark (Beta)"
-msgstr "Тёмный (бета)"
+msgid "ColorMode|Dark (Experiment)"
+msgstr "Тёмный (экспериментальный)"
 
 msgid "ColorMode|Light"
 msgstr "Светлый"
 
 msgid "ColorPicker|Enter any hex color or choose one of the suggested colors below."
-msgstr "Введите цвет в формате hex или выберите один из предложенных ниже."
+msgstr ""
 
 msgid "ColorPicker|Enter any hex color."
-msgstr "Введите цвет в формате hex."
+msgstr ""
 
 msgid "ColorWidget|An error occurred while updating color."
 msgstr ""
@@ -15558,13 +15480,13 @@ msgstr ""
 msgid "Compliance Center Export|You will be emailed after the export is processed."
 msgstr ""
 
-msgid "Compliance Center|Compliance status"
-msgstr ""
-
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
-msgid "Compliance Center|Report and manage compliance status, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
+msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
+msgstr "Отчитывайтесь и управляйте соблюдением стандартов, нарушениями и регламентами соблюдения норм для группы. %{linkStart}Подробнее%{linkEnd}."
+
+msgid "Compliance Center|Standards Adherence"
 msgstr ""
 
 msgid "Compliance Center|Violations"
@@ -15582,9 +15504,6 @@ msgstr "Регламенты соблюдения норм"
 msgid "Compliance requirement control successfully deleted"
 msgstr "Требование соблюдения норм успешно удалено"
 
-msgid "Compliance requirement status successfully refreshed."
-msgstr ""
-
 msgid "Compliance requirement successfully deleted"
 msgstr "Требование соблюдения норм успешно удалено"
 
@@ -15596,9 +15515,6 @@ msgstr ""
 
 msgid "ComplianceFrameworksReport|Compliance framework ID"
 msgstr "Идентификатор регламента соблюдения норм"
-
-msgid "ComplianceFrameworksReport|Control ID copied to clipboard."
-msgstr ""
 
 msgid "ComplianceFrameworksReport|Controls"
 msgstr ""
@@ -15714,9 +15630,6 @@ msgstr "Регламенты соблюдения норм, связанные �
 msgid "ComplianceFrameworks|Compliance frameworks that have a scoped policy can't be deleted"
 msgstr "Регламенты соблюдения норм с контекстной политикой не могут быть удалены"
 
-msgid "ComplianceFrameworks|Compliance pipeline configuration (deprecated)"
-msgstr ""
-
 msgid "ComplianceFrameworks|Compliance pipeline configuration (optional)"
 msgstr ""
 
@@ -15771,9 +15684,6 @@ msgstr "Произошла ошибка при получении данных �
 msgid "ComplianceFrameworks|Error fetching compliance requirements controls data. Please refresh the page."
 msgstr "Произошла ошибка при получении данных о средствах контроля соблюдения норм. Обновите страницу."
 
-msgid "ComplianceFrameworks|Error loading projects."
-msgstr ""
-
 msgid "ComplianceFrameworks|External"
 msgstr "Внешний"
 
@@ -15826,12 +15736,6 @@ msgid "ComplianceFrameworks|No frameworks found. Create a framework in top-level
 msgstr ""
 
 msgid "ComplianceFrameworks|No frameworks found. Create a framework in top-level group %{linkStart}namespace%{linkEnd} to assign it to a project."
-msgstr ""
-
-msgid "ComplianceFrameworks|No projects found"
-msgstr ""
-
-msgid "ComplianceFrameworks|No projects found that match filters"
 msgstr ""
 
 msgid "ComplianceFrameworks|Note: This report was truncated to adhere to filesize limits of %{size}."
@@ -15891,9 +15795,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Select policies to enforce on all projects scoped to this framework."
 msgstr ""
 
-msgid "ComplianceFrameworks|Selected projects"
-msgstr ""
-
 msgid "ComplianceFrameworks|Send via:"
 msgstr "Отправлено через:"
 
@@ -15939,9 +15840,6 @@ msgstr "Вы собираетесь безвозвратно удалить ре
 msgid "ComplianceFrameworks|You can create a maximum of %{maxControlsNumber} controls"
 msgstr ""
 
-msgid "ComplianceFrameworks|You can create a maximum of %{maxRequirementsNumber} requirements"
-msgstr ""
-
 msgid "ComplianceFrameworks|You must create compliance frameworks in top-level group %{linkStart}namespace%{linkEnd}"
 msgstr "Необходимо создавать регламенты соблюдения норм в группе верхнего уровня %{linkStart}пространства имён%{linkEnd}."
 
@@ -15969,47 +15867,14 @@ msgstr "Добавить фреймворк в %{groupName}"
 msgid "ComplianceFramework|After a framework is added to %{linkStart}%{groupName}%{linkEnd}, it will appear here."
 msgstr ""
 
-msgid "ComplianceFramework|Create a new compliance framework from scratch to define your compliance requirements."
-msgstr ""
-
-msgid "ComplianceFramework|Create blank framework"
-msgstr ""
-
-msgid "ComplianceFramework|Create new framework"
-msgstr ""
-
 msgid "ComplianceFramework|Edit compliance framework"
 msgstr "Редактирование регламента соблюдения норм"
-
-msgid "ComplianceFramework|Failed to import framework file."
-msgstr ""
-
-msgid "ComplianceFramework|Framework imported successfully."
-msgstr ""
-
-msgid "ComplianceFramework|Import an existing compliance framework from a JSON file."
-msgstr ""
-
-msgid "ComplianceFramework|Import framework"
-msgstr ""
-
-msgid "ComplianceFramework|Looking for a template? Need an example JSON schema? Look through our %{linkStart}examples here.%{linkEnd}"
-msgstr ""
 
 msgid "ComplianceFramework|New compliance framework"
 msgstr "Новый регламент соблюдения норм"
 
 msgid "ComplianceFramework|No compliance frameworks are set up yet"
 msgstr "Регламенты соблюдения норм ещё не настроены"
-
-msgid "ComplianceFramework|Unable to determine the correct upload URL. Please try again."
-msgstr ""
-
-msgid "ComplianceManagement|Framework"
-msgstr ""
-
-msgid "ComplianceManagement|Requirement"
-msgstr ""
 
 msgid "ComplianceReport|Apply frameworks to selected projects"
 msgstr ""
@@ -16153,9 +16018,6 @@ msgstr "Правило настроено на предотвращение од
 msgid "ComplianceStandardsAdherence|A rule is configured to require two approvals."
 msgstr "Правило настроено на требование двух одобрений."
 
-msgid "ComplianceStandardsAdherence|API Security testing identifies vulnerabilities specific to your application APIs before they can be exploited"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|All attached frameworks"
 msgstr ""
 
@@ -16165,35 +16027,11 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|At least two approvals"
 msgstr "Как минимум два одобрения"
 
-msgid "ComplianceStandardsAdherence|Change your project visibility settings to comply with organizational security requirements"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Check"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr "Проверки"
-
-msgid "ComplianceStandardsAdherence|Code quality scanning identifies maintainability issues that could lead to increased security risks over time"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure DAST in your CI/CD pipeline to automatically test your application for security issues"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure DAST scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure approval requirements"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure your project settings to prevent merge request authors from approving their own changes"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure your project to require at least two approvals on merge requests to improve code quality and security"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Container scanning checks your container images for known vulnerabilities to prevent exploitation in production"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|DAST scan"
 msgstr ""
@@ -16207,15 +16045,6 @@ msgstr "Сканер DAST не настроен в конфигурации ко
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr "Дата последнего изменения статуса"
 
-msgid "ComplianceStandardsAdherence|Default branch protection prevents direct commits and ensures changes are reviewed through merge requests"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Dependency scanning identifies vulnerable dependencies in your project that could be exploited by attackers"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Dynamic Application Security Testing (DAST) identifies runtime vulnerabilities by analyzing your application while it runs"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Enable DAST scanner"
 msgstr ""
 
@@ -16228,52 +16057,16 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Enable SAST scanner in the project's security configuration to satisfy this requirement."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Enable code quality scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable code quality scanning to improve code maintainability and reduce technical debt"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable dependency scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable dependency scanning to automatically detect vulnerable libraries in your application"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enforcing minimum approval requirements ensures code changes are properly reviewed before merging"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Ensuring that code committers cannot approve their contributed merge requests maintains separation of duties"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|External control"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Failed"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Failed controls: %{failed}"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Failure reason"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Fix available"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Fix suggestions"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Framework"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Frameworks"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Fuzz testing automatically generates random inputs to find unexpected behavior and potential security issues"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
@@ -16300,31 +16093,7 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|How to fix"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Implement API security testing"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Implement API security testing to protect your application interfaces from attacks"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Implement secret detection"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Implement secret detection scanning in your CI/CD pipeline to identify and remove exposed credentials"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Infrastructure as Code (IaC) scanning detects misconfigurations in your infrastructure definitions before deployment"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Last scanned"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Learn about code review best practices"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Learn more about implementing effective code review practices to enhance security"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|License compliance scanning identifies potentially problematic open source licenses that could create legal issues"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
@@ -16351,37 +16120,19 @@ msgstr "Ни одно правило не настроено таким обра
 msgid "ComplianceStandardsAdherence|None"
 msgstr "Нет"
 
-msgid "ComplianceStandardsAdherence|Organization policy requires that projects are not set to internal visibility to protect sensitive data"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Other compliance frameworks applied to %{linkStart}%{projectName}%{linkEnd}"
 msgstr "Другие регламенты соблюдения норм, применённые к %{linkStart}проекту %{projectName}%{linkEnd}"
 
 msgid "ComplianceStandardsAdherence|Passed"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Passed controls: %{passed}"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Pending"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Pending controls: %{pending}"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Prevent author approvals"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Prevent authors as approvers"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Prevent committer approvals"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Prevent committers as approvers"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Preventing authors from approving their own merge requests ensures independent code review"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Project"
@@ -16394,18 +16145,9 @@ msgid "ComplianceStandardsAdherence|Raw filter values is not currently supported
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Raw text search is not currently supported. Please use the available filters."
-msgstr "Поиск по необработанному тексту в настоящее время не поддерживается. Используйте доступные фильтры."
+msgstr ""
 
 msgid "ComplianceStandardsAdherence|Requirement"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Requirements"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Review best practices for secure container deployments"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Review container security practices"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scan"
@@ -16417,37 +16159,10 @@ msgstr "Сканер SAST настроен в конфигурации конв�
 msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
 msgstr "Сканер SAST не настроен в конфигурации конвейера для основной ветки."
 
-msgid "ComplianceStandardsAdherence|Secret detection prevents sensitive information like API keys from being accidentally committed to your repository"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up branch protection"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up branch protection rules for your default branch to enforce quality standards"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up container scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up container scanning in your pipeline to identify vulnerabilities in your container images"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up fuzz testing"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up fuzz testing in your pipeline to identify edge cases and potential crashes"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Single Sign-On authentication improves security by centralizing user access management"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Standard"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Standards"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Static Application Security Testing (SAST) scans your code for vulnerabilities that may lead to exploits"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Status"
@@ -16459,19 +16174,10 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|The following features help satisfy this requirement."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|This is an external control for %{link}"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Unable to load the standards adherence report. Refresh the page and try again."
 msgstr "Не удалось загрузить отчёт о соблюдении стандартов. Обновите страницу и повторите попытку."
 
 msgid "ComplianceStandardsAdherence|Update approval settings in the project's merge request settings to satisfy this requirement."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Update project visibility"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Update your approval settings to prevent committers from approving merge requests containing their commits"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|View details"
@@ -16538,9 +16244,6 @@ msgid "Confidentiality controls have moved to the issue actions menu (%{icon}) a
 msgstr "Управление конфиденциальностью перемещено в меню действий с обсуждением (%{icon}) в верхней части страницы."
 
 msgid "Configuration help"
-msgstr ""
-
-msgid "Configuration options"
 msgstr ""
 
 msgid "Configure"
@@ -16618,9 +16321,6 @@ msgstr "Настройте расширенные права доступа, х�
 msgid "Configure advanced permissions, Large File Storage, two-factor authentication, and customer relations settings."
 msgstr "Настройте расширенные права доступа, хранилище больших файлов, двухфакторную аутентификацию и настройки взаимодействия с клиентами."
 
-msgid "Configure approval rules"
-msgstr ""
-
 msgid "Configure checkin reminder frequency"
 msgstr ""
 
@@ -16635,9 +16335,6 @@ msgstr ""
 
 msgid "Configure it later"
 msgstr "Настроить позже"
-
-msgid "Configure now"
-msgstr ""
 
 msgid "Configure pipeline"
 msgstr ""
@@ -16872,9 +16569,6 @@ msgstr "Образы реестра контейнеров"
 
 msgid "Container registry is not enabled on this GitLab instance. Ask an administrator to enable it in order for Auto DevOps to work."
 msgstr "Реестр контейнеров отключён в этом экземпляре GitLab. Попросите администратора включить его, чтобы Auto DevOps работал."
-
-msgid "Container scanning"
-msgstr ""
 
 msgid "ContainerRegistry| Please visit the %{linkStart}administration settings%{linkEnd} to enable this feature."
 msgstr "Перейдите в %{linkStart}настройки администрирования%{linkEnd}, чтобы включить эту функцию."
@@ -17779,9 +17473,6 @@ msgstr "Участник"
 msgid "Contributor analytics"
 msgstr "Аналитика участников"
 
-msgid "Control '%{name}': %{error}"
-msgstr ""
-
 msgid "Control + M"
 msgstr "Ctrl + M"
 
@@ -18676,6 +18367,9 @@ msgstr "Создано"
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr "Создана ветка %{branch_name} и запрос на слияние для решения этого обсуждения."
 
+msgid "Created by %{job}"
+msgstr ""
+
 msgid "Created by me"
 msgstr "Создано мной"
 
@@ -19161,9 +18855,6 @@ msgid "CycleAnalytics|Data is collecting and loading."
 msgstr ""
 
 msgid "CycleAnalytics|Date"
-msgstr ""
-
-msgid "CycleAnalytics|Failed to parse stage events."
 msgstr ""
 
 msgid "CycleAnalytics|If you have recently upgraded your GitLab license from a tier without this feature, it can take up to 30 minutes for data to collect and display."
@@ -20825,6 +20516,9 @@ msgstr "Удалить таблицу"
 msgid "Delete the pipeline"
 msgstr ""
 
+msgid "Delete this attachment"
+msgstr "Удалить вложение"
+
 msgid "Delete this epic and release all child items?"
 msgstr "Удалить эту цель и отвязать все дочерние элементы?"
 
@@ -20980,6 +20674,9 @@ msgstr ""
 msgid "Dependencies|+%{remainingLicensesCount} more"
 msgstr ""
 
+msgid "Dependencies|All"
+msgstr "Все"
+
 msgid "Dependencies|Component"
 msgstr ""
 
@@ -21001,9 +20698,6 @@ msgstr ""
 msgid "Dependencies|Export as CSV"
 msgstr ""
 
-msgid "Dependencies|Export as CycloneDX (JSON)"
-msgstr ""
-
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
@@ -21023,9 +20717,6 @@ msgid "Dependencies|List of direct dependents"
 msgstr ""
 
 msgid "Dependencies|Location"
-msgstr ""
-
-msgid "Dependencies|Locations of dependencies. The locations of transitive dependencies (child dependencies of other dependencies) are shown as the complete set of all paths that import the dependency."
 msgstr ""
 
 msgid "Dependencies|No components found."
@@ -21057,6 +20748,9 @@ msgstr ""
 
 msgid "Dependencies|The dependency list was successfully exported."
 msgstr "Список зависимостей успешно экспортирован."
+
+msgid "Dependencies|The location includes the lock file. For transitive dependencies a list of its direct dependents is shown."
+msgstr "Местоположение включает файл блокировки. Для транзитивных зависимостей отображается список её прямых зависимостей."
 
 msgid "Dependencies|There was a problem fetching the licenses for this group."
 msgstr ""
@@ -21100,6 +20794,9 @@ msgstr "Просмотреть пути зависимостей"
 msgid "Dependencies|Vulnerabilities"
 msgstr "Уязвимости"
 
+msgid "Dependencies|Vulnerable components"
+msgstr "Уязвимые компоненты"
+
 msgid "Dependencies|unknown"
 msgstr ""
 
@@ -21110,9 +20807,6 @@ msgid "Dependency Scanning"
 msgstr "Сканирование Зависимостей"
 
 msgid "Dependency list"
-msgstr ""
-
-msgid "Dependency scanning"
 msgstr ""
 
 msgid "DependencyListExport|License Identifiers"
@@ -21517,14 +21211,14 @@ msgstr "Создан новый токен развертывания для г�
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr "Создан новый токен для развертывания проекта."
 
-msgid "Deployed after"
-msgstr ""
-
-msgid "Deployed before"
-msgstr ""
-
 msgid "Deployed to"
 msgstr "Развёрнут в"
+
+msgid "Deployed-after"
+msgstr ""
+
+msgid "Deployed-before"
+msgstr ""
 
 msgid "Deploying to"
 msgstr ""
@@ -22115,11 +21809,11 @@ msgstr ""
 msgid "DevOps Adoption"
 msgstr "Принятие DevOps"
 
+msgid "DevOps Reports"
+msgstr "Отчёты DevOps"
+
 msgid "DevOps adoption"
 msgstr "Принятие DevOps"
-
-msgid "DevOps adoption gives you an overview of what development, security, and operations features your organization has adopted, and which groups are using these features."
-msgstr ""
 
 msgid "Developer"
 msgstr "Разработчик"
@@ -23160,25 +22854,28 @@ msgstr "Вы успешно начали пробный период Duo Enterpr
 msgid "DuoEnterprise|AI-assisted root cause analysis"
 msgstr ""
 
-msgid "DuoEnterprise|Automate your repetitive tasks and catch bugs early"
+msgid "DuoEnterprise|AI-powered vulnerability remediation"
 msgstr ""
 
-msgid "DuoEnterprise|Automatically generate new lines of code, including full functions, from single and multi-line comments as well as comment blocks"
+msgid "DuoEnterprise|Collaboration and summarization tools"
 msgstr ""
 
-msgid "DuoEnterprise|Code Suggestions"
+msgid "DuoEnterprise|Easily get up to speed on issue discussions with concise overviews of proposed code changes"
 msgstr ""
 
-msgid "DuoEnterprise|Explore all of the Duo Enterprise features in this %{demo_link_start}click-through demo%{demo_link_end}"
-msgstr ""
+msgid "DuoEnterprise|Get started with these Duo Enterprise features:"
+msgstr "Начните с этих функций Duo Enterprise:"
+
+msgid "DuoEnterprise|Need help enabling features? Check to make sure an administrator has %{link_start}configured GitLab Duo on your instance%{link_end}."
+msgstr "Нужна помощь в включении функций? Убедитесь, что администратор %{link_start}настроил GitLab Duo на вашем экземпляре%{link_end}."
 
 msgid "DuoEnterprise|Quickly resolve CI/CD pipeline issues so developers can focus on critical tasks"
 msgstr "Быстро решайте проблемы конвейера CI/CD, чтобы разработчики могли сосредоточиться на важных задачах"
 
-msgid "DuoEnterprise|Test Generation"
+msgid "DuoEnterprise|To get started using GitLab Duo Enterprise features, %{link_start}set up your IDE for success.%{link_end}."
 msgstr ""
 
-msgid "DuoEnterprise|To get started using GitLab Duo Enterprise features, %{link_start}set up your IDE for success%{link_end}."
+msgid "DuoEnterprise|Understand and remediate vulnerabilities more efficiently to mitigate security risks"
 msgstr ""
 
 msgid "DuoEnterprise|Welcome to GitLab Duo Enterprise!"
@@ -23190,10 +22887,10 @@ msgstr "Вам назначена лицензия GitLab Duo Enterprise."
 msgid "DuoEnterprise|You have been assigned a GitLab Duo Enterprise seat!"
 msgstr "Вам назначена лицензия GitLab Duo Enterprise!"
 
-msgid "DuoEnterprise|You now have access to %{link_start}GitLab Duo Enterprise%{link_end}, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "DuoEnterprise|You now have access to %{link_start}GitLab Duo Enterprise%{link_end}, the only AI solution that supports developers at every stage of the software development lifecycle."
 msgstr ""
 
-msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, the only AI solution that supports developers at every stage of the software development lifecycle."
 msgstr ""
 
 msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
@@ -23391,9 +23088,6 @@ msgstr ""
 
 msgid "Dynamic Application Security Testing (DAST)"
 msgstr "Динамическое тестирование безопасности приложений (DAST)"
-
-msgid "Dynamic application security testing (DAST)"
-msgstr ""
 
 msgid "E-mail:"
 msgstr ""
@@ -23594,7 +23288,7 @@ msgid "Editor toolbar"
 msgstr ""
 
 msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation. Editing %{blobPath}."
-msgstr "Редактор кода. Нажмите %{keyCombo}, чтобы изменить функцию клавиши Tab между добавлением отступов и навигацией. Редактируется %{blobPath}."
+msgstr ""
 
 msgid "Edits"
 msgstr "Правки"
@@ -24089,9 +23783,6 @@ msgid "Enter a number"
 msgstr "Введите номер"
 
 msgid "Enter a number from 0 to 100."
-msgstr ""
-
-msgid "Enter a prompt"
 msgstr ""
 
 msgid "Enter a search query to find more branches, or use * to create a wildcard."
@@ -24874,9 +24565,6 @@ msgstr ""
 msgid "Error tracking"
 msgstr "Отслеживание ошибок"
 
-msgid "Error tracking service responded with an error."
-msgstr ""
-
 msgid "Error updating %{issuableType}"
 msgstr ""
 
@@ -25303,9 +24991,6 @@ msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using Middleman"
 msgstr "Все, что нужно для создания сайта GitLab Pages с использованием Middleman"
-
-msgid "Everything you need to create a GitLab Pages site using Nuxt"
-msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using Pelican"
 msgstr ""
@@ -25785,9 +25470,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr "Не удалось назначить пользователя, так как пользовать не найден."
 
-msgid "Failed to assign the framework to project %{project_name}"
-msgstr ""
-
 msgid "Failed to assign the framework to the project"
 msgstr ""
 
@@ -25959,9 +25641,6 @@ msgstr ""
 msgid "Failed to load related branches"
 msgstr ""
 
-msgid "Failed to load stack trace."
-msgstr ""
-
 msgid "Failed to load stacktrace."
 msgstr "Не удалось загрузить трассировку стека."
 
@@ -26001,9 +25680,6 @@ msgstr ""
 msgid "Failed to rebase. Please try again."
 msgstr "Не удалось выполнить перебазирование. Повторите попытку."
 
-msgid "Failed to refresh compliance requirement status. Error: %{error_message}"
-msgstr ""
-
 msgid "Failed to regenerate unique domain"
 msgstr ""
 
@@ -26018,9 +25694,6 @@ msgstr ""
 
 msgid "Failed to remove mirror."
 msgstr "Не удалось удалить зеркало."
-
-msgid "Failed to remove the framework from project %{project_name}"
-msgstr ""
 
 msgid "Failed to remove the pipeline schedule"
 msgstr "Не удалось удалить расписание сборочной линии"
@@ -26138,9 +25811,6 @@ msgstr "Функция отключена"
 
 msgid "Feature flag"
 msgstr "Флаг функции"
-
-msgid "Feature flag `custom_admin_roles` is not enabled for the instance"
-msgstr ""
 
 msgid "Feature flag status"
 msgstr "Статус флага функции"
@@ -26461,9 +26131,6 @@ msgstr "Файл слишком большой. Защищённые файлы 
 
 msgid "File upload error."
 msgstr "Ошибка загрузки файла."
-
-msgid "FileUpload|Drop your file here or %{linkStart}click to upload%{linkEnd}."
-msgstr ""
 
 msgid "Filename"
 msgstr ""
@@ -27072,9 +26739,6 @@ msgstr "Основные настройки конвейеров"
 msgid "General settings"
 msgstr "Общие настройки"
 
-msgid "Generate"
-msgstr ""
-
 msgid "Generate API key at %{site}"
 msgstr "Сгенерировать ключ API на %{site}"
 
@@ -27489,9 +27153,6 @@ msgid "Geo|Replication slot WAL"
 msgstr ""
 
 msgid "Geo|Replication slots"
-msgstr ""
-
-msgid "Geo|Replication status"
 msgstr ""
 
 msgid "Geo|Replication summary"
@@ -27914,9 +27575,6 @@ msgstr ""
 msgid "GitLab Team"
 msgstr "Команда GitLab"
 
-msgid "GitLab University"
-msgstr ""
-
 msgid "GitLab User"
 msgstr "Пользователь GitLab"
 
@@ -27931,9 +27589,6 @@ msgstr "Коммит GitLab"
 
 msgid "GitLab container registry API not supported"
 msgstr "API реестра контейнеров GitLab не поддерживается"
-
-msgid "GitLab credentials used by Amazon Q are valid"
-msgstr ""
 
 msgid "GitLab detected an attempt to sign in to your %{host} account using an incorrect verification code"
 msgstr ""
@@ -27958,9 +27613,6 @@ msgstr ""
 
 msgid "GitLab informs you if a new version is available. %{link_start}What information does GitLab Inc. collect?%{link_end}"
 msgstr "GitLab уведомит вас, если доступна новая версия. %{link_start}Какую информацию собирает GitLab Inc.?%{link_end}"
-
-msgid "GitLab instance is reachable by Amazon Q"
-msgstr ""
 
 msgid "GitLab is a complete DevOps platform, delivered as a single application, fundamentally changing the way Development, Security, and Ops teams collaborate"
 msgstr ""
@@ -28390,9 +28042,6 @@ msgstr "Доступ предоставлен %{time_ago}"
 
 msgid "Given epic is already related to this epic."
 msgstr "Данная цель уже связана с этой целью."
-
-msgid "Given inputs must be a hash"
-msgstr ""
 
 msgid "Given inputs not defined in the `spec` section of the included configuration file"
 msgstr "Эти входные данные не определены в разделе spec включённого конфигурационного файла"
@@ -28922,9 +28571,6 @@ msgstr "Перейдите на страницу группы «Настройк
 
 msgid "Go to the milestone list"
 msgstr "Перейти к списку этапов"
-
-msgid "Go to the pipeline editor"
-msgstr ""
 
 msgid "Go to the project's activity feed"
 msgstr "Перейти к ленте активности проекта"
@@ -31375,13 +31021,7 @@ msgstr "Если это произошло по ошибке, вы можете 
 msgid "If this was a mistake, you can %{link_start}retain the group%{link_end} before %{deletion_date}."
 msgstr ""
 
-msgid "If this was a mistake, you can %{link_start}retain the project%{link_end} before %{deletion_date}."
-msgstr ""
-
 msgid "If this was a mistake, you can retain the group before %{deletion_date}: %{retention_url}"
-msgstr ""
-
-msgid "If this was a mistake, you can retain the project before %{deletion_date}: %{retention_url}"
 msgstr ""
 
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
@@ -31490,12 +31130,6 @@ msgid "Impersonation has been disabled"
 msgstr "Персонализация отключена"
 
 msgid "Impersonation tokens"
-msgstr ""
-
-msgid "Implementation details"
-msgstr ""
-
-msgid "Implementation guide"
 msgstr ""
 
 msgid "Import"
@@ -32251,6 +31885,9 @@ msgstr "Добавлять имя автора обсуждения, запро�
 msgid "Includes LFS objects. It can be overridden per group, or per project. Set to 0 for no limit."
 msgstr "Включает объекты LFS. Может быть переопределено на уровне группы или проекта. Установите 0 для отсутствия ограничения."
 
+msgid "Includes all merge requests you are assigned to and a reviewer has approved."
+msgstr "Включает все запросы на слияние, которые вам назначены и которые были одобрены рецензентом."
+
 msgid "Includes an MVC structure to help you get started"
 msgstr ""
 
@@ -32319,9 +31956,6 @@ msgstr "Инфраструктура"
 
 msgid "Infrastructure as Code (IaC) Scanning"
 msgstr "Сканирование инфраструктуры как кода (IaC)"
-
-msgid "Infrastructure as code scanning (IaC)"
-msgstr ""
 
 msgid "InfrastructureRegistry|Copy Terraform Command"
 msgstr "Скопировать команду Terraform"
@@ -32411,9 +32045,6 @@ msgstr "Вставить цитату"
 
 msgid "Insert code"
 msgstr "Вставить код"
-
-msgid "Insert code change summary"
-msgstr ""
 
 msgid "Insert column left"
 msgstr "Вставить столбец слева"
@@ -32881,8 +32512,8 @@ msgstr "Внутренних пользователей нельзя отклю�
 msgid "Interval"
 msgstr "Интервал"
 
-msgid "Introducing your DevOps adoption analytics"
-msgstr ""
+msgid "Introducing Your DevOps Reports"
+msgstr "Представляем отчёты DevOps"
 
 msgid "Invalid 'schemaVersion' '%{schema_version}'"
 msgstr ""
@@ -33340,6 +32971,9 @@ msgstr "этап"
 
 msgid "Issue"
 msgstr "Обсуждение"
+
+msgid "Issue %{issue_reference} has already been added to epic %{epic_reference}."
+msgstr "Обсуждение %{issue_reference} уже было добавлено к цели %{epic_reference}."
 
 msgid "Issue Analytics"
 msgstr "Аналитика обсуждений"
@@ -34576,6 +34210,9 @@ msgstr "Web IDE"
 msgid "JobToken|Apply permissions that grant access to individual resources."
 msgstr "Применять разрешения, предоставляющие доступ к отдельным ресурсам."
 
+msgid "JobToken|Containers"
+msgstr "Контейнеры"
+
 msgid "JobToken|Default permissions"
 msgstr "Разрешения по умолчанию"
 
@@ -34962,9 +34599,6 @@ msgid "Key (PEM)"
 msgstr "Ключ (PEM)"
 
 msgid "Key details"
-msgstr ""
-
-msgid "Key features"
 msgstr ""
 
 msgid "Key:"
@@ -36015,9 +35649,6 @@ msgstr "Ограничьте размер заданий Sidekiq, хранящи
 msgid "Limiting mode"
 msgstr "Режим ограничений"
 
-msgid "Limits how many API requests an IP address can make to artifact manager endpoints within a 15-second window."
-msgstr ""
-
 msgid "Line"
 msgid_plural "Lines"
 msgstr[0] ""
@@ -36083,7 +35714,7 @@ msgid "Linked epics"
 msgstr ""
 
 msgid "Linked incidents or issues"
-msgstr "Связанные инциденты или обсуждения"
+msgstr ""
 
 msgid "Linked items"
 msgstr "Связанные элементы"
@@ -36104,10 +35735,10 @@ msgid "LinkedResources|Cancel"
 msgstr "Отмена"
 
 msgid "LinkedResources|Error creating resource link for the incident: %{error}"
-msgstr "Ошибка при создании ссылки на ресурс для инцидента: %{error}"
+msgstr ""
 
 msgid "LinkedResources|Error deleting the linked resource for the incident: %{error}"
-msgstr "Ошибка при удалении связанного ресурса для инцидента: %{error}"
+msgstr ""
 
 msgid "LinkedResources|Fetching linked resources"
 msgstr ""
@@ -36134,7 +35765,7 @@ msgid "LinkedResources|Text (Optional)"
 msgstr ""
 
 msgid "LinkedResources|Use this space to add links to the resources your team needs as they work to resolve the incident."
-msgstr "Используйте это пространство для добавления ссылок на ресурсы, которые могут понадобиться вашей команде для устранения инцидента."
+msgstr ""
 
 msgid "Links"
 msgstr "Ссылки"
@@ -36481,9 +36112,6 @@ msgstr ""
 msgid "Manage secret detection behavior for all projects in your GitLab instance"
 msgstr ""
 
-msgid "Manage security policy settings in your GitLab instance"
-msgstr ""
-
 msgid "Manage templates..."
 msgstr "Управлять шаблонами..."
 
@@ -36491,9 +36119,6 @@ msgid "Manage two-factor authentication"
 msgstr "Управление двухфакторной аутентификацией"
 
 msgid "Manage usage"
-msgstr ""
-
-msgid "Manage visibility"
 msgstr ""
 
 msgid "Manage your subscription"
@@ -36515,18 +36140,6 @@ msgid "Manifest import"
 msgstr ""
 
 msgid "ManifestImport|Import manifest files cannot exceed %{size} MB"
-msgstr ""
-
-msgid "ManifestImport|Manifest file import"
-msgstr ""
-
-msgid "ManifestImport|Please upload a manifest file."
-msgstr ""
-
-msgid "ManifestImport|Unable to upload the file. Please upload a valid XML file."
-msgstr ""
-
-msgid "ManifestImport|You don't have enough permissions to import projects in the selected group"
 msgstr ""
 
 msgid "Manual"
@@ -36904,9 +36517,6 @@ msgstr "Максимальное количество пакетов Helm на �
 msgid "Maximum number of Helm packages that can be listed per channel. Must be at least 1."
 msgstr "Максимальное количество пакетов Helm, которые могут быть отображены в канале. Должно быть не менее 1."
 
-msgid "Maximum number of actions per scan execution policy"
-msgstr ""
-
 msgid "Maximum number of changes (branches or tags) in a single push above which a bulk push event is created (default is 3). Setting to 0 does not disable throttling."
 msgstr "Максимальное количество изменений (веток или тегов) в одной отправке, после которого создаётся событие массовой отправки (по умолчанию 3). Установка значения 0 не отключает ограничение частоты запросов."
 
@@ -36918,9 +36528,6 @@ msgstr "Превышено максимальное количество ком�
 
 msgid "Maximum number of mirrors that can be synchronizing at the same time."
 msgstr "Максимальное количество зеркал, которые могут синхронизироваться одновременно."
-
-msgid "Maximum number of pipeline execution policies allowed per security policy configuration"
-msgstr ""
 
 msgid "Maximum number of possible retries for Elasticsearch search requests."
 msgstr "Максимальное количество возможных повторных попыток для запросов поиска в Elasticsearch."
@@ -37783,9 +37390,6 @@ msgstr "Запросы на слияние- это место, где можно
 msgid "Merge requests can't be merged if the status checks did not succeed or are still running."
 msgstr "Запросы на слияние не могут быть объединены, если проверки статуса не завершились успешно или всё ещё выполняются."
 
-msgid "Merge requests you authored or are assigned to, without reviewers."
-msgstr ""
-
 msgid "Merge train pipelines continue without the merged changes."
 msgstr "Конвейеры цепочки слияний продолжат выполнение без учёта слитых изменений."
 
@@ -38102,6 +37706,9 @@ msgid "Merged recently"
 msgstr "Объединены недавно"
 
 msgid "Merged this merge request."
+msgstr ""
+
+msgid "Merged-By"
 msgstr ""
 
 msgid "Merged: %{merged}"
@@ -39938,6 +39545,9 @@ msgstr[1] "Новых обсуждения"
 msgstr[2] "Новых обсуждений"
 msgstr[3] "Новых обсуждений"
 
+msgid "New issue look"
+msgstr ""
+
 msgid "New issue title"
 msgstr "Заголовок нового обсуждения"
 
@@ -39955,9 +39565,6 @@ msgstr "Новый внешний вид"
 
 msgid "New look (Beta)"
 msgstr "Новый внешний вид (бета)"
-
-msgid "New look for issues and epics"
-msgstr ""
 
 msgid "New merge request"
 msgstr "Новый запрос на слияние"
@@ -40236,7 +39843,7 @@ msgid "No connection could be made to a Gitaly server, please check your logs!"
 msgstr ""
 
 msgid "No contributions"
-msgstr "Нет вклада"
+msgstr ""
 
 msgid "No contributions were found"
 msgstr "Не найдено ни одного вклада"
@@ -40629,9 +40236,6 @@ msgstr ""
 msgid "Not permitted to destroy requirement control"
 msgstr ""
 
-msgid "Not permitted to refresh compliance requirement status"
-msgstr ""
-
 msgid "Not permitted to reset user feed token"
 msgstr "Не разрешено сбрасывать токен канала пользователя"
 
@@ -40804,8 +40408,8 @@ msgstr "Обсуждение закрыто"
 msgid "NotificationEvent|Issue is created"
 msgstr "Обсуждение создано"
 
-msgid "NotificationEvent|Issue is due tomorrow"
-msgstr ""
+msgid "NotificationEvent|Issue is due soon"
+msgstr "Обсуждение должно быть выполнено в ближайшее время"
 
 msgid "NotificationEvent|Issue is reassigned"
 msgstr "Обсуждение переназначено"
@@ -40830,6 +40434,9 @@ msgstr "Запрос на слияние переназначен"
 
 msgid "NotificationEvent|Merge request is reopened"
 msgstr "Запрос на слияние переоткрыт"
+
+msgid "NotificationEvent|Merge request is set to auto-merge"
+msgstr "Запрос на слияние настроен на автоматическое слияние"
 
 msgid "NotificationEvent|Merge request receives a push"
 msgstr "В запрос на слияние поступает push"
@@ -42174,9 +41781,6 @@ msgstr "Только SSH"
 msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLinkEnd}. Membership must be explicitly granted."
 msgstr "Доступен только для %{membersPageLinkStart}участников проекта%{membersPageLinkEnd}. Участие должно быть явно предоставлено."
 
-msgid "Only admin custom roles can be assigned"
-msgstr ""
-
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."
 msgstr ""
 
@@ -42289,14 +41893,11 @@ msgstr "URL файла спецификации OpenAPI"
 msgid "OpenAPI Specification file path or URL"
 msgstr "Путь или URL файла спецификации OpenAPI"
 
-msgid "OpenMrBadge|%{count} Open"
-msgstr ""
+msgid "OpenMrBadge|%{count} open"
+msgstr "открыто: %{count}"
 
-msgid "OpenMrBadge|Open merge requests"
-msgstr ""
-
-msgid "OpenMrBadge|Open merge requests created in the past 30 days that target this branch and modify this file."
-msgstr ""
+msgid "OpenMrBadge|Open"
+msgstr "Открыт"
 
 msgid "OpenMrBadge|Opened"
 msgstr "Открыт"
@@ -44188,9 +43789,6 @@ msgstr "Произошла ошибка при загрузке аналитик
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr "При обработке аналитики CI/CD произошла неизвестная ошибка."
 
-msgid "PipelineCharts|ClickHouse can provide a more comprehensive pipelines analytics for your project. %{linkStart}See how to enable Clickhouse for analytics%{linkEnd}."
-msgstr ""
-
 msgid "PipelineCharts|Failure rate"
 msgstr "Доля сбоев"
 
@@ -44223,9 +43821,6 @@ msgstr "Возникла ошибка при разборе данных для 
 
 msgid "PipelineCharts|Total pipeline runs"
 msgstr "Общее количество запусков конвейеров"
-
-msgid "PipelineCharts|Try ClickHouse for advanced analytics"
-msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
 msgstr ""
@@ -45531,9 +45126,6 @@ msgid "Please follow the %{link_start}Let's Encrypt troubleshooting instructions
 msgstr ""
 
 msgid "Please follow the Let's Encrypt troubleshooting instructions to re-obtain your Let's Encrypt certificate: %{docs_url}."
-msgstr ""
-
-msgid "Please match the requested format."
 msgstr ""
 
 msgid "Please provide a name"
@@ -47142,9 +46734,6 @@ msgstr ""
 msgid "Project security status help page"
 msgstr "Страница справки о состоянии безопасности проекта"
 
-msgid "Project settings"
-msgstr ""
-
 msgid "Project settings were successfully updated."
 msgstr "Настройки проекта успешно обновлены."
 
@@ -47232,6 +46821,12 @@ msgstr "Файл манифеста"
 msgid "ProjectImport|Project URL"
 msgstr "URL проекта"
 
+msgid "ProjectList|Starred"
+msgstr "Избранные"
+
+msgid "ProjectList|Yours"
+msgstr "Ваши"
+
 msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the file from Git history."
 msgstr "После этого выполните очистку вручную, чтобы удалить старые версии файла из истории Git."
 
@@ -47239,10 +46834,10 @@ msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old ve
 msgstr "После этого выполните очистку вручную, чтобы удалить старые версии строки из истории Git."
 
 msgid "ProjectMaintenance|Blob IDs to remove"
-msgstr "Идентификаторы объектов для удаления"
+msgstr ""
 
 msgid "ProjectMaintenance|Blobs removal is scheduled."
-msgstr "Запланировано удаление объектов."
+msgstr ""
 
 msgid "ProjectMaintenance|Commit signatures are dropped during the rewrite process."
 msgstr ""
@@ -47266,7 +46861,7 @@ msgid "ProjectMaintenance|How do I get a list of object IDs?"
 msgstr "Как получить список идентификаторов объектов?"
 
 msgid "ProjectMaintenance|How does blobs removal work?"
-msgstr "Как работает удаление объектов?"
+msgstr ""
 
 msgid "ProjectMaintenance|How does text redaction work?"
 msgstr "Как работает редактирование текста?"
@@ -48230,9 +47825,6 @@ msgstr "Pages/Jekyll"
 
 msgid "ProjectTemplates|Pages/Middleman"
 msgstr "Pages/Middleman"
-
-msgid "ProjectTemplates|Pages/Nuxt"
-msgstr ""
 
 msgid "ProjectTemplates|Pages/Pelican"
 msgstr ""
@@ -49608,9 +49200,6 @@ msgstr ""
 msgid "Quick help"
 msgstr "Быстрая помощь"
 
-msgid "Quick start guide"
-msgstr ""
-
 msgid "README"
 msgstr "README"
 
@@ -49679,15 +49268,6 @@ msgstr ""
 
 msgid "Re-request review"
 msgstr "Повторно запросить рецензию"
-
-msgid "Reachability|Not available"
-msgstr ""
-
-msgid "Reachability|Not found"
-msgstr ""
-
-msgid "Reachability|Yes"
-msgstr ""
 
 msgid "Read documentation"
 msgstr ""
@@ -49824,9 +49404,6 @@ msgstr[3] "Обновление через %d секунд для отображ
 
 msgid "Refreshing…"
 msgstr "Обновление…"
-
-msgid "Regenerate"
-msgstr ""
 
 msgid "Regenerate export"
 msgstr ""
@@ -50368,6 +49945,12 @@ msgstr "Удалено оценочное время."
 
 msgid "Removed upload with id %{id}"
 msgstr ""
+
+msgid "RemovedProjects|No projects pending deletion found"
+msgstr "Проекты, ожидающие удаления, не найдены"
+
+msgid "RemovedProjects|Projects that are pending deletion that you have access to are listed here."
+msgstr "Здесь перечислены ожидающие удаления проекты, к которым у вас есть доступ."
 
 msgid "Removes %{assignee_text} %{assignee_references}."
 msgstr "Удаляет %{assignee_text}%{assignee_references}."
@@ -51016,9 +50599,6 @@ msgstr "Требование %{reference} было открыто повторн
 msgid "Requirement %{reference} has been updated"
 msgstr "Требование %{reference} было обновлено"
 
-msgid "Requirement status is nil."
-msgstr ""
-
 msgid "Requirements"
 msgstr "Требования"
 
@@ -51155,9 +50735,6 @@ msgid "Resolved by %{name}"
 msgstr "Решено %{name}"
 
 msgid "Resource link added"
-msgstr ""
-
-msgid "Resources"
 msgstr ""
 
 msgid "Response"
@@ -51666,8 +51243,14 @@ msgstr "Доступно для всех проектов и подгрупп в
 msgid "Runners|Before you begin"
 msgstr "Перед началом"
 
+msgid "Runners|Can run untagged jobs"
+msgstr "Может запускать задания без тегов"
+
 msgid "Runners|Capacity of 1 enables warm HA through Auto Scaling group re-spawn. Capacity of 2 enables hot HA because the service is available even when a node is lost. Capacity of 3 or more enables hot HA and manual scaling of runner fleet."
 msgstr "Ёмкость 1 обеспечивает тёплую высокую доступность через повторное создание группы с автоматическим масштабированием. Ёмкость 2 обеспечивает горячую высокую доступность, поскольку служба остаётся доступной даже при потере узла. Ёмкость 3 и более обеспечивает горячую высокую доступность и ручное масштабирование флота средств выполнения."
+
+msgid "Runners|Checkbox"
+msgstr ""
 
 msgid "Runners|Choose an executor when prompted by the command line. Executors run builds in different environments. %{linkStart}Not sure which one to select?%{linkEnd}"
 msgstr ""
@@ -51934,6 +51517,9 @@ msgstr "Последний контакт: %{timeAgo}"
 msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
 msgstr "Подробнее в %{linkStart}документации Google Cloud%{linkEnd}."
 
+msgid "Runners|Locked to this project"
+msgstr "Закреплено за этим проектом"
+
 msgid "Runners|Machine type"
 msgstr "Тип машины"
 
@@ -52137,6 +51723,9 @@ msgstr "Средства выполнения проекта"
 msgid "Runners|Project › CI/CD Settings › Runners"
 msgstr "Проект › Настройки CI/CD › Средства выполнения"
 
+msgid "Runners|Property Name"
+msgstr "Название свойства"
+
 msgid "Runners|Protected"
 msgstr ""
 
@@ -52197,11 +51786,17 @@ msgstr "Сбросить токен"
 msgid "Runners|Resume accepting jobs"
 msgstr "Возобновить принятие заданий"
 
+msgid "Runners|Revision"
+msgstr ""
+
 msgid "Runners|Run the following command to enable the required services and create a service account with the required permissions. Only do this once for each Google Cloud project. You might be prompted to sign in to Google."
 msgstr "Выполните следующую команду, чтобы включить необходимые службы и создать учётную запись службы с нужными правами. Сделайте это только один раз для каждого проекта Google Cloud. Возможно, вас попросят войти в Google."
 
 msgid "Runners|Runner"
 msgstr "Средство выполнения"
+
+msgid "Runners|Runner #%{runner_id}"
+msgstr ""
 
 msgid "Runners|Runner %{name} was deleted"
 msgstr ""
@@ -52526,6 +52121,9 @@ msgstr "Использовать средство выполнения толь�
 msgid "Runners|Use the runner on pipelines for protected branches only."
 msgstr "Использовать средство выполнения только для конвейеров с защищёнными ветками."
 
+msgid "Runners|Value"
+msgstr "Значение"
+
 msgid "Runners|Version"
 msgstr "Версия"
 
@@ -52589,15 +52187,21 @@ msgstr ""
 msgid "Runners|Zone must have the right format."
 msgstr ""
 
+msgid "Runners|group"
+msgstr "группа"
+
+msgid "Runners|project"
+msgstr "проект"
+
+msgid "Runners|shared"
+msgstr ""
+
 msgid "Runner|1 day selected"
 msgid_plural "Runner|%d days selected"
 msgstr[0] "Выбран 1 день"
 msgstr[1] "Выбрано %d дня"
 msgstr[2] "Выбрано %d дней"
 msgstr[3] "Выбрано %d дней"
-
-msgid "Runner|Assigned Projects"
-msgstr ""
 
 msgid "Runner|Export runner usage"
 msgstr ""
@@ -53589,13 +53193,7 @@ msgstr ""
 msgid "SearchError|A problem has occurred"
 msgstr "Возникла проблема"
 
-msgid "SearchError|No results found"
-msgstr ""
-
 msgid "SearchError|To resolve the problem, check the query syntax and try again."
-msgstr ""
-
-msgid "SearchError|To resolve the problem, check the query syntax and try again. %{linkStart}What is the supported syntax%{linkEnd}"
 msgstr ""
 
 msgid "SearchResults|Showing %{count} %{scope} for %{term_element}"
@@ -53718,9 +53316,6 @@ msgid "Secret"
 msgstr ""
 
 msgid "Secret Detection"
-msgstr ""
-
-msgid "Secret detection"
 msgstr ""
 
 msgid "Secret push protection"
@@ -53965,9 +53560,6 @@ msgstr "Панель безопасности"
 msgid "Security inventory"
 msgstr "Инвентаризация безопасности"
 
-msgid "Security policies"
-msgstr ""
-
 msgid "Security policy"
 msgstr "Политика безопасности"
 
@@ -53982,9 +53574,6 @@ msgstr ""
 
 msgid "Security reports last updated"
 msgstr "Последнее обновление отчётов по безопасности"
-
-msgid "Security settings"
-msgstr ""
 
 msgid "SecurityApprovals|A merge request approval is required when test coverage declines."
 msgstr "Требуется одобрение запроса на слияние, если покрытие тестами снижается."
@@ -54317,9 +53906,6 @@ msgstr "SD"
 
 msgid "SecurityInventory|Security inventory"
 msgstr "Инвентаризация безопасности"
-
-msgid "SecurityInventory|Tool coverage: %{coverage}%%"
-msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
 msgstr "Просматривайте охват безопасности и уязвимости для всех проектов в этой группе."
@@ -54961,9 +54547,6 @@ msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} approver actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} rule schedules"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
@@ -55620,8 +55203,8 @@ msgstr "Проверьте сообщения, сгенерированные п
 msgid "SecurityReports|Cluster"
 msgstr ""
 
-msgid "SecurityReports|Coming soon: time-based data retention limits"
-msgstr ""
+msgid "SecurityReports|Coming soon: retention policies"
+msgstr "Скоро: политики хранения данных"
 
 msgid "SecurityReports|Comment (required)"
 msgstr "Комментарий (обязательно)"
@@ -55915,8 +55498,8 @@ msgstr "Иногда сканер не может определить уров�
 msgid "SecurityReports|Sorry, your filter produced no results"
 msgstr ""
 
-msgid "SecurityReports|Starting 2025-05-15, we will gradually migrate vulnerabilities that have not been updated in the last 12 months to the vulnerability archive. Archived vulnerabilities are stored for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
-msgstr ""
+msgid "SecurityReports|Starting 2025-05-15, vulnerabilities that have not been updated in the last 12 months will automatically move the vulnerability archive for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
+msgstr "С 15 мая 2025 года уязвимости, которые не были обновлены за последние 12 месяцев, будут автоматически перемещаться в архив уязвимостей на 3 года до их удаления. Для доступа к архиву выберите в левом боковом меню разделы: Безопасность &gt; Конфигурация безопасности &gt; Управление уязвимостями."
 
 msgid "SecurityReports|Status"
 msgstr ""
@@ -56367,9 +55950,6 @@ msgstr "URL Sentry API"
 
 msgid "Sentry event"
 msgstr "Событие Sentry"
-
-msgid "Sentry issue not found."
-msgstr ""
 
 msgid "Sep"
 msgstr "Сент."
@@ -57087,9 +56667,6 @@ msgstr ""
 
 msgid "Settings|What is experiment?"
 msgstr "Что такое экспериментальная функция?"
-
-msgid "Setup guide"
-msgstr ""
 
 msgid "Severity"
 msgstr "Уровень серьёзности"
@@ -58483,6 +58060,12 @@ msgstr "Активность в избранных проектах"
 msgid "Starred projects"
 msgstr "Избранные проекты"
 
+msgid "StarredProjectsEmptyState|Visit a project page and press on a star icon. Then, you can find the project on this page."
+msgstr "Откройте страницу проекта и нажмите на значок звезды. Затем вы сможете найти проект на этой странице."
+
+msgid "StarredProjectsEmptyState|You don't have starred projects yet."
+msgstr "У вас еще нет проектов добавленных в избранное."
+
 msgid "Starrers"
 msgstr ""
 
@@ -58599,9 +58182,6 @@ msgstr "Укажите сообщение для активации"
 
 msgid "Static Application Security Testing (SAST)"
 msgstr "Статическое тестирование безопасности приложений (SAST)"
-
-msgid "Static application security testing (SAST)"
-msgstr ""
 
 msgid "Statistics"
 msgstr "Статистика"
@@ -58830,9 +58410,6 @@ msgstr "Шаг 3."
 
 msgid "Step 4."
 msgstr "Шаг 4."
-
-msgid "Step-up auth not successful"
-msgstr ""
 
 msgid "Still loading..."
 msgstr "Продолжается загрузка..."
@@ -59216,9 +58793,6 @@ msgid "Successfully deactivated"
 msgstr "Успешно отключено"
 
 msgid "Successfully deleted WebAuthn device."
-msgstr ""
-
-msgid "Successfully deleted requirement statuses."
 msgstr ""
 
 msgid "Successfully linked ID(s): %{item_ids}."
@@ -60781,9 +60355,6 @@ msgstr "Максимальный размер файла в мегабайтах
 msgid "The maximum file size is %{size}."
 msgstr "Максимальный размер файла — %{size}."
 
-msgid "The maximum number of pipeline execution policies allowed per security policy configuration can exceed the limit for the instance. Set to 0 to use instance limit."
-msgstr ""
-
 msgid "The maximum number of tags that a single worker accepts for cleanup. If the number of tags goes above this limit, the list of tags to delete is truncated to this number. To remove this limit, set it to 0."
 msgstr "Максимальное количество тегов, которые один рабочий процесс принимает для очистки. Если количество тегов превышает этот предел, список тегов для удаления усекается до этого числа. Чтобы снять это ограничение, установите его на 0."
 
@@ -61655,6 +61226,9 @@ msgstr "Эта цель не может быть добавлена. Она уж
 msgid "This epic cannot be added. One or more epics would exceed the maximum depth (%{max_depth}) from its most distant ancestor."
 msgstr "Эта цель не может быть добавлена. Одна или несколько целей превысят максимальную глубину (%{max_depth}) от своего наиболее далёкого предка."
 
+msgid "This epic does not exist or you don't have sufficient permission."
+msgstr "Этой цели не существует, или у вас недостаточно прав."
+
 msgid "This feature requires local storage to be enabled"
 msgstr "Эта функция требует, чтобы локальное хранилище было включено"
 
@@ -61967,8 +61541,8 @@ msgstr ""
 msgid "This page is unavailable because you are not allowed to read information across multiple projects."
 msgstr "Эта страница недоступна, так как вам не разрешено просматривать информацию из нескольких проектов."
 
-msgid "This parent item does not exist or you don't have sufficient permission."
-msgstr ""
+msgid "This parent does not exist or you don't have sufficient permission."
+msgstr "Этот родительский элемент не существует или у вас недостаточно прав."
 
 msgid "This pipeline makes use of a predefined CI/CD configuration enabled by %{strongStart}Auto DevOps.%{strongEnd}"
 msgstr ""
@@ -62547,9 +62121,6 @@ msgstr "только что"
 msgid "Timeago|right now"
 msgstr "прямо сейчас"
 
-msgid "Timeframe cannot exceed %{limit} years for work item queries"
-msgstr ""
-
 msgid "Timeline"
 msgstr ""
 
@@ -63030,10 +62601,10 @@ msgid "Todos|Previously snoozed"
 msgstr "Ранее отложено"
 
 msgid "Todos|Raw text search is not currently supported"
-msgstr "Поиск по необработанному тексту в настоящее время не поддерживается"
+msgstr ""
 
 msgid "Todos|Raw text search is not currently supported. Please use the available search tokens."
-msgstr "Поиск по необработанному тексту в настоящее время не поддерживается. Используйте доступные токены поиска."
+msgstr ""
 
 msgid "Todos|Reason"
 msgstr "Причина"
@@ -64092,9 +63663,6 @@ msgstr "URL или идентификатор запроса"
 msgid "UTC"
 msgstr "UTC"
 
-msgid "Ultimate"
-msgstr ""
-
 msgid "Unable to apply suggestions to a deleted line."
 msgstr ""
 
@@ -64364,9 +63932,6 @@ msgstr "Неизвестно"
 
 msgid "Unknown Error"
 msgstr "Неизвестная ошибка"
-
-msgid "Unknown error"
-msgstr ""
 
 msgid "Unknown format"
 msgstr "Неизвестный формат"
@@ -65531,7 +65096,7 @@ msgid "UserMapping|How do I accept reassignments?"
 msgstr ""
 
 msgid "UserMapping|If you keep all as placeholders, you cannot reassign their contributions to users at a later time. Ensure all required reassignments are completed before you keep all as placeholders."
-msgstr "Если оставить пользователей в виде заполнителей, переназначить их вклады пользователям позже будет невозможно. Убедитесь, что все необходимые переназначения завершены, прежде чем оставлять пользователей в виде заполнителей."
+msgstr ""
 
 msgid "UserMapping|Import details:"
 msgstr ""
@@ -66563,9 +66128,6 @@ msgstr "Просмотр последнего успешного развёрт�
 msgid "View trigger token usage examples"
 msgstr "Просмотреть примеры использования токена запуска"
 
-msgid "View tutorial"
-msgstr ""
-
 msgid "View usage details"
 msgstr ""
 
@@ -66573,9 +66135,6 @@ msgid "View users statistics"
 msgstr ""
 
 msgid "View your group: %{group_url}"
-msgstr ""
-
-msgid "View your project: %{project_url}"
 msgstr ""
 
 msgid "Viewed"
@@ -66588,15 +66147,6 @@ msgid "Violates security policy"
 msgstr ""
 
 msgid "Violation"
-msgstr ""
-
-msgid "VirtualRegistries|API endpoints rate limit"
-msgstr ""
-
-msgid "VirtualRegistries|Configure Virtual Registries settings."
-msgstr ""
-
-msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registries"
@@ -66709,9 +66259,6 @@ msgstr "Эта ссылка истечёт через %{number} дней."
 
 msgid "Vulnerabilities|Vulnerability report export"
 msgstr "Экспорт отчёта об уязвимостях"
-
-msgid "Vulnerabilities|changed vulnerability status to Needs Triage because it was redetected in pipeline %{pipeline_link}"
-msgstr ""
 
 msgid "Vulnerability"
 msgstr ""
@@ -67151,9 +66698,6 @@ msgstr "Ресурсы для воспроизведения"
 msgid "Vulnerability|Request/Response"
 msgstr ""
 
-msgid "Vulnerability|Resolve the vulnerability in these dependencies to see additional paths. GitLab shows a maximum of 20 dependency paths per vulnerability."
-msgstr ""
-
 msgid "Vulnerability|Scanner:"
 msgstr "Сканер:"
 
@@ -67185,9 +66729,6 @@ msgid "Vulnerability|Something went wrong while trying to get the source file."
 msgstr "Произошла ошибка при получении исходного файла."
 
 msgid "Vulnerability|Stacktrace snippet:"
-msgstr ""
-
-msgid "Vulnerability|Static reachability is a factor of dependencies (and the relevant CVEs) which indicates that there is a high probability that the package is in use, and therefore the risk of it is higher."
 msgstr ""
 
 msgid "Vulnerability|Status"
@@ -67256,9 +66797,6 @@ msgstr ""
 msgid "Vulnerability|What is EPSS?"
 msgstr ""
 
-msgid "Vulnerability|What is Reachability?"
-msgstr ""
-
 msgid "Vulnerability|What is code flow?"
 msgstr ""
 
@@ -67285,9 +66823,6 @@ msgstr "Ожидают одобрения"
 
 msgid "Waiting for assignee"
 msgstr "Ожидают исполнителя"
-
-msgid "Waiting for author or assignee"
-msgstr ""
 
 msgid "Waiting for merge (open and assigned)"
 msgstr ""
@@ -67805,13 +67340,13 @@ msgstr "Добро пожаловать на новую главную стра�
 msgid "Welcome, %{name}!"
 msgstr ""
 
-msgid "We’ve introduced improvements to issues and epics such as the ability to view full details from within lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "We’ve introduced improvements to issues and epics, such as the ability to view full details from lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr "Мы внедрили улучшения для обсуждений и целей, такие как возможность просматривать полную информацию из списков и досок, новые функции и обновлённый дизайн. Есть вопросы или мысли по поводу изменений?"
 
 msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
+msgstr ""
+
+msgid "We’ve introduced some improvements to the issue page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr ""
 
 msgid "What are some examples?"
@@ -68251,6 +67786,9 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit} items"
 msgstr "Максимальное количество незавершённых элементов: %{wipLimit}"
 
+msgid "Work item %{work_item_reference} has already been added to parent %{parent_reference}."
+msgstr "Рабочий элемент %{work_item_reference} уже добавлен в родительский %{parent_reference}."
+
 msgid "Work item not supported"
 msgstr ""
 
@@ -68262,9 +67800,6 @@ msgstr ""
 
 msgid "WorkItemCustomFields|Failed to load custom fields."
 msgstr "Не удалось загрузить пользовательские поля."
-
-msgid "WorkItemCustomFields|Options could not be loaded for field: %{customFieldName}. Please try again."
-msgstr ""
 
 msgid "WorkItemCustomFields|Options could not be loaded for field: %{dropdownLabel}. Please try again."
 msgstr "Не удалось загрузить варианты для поля: %{dropdownLabel}. Повторите попытку."
@@ -68789,9 +68324,6 @@ msgstr "В данный момент нет назначенных дочерн�
 msgid "WorkItem|No child items are currently open."
 msgstr "В данный момент нет открытых дочерних элементов."
 
-msgid "WorkItem|No custom fields have been archived. Archive custom fields to remove them from active work items while preserving their data."
-msgstr ""
-
 msgid "WorkItem|No items"
 msgstr "Нет элементов"
 
@@ -69078,9 +68610,6 @@ msgid "WorkItem|This %{workItemType} will be closed when any of the following is
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} will be closed when the following is merged."
-msgstr ""
-
-msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
 msgstr ""
 
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
@@ -69511,9 +69040,6 @@ msgstr "Напишите описание этапа..."
 
 msgid "Write milestone description…"
 msgstr "Напишите описание этапа…"
-
-msgid "Write with GitLab Duo"
-msgstr ""
 
 msgid "Write your release notes or drag your files here…"
 msgstr "Напишите свои заметки к релизу или перетащите ваши файлы сюда…"
@@ -70263,8 +69789,8 @@ msgstr "Вы будете получать уведомления только �
 msgid "You will only receive notifications for items you have participated in and the events you choose"
 msgstr "Вы будете получать уведомления только о тех элементах, в которых вы участвовали, и о событиях, которые вы выберете"
 
-msgid "You will receive notifications for most activity"
-msgstr ""
+msgid "You will receive notifications for any activity"
+msgstr "Вы будете получать уведомления о любых действиях"
 
 msgid "You will receive notifications only for comments in which you were @mentioned"
 msgstr "Вы будете получать уведомления только для комментариев, в которых вы были @упомянуты"
@@ -70435,6 +69961,9 @@ msgstr ""
 msgid "Your Contributed Projects (default)"
 msgstr "Проекты с вашим вкладом (по умолчанию)"
 
+msgid "Your DevOps Reports give an overview of how you are using GitLab from a feature perspective. Use them to view how you compare with other organizations, and how your teams compare against each other."
+msgstr "Ваши отчёты DevOps предоставляют общее представление о том, как вы используете GitLab с точки зрения функций. Используйте их, чтобы сравнить себя с другими организациями и оценить, как ваши команды сопоставляются друг с другом."
+
 msgid "Your Free top-level group, %{group_name}, has more than %{free_users_limit} users and uses more than %{free_storage_limit} of data. After usage limits are applied to Free top-level groups, projects in this group will be in a %{read_only_link_start}read-only state%{link_end}. To ensure that your group does not become read-only, you should contact a user with the Owner role for this group to upgrade to a paid tier, or manage your usage. %{faq_link_start}Learn more%{link_end} about the upcoming storage limits."
 msgstr "В вашей бесплатной группе верхнего уровня %{group_name} больше чем %{free_users_limit} пользователей и используется более %{free_storage_limit} данных. После применения ограничений на использование для бесплатных групп верхнего уровня проекты в этой группе перейдут в %{read_only_link_start}режим только для чтения%{link_end}. Чтобы группа не стала доступной только для чтения, свяжитесь с пользователем с ролью владельца для этой группы, чтобы перейти на платный тариф, или управляйте своим использованием. %{faq_link_start}Подробнее%{link_end} о предстоящих ограничениях на хранение."
 
@@ -70543,6 +70072,9 @@ msgstr "Ваша активность"
 msgid "Your applications"
 msgstr "Ваши приложения"
 
+msgid "Your assigned merge requests that are waiting for approvals, and reviews you have requested changes for."
+msgstr "Ваши назначенные запросы на слияние, ожидающие одобрения, и рецензии, в которых вы запросили изменения."
+
 msgid "Your authorized applications"
 msgstr "Ваши авторизованные приложения"
 
@@ -70643,17 +70175,8 @@ msgstr ""
 msgid "Your membership will expire in %{days_to_expire} days"
 msgstr ""
 
-msgid "Your merge requests"
-msgstr ""
-
 msgid "Your merge requests have a new homepage!"
 msgstr "У ваших запросов на слияние появилась новая стартовая страница!"
-
-msgid "Your merge requests that are waiting for approvals."
-msgstr ""
-
-msgid "Your merge requests with approvals by all assigned reviewers."
-msgstr ""
 
 msgid "Your name"
 msgstr "Ваше имя"
@@ -70694,9 +70217,6 @@ msgstr "Срок действия ваших личных токенов дос�
 msgid "Your profile"
 msgstr ""
 
-msgid "Your project %{project_name} has been marked for deletion and will be removed in %{days}."
-msgstr ""
-
 msgid "Your projects"
 msgstr "Ваши проекты"
 
@@ -70725,9 +70245,6 @@ msgid "Your resource access tokens will expire in %{days_to_expire} or less"
 msgstr ""
 
 msgid "Your review"
-msgstr ""
-
-msgid "Your reviews you've requested changes for or commented on."
 msgstr ""
 
 msgid "Your search didn't match any commits. Try a different query."
@@ -71582,9 +71099,6 @@ msgstr "создано"
 msgid "created pipeline for commit %{linkStart}%{shortId}%{linkEnd}"
 msgstr "создал(а) конвейер для коммита %{linkStart}%{shortId}%{linkEnd}"
 
-msgid "custom_roles licensed feature must be available"
-msgstr ""
-
 msgid "daily"
 msgstr "ежедневно"
 
@@ -72062,7 +71576,7 @@ msgid "it is stored in LFS"
 msgstr "хранится в LFS"
 
 msgid "it is too large"
-msgstr "слишком большие"
+msgstr "слишком большой"
 
 msgid "it's already present in this item's hierarchy"
 msgstr ""
@@ -72643,12 +72157,6 @@ msgstr ""
 msgid "must be owned by the user's enterprise group"
 msgstr ""
 
-msgid "must be present when package revision exists"
-msgstr ""
-
-msgid "must be present when recipe revision exists"
-msgstr ""
-
 msgid "must be set for a project namespace"
 msgstr "должно быть установлено для пространства имён проекта"
 
@@ -72668,9 +72176,6 @@ msgid "must belong to same project of the work item."
 msgstr ""
 
 msgid "must belong to the compliance requirement."
-msgstr ""
-
-msgid "must belong to the same compliance requirement."
 msgstr ""
 
 msgid "must belong to the same namespace."
@@ -72698,9 +72203,6 @@ msgid "must match %{association}.project_id"
 msgstr ""
 
 msgid "must match one of the following file types: %{extension_list}"
-msgstr ""
-
-msgid "must match the bulk import organization's ID"
 msgstr ""
 
 msgid "must match the parent organization's ID"
