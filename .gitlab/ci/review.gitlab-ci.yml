@@ -91,26 +91,12 @@ start-review-app-pipeline:
       - REVIEW_APPS_GCP_REGION
       - REVIEW_APPS_IMAGE
       - BUILD_OS
-      - CHROME_VERSION
-      - DOCKER_VERSION
-      - EXIFTOOL_VERSION
-      - GCLOUD_VERSION
-      - GIT_VERSION
-      - GO_VERSION
-      - GRAPHICSMAGICK_VERSION
-      - HELM_VERSION
-      - KIND_VERSION
-      - KUBECTL_VERSION
-      - LFS_VERSION
-      - NODE_VERSION
       - OS_VERSION
+      - GIT_VERSION
       - RUBY_VERSION
       - RUBY_VERSION_DEFAULT
       - RUBY_VERSION_NEXT
       - RUBYGEMS_VERSION
-      - RUST_VERSION
-      - UBI_VERSION
-      - YARN_VERSION
       - REGISTRY_GROUP
       - REGISTRY_HOST
   # These variables are set in the pipeline schedules.
