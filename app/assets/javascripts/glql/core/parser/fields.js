@@ -19,6 +19,7 @@ const sepBy = (parser, separator) =>
 const leftParen = token(str('('));
 const rightParen = token(str(')'));
 const comma = token(str(','));
+const as = token(str('as'));
 
 const functionName = token(regex(/^[a-z_][a-z0-9_]*/i, __('function name')));
 const functionArgs = optional(sepBy(string, comma));
@@ -27,7 +28,8 @@ const functionCall = seq(functionName, leftParen, functionArgs, rightParen).map(
 );
 
 const value = alt(functionCall, fieldName);
-const parser = sepBy(value, comma);
+const valueWithAlias = seq(value, as, string).map(([v, , alias]) => v.withAlias(alias));
+const parser = sepBy(alt(valueWithAlias, value), comma);
 
 // Parser function
 export const parseFields = (input) => {
