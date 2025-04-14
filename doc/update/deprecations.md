@@ -821,55 +821,6 @@ to your Slack workspace.
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### Subscription related API endpoints in the public API are deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.9</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/515371#note_2319368251).
-
-</div>
-
-The following endpoints in the public REST API will be removed:
-
-- `PUT /api/v4/user/:id/credit_card_validation`
-- `POST /api/v4/namespaces/:namespace_id/minutes`
-- `PATCH /api/v4/namespaces/:previous_namespace_id/minutes/move/:target_namespace_id`
-- `GET /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
-- `PUT /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
-- `POST /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
-- `POST /api/v4/namespaces/:id/gitlab_subscription`
-- `PUT /api/v4/namespaces/:id/gitlab_subscription`
-- `PUT /api/v4/namespaces/:id`
-
-These endpoints were being used by the Subscription Portal to manage subscription information on GitLab.com. Their
-usage has been replaced by internal endpoints with JWT authentication to support the upcoming Cells architecture.
-The endpoints in the public API are being removed so that they are not accidentally used again, and to reduce
-the maintenance burden as they start to drift in functionality.
-
-You shouldn't experience any impact as a result of this change, as these are endpoints that were used internally.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
-### The GitLab legacy requirement IID is deprecated in favor of work item IID
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">15.9</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/390263).
-
-</div>
-
-We will be transitioning to a new IID as a result of moving requirements to a [work item type](https://docs.gitlab.com/development/work_items/#work-items-and-work-item-types). Users should begin using the new IID as support for the legacy IID and existing formatting will end in GitLab 18.0. The legacy requirement IID remains available until its removal in GitLab 18.0.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### The `Project.services` GraphQL field is deprecated
 
 <div class="deprecation-notes">
@@ -1320,16 +1271,6 @@ Removing these two variables will simplify DAST configuration, and provide a bet
 The `DAST_DEVTOOLS_API_TIMEOUT` environment variable determines how long a DAST scan waits for a response from the browser. Before GitLab 18.0, the variable has a static value of 45 seconds. After GitLab 18.0, `DAST_DEVTOOLS_API_TIMEOUT` environment variable has a dynamic value, which is calculated based on other timeout configurations.
 In most cases, the 45-second value was higher than the timeout value of many scanner functions. The dynamically calculated value makes the `DAST_DEVTOOLS_API_TIMEOUT` variable more useful by increasing the number of cases it applies to.
 
-To lessen potential disruptions, we will incrementally adjust the default timeout value according to this schedule:
-
-| Timeout value | Milestone |
-|:--------------|:----------|
-| 45            | Current   |
-| 30            | 18.0      |
-| 20            | 18.1      |
-| 10            | 18.2      |
-| 5             | 18.3      |
-
 </div>
 
 <div class="deprecation breaking-change" data-milestone="18.0">
@@ -1539,6 +1480,30 @@ rate limiting will be removed in GitLab 18.0.
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
+### Legacy Geo Prometheus repository checks metrics
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
+
+</div>
+
+Following the migration of projects to the [Geo self-service framework](https://docs.gitlab.com/development/geo/framework/) we have removed the support for [repository checks](https://docs.gitlab.com/administration/repository_checks/) using `git fsck` on Geo secondary sites.
+The following Geo-related [Prometheus](https://docs.gitlab.com/administration/monitoring/prometheus/) metrics are deprecated and will be removed in GitLab 18.0.
+The table below lists the deprecated metrics and their respective replacements. The replacements are available in GitLab 16.3.0 and later.
+
+| Deprecated metric                 |  Replacement metric        |
+| --------------------------------- | -------------------------- |
+| `geo_repositories`                | `geo_project_repositories` |
+| `geo_repositories_checked`        |  None available            |
+| `geo_repositories_checked_failed` |  None available            |
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
 ### Legacy Web IDE is deprecated
 
 <div class="deprecation-notes">
@@ -1732,22 +1697,6 @@ In 18.0 we are removing the `duoProAssignedUsersCount` GraphQL field. Users may 
 
 </div>
 
-<div class="deprecation " data-milestone="18.0">
-
-### Rename options to skip GitGuardian secret detection
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.3</span>
-- Removal in GitLab <span class="milestone">18.0</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470119).
-
-</div>
-
-The options to skip GitGuardian secret detection, `[skip secret detection]` and `secret_detection.skip_all`, are deprecated. You should use `[skip secret push protection]` and `secret_push_protection.skip_all` instead.
-
-</div>
-
 <div class="deprecation breaking-change" data-milestone="18.0">
 
 ### Replace `add_on_purchase` GraphQL field with `add_on_purchases`
@@ -1777,6 +1726,37 @@ The GraphQL field `add_on_purchase` will be deprecated in GitLab 17.4 and remove
 </div>
 
 The namespace GraphQL field `add_on_purchase` will be deprecated in GitLab 17.5 and removed in GitLab 18.0. Use the root `add_on_purchases` field instead.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### Subscription related API endpoints in the public API are deprecated
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/515371#note_2319368251).
+
+</div>
+
+The following endpoints in the public REST API will be removed:
+
+- `POST /api/v4/namespaces/:namespace_id/minutes`
+- `GET /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
+- `POST /api/v4/namespaces/:id/gitlab_subscription`
+- `PUT /api/v4/user/:id/credit_card_validation`
+- `PUT /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
+- `POST /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
+- `PATCH /api/v4/namespaces/:previous_namespace_id/minutes/move/:target_namespace_id`
+
+These endpoints were being used by the Subscription Portal to manage subscription information on GitLab.com. Their
+usage has been replaced by internal endpoints with JWT authentication to support the upcoming Cells architecture.
+The endpoints in the public API are being removed so that they are not accidentally used again, and to reduce
+the maintenance burden as they start to drift in functionality.
+
+You shouldn't experience any impact as a result of this change, as these are endpoints that were used internally.
 
 </div>
 
@@ -1819,6 +1799,22 @@ From GitLab 18.0, to resolve SpotBugs analyzer build failures, you should:
 
 1. [Pre-compile](https://docs.gitlab.com/user/application_security/sast/#pre-compilation) the project.
 1. Pass the artifacts you want to scan to the analyzer.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### The GitLab legacy requirement IID is deprecated in favor of work item IID
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/390263).
+
+</div>
+
+We will be transitioning to a new IID as a result of moving requirements to a [work item type](https://docs.gitlab.com/development/work_items/#work-items-and-work-item-types). Users should begin using the new IID as support for the legacy IID and existing formatting will end in GitLab 18.0. The legacy requirement IID remains available until its removal in GitLab 18.0.
 
 </div>
 
@@ -7642,6 +7638,29 @@ To continue showing these findings, you must configure the `CS_SEVERITY_THRESHOL
 
 <div class="deprecation breaking-change">
 
+### Deprecate CI job implementation of Repository X-Ray
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.6</span>
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/500146).
+
+</div>
+{{< alert type="note" >}}
+
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
+
+GitLab 18.0 removes the Repository X-Ray CI job:
+
+- The initial implementation of [Repository X-Ray](https://docs.gitlab.com/user/project/repository/code_suggestions/repository_xray/), using a CI job, is deprecated in GitLab 17.6.
+- This CI job is being replaced by an automated [background job](https://docs.gitlab.com/user/project/repository/code_suggestions/repository_xray/#how-repository-x-ray-works), triggered when a new commit is pushed to your project's default branch.
+
+</div>
+
+<div class="deprecation breaking-change">
+
 ### GitLab.com certificate-based integration with Kubernetes
 
 <div class="deprecation-notes">
@@ -7880,6 +7899,26 @@ This change has been removed from its original milestone and is being reassessed
 
 The `setPreReceiveSecretDetection` GraphQL mutation has been renamed to `setSecretPushProtection`. We are also renaming some fields in the mutation's response to reflect the name change of the feature `pre_receive_secret_detection` to `secret_push_protection`.
 Following [new guidance](https://docs.gitlab.com/development/api_styleguide/#what-to-do-instead-of-a-breaking-change), we're adapting the schema to support both `setPreReceiveSecretDetection` and `setSecretPushProtection`. You can use either parameter because they both point to the `secret_push_protection_enabled` column. In GitLab 18.0, we will [remove](https://gitlab.com/gitlab-org/gitlab/-/issues/514414) the old `setPreReceiveSecretDetection` column.
+
+</div>
+
+<div class="deprecation breaking-change">
+
+### Rename options to skip GitGuardian secret detection
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.3</span>
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470119).
+
+</div>
+{{< alert type="note" >}}
+
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
+
+The options to skip GitGuardian secret detection, `[skip secret detection]` and `secret_detection.skip_all`, are deprecated and will be removed in GitLab 18.0. You should use `[skip secret push protection]` and `secret_push_protection.skip_all` instead.
 
 </div>
 

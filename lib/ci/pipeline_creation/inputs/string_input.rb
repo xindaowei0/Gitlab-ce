@@ -54,7 +54,7 @@ module Ci
 
         override :coerced_value
         def coerced_value(value)
-          value.to_s
+          super.to_s
         end
       end
     end
