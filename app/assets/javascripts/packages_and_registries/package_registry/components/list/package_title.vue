@@ -1,13 +1,13 @@
 <script>
 import { n__, s__ } from '~/locale';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
-import TitleArea from '~/vue_shared/components/registry/title_area.vue';
+import PageHeading from '~/vue_shared/components/page_heading.vue';
 
 export default {
   name: 'PackageTitle',
   components: {
-    TitleArea,
     MetadataItem,
+    PageHeading,
   },
   props: {
     count: {
@@ -35,12 +35,12 @@ export default {
 </script>
 
 <template>
-  <title-area :title="$options.i18n.LIST_TITLE_TEXT">
-    <template #metadata-amount>
+  <page-heading :heading="$options.i18n.LIST_TITLE_TEXT">
+    <template #description>
       <metadata-item v-if="showPackageCount" icon="package" :text="packageAmountText" />
     </template>
-    <template #right-actions>
+    <template #actions>
       <slot name="settings-link"></slot>
     </template>
-  </title-area>
+  </page-heading>
 </template>

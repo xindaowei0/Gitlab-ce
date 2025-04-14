@@ -297,7 +297,7 @@ export default {
       <page-size-selector
         v-if="packagesCount"
         :value="pageSize"
-        class="gl-relative gl-right-0 md:gl-absolute"
+        class="gl-right-5 md:gl-absolute"
         @input="handlePageSizeChange"
       />
     </div>
