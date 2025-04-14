@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class Namespace < ApplicationRecord
-  include CacheMarkdownField
   include Sortable
   include Gitlab::VisibilityLevel
   include Routable
@@ -22,6 +21,7 @@ class Namespace < ApplicationRecord
   include SafelyChangeColumnDefault
   include Todoable
 
+  ignore_columns :description, :description_html, :cached_markdown_version, remove_with: '18.1', remove_after: '2025-05-25'
   ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
@@ -56,8 +56,6 @@ class Namespace < ApplicationRecord
     packages_size
     uploads_size
   ].freeze
-
-  cache_markdown_field :description, pipeline: :description
 
   has_many :projects, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :non_archived_projects, -> { where.not(archived: true) }, class_name: 'Project'
