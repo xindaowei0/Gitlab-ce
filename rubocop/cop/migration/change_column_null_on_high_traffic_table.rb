@@ -26,7 +26,7 @@ module RuboCop
 
           return unless table_name
 
-          high_traffic_tables.include?(table_name.to_sym)
+          large_or_over_limit_tables.include?(table_name.to_sym)
         end
       end
     end

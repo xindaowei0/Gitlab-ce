@@ -8,6 +8,14 @@ module RuboCop
       class CreateTableWithForeignKeys < RuboCop::Cop::Base
         include MigrationHelpers
 
+        FORBIDDEN_TABLES = [
+          :gitlab_subscriptions,
+          :project_ci_cd_settings,
+          :project_features,
+          :routes,
+          :users
+        ].freeze
+
         MSG = 'Creating a table with more than one foreign key at once violates our migration style guide. ' \
           'For more details check the ' \
           'https://docs.gitlab.com/ee/development/migration_style_guide.html#creating-a-new-table-when-we-have-two-foreign-keys'
@@ -57,7 +65,11 @@ module RuboCop
         def violates?(node)
           tables = all_target_tables(node).uniq
 
-          tables.length > 1 && !(tables & high_traffic_tables).empty?
+          tables.length > 1 && !(tables & forbidden_tables).empty?
+        end
+
+        def forbidden_tables
+          large_or_over_limit_tables + FORBIDDEN_TABLES
         end
 
         def all_target_tables(node)

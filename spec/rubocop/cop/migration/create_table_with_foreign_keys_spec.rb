@@ -3,7 +3,7 @@
 require 'rubocop_spec_helper'
 require_relative '../../../../rubocop/cop/migration/create_table_with_foreign_keys'
 
-RSpec.describe RuboCop::Cop::Migration::CreateTableWithForeignKeys do
+RSpec.describe RuboCop::Cop::Migration::CreateTableWithForeignKeys, feature_category: :database do
   context 'outside of a migration' do
     it 'does not register any offenses' do
       expect_no_offenses(<<~RUBY)
