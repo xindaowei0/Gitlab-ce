@@ -10,6 +10,6 @@ RSpec.describe Ci::RunnerManagerPolicy, feature_category: :fleet_visibility do
 
     subject(:policy) { described_class.new(user, runner_manager) }
 
-    it_behaves_like 'runner read policy', :read_runner_manager
+    it_behaves_like 'runner policy', :read_runner_manager
   end
 end

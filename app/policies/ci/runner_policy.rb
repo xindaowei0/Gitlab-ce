@@ -79,33 +79,36 @@ module Ci
 
     rule { admin | owned_runner }.policy do
       enable :read_builds
+
       enable :read_runner
+      enable :assign_runner
+      enable :update_runner
+      enable :delete_runner
     end
 
     rule { is_instance_runner & any_maintainer_owned_groups_inheriting_shared_runners }.policy do
       enable :read_runner
+      enable :update_runner
     end
 
     rule { is_instance_runner & any_maintainer_projects_inheriting_shared_runners }.policy do
       enable :read_runner
+      enable :update_runner
     end
 
     rule { is_project_runner & maintainer_in_any_associated_projects }.policy do
       enable :read_runner
+      enable :update_runner
     end
 
     rule { is_group_runner & maintainer_in_any_associated_groups }.policy do
       enable :read_runner
+      enable :update_runner
     end
 
     rule { is_group_runner & any_associated_projects_in_group_runner_inheriting_group_runners }.policy do
       enable :read_runner
-    end
-
-    rule { admin | owned_runner }.policy do
-      enable :assign_runner
       enable :update_runner
-      enable :delete_runner
     end
 
     rule { ~admin & belongs_to_multiple_projects }.prevent :delete_runner

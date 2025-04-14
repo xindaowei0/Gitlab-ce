@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-RSpec.shared_examples 'a policy allowing reading instance runner/runner manager depending on runner sharing' do
+RSpec.shared_examples 'a policy allowing accessing instance runner/runner manager depending on runner sharing' do
     |ability|
   context 'with instance runner' do
     using RSpec::Parameterized::TableSyntax
 
-    where(:shared_runners_enabled_on_group, :shared_runners_enabled_on_project, :expect_can_read) do
+    where(:shared_runners_enabled_on_group, :shared_runners_enabled_on_project, :expect_allowed) do
       false  | false  | false
       false  | true   | true
       true   | false  | true
@@ -21,7 +21,7 @@ RSpec.shared_examples 'a policy allowing reading instance runner/runner manager 
       end
 
       specify do
-        if expect_can_read
+        if expect_allowed
           expect_allowed ability
         else
           expect_disallowed ability
@@ -31,7 +31,7 @@ RSpec.shared_examples 'a policy allowing reading instance runner/runner manager 
   end
 end
 
-RSpec.shared_examples 'a policy allowing reading group runner/runner manager depending on runner sharing' do
+RSpec.shared_examples 'a policy allowing accessing group runner/runner manager depending on runner sharing' do
     |ability, user_role|
   let(:group_runners_enabled_on_project) { true }
 
@@ -42,7 +42,7 @@ RSpec.shared_examples 'a policy allowing reading group runner/runner manager dep
   context 'with group runner' do
     let(:runner) { group_runner }
 
-    # NOTE: The user is allowed to read the runner/runner manager because:
+    # NOTE: The user is allowed to access the runner/runner manager because:
     # - the user is a maintainer+ in the runner's group
     # - the user is a maintainer+ in `group/subgroup/project`, and the runner is shared to that project
     it { expect_allowed ability }
@@ -61,7 +61,7 @@ RSpec.shared_examples 'a policy allowing reading group runner/runner manager dep
       let(:user) { subgroup_member }
 
       context 'with runner visible to group project' do
-        # NOTE: The user is allowed to read the runner/runner manager because the user is a maintainer+
+        # NOTE: The user is allowed to access the runner/runner manager because the user is a maintainer+
         # in `group/subgroup/project`, and the runner is shared to that project
         it { expect_allowed ability }
 
@@ -114,7 +114,7 @@ RSpec.shared_examples 'a policy allowing reading group runner/runner manager dep
   context 'when runner is in subgroup' do
     let(:runner) { subgroup_runner }
 
-    # NOTE: The user is allowed to read the runner/runner manager because the user is a maintainer+ in
+    # NOTE: The user is allowed to access the runner/runner manager because the user is a maintainer+ in
     # `group/subgroup/project`, and the runner is shared to that project
     it { expect_allowed ability }
 
@@ -126,7 +126,7 @@ RSpec.shared_examples 'a policy allowing reading group runner/runner manager dep
   end
 end
 
-RSpec.shared_examples 'does not allow reading runners/runner managers on any scope' do |ability|
+RSpec.shared_examples 'does not allow accessing runners/runner managers on any scope' do |ability|
   context 'with instance runner' do
     let(:runner) { instance_runner }
 
@@ -174,7 +174,7 @@ RSpec.shared_examples 'does not allow reading runners/runner managers on any sco
   end
 end
 
-RSpec.shared_examples 'runner read policy' do |ability|
+RSpec.shared_examples 'runner policy' do |ability|
   let_it_be(:guest) { create(:user) }
   let_it_be(:reporter) { create(:user) }
   let_it_be(:developer) { create(:user) }
@@ -200,33 +200,33 @@ RSpec.shared_examples 'runner read policy' do |ability|
   context 'without access' do
     let_it_be(:user) { create(:user) }
 
-    it_behaves_like 'does not allow reading runners/runner managers on any scope', ability
+    it_behaves_like 'does not allow accessing runners/runner managers on any scope', ability
   end
 
   context 'with guest access' do
     let(:user) { guest }
 
-    it_behaves_like 'does not allow reading runners/runner managers on any scope', ability
+    it_behaves_like 'does not allow accessing runners/runner managers on any scope', ability
   end
 
   context 'with reporter access' do
     let(:user) { reporter }
 
-    it_behaves_like 'does not allow reading runners/runner managers on any scope', ability
+    it_behaves_like 'does not allow accessing runners/runner managers on any scope', ability
   end
 
   context 'with developer access' do
     let(:user) { developer }
 
-    it_behaves_like 'does not allow reading runners/runner managers on any scope', ability
+    it_behaves_like 'does not allow accessing runners/runner managers on any scope', ability
   end
 
   context 'with maintainer access' do
     let(:user) { maintainer }
 
-    it_behaves_like 'a policy allowing reading instance runner/runner manager depending on runner sharing', ability
+    it_behaves_like 'a policy allowing accessing instance runner/runner manager depending on runner sharing', ability
 
-    it_behaves_like 'a policy allowing reading group runner/runner manager depending on runner sharing',
+    it_behaves_like 'a policy allowing accessing group runner/runner manager depending on runner sharing',
       ability, :maintainer
 
     context 'with project runner' do
@@ -261,7 +261,7 @@ RSpec.shared_examples 'runner read policy' do |ability|
   context 'with owner access' do
     let(:user) { owner }
 
-    it_behaves_like 'a policy allowing reading instance runner/runner manager depending on runner sharing', ability
+    it_behaves_like 'a policy allowing accessing instance runner/runner manager depending on runner sharing', ability
 
     context 'with group runner' do
       let(:runner) { group_runner }

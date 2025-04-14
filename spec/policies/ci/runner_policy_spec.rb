@@ -5,15 +5,17 @@ require 'spec_helper'
 RSpec.describe Ci::RunnerPolicy, feature_category: :runner do
   let_it_be(:owner) { create(:user) }
 
-  describe 'ability :read_runner' do
-    subject(:policy) { described_class.new(user, runner) }
+  subject(:policy) { described_class.new(user, runner) }
 
-    it_behaves_like 'runner read policy', :read_runner
+  describe 'ability :read_runner' do
+    it_behaves_like 'runner policy', :read_runner
+  end
+
+  describe 'ability :update_runner' do
+    it_behaves_like 'runner policy', :update_runner
   end
 
   describe 'ability :read_ephemeral_token' do
-    subject(:policy) { described_class.new(user, runner) }
-
     let_it_be(:runner) { create(:ci_runner, creator: owner) }
 
     let(:creator) { owner }
