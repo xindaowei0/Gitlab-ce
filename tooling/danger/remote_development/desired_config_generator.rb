@@ -5,7 +5,7 @@ require_relative '../suggestor'
 module Tooling
   module Danger
     module RemoteDevelopment
-      module DesiredConfigGeneratorSuggestor
+      module DesiredConfigGenerator
         include ::Tooling::Danger::Suggestor
 
         WORKSPACE_LIB = 'ee/lib/remote_development/workspace_operations'
