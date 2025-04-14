@@ -2,4 +2,7 @@
 
 fragment Project on Project {
   ...BaseProject
+  markedForDeletionOn
+  isAdjournedDeletionEnabled
+  permanentDeletionDate
 }
