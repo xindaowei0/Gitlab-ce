@@ -252,6 +252,72 @@ RSpec.configure do |config|
       :dump_summary)
   end
 
+  config.around do |example|
+    Thread.current[:offending_updates] = []
+
+    callback = ->(_name, _start, _finish, _id, payload) do
+      sql = payload[:sql]
+      return unless sql.match?(/\AUPDATE/i)
+      return unless sql.include?("SET")
+      return if sql.include?("updated_at")
+
+      # Extract origin file:line from SQL comment
+      origin = sql[/line:(.*?):in/, 1]&.strip || "unknown location"
+
+      # Skip if SQL comes from a test file
+      return if origin.include?('/spec/')
+
+      # Skip single-record updates (e.g., via .update(id: 123))
+      return if sql.match?(/WHERE ["`]\w+["`]\.["`]id["`] = \d+/)
+
+      # Split SQL and comment for cleaner formatting
+      sql_clean, comment = sql.strip.split("/*", 2)
+
+      formatted_sql = sql_clean
+                        .gsub(/SET\s+/, "SET\n  ")
+                        .gsub(/WHERE\s+/, "\nWHERE\n  ")
+                        .gsub(/\s+IN\s+\((.*?)\)/m) do
+        in_clause = Regexp.last_match(1).gsub(/\s+/, " ").strip
+        "IN (#{in_clause})"
+      end
+
+      formatted_comment = "/*#{comment}".gsub(/^/, "  ").strip if comment
+
+      Thread.current[:offending_updates] << {
+        origin: origin,
+        sql: formatted_sql,
+        comment: formatted_comment
+      }
+    end
+
+    begin
+      ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+        example.run
+      end
+    ensure
+      updates = Thread.current[:offending_updates]
+      if updates.any?
+        message =  "\n\n🔎 SQL `updated_at` AUDIT VIOLATIONS\n"
+        message += "────────────────────────────────────────────────────────────\n"
+        message += "Test: #{example.full_description}\n"
+        message += "File: #{example.location}\n\n"
+
+        updates.each_with_index do |entry, i|
+          message += "  #{i + 1}) Location: #{entry[:origin]}\n"
+          message += "      SQL:\n"
+          message += "      #{entry[:sql].gsub("\n", "\n      ")}\n"
+          message += "\n      #{entry[:comment].gsub("\n", "\n      ")}\n" if entry[:comment]
+          message += "  #{('─' * 72)}\n"
+        end
+
+        message += "\n💡 Reminder: bulk updates must include `updated_at: Time.current`\n"
+        message += "❌ Unsafe UPDATEs without `updated_at` detected in this test\n"
+
+        raise message
+      end
+    end
+  end
+
   config.before(:suite) do
     TestEnv.init
 
