@@ -1,7 +1,8 @@
----
-name: gitlab_docs.InternalLinksCode
-description: |
-  Checks that internal links don't link to files outside the doc directory.
+# Error: gitlab_docs.InternalLinksCode
+#
+# Checks that internal links don't link to files outside the docs directory
+#
+# For a list of all options, see https://vale.sh/docs/topics/styles/
 extends: existence
 message: "Use full URLs for files outside the docs directory."
 link: https://docs.gitlab.com/development/documentation/styleguide/#links
