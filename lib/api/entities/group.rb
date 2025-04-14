@@ -32,6 +32,8 @@ module API
 
       expose :custom_attributes, using: 'API::Entities::CustomAttribute', if: :with_custom_attributes
 
+      expose :marked_for_deletion_on, if: ->(group, _) { group.adjourned_deletion? }
+
       expose :statistics, if: :statistics do
         with_options format_with: ->(value) { value.to_i } do
           expose :storage_size

@@ -1056,12 +1056,6 @@ paths:
         type: string
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the group was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -1744,12 +1738,6 @@ paths:
         type: string
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the group was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -1874,12 +1862,6 @@ paths:
         name: repository_storage
         description: Filter by repository storage used by the group
         type: string
-        required: false
-      - in: query
-        name: marked_for_deletion_on
-        description: Date when the group was marked for deletion
-        type: string
-        format: date
         required: false
       - in: query
         name: page
@@ -43485,6 +43467,8 @@ definitions:
         format: int32
       custom_attributes:
         "$ref": "#/definitions/API_Entities_CustomAttribute"
+      marked_for_deletion_on:
+        type: string
       statistics:
         type: object
         properties:
@@ -43517,8 +43501,6 @@ definitions:
       saml_group_links:
         "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
-        type: string
-      marked_for_deletion_on:
         type: string
       wiki_access_level:
         type: string
@@ -44130,6 +44112,8 @@ definitions:
         format: int32
       custom_attributes:
         "$ref": "#/definitions/API_Entities_CustomAttribute"
+      marked_for_deletion_on:
+        type: string
       statistics:
         type: object
         properties:
@@ -44162,8 +44146,6 @@ definitions:
       saml_group_links:
         "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
-        type: string
-      marked_for_deletion_on:
         type: string
       wiki_access_level:
         type: string

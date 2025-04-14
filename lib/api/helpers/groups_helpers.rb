@@ -63,6 +63,7 @@ module API
       end
 
       params :optional_group_list_params_ee do
+        optional :marked_for_deletion_on, type: Date, desc: 'Date when the group was marked for deletion'
       end
 
       params :optional_projects_params do
