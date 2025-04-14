@@ -47,7 +47,6 @@ import {
 } from '~/vue_shared/components/resource_lists/constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { programmingLanguages } from './mock_data';
 
 jest.mock('~/alert');
@@ -78,21 +77,7 @@ const defaultPropsData = {
   firstTabRouteNames: FIRST_TAB_ROUTE_NAMES,
   initialSort: 'created_desc',
   programmingLanguages,
-  eventTracking: {
-    filteredSearch: {
-      [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_projects',
-      [FILTERED_SEARCH_TOKEN_LANGUAGE]: 'filter_by_language_on_your_work_projects',
-      [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: 'filter_by_role_on_your_work_projects',
-    },
-    pagination: 'click_pagination_on_your_work_projects',
-    tabs: 'click_tab_on_your_work_projects',
-    sort: 'click_sort_on_your_work_projects',
-  },
-  tabCountsQuery: projectCountsQuery,
-  tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
 };
-
-const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
 const searchTerm = 'foo bar';
 const mockEndCursor = 'mockEndCursor';
@@ -145,7 +130,6 @@ describe('TabsWithList', () => {
     extendedWrapper(findTabByName(tabName)).findByTestId('tab-counter-badge').text();
   const findFilteredSearchAndSort = () => wrapper.findComponent(FilteredSearchAndSort);
   const findTabView = () => wrapper.findComponent(TabView);
-  const findBadge = () => wrapper.findComponent(GlBadge);
 
   afterEach(() => {
     router = null;
@@ -153,14 +137,14 @@ describe('TabsWithList', () => {
   });
 
   describe('template', () => {
-    describe('when tab counts are loading', () => {
+    describe('when project counts are loading', () => {
       it('does not show count badges', async () => {
         await createComponent();
-        expect(findBadge().exists()).toBe(false);
+        expect(wrapper.findComponent(GlBadge).exists()).toBe(false);
       });
     });
 
-    describe('when tab counts are successfully retrieved', () => {
+    describe('when project counts are successfully retrieved', () => {
       beforeEach(async () => {
         await createComponent();
         await waitForPromises();
@@ -175,58 +159,24 @@ describe('TabsWithList', () => {
       });
     });
 
-    describe('when tab counts are not successfully retrieved', () => {
+    describe('when project counts are not successfully retrieved', () => {
       const error = new Error();
 
-      describe('when tabCountsQueryErrorMessage prop is passed', () => {
-        beforeEach(async () => {
-          await createComponent({ projectsCountHandler: jest.fn().mockRejectedValue(error) });
-          await waitForPromises();
-        });
-
-        it('displays error alert with message', () => {
-          expect(createAlert).toHaveBeenCalledWith({
-            message: defaultPropsData.tabCountsQueryErrorMessage,
-            error,
-            captureError: true,
-          });
-        });
-      });
-
-      describe('when tabCountsQueryErrorMessage prop is not passed', () => {
-        beforeEach(async () => {
-          await createComponent({
-            projectsCountHandler: jest.fn().mockRejectedValue(error),
-            propsData: { tabCountsQueryErrorMessage: undefined },
-          });
-          await waitForPromises();
-        });
-
-        it('displays error alert with default message', () => {
-          expect(createAlert).toHaveBeenCalledWith({
-            message: 'An error occurred loading the tab counts.',
-            error,
-            captureError: true,
-          });
-        });
-      });
-
-      it('does not show tab count badges', async () => {
+      beforeEach(async () => {
         await createComponent({ projectsCountHandler: jest.fn().mockRejectedValue(error) });
         await waitForPromises();
-
-        expect(findBadge().exists()).toBe(false);
-      });
-    });
-
-    describe('when tabCountsQuery prop is not passed', () => {
-      beforeEach(async () => {
-        await createComponent({ propsData: { tabCountsQuery: {} } });
-        await waitForPromises();
       });
 
-      it('does not make GraphQL query or show tab count badges', () => {
-        expect(findBadge().exists()).toBe(false);
+      it('displays error alert', () => {
+        expect(createAlert).toHaveBeenCalledWith({
+          message: 'An error occurred loading the project counts.',
+          error,
+          captureError: true,
+        });
+      });
+
+      it('does not show count badges', () => {
+        expect(wrapper.findComponent(GlBadge).exists()).toBe(false);
       });
     });
 
@@ -270,63 +220,21 @@ describe('TabsWithList', () => {
     describe('when filtered search bar is submitted', () => {
       beforeEach(async () => {
         await createComponent();
-      });
 
-      it('updates query string', async () => {
         findFilteredSearchAndSort().vm.$emit('filter', {
           [defaultPropsData.filteredSearchTermKey]: searchTerm,
         });
         await waitForPromises();
+      });
 
+      it('updates query string', () => {
         expect(router.currentRoute.query).toEqual({
           [defaultPropsData.filteredSearchTermKey]: searchTerm,
-        });
-      });
-
-      it('tracks all filter events when multiple filters are applied', async () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-        findFilteredSearchAndSort().vm.$emit('filter', {
-          [defaultPropsData.filteredSearchTermKey]: searchTerm,
-          [FILTERED_SEARCH_TOKEN_LANGUAGE]: ['5'],
-          [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ['50'],
-        });
-        await waitForPromises();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'search_on_your_work_projects',
-          { label: 'Contributed' },
-          undefined,
-        );
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'filter_by_language_on_your_work_projects',
-          { label: 'Contributed', property: 'CSS' },
-          undefined,
-        );
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'filter_by_role_on_your_work_projects',
-          { label: 'Contributed', property: 'Owner' },
-          undefined,
-        );
-      });
-
-      describe('when invalid filter option is used', () => {
-        it('does not track events', async () => {
-          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-          findFilteredSearchAndSort().vm.$emit('filter', {
-            [FILTERED_SEARCH_TOKEN_LANGUAGE]: ['51'],
-          });
-          await waitForPromises();
-
-          expect(trackEventSpy).not.toHaveBeenCalled();
         });
       });
     });
 
     describe('when sort is changed', () => {
-      let trackEventSpy;
-
       beforeEach(async () => {
         await createComponent({
           route: {
@@ -337,8 +245,6 @@ describe('TabsWithList', () => {
             },
           },
         });
-
-        trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
         findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_OPTION_UPDATED.value);
         await waitForPromises();
@@ -360,19 +266,9 @@ describe('TabsWithList', () => {
       it('does not call Sentry.captureException', () => {
         expect(Sentry.captureException).not.toHaveBeenCalled();
       });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_sort_on_your_work_projects',
-          { label: 'Contributed', property: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_DESC}` },
-          undefined,
-        );
-      });
     });
 
     describe('when sort direction is changed', () => {
-      let trackEventSpy;
-
       beforeEach(async () => {
         await createComponent({
           route: {
@@ -383,8 +279,6 @@ describe('TabsWithList', () => {
             },
           },
         });
-
-        trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
         findFilteredSearchAndSort().vm.$emit('sort-direction-change', true);
         await waitForPromises();
@@ -405,14 +299,6 @@ describe('TabsWithList', () => {
 
       it('does not call Sentry.captureException', () => {
         expect(Sentry.captureException).not.toHaveBeenCalled();
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_sort_on_your_work_projects',
-          { label: 'Contributed', property: `${SORT_OPTION_CREATED.value}_${SORT_DIRECTION_ASC}` },
-          undefined,
-        );
       });
     });
   });
@@ -474,7 +360,6 @@ describe('TabsWithList', () => {
           [FILTERED_SEARCH_TOKEN_LANGUAGE]: query[FILTERED_SEARCH_TOKEN_LANGUAGE],
           [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: query[FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL],
         },
-        filteredSearchTermKey: defaultPropsData.filteredSearchTermKey,
         endCursor: mockEndCursor,
         startCursor: mockStartCursor,
       });
@@ -549,18 +434,6 @@ describe('TabsWithList', () => {
 
         expect(router.push).toHaveBeenCalledWith({ name: PROJECT_DASHBOARD_TABS[2].value });
       });
-
-      it('tracks event', () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-        findGlTabs().vm.$emit('input', 2);
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_tab_on_your_work_projects',
-          { label: PERSONAL_TAB.text },
-          undefined,
-        );
-      });
     });
 
     describe('when tab is an invalid tab', () => {
@@ -604,8 +477,6 @@ describe('TabsWithList', () => {
   });
 
   describe('when page is changed', () => {
-    let trackEventSpy;
-
     describe('when going to next page', () => {
       beforeEach(async () => {
         await createComponent({
@@ -613,8 +484,6 @@ describe('TabsWithList', () => {
         });
 
         await nextTick();
-
-        trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
         findTabView().vm.$emit('page-change', {
           endCursor: mockEndCursor,
@@ -629,14 +498,6 @@ describe('TabsWithList', () => {
         expect(router.currentRoute.query).toMatchObject({
           end_cursor: mockEndCursor,
         });
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_pagination_on_your_work_projects',
-          { label: 'Contributed', property: 'next' },
-          undefined,
-        );
       });
     });
 
@@ -654,8 +515,6 @@ describe('TabsWithList', () => {
 
         await nextTick();
 
-        trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
-
         findTabView().vm.$emit('page-change', {
           endCursor: null,
           startCursor: mockStartCursor,
@@ -667,14 +526,6 @@ describe('TabsWithList', () => {
         expect(router.currentRoute.query).toMatchObject({
           start_cursor: mockStartCursor,
         });
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_pagination_on_your_work_projects',
-          { label: 'Contributed', property: 'previous' },
-          undefined,
-        );
       });
     });
   });

@@ -18,35 +18,63 @@ For Conan v2 operations, see [Conan v2 API](conan_v2.md).
 
 {{< /alert >}}
 
-Use this API to interact with the Conan v1 package manager. These endpoints work for both
-projects and instances. For more information,
-see [Conan packages in the package registry](../../user/packages/conan_repository/_index.md).
+Use this API to interact with the Conan v1 package manager. For more information, see [Conan packages in the package registry](../../user/packages/conan_repository/_index.md).
 
 Generally, these endpoints are used by the [Conan 1 package manager client](https://docs.conan.io/en/latest/)
 and are not meant for manual consumption.
 
+For instructions on how to upload and install Conan packages from the GitLab
+package registry, see the [Conan package registry documentation](../../user/packages/conan_repository/_index.md).
+
 {{< alert type="note" >}}
 
-- These endpoints do not adhere to the standard API authentication methods.
+These endpoints do not adhere to the standard API authentication methods.
 See each route for details on how credentials are expected to be passed. Undocumented authentication methods might be removed in the future.
-
-- The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../development/fips_gitlab.md) is enabled.
-These endpoints all return `404 Not Found`.
 
 {{< /alert >}}
 
-## Verify availability of a Conan repository
+{{< alert type="note" >}}
 
-Verifies the availability of the GitLab Conan repository.
+The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../development/fips_gitlab.md) is enabled.
+These endpoints will all return 404 Not Found.
+{{< /alert >}}
+
+## Route prefix
+
+There are two sets of identical routes that each make requests in different scopes:
+
+- Use the instance-level prefix to make requests in the entire GitLab instance's scope.
+- Use the project-level prefix to make requests in a single project's scope.
+
+The examples in this document all use the instance-level prefix.
+
+### Instance-level
 
 ```plaintext
-GET /packages/conan/v1/ping
-GET /projects/:id/packages/conan/v1/ping
+/packages/conan/v1
+```
+
+When using the instance-level routes, be aware that there is a
+[naming restriction](../../user/packages/conan_repository/_index.md#package-recipe-naming-convention-for-instance-remotes)
+for Conan recipes.
+
+### Project-level
+
+```plaintext
+/projects/:id/packages/conan/v1
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
+| `id`      | string | yes | The project ID or full project path. |
+
+## Ping
+
+Ping the GitLab Conan repository to verify availability:
+
+```plaintext
+GET <route-prefix>/ping
+```
 
 ```shell
 curl "https://gitlab.example.com/api/v4/packages/conan/v1/ping"
@@ -58,18 +86,16 @@ Example response:
 ""
 ```
 
-## Search for a Conan package
+## Search
 
-Searches the instance for a Conan package with a specified name.
+Search the instance for Conan packages by name:
 
 ```plaintext
-GET /packages/conan/v1/conans/search
-GET /projects/:id/packages/conan/v1/conans/search
+GET <route-prefix>/conans/search
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `q`       | string | yes | Search query. You can use `*` as a wildcard. |
 
 ```shell
@@ -92,9 +118,9 @@ Example response:
 }
 ```
 
-## Create an authentication token
+## Authenticate
 
-Creates a JSON Web Token (JWT) for use as a Bearer header in other requests.
+Returns a JWT to be used for Conan requests in a Bearer header:
 
 ```shell
 "Authorization: Bearer <token>
@@ -103,13 +129,8 @@ Creates a JSON Web Token (JWT) for use as a Bearer header in other requests.
 The Conan package manager client automatically uses this token.
 
 ```plaintext
-GET /packages/conan/v1/users/authenticate
-GET /projects/:id/packages/conan/v1/users/authenticate
+GET <route-prefix>/users/authenticate
 ```
-
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `id`      | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 
 ```shell
 curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/packages/conan/v1/users/authenticate"
@@ -121,18 +142,13 @@ Example response:
 eyJhbGciOiJIUzI1NiIiheR5cCI6IkpXVCJ9.eyJhY2Nlc3NfdG9rZW4iOjMyMTQyMzAsqaVzZXJfaWQiOjQwNTkyNTQsImp0aSI6IjdlNzBiZTNjLWFlNWQtNDEyOC1hMmIyLWZiOThhZWM0MWM2OSIsImlhd3r1MTYxNjYyMzQzNSwibmJmIjoxNjE2NjIzNDMwLCJleHAiOjE2MTY2MjcwMzV9.QF0Q3ZIB2GW5zNKyMSIe0HIFOITjEsZEioR-27Rtu7E
 ```
 
-## Verify authentication credentials
+## Check Credentials
 
-Verifies the validity of Basic Auth credentials or a Conan JWT generated from the [`/authenticate`](#create-an-authentication-token) endpoint.
+Checks the validity of Basic Auth credentials or a Conan JWT generated from [`/authenticate`](#authenticate).
 
 ```plaintext
-GET /packages/conan/v1/users/check_credentials
-GET /projects/:id/packages/conan/v1/users/check_credentials
+GET <route-prefix>/users/check_credentials
 ```
-
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `id`      | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 
 ```shell
 curl --header "Authorization: Bearer <authenticate_token>" "https://gitlab.example.com/api/v4/packages/conan/v1/users/check_credentials
@@ -144,19 +160,17 @@ Example response:
 ok
 ```
 
-## Get a recipe snapshot
+## Recipe Snapshot
 
-Gets a snapshot of the files for a specified Conan recipe. The snapshot is a list of filenames
-with their associated MD5 hash.
+This returns the snapshot of the recipe files for the specified Conan recipe. The snapshot is a list
+of filenames with their associated md5 hash.
 
 ```plaintext
-GET /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel
-GET /projects/:id/packages/conan/v1/conans/:package_version/:package_username/:package_channel
+GET <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -176,19 +190,17 @@ Example response:
 }
 ```
 
-## Get a package snapshot
+## Package Snapshot
 
-Gets a snapshot of the files for a specified Conan package and reference. The snapshot is a list of filenames
-with their associated MD5 hash.
+This returns the snapshot of the package files for the specified Conan recipe with the specified
+Conan reference. The snapshot is a list of filenames with their associated md5 hash.
 
 ```plaintext
-GET /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference
-GET /projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference
+GET <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -209,18 +221,16 @@ Example response:
 }
 ```
 
-## Get a recipe manifest
+## Recipe Manifest
 
-Gets a manifest that includes a list of files and associated download URLs for a specified recipe.
+The manifest is a list of recipe filenames with their associated download URLs.
 
 ```plaintext
-GET /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/digest
-GET /projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/digest
+GET <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel/digest
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -243,18 +253,16 @@ Example response:
 The URLs in the response have the same route prefix used to request them. If you request them with
 the project-level route, the returned URLs contain `/projects/:id`.
 
-## Get a package manifest
+## Package Manifest
 
-Gets a manifest that includes a list of files and associated download URLs for a specified package.
+The manifest is a list of package filenames with their associated download URLs.
 
 ```plaintext
-GET /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/digest
-GET /projects/:id/packages/conan/v1/conans/:package_version/:package_username/:package_channel/packages/:conan_package_reference/digest
+GET <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/digest
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -278,19 +286,17 @@ Example response:
 The URLs in the response have the same route prefix used to request them. If you request them with
 the project-level route, the returned URLs contain `/projects/:id`.
 
-## List all recipe download URLs
+## Recipe Download URLs
 
-Lists all files and associated download URLs for a specified recipe.
-Returns the same payload as the [recipe manifest](#get-a-recipe-manifest) endpoint.
+Recipe download URLs return a list of recipe filenames with their associated download URLs.
+This attribute is the same payload as the [recipe manifest](#recipe-manifest) endpoint.
 
 ```plaintext
-GET /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/download_urls
-GET /projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/download_urls
+GET <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel/download_urls
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -313,19 +319,17 @@ Example response:
 The URLs in the response have the same route prefix used to request them. If you request them with
 the project-level route, the returned URLs contain `/projects/:id`.
 
-## List all package download URLs
+## Package Download URLs
 
-Lists all files and associated download URLs for a specified package.
-Returns the same payload as the [package manifest](#get-a-package-manifest) endpoint.
+Package download URLs return a list of package filenames with their associated download URLs.
+This URL is the same payload as the [package manifest](#package-manifest) endpoint.
 
 ```plaintext
-GET /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/download_urls
-GET /projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/download_urls
+GET <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/download_urls
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -349,27 +353,22 @@ Example response:
 The URLs in the response have the same route prefix used to request them. If you request them with
 the project-level route, the returned URLs contain `/projects/:id`.
 
-## List all recipe upload URLs
+## Recipe Upload URLs
 
-Lists the upload URLs for a specified collection of recipe files. The request must include a JSON object
-with the name and size of the individual files.
+Given a list of recipe filenames and file sizes, a list of URLs to upload each file is returned.
 
 ```plaintext
-POST /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/upload_urls
-POST /projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/upload_urls
+POST <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel/upload_urls
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
 | `package_channel`   | string | yes | Channel of a package. |
 
 Example request JSON payload:
-
-The payload must include both the name and size of the file.
 
 ```json
 {
@@ -398,19 +397,16 @@ Example response:
 The URLs in the response have the same route prefix used to request them. If you request them with
 the project-level route, the returned URLs contain `/projects/:id`.
 
-## List all package upload URLs
+## Package Upload URLs
 
-Lists the upload URLs for a specified collection of package files. The request must include a JSON object
-with the name and size of the individual files.
+Given a list of package filenames and file sizes, a list of URLs to upload each file is returned.
 
 ```plaintext
-POST /packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/upload_urls
-POST /projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/upload_urls
+POST <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel/packages/:conan_package_reference/upload_urls
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -418,8 +414,6 @@ POST /projects/:id/packages/conan/v1/conans/:package_name/:package_version/:pack
 | `conan_package_reference` | string | yes | Reference hash of a Conan package. Conan generates this value. |
 
 Example request JSON payload:
-
-The payload must include both the name and size of the file.
 
 ```json
 {
@@ -450,19 +444,18 @@ Example response:
 The URLs in the response have the same route prefix used to request them. If you request them with
 the project-level route, the returned URLs contain `/projects/:id`.
 
-## Get a recipe file
+## Download a Recipe file
 
-Gets a recipe file from the package registry. You must use the download URL returned from the
-[recipe download URLs](#list-all-recipe-download-urls) endpoint.
+Download a recipe file to the package registry. You must use a download URL that the
+[recipe download URLs endpoint](#recipe-download-urls)
+returned.
 
 ```plaintext
 GET packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/export/:file_name
-GET projects/:id/packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/export/:file_name
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -482,19 +475,18 @@ curl --header "Authorization: Bearer <authenticate_token>" "https://gitlab.examp
 
 This example writes to `conanfile.py` in the current directory.
 
-## Upload a recipe file
+## Upload a Recipe file
 
-Uploads a specified recipe file in the package registry. You must use the upload URL returned from the
-[recipe upload URLs](#list-all-recipe-upload-urls) endpoint.
+Upload a recipe file to the package registry. You must use an upload URL that the
+[recipe upload URLs endpoint](#recipe-upload-urls)
+returned.
 
 ```plaintext
 PUT packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/export/:file_name
-PUT projects/:id/packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/export/:file_name
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -511,19 +503,18 @@ curl --request PUT \
      "https://gitlab.example.com/api/v4/packages/conan/v1/files/my-package/1.0/my-group+my-project/stable/0/export/conanfile.py"
 ```
 
-## Get a package file
+## Download a Package file
 
-Gets a package file from the package registry. You must use the download URL returned from the
-[package download URLs](#list-all-package-download-urls) endpoint.
+Download a package file to the package registry. You must use a download URL that the
+[package download URLs endpoint](#package-download-urls)
+returned.
 
 ```plaintext
 GET packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/package/:conan_package_reference/:package_revision/:file_name
-GET projects/:id/packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/package/:conan_package_reference/:package_revision/:file_name
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -545,19 +536,18 @@ curl --header "Authorization: Bearer <authenticate_token>" "https://gitlab.examp
 
 This example writes to `conaninfo.txt` in the current directory.
 
-## Upload a package file
+## Upload a Package file
 
-Uploads a specified package file in the package registry. You must use the upload URL returned from the
-[package upload URLs](#list-all-package-upload-urls) endpoint.
+Upload a package file to the package registry. You must use an upload URL that the
+[package upload URLs endpoint](#package-upload-urls)
+returned.
 
 ```plaintext
 PUT packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/package/:conan_package_reference/:package_revision/:file_name
-PUT projects/:id/packages/conan/v1/files/:package_name/:package_version/:package_username/:package_channel/:recipe_revision/package/:conan_package_reference/:package_revision/:file_name
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |
@@ -576,18 +566,16 @@ curl --request PUT \
      "https://gitlab.example.com/api/v4/packages/conan/v1/files/my-package/1.0/my-group+my-project/stable/0/package/103f6067a947f366ef91fc1b7da351c588d1827f/0/conaninfo.txt"
 ```
 
-## Delete a recipe and package
+## Delete a Package (delete a Conan recipe)
 
-Deletes a specified Conan recipe and the associated package files from the package registry.
+Delete the Conan recipe and package files from the registry:
 
 ```plaintext
-DELETE packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel
-DELETE projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username/:package_channel
+DELETE <route-prefix>/conans/:package_name/:package_version/:package_username/:package_channel
 ```
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`                | string | Conditionally | The project ID or full project path. Required only for the project endpoint. |
 | `package_name`      | string | yes | Name of a package. |
 | `package_version`   | string | yes | Version of a package. |
 | `package_username`  | string | yes | Conan username of a package. This attribute is the `+`-separated full path of your project. |

@@ -461,12 +461,6 @@ Gitlab/EventStoreSubscriber:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-# See https://gitlab.com/gitlab-org/gitlab/-/issues/496562
-Gitlab/Ai/OrderConstants:
-  Enabled: true
-  Include:
-   - 'ee/lib/ai/context/dependencies/config_files/constants.rb'
-
 Gitlab/DocumentationLinks/HardcodedUrl:
   Enabled: true
   Exclude:
@@ -595,9 +589,6 @@ Gitlab/BoundedContexts:
     - '**/app/serializers/**/*'
     - '**/lib/tasks/**/*'
     - '**/app/views/**/*'
-    - 'app/experiments/*_experiment.rb' # Experiments are short-lived. See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186484#note_2428354288
-    - 'ee/app/experiments/*_experiment.rb'
-    - 'ee/app/experiments/ee/application_experiment.rb'
   Include:
     - 'app/**/*'
     - 'ee/app/**/*'
@@ -644,9 +635,6 @@ Cop/ActiveModelErrorsDirectManipulation:
   Enabled: true
 
 Gitlab/AvoidFeatureGet:
-  Enabled: true
-
-Gitlab/FeatureFlagKeyDynamic:
   Enabled: true
 
 RSpec/WebMockEnable:
@@ -1194,8 +1182,6 @@ Search/NamespacedClass:
     - 'lib/gitlab/usage/metrics/instrumentations/**/*.rb'
     - 'ee/lib/gitlab/usage/metrics/instrumentations/**/*.rb'
     - 'lib/gitlab/sidekiq_middleware/pause_control/strategies/zoekt.rb'
-    - 'lib/tasks/**/*.rake'
-    - 'ee/lib/tasks/**/*.rake'
 
 SidekiqLoadBalancing/WorkerDataConsistency:
   Enabled: true
@@ -1270,13 +1256,6 @@ Gitlab/TokenWithoutPrefix:
     - 'lib/**/*'
     - 'ee/app/**/*'
     - 'ee/lib/**/*'
-
-Rake/TopLevelMethodDefinition:
-  Enabled: true
-  Include:
-    - '**/Rakefile'
-    - 'lib/tasks/**/*.rake'
-    - 'ee/lib/tasks/**/*.rake'
 
 Rails/StrongParams:
   Enabled: true

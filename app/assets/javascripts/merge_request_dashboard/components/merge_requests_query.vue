@@ -16,8 +16,8 @@ export default {
       },
       variables() {
         return {
-          perPage: PER_PAGE,
           ...this.variables,
+          perPage: PER_PAGE,
         };
       },
       error() {
@@ -71,8 +71,7 @@ export default {
     },
     variables: {
       type: Object,
-      required: false,
-      default: () => ({}),
+      required: true,
     },
     hideCount: {
       type: Boolean,
@@ -148,8 +147,7 @@ export default {
       });
     },
     updateCurrentMergeRequestIds() {
-      this.currentMergeRequestIds =
-        this.mergeRequests?.nodes?.map((mergeRequest) => mergeRequest.id) ?? [];
+      this.currentMergeRequestIds = this.mergeRequests.nodes.map((mergeRequest) => mergeRequest.id);
     },
     resetNewMergeRequestIds() {
       this.updateCurrentMergeRequestIds();

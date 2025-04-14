@@ -26,10 +26,13 @@ module Ci
       format_with_prefix: :prefix_for_new_and_legacy_runner,
       routable_token: {
         if: ->(token_owner_record) {
-          token_owner_record.owner && Feature.enabled?(:routable_runner_token, token_owner_record.owner)
+          (token_owner_record.group_type? || token_owner_record.project_type?) &&
+            token_owner_record.owner &&
+            Feature.enabled?(:routable_runner_token, token_owner_record.owner)
         },
         payload: {
-          o: ->(token_owner_record) { token_owner_record.owner.try(:organization_id) },
+          # Will only be set when `runner_type == :group_type` or `runner_type == :project_type`
+          o: ->(token_owner_record) { token_owner_record.owner.organization_id },
           g: ->(token_owner_record) { token_owner_record.group_type? ? token_owner_record.sharding_key_id : nil },
           p: ->(token_owner_record) { token_owner_record.project_type? ? token_owner_record.sharding_key_id : nil },
           u: ->(token_owner_record) { token_owner_record.creator_id },
@@ -261,7 +264,7 @@ module Ci
       where(runner_type: runner_type)
     end
 
-    cached_attr_reader :contacted_at, :creation_state
+    cached_attr_reader :contacted_at
 
     chronic_duration_attr :maximum_timeout_human_readable, :maximum_timeout,
       error_message: 'Maximum job timeout has a value which could not be accepted'
@@ -417,11 +420,11 @@ module Ci
       when 'instance_type'
         ::User.find_by_id(creator_id)
       when 'group_type'
-        runner_namespaces.first&.namespace
+        ::Group.find_by_id(sharding_key_id)
       when 'project_type'
-        # If runner projects are not yet saved (e.g. when calculating `routable_token`), use in-memory collection
-        candidates = persisted? ? runner_projects.order(:id) : runner_projects
-        candidates.first&.project
+        owner_project = ::Project.find_by_id(sharding_key_id)
+
+        owner_project || fallback_owner_project
       end
     end
     strong_memoize_attr :owner
@@ -497,21 +500,27 @@ module Ci
       ensure_runner_queue_value == value if value.present?
     end
 
-    def heartbeat(creation_state: nil)
+    def heartbeat
       ##
       # We can safely ignore writes performed by a runner heartbeat. We do
       # not want to upgrade database connection proxy to use the primary
       # database after heartbeat write happens.
       #
       ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
-        values = { contacted_at: Time.current }
-        values[:creation_state] = creation_state if creation_state.present?
+        values = { contacted_at: Time.current, creation_state: :finished }
 
         merge_cache_attributes(values)
 
         # We save data without validation, it will always change due to `contacted_at`
         update_columns(values) if persist_cached_data?
       end
+    end
+
+    def clear_heartbeat
+      cleared_attributes = { contacted_at: nil }
+
+      merge_cache_attributes(cleared_attributes)
+      update_columns(cleared_attributes)
     end
 
     def pick_build!(build)
@@ -554,7 +563,7 @@ module Ci
     def registration_available?
       authenticated_user_registration_type? &&
         created_at > REGISTRATION_AVAILABILITY_TIME.ago &&
-        creation_state == 'started' # NOTE: We can't use started_creation_state? here as we need to check cached value
+        started_creation_state?
     end
 
     # CI_JOB_JWT_V2 that uses this method is deprecated

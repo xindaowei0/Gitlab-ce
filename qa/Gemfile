@@ -3,7 +3,7 @@
 source 'https://rubygems.org'
 
 gem 'gitlab-qa', '~> 15', '>= 15.3.0', require: 'gitlab/qa'
-gem 'gitlab_quality-test_tooling', '~> 2.9.0', require: false
+gem 'gitlab_quality-test_tooling', '~> 2.8.0', require: false
 gem 'gitlab-utils', path: '../gems/gitlab-utils'
 gem 'activesupport', '~> 7.0.8.7' # This should stay in sync with the root's Gemfile
 gem 'allure-rspec', '~> 2.26.0'
@@ -11,7 +11,7 @@ gem 'capybara', '~> 3.40.0'
 gem 'capybara-screenshot', '~> 1.0.26'
 gem 'rake', '~> 13', '>= 13.2.1'
 gem 'rspec', '~> 3.13'
-gem 'selenium-webdriver', '= 4.31.0'
+gem 'selenium-webdriver', '= 4.30.1'
 gem 'rest-client', '~> 2.1.0'
 gem 'rspec_junit_formatter', '~> 0.6.0'
 gem 'faker', '~> 3.5', '>= 3.5.1'
@@ -22,7 +22,7 @@ gem 'parallel', '~> 1.26', '>= 1.26.3'
 gem 'rainbow', '~> 3.1.1'
 gem 'rspec-parameterized', '~> 1.0.2'
 gem 'octokit', '~> 9.2.0', require: false
-gem "faraday-retry", "~> 2.3", ">= 2.3.1"
+gem "faraday-retry", "~> 2.3"
 gem 'zeitwerk', '~> 2.7', '>= 2.7.2'
 gem 'influxdb-client', '~> 3.2'
 gem 'terminal-table', '~> 3.0.2', require: false
@@ -43,7 +43,7 @@ gem 'deprecation_toolkit', '~> 2.2.2', require: false
 gem 'factory_bot', '~> 6.5.1'
 
 group :development do
-  gem 'pry-byebug', '~> 3.11.0', platform: :mri
+  gem 'pry-byebug', '~> 3.10.1', platform: :mri
   gem "ruby-debug-ide", "~> 0.7.5"
 end
 

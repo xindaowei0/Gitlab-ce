@@ -226,8 +226,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     end
   end
 
-  it 'ensures all organization_id columns are not nullable, have no default, and have a foreign key',
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/527615' do
+  it 'ensures all organization_id columns are not nullable, have no default, and have a foreign key' do
     loose_foreign_keys = Gitlab::Database::LooseForeignKeys.definitions.group_by(&:from_table)
 
     sql = <<~SQL
@@ -264,6 +263,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
       "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958",
       "merge_request_diff_commit_users" => "https://gitlab.com/gitlab-org/gitlab/-/issues/526725",
+      "subscription_seat_assignments" => "https://gitlab.com/gitlab-org/gitlab/-/issues/526769",
       # All the tables below related to uploads are part of the same work to
       # add sharding key to the table
       "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",

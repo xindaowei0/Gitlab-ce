@@ -494,7 +494,7 @@ database to help you troubleshoot issues. Where you run this command depends on 
 
 Modify the command as needed:
 
-- **Default path** - To run the command with the default folder path (`tmp/sos.zip`), run `gitlab-rake gitlab:db:sos`.
+- **Default path** - To run the command with the default folder path (`tmp/sos`), run `gitlab-rake gitlab:db:sos`.
 - **Custom path** - To change the folder path, run `gitlab-rake gitlab:db:sos["custom/path/to/folder"]`.
 - **Zsh users** - If you have not modified your Zsh configuration, you must add quotation marks
   around the entire command, like this: `gitlab-rake "gitlab:db:sos[custom/path/to/folder]"`
@@ -628,7 +628,7 @@ The messages returned are informational and can be ignored.
 
 ### PostgreSQL socket errors when executing the `gitlab:env:info` Rake task
 
-After running `sudo gitlab-rake gitlab:env:info` on Gitaly or other non-Rails nodes, you might see the following error:
+After running `sudo gitlab-rake gitlab:env:info` on Gitaly or other non-Rails nodes , you might see the following error:
 
 ```plaintext
 PG::ConnectionBad: could not connect to server: No such file or directory

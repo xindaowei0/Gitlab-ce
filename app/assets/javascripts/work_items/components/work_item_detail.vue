@@ -32,19 +32,19 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_LINKED_ITEMS,
   WIDGET_TYPE_DESIGNS,
   WORK_ITEM_REFERENCE_CHAR,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_DEVELOPMENT,
   STATE_OPEN,
   WIDGET_TYPE_ERROR_TRACKING,
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -79,6 +79,7 @@ import WorkItemDescription from './work_item_description.vue';
 import WorkItemNotes from './work_item_notes.vue';
 import WorkItemAwardEmoji from './work_item_award_emoji.vue';
 import WorkItemRelationships from './work_item_relationships/work_item_relationships.vue';
+import WorkItemErrorTracking from './work_item_error_tracking.vue';
 import WorkItemStickyHeader from './work_item_sticky_header.vue';
 import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
 import WorkItemTitle from './work_item_title.vue';
@@ -89,8 +90,6 @@ import DesignWidget from './design_management/design_management_widget.vue';
 import DesignUploadButton from './design_management/upload_button.vue';
 import WorkItemDevelopment from './work_item_development/work_item_development.vue';
 import WorkItemCreateBranchMergeRequestSplitButton from './work_item_development/work_item_create_branch_merge_request_split_button.vue';
-
-const WorkItemErrorTracking = () => import('~/work_items/components/work_item_error_tracking.vue');
 
 const defaultWorkspacePermissions = {
   createDesign: false,
@@ -137,11 +136,15 @@ export default {
     WorkItemDrawer,
     WorkItemDevelopment,
     WorkItemCreateBranchMergeRequestSplitButton,
-    WorkItemVulnerabilities: () =>
-      import('ee_component/work_items/components/work_item_vulnerabilities.vue'),
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
-  inject: ['fullPath', 'groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
+  inject: [
+    'fullPath',
+    'reportAbusePath',
+    'groupPath',
+    'hasSubepicsFeature',
+    'hasLinkedItemsEpicsFeature',
+  ],
   props: {
     isModal: {
       type: Boolean,
@@ -342,9 +345,6 @@ export default {
     canSummarizeComments() {
       return this.workItem.userPermissions?.summarizeComments;
     },
-    hasBlockedWorkItemsFeature() {
-      return this.workItem.userPermissions?.blockedWorkItems;
-    },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
     },
@@ -363,7 +363,7 @@ export default {
     hasParent() {
       const { workItemType, parentWorkItem, hasSubepicsFeature } = this;
 
-      if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
+      if (workItemType === WORK_ITEM_TYPE_VALUE_EPIC) {
         return Boolean(hasSubepicsFeature && parentWorkItem);
       }
 
@@ -413,8 +413,8 @@ export default {
     workItemAwardEmoji() {
       return this.findWidget(WIDGET_TYPE_AWARD_EMOJI);
     },
-    workItemErrorTracking() {
-      return this.findWidget(WIDGET_TYPE_ERROR_TRACKING) ?? {};
+    workItemErrorTrackingIdentifier() {
+      return this.findWidget(WIDGET_TYPE_ERROR_TRACKING)?.identifier;
     },
     workItemHierarchy() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY);
@@ -449,15 +449,12 @@ export default {
       return !this.isModal && !this.editMode && !this.isDrawer;
     },
     workItemLinkedItems() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
         ? this.findWidget(WIDGET_TYPE_LINKED_ITEMS) && this.hasLinkedItemsEpicsFeature
         : this.findWidget(WIDGET_TYPE_LINKED_ITEMS);
     },
     showWorkItemTree() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
-    },
-    showWorkItemVulnerabilities() {
-      return this.glFeatures.workItemRelatedVulnerabilities;
     },
     titleClassHeader() {
       return {
@@ -533,11 +530,7 @@ export default {
       return this.workItem?.namespace?.fullName || '';
     },
     contextualViewEnabled() {
-      return (
-        gon.current_user_use_work_items_view ||
-        this.workItemsAlphaEnabled ||
-        this.glFeatures?.workItemViewForIssues
-      );
+      return gon.current_user_use_work_items_view || this.workItemsAlphaEnabled;
     },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
@@ -634,14 +627,9 @@ export default {
       document.title = s__('404|Not found');
     },
     openContextualView({ event, modalWorkItem }) {
-      if (!modalWorkItem) {
-        this.activeChildItem = null;
-        return;
-      }
-
       if (
         !this.contextualViewEnabled ||
-        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
+        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT ||
         this.isDrawer
       ) {
         return;
@@ -866,7 +854,7 @@ export default {
       });
     },
   },
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
   noAccessSvg,
 };
@@ -1150,9 +1138,9 @@ export default {
             </aside>
 
             <work-item-error-tracking
-              v-if="workItemErrorTracking.identifier"
+              v-if="workItemErrorTrackingIdentifier"
               :full-path="workItemFullPath"
-              :iid="iid"
+              :identifier="workItemErrorTrackingIdentifier"
             />
 
             <design-widget
@@ -1216,7 +1204,6 @@ export default {
               :work-item-type="workItem.workItemType.name"
               :can-admin-work-item-link="canAdminWorkItemLink"
               :active-child-item-id="activeChildItemId"
-              :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
               @showModal="openContextualView"
             />
 
@@ -1227,13 +1214,6 @@ export default {
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
             />
-
-            <work-item-vulnerabilities
-              v-if="showWorkItemVulnerabilities"
-              :work-item-id="workItem.id"
-              data-testid="work-item-vulnerabilities"
-            />
-
             <work-item-notes
               v-if="workItemNotes"
               :full-path="workItemFullPath"
@@ -1245,6 +1225,7 @@ export default {
               :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
               :can-set-work-item-metadata="canAssignUnassignUser"
               :can-summarize-comments="canSummarizeComments"
+              :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
               :new-comment-template-paths="newCommentTemplatePaths"

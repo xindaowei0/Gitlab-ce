@@ -272,7 +272,6 @@ module Gitlab
         types Issue
         condition do
           quick_action_target.persisted? &&
-            ServiceDesk.enabled?(quick_action_target.resource_parent) &&
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target) &&
             quick_action_target.respond_to?(:from_service_desk?) &&
             !quick_action_target.from_service_desk?
@@ -453,7 +452,7 @@ module Gitlab
       def can_be_moved_or_cloned?
         return true unless quick_action_target.is_a?(WorkItem) && quick_action_target.work_item_type.epic?
 
-        container.work_item_move_and_clone_flag_enabled?
+        ::Feature.enabled?(:work_item_move_and_clone, container)
       end
     end
   end

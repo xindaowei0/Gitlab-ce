@@ -1029,8 +1029,6 @@ lists:
 - board
 - label
 - list_user_preferences
-- group
-- project
 milestone_releases:
 - milestone
 - release
@@ -1157,7 +1155,6 @@ resource_iteration_events:
   - work_item
   - merge_request
   - iteration
-  - triggered_by_work_item
 iterations_cadence:
   - group
   - iterations

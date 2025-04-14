@@ -9697,13 +9697,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   context 'with loose foreign key on projects.creator_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :marked_for_deletion_by_user_id }
-      let_it_be(:parent) { create(:user) }
-      let_it_be(:model) { create(:project, creator: parent) }
-    end
-
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :creator_id }
       let_it_be(:parent) { create(:user) }
       let_it_be(:model) { create(:project, creator: parent) }
     end
@@ -9711,7 +9704,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   context 'with loose foreign key on projects.marked_for_deletion_by_user_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :marked_for_deletion_by_user_id }
       let_it_be(:parent) { create(:user) }
       let_it_be(:model) { create(:project, deleting_user: parent) }
     end
@@ -9955,22 +9947,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'cleanup by a loose foreign key' do
       let_it_be(:parent) { create(:pool_repository) }
       let_it_be(:model) { create(:project, pool_repository: parent) }
-    end
-  end
-
-  describe '#valid_lfs_oids' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:lfs_object) { create(:lfs_object) }
-    let_it_be(:another_lfs_object) { create(:lfs_object) }
-
-    let(:oids) { [lfs_object.oid, another_lfs_object.oid] }
-
-    before do
-      create(:lfs_objects_project, lfs_object: lfs_object, project: project)
-    end
-
-    it 'returns only the OIDs of LFS objects owned by the project' do
-      expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
     end
   end
 end

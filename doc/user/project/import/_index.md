@@ -138,13 +138,6 @@ all contributions display as associated with placeholders.
 For the behavior associated with subsequent imports to the same top-level group,
 see [placeholder user limits](#placeholder-user-limits).
 
-{{< alert type="note" >}}
-
-Contributions from a deleted user on the source instance are
-mapped automatically to that user on the destination instance.
-
-{{< /alert >}}
-
 After the import has completed, you can:
 
 - Reassign memberships and contributions to existing users on the destination instance
@@ -158,7 +151,7 @@ When you reassign a contribution to a user on the destination instance, the user
 
 {{< alert type="note" >}}
 
-User contribution mapping is not supported when you import projects to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
+User contribution mapping is not supported when you import projects to a [personal namespace](../../../user/namespace/_index.md#types-of-namespaces).
 When you import to a personal namespace, all contributions are assigned to
 a single non-functional user called `Import User` and they cannot be reassigned.
 [Issue 525342](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) proposes to map all contributions to the importing user instead.
@@ -193,11 +186,11 @@ Placeholder users do not count towards license limits.
 
 A placeholder user is created for each user on the source instance, except in the following scenarios:
 
-- You're importing a project from [Gitea](gitea.md), and the user was deleted on Gitea before the import.
-  Contributions from these users are mapped to the user who imported the project, not to a placeholder user.
+- You are importing a project from [Gitea](gitea.md) and the user has been deleted on Gitea before the import.
+  Contributions from these "ghost users" are mapped to the user who imported the project and not to a placeholder user.
 - You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users after exceeding your limit are
   mapped to a single non-functional user called `Import User`.
-- You are importing to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
+- You are importing to a [personal namespace](../../../user/namespace/_index.md#types-of-namespaces).
   Contributions are assigned to a single non-functional user called `Import User`.
   [Issue 525342](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) proposes to map all contributions to the importing user instead.
 
@@ -238,31 +231,6 @@ To view placeholder users created during imports to a top-level group and its su
    This group must be at the top level.
 1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
-
-#### Filter for placeholder users
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/521974) in GitLab 17.11.
-
-{{< /history >}}
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-Placeholder users are created on the destination instance while a group or project is imported.
-To filter for placeholder users created during imports for an entire instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview > Users**.
-1. In the search box, filter users by **type**.
 
 #### Placeholder user limits
 
@@ -496,11 +464,6 @@ actual users later. Ensure all required reassignments are completed before keepi
 placeholders.
 
 You can keep contributions assigned to placeholder users either one at a time or in bulk.
-When you reassign contributions in bulk, the entire namespace and users with the following
-[reassignment statuses](#view-and-filter-by-reassignment-status) are affected:
-
-- `Not started`
-- `Rejected`
 
 To keep placeholder users one at a time:
 
@@ -544,9 +507,9 @@ If a user is not acting on a reassignment request, you can prompt them again by 
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Select **Notify** in the correct row.
 
-#### View and filter by reassignment status
+#### View and filter and sort by reassignment status
 
-To view the reassignment status of all placeholder users:
+You can review statuses of all placeholder users for which the reassignment process haven't been completed yet:
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
@@ -555,7 +518,12 @@ To view the reassignment status of all placeholder users:
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. See the status of each placeholder user in **Reassignment status** column.
 
-In the **Awaiting reassignment** tab, possible statuses are:
+You can filter by reassignment status:
+
+1. In filter dropdown list, select **Status**.
+1. Choose one of available statuses.
+
+In the **Awaiting reassignment** tab possible statuses are:
 
 - `Not started` - Reassignment has not started.
 - `Pending approval` - Reassignment is waiting on user approval.
@@ -563,13 +531,16 @@ In the **Awaiting reassignment** tab, possible statuses are:
 - `Rejected` - Reassignment was rejected by user.
 - `Failed` - Reassignment failed.
 
-In the **Reassigned** tab, possible statuses are:
+In the **Reassigned** tab possible statuses are:
 
 - `Success` - Reassignment succeeded.
 - `Kept as placeholder` - Placeholder user was made permanent.
 
-By default, the table is sorted alphabetically by placeholder user name.
-You can also sort the table by reassignment status.
+By default, the table is sorted alphabetically by placeholder user name. You can also sort the table by reassignment
+status:
+
+1. Select on the sort dropdown list.
+1. Select **Reassignment status**.
 
 ### Accept contribution reassignment
 

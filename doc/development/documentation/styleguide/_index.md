@@ -12,7 +12,7 @@ For guidelines on specific words, see [the word list](word_list.md).
 ## The GitLab voice
 
 The GitLab brand guidelines define the
-[voice used by the larger organization](https://design.gitlab.com/brand-messaging/brand-voice).
+[voice used by the larger organization](https://design.gitlab.com/brand-overview/introduction/#brand-personality).
 
 Building on that guidance, the voice in the GitLab documentation strives to be concise,
 direct, and precise. The goal is to provide information that's easy to search and scan.
@@ -1041,8 +1041,6 @@ Examples:
   ```
 
 ### Link to specific lines of code
-
-<!-- when blob_overflow_menu is removed, change 'button' to 'dropdown item' -->
 
 When linking to specific lines in a file, link to a commit instead of to the
 branch. Lines of code change over time. Linking to a line by using

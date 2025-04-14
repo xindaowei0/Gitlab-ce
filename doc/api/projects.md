@@ -12,9 +12,7 @@ title: Projects API
 
 {{< /details >}}
 
-Use this API to manage GitLab projects and their associated settings. A project is a central hub for
-collaboration where you store code, track issues, and organize team activities.
-For more information, see [create a project](../user/project/_index.md).
+The Projects API provides programmatic access to manage GitLab projects and configure their key settings. A project is a central hub for collaboration where you store code, track issues, and organize team activities.
 
 The Projects API contains endpoints that:
 
@@ -25,6 +23,8 @@ The Projects API contains endpoints that:
 - Archive and unarchive projects
 - Transfer projects between namespaces
 - Manage deployment and container registry settings
+
+This page explains how to use the Projects REST API endpoints to interact with [GitLab projects](../user/project/_index.md).
 
 ## Permissions
 
@@ -1729,7 +1729,7 @@ Supported general project attributes:
 | `only_mirror_protected_branches`                   | boolean           | No       | Only mirror protected branches. Premium and Ultimate only. |
 | `packages_enabled`                                 | boolean           | No       | Enable or disable packages repository feature. |
 | `path`                                             | string            | No       | Custom repository name for the project. By default generated based on name. |
-| `prevent_merge_without_jira_issue`                 | boolean           | No       | Set whether merge requests require an associated issue from Jira. Ultimate only. |
+| `prevent_merge_without_jira_issue`                 | boolean           | No       | Set whether merge requests require an associated issue from Jira. Premium and Ultimate only. |
 | `printing_merge_request_link_enabled`              | boolean           | No       | Show link to create/view merge request when pushing from the command line. |
 | `public_builds`                                    | boolean           | No       | _(Deprecated)_ If `true`, jobs can be viewed by non-project members. Use `public_jobs` instead. |
 | `public_jobs`                                      | boolean           | No       | If `true`, jobs can be viewed by non-project members. |
@@ -2644,7 +2644,6 @@ Supported attributes:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160960) in GitLab 17.3.
-- [Renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186602) from `setPreReceiveSecretDetection` in GitLab 17.11.
 
 {{< /history >}}
 

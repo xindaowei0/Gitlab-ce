@@ -38,9 +38,9 @@ import workspacePermissionsQuery from '~/work_items/graphql/workspace_permission
 import workItemLinkedItemsQuery from '~/work_items/graphql/work_item_linked_items.query.graphql';
 
 import {
+  mockParent,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-  mockParent,
   workItemLinkedItemsResponse,
   objectiveType,
   epicType,
@@ -50,7 +50,7 @@ import {
   mockUploadDesignMutationResponse,
   mockUploadSkippedDesignMutationResponse,
   mockUploadErrorDesignMutationResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 jest.mock('~/lib/utils/common_utils');
 jest.mock('~/work_items/components/design_management/cache_updates');
@@ -194,6 +194,7 @@ describe('WorkItemDetail component', () => {
         hasSubepicsFeature,
         fullPath: 'group/project',
         groupPath: 'group',
+        reportAbusePath: '/report/abuse/path',
         hasLinkedItemsEpicsFeature,
       },
       stubs: {
@@ -201,7 +202,6 @@ describe('WorkItemDetail component', () => {
         WorkItemWeight: true,
         WorkItemIteration: true,
         WorkItemHealthStatus: true,
-        WorkItemErrorTracking,
       },
       mocks: {
         $router: router,
@@ -298,7 +298,7 @@ describe('WorkItemDetail component', () => {
     it('renders error tracking widget', () => {
       expect(findErrorTrackingWidget().props()).toEqual({
         fullPath: 'group/project',
-        iid: '1',
+        identifier: '1',
       });
     });
   });
@@ -694,30 +694,6 @@ describe('WorkItemDetail component', () => {
         findHierarchyTree().vm.$emit('show-modal', {
           event,
           modalWorkItem,
-        });
-        await waitForPromises();
-
-        expect(findDrawer().props('activeItem')).toEqual(null);
-      });
-
-      it('closes the drawer when `show-modal` is emitted with `null`', async () => {
-        createComponent({ handler: objectiveHandler, workItemsAlphaEnabled: true });
-        await waitForPromises();
-        const event = {
-          preventDefault: jest.fn(),
-        };
-        const modalWorkItem = { id: 'childWorkItemId' };
-        findHierarchyTree().vm.$emit('show-modal', {
-          event,
-          modalWorkItem,
-        });
-        await waitForPromises();
-
-        expect(findDrawer().props('activeItem')).toEqual(modalWorkItem);
-
-        findHierarchyTree().vm.$emit('show-modal', {
-          event,
-          modalWorkItem: null,
         });
         await waitForPromises();
 

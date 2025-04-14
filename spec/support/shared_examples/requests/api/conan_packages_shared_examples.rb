@@ -146,11 +146,6 @@ RSpec.shared_examples 'conan search endpoint with access to package registry for
 end
 
 RSpec.shared_examples 'conan authenticate endpoint' do
-  let(:auth_token) { personal_access_token.token }
-  let(:headers) do
-    { 'HTTP_AUTHORIZATION' => ActionController::HttpAuthentication::Basic.encode_credentials('foo', auth_token) }
-  end
-
   subject { get api(url), headers: headers }
 
   it_behaves_like 'conan FIPS mode'
@@ -891,10 +886,27 @@ RSpec.shared_examples 'protected package main example' do
     with_them do
       it_behaves_like params[:shared_examples_name]
     end
+
+    context 'when feature flag :packages_protected_packages_conan is disabled' do
+      before do
+        stub_feature_flags(packages_protected_packages_conan: false)
+      end
+
+      where(:package_name_pattern, :minimum_access_level_for_push, :personal_access_token, :shared_examples_name) do
+        ref(:conan_package_name)          | :maintainer | ref(:pat_project_developer) | 'uploads a package file'
+        ref(:conan_package_name)          | :admin      | ref(:pat_project_owner)     | 'uploads a package file'
+        ref(:conan_package_name_no_match) | :maintainer | ref(:pat_project_developer) | 'uploads a package file'
+        ref(:conan_package_name_no_match) | :admin      | ref(:pat_project_owner)     | 'uploads a package file'
+      end
+
+      with_them do
+        it_behaves_like params[:shared_examples_name]
+      end
+    end
   end
 end
 
-RSpec.shared_examples 'workhorse recipe file upload endpoint' do |revision: false|
+RSpec.shared_examples 'workhorse recipe file upload endpoint' do |recipe_revision: false|
   let(:file_name) { 'conanfile.py' }
   let(:params) { { file: temp_file(file_name) } }
 
@@ -919,10 +931,10 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do |revision: fals
   it_behaves_like 'handling validation error for package'
   it_behaves_like 'protected package main example'
 
-  it { expect { request }.to change { Packages::Conan::RecipeRevision.count }.by(1) } if revision
+  it { expect { request }.to change { Packages::Conan::RecipeRevision.count }.by(1) } if recipe_revision
 end
 
-RSpec.shared_examples 'workhorse package file upload endpoint' do |revision: false|
+RSpec.shared_examples 'workhorse package file upload endpoint' do
   let(:file_name) { 'conaninfo.txt' }
   let(:params) { { file: temp_file(file_name) } }
 
@@ -945,16 +957,6 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do |revision: fal
   it_behaves_like 'handling empty values for username and channel'
   it_behaves_like 'handling validation error for package'
   it_behaves_like 'protected package main example'
-
-  if revision
-    it 'creates a recipe and package revision' do
-      expect { request }
-        .to change { Packages::Conan::RecipeRevision.count }.by(1)
-        .and change { Packages::Conan::PackageRevision.count }.by(1)
-    end
-  end
-
-  it { expect { request }.to change { Packages::Conan::PackageReference.count }.by(1) }
 
   context 'tracking the conan_package.tgz upload' do
     let(:file_name) { ::Packages::Conan::FileMetadatum::PACKAGE_BINARY }
@@ -1026,12 +1028,6 @@ RSpec.shared_examples 'uploads a package file' do
         package_file = project.packages.last.package_files.reload.last
         expect(package_file.file_name).to eq(params[:file].original_filename)
         expect(package_file.conan_file_metadatum.recipe_revision_value).to eq(recipe_revision)
-        expect(package_file.conan_file_metadatum.package_reference_value).to eq(
-          package_file.conan_file_metadatum.package_file? ? conan_package_reference : nil
-        )
-        expect(package_file.conan_file_metadatum.package_revision_value).to eq(
-          package_file.conan_file_metadatum.package_file? ? package_revision : nil
-        )
       end
 
       context 'with existing package' do

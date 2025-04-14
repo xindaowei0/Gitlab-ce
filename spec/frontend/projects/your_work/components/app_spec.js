@@ -14,7 +14,6 @@ import {
   FILTERED_SEARCH_TERM_KEY,
   FILTERED_SEARCH_NAMESPACE,
 } from '~/projects/filtered_search_and_sort/constants';
-import projectCountsQuery from '~/projects/your_work/graphql/queries/project_counts.query.graphql';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
@@ -56,18 +55,6 @@ describe('YourWorkProjectsApp', () => {
       firstTabRouteNames: FIRST_TAB_ROUTE_NAMES,
       initialSort: defaultPropsData.initialSort,
       programmingLanguages: defaultPropsData.programmingLanguages,
-      eventTracking: {
-        filteredSearch: {
-          [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_projects',
-          [FILTERED_SEARCH_TOKEN_LANGUAGE]: 'filter_by_language_on_your_work_projects',
-          [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: 'filter_by_role_on_your_work_projects',
-        },
-        pagination: 'click_pagination_on_your_work_projects',
-        tabs: 'click_tab_on_your_work_projects',
-        sort: 'click_sort_on_your_work_projects',
-      },
-      tabCountsQuery: projectCountsQuery,
-      tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
     });
   });
 });

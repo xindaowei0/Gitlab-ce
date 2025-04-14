@@ -29,6 +29,12 @@
           "body": {
             "type": "string"
           },
+          "attachment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "award_emoji": {
             "type": "array"
           },
@@ -176,6 +182,12 @@
           "path": {
             "type": "string"
           },
+          "amazon_q_quick_actions_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "commands_changes": {
             "type": "object",
             "additionalProperties": true
@@ -211,6 +223,7 @@
         },
         "required": [
           "id",
+          "attachment",
           "author",
           "created_at",
           "updated_at",

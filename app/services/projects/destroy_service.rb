@@ -329,11 +329,12 @@ module Projects
     end
 
     def protected_by_tag_protection_rules?
+      return false if Feature.disabled?(:container_registry_protected_tags, project)
       return false if current_user.can_admin_all_resources?
 
       return false unless project.has_container_registry_protected_tag_rules?(
         action: 'delete',
-        access_level: project.team.max_member_access(current_user.id)
+        access_level: current_user.max_member_access_for_project(project.id)
       )
 
       return false unless project.has_container_registry_tags?

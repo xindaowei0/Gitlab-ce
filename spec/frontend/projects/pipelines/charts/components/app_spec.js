@@ -12,9 +12,6 @@ describe('ProjectsPipelinesChartsApp', () => {
   const createWrapper = ({ provide, ...options } = {}) => {
     wrapper = shallowMount(App, {
       provide: {
-        glFeatures: {
-          ciImprovedProjectPipelineAnalytics: true,
-        },
         ...provide,
       },
       ...options,
@@ -27,7 +24,7 @@ describe('ProjectsPipelinesChartsApp', () => {
   const findPipelinesDashboardClickhouse = () =>
     wrapper.findComponent(PipelinesDashboardClickhouse);
 
-  describe('when clickhouse for analytics is disabled', () => {
+  describe('when showing only pipelines dashboard', () => {
     beforeEach(() => {
       createWrapper();
     });
@@ -38,43 +35,26 @@ describe('ProjectsPipelinesChartsApp', () => {
     });
 
     it('shows pipelines dashboard', () => {
-      expect(findPipelinesDashboard().exists()).toBe(true);
-      expect(findPipelinesDashboardClickhouse().exists()).toBe(false);
-    });
-  });
-
-  describe('when clickhouse for analytics is enabled', () => {
-    beforeEach(() => {
-      createWrapper({
-        provide: {
-          clickHouseEnabledForAnalytics: true,
-        },
-      });
-    });
-
-    it('does not render tabs', () => {
-      // tabs are only shown in EE
-      expect(findGlTabs().exists()).toBe(false);
-    });
-
-    it('shows pipelines dashboard with clickhouse', () => {
-      expect(findPipelinesDashboardClickhouse().exists()).toBe(true);
-      expect(findPipelinesDashboard().exists()).toBe(false);
+      expect(wrapper.findComponent(PipelinesDashboard).exists()).toBe(true);
     });
   });
 
   describe('ci_improved_project_pipeline_analytics feature flag', () => {
-    describe('when flag is disabled', () => {
+    describe.each`
+      status   | finderFn
+      ${false} | ${findPipelinesDashboard}
+      ${true}  | ${findPipelinesDashboardClickhouse}
+    `('when flag is $status', ({ status, finderFn }) => {
       it('renders component', () => {
         createWrapper({
           provide: {
             glFeatures: {
-              ciImprovedProjectPipelineAnalytics: false,
+              ciImprovedProjectPipelineAnalytics: status,
             },
           },
         });
 
-        expect(findPipelinesDashboard().exists()).toBe(true);
+        expect(finderFn().exists()).toBe(true);
       });
     });
   });

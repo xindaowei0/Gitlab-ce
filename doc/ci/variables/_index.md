@@ -853,14 +853,6 @@ You should avoid overriding predefined variables in most cases, as it can cause 
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-In [GitLab 17.7](../../update/deprecations.md#increased-default-security-for-use-of-pipeline-variables)
-and later, [pipeline inputs](../inputs/_index.md#for-a-pipeline) are recommended over passing pipeline variables.
-For enhanced security, you should [disable pipeline variables](#restrict-pipeline-variables) when using inputs.
-
-{{< /alert >}}
-
 ### Restrict pipeline variables
 
 {{< history >}}
@@ -1158,41 +1150,6 @@ As a workaround you can either:
 - Use [File-type](#use-file-type-cicd-variables) CI/CD variables for large environment variables where possible.
 - If a single large variable is larger than `ARG_MAX`, try using [Secure Files](../secure_files/_index.md), or
   bring the file to the job through some other mechanism.
-
-### `Insufficient permissions to set pipeline variables` error for a downstream pipeline
-
-When triggering a downstream pipeline, you might get this error unexpectedly:
-
-```plaintext
-Failed - (downstream pipeline can not be created, Insufficient permissions to set pipeline variables)
-```
-
-This error occurs when a downstream project has [restricted pipeline variables](#restrict-pipeline-variables) and the trigger job either:
-
-- Has variables defined. For example:
-
-  ```yaml
-  trigger-job:
-    variables:
-      VAR_FOR_DOWNSTREAM: "test"
-    trigger: my-group/my-project
-  ```
-
-- Receives variables from [default variables](../yaml/_index.md#default-variables) defined in a top-level `variables` section. For example:
-
-  ```yaml
-  variables:
-    DEFAULT_VAR: "test"
-  
-  trigger-job:
-    trigger: my-group/my-project
-  ```
-
-Variables passed to a downstream pipeline in a trigger job are [pipeline variables](#use-pipeline-variables),
-so the workaround is to either:
-
-- Remove the `variables` defined in the trigger job to avoid passing variables.
-- [Prevent default variables from being passed to the downstream pipeline](../pipelines/downstream_pipelines.md#prevent-default-variables-from-being-passed).
 
 ### Default variable doesn't expand in job variable of the same name
 

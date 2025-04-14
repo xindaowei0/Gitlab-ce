@@ -100,7 +100,8 @@ module Gitlab
           },
           expanded_diff_files: { threshold: 6, interval: 1.minute },
           glql: { threshold: 1, interval: 15.minutes },
-          bulk_delete_todos: { threshold: 6, interval: 1.minute }
+          bulk_delete_todos: { threshold: 6, interval: 1.minute },
+          delete_all_todos: { threshold: 1, interval: 1.hour }
         }.freeze
       end
 
@@ -235,9 +236,9 @@ module Gitlab
 
         if current_user
           request_information.merge!({
-            user_id: current_user.id,
-            username: current_user.username
-          })
+                                       user_id: current_user.id,
+                                       username: current_user.username
+                                     })
         end
 
         logger.error(request_information)

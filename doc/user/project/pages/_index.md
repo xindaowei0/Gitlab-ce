@@ -72,10 +72,9 @@ For more information, see:
 To use GitLab Pages, you must create a project in GitLab to upload your website's
 files to. These projects can be either public, internal, or private.
 
-By default, GitLab deploys your website from a specific folder called `public` in your
-repository.
-You can also [set a custom folder to be deployed with Pages](introduction.md#customize-the-default-folder).
-When you create a new project in GitLab, a [repository](../repository/_index.md) becomes available automatically.
+GitLab always deploys your website from a specific folder called `public` in your
+repository. When you create a new project in GitLab, a [repository](../repository/_index.md)
+becomes available automatically.
 
 To deploy your site, GitLab uses its built-in tool called [GitLab CI/CD](../../../ci/_index.md)
 to build your site and publish it to the GitLab Pages server. The sequence of
@@ -209,7 +208,6 @@ Prerequisites:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162826) in GitLab 17.4.
-- Support for variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/492289) in GitLab 17.11.
 
 {{< /history >}}
 
@@ -307,13 +305,6 @@ deployment is triggered:
 pages:
   pages: false
 ```
-
-{{< alert type="warning" >}}
-
-If you have multiple Pages jobs in your pipeline with the same value for
-`path_prefix`, the last one to be completed will be deployed with Pages.
-
-{{< /alert >}}
 
 ## Parallel deployments
 

@@ -6,6 +6,14 @@ $work-item-overview-right-sidebar-width: px-to-rem(290px);
 $work-item-sticky-header-height: 52px;
 $work-item-overview-gap-width: 2rem;
 
+.hide-unfocused-input-decoration:not(:focus, :hover),
+.hide-unfocused-input-decoration:disabled {
+  background-color: transparent;
+  border-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
 // sticky error placement for errors in modals, by default it is 83px for full view
 #work-item-detail-modal {
   .flash-container.flash-container-page.sticky {
@@ -360,39 +368,6 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   @container work-item-design-widget (min-width: #{$breakpoint-xl}) {
     .work-item-design-grid {
       @apply gl-grid-cols-6;
-    }
-  }
-}
-
-// Safari-specific override to avoid container stacking context problems
-@supports (-webkit-appearance:none) and (stroke-color:transparent) {
-  .work-item-design-widget-container {
-    container-type: unset;
-
-    @media (min-width: $breakpoint-sm) {
-      .work-item-design-grid {
-        @apply gl-grid-cols-3;
-      }
-
-      .work-item-design-show-sm {
-        @apply gl-block;
-      }
-
-      .work-item-design-hidden-sm {
-        @apply gl-hidden;
-      }
-    }
-
-    @media (min-width: $breakpoint-md) {
-      .work-item-design-grid {
-        @apply gl-grid-cols-4;
-      }
-    }
-
-    @media (min-width: $breakpoint-xl) {
-      .work-item-design-grid {
-        @apply gl-grid-cols-6;
-      }
     }
   }
 }

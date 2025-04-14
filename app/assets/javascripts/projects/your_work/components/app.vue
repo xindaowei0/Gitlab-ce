@@ -16,7 +16,6 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import projectCountsQuery from '../graphql/queries/project_counts.query.graphql';
 import { PROJECT_DASHBOARD_TABS, FIRST_TAB_ROUTE_NAMES } from '../constants';
 
 export default {
@@ -35,17 +34,6 @@ export default {
     [SORT_OPTION_CREATED.value]: TIMESTAMP_TYPE_CREATED_AT,
     [SORT_OPTION_UPDATED.value]: TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
   },
-  eventTracking: {
-    filteredSearch: {
-      [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_projects',
-      [FILTERED_SEARCH_TOKEN_LANGUAGE]: 'filter_by_language_on_your_work_projects',
-      [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: 'filter_by_role_on_your_work_projects',
-    },
-    pagination: 'click_pagination_on_your_work_projects',
-    tabs: 'click_tab_on_your_work_projects',
-    sort: 'click_sort_on_your_work_projects',
-  },
-  tabCountsQuery: projectCountsQuery,
   name: 'YourWorkProjectsApp',
   components: {
     TabsWithList,
@@ -76,8 +64,5 @@ export default {
     :first-tab-route-names="$options.FIRST_TAB_ROUTE_NAMES"
     :initial-sort="initialSort"
     :programming-languages="programmingLanguages"
-    :event-tracking="$options.eventTracking"
-    :tab-counts-query="$options.tabCountsQuery"
-    :tab-counts-query-error-message="__('An error occurred loading the project counts.')"
   />
 </template>

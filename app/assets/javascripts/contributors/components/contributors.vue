@@ -1,7 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
 import { GlButton, GlLoadingIcon } from '@gitlab/ui';
-import { debounce } from 'lodash';
+import { debounce, uniq } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState, mapGetters } from 'vuex';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -54,12 +54,13 @@ export default {
   data() {
     return {
       masterChart: null,
+      individualCharts: [],
       individualChartZoom: {},
       selectedBranch: this.branch,
     };
   },
   computed: {
-    ...mapState(['loading']),
+    ...mapState(['chartData', 'loading']),
     ...mapGetters(['showChart', 'parsedData']),
     masterChartData() {
       const data = {};
@@ -142,6 +143,9 @@ export default {
     },
     lastContributionDate() {
       return this.xAxisRange[this.xAxisRange.length - 1];
+    },
+    charts() {
+      return uniq(this.individualCharts);
     },
   },
   mounted() {

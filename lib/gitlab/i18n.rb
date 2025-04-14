@@ -50,24 +50,24 @@ module Gitlab
       'eo' => 0,
       'es' => 42,
       'fil_PH' => 0,
-      'fr' => 97,
+      'fr' => 98,
       'gl_ES' => 0,
       'id_ID' => 0,
       'it' => 85,
       'ja' => 93,
-      'ko' => 99,
-      'nb_NO' => 14,
+      'ko' => 85,
+      'nb_NO' => 15,
       'nl_NL' => 0,
       'pl_PL' => 1,
-      'pt_BR' => 92,
-      'ro_RO' => 46,
-      'ru' => 66,
+      'pt_BR' => 93,
+      'ro_RO' => 47,
+      'ru' => 65,
       'si_LK' => 9,
       'tr_TR' => 5,
       'uk' => 35,
-      'zh_CN' => 92,
+      'zh_CN' => 94,
       'zh_HK' => 0,
-      'zh_TW' => 77
+      'zh_TW' => 78
     }.freeze
     private_constant :TRANSLATION_LEVELS
 

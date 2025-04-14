@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ro\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-04-09 08:45\n"
+"PO-Revision-Date: 2025-03-25 10:58\n"
 
 msgid " %{start} to %{end}"
 msgstr " de la %{start} până la %{end}"
@@ -36,6 +36,9 @@ msgstr " Vă rugăm să vă autentificați."
 
 msgid " This action will also delete:"
 msgstr ""
+
+msgid " Try to %{action} this file again."
+msgstr " Încercați să %{action} acest fișier din nou."
 
 msgid " and "
 msgstr " și "
@@ -742,9 +745,6 @@ msgstr ""
 msgid "%{board_target} not found"
 msgstr "%{board_target} nu a fost găsit"
 
-msgid "%{boldStart}Created by:%{boldEnd} %{value}"
-msgstr ""
-
 msgid "%{boldStart}Merge blocked:%{boldEnd} %{count} check failed"
 msgid_plural "%{boldStart}Merge blocked:%{boldEnd} %{count} checks failed"
 msgstr[0] ""
@@ -754,12 +754,6 @@ msgstr[2] ""
 msgid "%{boldStart}Merge with caution%{boldEnd}: Override added"
 msgstr ""
 
-msgid "%{boldStart}Pipeline:%{boldEnd} %{value}"
-msgstr ""
-
-msgid "%{boldStart}Project:%{boldEnd} %{value}"
-msgstr ""
-
 msgid "%{boldStart}Ready to be merged with caution%{boldEnd}: Override added"
 msgstr ""
 
@@ -767,9 +761,6 @@ msgid "%{boldStart}Ready to merge by members who can write to the target branch.
 msgstr ""
 
 msgid "%{boldStart}Ready to merge!%{boldEnd}"
-msgstr ""
-
-msgid "%{boldStart}Status:%{boldEnd} %{value}"
 msgstr ""
 
 msgid "%{bold_start}%{count}%{bold_end} issue"
@@ -792,9 +783,6 @@ msgstr[2] "%{bold_start}%{count}%{bold_end} de merge request-uri deschise"
 
 msgid "%{chartTitle} no data series"
 msgstr "%{chartTitle} fără nicio serie de date"
-
-msgid "%{child_reference} has already been added to parent %{parent_reference}."
-msgstr ""
 
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr ""
@@ -1183,9 +1171,6 @@ msgstr "%{labelStart}Spațiu de nume:%{labelEnd} %{namespace}"
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr "%{labelStart}Proiect:%{labelEnd} %{project}"
 
-msgid "%{labelStart}Reachable:%{labelEnd} %{reachability}"
-msgstr ""
-
 msgid "%{labelStart}Report type:%{labelEnd} %{reportType}"
 msgstr ""
 
@@ -1319,6 +1304,9 @@ msgid "%{over_limit_message} To get more seats, %{link_start}upgrade to a paid t
 msgstr "%{over_limit_message} Pentru a obține mai multe seat-uri, %{link_start}faceți upgrade la un nivel plătit%{link_end}."
 
 msgid "%{owner} %{created_date} ago."
+msgstr ""
+
+msgid "%{path} on %{ref}"
 msgstr ""
 
 msgid "%{percentage}%%"
@@ -1567,9 +1555,6 @@ msgstr[0] "%{strongStart}%{count}%{strongEnd} commit"
 msgstr[1] "%{strongStart}%{count}%{strongEnd} commit-uri"
 msgstr[2] "%{strongStart}%{count}%{strongEnd} de commit-uri"
 
-msgid "%{strongStart}%{firstSelected}%{strongEnd} +%{length} more"
-msgstr ""
-
 msgid "%{strongStart}Merge reports (%{reportsCount}):%{strongEnd} %{summaryText}"
 msgstr ""
 
@@ -1771,9 +1756,6 @@ msgstr "%{user} a creat o epică: %{epic_link}"
 msgid "%{user} user’s menu"
 msgstr ""
 
-msgid "%{value} /day"
-msgstr ""
-
 msgid "%{value} is a reserved name"
 msgstr ""
 
@@ -1939,11 +1921,8 @@ msgstr "+ %{moreCount} mai mult"
 msgid "+ %{numberOfHiddenAssignees} more"
 msgstr "+ %{numberOfHiddenAssignees} în plus"
 
-msgid "+ %{n} more deployment"
-msgid_plural "+ %{n} more deployments"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgid "+ %{n} more deployments"
+msgstr ""
 
 msgid "+%d more"
 msgid_plural "+%d more"
@@ -1987,6 +1966,9 @@ msgstr "- %{policy_name} (notificare după %{elapsed_time} minute, dacă nu este
 msgid "- Add or remove a user."
 msgstr "- Adăugați sau înlăturați un utilizator."
 
+msgid "- Available to run jobs."
+msgstr "- Disponibil pentru a executa joburi."
+
 msgid "- Create or close an issue."
 msgstr "- Creați sau închideți o problemă."
 
@@ -2004,6 +1986,9 @@ msgstr "- Mergeți la pagina de Activitate pentru %{project_name}."
 
 msgid "- List the visible events for %{project_name} using the Events API %{events_api_link}."
 msgstr "- Listați evenimentele vizibile pentru %{project_name} utilizând API-ul de evenimente %{events_api_link}"
+
+msgid "- Not available to run jobs."
+msgstr "- Nedisponibil pentru a executa joburi."
 
 msgid "- Push code to the repository."
 msgstr "- Împingeți cod în repozitoriu."
@@ -2527,9 +2512,6 @@ msgstr ""
 msgid "AI|Apply AI-generated description"
 msgstr ""
 
-msgid "AI|Auto Review"
-msgstr ""
-
 msgid "AI|Autocomplete"
 msgstr ""
 
@@ -2540,9 +2522,6 @@ msgid "AI|Creating an MR from a public project will publicly expose the vulnerab
 msgstr ""
 
 msgid "AI|Description is required"
-msgstr ""
-
-msgid "AI|Enable Auto Review"
 msgstr ""
 
 msgid "AI|Explain or Resolve with AI"
@@ -2630,9 +2609,6 @@ msgid "AI|Use GitLab Duo to provide insights about the vulnerability and suggest
 msgstr ""
 
 msgid "AI|What does the selected code mean?"
-msgstr ""
-
-msgid "AI|When a merge request is created, automatically starts an Amazon Q review"
 msgstr ""
 
 msgid "AI|Write a brief description and have AI fill in the details."
@@ -2769,9 +2745,6 @@ msgstr "Cheia de acces AWS"
 
 msgid "AWS OpenSearch IAM credentials"
 msgstr "Acreditive AWS OpenSearch IAM"
-
-msgid "AWS Role ARN"
-msgstr ""
 
 msgid "AWS Secret Access Key"
 msgstr "Cheia de acces secret AWS"
@@ -3118,9 +3091,6 @@ msgstr ""
 msgid "AccessTokens|Active"
 msgstr ""
 
-msgid "AccessTokens|Active tokens"
-msgstr ""
-
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
@@ -3142,13 +3112,13 @@ msgstr ""
 msgid "AccessTokens|Are you sure you want to revoke the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
-msgid "AccessTokens|Are you sure you want to revoke the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
+msgid "AccessTokens|Are you sure you want to revoke the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
 msgid "AccessTokens|Are you sure you want to rotate the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
-msgid "AccessTokens|Are you sure you want to rotate the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
+msgid "AccessTokens|Are you sure you want to rotate the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
 msgid "AccessTokens|Are you sure?"
@@ -3184,6 +3154,9 @@ msgstr ""
 msgid "AccessTokens|Created"
 msgstr "Creat"
 
+msgid "AccessTokens|Created date"
+msgstr ""
+
 msgid "AccessTokens|Description"
 msgstr ""
 
@@ -3199,16 +3172,10 @@ msgstr ""
 msgid "AccessTokens|Expired"
 msgstr ""
 
-msgid "AccessTokens|Expired tokens"
-msgstr ""
-
 msgid "AccessTokens|Expires"
 msgstr ""
 
 msgid "AccessTokens|Expiring"
-msgstr ""
-
-msgid "AccessTokens|Failed to fetch statistics."
 msgstr ""
 
 msgid "AccessTokens|Failed to revoke token"
@@ -3216,21 +3183,6 @@ msgstr ""
 
 msgid "AccessTokens|Feed token"
 msgstr "Token de flux"
-
-msgid "AccessTokens|Filter for active tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for expired tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for revoked tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for tokens expiring in 2 weeks"
-msgstr ""
-
-msgid "AccessTokens|Filter list"
-msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token."
 msgstr ""
@@ -3304,6 +3256,9 @@ msgstr "Păstrați acest token secret. Oricine îl are poate crea probleme ca ș
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr "Păstrați acest token secret. Oricine îl are poate citi fluxurile RSS de activități și de probleme sau fluxul de calendar ca și cum ar fi în locul dumneavoastră. Dacă se întâmplă acest lucru, %{linkStart}resetați acest token%{linkEnd}."
 
+msgid "AccessTokens|Last used date"
+msgstr ""
+
 msgid "AccessTokens|Last used:"
 msgstr ""
 
@@ -3343,19 +3298,16 @@ msgstr ""
 msgid "AccessTokens|Revoke %{name}"
 msgstr ""
 
-msgid "AccessTokens|Revoke the token '%{tokenName}'?"
+msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
 msgstr ""
 
 msgid "AccessTokens|Revoked"
 msgstr ""
 
-msgid "AccessTokens|Revoked tokens"
-msgstr ""
-
 msgid "AccessTokens|Rotate"
 msgstr ""
 
-msgid "AccessTokens|Rotate the token '%{tokenName}'?"
+msgid "AccessTokens|Rotate the token \"%{tokenName}\"?"
 msgstr ""
 
 msgid "AccessTokens|Scopes"
@@ -3410,9 +3362,6 @@ msgid "AccessTokens|Token name"
 msgstr ""
 
 msgid "AccessTokens|Token name is required."
-msgstr ""
-
-msgid "AccessTokens|Tokens expiring in 2 weeks"
 msgstr ""
 
 msgid "AccessTokens|Usage"
@@ -4084,16 +4033,10 @@ msgstr ""
 msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
 msgstr ""
 
-msgid "AdherenceReport|No statuses found."
-msgstr ""
-
 msgid "AdherenceReport|Show old report"
 msgstr ""
 
-msgid "AdherenceReport|There was an error loading adherence report."
-msgstr ""
-
-msgid "AdherenceReport|We are replacing the standards adherence report with the compliance status report, which includes new features to enhance your compliance workflow."
+msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
 msgstr ""
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
@@ -4138,10 +4081,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users accomplish tasks like generate commit messages and merge request descriptions, without Chat. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration, using Chat. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
@@ -4172,9 +4112,6 @@ msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Other GitLab Duo features"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Select a self-hosted model"
@@ -5188,12 +5125,6 @@ msgstr "Confirmați utilizatorul %{username}?"
 msgid "AdminUsers|Could not load user group counts. Please refresh the page to try again."
 msgstr "Nu s-a putut încărca numărul de grupuri de utilizatori. Vă rugăm să reîmprospătați pagina pentru a încerca din nou."
 
-msgid "AdminUsers|Create"
-msgstr ""
-
-msgid "AdminUsers|Create service account"
-msgstr ""
-
 msgid "AdminUsers|Deactivate"
 msgstr "Dezactivați"
 
@@ -5212,23 +5143,11 @@ msgstr "Ștergeți utilizatorul %{username} și contribuțiile sale?"
 msgid "AdminUsers|Delete User %{username}?"
 msgstr "Ștergeți utilizatorul %{username}?"
 
-msgid "AdminUsers|Delete User '%{name}' and contributions?"
-msgstr ""
-
-msgid "AdminUsers|Delete User '%{name}'?"
-msgstr ""
-
 msgid "AdminUsers|Delete user"
 msgstr "Ștergeți utilizatorul"
 
 msgid "AdminUsers|Delete user and contributions"
 msgstr "Ștergeți utilizatorul și contribuțiile sale"
-
-msgid "AdminUsers|Edit"
-msgstr ""
-
-msgid "AdminUsers|Edit service account"
-msgstr ""
 
 msgid "AdminUsers|Export permissions as CSV (max 100,000 users)"
 msgstr "Exportați permisiunile în format CSV (max. 100.000 de utilizatori)"
@@ -5286,9 +5205,6 @@ msgstr "Autentificare"
 
 msgid "AdminUsers|Manage (accept/reject) pending user sign ups"
 msgstr "Gestionați (acceptați/respingeți) înregistrările de utilizatori în așteptare"
-
-msgid "AdminUsers|Name not matching"
-msgstr ""
 
 msgid "AdminUsers|New user"
 msgstr "Utilizator nou"
@@ -5392,9 +5308,6 @@ msgstr "Utilizatorul nu va primi nicio notificare"
 msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
 msgstr ""
 
-msgid "AdminUsers|To confirm, type %{name}"
-msgstr ""
-
 msgid "AdminUsers|To confirm, type %{projectName}"
 msgstr "Pentru a confirma, tastați %{projectName}"
 
@@ -5421,9 +5334,6 @@ msgstr "Deblocare"
 
 msgid "AdminUsers|Unblock user %{username}?"
 msgstr "Deblocați utilizatorul %{username}?"
-
-msgid "AdminUsers|Unique username that can be called for usage across GitLab"
-msgstr ""
 
 msgid "AdminUsers|Unlock user %{username}?"
 msgstr "Deblocați utilizatorul %{username}?"
@@ -5480,12 +5390,6 @@ msgid "AdminUsers|Without projects"
 msgstr "Fără proiecte"
 
 msgid "AdminUsers|Without two-factor authentication"
-msgstr ""
-
-msgid "AdminUsers|You are about to permanently delete the user %{name}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
-msgstr ""
-
-msgid "AdminUsers|You are about to permanently delete the user %{name}. This will delete all issues, merge requests, groups, and projects linked to them. After you %{strongStart}Delete user%{strongEnd}, you cannot undo this action or recover the data."
 msgstr ""
 
 msgid "AdminUsers|You are about to permanently delete the user %{username}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". To avoid data loss, consider using the %{strongStart}block user%{strongEnd} feature instead. Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
@@ -5618,9 +5522,6 @@ msgid "Admin|Spam logs"
 msgstr ""
 
 msgid "Admin|Subscription"
-msgstr ""
-
-msgid "Admin|Targeted messages"
 msgstr ""
 
 msgid "Admin|The number of max seats in your namespace exceeds the number of seats in your subscription. On %{qrtlyDate}, quarterly reconciliation occurs and you are automatically billed a prorated amount for the overage. No action is needed from you. If you have a credit card on file, it will be charged. Otherwise, you will receive an invoice. For more information about the timing of the invoicing process, view the documentation."
@@ -5785,13 +5686,7 @@ msgstr ""
 msgid "AiPowered|Always off"
 msgstr ""
 
-msgid "AiPowered|Amazon Q Setup"
-msgstr ""
-
 msgid "AiPowered|Assign seats"
-msgstr ""
-
-msgid "AiPowered|Automatic Code Reviews"
 msgstr ""
 
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
@@ -5851,9 +5746,6 @@ msgstr ""
 msgid "AiPowered|GitLab Duo settings have moved"
 msgstr ""
 
-msgid "AiPowered|GitLab Duo with Amazon Q"
-msgstr ""
-
 msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr ""
 
@@ -5906,9 +5798,6 @@ msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
-msgstr ""
-
-msgid "AiPowered|View configuration"
 msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
@@ -6544,7 +6433,7 @@ msgstr "Integrarea Amazon EKS vă permite să furnizați clustere EKS din GitLab
 msgid "Amazon Q"
 msgstr ""
 
-msgid "Amazon Q connectivity check failed: %{message}"
+msgid "AmazonQ|:hourglass_flowing_sand: I'm creating unit tests for the selected lines of code. I'll update this comment when I'm done."
 msgstr ""
 
 msgid "AmazonQ|Active cloud connector token not found."
@@ -6568,22 +6457,16 @@ msgstr ""
 msgid "AmazonQ|Amazon Q will be turned off for all groups, subgroups, and projects, even if they have previously enabled it."
 msgstr ""
 
-msgid "AmazonQ|An error occurred. Please try again later."
-msgstr ""
-
 msgid "AmazonQ|An unexpected error occurred while disconnecting Amazon Q. Please see the browser console log for more details."
 msgstr ""
 
 msgid "AmazonQ|An unexpected error occurred while submitting the form. Please see the browser console log for more details."
 msgstr ""
 
-msgid "AmazonQ|Apply changes to this merge request based on the comments"
+msgid "AmazonQ|Apply changes to this merge request based on the comments (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Are you sure? Removing the ARN will disconnect Amazon Q from GitLab and all related features will stop working."
-msgstr ""
-
-msgid "AmazonQ|Ask GitLab Duo with Amazon Q to suggest a solution for this issue"
 msgstr ""
 
 msgid "AmazonQ|Audience"
@@ -6604,22 +6487,25 @@ msgstr ""
 msgid "AmazonQ|Configure GitLab Duo with Amazon Q"
 msgstr ""
 
+msgid "AmazonQ|Configure GitLab Duo with Amazon Q (Beta)"
+msgstr ""
+
 msgid "AmazonQ|Copy to clipboard"
 msgstr ""
 
-msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions"
+msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
 msgstr ""
 
-msgid "AmazonQ|Create fixes for review findings"
+msgid "AmazonQ|Create fixes for review findings (Beta)"
 msgstr ""
 
-msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files"
+msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files (Beta)"
 msgstr ""
 
-msgid "AmazonQ|Create unit tests for this merge request"
+msgid "AmazonQ|Create unit tests for this merge request (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Delete the IAM identity provider created for AI gateway."
@@ -6652,16 +6538,7 @@ msgstr ""
 msgid "AmazonQ|GitLab Duo with Amazon Q is ready to go! 🎉"
 msgstr ""
 
-msgid "AmazonQ|Have Amazon Q review code in merge requests automatically"
-msgstr ""
-
 msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services. Amazon Q Developer processes data across all US Regions and makes cross-region API calls when your requests require it."
-msgstr ""
-
-msgid "AmazonQ|I'm creating unit tests for the selected lines of code. I'll update this comment and this merge request when I'm done."
-msgstr ""
-
-msgid "AmazonQ|I'm creating unit tests for this merge request. I'll update this comment when I'm done."
 msgstr ""
 
 msgid "AmazonQ|I'm generating a fix for this review finding. I'll update this comment when I'm done."
@@ -6712,7 +6589,7 @@ msgstr ""
 msgid "AmazonQ|Remove IAM role's ARN"
 msgstr ""
 
-msgid "AmazonQ|Review merge request for code quality and security issues"
+msgid "AmazonQ|Review merge request for code quality and security issues (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Save changes"
@@ -6733,16 +6610,13 @@ msgstr ""
 msgid "AmazonQ|Status"
 msgstr ""
 
-msgid "AmazonQ|Suggest a fix"
-msgstr ""
-
 msgid "AmazonQ|This field is required"
 msgstr ""
 
 msgid "AmazonQ|To completely remove GitLab Duo with Amazon Q, update the following in AWS:"
 msgstr ""
 
-msgid "AmazonQ|Upgrade Java Maven application to Java 17"
+msgid "AmazonQ|Upgrade Java Maven application to Java 17 (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
@@ -6805,14 +6679,14 @@ msgstr ""
 msgid "An %{link_start}alert%{link_end} with the same fingerprint is already open. To change the status of this alert, resolve the linked alert."
 msgstr "O %{link_start}alertă%{link_end} cu aceeași amprentă este deja deschisă. Pentru a schimba statutul acestei alerte, rezolvați alerta legată."
 
+msgid "An Administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
+msgstr "Un administrator a setat data maximă de expirare la %{maxDate}. %{helpLinkStart}Aflați mai multe%{helpLinkEnd}."
+
 msgid "An administrator added this OAuth application "
 msgstr ""
 
 msgid "An administrator changed the password for your GitLab account on %{link_to}."
 msgstr "Un administrator a schimbat parola pentru contul dvs. GitLab pe %{link_to}."
-
-msgid "An administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
-msgstr ""
 
 msgid "An alert has been resolved in %{project_path}."
 msgstr "O alertă a fost rezolvată în %{project_path}."
@@ -7318,9 +7192,6 @@ msgstr ""
 msgid "Analytics| Last updated: %{recordedAt}"
 msgstr ""
 
-msgid "Analytics|%{linkStart}Learn more%{linkEnd} about managing and interacting with analytics dashboards."
-msgstr ""
-
 msgid "Analytics|A dashboard with that name already exists."
 msgstr ""
 
@@ -7402,9 +7273,6 @@ msgstr ""
 msgid "Analytics|Created by GitLab"
 msgstr ""
 
-msgid "Analytics|Custom"
-msgstr ""
-
 msgid "Analytics|Custom dashboards"
 msgstr ""
 
@@ -7436,12 +7304,6 @@ msgid "Analytics|Data explorer"
 msgstr ""
 
 msgid "Analytics|Data table"
-msgstr ""
-
-msgid "Analytics|Date range"
-msgstr ""
-
-msgid "Analytics|Date range %{selected}"
 msgstr ""
 
 msgid "Analytics|Dates and times are displayed in the UTC timezone."
@@ -8320,9 +8182,6 @@ msgstr "Aprobați merge request-ul actual."
 msgid "Approved"
 msgstr "Aprobat"
 
-msgid "Approved by"
-msgstr ""
-
 msgid "Approved by others"
 msgstr ""
 
@@ -8343,6 +8202,9 @@ msgstr[2] ""
 
 msgid "Approved the current merge request."
 msgstr "A fost aprobat merge request-ul actual."
+
+msgid "Approved-By"
+msgstr "Aprobat-de"
 
 msgid "Approver"
 msgstr "Aprobator"
@@ -8514,6 +8376,9 @@ msgstr "Sunteți sigur că doriți să înlăturați %{email}?"
 
 msgid "Are you sure you want to remove %{topic_name}?"
 msgstr "Sunteți sigur că doriți să înlăturați %{topic_name}?"
+
+msgid "Are you sure you want to remove the attachment?"
+msgstr "Sunteți sigur că doriți să înlăturați atașamentul?"
 
 msgid "Are you sure you want to remove the license?"
 msgstr "Sunteți sigur că doriți să înlăturați licența?"
@@ -8733,12 +8598,6 @@ msgstr "Atribuit %{assignee_users_sentence}."
 
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
 msgstr "Atribuit %{reviewer_users_sentence} ca %{reviewer_text}."
-
-msgid "Assigned (Active)"
-msgstr ""
-
-msgid "Assigned (Inactive)"
-msgstr ""
 
 msgid "Assigned issues"
 msgstr ""
@@ -9093,9 +8952,6 @@ msgstr "Autentificare"
 
 msgid "Authenticate user SSH keys without requiring additional configuration. Performance of GitLab can be improved by using the GitLab database instead. %{link_start}How do I configure authentication using the GitLab database? %{link_end}"
 msgstr "Autentificați cheile SSH ale utilizatorilor fără a necesita o configurare suplimentară. Performanța GitLab poate fi îmbunătățită utilizând în schimb baza de date GitLab. %{link_start}Cum se configurează autentificarea utilizând baza de date GitLab? %{link_end}"
-
-msgid "Authenticate with Docker Hub"
-msgstr ""
 
 msgid "Authenticate with GitHub"
 msgstr "Autentificare cu GitHub"
@@ -9640,9 +9496,6 @@ msgstr ""
 msgid "Best Regards,"
 msgstr ""
 
-msgid "Best practices"
-msgstr ""
-
 msgid "Beta"
 msgstr ""
 
@@ -9976,12 +9829,6 @@ msgstr ""
 msgid "Billings|Free tier and trial groups can invite a maximum of 20 members per day."
 msgstr "Grupurile de nivel gratuit și de probă pot invita maximum 20 de membri pe zi."
 
-msgid "Billings|Groups in the Free tier are limited to %d seat"
-msgid_plural "Billings|Groups in the Free tier are limited to %d seats"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-
 msgid "Billings|In a seat"
 msgstr "Într-un seat"
 
@@ -10023,9 +9870,6 @@ msgid_plural "Billing|%{value} users selected"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
-
-msgid "Billing|Add additional seats"
-msgstr ""
 
 msgid "Billing|Add seats"
 msgstr "Adăugare seat-uri"
@@ -10102,14 +9946,17 @@ msgstr ""
 msgid "Billing|Explore paid plans"
 msgstr "Explorați planurile plătite"
 
-msgid "Billing|Explore plans"
-msgstr ""
-
 msgid "Billing|Export list"
 msgstr "Exportați lista"
 
 msgid "Billing|Group invite"
 msgstr "Invitație de grup"
+
+msgid "Billing|Groups in the Free tier are limited to %d seat"
+msgid_plural "Billing|Groups in the Free tier are limited to %d seats"
+msgstr[0] "Grupurile din nivelul gratuit sunt limitate la %d seat"
+msgstr[1] "Grupurile din nivelul gratuit sunt limitate la %d seat-uri"
+msgstr[2] "Grupurile din nivelul gratuit sunt limitate la %d de seat-uri"
 
 msgid "Billing|Invited group"
 msgstr ""
@@ -10153,9 +10000,6 @@ msgstr ""
 msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
-msgid "Billing|Start a free 60-day trial or upgrade to a paid tier to get an unlimited number of seats."
-msgstr ""
-
 msgid "Billing|There are not enough seats to assign the GitLab Duo add-on to all selected members."
 msgstr ""
 
@@ -10174,11 +10018,17 @@ msgstr[2] ""
 msgid "Billing|This user is scheduled for removal."
 msgstr ""
 
+msgid "Billing|To ensure all members can access the group when your trial ends, you can upgrade to a paid tier."
+msgstr "Pentru a asigura accesul la grup pentru toți membrii după perioada de probă, se poate trece la un nivel plătit."
+
 msgid "Billing|Toggle seat details"
 msgstr "Comutare detalii seat on/off"
 
 msgid "Billing|Type %{username} to confirm"
 msgstr "Introduceți %{username} pentru a confirma"
+
+msgid "Billing|Unlimited members during your trial"
+msgstr "Membri nelimitați în perioada de probă"
 
 msgid "Billing|User successfully scheduled for removal. This process might take some time. Refresh the page to see the changes."
 msgstr ""
@@ -10229,9 +10079,6 @@ msgid "Blame|Newer"
 msgstr ""
 
 msgid "Blame|Older"
-msgstr ""
-
-msgid "Blob"
 msgstr ""
 
 msgid "BlobViewer|Copy contents"
@@ -10641,9 +10488,6 @@ msgstr "Ramura nu a fost încărcată - %{branchId}"
 
 msgid "Branch rules"
 msgstr "Reguli pentru ramură"
-
-msgid "Branch settings"
-msgstr ""
 
 msgid "Branch target"
 msgstr ""
@@ -11284,23 +11128,14 @@ msgstr "Actualizare în bloc"
 msgid "BulkImport| %{host} is running outdated GitLab version (v%{version})"
 msgstr " %{host} rulează o versiune învechită de GitLab (v%{version})"
 
-msgid "BulkImport|%{count} placeholder user matched to user."
-msgid_plural "BulkImport|%{count} placeholder users matched to users."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgid "BulkImport|%{count} placeholder users matched to users."
+msgstr ""
 
-msgid "BulkImport|%{count} placeholder user not matched to user."
-msgid_plural "BulkImport|%{count} placeholder users not matched to users."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgid "BulkImport|%{count} placeholder users not matched to users."
+msgstr ""
 
-msgid "BulkImport|%{count} placeholder user skipped."
-msgid_plural "BulkImport|%{count} placeholder users skipped."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgid "BulkImport|%{count} placeholder users skipped."
+msgstr ""
 
 msgid "BulkImport|%{feature} (require v%{version})"
 msgstr "%{feature} (necesită v%{version})"
@@ -11677,9 +11512,6 @@ msgstr "Timpul necesar pentru restabilirea serviciului"
 msgid "CICDAnalytics|What is instance runner duration?"
 msgstr ""
 
-msgid "CICD| Incremental logging configuration"
-msgstr ""
-
 msgid "CICD|%{policy} to %{resource}"
 msgstr ""
 
@@ -11761,9 +11593,6 @@ msgstr ""
 msgid "CICD|CI/CD job token can be used to authenticate a Git push to this repository, using the permissions of the user that started the job."
 msgstr ""
 
-msgid "CICD|Configure CI job log settings for all projects."
-msgstr ""
-
 msgid "CICD|Configure CI/CD job token settings for all projects."
 msgstr ""
 
@@ -11807,9 +11636,6 @@ msgid "CICD|Group or project"
 msgstr ""
 
 msgid "CICD|Groups and projects on the allowlist are authorized to use a CI/CD job token to authenticate requests to this project. Entries added from the authentication log can be removed later if needed."
-msgstr ""
-
-msgid "CICD|Job logs"
 msgstr ""
 
 msgid "CICD|Job token permissions"
@@ -11893,9 +11719,6 @@ msgstr ""
 msgid "CICD|This action removes all groups and projects that were auto-added from the authentication log."
 msgstr ""
 
-msgid "CICD|Turn on incremental logging"
-msgstr ""
-
 msgid "CICD|Unprotected branches will not have access to the cache from protected branches."
 msgstr "Ramurile neprotejate nu vor avea acces la cache-ul din ramurile protejate."
 
@@ -11903,9 +11726,6 @@ msgid "CICD|Use separate caches for protected branches"
 msgstr "Utilizați cache-uri separate pentru ramurile protejate"
 
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
-msgstr ""
-
-msgid "CICD|When turned on, archived job logs are incrementally uploaded to object storage. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "CICD|You're about to add all entries from the authentication log to the allowlist for %{projectName}. This will also update the Job Token setting to %{codeStart}This project and any groups and projects in the allowlist%{codeEnd}, if not already set. Duplicate entries will be ignored."
@@ -11916,6 +11736,9 @@ msgstr "grup activat"
 
 msgid "CICD|instance enabled"
 msgstr "instanță activată"
+
+msgid "CID|Job token permissions"
+msgstr ""
 
 msgid "CODEOWNERS rule violation"
 msgstr "Încălcarea regulilor CODEOWNERS"
@@ -12127,10 +11950,10 @@ msgstr "Anulare previzualizare"
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
 msgstr "Nu se poate atribui o epocă de tip confidențial unei probleme neconfidențiale. Faceți problema confidențială și încercați din nou."
 
-msgid "Cannot assign a confidential parent item to a non-confidential child item. Make the child item confidential and try again."
+msgid "Cannot assign a confidential parent to a non-confidential work item. Make the work item confidential and try again"
 msgstr ""
 
-msgid "Cannot assign this child type to parent type."
+msgid "Cannot assign this work item type to parent type"
 msgstr ""
 
 msgid "Cannot be merged automatically"
@@ -12177,9 +12000,6 @@ msgstr "Nu se poate face epica de tip confidențial dacă aceasta conține epice
 
 msgid "Cannot make the epic confidential if it contains non-confidential issues"
 msgstr "Nu se poate face epica de tip confidențial dacă aceasta conține probleme neconfidențiale"
-
-msgid "Cannot mark group for deletion: feature not supported"
-msgstr ""
 
 msgid "Cannot mark the %{work_item_type} as duplicate of itself."
 msgstr ""
@@ -12316,6 +12136,9 @@ msgstr ""
 msgid "Change item type"
 msgstr ""
 
+msgid "Change item's parent to %{parent_ref}."
+msgstr ""
+
 msgid "Change label"
 msgstr "Schimbați eticheta"
 
@@ -12324,6 +12147,9 @@ msgstr "Modificare făcută de"
 
 msgid "Change milestone"
 msgstr "Schimbare de obiectiv"
+
+msgid "Change parent"
+msgstr ""
 
 msgid "Change path"
 msgstr "Schimbați calea"
@@ -12565,9 +12391,6 @@ msgstr ""
 msgid "Checking group path availability…"
 msgstr ""
 
-msgid "Checking if %{message} failed: %{error}"
-msgstr ""
-
 msgid "Checking if merge request can be merged…"
 msgstr ""
 
@@ -12607,10 +12430,10 @@ msgstr "Copil"
 msgid "Child issues and epics"
 msgstr "Probleme și epice copii"
 
-msgid "Child item removed successfully."
+msgid "Child item removed successfully"
 msgstr ""
 
-msgid "Child items added successfully."
+msgid "Child items added successfully"
 msgstr ""
 
 msgid "Chinese language support using"
@@ -13255,9 +13078,6 @@ msgstr "Ștergeți data de început"
 msgid "Clear templates search input"
 msgstr "Ștergeți intrările de căutare ale șabloanelor"
 
-msgid "Clear the date to create access tokens without expiration."
-msgstr ""
-
 msgid "Clear this checkbox to use a personal access token instead."
 msgstr "Debifați această casetă de selectare dacă doriți să utilizați în schimb un token de acces personal."
 
@@ -13708,9 +13528,6 @@ msgstr "Tot"
 msgid "ClusterAgents|Allow configuring agents in receptive mode."
 msgstr ""
 
-msgid "ClusterAgents|Allow configuring agents to be authorized for the entire instance."
-msgstr ""
-
 msgid "ClusterAgents|An error occurred while loading your agent"
 msgstr "A apărut o eroare la încărcarea agentului d-voastră"
 
@@ -13815,9 +13632,6 @@ msgstr "Depreciat"
 
 msgid "ClusterAgents|Description"
 msgstr "Descriere"
-
-msgid "ClusterAgents|Enable instance level authorization"
-msgstr ""
 
 msgid "ClusterAgents|Enable receptive mode"
 msgstr ""
@@ -14101,6 +13915,9 @@ msgstr "URL-ul API trebuie să fie un URL http/https valid."
 msgid "ClusterIntegration|Add Kubernetes cluster"
 msgstr "Adăugare cluster Kubernetes"
 
+msgid "ClusterIntegration|Adding a Kubernetes cluster to your group will automatically share the cluster across all your projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
+msgstr "Adăugarea unui cluster Kubernetes la grupul dvs. va partaja automat clusterul în toate proiectele dumneavoastră. Utilizați aplicații de analiză de cod, implementați-vă aplicațiile și executați cu ușurință pipeline-urile dvs. pentru toate proiectele care utilizează același cluster."
+
 msgid "ClusterIntegration|Adding a Kubernetes cluster will automatically share the cluster across all projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
 msgstr "Adăugarea unui cluster Kubernetes va partaja automat clusterul în toate proiectele dumneavoastră. Utilizați aplicații de analiză, implementați-vă aplicațiile și executați cu ușurință pipeline-urile dvs. pentru toate proiectele care utilizează același cluster."
 
@@ -14181,9 +13998,6 @@ msgstr "Conectați un cluster Kubernetes"
 
 msgid "ClusterIntegration|Connect your cluster to GitLab through %{linkStart}cluster certificates%{linkEnd}."
 msgstr "Conectați-vă clusterul la GitLab prin intermediul %{linkStart}certificatelor de cluster%{linkEnd}."
-
-msgid "ClusterIntegration|Connect your group to a Kubernetes cluster with the GitLab agent and share the connection across multiple projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
-msgstr ""
 
 msgid "ClusterIntegration|Connection Error"
 msgstr "Eroare de conexiune"
@@ -14656,10 +14470,10 @@ msgstr ""
 msgid "CodeSuggestions|Enterprise"
 msgstr ""
 
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today by %{duo_ide_setup_page_link_start}setting up your IDE for success%{duo_ide_setup_page_link_end}."
+msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your efficiency and effectiveness by reducing the time required to write and understand code."
 msgstr ""
 
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today."
+msgid "CodeSuggestions|Get started with these Duo Pro features:"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo Enterprise"
@@ -14704,9 +14518,6 @@ msgstr ""
 msgid "CodeSuggestions|Seats used"
 msgstr ""
 
-msgid "CodeSuggestions|See Duo Pro in action in a Code Suggestions %{code_suggestions_demo_link_start}click-through demo%{code_suggestions_demo_link_end}."
-msgstr ""
-
 msgid "CodeSuggestions|Subscription"
 msgstr ""
 
@@ -14740,16 +14551,13 @@ msgstr ""
 msgid "CodeSuggestions|Welcome to GitLab Duo Pro!"
 msgstr ""
 
-msgid "CodeSuggestions|You have been assigned a GitLab Duo Pro seat"
-msgstr ""
-
 msgid "CodeSuggestions|You have successfully added a license that activates on %{date}."
 msgstr ""
 
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}, which boost your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}."
 msgstr ""
 
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat, which boost your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat."
 msgstr ""
 
 msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
@@ -14770,16 +14578,10 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "CodeownersValidation|Contains owners which are not accessible within the project"
-msgstr ""
-
 msgid "CodeownersValidation|Contains owners without permission to approve merge requests"
 msgstr ""
 
 msgid "CodeownersValidation|Entries with spaces"
-msgstr ""
-
-msgid "CodeownersValidation|Group needs at least Developer access to the project for its members to approve merge requests"
 msgstr ""
 
 msgid "CodeownersValidation|Hide errors"
@@ -14884,19 +14686,13 @@ msgstr "Numele de gazdă al colectorului"
 msgid "Color"
 msgstr "Culoare"
 
-msgid "ColorMode|Auto (Beta)"
+msgid "ColorMode|Auto (Experiment)"
 msgstr ""
 
-msgid "ColorMode|Dark (Beta)"
+msgid "ColorMode|Dark (Experiment)"
 msgstr ""
 
 msgid "ColorMode|Light"
-msgstr ""
-
-msgid "ColorPicker|Enter any hex color or choose one of the suggested colors below."
-msgstr ""
-
-msgid "ColorPicker|Enter any hex color."
 msgstr ""
 
 msgid "ColorWidget|An error occurred while updating color."
@@ -15298,13 +15094,7 @@ msgstr ""
 msgid "Compliance Center Export|Export chain of custody report of a specific commit as a CSV file (limited to 15MB)."
 msgstr ""
 
-msgid "Compliance Center Export|Export compliance status report"
-msgstr ""
-
 msgid "Compliance Center Export|Export contents of the compliance frameworks report as a CSV file."
-msgstr ""
-
-msgid "Compliance Center Export|Export contents of the compliance status report as a CSV file."
 msgstr ""
 
 msgid "Compliance Center Export|Export contents of the standards adherence report as a CSV file."
@@ -15340,13 +15130,13 @@ msgstr ""
 msgid "Compliance Center Export|You will be emailed after the export is processed."
 msgstr ""
 
-msgid "Compliance Center|Compliance status"
-msgstr ""
-
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
-msgid "Compliance Center|Report and manage compliance status, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
+msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "Compliance Center|Standards Adherence"
 msgstr ""
 
 msgid "Compliance Center|Violations"
@@ -15364,9 +15154,6 @@ msgstr ""
 msgid "Compliance requirement control successfully deleted"
 msgstr ""
 
-msgid "Compliance requirement status successfully refreshed."
-msgstr ""
-
 msgid "Compliance requirement successfully deleted"
 msgstr ""
 
@@ -15377,12 +15164,6 @@ msgid "ComplianceFrameworksReport|Associated Projects"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Compliance framework ID"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Control ID copied to clipboard."
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Controls"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Copy ID"
@@ -15419,9 +15200,6 @@ msgid "ComplianceFrameworksReport|Policies"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Remove as default framework"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Requirements"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Set as default framework"
@@ -15478,7 +15256,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Cancel"
 msgstr "Anulare"
 
-msgid "ComplianceFrameworks|Choose a GitLab control"
+msgid "ComplianceFrameworks|Choose a standard control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework created"
@@ -15494,9 +15272,6 @@ msgid "ComplianceFrameworks|Compliance frameworks that are linked to an active p
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance frameworks that have a scoped policy can't be deleted"
-msgstr ""
-
-msgid "ComplianceFrameworks|Compliance pipeline configuration (deprecated)"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance pipeline configuration (optional)"
@@ -15553,9 +15328,6 @@ msgstr "Eroare la preluarea datelor framework-urilor de conformitate. Vă rugăm
 msgid "ComplianceFrameworks|Error fetching compliance requirements controls data. Please refresh the page."
 msgstr ""
 
-msgid "ComplianceFrameworks|Error loading projects."
-msgstr ""
-
 msgid "ComplianceFrameworks|External"
 msgstr ""
 
@@ -15610,19 +15382,7 @@ msgstr ""
 msgid "ComplianceFrameworks|No frameworks found. Create a framework in top-level group %{linkStart}namespace%{linkEnd} to assign it to a project."
 msgstr ""
 
-msgid "ComplianceFrameworks|No projects found"
-msgstr ""
-
-msgid "ComplianceFrameworks|No projects found that match filters"
-msgstr ""
-
-msgid "ComplianceFrameworks|Note: This report was truncated to adhere to filesize limits of %{size}."
-msgstr ""
-
 msgid "ComplianceFrameworks|Optional"
-msgstr ""
-
-msgid "ComplianceFrameworks|Please enter a valid URL"
 msgstr ""
 
 msgid "ComplianceFrameworks|Policies"
@@ -15667,13 +15427,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Saved changes to compliance framework"
 msgstr ""
 
-msgid "ComplianceFrameworks|Secret token is required"
-msgstr ""
-
 msgid "ComplianceFrameworks|Select policies to enforce on all projects scoped to this framework."
-msgstr ""
-
-msgid "ComplianceFrameworks|Selected projects"
 msgstr ""
 
 msgid "ComplianceFrameworks|Send via:"
@@ -15721,9 +15475,6 @@ msgstr "Sunteți pe cale să ștergeți definitiv framework-ul de conformitate %
 msgid "ComplianceFrameworks|You can create a maximum of %{maxControlsNumber} controls"
 msgstr ""
 
-msgid "ComplianceFrameworks|You can create a maximum of %{maxRequirementsNumber} requirements"
-msgstr ""
-
 msgid "ComplianceFrameworks|You must create compliance frameworks in top-level group %{linkStart}namespace%{linkEnd}"
 msgstr ""
 
@@ -15751,47 +15502,14 @@ msgstr "Adăugați framework-ul în %{groupName}"
 msgid "ComplianceFramework|After a framework is added to %{linkStart}%{groupName}%{linkEnd}, it will appear here."
 msgstr "După ce se adaugă un framework la %{linkStart}%{groupName}%{linkEnd}, acesta va apărea"
 
-msgid "ComplianceFramework|Create a new compliance framework from scratch to define your compliance requirements."
-msgstr ""
-
-msgid "ComplianceFramework|Create blank framework"
-msgstr ""
-
-msgid "ComplianceFramework|Create new framework"
-msgstr ""
-
 msgid "ComplianceFramework|Edit compliance framework"
 msgstr "Editați framework-ul de conformitate"
-
-msgid "ComplianceFramework|Failed to import framework file."
-msgstr ""
-
-msgid "ComplianceFramework|Framework imported successfully."
-msgstr ""
-
-msgid "ComplianceFramework|Import an existing compliance framework from a JSON file."
-msgstr ""
-
-msgid "ComplianceFramework|Import framework"
-msgstr ""
-
-msgid "ComplianceFramework|Looking for a template? Need an example JSON schema? Look through our %{linkStart}examples here.%{linkEnd}"
-msgstr ""
 
 msgid "ComplianceFramework|New compliance framework"
 msgstr "Framework nou de conformitate"
 
 msgid "ComplianceFramework|No compliance frameworks are set up yet"
 msgstr "Nu au fost setate încă framework-uri de conformitate"
-
-msgid "ComplianceFramework|Unable to determine the correct upload URL. Please try again."
-msgstr ""
-
-msgid "ComplianceManagement|Framework"
-msgstr ""
-
-msgid "ComplianceManagement|Requirement"
-msgstr ""
 
 msgid "ComplianceReport|Apply frameworks to selected projects"
 msgstr ""
@@ -15913,16 +15631,10 @@ msgstr ""
 msgid "ComplianceReport|and %{count} more"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence| Standards adherence export"
+msgid "ComplianceStandardsAdherenceV2|New Report Placeholder"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|%d control"
-msgid_plural "ComplianceStandardsAdherence|%d controls"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-
-msgid "ComplianceStandardsAdherence|%{failedCount}/%{totalCount} failed"
+msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|A rule is configured to prevent author approved merge requests."
@@ -15934,9 +15646,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|A rule is configured to require two approvals."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|API Security testing identifies vulnerabilities specific to your application APIs before they can be exploited"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|All attached frameworks"
 msgstr ""
 
@@ -15946,34 +15655,10 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|At least two approvals"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Change your project visibility settings to comply with organizational security requirements"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Check"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Checks"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Code quality scanning identifies maintainability issues that could lead to increased security risks over time"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure DAST in your CI/CD pipeline to automatically test your application for security issues"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure DAST scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure approval requirements"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure your project settings to prevent merge request authors from approving their own changes"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure your project to require at least two approvals on merge requests to improve code quality and security"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Container scanning checks your container images for known vulnerabilities to prevent exploitation in production"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|DAST scan"
@@ -15988,15 +15673,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Default branch protection prevents direct commits and ensures changes are reviewed through merge requests"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Dependency scanning identifies vulnerable dependencies in your project that could be exploited by attackers"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Dynamic Application Security Testing (DAST) identifies runtime vulnerabilities by analyzing your application while it runs"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Enable DAST scanner"
 msgstr ""
 
@@ -16009,52 +15685,10 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Enable SAST scanner in the project's security configuration to satisfy this requirement."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Enable code quality scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable code quality scanning to improve code maintainability and reduce technical debt"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable dependency scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enable dependency scanning to automatically detect vulnerable libraries in your application"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Enforcing minimum approval requirements ensures code changes are properly reviewed before merging"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Ensuring that code committers cannot approve their contributed merge requests maintains separation of duties"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|External control"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Failed"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Failed controls: %{failed}"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Failure reason"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Filter by"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Fix available"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Fix suggestions"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Framework"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Frameworks"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Fuzz testing automatically generates random inputs to find unexpected behavior and potential security issues"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Group by"
@@ -16081,33 +15715,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|How to fix"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Implement API security testing"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Implement API security testing to protect your application interfaces from attacks"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Implement secret detection"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Implement secret detection scanning in your CI/CD pipeline to identify and remove exposed credentials"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Infrastructure as Code (IaC) scanning detects misconfigurations in your infrastructure definitions before deployment"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Last scanned"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Learn about code review best practices"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Learn more about implementing effective code review practices to enhance security"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|License compliance scanning identifies potentially problematic open source licenses that could create legal issues"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
 msgstr ""
 
@@ -16132,37 +15739,13 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|None"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Organization policy requires that projects are not set to internal visibility to protect sensitive data"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Other compliance frameworks applied to %{linkStart}%{projectName}%{linkEnd}"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Passed"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Passed controls: %{passed}"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Pending"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Pending controls: %{pending}"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Prevent author approvals"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Prevent authors as approvers"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Prevent committer approvals"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Prevent committers as approvers"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Preventing authors from approving their own merge requests ensures independent code review"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Project"
@@ -16180,15 +15763,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Requirement"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Requirements"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Review best practices for secure container deployments"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Review container security practices"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|SAST scan"
 msgstr ""
 
@@ -16198,37 +15772,10 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Secret detection prevents sensitive information like API keys from being accidentally committed to your repository"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up branch protection"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up branch protection rules for your default branch to enforce quality standards"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up container scanning"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up container scanning in your pipeline to identify vulnerabilities in your container images"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up fuzz testing"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Set up fuzz testing in your pipeline to identify edge cases and potential crashes"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Single Sign-On authentication improves security by centralizing user access management"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Standard"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Standards"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Static Application Security Testing (SAST) scans your code for vulnerabilities that may lead to exploits"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Status"
@@ -16240,19 +15787,10 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|The following features help satisfy this requirement."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|This is an external control for %{link}"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Unable to load the standards adherence report. Refresh the page and try again."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Update approval settings in the project's merge request settings to satisfy this requirement."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Update project visibility"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Update your approval settings to prevent committers from approving merge requests containing their commits"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|View details"
@@ -16320,9 +15858,6 @@ msgstr ""
 
 msgid "Configuration help"
 msgstr "Ajutor pentru configurare"
-
-msgid "Configuration options"
-msgstr ""
 
 msgid "Configure"
 msgstr ""
@@ -16399,9 +15934,6 @@ msgstr "Configurați permisiunile avansate, Large File Storage, autentificarea c
 msgid "Configure advanced permissions, Large File Storage, two-factor authentication, and customer relations settings."
 msgstr "Configurați permisiunile avansate, Large File Storage, autentificarea cu doi factori și setările privind relațiile cu clienții."
 
-msgid "Configure approval rules"
-msgstr ""
-
 msgid "Configure checkin reminder frequency"
 msgstr ""
 
@@ -16415,9 +15947,6 @@ msgid "Configure import sources and settings related to import and export featur
 msgstr ""
 
 msgid "Configure it later"
-msgstr ""
-
-msgid "Configure now"
 msgstr ""
 
 msgid "Configure pipeline"
@@ -16653,9 +16182,6 @@ msgstr "Imaginile registrului de containere"
 
 msgid "Container registry is not enabled on this GitLab instance. Ask an administrator to enable it in order for Auto DevOps to work."
 msgstr "Registrul de containere nu este activat pe această instanță GitLab. Solicitați unui administrator să-l activeze pentru ca Auto DevOps să funcționeze."
-
-msgid "Container scanning"
-msgstr ""
 
 msgid "ContainerRegistry| Please visit the %{linkStart}administration settings%{linkEnd} to enable this feature."
 msgstr " Vă rugăm să vizitați %{linkStart}setările de administrare%{linkEnd} pentru a activa această funcție."
@@ -17203,12 +16729,6 @@ msgstr ""
 msgid "Content parsed with %{link}."
 msgstr "Conținut analizat cu %{link}."
 
-msgid "ContentEditor|Text style"
-msgstr ""
-
-msgid "ContentEditor|Text style %{active}"
-msgstr ""
-
 msgid "ContentEditor|You have to provide a renderMarkdown function or a custom serializer"
 msgstr "Trebuie să furnizați o funcție renderMarkdown sau un serializator personalizat"
 
@@ -17555,9 +17075,6 @@ msgid "Contributor"
 msgstr "Colaborator"
 
 msgid "Contributor analytics"
-msgstr ""
-
-msgid "Control '%{name}': %{error}"
 msgstr ""
 
 msgid "Control + M"
@@ -18052,6 +17569,9 @@ msgstr ""
 msgid "Create a new repository"
 msgstr "Creați un nou repozitoriu"
 
+msgid "Create a new targeted message"
+msgstr ""
+
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr "Create un token de acces personal în contul dvs. pentru a utiliza pull sau push prin %{protocol}."
 
@@ -18454,6 +17974,9 @@ msgstr ""
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr "S-a creat ramura „%{branch_name}” și un merge request pentru a rezolva această problemă."
 
+msgid "Created by %{job}"
+msgstr "Creat(ă) de %{job}"
+
 msgid "Created by me"
 msgstr "Creat(ă) de mine"
 
@@ -18496,6 +18019,9 @@ msgstr "Creat(ă) in:"
 msgid "Creates a branch and a merge request to resolve this issue."
 msgstr "Creează o ramură și un merge request pentru a rezolva această problemă."
 
+msgid "Creates a reminder to-do item after the specified time period."
+msgstr ""
+
 msgid "Creates branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr "Creează ramura „%{branch_name}” și un merge request pentru a rezolva această problemă."
 
@@ -18511,7 +18037,16 @@ msgstr "Creator"
 msgid "Credentials"
 msgstr "Acreditări"
 
+msgid "CredentialsInventory|Active"
+msgstr ""
+
+msgid "CredentialsInventory|Created date"
+msgstr ""
+
 msgid "CredentialsInventory|Deleted user"
+msgstr ""
+
+msgid "CredentialsInventory|Expiration date"
 msgstr ""
 
 msgid "CredentialsInventory|Expired"
@@ -18521,6 +18056,12 @@ msgid "CredentialsInventory|GPG Keys"
 msgstr "Chei GPG"
 
 msgid "CredentialsInventory|GPG keys"
+msgstr ""
+
+msgid "CredentialsInventory|Inactive"
+msgstr ""
+
+msgid "CredentialsInventory|Last used date"
 msgstr ""
 
 msgid "CredentialsInventory|No credentials found"
@@ -18545,6 +18086,9 @@ msgid "CredentialsInventory|SSH keys"
 msgstr ""
 
 msgid "CredentialsInventory|Search or filter credentials…"
+msgstr ""
+
+msgid "CredentialsInventory|State"
 msgstr ""
 
 msgid "CredentialsInventory|Type"
@@ -18939,9 +18483,6 @@ msgstr "Datele sunt colectate și încărcate."
 
 msgid "CycleAnalytics|Date"
 msgstr "Data"
-
-msgid "CycleAnalytics|Failed to parse stage events."
-msgstr ""
 
 msgid "CycleAnalytics|If you have recently upgraded your GitLab license from a tier without this feature, it can take up to 30 minutes for data to collect and display."
 msgstr ""
@@ -19513,9 +19054,6 @@ msgstr ""
 msgid "DastProfiles|Debug messages"
 msgstr "Mesaje de depanare"
 
-msgid "DastProfiles|Default log level"
-msgstr ""
-
 msgid "DastProfiles|Define how long to wait for updates to the DOM before checking a page is stable. Defaults to `500ms`."
 msgstr ""
 
@@ -19805,9 +19343,6 @@ msgid "DastProfiles|Selector that, when no longer visible on the page, indicates
 msgstr ""
 
 msgid "DastProfiles|Set the Docker registry base address from which to download the analyzer."
-msgstr ""
-
-msgid "DastProfiles|Set the default level for the file log. See [SECURE_LOG_LEVEL](../troubleshooting.md#secure_log_level)."
 msgstr ""
 
 msgid "DastProfiles|Set to `false` to disable caching. Default: `true`. **Note:** Disabling cache can cause OOM events or DAST job timeouts."
@@ -20596,6 +20131,9 @@ msgstr "Ștergeți tabelul"
 msgid "Delete the pipeline"
 msgstr ""
 
+msgid "Delete this attachment"
+msgstr "Ștergeți atașamentul"
+
 msgid "Delete this epic and release all child items?"
 msgstr ""
 
@@ -20746,6 +20284,9 @@ msgstr "(nivel superior)"
 msgid "Dependencies|+%{remainingLicensesCount} more"
 msgstr ""
 
+msgid "Dependencies|All"
+msgstr "Tot"
+
 msgid "Dependencies|Component"
 msgstr "Componentă"
 
@@ -20765,9 +20306,6 @@ msgid "Dependencies|Error exporting the dependency list. Please reload the page.
 msgstr ""
 
 msgid "Dependencies|Export as CSV"
-msgstr ""
-
-msgid "Dependencies|Export as CycloneDX (JSON)"
 msgstr ""
 
 msgid "Dependencies|Export as JSON"
@@ -20790,9 +20328,6 @@ msgstr ""
 
 msgid "Dependencies|Location"
 msgstr "Locație"
-
-msgid "Dependencies|Locations of dependencies. The locations of transitive dependencies (child dependencies of other dependencies) are shown as the complete set of all paths that import the dependency."
-msgstr ""
 
 msgid "Dependencies|No components found."
 msgstr ""
@@ -20824,6 +20359,9 @@ msgstr ""
 msgid "Dependencies|The dependency list was successfully exported."
 msgstr ""
 
+msgid "Dependencies|The location includes the lock file. For transitive dependencies a list of its direct dependents is shown."
+msgstr ""
+
 msgid "Dependencies|There was a problem fetching the licenses for this group."
 msgstr ""
 
@@ -20831,6 +20369,9 @@ msgid "Dependencies|There was a problem fetching vulnerabilities."
 msgstr ""
 
 msgid "Dependencies|There was an error fetching the components for this %{namespaceType}. Please try again later."
+msgstr ""
+
+msgid "Dependencies|There was an error fetching the package managers for this group. Please try again later."
 msgstr ""
 
 msgid "Dependencies|There was an error fetching the projects for this group. Please try again later."
@@ -20866,6 +20407,9 @@ msgstr ""
 msgid "Dependencies|Vulnerabilities"
 msgstr ""
 
+msgid "Dependencies|Vulnerable components"
+msgstr "Componente vulnerabile"
+
 msgid "Dependencies|unknown"
 msgstr ""
 
@@ -20877,9 +20421,6 @@ msgstr "Scanarea dependențelor"
 
 msgid "Dependency list"
 msgstr "Listă de dependențe"
-
-msgid "Dependency scanning"
-msgstr ""
 
 msgid "DependencyListExport|License Identifiers"
 msgstr ""
@@ -21163,12 +20704,6 @@ msgstr "Permite acces în citire și scriere la registrul de pachete."
 msgid "DeployTokens|Allows read, write and delete access to the package registry."
 msgstr ""
 
-msgid "DeployTokens|Allows read, write, and delete access to container images through the dependency proxy."
-msgstr ""
-
-msgid "DeployTokens|Allows read-only access to container images through the dependency proxy."
-msgstr ""
-
 msgid "DeployTokens|Allows read-only access to registry images."
 msgstr "Permite accesul numai în citire la imaginile din registru."
 
@@ -21280,14 +20815,14 @@ msgstr "Noul dvs. token de implementare de grup a fost creat."
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr "Noul dvs. token de implementare al proiectului a fost creat."
 
-msgid "Deployed after"
-msgstr ""
-
-msgid "Deployed before"
-msgstr ""
-
 msgid "Deployed to"
 msgstr "Desfășurat la"
+
+msgid "Deployed-after"
+msgstr "Desfășurat-după"
+
+msgid "Deployed-before"
+msgstr "Desfășurat-înainte"
 
 msgid "Deploying to"
 msgstr "Se desfășoară la"
@@ -21874,17 +21409,14 @@ msgstr "Detectați cheile gazdă"
 msgid "DevOps Adoption"
 msgstr "Adoptarea DevOps"
 
+msgid "DevOps Reports"
+msgstr "Rapoarte DevOps"
+
 msgid "DevOps adoption"
 msgstr "Adoptarea DevOps"
 
-msgid "DevOps adoption gives you an overview of what development, security, and operations features your organization has adopted, and which groups are using these features."
-msgstr ""
-
 msgid "Developer"
 msgstr "Dezvoltator"
-
-msgid "Developer (default)"
-msgstr ""
 
 msgid "Development widget is not enabled for this work item type"
 msgstr ""
@@ -22438,9 +21970,6 @@ msgstr "Afișați obiectivele"
 msgid "Display name"
 msgstr "Afișați numele"
 
-msgid "Display preferences"
-msgstr ""
-
 msgid "Display progress of child issues"
 msgstr "Afișați progresul problemelor copil"
 
@@ -22464,9 +21993,6 @@ msgstr ""
 
 msgid "Do you want to remove this deploy key?"
 msgstr "Doriți să înlăturați această cheie de implementare?"
-
-msgid "Docker Hub pull rate limits begin April 1, 2025 and might affect CI/CD pipelines that pull Docker images. To prevent pipeline failures, configure the GitLab Dependency Proxy to authenticate with Docker Hub."
-msgstr ""
 
 msgid "Dockerfile"
 msgstr "Dockerfile"
@@ -22753,9 +22279,6 @@ msgstr ""
 msgid "DuoChat|GitLab Duo Chat"
 msgstr ""
 
-msgid "DuoChat|GitLab Duo with Amazon Q"
-msgstr ""
-
 msgid "DuoChat|Give feedback"
 msgstr ""
 
@@ -22915,25 +22438,28 @@ msgstr ""
 msgid "DuoEnterprise|AI-assisted root cause analysis"
 msgstr ""
 
-msgid "DuoEnterprise|Automate your repetitive tasks and catch bugs early"
+msgid "DuoEnterprise|AI-powered vulnerability remediation"
 msgstr ""
 
-msgid "DuoEnterprise|Automatically generate new lines of code, including full functions, from single and multi-line comments as well as comment blocks"
+msgid "DuoEnterprise|Collaboration and summarization tools"
 msgstr ""
 
-msgid "DuoEnterprise|Code Suggestions"
+msgid "DuoEnterprise|Easily get up to speed on issue discussions with concise overviews of proposed code changes"
 msgstr ""
 
-msgid "DuoEnterprise|Explore all of the Duo Enterprise features in this %{demo_link_start}click-through demo%{demo_link_end}"
+msgid "DuoEnterprise|Get started with these Duo Enterprise features:"
+msgstr ""
+
+msgid "DuoEnterprise|Need help enabling features? Check to make sure an administrator has %{link_start}configured GitLab Duo on your instance%{link_end}."
 msgstr ""
 
 msgid "DuoEnterprise|Quickly resolve CI/CD pipeline issues so developers can focus on critical tasks"
 msgstr ""
 
-msgid "DuoEnterprise|Test Generation"
+msgid "DuoEnterprise|To get started using GitLab Duo Enterprise features, %{link_start}set up your IDE for success.%{link_end}."
 msgstr ""
 
-msgid "DuoEnterprise|To get started using GitLab Duo Enterprise features, %{link_start}set up your IDE for success%{link_end}."
+msgid "DuoEnterprise|Understand and remediate vulnerabilities more efficiently to mitigate security risks"
 msgstr ""
 
 msgid "DuoEnterprise|Welcome to GitLab Duo Enterprise!"
@@ -22945,10 +22471,10 @@ msgstr ""
 msgid "DuoEnterprise|You have been assigned a GitLab Duo Enterprise seat!"
 msgstr ""
 
-msgid "DuoEnterprise|You now have access to %{link_start}GitLab Duo Enterprise%{link_end}, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "DuoEnterprise|You now have access to %{link_start}GitLab Duo Enterprise%{link_end}, the only AI solution that supports developers at every stage of the software development lifecycle."
 msgstr ""
 
-msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, the only AI solution that supports developers at every stage of the software development lifecycle."
 msgstr ""
 
 msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
@@ -23092,43 +22618,43 @@ msgstr "Durata"
 msgid "Duration (min)"
 msgstr "Durata (min)"
 
-msgid "Duration|%s day"
+msgid "Duration|1 day"
 msgid_plural "Duration|%s days"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Duration|%s hour"
+msgid "Duration|1 hour"
 msgid_plural "Duration|%s hours"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Duration|%s minute"
+msgid "Duration|1 minute"
 msgid_plural "Duration|%s minutes"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Duration|%s month"
+msgid "Duration|1 month"
 msgid_plural "Duration|%s months"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Duration|%s second"
+msgid "Duration|1 second"
 msgid_plural "Duration|%s seconds"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Duration|%s week"
+msgid "Duration|1 week"
 msgid_plural "Duration|%s weeks"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Duration|%s year"
+msgid "Duration|1 year"
 msgid_plural "Duration|%s years"
 msgstr[0] ""
 msgstr[1] ""
@@ -23139,9 +22665,6 @@ msgstr "Pe durata acestui proces, vi se vor cere URL-uri din partea GitLab. Folo
 
 msgid "Dynamic Application Security Testing (DAST)"
 msgstr "Testarea dinamică a securității aplicațiilor (DAST)"
-
-msgid "Dynamic application security testing (DAST)"
-msgstr ""
 
 msgid "E-mail:"
 msgstr "E-mail:"
@@ -23839,9 +23362,6 @@ msgstr "Introduceți un număr"
 msgid "Enter a number from 0 to 100."
 msgstr ""
 
-msgid "Enter a prompt"
-msgstr ""
-
 msgid "Enter a search query to find more branches, or use * to create a wildcard."
 msgstr ""
 
@@ -23854,6 +23374,12 @@ msgstr ""
 msgid "Enter an integer number between 0 and 100"
 msgstr "Introduceți un număr întreg între 0 și 100"
 
+msgid "Enter any color or choose one of the suggested colors below."
+msgstr "Introduceți orice culoare sau alegeți una dintre culorile sugerate mai jos."
+
+msgid "Enter any color."
+msgstr "Introduceți orice culoare."
+
 msgid "Enter at least three characters to search"
 msgstr "Introduceți cel puțin trei caractere pentru a căuta"
 
@@ -23864,9 +23390,6 @@ msgid "Enter confidential epic URL"
 msgstr ""
 
 msgid "Enter confidential issue URL"
-msgstr ""
-
-msgid "Enter duration"
 msgstr ""
 
 msgid "Enter epic URL"
@@ -24622,9 +24145,6 @@ msgstr "Eroare la configurarea editorului. Vă rugăm să încercați din nou."
 msgid "Error tracking"
 msgstr "Urmărirea erorilor"
 
-msgid "Error tracking service responded with an error."
-msgstr ""
-
 msgid "Error updating %{issuableType}"
 msgstr "Eroare la actualizarea %{issuableType}"
 
@@ -25051,9 +24571,6 @@ msgstr "Tot ce aveți nevoie pentru a crea un site GitLab Pages folosind Jekyll"
 msgid "Everything you need to create a GitLab Pages site using Middleman"
 msgstr "Tot ce aveți nevoie pentru a crea un site GitLab Pages folosind Middleman"
 
-msgid "Everything you need to create a GitLab Pages site using Nuxt"
-msgstr ""
-
 msgid "Everything you need to create a GitLab Pages site using Pelican"
 msgstr "Tot ce aveți nevoie pentru a crea un site GitLab Pages folosind Pelican"
 
@@ -25360,6 +24877,9 @@ msgstr ""
 msgid "ExtensionMarketplace|Use Open VSX extension registry"
 msgstr ""
 
+msgid "External"
+msgstr ""
+
 msgid "External URL"
 msgstr "URL extern"
 
@@ -25368,6 +24888,9 @@ msgstr "Utilizator extern:"
 
 msgid "External authorization denied access to this project"
 msgstr "Autorizația externă a refuzat accesul la acest proiect"
+
+msgid "External pull request event"
+msgstr ""
 
 msgid "External storage URL"
 msgstr "URL-ul de stocare externă"
@@ -25528,7 +25051,7 @@ msgstr "Nu s-a reușit atribuirea unui revizor deoarece nu a fost specificat nic
 msgid "Failed to assign a user because no user was found."
 msgstr "Nu s-a reușit atribuirea unui utilizator deoarece nu a fost găsit niciun utilizator."
 
-msgid "Failed to assign the framework to project %{project_name}"
+msgid "Failed to assign namespaces due to error processing CSV: %{error_message}"
 msgstr ""
 
 msgid "Failed to assign the framework to the project"
@@ -25584,6 +25107,9 @@ msgstr "Nu s-a reușit crearea repozitoriului"
 
 msgid "Failed to create resources"
 msgstr "Nu s-a reușit crearea resurselor"
+
+msgid "Failed to create targeted message."
+msgstr ""
 
 msgid "Failed to create wiki"
 msgstr "Nu s-a reușit crearea wiki-ului"
@@ -25678,9 +25204,6 @@ msgstr "Nu s-a reușit încărcarea detaliilor de eroare din Sentry."
 msgid "Failed to load errors from Sentry."
 msgstr "Nu s-a reușit încărcarea erorilor din Sentry."
 
-msgid "Failed to load file browser. Try reloading the page."
-msgstr ""
-
 msgid "Failed to load group activity metrics. Please try again."
 msgstr "Nu s-a reușit încărcarea metricilor activității grupului. Vă rugăm să încercați din nou."
 
@@ -25701,9 +25224,6 @@ msgstr "Nu s-a reușit încărcarea proiectelor"
 
 msgid "Failed to load related branches"
 msgstr "Nu s-a reușit încărcarea ramurilor conexe"
-
-msgid "Failed to load stack trace."
-msgstr ""
 
 msgid "Failed to load stacktrace."
 msgstr "Nu s-a reușit să se încarce stacktrace."
@@ -25744,9 +25264,6 @@ msgstr "Nu s-a reușit publicarea problemei pe pagina de stare."
 msgid "Failed to rebase. Please try again."
 msgstr ""
 
-msgid "Failed to refresh compliance requirement status. Error: %{error_message}"
-msgstr ""
-
 msgid "Failed to regenerate unique domain"
 msgstr ""
 
@@ -25761,9 +25278,6 @@ msgstr ""
 
 msgid "Failed to remove mirror."
 msgstr "Nu s-a reușit eliminarea replicii"
-
-msgid "Failed to remove the framework from project %{project_name}"
-msgstr ""
 
 msgid "Failed to remove the pipeline schedule"
 msgstr "Nu s-a reușit înlăturarea programului pipeline-ului"
@@ -25810,8 +25324,8 @@ msgstr "Nu s-a reușit setarea datei scadente deoarece formatul datei nu este va
 msgid "Failed to set iteration on this issue. Please try again."
 msgstr "Nu s-a reușit setarea iterației pentru această problemă. Vă rugăm să încercați din nou."
 
-msgid "Failed to sign in using smart card authentication."
-msgstr ""
+msgid "Failed to signing using smartcard authentication"
+msgstr "Nu s-a reușit autentificarea cu ajutorul smartcard-ului"
 
 msgid "Failed to toggle the to-do status for the design."
 msgstr "Nu s-a reușit comutarea stării de-făcut pentru elementul de design."
@@ -25877,12 +25391,6 @@ msgid "Feature Flags"
 msgstr "Feature Flags"
 
 msgid "Feature disabled"
-msgstr ""
-
-msgid "Feature flag"
-msgstr ""
-
-msgid "Feature flag `custom_admin_roles` is not enabled for the instance"
 msgstr ""
 
 msgid "Feature flag status"
@@ -26202,9 +25710,6 @@ msgstr ""
 
 msgid "File upload error."
 msgstr "Eroare la încărcarea fișierului."
-
-msgid "FileUpload|Drop your file here or %{linkStart}click to upload%{linkEnd}."
-msgstr ""
 
 msgid "Filename"
 msgstr "Numele fișierului"
@@ -26812,9 +26317,6 @@ msgstr "Pipeline-uri generale"
 msgid "General settings"
 msgstr "Setări generale"
 
-msgid "Generate"
-msgstr ""
-
 msgid "Generate API key at %{site}"
 msgstr ""
 
@@ -26914,12 +26416,6 @@ msgstr "%{label} nu poate fi necompletat(ă)"
 msgid "Geo|%{label} should be between 1-999"
 msgstr "%{label} trebuie să fie între 1-999"
 
-msgid "Geo|%{noBoldStart}Next sync retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
-msgstr ""
-
-msgid "Geo|%{noBoldStart}Next verification retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
-msgstr ""
-
 msgid "Geo|%{timeAgoStr} (%{pendingEvents} events)"
 msgstr "%{timeAgoStr} (%{pendingEvents} evenimente)"
 
@@ -26958,9 +26454,6 @@ msgstr "IP-ul Geo permis trebuie să aibă între 1 și 255 de caractere"
 
 msgid "Geo|Allowed Geo IP should contain valid IP addresses"
 msgstr "IP-ul Geo permis trebuie să conțină adrese IP valide"
-
-msgid "Geo|Checksum: %{verificationChecksum}"
-msgstr ""
 
 msgid "Geo|Checksummed"
 msgstr "Verificat cu suma de control"
@@ -27025,14 +26518,8 @@ msgstr "Editați site-ul Geo"
 msgid "Geo|Edit your search and try again."
 msgstr "Modificați căutarea și încercați din nou."
 
-msgid "Geo|Error: %{message}"
-msgstr ""
-
 msgid "Geo|Errors:"
 msgstr "Erori:"
-
-msgid "Geo|Expected checksum: %{verificationChecksum}"
-msgstr ""
 
 msgid "Geo|External URL"
 msgstr "URL extern"
@@ -27103,14 +26590,8 @@ msgstr "ID-ul ultimului eveniment din principal"
 msgid "Geo|Last event ID processed"
 msgstr ""
 
-msgid "Geo|Last synced: %{timeAgo}"
-msgstr ""
-
 msgid "Geo|Last time verified"
 msgstr "Ultima dată când a fost verificat"
-
-msgid "Geo|Last verified: %{timeAgo}"
-msgstr ""
 
 msgid "Geo|Learn more about Geo"
 msgstr "Aflați mai multe despre Geo"
@@ -27126,9 +26607,6 @@ msgstr "Faceți ca toți membrii echipei dvs. să fie mai productivi, indiferent
 
 msgid "Geo|Minimum interval in days"
 msgstr "Intervalul minim în zile"
-
-msgid "Geo|Missing on Primary!"
-msgstr ""
 
 msgid "Geo|Model record: %{modelRecordId}"
 msgstr ""
@@ -27168,9 +26646,6 @@ msgstr "Replicarea Stocării obiectelor"
 
 msgid "Geo|Offline"
 msgstr "Offline"
-
-msgid "Geo|Pending"
-msgstr ""
 
 msgid "Geo|Primary"
 msgstr "Principal"
@@ -27220,17 +26695,11 @@ msgstr ""
 msgid "Geo|Replication Details"
 msgstr "Detalii de replicare"
 
-msgid "Geo|Replication information"
-msgstr ""
-
 msgid "Geo|Replication slot WAL"
 msgstr "Slotul de replicare WAL"
 
 msgid "Geo|Replication slots"
 msgstr "Sloturi de replicare"
-
-msgid "Geo|Replication status"
-msgstr ""
 
 msgid "Geo|Replication summary"
 msgstr "Rezumatul replicării"
@@ -27304,17 +26773,8 @@ msgstr "Numele site-ului trebuie să aibă între 1 și 255 de caractere"
 msgid "Geo|Site's status was updated %{timeAgo}."
 msgstr "Starea site-ului a fost actualizată %{timeAgo}."
 
-msgid "Geo|Started"
-msgstr ""
-
-msgid "Geo|Status: %{badge}"
-msgstr ""
-
 msgid "Geo|Storage config"
 msgstr "Configurarea stocării"
-
-msgid "Geo|Succeeded"
-msgstr ""
 
 msgid "Geo|Synced"
 msgstr "Sincronizat"
@@ -27351,9 +26811,6 @@ msgstr "Nu există %{replicable} de afișat"
 
 msgid "Geo|There was an error deleting the Geo Site"
 msgstr "A apărut o eroare la ștergerea site-ului Geo"
-
-msgid "Geo|There was an error fetching the %{replicableType}. The GraphQL API call to the secondary may have failed."
-msgstr ""
 
 msgid "Geo|There was an error fetching the Geo Settings"
 msgstr "A apărut o eroare la preluarea setărilor Geo"
@@ -27414,9 +26871,6 @@ msgstr "Verificarea a eșuat - %{error}"
 
 msgid "Geo|Verification information"
 msgstr "Informații de verificare"
-
-msgid "Geo|Verification started: %{timeAgo}"
-msgstr ""
 
 msgid "Geo|Verification status"
 msgstr "Starea verificării"
@@ -27601,12 +27055,6 @@ msgstr ""
 msgid "GitLab Duo"
 msgstr ""
 
-msgid "GitLab Duo Chat"
-msgstr ""
-
-msgid "GitLab Duo Chat with Amazon Q"
-msgstr ""
-
 msgid "GitLab Duo Pro seats"
 msgstr ""
 
@@ -27652,9 +27100,6 @@ msgstr "Bot de asistență GitLab"
 msgid "GitLab Team"
 msgstr ""
 
-msgid "GitLab University"
-msgstr ""
-
 msgid "GitLab User"
 msgstr "Utilizator GitLab"
 
@@ -27668,9 +27113,6 @@ msgid "GitLab commit"
 msgstr "Commit GitLab"
 
 msgid "GitLab container registry API not supported"
-msgstr ""
-
-msgid "GitLab credentials used by Amazon Q are valid"
 msgstr ""
 
 msgid "GitLab detected an attempt to sign in to your %{host} account using an incorrect verification code"
@@ -27696,9 +27138,6 @@ msgstr "Grup GitLab: %{source_link}"
 
 msgid "GitLab informs you if a new version is available. %{link_start}What information does GitLab Inc. collect?%{link_end}"
 msgstr "GitLab vă informează dacă este disponibilă o nouă versiune. %{link_start}Ce informații colectează GitLab Inc.?%{link_end}"
-
-msgid "GitLab instance is reachable by Amazon Q"
-msgstr ""
 
 msgid "GitLab is a complete DevOps platform, delivered as a single application, fundamentally changing the way Development, Security, and Ops teams collaborate"
 msgstr "GitLab este o platformă DevOps completă, livrată sub forma unei singure aplicații, care schimbă în mod fundamental modul în care colaborează echipele de Dezvoltare, Securitate și Operațiuni."
@@ -28129,9 +27568,6 @@ msgstr "Accesul acordat %{time_ago}"
 msgid "Given epic is already related to this epic."
 msgstr "Epica dată este deja legată de această epică."
 
-msgid "Given inputs must be a hash"
-msgstr ""
-
 msgid "Given inputs not defined in the `spec` section of the included configuration file"
 msgstr ""
 
@@ -28156,7 +27592,7 @@ msgstr "Nivelul global de notificare"
 msgid "GlobalSearch|%{count} default results provided. Use the up and down arrow keys to navigate search results list."
 msgstr "%{count} (de) rezultate implicite furnizate. Utilizați tastele săgeată sus și jos pentru a naviga în lista de rezultate ale căutării."
 
-msgid "GlobalSearch|%{lessButtonStart}Show less%{lessButtonEnd} - Showing %{showingMatches} of %{fileMatches} results. %{fileLinkStart}Open the file to view all results.%{fileLinkEnd}"
+msgid "GlobalSearch|%{lessButtonStart}Show less%{lessButtonEnd} - Too many matches found. Showing %{showingMatches} chunks out of %{fileMatches} results. %{fileLinkStart}Open the file to view all.%{fileLinkEnd}"
 msgstr ""
 
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is disabled since %{ref_elem} is not the default branch. %{docs_link}"
@@ -28411,11 +27847,8 @@ msgstr "Rezultatele căutării se încarcă"
 msgid "GlobalSearch|Settings"
 msgstr "Setări"
 
-msgid "GlobalSearch|Show 1 more result"
-msgid_plural "GlobalSearch|Show %d more results"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgid "GlobalSearch|Show %{matches} more matches"
+msgstr ""
 
 msgid "GlobalSearch|Show less"
 msgstr ""
@@ -28656,9 +28089,6 @@ msgstr "Mergeți la „Zona Admin &gt; General” a grupului și bifați „Limi
 
 msgid "Go to the milestone list"
 msgstr "Mergeți la lista de obiective"
-
-msgid "Go to the pipeline editor"
-msgstr ""
 
 msgid "Go to the project's activity feed"
 msgstr "Mergeți la fluxul de activitate al proiectului"
@@ -29266,6 +28696,9 @@ msgstr "URL-urile proiectelor de grup sunt prefixate cu spațiul de nume al grup
 msgid "Group requires separate account"
 msgstr "Grupul necesită un cont separat"
 
+msgid "Group runners"
+msgstr "Executori de grup"
+
 msgid "Group runners can be managed with the %{link}."
 msgstr "Executorii de grup pot fi gestionați cu %{link}."
 
@@ -29520,9 +28953,6 @@ msgstr "Token SCIM"
 
 msgid "GroupSAML|SHA1 fingerprint of the SAML token signing certificate. Get this from your identity provider, where it can also be called \"Thumbprint\"."
 msgstr "Amprenta SHA1 a certificatului de semnare a tokenului SAML. Obțineți acest lucru de la furnizorul de identitate, unde poate fi numit și „Thumbprint”."
-
-msgid "GroupSAML|SHA1 or SHA256 fingerprint of the SAML token signing certificate. Get this from your identity provider, where it can also be called \"Thumbprint\"."
-msgstr ""
 
 msgid "GroupSAML|Some branches are inaccessible because your SAML session has expired. To access the branches, select the group’s path to reauthenticate."
 msgstr ""
@@ -30562,9 +29992,6 @@ msgstr ""
 msgid "Hour (UTC)"
 msgstr "Ora (UTC)"
 
-msgid "Hours"
-msgstr ""
-
 msgid "Housekeeping"
 msgstr "Menaj"
 
@@ -31102,18 +30529,6 @@ msgstr "Dacă aceasta a fost o greșeală, puteți %{leave_link_start} părăsi 
 msgid "If this was a mistake you can leave the %{source_type}."
 msgstr "Dacă aceasta a fost o greșeală, puteți părăsi %{source_type}."
 
-msgid "If this was a mistake, you can %{link_start}retain the group%{link_end} before %{deletion_date}."
-msgstr ""
-
-msgid "If this was a mistake, you can %{link_start}retain the project%{link_end} before %{deletion_date}."
-msgstr ""
-
-msgid "If this was a mistake, you can retain the group before %{deletion_date}: %{retention_url}"
-msgstr ""
-
-msgid "If this was a mistake, you can retain the project before %{deletion_date}: %{retention_url}"
-msgstr ""
-
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr "Dacă folosiți GitHub, veți vedea pe GitHub stările pipeline-ului pentru commit-urile și solicitările de pull. %{more_info_link}"
 
@@ -31220,12 +30635,6 @@ msgid "Impersonation has been disabled"
 msgstr "Impersonarea a fost dezactivată"
 
 msgid "Impersonation tokens"
-msgstr ""
-
-msgid "Implementation details"
-msgstr ""
-
-msgid "Implementation guide"
 msgstr ""
 
 msgid "Import"
@@ -31978,6 +31387,9 @@ msgstr "Includeți numele autorului problemei, al merge request-ului sau al come
 msgid "Includes LFS objects. It can be overridden per group, or per project. Set to 0 for no limit."
 msgstr "Include obiecte LFS. Se poate modifica pentru fiecare grup sau proiect în parte. Setați la 0 pentru nicio limită."
 
+msgid "Includes all merge requests you are assigned to and a reviewer has approved."
+msgstr ""
+
 msgid "Includes an MVC structure to help you get started"
 msgstr "Include o structură MVC pentru a vă ajuta să începeți"
 
@@ -32046,9 +31458,6 @@ msgstr "Infrastructură"
 
 msgid "Infrastructure as Code (IaC) Scanning"
 msgstr "Scanarea infrastructurii ca și cod (IaC)"
-
-msgid "Infrastructure as code scanning (IaC)"
-msgstr ""
 
 msgid "InfrastructureRegistry|Copy Terraform Command"
 msgstr "Copiați comanda Terraform"
@@ -32136,9 +31545,6 @@ msgstr "Introduceți un citat"
 
 msgid "Insert code"
 msgstr "Introduceți codul"
-
-msgid "Insert code change summary"
-msgstr ""
 
 msgid "Insert column left"
 msgstr ""
@@ -32605,8 +32011,8 @@ msgstr "Utilizatorii interni nu pot fi dezactivați"
 msgid "Interval"
 msgstr "Interval"
 
-msgid "Introducing your DevOps adoption analytics"
-msgstr ""
+msgid "Introducing Your DevOps Reports"
+msgstr "Prezentarea rapoartelor dvs. DevOps"
 
 msgid "Invalid 'schemaVersion' '%{schema_version}'"
 msgstr ""
@@ -33063,6 +32469,9 @@ msgstr "obiectiv"
 
 msgid "Issue"
 msgstr "Problema"
+
+msgid "Issue %{issue_reference} has already been added to epic %{epic_reference}."
+msgstr "Problema %{issue_reference} a fost deja adăugată la epica %{epic_reference}."
 
 msgid "Issue Analytics"
 msgstr "Analizele problemelor"
@@ -34237,12 +33646,6 @@ msgstr ""
 msgid "JobSource|Chat"
 msgstr ""
 
-msgid "JobSource|Container Registry Push"
-msgstr ""
-
-msgid "JobSource|Duo Workflow"
-msgstr ""
-
 msgid "JobSource|External"
 msgstr ""
 
@@ -34264,28 +33667,16 @@ msgstr ""
 msgid "JobSource|Pipeline"
 msgstr ""
 
-msgid "JobSource|Pipeline Execution Policy"
-msgstr ""
-
-msgid "JobSource|Pipeline Execution Policy Schedule"
-msgstr ""
-
 msgid "JobSource|Push"
-msgstr ""
-
-msgid "JobSource|Scan Execution Policy"
 msgstr ""
 
 msgid "JobSource|Schedule"
 msgstr ""
 
-msgid "JobSource|Security Orchestration Policy"
+msgid "JobSource|Security Policy"
 msgstr ""
 
 msgid "JobSource|Trigger"
-msgstr ""
-
-msgid "JobSource|Unknown"
 msgstr ""
 
 msgid "JobSource|Web"
@@ -34295,6 +33686,9 @@ msgid "JobSource|Web IDE"
 msgstr ""
 
 msgid "JobToken|Apply permissions that grant access to individual resources."
+msgstr ""
+
+msgid "JobToken|Containers"
 msgstr ""
 
 msgid "JobToken|Default permissions"
@@ -34372,7 +33766,7 @@ msgstr "Joburile sunt blocurile de construcție ale unui pipeline GitLab CI/CD. 
 msgid "Jobs|Raw text search is not currently supported for the jobs filtered search feature. Please use the available search tokens."
 msgstr "Căutarea în text brut nu este acceptată în prezent pentru funcția de căutare filtrată a joburilor. Vă rugăm să utilizați tokenurile de căutare disponibile."
 
-msgid "Jobs|Search or filter jobs…"
+msgid "Jobs|Search or filter jobs..."
 msgstr ""
 
 msgid "Jobs|Stage"
@@ -34682,9 +34076,6 @@ msgid "Key (PEM)"
 msgstr "Cheie (PEM)"
 
 msgid "Key details"
-msgstr ""
-
-msgid "Key features"
 msgstr ""
 
 msgid "Key:"
@@ -35395,9 +34786,6 @@ msgstr "Adăugare de proprietari de coduri"
 msgid "LearnGitLab|Analyze your application for vulnerabilities with DAST"
 msgstr "Analizați-vă aplicația pentru vulnerabilități cu DAST"
 
-msgid "LearnGitLab|Assign a GitLab Duo seat to your colleagues"
-msgstr ""
-
 msgid "LearnGitLab|Complete these tasks first so you can enjoy GitLab's features to their fullest:"
 msgstr "Finalizați mai întâi aceste sarcini pentru a vă putea bucura la maximum de funcțiile GitLab:"
 
@@ -35721,9 +35109,6 @@ msgstr "Limitați mărimea joburilor Sidekiq stocate în Redis."
 
 msgid "Limiting mode"
 msgstr "Modul restricționat"
-
-msgid "Limits how many API requests an IP address can make to artifact manager endpoints within a 15-second window."
-msgstr ""
 
 msgid "Line"
 msgid_plural "Lines"
@@ -36187,9 +35572,6 @@ msgstr ""
 msgid "Manage secret detection behavior for all projects in your GitLab instance"
 msgstr ""
 
-msgid "Manage security policy settings in your GitLab instance"
-msgstr ""
-
 msgid "Manage templates..."
 msgstr ""
 
@@ -36197,9 +35579,6 @@ msgid "Manage two-factor authentication"
 msgstr "Gestionați autentificarea cu două factori"
 
 msgid "Manage usage"
-msgstr ""
-
-msgid "Manage visibility"
 msgstr ""
 
 msgid "Manage your subscription"
@@ -36223,23 +35602,14 @@ msgstr "Importul cu un manifest"
 msgid "ManifestImport|Import manifest files cannot exceed %{size} MB"
 msgstr ""
 
-msgid "ManifestImport|Manifest file import"
-msgstr ""
-
-msgid "ManifestImport|Please upload a manifest file."
-msgstr ""
-
-msgid "ManifestImport|Unable to upload the file. Please upload a valid XML file."
-msgstr ""
-
-msgid "ManifestImport|You don't have enough permissions to import projects in the selected group"
-msgstr ""
-
 msgid "Manual"
 msgstr "Manual"
 
 msgid "Manual Variables"
 msgstr ""
+
+msgid "ManualOrdering|Couldn't save the order of the issues"
+msgstr "Ordinea problemelor nu a putut fi salvată"
 
 msgid "ManualVariables|There are no manually-specified variables for this pipeline"
 msgstr ""
@@ -36541,8 +35911,8 @@ msgstr "Mărimea maximă a patch-ului diff"
 msgid "Maximum diff patch size (bytes)"
 msgstr ""
 
-msgid "Maximum duration of a session. Restart GitLab to apply changes."
-msgstr ""
+msgid "Maximum duration of a session."
+msgstr "Durata maximă a unei sesiuni."
 
 msgid "Maximum export size"
 msgstr "Mărimea maximă a exportului"
@@ -36610,9 +35980,6 @@ msgstr ""
 msgid "Maximum number of Helm packages that can be listed per channel. Must be at least 1."
 msgstr ""
 
-msgid "Maximum number of actions per scan execution policy"
-msgstr ""
-
 msgid "Maximum number of changes (branches or tags) in a single push above which a bulk push event is created (default is 3). Setting to 0 does not disable throttling."
 msgstr ""
 
@@ -36624,9 +35991,6 @@ msgstr "Numărul maxim de comentarii a fost depășit"
 
 msgid "Maximum number of mirrors that can be synchronizing at the same time."
 msgstr "Numărul maxim de replici care pot fi sincronizate în același timp."
-
-msgid "Maximum number of pipeline execution policies allowed per security policy configuration"
-msgstr ""
 
 msgid "Maximum number of possible retries for Elasticsearch search requests."
 msgstr ""
@@ -36829,9 +36193,6 @@ msgstr ""
 msgid "MemberRole|Added from %{role}"
 msgstr ""
 
-msgid "MemberRole|Admin role"
-msgstr ""
-
 msgid "MemberRole|Admin role is assigned to one or more users. Remove role from all users, then delete role."
 msgstr ""
 
@@ -36854,15 +36215,6 @@ msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
 msgid "MemberRole|Could not update role."
-msgstr ""
-
-msgid "MemberRole|Create a role to manage member permissions for groups and projects."
-msgstr ""
-
-msgid "MemberRole|Create a role to manage permissions in the Admin area."
-msgstr ""
-
-msgid "MemberRole|Create admin role"
 msgstr ""
 
 msgid "MemberRole|Create member role"
@@ -36908,9 +36260,6 @@ msgid "MemberRole|Direct users assigned"
 msgstr ""
 
 msgid "MemberRole|Dismiss Planner role promotion"
-msgstr ""
-
-msgid "MemberRole|Edit admin role"
 msgstr ""
 
 msgid "MemberRole|Edit member role"
@@ -36964,9 +36313,6 @@ msgstr ""
 msgid "MemberRole|Manage which actions users can take with %{linkStart}roles and permissions%{linkEnd}."
 msgstr ""
 
-msgid "MemberRole|Member role"
-msgstr ""
-
 msgid "MemberRole|Name"
 msgstr ""
 
@@ -37013,6 +36359,9 @@ msgid "MemberRole|Role successfully deleted."
 msgstr ""
 
 msgid "MemberRole|Role type"
+msgstr ""
+
+msgid "MemberRole|Roles"
 msgstr ""
 
 msgid "MemberRole|Roles and permissions"
@@ -37450,6 +36799,9 @@ msgstr "Dependențele merge request-ului"
 msgid "Merge request dependencies must be merged."
 msgstr ""
 
+msgid "Merge request event"
+msgstr ""
+
 msgid "Merge request events"
 msgstr "Evenimente de merge request-uri"
 
@@ -37481,9 +36833,6 @@ msgid "Merge requests are a place to propose changes you've made to a project an
 msgstr "Merge request-urile sunt un loc în care puteți propune modificările pe care le-ați făcut la un proiect și să discutați aceste modificări cu alții."
 
 msgid "Merge requests can't be merged if the status checks did not succeed or are still running."
-msgstr ""
-
-msgid "Merge requests you authored or are assigned to, without reviewers."
 msgstr ""
 
 msgid "Merge train pipelines continue without the merged changes."
@@ -37803,6 +37152,9 @@ msgstr ""
 
 msgid "Merged this merge request."
 msgstr "Acest merge request a fost îmbinat."
+
+msgid "Merged-By"
+msgstr ""
 
 msgid "Merged: %{merged}"
 msgstr "Îmbinat: %{merged}"
@@ -39031,9 +38383,6 @@ msgstr "Compania sau echipa mea"
 msgid "My reaction"
 msgstr ""
 
-msgid "My reviews and assigned"
-msgstr ""
-
 msgid "My topic"
 msgstr "Subiectul meu"
 
@@ -39649,9 +38998,6 @@ msgstr ""
 msgid "New look (Beta)"
 msgstr ""
 
-msgid "New look for issues and epics"
-msgstr ""
-
 msgid "New merge request"
 msgstr "Merge request nou"
 
@@ -39708,6 +39054,9 @@ msgstr "Subgrup nou"
 
 msgid "New tag"
 msgstr "Etichetă nouă"
+
+msgid "New targeted message"
+msgstr ""
 
 msgid "New test case"
 msgstr "Caz de testare nou"
@@ -39803,9 +39152,6 @@ msgid "Next scan"
 msgstr "Următoarea scanare"
 
 msgid "Next step"
-msgstr ""
-
-msgid "Next step in review workflow"
 msgstr ""
 
 msgid "Next unresolved thread"
@@ -40087,9 +39433,6 @@ msgstr ""
 msgid "No parent group"
 msgstr "Niciun grup părinte"
 
-msgid "No pending comments"
-msgstr ""
-
 msgid "No phone number data for matching"
 msgstr ""
 
@@ -40321,9 +39664,6 @@ msgstr ""
 msgid "Not permitted to destroy requirement control"
 msgstr ""
 
-msgid "Not permitted to refresh compliance requirement status"
-msgstr ""
-
 msgid "Not permitted to reset user feed token"
 msgstr ""
 
@@ -40492,7 +39832,7 @@ msgstr ""
 msgid "NotificationEvent|Issue is created"
 msgstr ""
 
-msgid "NotificationEvent|Issue is due tomorrow"
+msgid "NotificationEvent|Issue is due soon"
 msgstr ""
 
 msgid "NotificationEvent|Issue is reassigned"
@@ -40517,6 +39857,9 @@ msgid "NotificationEvent|Merge request is reassigned"
 msgstr ""
 
 msgid "NotificationEvent|Merge request is reopened"
+msgstr ""
+
+msgid "NotificationEvent|Merge request is set to auto-merge"
 msgstr ""
 
 msgid "NotificationEvent|Merge request receives a push"
@@ -41410,6 +40753,12 @@ msgstr "Program la apel"
 msgid "On-call schedules"
 msgstr "Programe de gardă"
 
+msgid "On-demand DAST scan"
+msgstr ""
+
+msgid "On-demand DAST validation"
+msgstr ""
+
 msgid "On-demand scans run outside of the DevOps cycle and find vulnerabilities in your projects"
 msgstr "Scanările la cerere se execută în afara ciclului DevOps și găsesc vulnerabilități în proiectele dumneavoastră"
 
@@ -41860,9 +41209,6 @@ msgstr "Numai SSH"
 msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLinkEnd}. Membership must be explicitly granted."
 msgstr ""
 
-msgid "Only admin custom roles can be assigned"
-msgstr ""
-
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."
 msgstr "Are efect numai atunci când este activată stocarea remote. Setați la 0 pentru nicio limită de mărime."
 
@@ -41974,13 +41320,10 @@ msgstr "URL-ul fișierului de specificații OpenAPI"
 msgid "OpenAPI Specification file path or URL"
 msgstr "Calea sau URL-ul fișierului de specificații OpenAPI"
 
-msgid "OpenMrBadge|%{count} Open"
+msgid "OpenMrBadge|%{count} open"
 msgstr ""
 
-msgid "OpenMrBadge|Open merge requests"
-msgstr ""
-
-msgid "OpenMrBadge|Open merge requests created in the past 30 days that target this branch and modify this file."
+msgid "OpenMrBadge|Open"
 msgstr ""
 
 msgid "OpenMrBadge|Opened"
@@ -42763,9 +42106,6 @@ msgstr "Ștergerea ultimului activ al pachetului va înlătura versiunea %{versi
 msgid "PackageRegistry|Deleting this package while request forwarding is enabled for the project can pose a security risk. Do you want to delete %{name} version %{version} anyway? %{docLinkStart}What are the risks?%{docLinkEnd}"
 msgstr ""
 
-msgid "PackageRegistry|Developer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Duplicate packages"
 msgstr "Pachete duplicate"
 
@@ -42874,9 +42214,6 @@ msgstr "Informațiile despre licență se găsesc la %{link}"
 msgid "PackageRegistry|Machine learning model"
 msgstr ""
 
-msgid "PackageRegistry|Maintainer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr "Gestionați spațiul de stocare utilizat de activele pachetului"
 
@@ -42891,9 +42228,6 @@ msgstr "Comanda Maven"
 
 msgid "PackageRegistry|Maven XML"
 msgstr "XML Maven"
-
-msgid "PackageRegistry|Minimum access level for delete"
-msgstr ""
 
 msgid "PackageRegistry|Minimum access level for push"
 msgstr ""
@@ -43189,6 +42523,9 @@ msgstr "npm"
 msgid "PackageRegistry|published by %{author}"
 msgstr "publicat de %{author}"
 
+msgid "Packager"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -43393,10 +42730,13 @@ msgstr "Parametru"
 msgid "Parent"
 msgstr "Părinte"
 
-msgid "Parent item removed successfully."
+msgid "Parent pipeline"
 msgstr ""
 
-msgid "Parent item set successfully."
+msgid "Parent removed successfully"
+msgstr ""
+
+msgid "Parent set successfully"
 msgstr ""
 
 msgid "Parse error: Expected `%{expected}`, but got `%{got}`."
@@ -43870,9 +43210,6 @@ msgstr ""
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr "A apărut o eroare necunoscută în timpul procesării analizelor CI/CD."
 
-msgid "PipelineCharts|ClickHouse can provide a more comprehensive pipelines analytics for your project. %{linkStart}See how to enable Clickhouse for analytics%{linkEnd}."
-msgstr ""
-
 msgid "PipelineCharts|Failure rate"
 msgstr ""
 
@@ -43904,9 +43241,6 @@ msgid "PipelineCharts|There was an error parsing the data for the charts."
 msgstr "A apărut o eroare la analizarea datelor pentru grafice."
 
 msgid "PipelineCharts|Total pipeline runs"
-msgstr ""
-
-msgid "PipelineCharts|Try ClickHouse for advanced analytics"
 msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
@@ -44026,11 +43360,11 @@ msgstr "Validați pipeline-ul în condițiile selectate"
 msgid "PipelineEditor|Validate pipeline under simulated conditions"
 msgstr "Validați pipeline-ul în condiții simulate"
 
-msgid "PipelineEditor|Validating pipeline… It can take up to a minute."
-msgstr ""
+msgid "PipelineEditor|Validating pipeline... It can take up to a minute."
+msgstr "Validarea conductelor... Poate dura până la un minut."
 
-msgid "PipelineEditor|Waiting for CI content to load…"
-msgstr ""
+msgid "PipelineEditor|Waiting for CI content to load..."
+msgstr "În așteptarea încărcării conținutului CI..."
 
 msgid "PipelineGraph|Are you sure you want to retry %{jobName}?"
 msgstr ""
@@ -44407,9 +43741,6 @@ msgstr ""
 msgid "Pipelines|Are you sure you want to run this pipeline?"
 msgstr "Sigur doriți să rulați acest pipeline?"
 
-msgid "Pipelines|Array values must be in JSON format."
-msgstr ""
-
 msgid "Pipelines|Auto DevOps"
 msgstr "Auto DevOps"
 
@@ -44586,9 +43917,6 @@ msgstr ""
 
 msgid "Pipelines|Something went wrong while cleaning runners cache."
 msgstr "A apărut o eroare în timpul curățării cache-ului executorilor."
-
-msgid "Pipelines|Start using inputs"
-msgstr ""
 
 msgid "Pipelines|Start with a migration plan"
 msgstr ""
@@ -45133,6 +44461,9 @@ msgstr ""
 msgid "Please confirm your email address"
 msgstr "Vă rugăm să confirmați adresa dvs. de e-mail"
 
+msgid "Please contact an admin to create runners."
+msgstr ""
+
 msgid "Please contact your GitLab administrator if you think this is an error."
 msgstr "Contactați administratorul dvs. GitLab dacă sunteți de părere că este vorba de o eroare."
 
@@ -45171,9 +44502,6 @@ msgstr "Vă rugăm să introduceți un număr mai mare de %{number} (din setări
 
 msgid "Please enter a valid URL format, ex: http://www.example.com/home"
 msgstr "Vă rugăm să introduceți un format URL valid, de exemplu: http://www.example.com/home"
-
-msgid "Please enter a valid file name."
-msgstr ""
 
 msgid "Please enter a valid hex (#RRGGBB or #RGB) color value"
 msgstr "Vă rugăm să introduceți o valoare de culoare hex ( #RRGGBB sau #RGB) validă."
@@ -45214,17 +44542,11 @@ msgstr "Vă rugăm să urmați instrucțiunile de depanare %{link_start}Let's En
 msgid "Please follow the Let's Encrypt troubleshooting instructions to re-obtain your Let's Encrypt certificate: %{docs_url}."
 msgstr "Vă rugăm să urmați instrucțiunile de depanare Let's Encrypt pentru a obține din nou certificatul Let's Encrypt: %{docs_url}."
 
-msgid "Please match the requested format."
-msgstr ""
-
 msgid "Please provide a name"
 msgstr "Vă rugăm să furnizați un nume"
 
 msgid "Please provide a name."
 msgstr "Vă rugăm să furnizați un nume."
-
-msgid "Please provide a shared secret."
-msgstr ""
 
 msgid "Please provide a valid URL."
 msgstr "Vă rugăm să furnizați o adresă URL validă."
@@ -45255,6 +44577,9 @@ msgstr "Vă rugăm să selectați un proiect Jira"
 
 msgid "Please select a valid target branch"
 msgstr "Vă rugăm să selectați o ramură țintă validă"
+
+msgid "Please select a valid target branch."
+msgstr "Vă rugăm să selectați o ramură țintă validă."
 
 msgid "Please select and add a member"
 msgstr "Vă rugăm să selectați și să adăugați un membru"
@@ -46822,9 +46147,6 @@ msgstr "Starea securității proiectului"
 msgid "Project security status help page"
 msgstr "Pagina de ajutor privind starea de securitate a proiectului"
 
-msgid "Project settings"
-msgstr ""
-
 msgid "Project settings were successfully updated."
 msgstr "Setările proiectului au fost actualizate cu succes."
 
@@ -46910,6 +46232,12 @@ msgid "ProjectImport|Manifest file"
 msgstr ""
 
 msgid "ProjectImport|Project URL"
+msgstr ""
+
+msgid "ProjectList|Starred"
+msgstr ""
+
+msgid "ProjectList|Yours"
 msgstr ""
 
 msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the file from Git history."
@@ -47020,10 +46348,10 @@ msgstr ""
 msgid "ProjectNew|Push project from command line"
 msgstr ""
 
-msgid "ProjectNew|What does this command do?"
+msgid "ProjectNew|What do you want to create?"
 msgstr ""
 
-msgid "ProjectNew|Where do you want to create the new project?"
+msgid "ProjectNew|What does this command do?"
 msgstr ""
 
 msgid "ProjectNew|You can also create a project from the command line"
@@ -47911,9 +47239,6 @@ msgstr "Pages/Jekyll"
 msgid "ProjectTemplates|Pages/Middleman"
 msgstr "Pages/Middleman"
 
-msgid "ProjectTemplates|Pages/Nuxt"
-msgstr ""
-
 msgid "ProjectTemplates|Pages/Pelican"
 msgstr "Pages/Pelican"
 
@@ -48046,6 +47371,12 @@ msgstr[2] ""
 msgid "ProjectsNew|(optional)"
 msgstr ""
 
+msgid "ProjectsNew|A personal project"
+msgstr ""
+
+msgid "ProjectsNew|A project within a group"
+msgstr ""
+
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr "Vă permite să clonați imediat repozitoriul acestui proiect. Săriți peste această etapă dacă intenționați să faceți un push de repozitoriu existent."
 
@@ -48140,12 +47471,6 @@ msgid "ProjectsNew|Import projects from Gitea"
 msgstr ""
 
 msgid "ProjectsNew|Import repositories from Bitbucket Server"
-msgstr ""
-
-msgid "ProjectsNew|In one of your groups"
-msgstr ""
-
-msgid "ProjectsNew|In your personal namespace"
 msgstr ""
 
 msgid "ProjectsNew|Include a Getting Started README"
@@ -48257,9 +47582,6 @@ msgid "ProjectsNew|You can always change your URL later"
 msgstr ""
 
 msgid "ProjectsNew|You cannot create projects in your personal namespace. Contact your GitLab administrator."
-msgstr ""
-
-msgid "ProjectsNew|You have no groups. Create a new one or join an existing group."
 msgstr ""
 
 msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
@@ -49285,9 +48607,6 @@ msgstr "Acțiunile rapide pot fi utilizate în casetele de descriere și de come
 msgid "Quick help"
 msgstr "Ajutor rapid"
 
-msgid "Quick start guide"
-msgstr ""
-
 msgid "README"
 msgstr "README"
 
@@ -49356,15 +48675,6 @@ msgstr ""
 
 msgid "Re-request review"
 msgstr "Solicitați din nou o revizuire"
-
-msgid "Reachability|Not available"
-msgstr ""
-
-msgid "Reachability|Not found"
-msgstr ""
-
-msgid "Reachability|Yes"
-msgstr ""
 
 msgid "Read documentation"
 msgstr "Citiți documentația"
@@ -49499,9 +48809,6 @@ msgstr[1] ""
 msgstr[2] ""
 
 msgid "Refreshing…"
-msgstr ""
-
-msgid "Regenerate"
 msgstr ""
 
 msgid "Regenerate export"
@@ -49786,6 +49093,9 @@ msgstr "Amintiți-vă de mine"
 msgid "Remind later"
 msgstr "Reamintiți mai târziu"
 
+msgid "Reminder set."
+msgstr ""
+
 msgid "Remote"
 msgstr ""
 
@@ -49810,7 +49120,7 @@ msgstr "Înlăturați %{displayReference}"
 msgid "Remove %{namespace}"
 msgstr ""
 
-msgid "Remove %{parent_ref} as this item's parent item."
+msgid "Remove %{parent_ref} as this item's parent."
 msgstr ""
 
 msgid "Remove Zoom meeting"
@@ -49861,11 +49171,11 @@ msgstr "Înlăturați cardul"
 msgid "Remove change request"
 msgstr ""
 
+msgid "Remove child"
+msgstr ""
+
 msgid "Remove child epic from an epic"
 msgstr "Înlăturați o epică copil dintr-o epică"
-
-msgid "Remove child item"
-msgstr ""
 
 msgid "Remove customer relation contacts"
 msgstr "Înlăturați contactele de relații cu clienții"
@@ -49948,11 +49258,11 @@ msgstr "Înlăturați obiectivul"
 msgid "Remove number"
 msgstr ""
 
+msgid "Remove parent"
+msgstr ""
+
 msgid "Remove parent epic from an epic"
 msgstr "Înlăturați o epică părinte dintr-o epică"
-
-msgid "Remove parent item"
-msgstr ""
 
 msgid "Remove priority"
 msgstr "Înlăturați prioritatea"
@@ -49962,6 +49272,9 @@ msgstr ""
 
 msgid "Remove reviewer"
 msgstr "Înlăturați recenzentul"
+
+msgid "Remove runner"
+msgstr "Înlăturați executorul"
 
 msgid "Remove search filter"
 msgstr ""
@@ -50043,6 +49356,12 @@ msgstr "S-a înlăturat estimarea timpului."
 
 msgid "Removed upload with id %{id}"
 msgstr "S-a eliminat încărcarea cu ID-ul %{id}"
+
+msgid "RemovedProjects|No projects pending deletion found"
+msgstr "Nu s-au găsit proiecte în curs de ștergere"
+
+msgid "RemovedProjects|Projects that are pending deletion that you have access to are listed here."
+msgstr "Proiectele care sunt în curs de ștergere și la care aveți acces sunt enumerate aici."
 
 msgid "Removes %{assignee_text} %{assignee_references}."
 msgstr "Înlătură %{assignee_text} %{assignee_references}"
@@ -50665,9 +49984,6 @@ msgstr "Necesar în acest proiect."
 msgid "Required only if you are not using role instance credentials."
 msgstr "Este necesar numai dacă nu utilizați acreditările instanței de rol."
 
-msgid "Required only if you are using AssumeRole for authorization across accounts."
-msgstr ""
-
 msgid "Requirement"
 msgstr "Cerință"
 
@@ -50682,9 +49998,6 @@ msgstr "Cerința %{reference} a fost redeschisă"
 
 msgid "Requirement %{reference} has been updated"
 msgstr "Cerința %{reference} a fost actualizată"
-
-msgid "Requirement status is nil."
-msgstr ""
 
 msgid "Requirements"
 msgstr "Cerințe"
@@ -50821,9 +50134,6 @@ msgstr "Rezolvat de %{name}"
 msgid "Resource link added"
 msgstr "Link de resurse adăugat"
 
-msgid "Resources"
-msgstr ""
-
 msgid "Response"
 msgstr "Răspuns"
 
@@ -50835,6 +50145,9 @@ msgstr ""
 
 msgid "Response text"
 msgstr "Text de răspuns"
+
+msgid "Restart GitLab to apply changes."
+msgstr "Reporniți GitLab pentru a aplica modificările."
 
 msgid "Restart Terminal"
 msgstr "Reporniți terminalul"
@@ -50962,12 +50275,6 @@ msgstr[0] "Revizor"
 msgstr[1] "%d Revizori"
 msgstr[2] "%d de Revizori"
 
-msgid "Reviewer (Active)"
-msgstr ""
-
-msgid "Reviewer (Inactive)"
-msgstr ""
-
 msgid "Reviewer commented"
 msgstr ""
 
@@ -50985,9 +50292,6 @@ msgstr "Revizuirea"
 
 msgid "Reviewing (merge request !%{mergeRequestId})"
 msgstr "Se revizuiește (merge request !%{mergeRequestId})"
-
-msgid "Reviews"
-msgstr ""
 
 msgid "Revoke"
 msgstr "Revocați"
@@ -51313,7 +50617,7 @@ msgstr "Asociat cu unul sau mai multe proiecte"
 msgid "Runners|Available"
 msgstr "Disponibil"
 
-msgid "Runners|Available instance runners"
+msgid "Runners|Available instance runners: %{count}"
 msgstr ""
 
 msgid "Runners|Available to all projects"
@@ -51325,8 +50629,14 @@ msgstr "Disponibil pentru toate proiectele și subgrupurile din grup"
 msgid "Runners|Before you begin"
 msgstr ""
 
+msgid "Runners|Can run untagged jobs"
+msgstr "Poate rula joburi neetichetate"
+
 msgid "Runners|Capacity of 1 enables warm HA through Auto Scaling group re-spawn. Capacity of 2 enables hot HA because the service is available even when a node is lost. Capacity of 3 or more enables hot HA and manual scaling of runner fleet."
 msgstr "Capacitatea de 1 permite HA caldă prin regenerarea grupului cu Scalare Automată. Capacitatea de 2 permite HA fierbinte, deoarece serviciul este disponibil chiar și atunci când se pierde un nod. Capacitatea de 3 sau mai mare permite HA fierbinte și scalarea manuală a flotei de executori."
+
+msgid "Runners|Checkbox"
+msgstr "Caseta de selectare"
 
 msgid "Runners|Choose an executor when prompted by the command line. Executors run builds in different environments. %{linkStart}Not sure which one to select?%{linkEnd}"
 msgstr ""
@@ -51517,8 +50827,8 @@ msgstr "Grup"
 msgid "Runners|Group area › Runners"
 msgstr ""
 
-msgid "Runners|Group runners"
-msgstr ""
+msgid "Runners|How do runners pick up jobs?"
+msgstr "Cum își aleg executorii joburile?"
 
 msgid "Runners|How is this calculated?"
 msgstr ""
@@ -51559,6 +50869,9 @@ msgstr ""
 msgid "Runners|Instance"
 msgstr "Instanță"
 
+msgid "Runners|Instance runners"
+msgstr ""
+
 msgid "Runners|Instance runners are disabled in the group settings."
 msgstr ""
 
@@ -51591,6 +50904,9 @@ msgstr "Ultimul contact: %{timeAgo}"
 
 msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
 msgstr ""
+
+msgid "Runners|Locked to this project"
+msgstr "Blocat pentru acest proiect"
 
 msgid "Runners|Machine type"
 msgstr ""
@@ -51775,9 +51091,6 @@ msgstr ""
 msgid "Runners|Platform"
 msgstr "Platformă"
 
-msgid "Runners|Please contact an admin to create runners."
-msgstr ""
-
 msgid "Runners|Project"
 msgstr "Proiect"
 
@@ -51792,6 +51105,9 @@ msgstr ""
 
 msgid "Runners|Project › CI/CD Settings › Runners"
 msgstr ""
+
+msgid "Runners|Property Name"
+msgstr "Numele proprietății"
 
 msgid "Runners|Protected"
 msgstr "Protejat"
@@ -51829,6 +51145,9 @@ msgstr "Înregistrați un executor"
 msgid "Runners|Register an instance runner"
 msgstr "Înregistrați un executor de instanță"
 
+msgid "Runners|Register as many runners as you want. You can register runners as separate users, on separate servers, and on your local machine."
+msgstr "Înregistrați cât de mulți executori doriți. Puteți înregistra executori ca utilizatori separați, pe servere separate și pe computerul local."
+
 msgid "Runners|Register runner"
 msgstr ""
 
@@ -51853,11 +51172,17 @@ msgstr "Resetare token"
 msgid "Runners|Resume accepting jobs"
 msgstr "Reluați acceptarea de joburi"
 
+msgid "Runners|Revision"
+msgstr "Revizuire"
+
 msgid "Runners|Run the following command to enable the required services and create a service account with the required permissions. Only do this once for each Google Cloud project. You might be prompted to sign in to Google."
 msgstr ""
 
 msgid "Runners|Runner"
 msgstr "Executor"
+
+msgid "Runners|Runner #%{runner_id}"
+msgstr "Executor #%{runner_id}"
 
 msgid "Runners|Runner %{name} was deleted"
 msgstr "Executorul %{name} a fost șters"
@@ -51934,6 +51259,9 @@ msgstr ""
 msgid "Runners|Runners"
 msgstr "Executori"
 
+msgid "Runners|Runners are either:"
+msgstr "Executorii sunt fie:"
+
 msgid "Runners|Runners are grouped when they have the same authentication token. This happens when you re-use a runner configuration in more than one runner manager. %{linkStart}How does this work?%{linkEnd}"
 msgstr ""
 
@@ -51952,7 +51280,7 @@ msgstr "Rulează joburi neetichetate"
 msgid "Runners|Save the Terraform script to a file"
 msgstr ""
 
-msgid "Runners|Search description…"
+msgid "Runners|Search description..."
 msgstr ""
 
 msgid "Runners|Security or compatibility upgrades are recommended."
@@ -52029,6 +51357,9 @@ msgstr ""
 
 msgid "Runners|Tags"
 msgstr "Etichete"
+
+msgid "Runners|Tags control which type of jobs a runner can handle. By tagging a runner, you make sure runners only handle the jobs they are equipped to run."
+msgstr ""
 
 msgid "Runners|The %{boldStart}runner authentication token%{boldEnd} %{token} displays here %{boldStart}for a short time only%{boldEnd}. After you register the runner, this token is stored in the %{codeStart}config.toml%{codeEnd} and cannot be accessed again from the UI."
 msgstr ""
@@ -52180,6 +51511,9 @@ msgstr "Folosiți executorul numai pentru proiectele atribuite în prezent. Numa
 msgid "Runners|Use the runner on pipelines for protected branches only."
 msgstr "Folosiți executorul pe pipeline-uri numai pentru ramurile protejate."
 
+msgid "Runners|Value"
+msgstr "Valoare"
+
 msgid "Runners|Version"
 msgstr "Versiune"
 
@@ -52243,14 +51577,26 @@ msgstr ""
 msgid "Runners|Zone must have the right format."
 msgstr ""
 
+msgid "Runners|active"
+msgstr "activ"
+
+msgid "Runners|group"
+msgstr "grup"
+
+msgid "Runners|paused"
+msgstr "în pauză"
+
+msgid "Runners|project"
+msgstr ""
+
+msgid "Runners|shared"
+msgstr "partajat"
+
 msgid "Runner|1 day selected"
 msgid_plural "Runner|%d days selected"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
-
-msgid "Runner|Assigned Projects"
-msgstr ""
 
 msgid "Runner|Export runner usage"
 msgstr ""
@@ -53017,6 +52363,9 @@ msgstr "Profilul scanerului nu a putut fi șters"
 msgid "Scanner profile not found for given parameters"
 msgstr "Profilul scanerului nu a fost găsit pentru parametrii dați"
 
+msgid "Schedule"
+msgstr ""
+
 msgid "Schedule a new pipeline"
 msgstr "Programați un nou pipeline"
 
@@ -53242,13 +52591,7 @@ msgstr ""
 msgid "SearchError|A problem has occurred"
 msgstr ""
 
-msgid "SearchError|No results found"
-msgstr ""
-
 msgid "SearchError|To resolve the problem, check the query syntax and try again."
-msgstr ""
-
-msgid "SearchError|To resolve the problem, check the query syntax and try again. %{linkStart}What is the supported syntax%{linkEnd}"
 msgstr ""
 
 msgid "SearchResults|Showing %{count} %{scope} for %{term_element}"
@@ -53361,9 +52704,6 @@ msgstr "Secret"
 
 msgid "Secret Detection"
 msgstr "Detectarea secretelor"
-
-msgid "Secret detection"
-msgstr ""
 
 msgid "Secret push protection"
 msgstr ""
@@ -53605,7 +52945,7 @@ msgstr "Tabloul de bord de securitate"
 msgid "Security inventory"
 msgstr ""
 
-msgid "Security policies"
+msgid "Security orchestration policy"
 msgstr ""
 
 msgid "Security policy"
@@ -53621,9 +52961,6 @@ msgid "Security policy project is already assigned."
 msgstr ""
 
 msgid "Security reports last updated"
-msgstr ""
-
-msgid "Security settings"
 msgstr ""
 
 msgid "SecurityApprovals|A merge request approval is required when test coverage declines."
@@ -53754,9 +53091,6 @@ msgstr ""
 
 msgid "SecurityConfiguration|The status of the tools only applies to the default branch and is based on the %{linkStart}latest pipeline%{linkEnd}."
 msgstr "Starea instrumentelor se aplică numai la ramura implicită și se bazează pe %{linkStart}cel mai recent pipeline%{linkEnd}."
-
-msgid "SecurityConfiguration|This project does not contain any archived vulnerabilities yet."
-msgstr ""
 
 msgid "SecurityConfiguration|Toggle Container Scanning for Registry"
 msgstr ""
@@ -53923,7 +53257,7 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
+msgid "SecurityInventory|Add project to this group to start tracking their security posture."
 msgstr ""
 
 msgid "SecurityInventory|CS"
@@ -53941,10 +53275,7 @@ msgstr ""
 msgid "SecurityInventory|Manage security configuration"
 msgstr ""
 
-msgid "SecurityInventory|No projects found"
-msgstr ""
-
-msgid "SecurityInventory|Project vulnerabilities"
+msgid "SecurityInventory|No projects found."
 msgstr ""
 
 msgid "SecurityInventory|SAST"
@@ -53956,10 +53287,7 @@ msgstr ""
 msgid "SecurityInventory|Security inventory"
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage: %{coverage}%%"
-msgstr ""
-
-msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
+msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group. Data is refreshed and may be upto 24 hours behind."
 msgstr ""
 
 msgid "SecurityInventory|View vulnerability report"
@@ -54238,9 +53566,6 @@ msgstr ""
 msgid "SecurityOrchestration|Custom scan experiment has ended in 17.3"
 msgstr ""
 
-msgid "SecurityOrchestration|Days of month"
-msgstr ""
-
 msgid "SecurityOrchestration|Default approval settings on this merge request have been overridden by policies based on their rules."
 msgstr ""
 
@@ -54279,9 +53604,6 @@ msgstr "Direct"
 
 msgid "SecurityOrchestration|Don't show the alert anymore"
 msgstr "Nu mai afișați alerta"
-
-msgid "SecurityOrchestration|Drag with a mouse to adjust editor's width"
-msgstr ""
 
 msgid "SecurityOrchestration|Edge case settings"
 msgstr ""
@@ -54598,9 +53920,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} approver actions"
 msgstr ""
 
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} rule schedules"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
 msgstr ""
 
@@ -54717,9 +54036,6 @@ msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
 msgstr "Selectați un proiect în care să stocați politicile de securitate. %{linkStart}Mai multe informații.%{linkEnd}"
-
-msgid "SecurityOrchestration|Select days"
-msgstr ""
 
 msgid "SecurityOrchestration|Select frameworks"
 msgstr ""
@@ -55240,6 +54556,9 @@ msgstr ""
 msgid "SecurityReports|Attach to new issue"
 msgstr ""
 
+msgid "SecurityReports|Auto-resolve vulnerabilities that are no longer detected"
+msgstr ""
+
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
@@ -55255,7 +54574,7 @@ msgstr "Verificați mesajele generate pe parcursul analizei următoarelor rapoar
 msgid "SecurityReports|Cluster"
 msgstr "Cluster"
 
-msgid "SecurityReports|Coming soon: time-based data retention limits"
+msgid "SecurityReports|Coming soon: retention policies"
 msgstr ""
 
 msgid "SecurityReports|Comment (required)"
@@ -55360,12 +54679,6 @@ msgstr "Eroare la preluarea listei de vulnerabilități. Vă rugăm să verifica
 msgid "SecurityReports|Error parsing security reports"
 msgstr "Eroare la analizarea rapoartelor de securitate"
 
-msgid "SecurityReports|Export"
-msgstr ""
-
-msgid "SecurityReports|Export as CSV"
-msgstr ""
-
 msgid "SecurityReports|Failed to get security report information. Please reload the page or try again later."
 msgstr "Nu s-au putut obține informații despre raportul de securitate. Vă rugăm să reîncărcați pagina sau să încercați din nou mai târziu."
 
@@ -55376,6 +54689,9 @@ msgid "SecurityReports|Failed updating vulnerabilities with the following IDs: %
 msgstr ""
 
 msgid "SecurityReports|GitLab Duo (AI)"
+msgstr ""
+
+msgid "SecurityReports|Go to policies"
 msgstr ""
 
 msgid "SecurityReports|Group your vulnerabilities by one of the provided categories. Leave feedback or suggestions in %{feedbackIssueStart}this issue%{feedbackIssueEnd}."
@@ -55528,9 +54844,6 @@ msgstr ""
 msgid "SecurityReports|Select status"
 msgstr ""
 
-msgid "SecurityReports|Send as CSV to email"
-msgstr ""
-
 msgid "SecurityReports|Severity"
 msgstr "Severitate"
 
@@ -55549,7 +54862,7 @@ msgstr "Uneori, un scaner nu poate determina severitatea unei descoperiri. Acest
 msgid "SecurityReports|Sorry, your filter produced no results"
 msgstr "Ne pare rău, filtrul dvs. nu a produs rezultate"
 
-msgid "SecurityReports|Starting 2025-05-15, we will gradually migrate vulnerabilities that have not been updated in the last 12 months to the vulnerability archive. Archived vulnerabilities are stored for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
+msgid "SecurityReports|Starting 2025-05-15, vulnerabilities that have not been updated in the last 12 months will automatically move the vulnerability archive for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
 msgstr ""
 
 msgid "SecurityReports|Status"
@@ -55572,9 +54885,6 @@ msgstr ""
 
 msgid "SecurityReports|The following security reports contain one or more vulnerability findings that could not be parsed and were not recorded. To investigate a report, download the artifacts in the job output. Ensure the security report conforms to the relevant %{helpPageLinkStart}JSON schema%{helpPageLinkEnd}."
 msgstr "Următoarele rapoarte de securitate conțin una sau mai multe detectări de vulnerabilitate care nu au putut fi analizate și nu au fost înregistrate. Pentru a investiga un raport, descărcați artefactele din ieșirea jobului. Asigurați-vă că raportul de securitate este conform cu schema %{helpPageLinkStart}JSON relevantă%{helpPageLinkEnd}."
-
-msgid "SecurityReports|The report is being generated and will be sent to your email."
-msgstr ""
 
 msgid "SecurityReports|The security report for this pipeline has %{helpPageLinkStart}expired%{helpPageLinkEnd}. Re-run the pipeline to generate a new security report."
 msgstr "Raportul de securitate pentru acest pipeline a %{helpPageLinkStart}expirat%{helpPageLinkEnd}. Re-executați pipeline-ul pentru a genera un nou raport de securitate."
@@ -55616,6 +54926,9 @@ msgid "SecurityReports|This project is reaching the maximum number of vulnerabil
 msgstr ""
 
 msgid "SecurityReports|This selection is required."
+msgstr ""
+
+msgid "SecurityReports|To automatically resolve vulnerabilities when they are no longer detected by automated scanning, use the new auto-resolve option in your vulnerability management policies. From the %{boldStart}Policies%{boldEnd} page, configure a policy by applying the %{boldStart}Auto-resolve%{boldEnd} option and make sure the policy is linked to the appropriate projects. You can also configure the policy to auto-resolve only the vulnerabilities of a specific severity or from specific security scanners. See the %{linkStart}release post%{linkEnd} for details."
 msgstr ""
 
 msgid "SecurityReports|To widen your search, change or remove filters above"
@@ -55765,11 +55078,11 @@ msgstr "Selectați un repozitoriu care conține șabloane pentru fișiere comune
 msgid "Select a role"
 msgstr "Selectați un rol"
 
+msgid "Select a target type"
+msgstr ""
+
 msgid "Select a template repository"
 msgstr "Selectați un repozitoriu de șabloane"
-
-msgid "Select a valid target branch."
-msgstr ""
 
 msgid "Select action"
 msgstr ""
@@ -56002,9 +55315,6 @@ msgstr "URL-ul API-ului Sentry"
 msgid "Sentry event"
 msgstr "Evenimentul Sentry"
 
-msgid "Sentry issue not found."
-msgstr ""
-
 msgid "Sep"
 msgstr "Sep"
 
@@ -56074,15 +55384,6 @@ msgstr "Conturi de servicii"
 msgid "ServiceAccounts|Add Service Account"
 msgstr ""
 
-msgid "ServiceAccounts|An error occurred creating the service account."
-msgstr ""
-
-msgid "ServiceAccounts|An error occurred updating the service account."
-msgstr ""
-
-msgid "ServiceAccounts|An error occurred while deleting the service account."
-msgstr ""
-
 msgid "ServiceAccounts|An error occurred while fetching the service accounts."
 msgstr ""
 
@@ -56105,15 +55406,6 @@ msgid "ServiceAccounts|Service Accounts"
 msgstr ""
 
 msgid "ServiceAccounts|Service accounts are non-human accounts that allow interactions between software applications, systems, or services. %{learnMore}"
-msgstr ""
-
-msgid "ServiceAccounts|The service account is being deleted."
-msgstr ""
-
-msgid "ServiceAccounts|The service account was created."
-msgstr ""
-
-msgid "ServiceAccounts|The service account was updated."
 msgstr ""
 
 msgid "ServiceAccount|No more seats are available to create Service Account User"
@@ -56419,14 +55711,14 @@ msgstr "Activați ping-ul serviciului pentru a revizui analizele la nivel de ins
 msgid "Session ID"
 msgstr "ID-ul sesiunii"
 
+msgid "Session duration (minutes)"
+msgstr "Durata sesiunii (minute)"
+
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
 msgstr ""
 
 msgid "Set %{epic_ref} as the parent epic."
 msgstr "Setați %{epic_ref} ca epică părinte."
-
-msgid "Set %{parent_ref} as this item's parent item."
-msgstr ""
 
 msgid "Set a default description template to be used for new issues. %{link_start}What are description templates?%{link_end}"
 msgstr "Setați un șablon de descriere implicit pentru a fi utilizat pentru noi probleme. %{link_start}Ce sunt șabloanele de descriere?%{link_end}"
@@ -56463,9 +55755,6 @@ msgstr "Setare obiectiv"
 
 msgid "Set parent epic to an epic"
 msgstr "Setați epica părinte la un epic"
-
-msgid "Set parent item"
-msgstr ""
 
 msgid "Set per-user rate limits for imports and exports of projects and groups."
 msgstr "Setați limite de rate pe utilizator pentru importurile și exporturile de proiecte și grupuri."
@@ -56564,6 +55853,9 @@ msgid "Set to 0 to disable timeout."
 msgstr ""
 
 msgid "Set to auto-merge"
+msgstr ""
+
+msgid "Set to-do reminder"
 msgstr ""
 
 msgid "Set up"
@@ -56695,34 +55987,16 @@ msgstr ""
 msgid "Settings|All direct and inherited members of the group or project"
 msgstr ""
 
-msgid "Settings|Expire from time of last session activity"
-msgstr ""
-
-msgid "Settings|Expire from time of session creation"
-msgstr ""
-
 msgid "Settings|Expiry notification emails about group and project access tokens within this group should be sent to:"
 msgstr ""
 
 msgid "Settings|Only direct members of the group or project"
 msgstr ""
 
-msgid "Settings|Session duration, in minutes. Restart GitLab to apply changes."
-msgstr ""
-
-msgid "Settings|Session settings"
-msgstr ""
-
-msgid "Settings|Session timeout duration"
-msgstr ""
-
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
 msgstr "Nu se pot încărca setările opțiunilor merge request-urilor. Încercați să reîncărcați pagina."
 
 msgid "Settings|What is experiment?"
-msgstr ""
-
-msgid "Setup guide"
 msgstr ""
 
 msgid "Severity"
@@ -57853,9 +57127,6 @@ msgstr "Mărime"
 msgid "SortOptions|Sort by"
 msgstr ""
 
-msgid "SortOptions|Sort by %{selected}"
-msgstr ""
-
 msgid "SortOptions|Sort direction"
 msgstr "Direcția sortării"
 
@@ -57882,6 +57153,9 @@ msgstr "Sursa"
 
 msgid "Source (branch or tag)"
 msgstr "Sursa (ramură sau etichetă)"
+
+msgid "Source Branch"
+msgstr "Ramura sursă"
 
 msgid "Source IP:"
 msgstr ""
@@ -58114,6 +57388,12 @@ msgstr "Activitatea proiectelor cu stele"
 msgid "Starred projects"
 msgstr "Proiecte cu stele"
 
+msgid "StarredProjectsEmptyState|Visit a project page and press on a star icon. Then, you can find the project on this page."
+msgstr "Vizitați o pagină de proiect și apăsați pe o pictogramă stea. Apoi, puteți găsi proiectul pe această pagină."
+
+msgid "StarredProjectsEmptyState|You don't have starred projects yet."
+msgstr "Nu aveți încă proiecte cu stele."
+
 msgid "Starrers"
 msgstr "Marcatori cu stele"
 
@@ -58231,9 +57511,6 @@ msgstr "Menționați mesajul dvs. pentru a activa"
 msgid "Static Application Security Testing (SAST)"
 msgstr "Testarea statică a securității aplicațiilor (SAST)"
 
-msgid "Static application security testing (SAST)"
-msgstr ""
-
 msgid "Statistics"
 msgstr "Statistici"
 
@@ -58264,12 +57541,6 @@ msgstr "Stare: %{title}"
 msgid "StatusChecks|API to check"
 msgstr ""
 
-msgid "StatusChecks|Edit secret"
-msgstr ""
-
-msgid "StatusChecks|Enter a new value to overwrite the current secret."
-msgstr ""
-
 msgid "StatusChecks|Examples: QA, Security, Performance."
 msgstr ""
 
@@ -58296,9 +57567,6 @@ msgstr "%{failed} a(u) eșuat"
 
 msgid "StatusCheck|%{pending} pending"
 msgstr "%{pending} în așteptare"
-
-msgid "StatusCheck|A secret is currently configured for this status check."
-msgstr ""
 
 msgid "StatusCheck|API to check"
 msgstr "API de verificat"
@@ -58327,6 +57595,9 @@ msgstr ""
 msgid "StatusCheck|Examples: QA, Security."
 msgstr "Exemple: QA, Securitate."
 
+msgid "StatusCheck|External API is already in use by another status check."
+msgstr "API-ul extern este deja utilizat de o altă verificare de stare."
+
 msgid "StatusCheck|External API is already in use."
 msgstr ""
 
@@ -58336,8 +57607,8 @@ msgstr "Nu s-a reușit încărcarea verificărilor de stare"
 msgid "StatusCheck|HMAC Shared Secret"
 msgstr ""
 
-msgid "StatusCheck|Invoke an external API as part of the pipeline."
-msgstr ""
+msgid "StatusCheck|Invoke an external API as part of the pipeline process."
+msgstr "Invocați un API extern ca parte a procesului pipeline."
 
 msgid "StatusCheck|Name already exists."
 msgstr ""
@@ -58351,7 +57622,7 @@ msgstr ""
 msgid "StatusCheck|Please provide a valid URL."
 msgstr ""
 
-msgid "StatusCheck|Provide a shared secret. This secret is used to authenticate requests for a status check using HMAC."
+msgid "StatusCheck|Provide a shared secret to be used when sending a request for a status check to authenticate request using HMAC."
 msgstr ""
 
 msgid "StatusCheck|Service name"
@@ -58378,7 +57649,7 @@ msgstr "Stare de verificat"
 msgid "StatusCheck|Target branch"
 msgstr "Ramura țintă"
 
-msgid "StatusCheck|The specified external API is already in use by another status check."
+msgid "StatusCheck|There is currently a secret configured for this status check."
 msgstr ""
 
 msgid "StatusCheck|URL parameters are hidden for security reasons. For details of URL parameters, see the configuration for the status check service."
@@ -58461,9 +57732,6 @@ msgstr "Etapa 3."
 
 msgid "Step 4."
 msgstr "Etapa 4."
-
-msgid "Step-up auth not successful"
-msgstr ""
 
 msgid "Still loading..."
 msgstr ""
@@ -58572,9 +57840,6 @@ msgstr "Trimiteți căutarea"
 
 msgid "Submit the current review."
 msgstr "Trimiteți recenzia curentă."
-
-msgid "Submit your review"
-msgstr ""
 
 msgid "Submit/save changes"
 msgstr ""
@@ -58848,9 +58113,6 @@ msgstr "Dezactivat cu succes"
 
 msgid "Successfully deleted WebAuthn device."
 msgstr "Dispozitivul WebAuthn a fost înlăturat cu succes."
-
-msgid "Successfully deleted requirement statuses."
-msgstr ""
 
 msgid "Successfully linked ID(s): %{item_ids}."
 msgstr ""
@@ -59452,8 +58714,14 @@ msgstr "Consultați documentația pentru a descoperi toate capacitățile GitLab
 msgid "Target"
 msgstr "Țintă"
 
+msgid "Target Branch"
+msgstr "Ramura țintă"
+
 msgid "Target Path"
 msgstr "Calea de destinație"
+
+msgid "Target Type"
+msgstr ""
 
 msgid "Target branch"
 msgstr "Ramura țintă"
@@ -59482,43 +58750,7 @@ msgstr "Ramura-țintă"
 msgid "Targeted Messages"
 msgstr ""
 
-msgid "Targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Create a new targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Edit targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
-msgid "TargetedMessages|Failed to create targeted message: %{error_message}"
-msgstr ""
-
-msgid "TargetedMessages|Failed to update targeted message: %{error_message}"
-msgstr ""
-
-msgid "TargetedMessages|New targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Select a target type"
-msgstr ""
-
-msgid "TargetedMessages|Target Type"
-msgstr ""
-
-msgid "TargetedMessages|Targeted message was successfully created."
-msgstr ""
-
-msgid "TargetedMessages|Targeted message was successfully updated."
-msgstr ""
-
-msgid "TargetedMessages|The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
-msgstr ""
-
-msgid "TargetedMessages|Upload a csv file for targeted namespaces"
+msgid "Targeted message was successfully created."
 msgstr ""
 
 msgid "Task"
@@ -59956,6 +59188,9 @@ msgstr "Text adăugat în corpul tuturor mesajelor de e-mail. Limita de %{charac
 msgid "Text added to the body of user deactivation email messages. 1000 character limit."
 msgstr ""
 
+msgid "Text style"
+msgstr "Stil de text"
+
 msgid "TextEditor|Plain text editor"
 msgstr ""
 
@@ -60250,6 +59485,9 @@ msgstr "Următoarele elemente NU vor fi exportate:"
 msgid "The following items will be exported:"
 msgstr "Următoarele elemente vor fi exportate:"
 
+msgid "The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
+msgstr ""
+
 msgid "The following personal access token was revoked by an administrator, %{username}."
 msgstr ""
 
@@ -60402,9 +59640,6 @@ msgstr "Mărimea maximă a fișierului în megaocteți pentru artefactele indivi
 
 msgid "The maximum file size is %{size}."
 msgstr "Mărimea maximă a fișierului este %{size}."
-
-msgid "The maximum number of pipeline execution policies allowed per security policy configuration can exceed the limit for the instance. Set to 0 to use instance limit."
-msgstr ""
 
 msgid "The maximum number of tags that a single worker accepts for cleanup. If the number of tags goes above this limit, the list of tags to delete is truncated to this number. To remove this limit, set it to 0."
 msgstr "Numărul maxim de etichete pe care un singur proces de curățare le acceptă pentru curățare. Dacă numărul de etichete depășește această limită, lista de etichete care urmează să fie șterse este trunchiată la acest număr. Pentru a înlătura această limită, setați-o la 0."
@@ -60633,9 +59868,6 @@ msgstr "Utilizatorul pe care încercați să-l aprobați nu este în așteptarea
 
 msgid "The user you are trying to deactivate has been active in the past %{minimum_inactive_days} days and cannot be deactivated"
 msgstr "Utilizatorul pe care încercați să îl dezactivați a fost activ în ultimele %{minimum_inactive_days} (de) zile și nu poate fi dezactivat."
-
-msgid "The value must be a valid JSON array format: [1,2,3] or [{\"key\": \"value\"}]"
-msgstr ""
 
 msgid "The value must contain only numbers."
 msgstr ""
@@ -60910,6 +60142,9 @@ msgstr "A apărut o eroare la preluarea proiectelor"
 msgid "There was an error fetching stage total counts"
 msgstr "A apărut o eroare la preluarea numărului total de etape"
 
+msgid "There was an error fetching the %{replicableType}"
+msgstr "A apărut o eroare la preluarea %{replicableType}"
+
 msgid "There was an error fetching the cancelable jobs."
 msgstr ""
 
@@ -60993,9 +60228,6 @@ msgstr "A apărut o eroare la sincronizarea proiectului %{name}"
 
 msgid "There was an error updating the Maintenance Mode Settings"
 msgstr "A apărut o eroare la actualizarea Setărilor modului de întreținere"
-
-msgid "There was an error updating your display preferences."
-msgstr ""
 
 msgid "There was an error when reseting email token."
 msgstr "A apărut o eroare la resetarea tokenului de e-mail."
@@ -61276,6 +60508,9 @@ msgstr "Această epică nu poate fi adăugată. Ea este deja atribuită epicei p
 msgid "This epic cannot be added. One or more epics would exceed the maximum depth (%{max_depth}) from its most distant ancestor."
 msgstr "Această epică nu poate fi adăugată. Una sau mai multe epice ar depăși adâncimea maximă (%{max_depth}) de la strămoșul cel mai îndepărtat."
 
+msgid "This epic does not exist or you don't have sufficient permission."
+msgstr "Această epică nu există sau nu aveți permisiunea suficientă."
+
 msgid "This feature requires local storage to be enabled"
 msgstr "Această caracteristică necesită ca stocarea locală să fie activată"
 
@@ -61390,10 +60625,10 @@ msgstr ""
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr "Aceasta este o caracteristică experimentală dezvoltată de GitLab Incubation Engineering."
 
-msgid "This is really just a warning"
+msgid "This is mandatory and must be defined."
 msgstr ""
 
-msgid "This is required and must be defined."
+msgid "This is really just a warning"
 msgstr ""
 
 msgid "This is some information. %{linkStart}Learn more%{linkEnd}."
@@ -61588,7 +60823,7 @@ msgstr ""
 msgid "This page is unavailable because you are not allowed to read information across multiple projects."
 msgstr "Această pagină nu este disponibilă deoarece nu aveți permisiunea de a citi informații în mai multe proiecte."
 
-msgid "This parent item does not exist or you don't have sufficient permission."
+msgid "This parent does not exist or you don't have sufficient permission."
 msgstr ""
 
 msgid "This pipeline makes use of a predefined CI/CD configuration enabled by %{strongStart}Auto DevOps.%{strongEnd}"
@@ -61655,6 +60890,9 @@ msgid "This project is archived and cannot be commented on."
 msgstr "Acest proiect este arhivat și nu poate fi comentat."
 
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
+msgstr ""
+
+msgid "This project is hidden because its creator has been banned"
 msgstr ""
 
 msgid "This project is licensed under the %{strong_start}%{license_name}%{strong_end}."
@@ -61900,9 +61138,6 @@ msgstr "Urmărirea timpului"
 msgid "Time tracking report"
 msgstr "Raport de urmărire a timpului"
 
-msgid "Time unit"
-msgstr ""
-
 msgid "Time until first merge request"
 msgstr "Timp până la primul merge request"
 
@@ -62011,85 +61246,85 @@ msgstr ""
 msgid "TimeTracking|View time tracking report"
 msgstr ""
 
-msgid "Timeago|%s day ago"
+msgid "Timeago|1 day ago"
 msgid_plural "Timeago|%s days ago"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s day remaining"
+msgid "Timeago|1 day remaining"
 msgid_plural "Timeago|%s days remaining"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s hour ago"
+msgid "Timeago|1 hour ago"
 msgid_plural "Timeago|%s hours ago"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s hour remaining"
+msgid "Timeago|1 hour remaining"
 msgid_plural "Timeago|%s hours remaining"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s minute ago"
+msgid "Timeago|1 minute ago"
 msgid_plural "Timeago|%s minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s minute remaining"
+msgid "Timeago|1 minute remaining"
 msgid_plural "Timeago|%s minutes remaining"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s month ago"
+msgid "Timeago|1 month ago"
 msgid_plural "Timeago|%s months ago"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s month remaining"
+msgid "Timeago|1 month remaining"
 msgid_plural "Timeago|%s months remaining"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s second ago"
+msgid "Timeago|1 second ago"
 msgid_plural "Timeago|%s seconds ago"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s second remaining"
+msgid "Timeago|1 second remaining"
 msgid_plural "Timeago|%s seconds remaining"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s week ago"
+msgid "Timeago|1 week ago"
 msgid_plural "Timeago|%s weeks ago"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s week remaining"
+msgid "Timeago|1 week remaining"
 msgid_plural "Timeago|%s weeks remaining"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s year ago"
+msgid "Timeago|1 year ago"
 msgid_plural "Timeago|%s years ago"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|%s year remaining"
+msgid "Timeago|1 year remaining"
 msgid_plural "Timeago|%s years remaining"
 msgstr[0] ""
 msgstr[1] ""
@@ -62098,43 +61333,43 @@ msgstr[2] ""
 msgid "Timeago|Past due"
 msgstr "Depășit"
 
-msgid "Timeago|in %s day"
+msgid "Timeago|in 1 day"
 msgid_plural "Timeago|in %s days"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|in %s hour"
+msgid "Timeago|in 1 hour"
 msgid_plural "Timeago|in %s hours"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|in %s minute"
+msgid "Timeago|in 1 minute"
 msgid_plural "Timeago|in %s minutes"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|in %s month"
+msgid "Timeago|in 1 month"
 msgid_plural "Timeago|in %s months"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|in %s second"
+msgid "Timeago|in 1 second"
 msgid_plural "Timeago|in %s seconds"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|in %s week"
+msgid "Timeago|in 1 week"
 msgid_plural "Timeago|in %s weeks"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-msgid "Timeago|in %s year"
+msgid "Timeago|in 1 year"
 msgid_plural "Timeago|in %s years"
 msgstr[0] ""
 msgstr[1] ""
@@ -62145,9 +61380,6 @@ msgstr "chiar acum"
 
 msgid "Timeago|right now"
 msgstr "chiar acum"
-
-msgid "Timeframe cannot exceed %{limit} years for work item queries"
-msgstr ""
 
 msgid "Timeline"
 msgstr ""
@@ -62524,6 +61756,9 @@ msgstr "Nu s-a putut îmbina"
 msgid "Todos|Design"
 msgstr "Design"
 
+msgid "Todos|Directly addressed"
+msgstr ""
+
 msgid "Todos|Done"
 msgstr ""
 
@@ -62532,6 +61767,9 @@ msgstr ""
 
 msgid "Todos|Due today"
 msgstr ""
+
+msgid "Todos|Epic"
+msgstr "Epică"
 
 msgid "Todos|Failed adding todo. Try again later."
 msgstr ""
@@ -62567,7 +61805,7 @@ msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr "Nu-i așa că o listă De-Făcut goală este frumoasă?"
 
 msgid "Todos|Issue"
-msgstr ""
+msgstr "Problemă"
 
 msgid "Todos|It's how you always know what to work on next."
 msgstr "În acest fel știți totdeauna la ce să lucrați în continuare."
@@ -62755,9 +61993,6 @@ msgstr ""
 msgid "Todos|Until later today"
 msgstr ""
 
-msgid "Todos|Until next week"
-msgstr ""
-
 msgid "Todos|Until tomorrow"
 msgstr ""
 
@@ -62774,6 +62009,9 @@ msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr ""
 
 msgid "Todos|Wiki page"
+msgstr ""
+
+msgid "Todos|Work item"
 msgstr ""
 
 msgid "Todos|You"
@@ -63679,9 +62917,6 @@ msgstr "URL-ul sau ID-ul solicitării"
 msgid "UTC"
 msgstr "UTC"
 
-msgid "Ultimate"
-msgstr ""
-
 msgid "Unable to apply suggestions to a deleted line."
 msgstr "Nu se pot aplica sugestii la o linie ștearsă."
 
@@ -63951,9 +63186,6 @@ msgstr "Necunoscut"
 
 msgid "Unknown Error"
 msgstr "Eroare necunoscută"
-
-msgid "Unknown error"
-msgstr ""
 
 msgid "Unknown format"
 msgstr "Format necunoscut"
@@ -64269,6 +63501,9 @@ msgstr "Încărcați un fișier nou"
 
 msgid "Upload a certificate for your domain with all intermediates"
 msgstr "Încărcați un certificat pentru domeniul dvs cu toți intermediarii"
+
+msgid "Upload a csv file for targeted namespaces"
+msgstr ""
 
 msgid "Upload a private key for your certificate"
 msgstr "Încărcați o cheie privată pentru certificatul d-voastră"
@@ -64705,7 +63940,7 @@ msgstr ""
 msgid "Use .gitlab-ci.yml"
 msgstr "Utilizați .gitlab-ci.yml"
 
-msgid "Use Amazon Q to streamline development workflow and project upgrades"
+msgid "Use Amazon Q to streamline development workflow and project upgrades (Beta)"
 msgstr ""
 
 msgid "Use CRON syntax. %{linkStart}Learn more.%{linkEnd}"
@@ -65162,9 +64397,6 @@ msgid "UserMapping|Placeholder %{name} (@%{username}) was kept as a placeholder.
 msgstr ""
 
 msgid "UserMapping|Placeholder deleted"
-msgstr ""
-
-msgid "UserMapping|Placeholder top-level group:"
 msgstr ""
 
 msgid "UserMapping|Placeholder user"
@@ -66139,20 +65371,11 @@ msgstr "Vizualizați cea mai recentă implementare de succes în acest mediu"
 msgid "View trigger token usage examples"
 msgstr ""
 
-msgid "View tutorial"
-msgstr ""
-
 msgid "View usage details"
 msgstr "Vizualizați detaliile de utilizare"
 
 msgid "View users statistics"
 msgstr "Vizualizați statisticile utilizatorilor"
-
-msgid "View your group: %{group_url}"
-msgstr ""
-
-msgid "View your project: %{project_url}"
-msgstr ""
 
 msgid "Viewed"
 msgstr "Vizualizat"
@@ -66165,18 +65388,6 @@ msgstr ""
 
 msgid "Violation"
 msgstr "Încălcare"
-
-msgid "VirtualRegistries|API endpoints rate limit"
-msgstr ""
-
-msgid "VirtualRegistries|Configure Virtual Registries settings."
-msgstr ""
-
-msgid "VirtualRegistries|Virtual Registries"
-msgstr ""
-
-msgid "VirtualRegistry|Virtual registries"
-msgstr ""
 
 msgid "Visibility"
 msgstr ""
@@ -66284,9 +65495,6 @@ msgid "Vulnerabilities|This link will expire in %{number} days."
 msgstr ""
 
 msgid "Vulnerabilities|Vulnerability report export"
-msgstr ""
-
-msgid "Vulnerabilities|changed vulnerability status to Needs Triage because it was redetected in pipeline %{pipeline_link}"
 msgstr ""
 
 msgid "Vulnerability"
@@ -66727,9 +65935,6 @@ msgstr "Resurse de reproducere"
 msgid "Vulnerability|Request/Response"
 msgstr "Solicitare/Răspuns"
 
-msgid "Vulnerability|Resolve the vulnerability in these dependencies to see additional paths. GitLab shows a maximum of 20 dependency paths per vulnerability."
-msgstr ""
-
 msgid "Vulnerability|Scanner:"
 msgstr ""
 
@@ -66761,9 +65966,6 @@ msgid "Vulnerability|Something went wrong while trying to get the source file."
 msgstr ""
 
 msgid "Vulnerability|Stacktrace snippet:"
-msgstr ""
-
-msgid "Vulnerability|Static reachability is a factor of dependencies (and the relevant CVEs) which indicates that there is a high probability that the package is in use, and therefore the risk of it is higher."
 msgstr ""
 
 msgid "Vulnerability|Status"
@@ -66832,13 +66034,7 @@ msgstr ""
 msgid "Vulnerability|What is EPSS?"
 msgstr ""
 
-msgid "Vulnerability|What is Reachability?"
-msgstr ""
-
 msgid "Vulnerability|What is code flow?"
-msgstr ""
-
-msgid "Vulnerability|circular dependency"
 msgstr ""
 
 msgid "Vulnerability|code_flow"
@@ -66860,9 +66056,6 @@ msgid "Waiting for approvals"
 msgstr ""
 
 msgid "Waiting for assignee"
-msgstr ""
-
-msgid "Waiting for author or assignee"
 msgstr ""
 
 msgid "Waiting for merge (open and assigned)"
@@ -66968,6 +66161,9 @@ msgid "We've noticed an unusually high storage usage on %{project_name}"
 msgstr ""
 
 msgid "We've noticed an unusually high storage usage on %{strong_start}%{project_name}%{strong_end}"
+msgstr ""
+
+msgid "Web"
 msgstr ""
 
 msgid "Web IDE"
@@ -67159,9 +66355,6 @@ msgstr "Evenimente de desfășurare"
 msgid "Webhooks|Description (optional)"
 msgstr ""
 
-msgid "Webhooks|Disabled"
-msgstr ""
-
 msgid "Webhooks|Do not show sensitive data such as tokens in the UI."
 msgstr "Nu afișați date sensibile, cum ar fi tokenurile, în UI."
 
@@ -67173,6 +66366,12 @@ msgstr ""
 
 msgid "Webhooks|Enable SSL verification"
 msgstr "Activați verificarea SSL"
+
+msgid "Webhooks|Failed to connect"
+msgstr "Nu s-a reușit conectarea"
+
+msgid "Webhooks|Fails to connect"
+msgstr "Nu se conectează"
 
 msgid "Webhooks|Feature flag events"
 msgstr "Evenimentele Feature Flag"
@@ -67234,9 +66433,6 @@ msgstr ""
 msgid "Webhooks|Project or group access token events"
 msgstr ""
 
-msgid "Webhooks|Rate limited"
-msgstr ""
-
 msgid "Webhooks|Regular expression"
 msgstr "Expresie regulată"
 
@@ -67276,9 +66472,6 @@ msgstr ""
 msgid "Webhooks|Tag push events"
 msgstr "Evenimente de push de etichete"
 
-msgid "Webhooks|Temporarily disabled"
-msgstr ""
-
 msgid "Webhooks|The URL must be percent-encoded if it contains one or more special characters."
 msgstr ""
 
@@ -67288,10 +66481,10 @@ msgstr ""
 msgid "Webhooks|The secret token is cleared on save unless it is updated."
 msgstr ""
 
-msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failure_count} times consecutively and has been disabled. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
+msgid "Webhooks|The webhook %{help_link_start}failed to connect%{help_link_end} and is scheduled to retry in %{retry_time}. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
 msgstr ""
 
-msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failure_count} times consecutively and is disabled for %{retry_time}. To re-enable the webhook earlier, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
+msgid "Webhooks|The webhook failed to connect and is now disabled. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
 msgstr ""
 
 msgid "Webhooks|Trigger"
@@ -67309,11 +66502,14 @@ msgstr ""
 msgid "Webhooks|Webhook disabled"
 msgstr "Webhook dezactivat"
 
+msgid "Webhooks|Webhook failed to connect"
+msgstr "Webhook-ul nu a reușit să se conecteze"
+
+msgid "Webhooks|Webhook fails to connect"
+msgstr "Webhook-ul nu reușește să se conecteze"
+
 msgid "Webhooks|Webhook rate limit has been reached"
 msgstr "Limita ratei webhook-ului a fost atinsă"
-
-msgid "Webhooks|Webhook temporarily disabled"
-msgstr ""
 
 msgid "Webhooks|Webhooks for %{root_namespace} are now disabled because they've been triggered more than %{limit} times per minute. These webhooks are re-enabled automatically in the next minute."
 msgstr ""
@@ -67380,9 +66576,6 @@ msgstr ""
 
 msgid "Welcome, %{name}!"
 msgstr "Bine ați venit, %{name}!"
-
-msgid "We’ve introduced improvements to issues and epics such as the ability to view full details from within lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
 
 msgid "We’ve introduced improvements to issues and epics, such as the ability to view full details from lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr ""
@@ -67825,6 +67018,9 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit} items"
 msgstr ""
 
+msgid "Work item %{work_item_reference} has already been added to parent %{parent_reference}."
+msgstr ""
+
 msgid "Work item not supported"
 msgstr ""
 
@@ -67835,9 +67031,6 @@ msgid "Work items"
 msgstr ""
 
 msgid "WorkItemCustomFields|Failed to load custom fields."
-msgstr ""
-
-msgid "WorkItemCustomFields|Options could not be loaded for field: %{customFieldName}. Please try again."
 msgstr ""
 
 msgid "WorkItemCustomFields|Options could not be loaded for field: %{dropdownLabel}. Please try again."
@@ -67874,18 +67067,6 @@ msgid "WorkItemCustomField|Type"
 msgstr ""
 
 msgid "WorkItemCustomField|Use on"
-msgstr ""
-
-msgid "WorkItemStatus|%{status_name} is not a valid status for this item."
-msgstr ""
-
-msgid "WorkItemStatus|Set status"
-msgstr ""
-
-msgid "WorkItemStatus|Set status to %{status_name}."
-msgstr ""
-
-msgid "WorkItemStatus|Status set to %{status_name}."
 msgstr ""
 
 msgid "WorkItems|An error occurred while fetching children"
@@ -68359,9 +67540,6 @@ msgstr ""
 msgid "WorkItem|No child items are currently open."
 msgstr ""
 
-msgid "WorkItem|No custom fields have been archived. Archive custom fields to remove them from active work items while preserving their data."
-msgstr ""
-
 msgid "WorkItem|No items"
 msgstr ""
 
@@ -68650,9 +67828,6 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} will be closed when the following is merged."
 msgstr ""
 
-msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
-msgstr ""
-
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
 msgstr "Acest element de lucru este indisponibil. Fie nu există, fie nu aveți permisiunea de a-l vizualiza."
 
@@ -68792,9 +67967,6 @@ msgid "WorkItem|the following items"
 msgstr ""
 
 msgid "WorkItem|ticket"
-msgstr ""
-
-msgid "Workflow"
 msgstr ""
 
 msgid "Workspaces"
@@ -69080,9 +68252,6 @@ msgid "Write milestone description..."
 msgstr "Scrieți descrierea obiectivului..."
 
 msgid "Write milestone description…"
-msgstr ""
-
-msgid "Write with GitLab Duo"
 msgstr ""
 
 msgid "Write your release notes or drag your files here…"
@@ -69832,8 +69001,8 @@ msgstr ""
 msgid "You will only receive notifications for items you have participated in and the events you choose"
 msgstr ""
 
-msgid "You will receive notifications for most activity"
-msgstr ""
+msgid "You will receive notifications for any activity"
+msgstr "Veți primi notificări pentru orice activitate"
 
 msgid "You will receive notifications only for comments in which you were @mentioned"
 msgstr "Veți primi notificări doar pentru comentariile în care ați fost @menționat."
@@ -70003,6 +69172,9 @@ msgstr "Exportul raportului CSV al lanțului de custodie pentru grupul %{group_n
 msgid "Your Contributed Projects (default)"
 msgstr ""
 
+msgid "Your DevOps Reports give an overview of how you are using GitLab from a feature perspective. Use them to view how you compare with other organizations, and how your teams compare against each other."
+msgstr "Your DevOps Reports give an overview of how you are using GitLab from a feature perspective. Use them to view how you compare with other organizations, and how your teams compare against each other."
+
 msgid "Your Free top-level group, %{group_name}, has more than %{free_users_limit} users and uses more than %{free_storage_limit} of data. After usage limits are applied to Free top-level groups, projects in this group will be in a %{read_only_link_start}read-only state%{link_end}. To ensure that your group does not become read-only, you should contact a user with the Owner role for this group to upgrade to a paid tier, or manage your usage. %{faq_link_start}Learn more%{link_end} about the upcoming storage limits."
 msgstr ""
 
@@ -70111,6 +69283,9 @@ msgstr ""
 msgid "Your applications"
 msgstr ""
 
+msgid "Your assigned merge requests that are waiting for approvals, and reviews you have requested changes for."
+msgstr ""
+
 msgid "Your authorized applications"
 msgstr "Aplicațiile dvs. autorizate"
 
@@ -70168,9 +69343,6 @@ msgstr[0] "Grupul dvs. gratuit este acum limitat la %d membru"
 msgstr[1] "Grupul dvs. gratuit este acum limitat la %d membri"
 msgstr[2] "Grupul dvs. gratuit este acum limitat la %d de membri"
 
-msgid "Your group %{group_name} has been marked for deletion and will be removed in %{days}."
-msgstr ""
-
 msgid "Your instance has %{remaining_user_count} users remaining of the %{total_user_count} in your subscription. When there are no more seats, users cannot be invited or added to the instance."
 msgstr ""
 
@@ -70210,16 +69382,7 @@ msgstr ""
 msgid "Your membership will expire in %{days_to_expire} days"
 msgstr ""
 
-msgid "Your merge requests"
-msgstr ""
-
 msgid "Your merge requests have a new homepage!"
-msgstr ""
-
-msgid "Your merge requests that are waiting for approvals."
-msgstr ""
-
-msgid "Your merge requests with approvals by all assigned reviewers."
 msgstr ""
 
 msgid "Your name"
@@ -70228,10 +69391,7 @@ msgstr "Numele dvs."
 msgid "Your namespace has used all the seats in your subscription and users can no longer be invited or added to the namespace."
 msgstr ""
 
-msgid "Your namespace storage is full"
-msgstr ""
-
-msgid "Your namespace storage is full. This merge request cannot be merged."
+msgid "Your namespace storage is full. This merge request cannot be merged. To continue, %{link_start}manage your storage usage%{link_end}."
 msgstr ""
 
 msgid "Your new %{accessTokenType}"
@@ -70261,9 +69421,6 @@ msgstr "Tokenurile dvs. de acces personal vor expira în %{days_to_expire} zile 
 msgid "Your profile"
 msgstr "Profilul d-voastră"
 
-msgid "Your project %{project_name} has been marked for deletion and will be removed in %{days}."
-msgstr ""
-
 msgid "Your projects"
 msgstr "Proiectele dvs."
 
@@ -70289,12 +69446,6 @@ msgid "Your requirements will be imported in the background. After it's finished
 msgstr "Cerințele dvs. vor fi importate în fundal. După terminare, veți primi un e-mail de confirmare."
 
 msgid "Your resource access tokens will expire in %{days_to_expire} or less"
-msgstr ""
-
-msgid "Your review"
-msgstr ""
-
-msgid "Your reviews you've requested changes for or commented on."
 msgstr ""
 
 msgid "Your search didn't match any commits. Try a different query."
@@ -71137,9 +70288,6 @@ msgstr "creat(ă) de"
 msgid "created pipeline for commit %{linkStart}%{shortId}%{linkEnd}"
 msgstr ""
 
-msgid "custom_roles licensed feature must be available"
-msgstr ""
-
 msgid "daily"
 msgstr "zilnic"
 
@@ -71160,12 +70308,6 @@ msgid_plural "days"
 msgstr[0] "zi"
 msgstr[1] "zile"
 msgstr[2] "de zile"
-
-msgid "day of the month"
-msgid_plural "days of the month"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
 
 msgid "days"
 msgstr "zile"
@@ -72061,9 +71203,6 @@ msgstr ""
 msgid "mrWidget|To change this default message, edit the template for squash commit messages. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "mrWidget|To continue, %{docLinkStart}manage your storage usage%{docLinkEnd}."
-msgstr ""
-
 msgid "mrWidget|View merge train details."
 msgstr ""
 
@@ -72181,12 +71320,6 @@ msgstr ""
 msgid "must be owned by the user's enterprise group"
 msgstr ""
 
-msgid "must be present when package revision exists"
-msgstr ""
-
-msgid "must be present when recipe revision exists"
-msgstr ""
-
 msgid "must be set for a project namespace"
 msgstr "trebuie să fie setat pentru un spațiu de nume de proiect"
 
@@ -72203,15 +71336,6 @@ msgid "must belong to same project of its requirement object."
 msgstr ""
 
 msgid "must belong to same project of the work item."
-msgstr ""
-
-msgid "must belong to the compliance requirement."
-msgstr ""
-
-msgid "must belong to the same compliance requirement."
-msgstr ""
-
-msgid "must belong to the same namespace."
 msgstr ""
 
 msgid "must contain only a discord user ID."
@@ -72236,9 +71360,6 @@ msgid "must match %{association}.project_id"
 msgstr "trebuie să corespundă cu %{association}.project_id"
 
 msgid "must match one of the following file types: %{extension_list}"
-msgstr ""
-
-msgid "must match the bulk import organization's ID"
 msgstr ""
 
 msgid "must match the parent organization's ID"
@@ -72626,9 +71747,6 @@ msgid "should be greater than or equal to %{access} inherited membership from gr
 msgstr "ar trebui să fie mai mare sau egal cu cel de %{access} moștenit de la grupul %{group_name}"
 
 msgid "should have length between 16 to 24 characters."
-msgstr ""
-
-msgid "should have the compliance requirement's framework applied to it."
 msgstr ""
 
 msgid "should use only one of: %{requirements}"

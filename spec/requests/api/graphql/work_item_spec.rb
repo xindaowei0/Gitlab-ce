@@ -20,9 +20,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       last_edited_at: 1.day.ago,
       last_edited_by: guest,
       user_agent_detail: create(:user_agent_detail)
-    ).tap do |work_item|
-      create_list(:discussion_note_on_issue, 3, noteable: work_item, project: project)
-    end
+    )
   end
 
   let_it_be(:child_item1) { create(:work_item, :task, project: project, id: 1200) }
@@ -89,12 +87,10 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         'state' => "OPEN",
         'title' => work_item.title,
         'confidential' => work_item.confidential,
-        'userDiscussionsCount' => 3,
         'workItemType' => hash_including('id' => work_item.work_item_type.to_gid.to_s),
         'reference' => work_item.to_reference,
         'createNoteEmail' => work_item_email,
         'archived' => false,
-        'hidden' => false,
         'userPermissions' => hash_including(
           'readWorkItem' => true,
           'updateWorkItem' => true,
@@ -613,7 +609,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               ... on WorkItemWidgetAwardEmoji {
                 upvotes
                 downvotes
-                newCustomEmojiPath
                 awardEmoji {
                   nodes {
                     name
@@ -632,7 +627,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                 'type' => 'AWARD_EMOJI',
                 'upvotes' => work_item.upvotes,
                 'downvotes' => work_item.downvotes,
-                'newCustomEmojiPath' => Gitlab::Routing.url_helpers.new_group_custom_emoji_path(group),
                 'awardEmoji' => {
                   'nodes' => match_array(
                     [emoji, upvote, downvote].map { |e| { 'name' => e.name } }
@@ -996,7 +990,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
           notes = graphql_dig_at(notes_widget['discussions'], :nodes).flat_map { |d| d['notes']['nodes'] }
 
-          expect(notes).to include(
+          expect(notes).to contain_exactly(
             hash_including('maxAccessLevelOfAuthor' => 'Developer', 'authorIsContributor' => false)
           )
         end
@@ -1008,7 +1002,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
           all_widgets = graphql_dig_at(work_item_data, :widgets)
           notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          note = graphql_dig_at(notes_widget['notes'], :nodes).last
+          note = graphql_dig_at(notes_widget['notes'], :nodes).first
 
           expect(note).to include(
             'id' => latest_note.to_gid.to_s,
@@ -1387,7 +1381,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               ... on WorkItemWidgetDevelopment {
                 willAutoCloseByMergeRequest
                 closingMergeRequests {
-                  count
                   nodes {
                     id
                     fromMrDescription
@@ -1432,7 +1425,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   'type' => 'DEVELOPMENT',
                   'willAutoCloseByMergeRequest' => true,
                   'closingMergeRequests' => {
-                    'count' => 2,
                     'nodes' => containing_exactly(
                       hash_including(
                         'id' => mr_closing_issue1.to_gid.to_s,

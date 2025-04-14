@@ -22,7 +22,7 @@
 .rd-app-body {
   display: flex;
 
-  @include media-breakpoint-down(constants.$app-vertical-breakpoint) {
+  @include media-breakpoint-down(sm) {
     flex-direction: column;
   }
 }
@@ -31,34 +31,19 @@
   flex: 1 0;
 }
 
-// override .code styles because we can't apply .code directly on the diff file code class
-// because diff files are unaware of the current user
-.rd-app-code-theme.code {
-  background: transparent !important;
-}
-
-.rd-app-diffs-list {
-  transition: opacity 0.2s;
-}
-
-.rd-app-diffs-list[data-loading] {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
 .rd-app-sidebar {
   top: var(--rd-app-sticky-top-with-padding) !important;
   width: 320px;
   flex: none;
   box-sizing: content-box;
 
-  @include media-breakpoint-up(constants.$app-vertical-breakpoint) {
+  @include media-breakpoint-up(sm) {
     $drag-handle-width: 4px;
     padding-right: calc($gl-spacing-scale-4 + $drag-handle-width / 2);
     margin-right: calc($gl-spacing-scale-4 - $drag-handle-width / 2);
   }
 
-  @include media-breakpoint-down(constants.$app-vertical-breakpoint) {
+  @include media-breakpoint-down(sm) {
     flex: 1;
     margin: 0;
     // override .diff-tree-list, remove when fully switched to Rapid Diffs

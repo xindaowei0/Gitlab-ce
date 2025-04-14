@@ -131,7 +131,8 @@ describe('Settings Panel', () => {
     findContainerRegistrySettings().findComponent(GlSprintf);
   const findContainerRegistryAccessLevelInput = () =>
     wrapper.find('[name="project[project_feature_attributes][container_registry_access_level]"]');
-  const findPackageAccessLevel = () => wrapper.findByTestId('package-registry-access-level');
+  const findPackageAccessLevel = () =>
+    wrapper.find('[data-testid="package-registry-access-level"]');
   const findPackageRegistryEnabledInput = () => wrapper.find('[name="package_registry_enabled"]');
   const findPackageRegistryAccessLevelHiddenInput = () =>
     wrapper.find(
@@ -919,13 +920,6 @@ describe('Settings Panel', () => {
     });
 
     describe('Auto review settings', () => {
-      it('hides auto review toggle within Duo settings when Amazon Q is not available', () => {
-        wrapper = mountComponent({ amazonQAvailable: false });
-
-        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
-        expect(autoReviewToggle.exists()).toBe(false);
-      });
-
       it('shows auto review toggle within Duo settings', () => {
         wrapper = mountComponent({ amazonQAvailable: true });
 

@@ -1,11 +1,12 @@
 <script>
-import { GlAlert, GlButton, GlSprintf } from '@gitlab/ui';
+import { GlAlert, GlSprintf } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import { __, s__ } from '~/locale';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 
 export default {
   name: 'InputsAdoptionBanner',
-  components: { GlAlert, GlButton, GlSprintf, UserCalloutDismisser },
+  components: { GlAlert, GlSprintf, UserCalloutDismisser },
   inputsDocsPath: helpPagePath('ci/yaml/inputs'),
   inject: ['canViewPipelineEditor', 'pipelineEditorPath'],
   props: {
@@ -18,6 +19,16 @@ export default {
     showPipelineEditorButton() {
       return this.canViewPipelineEditor && this.pipelineEditorPath;
     },
+    alertProps() {
+      return {
+        secondaryButtonText: __('Learn more'),
+        secondaryButtonLink: this.$options.inputsDocsPath,
+        ...(this.showPipelineEditorButton && {
+          primaryButtonText: s__('Pipelines|Go to the pipeline editor'),
+          primaryButtonLink: this.pipelineEditorPath,
+        }),
+      };
+    },
   },
 };
 </script>
@@ -25,7 +36,13 @@ export default {
 <template>
   <user-callout-dismisser :feature-name="featureName">
     <template #default="{ dismiss, shouldShowCallout }">
-      <gl-alert v-if="shouldShowCallout" variant="tip" class="gl-my-4" @dismiss="dismiss">
+      <gl-alert
+        v-if="shouldShowCallout"
+        variant="tip"
+        class="gl-my-4"
+        v-bind="alertProps"
+        @dismiss="dismiss"
+      >
         <gl-sprintf
           :message="
             s__(
@@ -37,19 +54,6 @@ export default {
             <code>{{ content }}</code>
           </template>
         </gl-sprintf>
-        <div class="gl-mt-4 gl-flex gl-gap-3">
-          <gl-button
-            v-if="showPipelineEditorButton"
-            :href="pipelineEditorPath"
-            category="secondary"
-            variant="confirm"
-          >
-            {{ __('Go to the pipeline editor') }}
-          </gl-button>
-          <gl-button :href="$options.inputsDocsPath" category="secondary" target="_blank">
-            {{ __('Learn more') }}
-          </gl-button>
-        </div>
       </gl-alert>
     </template>
   </user-callout-dismisser>
