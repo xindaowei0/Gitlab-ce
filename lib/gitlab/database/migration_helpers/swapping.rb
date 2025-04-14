@@ -14,6 +14,17 @@ module Gitlab
             column1: column1,
             column2: column2
           ).execute
+
+          change = {
+            table: table,
+            schema: connection.current_schema,
+            operation: {
+              identifier: 'swap_columns',
+              column1: column1,
+              column2: column2
+            }.compact
+          }
+          puts Gitlab::Json.pretty_generate(change) # rubocop: disable  Rails/Output -- test
         end
 
         def swap_columns_default(table, column1, column2)

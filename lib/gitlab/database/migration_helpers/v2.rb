@@ -5,6 +5,7 @@ module Gitlab
     module MigrationHelpers
       module V2
         include Gitlab::Database::MigrationHelpers
+        prepend Gitlab::Database::MigrationHelpers::SiphonSchemaWriter
         # Creates a new table, optionally allowing the caller to add text limit constraints to the table.
         # This method only extends Rails' `create_table` method
         #
