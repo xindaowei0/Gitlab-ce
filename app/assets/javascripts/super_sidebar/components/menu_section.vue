@@ -119,8 +119,9 @@ export default {
     <hr v-if="separated" aria-hidden="true" class="gl-mx-4 gl-my-2" />
     <button
       :id="`menu-section-button-${itemId}`"
-      class="super-sidebar-nav-item gl-relative gl-mb-2 gl-flex gl-min-h-7 gl-w-full gl-appearance-none gl-items-center gl-gap-3 gl-rounded-base gl-border-0 gl-bg-transparent gl-px-3 gl-py-2 gl-text-left !gl-text-default !gl-no-underline focus:gl-focus"
+      class="super-sidebar-nav-item gl-relative gl-mb-2 gl-flex gl-w-full gl-appearance-none gl-items-center gl-gap-3 gl-rounded-base gl-border-0 gl-bg-transparent gl-px-3 gl-py-2 gl-text-left !gl-text-default !gl-no-underline focus:gl-focus"
       :class="computedLinkClasses"
+      style="font-size: 13px !important"
       data-testid="menu-section-button"
       :data-qa-section-name="item.title"
       v-bind="buttonProps"
@@ -144,7 +145,10 @@ export default {
         </slot>
       </span>
 
-      <span class="gl-truncate-end gl-grow gl-text-default">
+      <span
+        class="gl-truncate-end gl-grow gl-text-default"
+        style="font-weight: 350; font-size: 13px !important"
+      >
         {{ item.title }}
       </span>
 

@@ -235,8 +235,9 @@ export default {
       :is="navItemLinkComponent"
       #default="{ isActive }"
       v-bind="linkProps"
-      class="super-sidebar-nav-item show-on-focus-or-hover--control hide-on-focus-or-hover--control gl-relative gl-mb-1 gl-flex gl-min-h-7 gl-items-center gl-gap-3 gl-py-2 !gl-text-default !gl-no-underline focus:gl-focus"
+      class="super-sidebar-nav-item show-on-focus-or-hover--control hide-on-focus-or-hover--control gl-relative gl-mb-2 gl-flex gl-items-center gl-gap-3 gl-py-2 !gl-text-default !gl-no-underline focus:gl-focus"
       :class="computedLinkClasses"
+      style="font-size: 13px !important"
       data-testid="nav-item-link"
       :aria-label="item.title"
       @nav-link-click="$emit('nav-link-click')"
@@ -278,10 +279,15 @@ export default {
       <div
         class="gl-grow gl-text-default gl-break-anywhere"
         :class="{ 'gl-w-max': isFlyout }"
+        style="font-weight: 350; font-size: 13px !important"
         data-testid="nav-item-link-label"
       >
         {{ item.title }}
-        <div v-if="item.subtitle" class="gl-truncate-end gl-text-sm gl-text-subtle">
+        <div
+          v-if="item.subtitle"
+          class="gl-truncate-end gl-text-subtle"
+          style="font-size: 13px !important"
+        >
           {{ item.subtitle }}
         </div>
       </div>
