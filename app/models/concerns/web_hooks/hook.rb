@@ -14,20 +14,21 @@ module WebHooks
     included do
       include Sortable
       include WebHooks::AutoDisabling
+      include Gitlab::EncryptedAttribute
 
       attr_encrypted :token,
         mode: :per_attribute_iv,
         algorithm: 'aes-256-gcm',
-        key: Settings.attr_encrypted_db_key_base_32
+        key: :db_key_base_32
 
       attr_encrypted :url,
         mode: :per_attribute_iv,
         algorithm: 'aes-256-gcm',
-        key: Settings.attr_encrypted_db_key_base_32
+        key: :db_key_base_32
 
       attr_encrypted :url_variables,
         mode: :per_attribute_iv,
-        key: Settings.attr_encrypted_db_key_base_32,
+        key: :db_key_base_32,
         algorithm: 'aes-256-gcm',
         marshal: true,
         marshaler: ::Gitlab::Json,
@@ -36,7 +37,7 @@ module WebHooks
 
       attr_encrypted :custom_headers,
         mode: :per_attribute_iv,
-        key: Settings.attr_encrypted_db_key_base_32,
+        key: :db_key_base_32,
         algorithm: 'aes-256-gcm',
         marshal: true,
         marshaler: ::Gitlab::Json,

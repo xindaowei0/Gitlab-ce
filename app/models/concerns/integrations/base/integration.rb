@@ -454,6 +454,8 @@ module Integrations
         include Integrations::ResetSecretFields
         include FromUnion
         include EachBatch
+        include Gitlab::EncryptedAttribute
+
         extend SafeFormatHelper
         extend ::Gitlab::Utils::Override
 
@@ -462,7 +464,7 @@ module Integrations
 
         attr_encrypted :properties,
           mode: :per_attribute_iv,
-          key: Settings.attr_encrypted_db_key_base_32,
+          key: :db_key_base_32,
           algorithm: 'aes-256-gcm',
           marshal: true,
           marshaler: ::Gitlab::Json,
