@@ -85,7 +85,7 @@ export default {
       return [
         {
           text: s__('PipelineCharts|All branches'),
-          value: '', // use '' to represent no value selected, as GlCollapsibleListbox does not accept null as a valid value
+          value: null,
         },
         ...this.branchesOptions.map((branch) => ({
           text: branch,
