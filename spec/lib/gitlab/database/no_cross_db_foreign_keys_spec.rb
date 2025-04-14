@@ -3,10 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe 'cross-database foreign keys' do
-  # While we are building out Cells, we will be moving tables from gitlab_main schema
-  # to either gitlab_main_clusterwide schema or gitlab_main_cell schema.
-  # During this transition phase, cross database foreign keys need
-  # to be temporarily allowed to exist, until we can work on converting these columns to loose foreign keys.
+  # Pre-existing FK that needs to be convered to loose foreign keys
+  #
   # The issue corresponding to the loose foreign key conversion
   # should be added as a comment along with the name of the column.
   let!(:allowed_cross_database_foreign_keys) do
@@ -47,6 +45,23 @@ RSpec.describe 'cross-database foreign keys' do
       'appearance_uploads.project_id',                              # https://gitlab.com/gitlab-org/gitlab/-/issues/534207
       'appearance_uploads.namespace_id',                            # https://gitlab.com/gitlab-org/gitlab/-/issues/534207
       'appearance_uploads.organization_id'                          # https://gitlab.com/gitlab-org/gitlab/-/issues/534207
+    ]
+
+    # gitlab_main_user <=> gitlab_main_clusterwide issues
+    keys += [
+      'abuse_reports.assignee_id',
+      'abuse_reports.resolved_by_id',
+      'abuse_report_notes.updated_by_id',
+      'abuse_report_notes.author_id',
+      'abuse_report_notes.resolved_by_id',
+      'abuse_report_events.user_id',
+      'deploy_tokens.creator_id',
+      'user_admin_roles.admin_role_id',
+      'abuse_events.user_id',
+      'abuse_report_uploads.uploaded_by_user_id',
+      'gpg_keys.user_id',
+      'authentication_events.user_id',
+      'abuse_trust_scores.user_id'
     ]
 
     keys << if ::Gitlab.next_rails?
