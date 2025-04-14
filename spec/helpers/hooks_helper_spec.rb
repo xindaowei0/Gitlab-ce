@@ -14,6 +14,8 @@ RSpec.describe HooksHelper do
     context 'when there are no URL variables' do
       it 'returns proper data' do
         expect(subject).to match(
+          name: project_hook.name,
+          description: project_hook.description,
           url: project_hook.url,
           url_variables: "[]",
           custom_headers: "[]"
