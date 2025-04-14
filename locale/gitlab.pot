@@ -631,7 +631,7 @@ msgstr ""
 msgid "%{author} commented %{time}"
 msgstr ""
 
-msgid "%{author} has created a merge request that you can approve."
+msgid "%{author} has added you as an approver."
 msgstr ""
 
 msgid "%{author} requested to merge %{source_branch} %{copy_button} into %{target_branch} %{target_copy_button} %{created_at}"
@@ -1439,7 +1439,7 @@ msgstr ""
 msgid "%{strongStart}Tip:%{strongEnd} You can also %{linkStart}check out with merge request ID%{linkEnd}."
 msgstr ""
 
-msgid "%{strong_start}%{author}%{strong_end} has created a merge request that you can approve."
+msgid "%{strong_start}%{author}%{strong_end} has added you as an approver."
 msgstr ""
 
 msgid "%{strong_start}%{branch_count}%{strong_end} Branch"
@@ -6490,9 +6490,6 @@ msgstr ""
 msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions"
 msgstr ""
 
-msgid "AmazonQ|Create an Amazon Q Developer profile in the %{linkStart}Amazon Q Developer console.%{linkEnd}"
-msgstr ""
-
 msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
 msgstr ""
 
@@ -6743,9 +6740,6 @@ msgid "An error occurred loading the project counts."
 msgstr ""
 
 msgid "An error occurred loading the projects. Please refresh the page to try again."
-msgstr ""
-
-msgid "An error occurred loading the tab counts."
 msgstr ""
 
 msgid "An error occurred previewing the blob"
@@ -11558,9 +11552,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Allow composite identities to run pipelines"
-msgstr ""
-
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
@@ -11616,9 +11607,6 @@ msgid "CICD|Continuous deployment to production"
 msgstr ""
 
 msgid "CICD|Continuous deployment to production using timed incremental rollout"
-msgstr ""
-
-msgid "CICD|Controls whether AI agents can automatically run pipelines. When disabled, pipelines triggered by AI agents will require manual review and execution by a human user."
 msgstr ""
 
 msgid "CICD|Default (user membership and role)"
@@ -29635,9 +29623,6 @@ msgstr ""
 msgid "GroupSAML|An error occurred resetting your SCIM token. Please try again."
 msgstr ""
 
-msgid "GroupSAML|Any Provider (Default)"
-msgstr ""
-
 msgid "GroupSAML|Are you sure you want to remove the SAML group link?"
 msgstr ""
 
@@ -29690,9 +29675,6 @@ msgid "GroupSAML|Generate a SCIM token to set up your System for Cross-Domain Id
 msgstr ""
 
 msgid "GroupSAML|Identifier"
-msgstr ""
-
-msgid "GroupSAML|Identity Provider"
 msgstr ""
 
 msgid "GroupSAML|Identity provider single sign-on URL"
@@ -29786,9 +29768,6 @@ msgid "GroupSAML|Users in this SAML group will be assigned a GitLab Duo Pro or G
 msgstr ""
 
 msgid "GroupSAML|Valid SAML Response"
-msgstr ""
-
-msgid "GroupSAML|When selected, group sync will only occur when both the SAML group name and provider match."
 msgstr ""
 
 msgid "GroupSAML|as %{access_level}"
@@ -40428,9 +40407,6 @@ msgstr ""
 msgid "No start date – %{dueDate}"
 msgstr ""
 
-msgid "No status"
-msgstr ""
-
 msgid "No suggestions found"
 msgstr ""
 
@@ -40759,9 +40735,6 @@ msgstr ""
 msgid "NotificationEvent|Merge request reviewers are changed"
 msgstr ""
 
-msgid "NotificationEvent|Merge request you're eligible to approve is created"
-msgstr ""
-
 msgid "NotificationEvent|Merge when pipeline succeeds"
 msgstr ""
 
@@ -40813,6 +40786,9 @@ msgstr ""
 msgid "NotificationEvent|Reopen merge request"
 msgstr ""
 
+msgid "NotificationEvent|You are added as an approver on a merge request"
+msgstr ""
+
 msgid "NotificationLevel|Custom"
 msgstr ""
 
@@ -40844,9 +40820,6 @@ msgid "Notifications off"
 msgstr ""
 
 msgid "Notifications on"
-msgstr ""
-
-msgid "Notifications temporarily disabled"
 msgstr ""
 
 msgid "Notifications turned off."
@@ -53662,7 +53635,7 @@ msgstr[1] ""
 msgid "Secrets"
 msgstr ""
 
-msgid "Secrets manager"
+msgid "Secrets represent sensitive information your CI job needs to complete work."
 msgstr ""
 
 msgid "Secrets|Actions"
@@ -56429,9 +56402,6 @@ msgid "ServiceDesk|CRAM-MD5"
 msgstr ""
 
 msgid "ServiceDesk|Cannot convert issue to ticket because no email was provided or the format was invalid."
-msgstr ""
-
-msgid "ServiceDesk|Cannot convert to ticket because Service Desk is disabled."
 msgstr ""
 
 msgid "ServiceDesk|Cannot convert to ticket because it is already a ticket."
@@ -63051,9 +63021,6 @@ msgstr ""
 msgid "Todos|assigned you"
 msgstr ""
 
-msgid "Todos|created a merge request you can approve"
-msgstr ""
-
 msgid "Todos|has requested access to %{what} %{which}"
 msgstr ""
 
@@ -63070,6 +63037,9 @@ msgid "Todos|requested an OKR update for %{which}"
 msgstr ""
 
 msgid "Todos|reviewed your merge request"
+msgstr ""
+
+msgid "Todos|set %{who} as an approver"
 msgstr ""
 
 msgid "Todos|you"
@@ -68685,9 +68655,6 @@ msgstr ""
 msgid "WorkItem|Related to"
 msgstr ""
 
-msgid "WorkItem|Related vulnerabilities"
-msgstr ""
-
 msgid "WorkItem|Remove"
 msgstr ""
 
@@ -68791,9 +68758,6 @@ msgid "WorkItem|Something went wrong when fetching iterations. Please try again.
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching labels. Please try again."
-msgstr ""
-
-msgid "WorkItem|Something went wrong when fetching status. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching work item types. Please try again"
@@ -70864,9 +70828,6 @@ msgstr ""
 msgid "can only be changed by a group admin."
 msgstr ""
 
-msgid "can only be set for root group namespace"
-msgstr ""
-
 msgid "can only have a maximum of %{limit} active custom fields."
 msgstr ""
 
@@ -71449,9 +71410,6 @@ msgstr ""
 msgid "does not match dast_site_validation.project"
 msgstr ""
 
-msgid "does not match the name of the predefined control."
-msgstr ""
-
 msgid "does not support select options."
 msgstr ""
 
@@ -71790,9 +71748,6 @@ msgid "is not one of"
 msgstr ""
 
 msgid "is not part of the given organization"
-msgstr ""
-
-msgid "is not valid."
 msgstr ""
 
 msgid "is not valid. The iteration group has to match the iteration cadence group."
