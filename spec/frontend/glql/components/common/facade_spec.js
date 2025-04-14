@@ -22,7 +22,6 @@ describe('GlqlFacade', () => {
       },
       provide: {
         glFeatures,
-        queryKey: 'glql_key',
       },
     });
     await nextTick();
@@ -75,12 +74,14 @@ describe('GlqlFacade', () => {
       expect(wrapper.findComponent(MockComponent).exists()).toBe(true);
     });
 
-    it('tracks GLQL render event', () => {
+    // quarantine: https://gitlab.com/gitlab-org/gitlab/-/issues/498359
+    // eslint-disable-next-line jest/no-disabled-tests
+    it.skip('tracks GLQL render event', () => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
       expect(trackEventSpy).toHaveBeenCalledWith(
         'render_glql_block',
-        { label: 'glql_key' },
+        { label: '2962e3a32ad4bbe0d402e183b60ba858fe907e125df39f3221a01162959531b8' },
         undefined,
       );
     });
@@ -114,7 +115,7 @@ describe('GlqlFacade', () => {
       alert.vm.$emit('primaryAction');
       await nextTick();
 
-      expect(executeAndPresentQuery).toHaveBeenCalledWith('assignee = "foo"', 'glql_key');
+      expect(executeAndPresentQuery).toHaveBeenCalledWith('assignee = "foo"');
     });
   });
 
@@ -204,7 +205,7 @@ describe('GlqlFacade', () => {
       alert.vm.$emit('primaryAction');
       await nextTick();
 
-      expect(executeAndPresentQuery).toHaveBeenCalledWith('assignee = "foo"', 'glql_key');
+      expect(executeAndPresentQuery).toHaveBeenCalledWith('assignee = "foo"');
     });
   });
 });

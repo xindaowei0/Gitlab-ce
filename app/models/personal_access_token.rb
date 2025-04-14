@@ -75,7 +75,6 @@ class PersonalAccessToken < ApplicationRecord
   scope :expiring_and_not_notified_without_impersonation, -> {
     expiring_and_not_notified(DAYS_TO_EXPIRE.days.from_now.to_date).without_impersonation
   }
-  scope :with_token_digests, ->(digests) { where(token_digest: digests) }
 
   validates :name, :scopes, presence: true
   validates :expires_at, presence: true, on: :create, unless: :allow_expires_at_to_be_empty?
@@ -185,8 +184,6 @@ class PersonalAccessToken < ApplicationRecord
 
   def expires_at_before_instance_max_expiry_date
     return unless expires_at
-
-    return unless Gitlab::CurrentSettings.require_personal_access_token_expiry?
 
     max_expiry_date = Date.current.advance(days: max_expiration_lifetime_in_days)
     return unless expires_at > max_expiry_date

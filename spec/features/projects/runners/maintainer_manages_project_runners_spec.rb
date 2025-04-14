@@ -21,7 +21,7 @@ RSpec.describe 'Maintainer manages project runners', feature_category: :fleet_vi
       create(:ci_runner_machine, runner: project_runner, platform: 'darwin')
     end
 
-    it 'user sees the project runner', :js do
+    it 'user sees the project runner' do
       visit project_runners_path(project)
 
       within_testid 'assigned_project_runners' do
@@ -30,9 +30,7 @@ RSpec.describe 'Maintainer manages project runners', feature_category: :fleet_vi
 
       click_on project_runner.short_sha
 
-      wait_for_requests
-
-      expect(page).to have_content(project_runner.description)
+      expect(page).to have_content(project_runner_manager.platform)
     end
 
     it 'user can pause and resume the project runner' do
@@ -77,7 +75,7 @@ RSpec.describe 'Maintainer manages project runners', feature_category: :fleet_vi
       check 'protected'
       click_button 'Save changes'
 
-      expect(page).to have_content 'Protected'
+      expect(page).to have_content 'Protected Yes'
     end
 
     context 'when a runner has a tag', :js do
@@ -97,7 +95,7 @@ RSpec.describe 'Maintainer manages project runners', feature_category: :fleet_vi
         uncheck 'run-untagged'
         click_button 'Save changes'
 
-        expect(page).not_to have_content 'Runs untagged jobs'
+        expect(page).to have_content 'Can run untagged jobs No'
       end
     end
 
@@ -120,7 +118,7 @@ RSpec.describe 'Maintainer manages project runners', feature_category: :fleet_vi
 
           within_testid 'available-shared-runners' do
             within_testid 'crud-title' do
-              expect(page).to have_content _('Instance runners')
+              expect(page).to have_content _('Available instance runners')
             end
             within_testid 'crud-count' do
               expect(page).to have_content 2

@@ -30,9 +30,7 @@ module Gitlab
             authorize_params: { gl_auth_type: 'login' }
           }
         when ->(provider_name) { AuthHelper.saml_providers.include?(provider_name.to_sym) }
-          {
-            attribute_statements: ::Gitlab::Auth::Saml::Config.default_attribute_statements
-          }
+          { attribute_statements: ::Gitlab::Auth::Saml::Config.default_attribute_statements }
         else
           {}
         end

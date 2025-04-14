@@ -328,10 +328,6 @@ geo_node_namespace_links:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-group_push_rules:
-  - table: namespaces
-    column: group_id
-    on_delete: async_delete
 group_security_exclusions:
   - table: namespaces
     column: group_id
@@ -350,10 +346,6 @@ groups_visits:
     on_delete: async_delete
   - table: users
     column: user_id
-    on_delete: async_delete
-lfs_object_states:
-  - table: lfs_objects
-    column: lfs_object_id
     on_delete: async_delete
 member_approvals:
   - table: users
@@ -563,10 +555,6 @@ sbom_components:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-sbom_graph_paths:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 sbom_occurrences:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -600,13 +588,6 @@ security_trainings:
 snippets:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-terraform_state_version_states:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: terraform_state_versions
-    column: terraform_state_version_id
     on_delete: async_delete
 terraform_state_versions:
   - table: p_ci_builds
