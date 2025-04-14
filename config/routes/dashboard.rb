@@ -17,6 +17,7 @@ resource :dashboard, controller: 'dashboard', only: [] do
     resources :snippets, only: [:index]
 
     resources :todos, only: [:index, :destroy]
+    resources :bookmarks, only: [:index, :destroy]
 
     resources :projects, only: [:index] do
       collection do

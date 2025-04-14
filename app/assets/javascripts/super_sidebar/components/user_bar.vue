@@ -44,6 +44,7 @@ export default {
       import(/* webpackChunkName: 'organization_switcher' */ './organization_switcher.vue'),
   },
   i18n: {
+    bookmarks: __('My bookmarks'),
     issues: __('Assigned issues'),
     mergeRequests: __('Merge requests'),
     searchKbdHelp: sprintf(
@@ -159,7 +160,7 @@ export default {
     <div v-if="sidebarData.is_logged_in" class="gl-flex gl-justify-between gl-gap-2">
       <counter
         v-gl-tooltip:super-sidebar.bottom="$options.i18n.issues"
-        class="dashboard-shortcuts-issues gl-basis-1/3"
+        class="dashboard-shortcuts-issues gl-basis-1/4"
         icon="issues"
         :count="userCounts.assigned_issues"
         :href="sidebarData.issues_dashboard_path"
@@ -171,7 +172,7 @@ export default {
       />
       <component
         :is="mergeRequestMenuComponent"
-        class="!gl-block gl-basis-1/3"
+        class="!gl-block gl-basis-1/4"
         :items="sidebarData.merge_request_menu"
         @shown="mrMenuShown = true"
         @hidden="mrMenuShown = false"
@@ -194,7 +195,7 @@ export default {
       </component>
       <counter
         v-gl-tooltip:super-sidebar.bottom="$options.i18n.todoList"
-        class="shortcuts-todos js-todos-count gl-basis-1/3"
+        class="shortcuts-todos js-todos-count gl-basis-1/4"
         icon="todo-done"
         :count="userCounts.todos"
         :href="sidebarData.todos_dashboard_path"
@@ -203,6 +204,14 @@ export default {
         data-track-action="click_link"
         data-track-label="todos_link"
         data-track-property="nav_core_menu"
+      />
+      <counter
+        v-gl-tooltip:super-sidebar.bottom="$options.i18n.bookmarks"
+        class="shortcuts-todos js-todos-count gl-basis-1/4"
+        icon="bookmark"
+        :count="12"
+        href="/dashboard/bookmarks"
+        :label="$options.i18n.bookmarks"
       />
     </div>
 

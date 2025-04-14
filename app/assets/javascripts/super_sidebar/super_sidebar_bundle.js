@@ -13,6 +13,7 @@ import {
 import SuperSidebar from './components/super_sidebar.vue';
 import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
 import AdvancedSearchModal from './components/global_search/components/global_search_header_app.vue';
+import PageBookmark from './components/page_bookmark.vue';
 
 Vue.use(GlToast);
 Vue.use(VueApollo);
@@ -211,6 +212,19 @@ export function initPageBreadcrumbs() {
       return h(GlBreadcrumb, {
         props: staticBreadcrumbs,
       });
+    },
+  });
+}
+
+export function initPageBookmark() {
+  const el = document.querySelector('#js-vue-page-bookmark');
+  if (!el) return false;
+
+  return new Vue({
+    el,
+    name: 'PageBookmark',
+    render(h) {
+      return h(PageBookmark);
     },
   });
 }
