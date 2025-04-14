@@ -96,16 +96,31 @@ pipeline-tier-1:
   extends:
     - .pipeline-tier-base
     - .preflight:rules:pipeline-tier-1
+  after_script:
+    - touch tier-1-marker
+  artifacts:
+    paths:
+      - tier-1-marker
 
 pipeline-tier-2:
   extends:
     - .pipeline-tier-base
     - .preflight:rules:pipeline-tier-2
+  after_script:
+    - touch tier-2-marker
+  artifacts:
+    paths:
+      - tier-2-marker
 
 pipeline-tier-3:
   extends:
     - .pipeline-tier-base
     - .preflight:rules:pipeline-tier-3
+  after_script:
+    - touch tier-3-marker
+  artifacts:
+    paths:
+      - tier-3-marker
 
 bundle-size-review:
   extends:
