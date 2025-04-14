@@ -1,6 +1,6 @@
 mutation inboundRemoveProjectCIJobTokenScope($projectPath: ID!, $targetPath: ID!) {
   removeNamespace: ciJobTokenScopeRemoveProject(
-    input: { projectPath: $projectPath, targetProjectPath: $targetPath, direction: INBOUND }
+    input: { projectPath: $projectPath, targetProjectPath: $targetPath }
   ) {
     errors
   }
