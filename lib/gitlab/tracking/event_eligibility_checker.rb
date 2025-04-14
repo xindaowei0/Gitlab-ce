@@ -31,7 +31,7 @@ module Gitlab
 
       def eligible?(event, app_id = nil)
         if ::Feature.enabled?('collect_product_usage_events', :instance)
-          snowplow_enabled? || send_usage_data? || duo_event?(event, app_id)
+          snowplow_enabled? || send_usage_data? || eligable_duo_event?(event, app_id)
         else
           snowplow_enabled?
         end
@@ -47,7 +47,9 @@ module Gitlab
         Gitlab::CurrentSettings.gitlab_product_usage_data_enabled?
       end
 
-      def duo_event?(event_name, app_id)
+      def eligable_duo_event?(event_name, app_id)
+        return false if ::Ai::Setting.self_hosted?
+
         if external_service?(app_id)
           external_duo_event?(event_name, app_id)
         else

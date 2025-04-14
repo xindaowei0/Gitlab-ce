@@ -21,18 +21,24 @@ RSpec.describe Gitlab::Tracking::EventEligibilityChecker, feature_category: :ser
     end
 
     context 'for all permutations' do
-      where(:event_name, :product_usage_data_enabled, :snowplow_enabled, :result) do
-        'perform_completion_worker' | true | false | true
-        'perform_completion_worker' | false | false | true
-        'some_other_event' | true | false | true
-        'some_other_event' | false | true | true
-        'some_other_event' | false | false | false
+      where(:event_name, :product_usage_data_enabled, :snowplow_enabled, :self_hosted_duo, :result) do
+        'perform_completion_worker' | true | false | false | true
+        'perform_completion_worker' | false | false | false | true
+        'perform_completion_worker' | true | false | true | true
+        'perform_completion_worker' | false | false | true | false
+        'some_other_event' | true | false | false | true
+        'some_other_event' | false | true | false | true
+        'some_other_event' | false | false | false | false
+        'some_other_event' | false | true | true | true
+        'some_other_event' | true | false | true | true
+        'some_other_event' | false | false | true | false
       end
 
       before do
         stub_application_setting(
           snowplow_enabled?: snowplow_enabled, gitlab_product_usage_data_enabled?: product_usage_data_enabled
         )
+        create(:ai_self_hosted_model) if self_hosted_duo
       end
 
       with_them do
@@ -53,17 +59,24 @@ RSpec.describe Gitlab::Tracking::EventEligibilityChecker, feature_category: :ser
           duo_event?: true
         )
         allow(Gitlab::Tracking::EventDefinition).to receive(:definitions).and_return([event_definition])
+        create(:ai_self_hosted_model) if self_hosted_duo
       end
 
-      where(:event_name, :app_id, :result) do
-        'click_button'                  | 'gitlab_ide_extension' | true
-        'suggestion_shown'              | 'gitlab_ide_extension' | true
-        'some_non_ide_extension_event'  | 'gitlab_ide_extension' | false
-        'click_button'                  | 'some_other_app'       | false
-        'suggestion_shown'              | 'some_other_app'       | false
-        'some_non_ide_extension_event'  | 'some_other_app'       | false
-        'perform_completion_worker'     | 'some_other_app'       | true
-        'perform_completion_worker'     | 'gitlab_ide_extension' | false
+      where(:event_name, :app_id, :self_hosted_duo, :result) do
+        'click_button'                  | 'gitlab_ide_extension' | false | true
+        'click_button'                  | 'gitlab_ide_extension' | true  | false
+        'suggestion_shown'              | 'gitlab_ide_extension' | false | true
+        'suggestion_shown'              | 'gitlab_ide_extension' | true  | false
+        'some_non_ide_extension_event'  | 'gitlab_ide_extension' | false | false
+        'some_non_ide_extension_event'  | 'gitlab_ide_extension' | true  | false
+        'click_button'                  | 'some_other_app'       | false | false
+        'suggestion_shown'              | 'some_other_app'       | false | false
+        'some_non_ide_extension_event'  | 'some_other_app'       | false | false
+        'some_non_ide_extension_event'  | 'some_other_app'       | true  | false
+        'perform_completion_worker'     | 'some_other_app'       | false | true
+        'perform_completion_worker'     | 'some_other_app'       | true  | false
+        'perform_completion_worker'     | 'gitlab_ide_extension' | false | false
+        'perform_completion_worker'     | 'gitlab_ide_extension' | true  | false
       end
 
       with_them do
