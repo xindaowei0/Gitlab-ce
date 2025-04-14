@@ -2,12 +2,12 @@
 
 module Gitlab
   module BackgroundMigration
-    class DeleteOrphanedPartitionedCiRunnerMachineRecords < BatchedMigrationJob
-      operation_name :delete_orphaned_partitioned_ci_runner_machine_records
+    class DeleteOrphanedCiRunnerMachineRecordsOnSelfManaged < BatchedMigrationJob
+      operation_name :delete_orphaned_ci_runner_machine_records
       feature_category :fleet_visibility
 
       class CiRunner < ::Ci::ApplicationRecord
-        self.table_name = :ci_runners_e59bb2812d
+        self.table_name = :ci_runners
         self.primary_key = :id
       end
 
@@ -15,8 +15,8 @@ module Gitlab
         distinct_each_batch do |batch|
           runner_ids = batch.pluck(batch_column)
           runner_query = CiRunner
-            .where('ci_runner_machines_687967fa8a.runner_id = ci_runners_e59bb2812d.id')
-            .where('ci_runner_machines_687967fa8a.runner_type = ci_runners_e59bb2812d.runner_type')
+            .where('ci_runner_machines.runner_id = ci_runners.id')
+            .where('ci_runner_machines.runner_type = ci_runners.runner_type')
             .select(1)
 
           base_relation
