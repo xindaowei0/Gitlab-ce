@@ -109,6 +109,7 @@ export async function mountIssuesListApp() {
     rssPath,
     showNewIssueLink,
     signInPath,
+    planTrialPath,
     wiCanAdminLabel,
     wiIssuesListPath,
     wiLabelsManagePath,
@@ -179,6 +180,7 @@ export async function mountIssuesListApp() {
       rssPath,
       showNewIssueLink: parseBoolean(showNewIssueLink),
       signInPath,
+      planTrialPath,
       // For CsvImportExportButtons component
       canEdit: parseBoolean(canEdit),
       email,

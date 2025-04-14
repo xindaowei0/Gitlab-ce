@@ -1,6 +1,8 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMount } from '@vue/test-utils';
+import { GlBanner, GlLink } from '@gitlab/ui';
+import { PROMO_URL } from '~/constants';
 import Participants from '~/sidebar/components/participants/participants.vue';
 import WorkItemAssignees from '~/work_items/components/work_item_assignees.vue';
 import WorkItemDates from 'ee_else_ce/work_items/components/work_item_dates.vue';
@@ -23,6 +25,7 @@ import {
 
 describe('WorkItemAttributesWrapper component', () => {
   let wrapper;
+  const planTrialPath = 'https://gitlab.com/-/trials/new?glm_content=epics&glm_source=gitlab.com';
 
   Vue.use(VueApollo);
 
@@ -30,6 +33,7 @@ describe('WorkItemAttributesWrapper component', () => {
     canUpdate: true,
     canDelete: true,
     participantsWidgetPresent: false,
+    showPlanUpgradePromotion: true,
   });
   const workItemParticipantsQueryResponse = {
     data: {
@@ -61,6 +65,7 @@ describe('WorkItemAttributesWrapper component', () => {
   const findWorkItemTimeTracking = () => wrapper.findComponent(WorkItemTimeTracking);
   const findWorkItemParticipants = () => wrapper.findComponent(Participants);
   const findWorkItemCrmContacts = () => wrapper.findComponent(WorkItemCrmContacts);
+  const findUpgradeBanner = () => wrapper.findComponent(GlBanner);
 
   const createComponent = ({
     workItem = workItemQueryResponse.data.workItem,
@@ -82,11 +87,13 @@ describe('WorkItemAttributesWrapper component', () => {
       },
       provide: {
         hasSubepicsFeature: true,
+        planTrialPath,
         glFeatures: {
           workItemsAlpha,
         },
       },
       stubs: {
+        GlBanner,
         WorkItemWeight: true,
         WorkItemIteration: true,
         WorkItemHealthStatus: true,
@@ -254,6 +261,36 @@ describe('WorkItemAttributesWrapper component', () => {
       await waitForPromises();
 
       expect(findWorkItemParticipants().exists()).toBe(exists);
+    });
+  });
+
+  describe('upgrade banner', () => {
+    it('renders upgrade banner when showPlanUpgradePromotion is true', () => {
+      createComponent();
+
+      const upgradeBanner = findUpgradeBanner();
+
+      expect(upgradeBanner.exists()).toBe(true);
+      expect(upgradeBanner.props()).toMatchObject({
+        title: 'Upgrade for advanced agile planning',
+        buttonText: 'Try it for free',
+        buttonLink: planTrialPath,
+      });
+      expect(upgradeBanner.find('p').text()).toContain(
+        'Unlock Epics, advanced Boards, weight, iterations, and more to seamlessly tie your strategy to your DevSecOps workflows with GitLab.',
+      );
+      expect(upgradeBanner.findComponent(GlLink).exists()).toBe(true);
+      expect(upgradeBanner.findComponent(GlLink).attributes('href')).toBe(
+        `${PROMO_URL}/features/?stage=plan`,
+      );
+    });
+
+    it('does not render upgrade banner when showPlanUpgradePromotion is false', () => {
+      createComponent({
+        workItem: workItemResponseFactory({ showPlanUpgradePromotion: false }).data.workItem,
+      });
+
+      expect(findUpgradeBanner().exists()).toBe(false);
     });
   });
 });

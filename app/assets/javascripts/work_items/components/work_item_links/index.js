@@ -26,6 +26,7 @@ export default function initWorkItemLinks() {
     wiLabelsManagePath,
     wiNewCommentTemplatePaths,
     wiReportAbusePath,
+    wiPlanTrialPath,
     hasLinkedItemsEpicsFeature,
   } = workItemLinksRoot.dataset;
 
@@ -47,6 +48,7 @@ export default function initWorkItemLinks() {
       labelsManagePath: wiLabelsManagePath,
       newCommentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
       reportAbusePath: wiReportAbusePath,
+      planTrialPath: wiPlanTrialPath,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
     },
     render: (createElement) =>

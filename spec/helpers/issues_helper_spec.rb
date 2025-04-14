@@ -209,6 +209,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
       allow(helper).to receive(:import_csv_namespace_project_issues_path).and_return('#')
       allow(helper).to receive(:issue_repositioning_disabled?).and_return(true)
       allow(helper).to receive(:url_for).and_return('#')
+      allow(helper).to receive(:new_trial_url).and_return('new_trial_url')
 
       expected = {
         autocomplete_award_emojis_path: autocomplete_award_emojis_path,
@@ -234,6 +235,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         markdown_help_path: help_page_path('user/markdown.md'),
         max_attachment_size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes),
         new_issue_path: new_project_issue_path(project),
+        plan_trial_path: 'new_trial_url',
         project_import_jira_path: project_import_jira_path(project),
         quick_actions_help_path: help_page_path('user/project/quick_actions.md'),
         releases_path: project_releases_path(project, format: :json),
@@ -282,6 +284,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
       allow(helper).to receive(:can?).with(current_user, :read_crm_organization, group.crm_group).and_return(false)
       allow(helper).to receive(:image_path).and_return('#')
       allow(helper).to receive(:url_for).and_return('#')
+      allow(helper).to receive(:new_trial_url).and_return('new_trial_url')
 
       assign(:has_issues, false)
       assign(:has_projects, true)
@@ -297,6 +300,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         has_any_projects: true.to_s,
         is_signed_in: current_user.present?.to_s,
         new_project_path: new_project_path(namespace_id: group.id),
+        plan_trial_path: 'new_trial_url',
         rss_path: '#',
         sign_in_path: new_user_session_path,
         group_id: group.id,

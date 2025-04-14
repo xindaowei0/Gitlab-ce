@@ -177,6 +177,7 @@ module IssuesHelper
       markdown_help_path: help_page_path('user/markdown.md'),
       max_attachment_size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes),
       new_issue_path: new_project_issue_path(project),
+      plan_trial_path: new_trial_url,
       project_import_jira_path: project_import_jira_path(project),
       quick_actions_help_path: help_page_path('user/project/quick_actions.md'),
       releases_path: project_releases_path(project, format: :json),
@@ -195,6 +196,7 @@ module IssuesHelper
       has_any_issues: @has_issues.to_s,
       has_any_projects: @has_projects.to_s,
       new_project_path: new_project_path(namespace_id: group.id),
+      plan_trial_path: new_trial_url,
       time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s
     )
   end

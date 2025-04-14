@@ -17,6 +17,7 @@ module WorkItemsHelper
         resource_parent.is_a?(Group) ? group_labels_path(resource_parent) : project_labels_path(resource_parent),
       register_path: new_user_registration_path(redirect_to_referer: 'yes'),
       sign_in_path: new_session_path(:user, redirect_to_referer: 'yes'),
+      plan_trial_path: new_trial_url,
       new_comment_template_paths: new_comment_template_paths(group).to_json,
       report_abuse_path: add_category_abuse_reports_path,
       default_branch: resource_parent.is_a?(Project) ? resource_parent.default_branch_or_main : nil,
