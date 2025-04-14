@@ -36,19 +36,9 @@ module Gitlab
       end
 
       def lock_writes
-        unless table_exist?
-          logger&.info "Skipping lock_writes, because #{table_name} does not exist"
-          return result_hash(action: 'skipped')
-        end
-
-        if table_locked_for_writes?
-          logger&.info "Skipping lock_writes, because #{table_name} is already locked for writes"
-          return result_hash(action: 'skipped')
-        end
-
         logger&.info Rainbow("Database: '#{database_name}', Table: '#{table_name}': Lock Writes").yellow
         sql_statement = <<~SQL
-          CREATE TRIGGER #{write_trigger_name}
+          CREATE OR REPLACE TRIGGER #{write_trigger_name}
             BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE
             ON #{table_name}
             FOR EACH STATEMENT EXECUTE FUNCTION #{TRIGGER_FUNCTION_NAME}();
@@ -60,11 +50,6 @@ module Gitlab
       end
 
       def unlock_writes
-        unless table_locked_for_writes?
-          logger&.info "Skipping unlock_writes, because #{table_name} is already unlocked for writes"
-          return result_hash(action: 'skipped')
-        end
-
         logger&.info Rainbow("Database: '#{database_name}', Table: '#{table_name}': Allow Writes").green
         sql_statement = <<~SQL
           DROP TRIGGER IF EXISTS #{write_trigger_name} ON #{table_name};
@@ -78,18 +63,6 @@ module Gitlab
       private
 
       attr_reader :table_name, :connection, :database_name, :logger, :dry_run, :table_name_without_schema, :with_retries
-
-      def table_exist?
-        where = if table_name.include?('.')
-                  schema, table = table_name.split('.')
-
-                  "#{Arel.sql('table_name').eq(table).to_sql} AND #{Arel.sql('table_schema').eq(schema).to_sql}"
-                else
-                  "#{Arel.sql('table_name').eq(table_name).to_sql} AND table_schema = current_schema()"
-                end
-
-        @connection.execute("SELECT table_name FROM information_schema.tables WHERE #{where}").any?
-      end
 
       def process_query(sql, action)
         if dry_run
@@ -144,6 +117,9 @@ module Gitlab
         ).run(&block)
       end
 
+      # In production we see that many trigger names get truncated in potentially dangerous ways
+      # we should consider shrinking this trigger name size.
+      # https://gitlab.com/gitlab-com/gl-infra/production/-/issues/19639#note_2448088626
       def write_trigger_name
         "gitlab_schema_write_trigger_for_#{table_name_without_schema}"
       end

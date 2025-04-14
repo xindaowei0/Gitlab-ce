@@ -69,7 +69,7 @@ module Gitlab
       end
 
       def tables_to_lock(connection, &block)
-        Gitlab::Database::GitlabSchema.tables_to_schema.each(&block)
+        existing_db_tables(connection).each(&block)
         return unless @include_partitions
 
         Gitlab::Database::SharedModel.using_connection(connection) do
@@ -79,6 +79,25 @@ module Gitlab
         end
       end
 
+      # Checking if a table exists prior to each query was slow.
+      # Here we batch confirm the existence of each table before we pass it to the table locker.
+      def existing_db_tables(connection)
+        tables_to_schema = Gitlab::Database::GitlabSchema.tables_to_schema
+        existing_tables = connection.execute(table_exist_query(tables_to_schema.keys)).pluck('table_name')
+        tables_to_schema.select { |k, _v| existing_tables.include?(k) }
+      end
+
+      def table_exist_query(table_names)
+        <<-SQL
+          SELECT table_name#{' '}
+          FROM information_schema.tables#{' '}
+          WHERE #{Arel.sql('table_name').in(table_names).to_sql}#{' '}
+          AND table_schema = current_schema()
+        SQL
+      end
+
+      # There is no need to confirm that a partition exists when it's already been enumerated via a
+      # db query.
       def table_attached_partitions(table_name, connection, &block)
         Gitlab::Database::SharedModel.using_connection(connection) do
           break unless Gitlab::Database::PostgresPartitionedTable.find_by_name_in_current_schema(table_name)

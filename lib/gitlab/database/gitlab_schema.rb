@@ -144,6 +144,19 @@ module Gitlab
         @tables_to_schema ||= ::Gitlab::Database::Dictionary.entries.to_name_and_schema_mapping
       end
 
+      def self.tables_by_schema
+        @tables_by_schema ||= begin
+          mapping = {}
+
+          tables_to_schema.each do |table, schema|
+            schemas_to_tables[schema] ||= []
+            schemas_to_tables[schema] << table
+          end
+
+          mapping
+        end
+      end
+
       def self.views_to_schema
         @views_to_schema ||= ::Gitlab::Database::Dictionary.entries('views').to_name_and_schema_mapping
       end
