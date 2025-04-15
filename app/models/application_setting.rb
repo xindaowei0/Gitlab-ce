@@ -28,8 +28,6 @@ class ApplicationSetting < ApplicationRecord
     lock_pypi_package_requests_forwarding
   ], remove_with: '18.1', remove_after: '2025-05-20'
 
-  ignore_column :duo_nano_features_enabled, remove_with: '18.1', remove_after: '2025-06-19'
-
   KROKI_URL_ERROR_MESSAGE = 'Please check your Kroki URL setting in ' \
     'Admin area > Settings > General > Kroki'
 
@@ -462,8 +460,6 @@ class ApplicationSetting < ApplicationRecord
 
   validate :check_valid_runner_registrars
 
-  validate :snowplow_and_product_usage_data_are_mutually_exclusive
-
   validate :terms_exist, if: :enforce_terms?
 
   validates :external_authorization_service_default_label,
@@ -632,7 +628,6 @@ class ApplicationSetting < ApplicationRecord
       :downstream_pipeline_trigger_limit_per_project_user_sha,
       :gitlab_shell_operation_limit,
       :group_api_limit,
-      :group_archive_unarchive_api_limit,
       :group_invited_groups_api_limit,
       :group_projects_api_limit,
       :group_shared_groups_api_limit,
@@ -685,8 +680,7 @@ class ApplicationSetting < ApplicationRecord
   validates :clickhouse, json_schema: { filename: "application_setting_clickhouse" }
 
   jsonb_accessor :service_ping_settings,
-    gitlab_environment_toolkit_instance: [:boolean, { default: false }],
-    gitlab_product_usage_data_enabled: [:boolean, { default: true }]
+    gitlab_environment_toolkit_instance: [:boolean, { default: false }]
 
   jsonb_accessor :rate_limits_unauthenticated_git_http,
     throttle_unauthenticated_git_http_enabled: [:boolean, { default: false }],
@@ -1091,7 +1085,6 @@ class ApplicationSetting < ApplicationRecord
       members_delete_limit: [:integer, { default: 60 }],
       create_organization_api_limit: [:integer, { default: 10 }],
       project_api_limit: [:integer, { default: 400 }],
-      group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
       user_contributed_projects_api_limit: [:integer, { default: 100 }],
@@ -1162,15 +1155,6 @@ class ApplicationSetting < ApplicationRecord
       :kroki_url,
       "is not valid. #{e}"
     )
-  end
-
-  def snowplow_and_product_usage_data_are_mutually_exclusive
-    return unless gitlab_product_usage_data_enabled_changed? || snowplow_enabled_changed?
-    return unless snowplow_enabled && gitlab_product_usage_data_enabled
-
-    message = _('Snowplow tracking and Product event tracking cannot be enabled at the same time. ' \
-      'Please disable one of them.')
-    errors.add(:base, message)
   end
 
   def validate_url(parsed_url, name, error_message)

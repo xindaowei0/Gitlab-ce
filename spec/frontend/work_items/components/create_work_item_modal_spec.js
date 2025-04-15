@@ -6,9 +6,9 @@ import waitForPromises from 'helpers/wait_for_promises';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import {
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
   WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
 } from '~/work_items/constants';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
 
@@ -43,7 +43,6 @@ describe('CreateWorkItemModal', () => {
     preselectedWorkItemType = 'EPIC',
     relatedItem = null,
     alwaysShowWorkItemTypeSelect = false,
-    namespaceFullName = 'GitLab.org / GitLab',
   } = {}) => {
     wrapper = shallowMount(CreateWorkItemModal, {
       propsData: {
@@ -52,7 +51,6 @@ describe('CreateWorkItemModal', () => {
         hideButton,
         relatedItem,
         alwaysShowWorkItemTypeSelect,
-        namespaceFullName,
       },
       provide: {
         fullPath: 'full-path',
@@ -90,7 +88,6 @@ describe('CreateWorkItemModal', () => {
       await nextTick();
 
       expect(findCreateModal().props('visible')).toBe(true);
-      expect(findForm().props('namespaceFullName')).toBe('GitLab.org / GitLab');
       expect(mockEvent.preventDefault).toHaveBeenCalled();
     });
 
@@ -187,7 +184,7 @@ describe('CreateWorkItemModal', () => {
 
       expect(wrapper.find('h2').text()).toBe('New epic');
 
-      findForm().vm.$emit('changeType', WORK_ITEM_TYPE_NAME_KEY_RESULT);
+      findForm().vm.$emit('changeType', WORK_ITEM_TYPE_ENUM_KEY_RESULT);
       await nextTick();
       findForm().vm.$emit('workItemCreated', { webUrl: '/' });
 

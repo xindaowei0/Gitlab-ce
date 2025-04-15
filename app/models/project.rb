@@ -91,7 +91,6 @@ class Project < ApplicationRecord
 
   MAX_SUGGESTIONS_TEMPLATE_LENGTH = 255
   MAX_COMMIT_TEMPLATE_LENGTH = 500
-  MAX_MERGE_REQUEST_TITLE_REGEX = 255
 
   INSTANCE_RUNNER_RUNNING_JOBS_MAX_BUCKET = 5
 
@@ -601,7 +600,6 @@ class Project < ApplicationRecord
       delegate :enforce_auth_checks_on_uploads, :enforce_auth_checks_on_uploads=
       delegate :warn_about_potentially_unwanted_characters, :warn_about_potentially_unwanted_characters=
       delegate :duo_features_enabled, :duo_features_enabled=
-      delegate :merge_request_title_regex, :merge_request_title_regex=
     end
   end
 
@@ -687,18 +685,6 @@ class Project < ApplicationRecord
   scope :sorted_by_stars_asc, -> { reorder(self.arel_table['star_count'].asc) }
   scope :sorted_by_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :sorted_by_path_desc, -> { reorder(self.arel_table['path'].desc) }
-  scope :sorted_by_full_path_asc, -> { order_by_full_path(:asc) }
-  scope :sorted_by_full_path_desc, -> { order_by_full_path(:desc) }
-  scope :order_by_full_path, ->(direction) do
-    build_keyset_order_on_joined_column(
-      scope: joins(:route),
-      attribute_name: 'project_full_path',
-      column: Route.arel_table[:path],
-      direction: direction,
-      nullable: :nulls_first
-    )
-  end
-
   # Sometimes queries (e.g. using CTEs) require explicit disambiguation with table name
   scope :projects_order_id_asc, -> { reorder(self.arel_table['id'].asc) }
   scope :projects_order_id_desc, -> { reorder(self.arel_table['id'].desc) }
@@ -1132,8 +1118,6 @@ class Project < ApplicationRecord
       when 'latest_activity_asc' then sorted_by_updated_asc
       when 'path_desc'then sorted_by_path_desc
       when 'path_asc' then sorted_by_path_asc
-      when 'full_path_desc'then sorted_by_full_path_desc
-      when 'full_path_asc' then sorted_by_full_path_asc
       when 'stars_desc' then sorted_by_stars_desc
       when 'stars_asc' then sorted_by_stars_asc
       else
@@ -1394,7 +1378,6 @@ class Project < ApplicationRecord
   def ancestors(hierarchy_order: nil)
     group&.self_and_ancestors(hierarchy_order: hierarchy_order) || Group.none
   end
-  alias_method :group_and_ancestors, :ancestors
 
   def ancestors_upto_ids(...)
     ancestors_upto(...).pluck(:id)
@@ -3273,10 +3256,10 @@ class Project < ApplicationRecord
     ci_cd_settings.restrict_user_defined_variables?
   end
 
-  def override_pipeline_variables_allowed?(access_level, user)
+  def override_pipeline_variables_allowed?(access_level)
     return false unless ci_cd_settings
 
-    ci_cd_settings.override_pipeline_variables_allowed?(access_level, user)
+    ci_cd_settings.override_pipeline_variables_allowed?(access_level)
   end
 
   def ci_push_repository_for_job_token_allowed?

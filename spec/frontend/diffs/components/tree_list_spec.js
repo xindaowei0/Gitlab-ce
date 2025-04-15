@@ -53,6 +53,7 @@ describe('Diffs tree list component', () => {
     useLegacyDiffs().addedLines = 10;
     useLegacyDiffs().addedLines = 20;
     useLegacyDiffs().mergeRequestDiff = {};
+    useLegacyDiffs().realSize = '20';
     useLegacyDiffs().setTreeOpen.mockReturnValue();
   });
 
@@ -164,7 +165,7 @@ describe('Diffs tree list component', () => {
   });
 
   it('renders file count', () => {
-    createComponent({ totalFilesCount: '20' });
+    createComponent();
 
     expect(wrapper.findByTestId('file-count').text()).toBe('20');
   });

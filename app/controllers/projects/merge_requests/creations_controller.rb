@@ -5,7 +5,7 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   include DiffHelper
   include RendersCommits
   include ProductAnalyticsTracking
-  include RapidDiffs::Resource
+  include RapidDiffsResource
 
   skip_before_action :merge_request
   before_action :authorize_create_merge_request_from!
@@ -70,7 +70,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     @stream_url = project_new_merge_request_diffs_stream_path(@project, merge_request: merge_request)
     @reload_stream_url = project_new_merge_request_diffs_stream_path(@project, merge_request: merge_request)
     @diff_files_endpoint = project_new_merge_request_diff_files_metadata_path(@project, merge_request: merge_request)
-    @diffs_stats_endpoint = project_new_merge_request_diffs_stats_path(@project, merge_request: merge_request)
 
     define_new_vars
   end

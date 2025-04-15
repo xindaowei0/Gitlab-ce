@@ -219,13 +219,13 @@ For convenience, we've included some [example resources](example_saml_config.md)
 
 ### Calculate the fingerprint
 
-When configuring the `idp_cert_fingerprint` you should use a SHA256 fingerprint whenever possible. SHA1 is also supported, but is not recommended. You can calculate the fingerprint by running the following command on the certificate file:
+If you use a `idp_cert_fingerprint`, it must be a SHA1 fingerprint. To calculate a SHA1 fingerprint, download the certificate file and run:
 
 ```shell
-openssl x509 -in <certificate.crt> -noout -fingerprint -sha256
+openssl x509 -in <filename.crt> -noout -fingerprint -sha1
 ```
 
-Replace `<certificate.crt>` with the name of the certificate file.
+Replace `filename.crt` with the name of the certificate file.
 
 ## SSO Certificate updates
 
@@ -248,7 +248,8 @@ must be validated using either a fingerprint, a certificate, or a validator.
 
 For this requirement, be sure to take the following into account:
 
-- If you use a fingerprint, confirm your SHA256 fingerprint:
+- If you use a fingerprint, it must be the correct SHA1 fingerprint. To confirm that you are using
+  the correct SHA1 fingerprint:
   1. Re-download the certificate file.
   1. [Calculate the fingerprint](#calculate-the-fingerprint).
   1. Compare the fingerprint to the value provided in `idp_cert_fingerprint`. The values should be the same.
@@ -453,9 +454,7 @@ If all users are receiving a `404` after signing in to the identity provider (Id
 
 - Verify if the `404` is related to [the user having too many groups assigned to them in their Azure IdP](group_sync.md#microsoft-azure-active-directory-integration).
 
-- Verify the clocks on the IdP server and GitLab are synced to the same time.
-
-If a subset of users recieve a `404` error after they sign in to the IdP, first verify what audit events are returned if the user is added to the group and then immediately removed. Alternatively, if the user can successfully sign in, but they do not show as [a member of the top-level group](../_index.md#search-a-group):
+If a subset of users are receiving a `404` after signing in to the IdP, first verify audit events if the user gets added to the group and then immediately removed. Alternatively, if the user can successfully sign in, but they do not show as [a member of the top-level group](../_index.md#search-a-group):
 
 - Ensure the user has been [added to the SAML identity provider](_index.md#user-access-and-management), and [SCIM](scim_setup.md) if configured.
 - Ensure the user's SCIM identity's `active` attribute is `true` using the [SCIM API](../../../api/scim.md).

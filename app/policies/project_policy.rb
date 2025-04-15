@@ -250,7 +250,7 @@ class ProjectPolicy < BasePolicy
   end
 
   condition(:user_defined_variables_allowed) do
-    @subject.override_pipeline_variables_allowed?(team_access_level, @user)
+    @subject.override_pipeline_variables_allowed?(team_access_level)
   end
 
   condition(:push_repository_for_job_token_allowed) do
@@ -643,7 +643,6 @@ class ProjectPolicy < BasePolicy
     enable :create_runner
     enable :admin_project_runners
     enable :read_project_runners
-    enable :read_runners_registration_token
     enable :update_runners_registration_token
     enable :admin_project_google_cloud
     enable :admin_project_aws
@@ -1042,7 +1041,6 @@ class ProjectPolicy < BasePolicy
 
   rule { ~runner_registration_token_enabled }.policy do
     prevent :register_project_runners
-    prevent :read_runners_registration_token
     prevent :update_runners_registration_token
   end
 

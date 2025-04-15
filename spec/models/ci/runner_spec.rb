@@ -986,62 +986,50 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   describe '#status', :freeze_time do
     let(:runner) { build(:ci_runner, *Array.wrap(traits)) }
 
-    subject(:status) { runner.status }
+    subject { runner.status }
 
-    context 'if unregistered' do
-      let(:traits) { :unregistered }
+    context 'stale, never contacted' do
+      let(:traits) { %i[unregistered stale] }
 
-      it { is_expected.to eq(:never_contacted) }
+      it { is_expected.to eq(:stale) }
 
-      context 'if created recently' do
+      context 'created recently, never contacted', :clean_gitlab_redis_cache do
         let(:traits) { %i[unregistered online] }
 
-        it { is_expected.to eq(:offline) }
-      end
+        it { is_expected.to eq(:never_contacted) }
 
-      context 'if stale' do
-        let(:traits) { %i[unregistered stale] }
-
-        it { is_expected.to eq(:stale) }
-
-        context 'created recently, never contacted', :clean_gitlab_redis_cache do
-          let(:traits) { %i[unregistered online] }
-
-          it { is_expected.to eq(:offline) }
-
-          context "when cache contains 'finished' creation_state" do
-            before do
-              Gitlab::Redis::Cache.with do |redis|
-                cache_key = runner.send(:cache_attribute_key)
-                redis.set(cache_key, Gitlab::Json.dump(creation_state: :finished))
-              end
+        context "when cache contains 'finished' creation_state" do
+          before do
+            Gitlab::Redis::Cache.with do |redis|
+              cache_key = runner.send(:cache_attribute_key)
+              redis.set(cache_key, Gitlab::Json.dump(creation_state: :finished))
             end
-
-            it { is_expected.to eq(:online) }
           end
+
+          it { is_expected.to eq(:online) }
         end
       end
     end
 
-    context 'if online, paused' do
+    context 'online, paused' do
       let(:traits) { %i[paused online] }
 
       it { is_expected.to eq(:online) }
     end
 
-    context 'if online' do
+    context 'online' do
       let(:traits) { :almost_offline }
 
       it { is_expected.to eq(:online) }
     end
 
-    context 'if offline' do
+    context 'offline' do
       let(:traits) { :offline }
 
       it { is_expected.to eq(:offline) }
     end
 
-    context 'if stale' do
+    context 'stale' do
       let(:traits) { :stale }
 
       it { is_expected.to eq(:stale) }
@@ -1166,12 +1154,12 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         it 'still updates contacted at in redis cache and database' do
           expect(runner).to be_invalid
 
-          expect_redis_update(contacted_at: Time.current)
+          expect_redis_update(contacted_at: Time.current, creation_state: :finished)
           expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
         end
 
         it 'only updates contacted at in redis cache and database' do
-          expect_redis_update(contacted_at: Time.current)
+          expect_redis_update(contacted_at: Time.current, creation_state: :finished)
           expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
         end
       end
@@ -1188,6 +1176,22 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     def does_db_update
       expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
+    end
+  end
+
+  describe '#clear_heartbeat', :freeze_time do
+    let!(:runner) { create(:ci_runner) }
+
+    it 'clears contacted at' do
+      expect do
+        runner.heartbeat
+      end.to change { runner.reload.contacted_at }.from(nil).to(Time.current)
+        .and change { runner.reload.uncached_contacted_at }.from(nil).to(Time.current)
+
+      expect do
+        runner.clear_heartbeat
+      end.to change { runner.reload.contacted_at }.from(Time.current).to(nil)
+        .and change { runner.reload.uncached_contacted_at }.from(Time.current).to(nil)
     end
   end
 
@@ -1889,21 +1893,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     include_context 'with token authenticatable routable token context'
 
-    shared_examples 'an encrypted non-routable token' do |prefix|
-      context 'when :routable_runner_token feature flag is disabled' do
-        before do
-          stub_feature_flags(routable_runner_token: false)
-        end
-
-        it_behaves_like 'an encrypted token' do
-          let(:expected_token) { token }
-          let(:expected_token_payload) { devise_token }
-          let(:expected_token_prefix) { prefix }
-          let(:expected_encrypted_token) { token_owner_record.token_encrypted }
-        end
-      end
-    end
-
     shared_examples 'an encrypted routable token for resource' do |prefix|
       let(:resource_payload) do
         case resource
@@ -1929,19 +1918,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         routing_payload.map { |pairs| pairs.join(':') }.join("\n")
       end
 
-      context 'when :routable_runner_token feature flag is enabled for the resource' do
-        before do
-          stub_feature_flags(routable_runner_token: resource)
-        end
-
-        it_behaves_like 'an encrypted routable token' do
-          let(:expected_token) { token }
-          let(:expected_random_bytes) { random_bytes }
-          let(:expected_token_prefix) { prefix }
-          let(:expected_encrypted_token) { token_owner_record.token_encrypted }
-        end
-      end
-
       it_behaves_like 'an encrypted routable token' do
         let(:expected_token) { token }
         let(:expected_random_bytes) { random_bytes }
@@ -1953,7 +1929,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     shared_examples 'an instance runner encrypted token' do |prefix|
       let(:runner_type) { :instance_type }
 
-      it_behaves_like 'an encrypted non-routable token', prefix
       it_behaves_like 'an encrypted routable token for resource', prefix do
         let(:resource) { nil }
       end
@@ -1963,7 +1938,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:runner_type) { :group_type }
       let(:attrs) { { groups: [group], sharding_key_id: group.id } }
 
-      it_behaves_like 'an encrypted non-routable token', prefix
       it_behaves_like 'an encrypted routable token for resource', prefix do
         let(:resource) { group }
       end
@@ -1973,7 +1947,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:runner_type) { :project_type }
       let(:attrs) { { projects: [project], sharding_key_id: project.id } }
 
-      it_behaves_like 'an encrypted non-routable token', prefix
       it_behaves_like 'an encrypted routable token for resource', prefix do
         let(:resource) { project }
       end

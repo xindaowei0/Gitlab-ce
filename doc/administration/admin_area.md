@@ -114,7 +114,6 @@ To administer all users from the **Admin** area's Users page:
    - User **access level**.
    - Whether **two-factor authentication** is enabled or disabled.
    - User **state**.
-   - Whether the user **type** is [placeholder](../user/project/import/_index.md#placeholder-users).
 
 1. Optional. In the user search field, enter text, then press <kbd>Enter</kbd>. This case-insensitive
    text search applies partial matching to name, username, and email.
@@ -149,12 +148,6 @@ By default, impersonation is enabled. GitLab can be configured to
 [disable impersonation](../api/rest/authentication.md#disable-impersonation).
 
 ### User identities
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
 
 {{< history >}}
 

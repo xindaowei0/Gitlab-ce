@@ -21,3 +21,5 @@ class ProjectNoteEntity < NoteEntity
     project_note_path(note.project, note)
   end
 end
+
+ProjectNoteEntity.prepend_mod_with('ProjectNoteEntity')

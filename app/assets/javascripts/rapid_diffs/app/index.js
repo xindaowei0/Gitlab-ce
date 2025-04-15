@@ -25,11 +25,14 @@ class RapidDiffsFacade {
       document.querySelector('[data-diffs-list]'),
       this.DiffFileImplementation,
     );
-    const { reloadStreamUrl, diffsStatsEndpoint, diffFilesEndpoint } =
+    const { reloadStreamUrl, metadataEndpoint, diffFilesEndpoint } =
       document.querySelector('[data-rapid-diffs]').dataset;
-    useDiffsView(pinia).diffsStatsEndpoint = diffsStatsEndpoint;
+    useDiffsView(pinia).metadataEndpoint = metadataEndpoint;
     useDiffsView(pinia)
-      .loadDiffsStats()
+      .loadMetadata()
+      .then(() => {
+        initHiddenFilesWarning();
+      })
       .catch((error) => {
         createAlert({
           message: __('Failed to load additional diffs information. Try reloading the page.'),
@@ -43,7 +46,6 @@ class RapidDiffsFacade {
       });
     });
     initViewSettings({ pinia, streamUrl: reloadStreamUrl });
-    initHiddenFilesWarning();
     document.addEventListener(DIFF_FILE_MOUNTED, useDiffsList(pinia).addLoadedFile);
   }
 

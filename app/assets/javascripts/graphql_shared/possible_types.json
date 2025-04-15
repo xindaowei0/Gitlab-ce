@@ -27,10 +27,6 @@
     "AbuseReportNote",
     "Note"
   ],
-  "CiJobInterface": [
-    "CiJob",
-    "CiJobMinimalAccess"
-  ],
   "CiJobTokenScopeTarget": [
     "CiJobTokenAccessibleGroup",
     "CiJobTokenAccessibleProject"
@@ -175,10 +171,6 @@
     "PendingGroupMember",
     "PendingProjectMember"
   ],
-  "PipelineInterface": [
-    "Pipeline",
-    "PipelineMinimalAccess"
-  ],
   "ProjectInterface": [
     "Project",
     "ProjectMinimalAccess"
@@ -290,10 +282,6 @@
     "VulnerabilityLocationGeneric",
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
-  ],
-  "VulnerabilityStatisticInterface": [
-    "VulnerabilityNamespaceStatisticType",
-    "VulnerabilityStatisticType"
   ],
   "WorkItemCustomFieldValue": [
     "WorkItemNumberFieldValue",
