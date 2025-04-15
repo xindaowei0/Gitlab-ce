@@ -40,10 +40,10 @@ token for [Git operations](personal_access_tokens.md#clone-repository-using-pers
   - [Configurable rate limits](../../security/rate_limits.md#configurable-limits).
   - [Non-configurable rate limits](../../security/rate_limits.md#non-configurable-limits).
 
-You can also manage service accounts through the API.
+Service accounts were previously managed exclusively through the API. You can now use either the UI or the API.
 
-- For instance-level service accounts, use the [service account users API](../../api/user_service_accounts.md).
-- For group-level service accounts, use the [group service accounts API](../../api/group_service_accounts.md).
+- For instance-level service accounts, use the [Service account users API](../../api/user_service_accounts.md).
+- For group-level service accounts, use the [Group service accounts API](../../api/group_service_accounts.md).
 
 ## View and manage service accounts
 
@@ -113,71 +113,52 @@ Prerequisites:
 1. Enter a name for the service account. A username is automatically generated based on the name. You can modify the username if needed.
 1. Select **Create service account**.
 
-## Edit a service account
+## Manage a service account
 
 You can view, delete or edit an existing service account.
 
-Prerequisites:
-
-- For instance-level service accounts, you must be an administrator for the instance.
-- For group-level service accounts, you must have the Owner role in a top-level group.
-
 1. Go to the [Service Accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Edit**.
-1. Edit the name or username for the service account.
-1. Select **Save changes**.
+1. Delete a service account by selecting the three-dot menu (**⋮**) and choosing **Delete**.
+1. Edit a service account's name or username by selecting the three-dot menu (**⋮**) and choosing **Edit**.
 
-## Delete a service account
+## Add a service account to subgroup or project
 
-When you delete a service account, any contributions made by the account are retained and ownership
-is transfered to a system-wide ghost user account. These contributions can include activity such as
-merge requests, issues, projects, and groups.
+In terms of functionality, a service account is the same as an [external user](../../administration/external_users.md)
+and has minimal access when you first create it.
 
-Prerequisites:
+You must manually add the service account to each
+[project](../project/members/_index.md#add-users-to-a-project) or
+[group](../group/_index.md#add-users-to-a-group) you want the account to have access to.
 
-- For instance-level service accounts, you must be an administrator for the instance.
-- For group-level service accounts, you must have the Owner role in a top-level group.
+There is no limit to the number of service accounts you can add to a project or group.
 
-1. Go to the [Service Accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Delete Account**.
-1. Enter the name of the service account.
-1. Select **Delete user**.
+A service account:
 
-You can also delete the service account and any contributions made by the account. These
-contributions can include activity such as merge requests, issues, groups, and projects.
+- Can have different roles across multiple subgroups and projects of the same top-level group.
+- When created by a top-level group owner, only belongs to one top-level group.
 
-1. Go to the [Service Accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Delete Account and Contributions**.
-1. Enter the name of the service account.
-1. Select **Delete user and contributions**.
+### Add to a subgroup or project
 
-You can also delete service accounts through the API.
+You can add the service account to a subgroup or project through the:
 
-- For instance-level service accounts, use the [users API](../../api/users.md#delete-a-user).
-- For group-level service accounts, use the [group service accounts API](../../api/group_service_accounts.md#delete-a-service-account-user).
+- [API](../../api/members.md#add-a-member-to-a-group-or-project).
+- [Group members UI](../group/_index.md#add-users-to-a-group).
+- [Project members UI](../project/members/_index.md#add-users-to-a-project).
 
-## Service account access to groups and projects
+### Change a service account role in a subgroup or project
 
-Prerequisites:
+You can change a service account role in a subgroup or project through the UI or the API.
 
-- For instance-level service accounts, you must be an administrator for the instance.
-- For group-level service accounts, you must have the Owner role in a top-level group.
+To use the UI, go to the subgroup's or project's membership list and change the service
+account's role.
 
-Service accounts are similar to [external users](../../administration/external_users.md). When first
-created, they have limited access to groups and projects. To give a service account access to
-resources, you must add it to each group or project.
+To use the API, call the following endpoint:
 
-There is no limit to the number of service accounts you can add to a group or project. Service accounts
-can have different roles in each group, subgroup, or project they are a member of.
-However, group-level service accounts can only belong to one top-level group.
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <PRIVATE-TOKEN>" \ --data "user_id=<service_account_user_id>&access_level=30" "https://gitlab.example.com/api/v4/projects/<project_id>/members"
+```
 
-Access to groups and projects is the same for both human and service users. For more information, see
-[groups](../group/_index.md#add-users-to-a-group) and [members of a project](../project/members/_index.md#add-users-to-a-project).
-
-You can also manage group and project assignments with the [members API](../../api/members.md).
+For more information on the attributes, see the [API documentation on editing a member of a group or project](../../api/members.md#edit-a-member-of-a-group-or-project).
 
 ## View and manage personal access tokens for a service account
 
@@ -187,18 +168,13 @@ The personal access tokens page displays information about the personal access t
 - Rotate personal access tokens.
 - Revoke personal access tokens.
 
-You can also manage personal access tokens for service accounts through the API.
-
-- For instance-level service accounts, use the [personal access tokens API](../../api/user_service_accounts.md).
-- For group-level service accounts, use the [group service accounts API](../../api/group_service_accounts.md).
-
 To view the personal access tokens page for a service account:
 
 1. Go to the [Service Accounts](#view-and-manage-service-accounts) page.
 1. Identify a service account.
 1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Manage Access Tokens**.
 
-### Create a personal access token for a service account
+## Create a personal access token for a service account
 
 To use a service account, you must create a personal access token to authenticate requests.
 
@@ -222,31 +198,65 @@ To create a personal access token:
 1. Select the [desired scopes](personal_access_tokens.md#personal-access-token-scopes).
 1. Select **Create personal access token**.
 
-### Rotate a personal access token
+## Rotate a personal access token
 
 Prerequisites:
 
-- For instance-level service accounts, you must be an administrator for the instance.
-- For group-level service accounts, you must have the Owner role in a top-level group.
+- For service accounts created by top-level group Owners, you must have the Owner role in the top-level group or be an administrator.
+- For service accounts created by administrators, you must be an administrator for your GitLab Self-Managed instance.
 
-1. Go to the [Service Accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Manage Access Tokens**.
-1. Select **Rotate**.
-1. On the confirmation dialog, select **Rotate**.
+Use the groups API to [rotate the personal access token](../../api/group_service_accounts.md#rotate-a-personal-access-token-for-a-service-account-user) for a service account user.
 
-### Revoke a personal access token
+## Revoke a personal access token
 
 Prerequisites:
 
-- For instance-level service accounts, you must be an administrator for the instance.
-- For group-level service accounts, you must have the Owner role in a top-level group.
+- You must be signed in as the service account user.
 
-1. Go to the [Service Accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Manage Access Tokens**.
-1. Select **Revoke**.
-1. On the confirmation dialog, select **Revoke**.
+To revoke a personal access token, use the [personal access tokens API](../../api/personal_access_tokens.md#revoke-a-personal-access-token). You can use either of the following methods:
+
+- Use a [personal access token ID](../../api/personal_access_tokens.md#revoke-a-personal-access-token). The token used to perform the revocation must have the [`admin_mode`](personal_access_tokens.md#personal-access-token-scopes) scope.
+- Use a [request header](../../api/personal_access_tokens.md#self-revoke). The token used to perform the request is revoked.
+
+## Delete a service account via API
+
+### Top-Level Group Owners
+
+Prerequisites:
+
+- You must have the Owner role in a top-level group.
+
+To delete a service account, [use the service accounts API to delete the service account user](../../api/group_service_accounts.md#delete-a-service-account-user).
+
+### Administrators in GitLab Self-Managed
+
+{{< details >}}
+
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
+Prerequisites:
+
+- You must be an administrator for the instance the service account is associated with.
+
+To delete a service account, [use the users API to delete the service account user](../../api/users.md#delete-a-user).
+
+## Restrict a service account
+
+Prerequisites:
+
+- You must have the Owner role for the group the service account is associated with.
+
+If you are not an administrator for the instance or group a service account is associated with, you cannot directly delete that service account. Instead:
+
+1. Remove the service account as a member of all subgroups and projects:
+
+   ```shell
+   curl --request DELETE --header "PRIVATE-TOKEN: <access_token_id>" "https://gitlab.example.com/api/v4/groups/<group_id>/members/<service_account_id>"
+   ```
+
+   For more information, see the [API documentation on removing a member from a group or project](../../api/members.md#remove-a-member-from-a-group-or-project).
 
 ## Related topics
 

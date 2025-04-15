@@ -287,10 +287,6 @@
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
   ],
-  "VulnerabilityStatisticInterface": [
-    "VulnerabilityNamespaceStatisticType",
-    "VulnerabilityStatisticType"
-  ],
   "WorkItemCustomFieldValue": [
     "WorkItemNumberFieldValue",
     "WorkItemSelectFieldValue",
