@@ -21,18 +21,16 @@ including:
 - Available actions
 - Linked issues
 - Actions log
-- Location
+- Filename and line number of the vulnerability (if available)
 - Severity
 
 For vulnerabilities in the [Common Vulnerabilities and Exposures (CVE)](https://www.cve.org/)
-catalog, these details also include:
+catalog you can also retrieve the following by using the GraphQL API:
 
-- CVSS score
-- [EPSS score](risk_assessment_data.md#epss)
-- [KEV status](risk_assessment_data.md#kev)
-- [Reachability status](../dependency_scanning/static_reachability.md) (Beta)
+- EPSS score
+- KEV status
 
-For further details on this additional data, see [vulnerability risk assessment data](risk_assessment_data.md).
+For details on how to retrieve this additional data, see [vulnerability risk assessment data](risk_assessment_data.md).
 
 If the scanner determined the vulnerability to be a false positive, an alert message is included at
 the top of the vulnerability's page.
@@ -41,11 +39,9 @@ the top of the vulnerability's page.
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - LLM: Anthropic [Claude 3 Haiku](https://docs.anthropic.com/en/docs/about-claude/models#claude-3-a-new-generation-of-ai)
-- LLM for Amazon Q: Amazon Q Developer
 
 {{< /details >}}
 
@@ -110,12 +106,10 @@ The following data is shared with third-party AI APIs:
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
-- LLM for Amazon Q: Amazon Q Developer
 
 {{< /details >}}
 
@@ -251,19 +245,13 @@ The following data is shared with third-party AI APIs:
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14862) in GitLab 17.6.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175150) in GitLab 17.7.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185452) in GitLab 17.11. Feature flag `resolve_vulnerability_in_mr` removed.
-
-{{< /history >}}
+> [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14862) in GitLab 17.6 with a flag named [`resolve_vulnerability_in_mr`](https://gitlab.com/gitlab-org/gitlab/-/issues/482753). Disabled by default.
+> [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175150) in GitLab 17.7.
 
 Use GitLab Duo Vulnerability resolution to automatically create a merge request suggestion comment that
 resolves the vulnerability finding. By default, it is powered by the Anthropic [`claude-3.5-sonnet`](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet) model.
@@ -576,29 +564,3 @@ To view the security training for a vulnerability:
 1. Select **Secure > Vulnerability report**.
 1. Select the vulnerability for which you want to view security training.
 1. Select **View training**.
-
-## View the location of a vulnerability in transitive dependencies
-
-{{< history >}}
-
-- View dependency paths option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519965) in GitLab 17.11 [with a flag](../../../administration/feature_flags.md) named `dependency_paths`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-When managing vulnerabilities found in dependencies in the vulnerability details, under **Location**, you can view:
-
-- The location of the direct dependency where the vulnerability was found.
-- If available, the specific line number where the vulnerability occurs.
-
-If the vulnerability occurs in one or more transitive dependencies, knowing only the direct dependency may not be enough. Transitive dependencies are indirect dependencies that have a direct dependent as an ancestor.
-
-If any transitive dependencies exist, you can view the paths to all dependencies, including the transitive dependencies that contain the vulnerability. 
-
-- On the vulnerability details page, under **Location**, select **View dependency paths**. If **View dependency paths** doesn't appear, then there are no transitive dependencies.

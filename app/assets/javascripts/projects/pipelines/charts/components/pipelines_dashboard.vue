@@ -3,7 +3,7 @@ import { GlAlert, GlSkeletonLoader } from '@gitlab/ui';
 import { GlColumnChart, GlChartSeriesLabel } from '@gitlab/ui/dist/charts';
 import { getDateInPast, localeDateFormat } from '~/lib/utils/datetime_utility';
 import { __, s__ } from '~/locale';
-import CiCdAnalyticsCharts from '~/analytics/ci_cd/components/ci_cd_analytics_charts.vue';
+import CiCdAnalyticsCharts from '~/vue_shared/components/ci_cd_analytics/ci_cd_analytics_charts.vue';
 import {
   DEFAULT,
   CHART_CONTAINER_HEIGHT,
@@ -21,7 +21,6 @@ import {
 import getPipelineCountByStatus from '../graphql/queries/get_pipeline_count_by_status.query.graphql';
 import getProjectPipelineStatistics from '../graphql/queries/get_project_pipeline_statistics.query.graphql';
 import DashboardHeader from './dashboard_header.vue';
-import ClickhouseHelpPopover from './clickhouse_help_popover.vue';
 import StatisticsList from './statistics_list.vue';
 
 const defaultAnalyticsValues = {
@@ -55,7 +54,6 @@ export default {
     GlChartSeriesLabel,
     GlSkeletonLoader,
     DashboardHeader,
-    ClickhouseHelpPopover,
     StatisticsList,
     CiCdAnalyticsCharts,
   },
@@ -322,7 +320,7 @@ export default {
       failure.text
     }}</gl-alert>
     <dashboard-header>
-      {{ s__('PipelineCharts|Pipelines') }} <clickhouse-help-popover />
+      {{ s__('PipelineCharts|Pipelines') }}
     </dashboard-header>
     <gl-skeleton-loader v-if="loading" :lines="5" />
     <statistics-list v-else :counts="formattedCounts" />

@@ -7,6 +7,7 @@ import {
   UPDATE_SETTINGS_SUCCESS_MESSAGE,
 } from '~/packages_and_registries/settings/project/constants';
 import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PackageRegistrySection from '~/packages_and_registries/settings/project/components/package_registry_section.vue';
 import ContainerRegistrySection from '~/packages_and_registries/settings/project/components/container_registry_section.vue';
 
@@ -17,6 +18,7 @@ export default {
     MetadataDatabaseAlert,
     PackageRegistrySection,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: [
     'showContainerRegistrySettings',
     'showPackageRegistrySettings',
@@ -59,7 +61,6 @@ export default {
       variant="success"
       class="gl-mt-5"
       dismissible
-      data-testid="registry-update-settings-alert"
       @dismiss="showAlert = false"
     >
       {{ $options.i18n.UPDATE_SETTINGS_SUCCESS_MESSAGE }}

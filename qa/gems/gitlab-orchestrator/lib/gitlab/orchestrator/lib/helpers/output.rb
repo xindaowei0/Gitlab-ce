@@ -13,8 +13,7 @@ module Gitlab
           info: :magenta,
           success: :green,
           warn: :yellow,
-          error: :red,
-          debug: :cyan
+          error: :red
         }.freeze
 
         class << self

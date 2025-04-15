@@ -4,7 +4,7 @@ module WebHooks
   class LogExecutionWorker
     include ApplicationWorker
 
-    data_consistency :delayed
+    data_consistency :always
     feature_category :webhooks
     urgency :low
     sidekiq_options retry: 3

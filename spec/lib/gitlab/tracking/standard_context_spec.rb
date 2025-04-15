@@ -59,7 +59,7 @@ RSpec.describe Gitlab::Tracking::StandardContext, feature_category: :service_pin
     end
 
     it 'contains standard properties' do
-      standard_properties = [:user_id, :project_id, :namespace_id, :plan, :unique_instance_id]
+      standard_properties = [:user_id, :project_id, :namespace_id, :plan]
       expect(snowplow_context.to_json[:data].keys).to include(*standard_properties)
     end
 
@@ -72,7 +72,7 @@ RSpec.describe Gitlab::Tracking::StandardContext, feature_category: :service_pin
       let(:version) { '17.3.0' }
 
       before do
-        allow(Gitlab.config.gitlab).to receive(:host).and_return(hostname)
+        allow(Gitlab::Environment).to receive(:hostname).and_return(hostname)
         allow(Gitlab).to receive(:version_info).and_return(Gitlab::VersionInfo.parse(version))
       end
 
@@ -92,7 +92,6 @@ RSpec.describe Gitlab::Tracking::StandardContext, feature_category: :service_pin
         expect(json_data[:instance_version]).to eq(version)
         expect(json_data[:correlation_id]).to eq(Labkit::Correlation::CorrelationId.current_or_new_id)
         expect(json_data[:global_user_id]).to eq(Gitlab::GlobalAnonymousId.user_id(user))
-        expect(json_data[:unique_instance_id]).to eq(Gitlab::GlobalAnonymousId.instance_uuid)
       end
     end
 
