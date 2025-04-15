@@ -6,7 +6,7 @@ import ImageDiffOverlay from '~/diffs/components/image_diff_overlay.vue';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import DesignNotePin from '~/vue_shared/components/design_management/design_note_pin.vue';
-import store from '~/mr_notes/stores';
+import { useNotes } from '~/notes/store/legacy_notes';
 import { imageDiffDiscussions } from '../mock_data/diff_discussions';
 
 Vue.use(PiniaVuePlugin);
@@ -24,7 +24,6 @@ describe('Diffs image diff overlay component', () => {
 
   function createComponent(props = {}) {
     wrapper = shallowMount(ImageDiffOverlay, {
-      store,
       pinia,
       parentComponent: {
         data() {
@@ -44,7 +43,7 @@ describe('Diffs image diff overlay component', () => {
   beforeEach(() => {
     pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
     useLegacyDiffs();
-    jest.spyOn(store, 'dispatch').mockResolvedValue();
+    useNotes();
   });
 
   it('renders comment badges', () => {
@@ -111,9 +110,7 @@ describe('Diffs image diff overlay component', () => {
       createComponent();
       getAllImageBadges().at(0).vm.$emit('click');
 
-      expect(store.dispatch).toHaveBeenCalledWith('toggleDiscussion', {
-        discussionId: '1',
-      });
+      expect(useNotes().toggleDiscussion).toHaveBeenCalledWith({ discussionId: '1' });
     });
   });
 
