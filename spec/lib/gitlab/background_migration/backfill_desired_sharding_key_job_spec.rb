@@ -91,6 +91,11 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillDesiredShardingKeyJob, migra
       let(:batch_column) { :project_id }
 
       it 'does not backfill the missing project_id for the batch' do
+        puts "*" * 250
+        puts Gitlab::Database.database_mode
+        puts Gitlab::Database.has_config?("ci").inspect
+        puts Gitlab::Database.has_config?("sec").inspect
+
         expect { migration.perform }
           .to not_change { test1.reload.project_id }.from(nil)
           .and not_change { test2.reload.project_id }.from(nil)
