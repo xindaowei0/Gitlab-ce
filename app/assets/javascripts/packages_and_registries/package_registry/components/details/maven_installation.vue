@@ -2,6 +2,8 @@
 import { GlLink, GlSprintf } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import InstallationTitle from '~/packages_and_registries/package_registry/components/details/installation_title.vue';
+import InstallationMethod from '~/packages_and_registries/package_registry/components/details/installation_method.vue';
+
 import {
   TRACKING_ACTION_COPY_MAVEN_XML,
   TRACKING_ACTION_COPY_MAVEN_COMMAND,
@@ -21,6 +23,7 @@ export default {
   name: 'MavenInstallation',
   components: {
     InstallationTitle,
+    InstallationMethod,
     CodeInstruction,
     GlLink,
     GlSprintf,
@@ -137,12 +140,13 @@ export default {
 
 <template>
   <div>
-    <installation-title
+    <installation-title />
+
+    <installation-method
       package-type="maven"
       :options="$options.installOptions"
       @change="instructionType = $event"
     />
-
     <template v-if="showMaven">
       <p>
         <gl-sprintf :message="$options.i18n.xmlText">
@@ -169,7 +173,7 @@ export default {
         :tracking-label="$options.tracking.TRACKING_LABEL_CODE_INSTRUCTION"
       />
 
-      <h3 class="gl-text-lg">{{ s__('PackageRegistry|Registry setup') }}</h3>
+      <h2 class="gl-text-lg">{{ s__('PackageRegistry|Registry setup') }}</h2>
       <p>
         <gl-sprintf :message="$options.i18n.setupText">
           <template #code="{ content }">

@@ -43,13 +43,12 @@ export default {
     ),
   },
   links: { NUGET_HELP_PATH },
-  installOptions: [{ value: 'nuget', label: s__('PackageRegistry|Show Nuget commands') }],
 };
 </script>
 
 <template>
   <div>
-    <installation-title package-type="nuget" :options="$options.installOptions" />
+    <installation-title />
 
     <code-instruction
       :label="s__('PackageRegistry|NuGet Command')"
@@ -58,7 +57,7 @@ export default {
       :tracking-action="$options.tracking.TRACKING_ACTION_COPY_NUGET_INSTALL_COMMAND"
       :tracking-label="$options.tracking.TRACKING_LABEL_CODE_INSTRUCTION"
     />
-    <h3 class="gl-text-lg">{{ __('Registry setup') }}</h3>
+    <h2 class="gl-text-lg">{{ __('Registry setup') }}</h2>
 
     <code-instruction
       :label="s__('PackageRegistry|Add NuGet Source')"

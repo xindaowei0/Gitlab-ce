@@ -2,10 +2,7 @@
 
 exports[`NugetInstallation renders all the messages 1`] = `
 <div>
-  <installation-title-stub
-    options="[object Object]"
-    packagetype="nuget"
-  />
+  <installation-title-stub />
   <code-instruction-stub
     copytext="Copy NuGet Command"
     instruction="nuget install @gitlab-org/package-15 -Source "GitLab""
@@ -13,11 +10,11 @@ exports[`NugetInstallation renders all the messages 1`] = `
     trackingaction="copy_nuget_install_command"
     trackinglabel="code_instruction"
   />
-  <h3
+  <h2
     class="gl-text-lg"
   >
     Registry setup
-  </h3>
+  </h2>
   <code-instruction-stub
     copytext="Copy NuGet Setup Command"
     instruction="nuget source Add -Name "GitLab" -Source "http://gdk.test:3000/api/v4/projects/1/packages/nuget/index.json" -UserName <your_username> -Password <your_token>"

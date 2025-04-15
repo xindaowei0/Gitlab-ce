@@ -55,13 +55,12 @@ export default {
   links: {
     COMPOSER_HELP_PATH,
   },
-  installOptions: [{ value: 'composer', label: s__('PackageRegistry|Show Composer commands') }],
 };
 </script>
 
 <template>
   <div v-if="groupExists" data-testid="root-node">
-    <installation-title package-type="composer" :options="$options.installOptions" />
+    <installation-title />
 
     <code-instruction
       :label="$options.i18n.registryInclude"

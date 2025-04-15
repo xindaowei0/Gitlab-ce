@@ -365,7 +365,7 @@ export default {
 <template>
   <div class="gl-pt-6">
     <div class="gl-flex gl-items-center gl-justify-between">
-      <h3 class="gl-mt-5 gl-text-lg">{{ __('Assets') }}</h3>
+      <h2 class="gl-mt-5 gl-text-lg">{{ __('Assets') }}</h2>
       <gl-button
         v-if="!fetchPackageFilesError && canDelete"
         :disabled="isLoading || !areFilesSelected"

@@ -2,7 +2,8 @@
 
 exports[`MavenInstallation groovy renders all the messages 1`] = `
 <div>
-  <installation-title-stub
+  <installation-title-stub />
+  <installation-method-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -29,7 +30,8 @@ exports[`MavenInstallation groovy renders all the messages 1`] = `
 
 exports[`MavenInstallation kotlin renders all the messages 1`] = `
 <div>
-  <installation-title-stub
+  <installation-title-stub />
+  <installation-method-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -54,7 +56,8 @@ exports[`MavenInstallation kotlin renders all the messages 1`] = `
 
 exports[`MavenInstallation maven renders all the messages 1`] = `
 <div>
-  <installation-title-stub
+  <installation-title-stub />
+  <installation-method-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -94,11 +97,11 @@ exports[`MavenInstallation maven renders all the messages 1`] = `
     trackingaction="copy_maven_command"
     trackinglabel="code_instruction"
   />
-  <h3
+  <h2
     class="gl-text-lg"
   >
     Registry setup
-  </h3>
+  </h2>
   <p>
     If you haven't already done so, you will need to add the below to your
     <code>

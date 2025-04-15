@@ -45,13 +45,12 @@ export default {
     TRACKING_LABEL_CODE_INSTRUCTION,
   },
   links: { CONAN_HELP_PATH },
-  installOptions: [{ value: 'conan', label: s__('PackageRegistry|Show Conan commands') }],
 };
 </script>
 
 <template>
   <div>
-    <installation-title package-type="conan" :options="$options.installOptions" />
+    <installation-title />
 
     <code-instruction
       :label="s__('PackageRegistry|Conan Command')"
@@ -61,7 +60,7 @@ export default {
       :tracking-label="$options.tracking.TRACKING_LABEL_CODE_INSTRUCTION"
     />
 
-    <h3 class="gl-text-lg">{{ __('Registry setup') }}</h3>
+    <h2 class="gl-text-lg">{{ __('Registry setup') }}</h2>
 
     <code-instruction
       :label="s__('PackageRegistry|Add Conan Remote')"

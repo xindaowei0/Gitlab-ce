@@ -33,12 +33,23 @@ export default {
         },
       ];
       if (!this.isRootRoute) {
+        this.updatePageTitle();
         crumbs.push({
           text: this.detailsRouteName,
           href: this.detailsRoute.meta.path,
         });
       }
       return crumbs;
+    },
+  },
+  methods: {
+    updatePageTitle() {
+      const previousTitle = document.title;
+      const currentRoute = this.detailsRouteName;
+
+      if (currentRoute) {
+        document.title = `${currentRoute} · ${previousTitle}`;
+      }
     },
   },
 };

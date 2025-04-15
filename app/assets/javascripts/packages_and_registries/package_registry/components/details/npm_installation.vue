@@ -3,6 +3,7 @@ import { GlLink, GlSprintf, GlFormRadioGroup } from '@gitlab/ui';
 import { s__ } from '~/locale';
 
 import InstallationTitle from '~/packages_and_registries/package_registry/components/details/installation_title.vue';
+import InstallationMethod from '~/packages_and_registries/package_registry/components/details/installation_method.vue';
 import {
   TRACKING_ACTION_COPY_NPM_INSTALL_COMMAND,
   TRACKING_ACTION_COPY_NPM_SETUP_COMMAND,
@@ -21,6 +22,7 @@ export default {
   name: 'NpmInstallation',
   components: {
     InstallationTitle,
+    InstallationMethod,
     CodeInstruction,
     GlLink,
     GlSprintf,
@@ -91,11 +93,14 @@ export default {
     helpText: s__(
       'PackageRegistry|You may also need to setup authentication using an auth token. %{linkStart}See the documentation%{linkEnd} to find out more.',
     ),
+    npmInstallCommandLabel: s__('PackageRegistry|npm install command'),
+    yarnInstallCommandLabel: s__('PackageRegistry|Yarn install command'),
+    registrySetupCommand: s__('PackageRegistry|Registry setup command'),
   },
   links: { NPM_HELP_PATH },
   installOptions: [
-    { value: NPM_PACKAGE_MANAGER, label: s__('PackageRegistry|Show NPM commands') },
-    { value: YARN_PACKAGE_MANAGER, label: s__('PackageRegistry|Show Yarn commands') },
+    { value: NPM_PACKAGE_MANAGER, label: s__('PackageRegistry|npm') },
+    { value: YARN_PACKAGE_MANAGER, label: s__('PackageRegistry|Yarn') },
   ],
   packageEndpointTypeOptions: [
     { value: INSTANCE_PACKAGE_ENDPOINT_TYPE, text: s__('PackageRegistry|Instance-level') },
@@ -106,7 +111,9 @@ export default {
 
 <template>
   <div>
-    <installation-title
+    <installation-title />
+
+    <installation-method
       :package-type="$options.packageManagers.NPM_PACKAGE_MANAGER"
       :options="$options.installOptions"
       @change="instructionType = $event"
@@ -115,6 +122,7 @@ export default {
     <code-instruction
       v-if="showNpm"
       :instruction="npmCommand"
+      :label="$options.i18n.npmInstallCommandLabel"
       :copy-text="s__('PackageRegistry|Copy npm command')"
       :tracking-action="$options.tracking.TRACKING_ACTION_COPY_NPM_INSTALL_COMMAND"
       :tracking-label="$options.tracking.TRACKING_LABEL_CODE_INSTRUCTION"
@@ -123,14 +131,16 @@ export default {
     <code-instruction
       v-else
       :instruction="yarnCommand"
+      :label="$options.i18n.yarnInstallCommandLabel"
       :copy-text="s__('PackageRegistry|Copy yarn command')"
       :tracking-action="$options.tracking.TRACKING_ACTION_COPY_YARN_INSTALL_COMMAND"
       :tracking-label="$options.tracking.TRACKING_LABEL_CODE_INSTRUCTION"
     />
 
-    <h3 class="gl-text-lg">{{ __('Registry setup') }}</h3>
+    <h2 class="gl-text-lg">{{ __('Registry setup') }}</h2>
 
     <gl-form-radio-group
+      class="gl-my-5"
       :options="$options.packageEndpointTypeOptions"
       :checked="packageEndpointType"
       @change="packageEndpointType = $event"
@@ -139,6 +149,7 @@ export default {
     <code-instruction
       v-if="showNpm"
       :instruction="npmSetup"
+      :label="$options.i18n.registrySetupCommand"
       :copy-text="s__('PackageRegistry|Copy npm setup command')"
       :tracking-action="$options.tracking.TRACKING_ACTION_COPY_NPM_SETUP_COMMAND"
       :tracking-label="$options.tracking.TRACKING_LABEL_CODE_INSTRUCTION"
@@ -147,6 +158,7 @@ export default {
     <code-instruction
       v-else
       :instruction="yarnSetupCommand"
+      :label="$options.i18n.registrySetupCommand"
       :copy-text="s__('PackageRegistry|Copy yarn setup command')"
       :tracking-action="$options.tracking.TRACKING_ACTION_COPY_YARN_SETUP_COMMAND"
       :tracking-label="$options.tracking.TRACKING_LABEL_CODE_INSTRUCTION"

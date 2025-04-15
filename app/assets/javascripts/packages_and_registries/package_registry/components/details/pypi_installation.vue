@@ -60,13 +60,12 @@ password = <your personal access token>`;
     PERSONAL_ACCESS_TOKEN_HELP_URL,
     PYPI_HELP_PATH,
   },
-  installOptions: [{ value: 'pypi', label: s__('PackageRegistry|Show PyPi commands') }],
 };
 </script>
 
 <template>
   <div>
-    <installation-title package-type="pypi" :options="$options.installOptions" />
+    <installation-title />
 
     <gl-form-group id="installation-pip-command-group">
       <code-instruction
@@ -91,7 +90,7 @@ password = <your personal access token>`;
       </template>
     </gl-form-group>
 
-    <h3 class="gl-text-lg">{{ __('Registry setup') }}</h3>
+    <h2 class="gl-text-lg">{{ __('Registry setup') }}</h2>
     <p>
       <gl-sprintf :message="$options.i18n.setupText">
         <template #code="{ content }">

@@ -130,7 +130,7 @@ export default {
 
 <template>
   <div class="issuable-discussion">
-    <h3 class="gl-text-lg" data-testid="title">{{ __('History') }}</h3>
+    <h2 class="gl-text-lg" data-testid="title">{{ __('History') }}</h2>
     <gl-alert
       v-if="fetchPackagePipelinesError"
       variant="danger"

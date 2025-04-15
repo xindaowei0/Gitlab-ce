@@ -2,10 +2,7 @@
 
 exports[`ConanInstallation renders all the messages 1`] = `
 <div>
-  <installation-title-stub
-    options="[object Object]"
-    packagetype="conan"
-  />
+  <installation-title-stub />
   <code-instruction-stub
     copytext="Copy Conan Command"
     instruction="conan install @gitlab-org/package-15 --remote=gitlab"
@@ -13,11 +10,11 @@ exports[`ConanInstallation renders all the messages 1`] = `
     trackingaction="copy_conan_command"
     trackinglabel="code_instruction"
   />
-  <h3
+  <h2
     class="gl-text-lg"
   >
     Registry setup
-  </h3>
+  </h2>
   <code-instruction-stub
     copytext="Copy Conan Setup Command"
     instruction="conan remote add gitlab http://gdk.test:3000/api/v4/projects/1/packages/conan"
