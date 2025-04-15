@@ -1,6 +1,12 @@
 import { escape } from 'lodash';
+import Vue from 'vue';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import initVuePopovers from '~/vue_popovers';
+
+// Check if we're using Vue 3
+const isVue3 = typeof Vue.createApp === 'function';
+// Import nextTick appropriately for the Vue version
+const nextTick = isVue3 ? Vue.nextTick : Vue.nextTick;
 
 describe('VuePopovers', () => {
   const popovers = [
@@ -23,7 +29,7 @@ describe('VuePopovers', () => {
           (x) =>
             `<div><div class="js-vue-popover" data-app-data="${escape(
               JSON.stringify(x),
-            )}"</div></div>`,
+            )}"></div></div>`,
         )
         .join('\n'),
     );
@@ -48,18 +54,26 @@ describe('VuePopovers', () => {
   });
 
   describe('when mounted', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+      // Initialize Vue popovers
       initVuePopovers();
+
+      // Wait for Vue to update the DOM
+      await nextTick();
     });
 
     it('replaces JsHook with Popovers and triggers', () => {
+      // The original js-vue-popover elements should be removed
       expect(findJsHooks().length).toBe(0);
+
+      // And gl-popover elements should be added
       expect(findPopovers().length).toBe(popovers.length);
     });
 
     it('passes along props to gl-popover', () => {
       const actual = [...findPopovers()].map(serializePopover);
 
+      // The gl-popover elements should have the same attributes as the original popovers
       expect(actual).toEqual(popovers);
     });
   });
