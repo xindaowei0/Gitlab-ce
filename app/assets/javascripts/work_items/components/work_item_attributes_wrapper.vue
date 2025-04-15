@@ -204,7 +204,7 @@ export default {
       return this.glFeatures.customFieldsFeature && this.customFields;
     },
     showWorkItemStatus() {
-      return this.glFeatures.workItemStatusFeatureFlag;
+      return this.glFeatures.workItemStatusFeatureFlag && this.workItemStatus;
     },
   },
   methods: {
