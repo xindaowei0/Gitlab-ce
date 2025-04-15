@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -6,6 +6,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { createAlert } from '~/alert';
+import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
 import BlobOverflowMenu from '~/repository/components/header_area/blob_overflow_menu.vue';
 import BlobDefaultActionsGroup from '~/repository/components/header_area/blob_default_actions_group.vue';
@@ -22,13 +23,11 @@ jest.mock('~/lib/utils/common_utils', () => ({
 }));
 
 describe('Blob Overflow Menu', () => {
+  let router;
   let wrapper;
   let fakeApollo;
 
   const projectPath = '/some/project';
-  const router = createRouter(projectPath, refMock);
-
-  router.replace({ name: 'blobPath', params: { path: '/some/file.js' } });
 
   const projectInfoQuerySuccessResolver = jest
     .fn()
@@ -39,8 +38,16 @@ describe('Blob Overflow Menu', () => {
     propsData = {},
     projectInfoResolver = projectInfoQuerySuccessResolver,
     provide = {},
+    routerOverride = {},
   } = {}) => {
     fakeApollo = createMockApollo([[projectInfoQuery, projectInfoResolver]]);
+    router = createRouter(projectPath, refMock);
+
+    await router.push({
+      name: 'blobPathDecoded',
+      params: { path: '/some/file.js' },
+      ...routerOverride,
+    });
 
     wrapper = shallowMountExtended(BlobOverflowMenu, {
       router,
@@ -89,6 +96,23 @@ describe('Blob Overflow Menu', () => {
     expect(createAlert).toHaveBeenCalledWith({
       message: 'An error occurred while fetching lock information, please try again.',
     });
+  });
+
+  describe('active viewer based on plain attribute', () => {
+    it.each`
+      plain  | activeViewerType
+      ${'0'} | ${RICH_BLOB_VIEWER}
+      ${'1'} | ${SIMPLE_BLOB_VIEWER}
+    `(
+      'activeViewerType is `$activeViewerType` when plain is set to $plain',
+      async ({ plain, activeViewerType }) => {
+        await createComponent({ routerOverride: { query: { plain } } });
+
+        await nextTick();
+
+        expect(findBlobDefaultActionsGroup().props('activeViewerType')).toEqual(activeViewerType);
+      },
+    );
   });
 
   describe('Default blob actions', () => {
