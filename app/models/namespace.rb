@@ -119,6 +119,10 @@ class Namespace < ApplicationRecord
   has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
   has_many :bot_users, through: :bot_user_details, source: :user
 
+  # So we have access to lifecycles without the need of a resolver.
+  # End implementation could either use this association or resolver or both.
+  has_many :lifecycles, class_name: 'WorkItems::Statuses::Custom::Lifecycle', foreign_key: :namespace_id
+
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true
   validates :name,
