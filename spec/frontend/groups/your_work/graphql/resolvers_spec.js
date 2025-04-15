@@ -16,7 +16,7 @@ describe('your work groups resolver', () => {
   const makeQuery = () => {
     return mockApollo.clients.defaultClient.query({
       query: memberGroupsQuery,
-      variables: { search: 'foo', sort: 'created_desc' },
+      variables: { search: 'foo', sort: 'created_desc', page: 2 },
     });
   };
 
@@ -34,7 +34,11 @@ describe('your work groups resolver', () => {
   it(`makes API call to ${endpoint} with correct params`, async () => {
     await makeQuery();
 
-    expect(mockAxios.history.get[0].params).toEqual({ filter: 'foo', sort: 'created_desc' });
+    expect(mockAxios.history.get[0].params).toEqual({
+      filter: 'foo',
+      sort: 'created_desc',
+      page: 2,
+    });
   });
 
   it('returns API call response correctly formatted for GraphQL', async () => {
