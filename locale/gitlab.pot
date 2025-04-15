@@ -5729,6 +5729,9 @@ msgstr ""
 msgid "AiPowered|Enable AI logs"
 msgstr ""
 
+msgid "AiPowered|Enable Code Suggestions & Chat"
+msgstr ""
+
 msgid "AiPowered|Enabling self-hosted beta models and features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5759,10 +5762,16 @@ msgstr ""
 msgid "AiPowered|Features are not available. However, any group, subgroup, or project can turn them on."
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Chat and Code Suggestions are now available in supported IDEs for all users of your %{plan} plan."
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Chat conversation expiration"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo seat assignment is now located in GitLab Duo settings."
+msgstr ""
+
+msgid "AiPowered|GitLab Duo will be available to all users in your %{plan} plan, including Chat and Code Suggestions in supported IDEs. By enabling GitLab Duo, you accept the %{linkStart}GitLab AI functionality terms.%{linkEnd}"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo with Amazon Q"
@@ -5775,6 +5784,9 @@ msgid "AiPowered|Ideal for lowest latency. An IDE must be able to connect to htt
 msgstr ""
 
 msgid "AiPowered|Indirect connections through GitLab self-managed instance"
+msgstr ""
+
+msgid "AiPowered|Learn more"
 msgstr ""
 
 msgid "AiPowered|Local AI Gateway URL"
