@@ -336,10 +336,9 @@ Returns [`BlobSearch`](#blobsearch).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="queryblobsearchchunkcount"></a>`chunkCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Maximum chunks per file. |
-| <a id="queryblobsearchexcludeforks"></a>`excludeForks` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.11. **Status**: Experiment. Excludes forked projects in the search. Always false for project search. Not available for global search. |
 | <a id="queryblobsearchgroupid"></a>`groupId` {{< icon name="warning-solid" >}} | [`GroupID`](#groupid) | **Introduced** in GitLab 17.2. **Status**: Experiment. Group to search in. |
 | <a id="queryblobsearchincludearchived"></a>`includeArchived` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.7. **Status**: Experiment. Includes archived projects in the search. Always true for project search. Default is false. |
-| <a id="queryblobsearchincludeforked"></a>`includeForked` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.7. **Status**: Experiment. Includes forked projects in the search. Always true for project search. Not available for global search. |
+| <a id="queryblobsearchincludeforked"></a>`includeForked` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.7. **Status**: Experiment. Includes forked projects in the search. Always true for project search. Not available for global search. Default is false. |
 | <a id="queryblobsearchpage"></a>`page` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Page number to fetch the results. |
 | <a id="queryblobsearchperpage"></a>`perPage` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Number of results per page. |
 | <a id="queryblobsearchprojectid"></a>`projectId` {{< icon name="warning-solid" >}} | [`ProjectID`](#projectid) | **Introduced** in GitLab 17.2. **Status**: Experiment. Project to search in. |
@@ -909,7 +908,7 @@ Returns [`Iteration`](#iteration).
 
 All jobs on this GitLab instance. Returns an empty result for users without administrator access.
 
-Returns [`CiJobInterfaceConnection`](#cijobinterfaceconnection).
+Returns [`CiJobConnection`](#cijobconnection).
 
 This field returns a [connection](#connections). It accepts the
 four standard [pagination arguments](#pagination-arguments):
@@ -7745,32 +7744,6 @@ Input type: `LdapAdminRoleLinkCreateInput`
 | <a id="mutationldapadminrolelinkcreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
 | <a id="mutationldapadminrolelinkcreateldapadminrolelink"></a>`ldapAdminRoleLink` | [`LdapAdminRoleLink`](#ldapadminrolelink) | Created instance-level LDAP link. |
 
-### `Mutation.ldapAdminRoleLinkDestroy`
-
-Destroys an instance-level custom admin role LDAP link.
-
-{{< details >}}
-**Introduced** in GitLab 18.0.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `LdapAdminRoleLinkDestroyInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationldapadminrolelinkdestroyclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationldapadminrolelinkdestroyid"></a>`id` | [`AuthzLdapAdminRoleLinkID!`](#authzldapadminrolelinkid) | Global ID of the instance-level LDAP link to delete. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationldapadminrolelinkdestroyclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationldapadminrolelinkdestroyerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
-| <a id="mutationldapadminrolelinkdestroyldapadminrolelink"></a>`ldapAdminRoleLink` | [`LdapAdminRoleLink`](#ldapadminrolelink) | Deleted instance-level LDAP link. |
-
 ### `Mutation.markAsSpamSnippet`
 
 Input type: `MarkAsSpamSnippetInput`
@@ -14106,43 +14079,6 @@ The edge type for [`CiJob`](#cijob).
 | ---- | ---- | ----------- |
 | <a id="cijobedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="cijobedgenode"></a>`node` | [`CiJob`](#cijob) | The item at the end of the edge. |
-
-#### `CiJobInterfaceConnection`
-
-The connection type for [`CiJobInterface`](#cijobinterface).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceconnectionedges"></a>`edges` | [`[CiJobInterfaceEdge]`](#cijobinterfaceedge) | A list of edges. |
-| <a id="cijobinterfaceconnectionnodes"></a>`nodes` | [`[CiJobInterface]`](#cijobinterface) | A list of nodes. |
-| <a id="cijobinterfaceconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-##### Fields with arguments
-
-###### `CiJobInterfaceConnection.count`
-
-Limited count of collection. Returns limit + 1 for counts greater than the limit.
-
-Returns [`Int!`](#int).
-
-####### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceconnectioncountlimit"></a>`limit` | [`Int`](#int) | Limit value to be applied to the count query. Default is 1000. |
-
-#### `CiJobInterfaceEdge`
-
-The edge type for [`CiJobInterface`](#cijobinterface).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="cijobinterfaceedgenode"></a>`node` | [`CiJobInterface`](#cijobinterface) | The item at the end of the edge. |
 
 #### `CiJobTokenAccessibleGroupConnection`
 
@@ -22266,7 +22202,7 @@ Branch rules configured for a rule target.
 | <a id="branchruleisprotected"></a>`isProtected` | [`Boolean!`](#boolean) | Check if the branch rule protects access for the branch. |
 | <a id="branchrulematchingbranchescount"></a>`matchingBranchesCount` | [`Int!`](#int) | Number of existing branches that match the branch rule. |
 | <a id="branchrulename"></a>`name` | [`String!`](#string) | Name of the branch rule target. Includes wildcards. |
-| <a id="branchrulesquashoption"></a>`squashOption` {{< icon name="warning-solid" >}} | [`SquashOption`](#squashoption) | **Introduced** in GitLab 17.9. **Status**: Experiment. Default behavior for squashing in merge requests. |
+| <a id="branchrulesquashoption"></a>`squashOption` {{< icon name="warning-solid" >}} | [`SquashOption`](#squashoption) | **Introduced** in GitLab 17.9. **Status**: Experiment. The default behavior for squashing in merge requests. Returns null if `branch_rule_squash_settings` feature flag is disabled. |
 | <a id="branchruleupdatedat"></a>`updatedAt` | [`Time`](#time) | Timestamp of when the branch rule was last updated. |
 
 ### `BurnupChartDailyTotals`
@@ -22702,58 +22638,6 @@ CI/CD variables for a GitLab instance.
 | <a id="cijobartifactname"></a>`name` | [`String`](#string) | File name of the artifact. |
 | <a id="cijobartifactsize"></a>`size` | [`BigInt!`](#bigint) | Size of the artifact in bytes. |
 
-### `CiJobMinimalAccess`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobminimalaccessactive"></a>`active` | [`Boolean!`](#boolean) | Indicates the job is active. |
-| <a id="cijobminimalaccessallowfailure"></a>`allowFailure` | [`Boolean!`](#boolean) | Whether the job is allowed to fail. |
-| <a id="cijobminimalaccessartifacts"></a>`artifacts` | [`CiJobArtifactConnection`](#cijobartifactconnection) | Artifacts generated by the job. (see [Connections](#connections)) |
-| <a id="cijobminimalaccessbrowseartifactspath"></a>`browseArtifactsPath` | [`String`](#string) | URL for browsing the artifact's archive. |
-| <a id="cijobminimalaccesscanplayjob"></a>`canPlayJob` | [`Boolean`](#boolean) | Indicates whether the current user can play the job. |
-| <a id="cijobminimalaccesscancelable"></a>`cancelable` | [`Boolean`](#boolean) | Indicates the job can be canceled. |
-| <a id="cijobminimalaccesscommitpath"></a>`commitPath` | [`String`](#string) | Path to the commit that triggered the job. |
-| <a id="cijobminimalaccesscoverage"></a>`coverage` | [`Float`](#float) | Coverage level of the job. |
-| <a id="cijobminimalaccesscreatedat"></a>`createdAt` | [`Time`](#time) | When the job was created. |
-| <a id="cijobminimalaccesscreatedbytag"></a>`createdByTag` | [`Boolean!`](#boolean) | Whether the job was created by a tag. |
-| <a id="cijobminimalaccessdetailedstatus"></a>`detailedStatus` | [`DetailedStatus`](#detailedstatus) | Detailed status of the job. |
-| <a id="cijobminimalaccessduration"></a>`duration` | [`Int`](#int) | Duration of the job in seconds. |
-| <a id="cijobminimalaccesserasedat"></a>`erasedAt` | [`Time`](#time) | When the job was erased. |
-| <a id="cijobminimalaccessexitcode"></a>`exitCode` | [`Int`](#int) | Exit code of the job. Available for jobs that started after upgrading to GitLab 16.10 and failed with an exit code. |
-| <a id="cijobminimalaccessfailuremessage"></a>`failureMessage` | [`String`](#string) | Message on why the job failed. |
-| <a id="cijobminimalaccessfinishedat"></a>`finishedAt` | [`Time`](#time) | When a job has finished running. |
-| <a id="cijobminimalaccessid"></a>`id` | [`JobID`](#jobid) | ID of the job. |
-| <a id="cijobminimalaccesskind"></a>`kind` | [`CiJobKind`](#cijobkind) | Indicates the type of job. |
-| <a id="cijobminimalaccessmanualjob"></a>`manualJob` | [`Boolean`](#boolean) | Whether the job has a manual action. |
-| <a id="cijobminimalaccessname"></a>`name` | [`String`](#string) | Name of the job. |
-| <a id="cijobminimalaccesspipeline"></a>`pipeline` | [`PipelineInterface`](#pipelineinterface) | Pipeline the job belongs to. |
-| <a id="cijobminimalaccessplaypath"></a>`playPath` | [`String`](#string) | Play path of the job. |
-| <a id="cijobminimalaccessplayable"></a>`playable` | [`Boolean`](#boolean) | Indicates the job can be played. |
-| <a id="cijobminimalaccessproject"></a>`project` | [`ProjectInterface`](#projectinterface) | Project that the job belongs to. |
-| <a id="cijobminimalaccessqueuedat"></a>`queuedAt` | [`Time`](#time) | When the job was enqueued and marked as pending. |
-| <a id="cijobminimalaccessqueuedduration"></a>`queuedDuration` | [`Duration`](#duration) | How long the job was enqueued before starting. |
-| <a id="cijobminimalaccessrefname"></a>`refName` | [`String`](#string) | Ref name of the job. |
-| <a id="cijobminimalaccessrefpath"></a>`refPath` | [`String`](#string) | Path to the ref. |
-| <a id="cijobminimalaccessretried"></a>`retried` | [`Boolean`](#boolean) | Indicates that the job has been retried. |
-| <a id="cijobminimalaccessretryable"></a>`retryable` | [`Boolean`](#boolean) | Indicates the job can be retried. |
-| <a id="cijobminimalaccessrunner"></a>`runner` | [`CiRunner`](#cirunner) | Runner assigned to execute the job. |
-| <a id="cijobminimalaccessscheduled"></a>`scheduled` | [`Boolean`](#boolean) | Indicates the job is scheduled. |
-| <a id="cijobminimalaccessscheduledat"></a>`scheduledAt` | [`Time`](#time) | Schedule for the build. |
-| <a id="cijobminimalaccessschedulingtype"></a>`schedulingType` | [`String`](#string) | Type of job scheduling. Value is `dag` if the job uses the `needs` keyword, and `stage` otherwise. |
-| <a id="cijobminimalaccessshortsha"></a>`shortSha` | [`String!`](#string) | Short SHA1 ID of the commit. |
-| <a id="cijobminimalaccesssource"></a>`source` | [`String`](#string) | Policy or action that initiated the job. If not set, the value is inherited from the pipeline. |
-| <a id="cijobminimalaccessstage"></a>`stage` | [`CiStage`](#cistage) | Stage of the job. |
-| <a id="cijobminimalaccessstartedat"></a>`startedAt` | [`Time`](#time) | When the job was started. |
-| <a id="cijobminimalaccessstatus"></a>`status` | [`CiJobStatus`](#cijobstatus) | Status of the job. |
-| <a id="cijobminimalaccessstuck"></a>`stuck` | [`Boolean!`](#boolean) | Indicates the job is stuck. |
-| <a id="cijobminimalaccesstags"></a>`tags` | [`[String!]`](#string) | Tags for the current job. |
-| <a id="cijobminimalaccesstrace"></a>`trace` | [`CiJobTrace`](#cijobtrace) | Trace generated by the job. |
-| <a id="cijobminimalaccesstriggered"></a>`triggered` | [`Boolean`](#boolean) | Whether the job was triggered. |
-| <a id="cijobminimalaccessuserpermissions"></a>`userPermissions` | [`JobPermissions`](#jobpermissions) | Permissions for the current user on the job. |
-| <a id="cijobminimalaccesswebpath"></a>`webPath` | [`String`](#string) | Web path of the job. |
-
 ### `CiJobTokenAccessibleGroup`
 
 Group that can access the current project by authenticating with a CI/CD job token.
@@ -23004,7 +22888,7 @@ Returns [`Int`](#int).
 
 Jobs assigned to the runner. This field can only be resolved for one runner in any single request.
 
-Returns [`CiJobInterfaceConnection`](#cijobinterfaceconnection).
+Returns [`CiJobConnection`](#cijobconnection).
 
 This field returns a [connection](#connections). It accepts the
 four standard [pagination arguments](#pagination-arguments):
@@ -27349,7 +27233,6 @@ GPG signature for a signed commit.
 | <a id="groupuserpermissions"></a>`userPermissions` | [`GroupPermissions!`](#grouppermissions) | Permissions for the current user on the resource. |
 | <a id="groupvaluestreamanalytics"></a>`valueStreamAnalytics` | [`ValueStreamAnalytics`](#valuestreamanalytics) | Information about Value Stream Analytics within the group. |
 | <a id="groupvisibility"></a>`visibility` | [`String`](#string) | Visibility of the namespace. |
-| <a id="groupvulnerabilitynamespacestatistic"></a>`vulnerabilityNamespaceStatistic` {{< icon name="warning-solid" >}} | [`VulnerabilityNamespaceStatisticType`](#vulnerabilitynamespacestatistictype) | **Introduced** in GitLab 18.0. **Status**: Experiment. Counts for each vulnerability severity in the group and its subgroups. |
 | <a id="groupvulnerabilityscanners"></a>`vulnerabilityScanners` | [`VulnerabilityScannerConnection`](#vulnerabilityscannerconnection) | Vulnerability scanners reported on the project vulnerabilities of the group and its subgroups. (see [Connections](#connections)) |
 | <a id="groupweburl"></a>`webUrl` | [`String!`](#string) | Web URL of the group. |
 
@@ -34651,7 +34534,6 @@ Project-level settings for product analytics provider.
 | <a id="projectmarkedfordeletionon"></a>`markedForDeletionOn` {{< icon name="warning-solid" >}} | [`Time`](#time) | **Introduced** in GitLab 16.10. **Status**: Experiment. Date when project was scheduled to be deleted. |
 | <a id="projectmaxaccesslevel"></a>`maxAccessLevel` | [`AccessLevel!`](#accesslevel) | Maximum access level of the current user in the project. |
 | <a id="projectmergecommittemplate"></a>`mergeCommitTemplate` | [`String`](#string) | Template used to create merge commit message in merge requests. |
-| <a id="projectmergerequesttitleregex"></a>`mergeRequestTitleRegex` | [`String`](#string) | Regex used to validate the title of merge requests. |
 | <a id="projectmergerequestsaccesslevel"></a>`mergeRequestsAccessLevel` | [`ProjectFeatureAccess`](#projectfeatureaccess) | Access level required for merge requests access. |
 | <a id="projectmergerequestsdisablecommittersapproval"></a>`mergeRequestsDisableCommittersApproval` | [`Boolean!`](#boolean) | Indicates that committers of the given merge request cannot approve. |
 | <a id="projectmergerequestsenabled"></a>`mergeRequestsEnabled` | [`Boolean`](#boolean) | Indicates if Merge requests are enabled for the current user. |
@@ -34724,7 +34606,6 @@ Project-level settings for product analytics provider.
 | <a id="projectvulnerabilityarchives"></a>`vulnerabilityArchives` {{< icon name="warning-solid" >}} | [`[VulnerabilityArchive!]`](#vulnerabilityarchive) | **Introduced** in GitLab 17.9. **Status**: Experiment. All vulnerability archives of the project. |
 | <a id="projectvulnerabilityimages"></a>`vulnerabilityImages` | [`VulnerabilityContainerImageConnection`](#vulnerabilitycontainerimageconnection) | Container images reported on the project vulnerabilities. (see [Connections](#connections)) |
 | <a id="projectvulnerabilityscanners"></a>`vulnerabilityScanners` | [`VulnerabilityScannerConnection`](#vulnerabilityscannerconnection) | Vulnerability scanners reported on the project vulnerabilities. (see [Connections](#connections)) |
-| <a id="projectvulnerabilitystatistic"></a>`vulnerabilityStatistic` {{< icon name="warning-solid" >}} | [`VulnerabilityStatisticType`](#vulnerabilitystatistictype) | **Introduced** in GitLab 18.0. **Status**: Experiment. Counts for each vulnerability severity in the project. |
 | <a id="projectweburl"></a>`webUrl` | [`String`](#string) | Web URL of the project. |
 | <a id="projectwikienabled"></a>`wikiEnabled` | [`Boolean`](#boolean) | Indicates if Wikis are enabled for the current user. |
 
@@ -40591,24 +40472,6 @@ Represents the vulnerability management policy.
 | <a id="vulnerabilitymanagementpolicyupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the policy YAML was last updated. |
 | <a id="vulnerabilitymanagementpolicyyaml"></a>`yaml` | [`String!`](#string) | YAML definition of the policy. |
 
-### `VulnerabilityNamespaceStatisticType`
-
-Counts for each vulnerability severity in the group and its subgroups.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="vulnerabilitynamespacestatistictypecritical"></a>`critical` | [`Int!`](#int) | Number of vulnerabilities of CRITICAL severity. |
-| <a id="vulnerabilitynamespacestatistictypehigh"></a>`high` | [`Int!`](#int) | Number of vulnerabilities of HIGH severity. |
-| <a id="vulnerabilitynamespacestatistictypeinfo"></a>`info` | [`Int!`](#int) | Number of vulnerabilities of INFO severity. |
-| <a id="vulnerabilitynamespacestatistictypelow"></a>`low` | [`Int!`](#int) | Number of vulnerabilities of LOW severity. |
-| <a id="vulnerabilitynamespacestatistictypemedium"></a>`medium` | [`Int!`](#int) | Number of vulnerabilities of MEDIUM severity. |
-| <a id="vulnerabilitynamespacestatistictypenamespaceid"></a>`namespaceId` | [`Int!`](#int) | Namespace ID. |
-| <a id="vulnerabilitynamespacestatistictypetotal"></a>`total` | [`Int!`](#int) | Total of all vulnerabilities. |
-| <a id="vulnerabilitynamespacestatistictypeunknown"></a>`unknown` | [`Int!`](#int) | Number of vulnerabilities of UNKNOWN severity. |
-| <a id="vulnerabilitynamespacestatistictypeupdatedat"></a>`updatedAt` | [`Time`](#time) | Date that data was last updated. |
-
 ### `VulnerabilityPermissions`
 
 Check permissions for the current user on a vulnerability.
@@ -40730,24 +40593,6 @@ Represents a state transition of a vulnerability.
 | <a id="vulnerabilitystatetransitiontypefromstate"></a>`fromState` | [`VulnerabilityState!`](#vulnerabilitystate) | State of the vulnerability before transition. |
 | <a id="vulnerabilitystatetransitiontypeid"></a>`id` | [`VulnerabilitiesStateTransitionID!`](#vulnerabilitiesstatetransitionid) | ID of the state transition. |
 | <a id="vulnerabilitystatetransitiontypetostate"></a>`toState` | [`VulnerabilityState!`](#vulnerabilitystate) | State of the vulnerability after transition. |
-
-### `VulnerabilityStatisticType`
-
-Counts for each vulnerability severity in the project.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="vulnerabilitystatistictypecritical"></a>`critical` | [`Int!`](#int) | Number of vulnerabilities of CRITICAL severity. |
-| <a id="vulnerabilitystatistictypehigh"></a>`high` | [`Int!`](#int) | Number of vulnerabilities of HIGH severity. |
-| <a id="vulnerabilitystatistictypeinfo"></a>`info` | [`Int!`](#int) | Number of vulnerabilities of INFO severity. |
-| <a id="vulnerabilitystatistictypelow"></a>`low` | [`Int!`](#int) | Number of vulnerabilities of LOW severity. |
-| <a id="vulnerabilitystatistictypemedium"></a>`medium` | [`Int!`](#int) | Number of vulnerabilities of MEDIUM severity. |
-| <a id="vulnerabilitystatistictypeprojectid"></a>`projectId` | [`Int!`](#int) | Project ID. |
-| <a id="vulnerabilitystatistictypetotal"></a>`total` | [`Int!`](#int) | Total of all vulnerabilities. |
-| <a id="vulnerabilitystatistictypeunknown"></a>`unknown` | [`Int!`](#int) | Number of vulnerabilities of UNKNOWN severity. |
-| <a id="vulnerabilitystatistictypeupdatedat"></a>`updatedAt` | [`Time`](#time) | Date that data was last updated. |
 
 ### `VulnerableDependency`
 
@@ -43061,7 +42906,6 @@ Detailed representation of whether a GitLab merge request can be merged.
 | <a id="detailedmergestatuspreparing"></a>`PREPARING` | Merge request diff is being created. |
 | <a id="detailedmergestatusrequested_changes"></a>`REQUESTED_CHANGES` | Indicates a reviewer has requested changes. |
 | <a id="detailedmergestatussecurity_policies_violations"></a>`SECURITY_POLICIES_VIOLATIONS` | All policy rules must be satisfied. |
-| <a id="detailedmergestatustitle_not_matching"></a>`TITLE_NOT_MATCHING` | Merge request title does not match required regex. |
 | <a id="detailedmergestatusunchecked"></a>`UNCHECKED` | Merge status has not been checked. |
 
 ### `DiffPositionType`
@@ -44027,7 +43871,6 @@ Representation of mergeability check identifier.
 | <a id="mergeabilitycheckidentifierrequested_changes"></a>`REQUESTED_CHANGES` | Checks whether the merge request has changes requested. |
 | <a id="mergeabilitycheckidentifiersecurity_policy_violations"></a>`SECURITY_POLICY_VIOLATIONS` | Checks whether the security policies are satisfied. |
 | <a id="mergeabilitycheckidentifierstatus_checks_must_pass"></a>`STATUS_CHECKS_MUST_PASS` | Checks whether the external status checks pass. |
-| <a id="mergeabilitycheckidentifiertitle_regex"></a>`TITLE_REGEX` | Checks whether the title matches the expected regex. |
 
 ### `MergeabilityCheckStatus`
 
@@ -44142,8 +43985,6 @@ Values for sorting projects.
 | <a id="namespaceprojectsortcontainer_registry_size_asc"></a>`CONTAINER_REGISTRY_SIZE_ASC` | Sort by total container registry size, ascending order. |
 | <a id="namespaceprojectsortcontainer_registry_size_desc"></a>`CONTAINER_REGISTRY_SIZE_DESC` | Sort by total container registry size, descending order. |
 | <a id="namespaceprojectsortexcess_repo_storage_size_desc"></a>`EXCESS_REPO_STORAGE_SIZE_DESC` | Sort by excess repository storage size, descending order. |
-| <a id="namespaceprojectsortfull_path_asc"></a>`FULL_PATH_ASC` | Sort by full path, ascending order. |
-| <a id="namespaceprojectsortfull_path_desc"></a>`FULL_PATH_DESC` | Sort by full path, descending order. |
 | <a id="namespaceprojectsortlfs_objects_size_asc"></a>`LFS_OBJECTS_SIZE_ASC` | Sort by total LFS object size, ascending order. |
 | <a id="namespaceprojectsortlfs_objects_size_desc"></a>`LFS_OBJECTS_SIZE_DESC` | Sort by total LFS object size, descending order. |
 | <a id="namespaceprojectsortpackages_size_asc"></a>`PACKAGES_SIZE_ASC` | Sort by total package size, ascending order. |
@@ -44299,7 +44140,6 @@ Values for package manager.
 | ----- | ----------- |
 | <a id="packagemanagerapk"></a>`APK` | Package manager: apk. |
 | <a id="packagemanagerbundler"></a>`BUNDLER` | Package manager: bundler. |
-| <a id="packagemanagercargo"></a>`CARGO` | Package manager: cargo. |
 | <a id="packagemanagercomposer"></a>`COMPOSER` | Package manager: composer. |
 | <a id="packagemanagerconan"></a>`CONAN` | Package manager: conan. |
 | <a id="packagemanagerconda"></a>`CONDA` | Package manager: conda. |
@@ -45191,6 +45031,7 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumproduct_analytics_dashboard_feedback"></a>`PRODUCT_ANALYTICS_DASHBOARD_FEEDBACK` | Callout feature name for product_analytics_dashboard_feedback. |
 | <a id="usercalloutfeaturenameenumproduct_usage_data_collection_changes"></a>`PRODUCT_USAGE_DATA_COLLECTION_CHANGES` | Callout feature name for product_usage_data_collection_changes. |
 | <a id="usercalloutfeaturenameenumprofile_personal_access_token_expiry"></a>`PROFILE_PERSONAL_ACCESS_TOKEN_EXPIRY` | Callout feature name for profile_personal_access_token_expiry. |
+| <a id="usercalloutfeaturenameenumproject_quality_summary_feedback"></a>`PROJECT_QUALITY_SUMMARY_FEEDBACK` | Callout feature name for project_quality_summary_feedback. |
 | <a id="usercalloutfeaturenameenumproject_repository_limit_alert_warning_threshold"></a>`PROJECT_REPOSITORY_LIMIT_ALERT_WARNING_THRESHOLD` | Callout feature name for project_repository_limit_alert_warning_threshold. |
 | <a id="usercalloutfeaturenameenumregistration_enabled_callout"></a>`REGISTRATION_ENABLED_CALLOUT` | Callout feature name for registration_enabled_callout. |
 | <a id="usercalloutfeaturenameenumsecurity_configuration_devops_alert"></a>`SECURITY_CONFIGURATION_DEVOPS_ALERT` | Callout feature name for security_configuration_devops_alert. |
@@ -45874,12 +45715,6 @@ An example `AuditEventsStreamingHeaderID` is: `"gid://gitlab/AuditEvents::Stream
 A `AuditEventsStreamingInstanceHeaderID` is a global ID. It is encoded as a string.
 
 An example `AuditEventsStreamingInstanceHeaderID` is: `"gid://gitlab/AuditEvents::Streaming::InstanceHeader/1"`.
-
-### `AuthzLdapAdminRoleLinkID`
-
-A `AuthzLdapAdminRoleLinkID` is a global ID. It is encoded as a string.
-
-An example `AuthzLdapAdminRoleLinkID` is: `"gid://gitlab/Authz::LdapAdminRoleLink/1"`.
 
 ### `AwardableID`
 
@@ -47180,63 +47015,6 @@ Implementations:
 | <a id="basenoteinterfaceupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of the note's last activity. |
 | <a id="basenoteinterfaceurl"></a>`url` | [`String`](#string) | URL to view the note in the Web UI. |
 
-#### `CiJobInterface`
-
-Implementations:
-
-- [`CiJob`](#cijob)
-- [`CiJobMinimalAccess`](#cijobminimalaccess)
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceactive"></a>`active` | [`Boolean`](#boolean) | Indicates the job is active. |
-| <a id="cijobinterfaceallowfailure"></a>`allowFailure` | [`Boolean`](#boolean) | Whether the job is allowed to fail. |
-| <a id="cijobinterfaceartifacts"></a>`artifacts` | [`CiJobArtifactConnection`](#cijobartifactconnection) | Artifacts generated by the job. (see [Connections](#connections)) |
-| <a id="cijobinterfacebrowseartifactspath"></a>`browseArtifactsPath` | [`String`](#string) | URL for browsing the artifact's archive. |
-| <a id="cijobinterfacecanplayjob"></a>`canPlayJob` | [`Boolean`](#boolean) | Indicates whether the current user can play the job. |
-| <a id="cijobinterfacecancelable"></a>`cancelable` | [`Boolean`](#boolean) | Indicates the job can be canceled. |
-| <a id="cijobinterfacecommitpath"></a>`commitPath` | [`String`](#string) | Path to the commit that triggered the job. |
-| <a id="cijobinterfacecoverage"></a>`coverage` | [`Float`](#float) | Coverage level of the job. |
-| <a id="cijobinterfacecreatedat"></a>`createdAt` | [`Time`](#time) | When the job was created. |
-| <a id="cijobinterfacecreatedbytag"></a>`createdByTag` | [`Boolean`](#boolean) | Whether the job was created by a tag. |
-| <a id="cijobinterfacedetailedstatus"></a>`detailedStatus` | [`DetailedStatus`](#detailedstatus) | Detailed status of the job. |
-| <a id="cijobinterfaceduration"></a>`duration` | [`Int`](#int) | Duration of the job in seconds. |
-| <a id="cijobinterfaceerasedat"></a>`erasedAt` | [`Time`](#time) | When the job was erased. |
-| <a id="cijobinterfaceexitcode"></a>`exitCode` | [`Int`](#int) | Exit code of the job. Available for jobs that started after upgrading to GitLab 16.10 and failed with an exit code. |
-| <a id="cijobinterfacefailuremessage"></a>`failureMessage` | [`String`](#string) | Message on why the job failed. |
-| <a id="cijobinterfacefinishedat"></a>`finishedAt` | [`Time`](#time) | When a job has finished running. |
-| <a id="cijobinterfaceid"></a>`id` | [`JobID`](#jobid) | ID of the job. |
-| <a id="cijobinterfacekind"></a>`kind` | [`CiJobKind`](#cijobkind) | Indicates the type of job. |
-| <a id="cijobinterfacemanualjob"></a>`manualJob` | [`Boolean`](#boolean) | Whether the job has a manual action. |
-| <a id="cijobinterfacename"></a>`name` | [`String`](#string) | Name of the job. |
-| <a id="cijobinterfacepipeline"></a>`pipeline` | [`PipelineInterface`](#pipelineinterface) | Pipeline the job belongs to. |
-| <a id="cijobinterfaceplaypath"></a>`playPath` | [`String`](#string) | Play path of the job. |
-| <a id="cijobinterfaceplayable"></a>`playable` | [`Boolean`](#boolean) | Indicates the job can be played. |
-| <a id="cijobinterfaceproject"></a>`project` | [`ProjectInterface`](#projectinterface) | Project that the job belongs to. |
-| <a id="cijobinterfacequeuedat"></a>`queuedAt` | [`Time`](#time) | When the job was enqueued and marked as pending. |
-| <a id="cijobinterfacequeuedduration"></a>`queuedDuration` | [`Duration`](#duration) | How long the job was enqueued before starting. |
-| <a id="cijobinterfacerefname"></a>`refName` | [`String`](#string) | Ref name of the job. |
-| <a id="cijobinterfacerefpath"></a>`refPath` | [`String`](#string) | Path to the ref. |
-| <a id="cijobinterfaceretried"></a>`retried` | [`Boolean`](#boolean) | Indicates that the job has been retried. |
-| <a id="cijobinterfaceretryable"></a>`retryable` | [`Boolean`](#boolean) | Indicates the job can be retried. |
-| <a id="cijobinterfacerunner"></a>`runner` | [`CiRunner`](#cirunner) | Runner assigned to execute the job. |
-| <a id="cijobinterfacescheduled"></a>`scheduled` | [`Boolean`](#boolean) | Indicates the job is scheduled. |
-| <a id="cijobinterfacescheduledat"></a>`scheduledAt` | [`Time`](#time) | Schedule for the build. |
-| <a id="cijobinterfaceschedulingtype"></a>`schedulingType` | [`String`](#string) | Type of job scheduling. Value is `dag` if the job uses the `needs` keyword, and `stage` otherwise. |
-| <a id="cijobinterfaceshortsha"></a>`shortSha` | [`String`](#string) | Short SHA1 ID of the commit. |
-| <a id="cijobinterfacesource"></a>`source` | [`String`](#string) | Policy or action that initiated the job. If not set, the value is inherited from the pipeline. |
-| <a id="cijobinterfacestage"></a>`stage` | [`CiStage`](#cistage) | Stage of the job. |
-| <a id="cijobinterfacestartedat"></a>`startedAt` | [`Time`](#time) | When the job was started. |
-| <a id="cijobinterfacestatus"></a>`status` | [`CiJobStatus`](#cijobstatus) | Status of the job. |
-| <a id="cijobinterfacestuck"></a>`stuck` | [`Boolean`](#boolean) | Indicates the job is stuck. |
-| <a id="cijobinterfacetags"></a>`tags` | [`[String!]`](#string) | Tags for the current job. |
-| <a id="cijobinterfacetrace"></a>`trace` | [`CiJobTrace`](#cijobtrace) | Trace generated by the job. |
-| <a id="cijobinterfacetriggered"></a>`triggered` | [`Boolean`](#boolean) | Whether the job was triggered. |
-| <a id="cijobinterfaceuserpermissions"></a>`userPermissions` | [`JobPermissions`](#jobpermissions) | Permissions for the current user on the job. |
-| <a id="cijobinterfacewebpath"></a>`webPath` | [`String`](#string) | Web path of the job. |
-
 #### `CiVariable`
 
 Implementations:
@@ -48169,26 +47947,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="useruserachievementsincludehidden"></a>`includeHidden` | [`Boolean`](#boolean) | Indicates whether or not achievements hidden from the profile should be included in the result. |
-
-#### `VulnerabilityStatisticInterface`
-
-Implementations:
-
-- [`VulnerabilityNamespaceStatisticType`](#vulnerabilitynamespacestatistictype)
-- [`VulnerabilityStatisticType`](#vulnerabilitystatistictype)
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="vulnerabilitystatisticinterfacecritical"></a>`critical` | [`Int!`](#int) | Number of vulnerabilities of CRITICAL severity. |
-| <a id="vulnerabilitystatisticinterfacehigh"></a>`high` | [`Int!`](#int) | Number of vulnerabilities of HIGH severity. |
-| <a id="vulnerabilitystatisticinterfaceinfo"></a>`info` | [`Int!`](#int) | Number of vulnerabilities of INFO severity. |
-| <a id="vulnerabilitystatisticinterfacelow"></a>`low` | [`Int!`](#int) | Number of vulnerabilities of LOW severity. |
-| <a id="vulnerabilitystatisticinterfacemedium"></a>`medium` | [`Int!`](#int) | Number of vulnerabilities of MEDIUM severity. |
-| <a id="vulnerabilitystatisticinterfacetotal"></a>`total` | [`Int!`](#int) | Total of all vulnerabilities. |
-| <a id="vulnerabilitystatisticinterfaceunknown"></a>`unknown` | [`Int!`](#int) | Number of vulnerabilities of UNKNOWN severity. |
-| <a id="vulnerabilitystatisticinterfaceupdatedat"></a>`updatedAt` | [`Time`](#time) | Date that data was last updated. |
 
 #### `WorkItemCustomFieldValue`
 

@@ -1230,8 +1230,7 @@ export default {
 
             <work-item-vulnerabilities
               v-if="showWorkItemVulnerabilities"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
+              :work-item-id="workItem.id"
               data-testid="work-item-vulnerabilities"
             />
 

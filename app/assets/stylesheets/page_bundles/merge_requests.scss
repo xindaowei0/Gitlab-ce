@@ -215,7 +215,11 @@
 
 .diff-tr {
   .timeline-discussion-body {
-    padding: 0 0 $gl-padding-4 $gl-padding-32;
+    clear: left;
+
+    .note-body {
+      padding: 0 $gl-padding-8 $gl-padding-8 $gl-padding-32;
+    }
   }
 
   .timeline-entry img.avatar {
@@ -269,7 +273,7 @@ $diff-file-header-top: 11px;
 .diff-tree-list-floating .diff-tree-list-floating-wrapper {
   position: fixed;
   background-color: var(--gl-background-color-default);
-  box-shadow: $gl-spacing-scale-4 0 var(--gl-background-color-default);
+  box-shadow: $gl-spacing-scale-4 ($diff-file-header-top * -1) var(--gl-background-color-default);
 }
 
 .diff-tree-list-resizer {
