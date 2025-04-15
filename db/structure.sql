@@ -4597,6 +4597,7 @@ CREATE TABLE p_ci_build_names (
     project_id bigint NOT NULL,
     name text NOT NULL,
     search_vector tsvector GENERATED ALWAYS AS (to_tsvector('english'::regconfig, COALESCE(name, ''::text))) STORED,
+    created_at timestamp with time zone DEFAULT '1970-01-01 00:00:00+00'::timestamp with time zone NOT NULL,
     CONSTRAINT check_1722c96346 CHECK ((char_length(name) <= 255))
 )
 PARTITION BY LIST (partition_id);
