@@ -42856,6 +42856,9 @@ msgstr ""
 msgid "PackageRegistry|Additional metadata"
 msgstr ""
 
+msgid "PackageRegistry|Allow duplicate packages"
+msgstr ""
+
 msgid "PackageRegistry|Allow duplicates"
 msgstr ""
 
