@@ -1,0 +1,283 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'json'
+require 'uri'
+require 'net/http'
+require 'zlib'
+require 'rubygems/package'
+require 'stringio'
+
+# MrQueryDiff compares auto_explain logs from an MR against master
+# to identify new query patterns introduced by the MR
+class MrQueryDiffer
+  GITLAB_TOKEN = ENV['GITLAB_TOKEN'] || ENV['CI_JOB_TOKEN']
+  PROJECT_ID = ENV['CI_PROJECT_ID'] || '278964'
+  PACKAGE_NAME = 'auto-explain-logs'
+  NEW_QUERIES_PATH = 'new_sql_queries.md'
+
+  # Direct URL to the consolidated fingerprints package
+  CONSOLIDATED_FINGERPRINTS_URL = ENV['CONSOLIDATED_FINGERPRINTS_URL'] ||
+    "https://gitlab.com/api/v4/projects/#{PROJECT_ID}/packages/generic/#{PACKAGE_NAME}/master/query-fingerprints.tar.gz"
+
+  def initialize(mr_auto_explain_path)
+    @mr_auto_explain_path = mr_auto_explain_path
+    @output_dir = File.dirname(mr_auto_explain_path)
+    @output_file = File.join(@output_dir, NEW_QUERIES_PATH)
+  end
+
+  def run
+    puts "MR Query Diff: Analyzing new queries in MR compared to master"
+
+    # Extract all queries from the MR file
+    mr_queries = extract_mr_queries
+    # Get all fingerprints from MR queries
+    mr_fingerprints = mr_queries.filter_map { |q| q['fingerprint'] }
+    puts "Found #{mr_fingerprints.size} total queries in MR"
+
+    if mr_fingerprints.empty?
+      puts "No fingerprints found in MR queries... exiting"
+      return
+    end
+
+    # Get master fingerprints from consolidated package
+    master_fingerprints = get_master_fingerprints
+    if master_fingerprints.empty?
+      puts "No master fingerprints found for comparison... exiting"
+      return
+    end
+
+    # Filter out queries that already exist in master
+    mr_queries = filter_new_queries(mr_queries, master_fingerprints)
+
+    # If we get here, we still have some new queries
+    puts "\nFinal result: #{mr_queries.size} new queries compared to all master packages"
+    write_report(generate_report(mr_queries))
+    mr_queries.size
+  rescue StandardError => e
+    puts "Error in main execution: #{e.message}"
+    write_report("# SQL Query Analysis\n\n️ Analysis failed: #{e.message}")
+  end
+
+  private
+
+  def filter_new_queries(mr_queries, master_fingerprints)
+    old_count = mr_queries.size
+
+    # Filter queries not in master fingerprints
+    mr_queries.select! { |q| q['fingerprint'] && Set[q['fingerprint']].disjoint?(master_fingerprints) }
+
+    puts "Eliminated #{old_count - mr_queries.size} queries, #{mr_queries.size} remaining"
+
+    if mr_queries.empty?
+      puts "All queries in MR are already present in master packages"
+      write_report(%(# SQL Query Analysis
+
+        No new SQL queries detected in this MR.
+        All queries in this MR are already present in master
+      ))
+    end
+
+    mr_queries
+  end
+
+  def get_master_fingerprints
+    puts "Fetching master fingerprints from consolidated package..."
+    fingerprints = Set.new
+
+    begin
+      # Download the consolidated fingerprints package
+      content = download_consolidated_package
+      return Set.new if content.nil?
+
+      # Extract fingerprints from the package
+      fingerprints = extract_fingerprints_from_tar_gz(content)
+      puts "Loaded #{fingerprints.size} master fingerprints from consolidated package"
+    rescue StandardError => e
+      puts "Error loading master fingerprints: #{e.message}"
+      puts e.backtrace.join("\n") if ENV['DEBUG']
+    end
+
+    fingerprints
+  end
+
+  def download_consolidated_package
+    puts "Downloading from: #{CONSOLIDATED_FINGERPRINTS_URL}"
+    url = URI(CONSOLIDATED_FINGERPRINTS_URL)
+    make_request(url, parse_json: false)
+  end
+
+  def write_report(content)
+    File.write(@output_file, content)
+    puts "Report saved to #{@output_file}"
+  rescue StandardError => e
+    puts "Warning: Could not write report to file: #{e.message}"
+  end
+
+  def extract_mr_queries
+    puts "Extracting queries from MR file: #{@mr_auto_explain_path}"
+    queries = []
+
+    begin
+      if @mr_auto_explain_path.end_with?('.gz')
+        Zlib::GzipReader.open(@mr_auto_explain_path) do |gz|
+          gz.each_line do |line|
+            process_json_line(line, queries)
+          end
+        end
+      else
+        File.foreach(@mr_auto_explain_path) do |line|
+          process_json_line(line, queries)
+        end
+      end
+    rescue StandardError => e
+      puts "Warning: Error reading MR file: #{e.message}"
+      return [] # Return empty array on error
+    end
+
+    puts "Extracted #{queries.size} queries from MR file"
+
+    if queries.empty?
+      puts "No queries found in MR file"
+      write_report("# SQL Query Analysis\n\nNo queries found in this MR.")
+    end
+
+    queries
+  end
+
+  def extract_fingerprints_from_tar_gz(content)
+    fingerprints = Set.new
+
+    begin
+      # Extract outer tar.gz
+      tar = Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(content)))
+
+      tar&.each do |entry|
+        # Now looking for raw fingerprint files (any text file)
+        next unless entry.file? && !entry.directory?
+
+        # Read the content - each line is a fingerprint
+        entry_content = entry.read
+        entry_content.each_line do |line|
+          fingerprint = line.strip
+          fingerprints.add(fingerprint) unless fingerprint.empty?
+        end
+      end
+    rescue StandardError => e
+      puts "Error processing tar.gz: #{e.message}"
+    end
+
+    fingerprints
+  end
+
+  def process_json_line(line, queries)
+    data = JSON.parse(line)
+    queries << data if data['fingerprint']
+  rescue JSON::ParserError
+    # Skip invalid JSON
+  end
+
+  def generate_report(mr_queries)
+    report = "# SQL Query Analysis\n\n"
+
+    if mr_queries.empty?
+      report += "No new SQL queries detected in this MR."
+      return report
+    end
+
+    report += "## Identified potential #{mr_queries.size} new SQL queries:\n\n"
+
+    mr_queries.each_with_index do |query, idx|
+      next unless query['normalized']
+
+      report += <<~DETAILS
+        <details>
+        <summary><b>Query #{idx + 1}</b>: #{format_query_summary(query)}</summary>
+
+        ```sql
+        #{query['normalized']}
+        ```
+
+        **Fingerprint:** `#{query['fingerprint']}`
+
+        #{query['plan'] ? format_plan(query['plan']) : ''}
+        </details>
+      DETAILS
+    end
+
+    report
+  end
+
+  def format_query_summary(query)
+    text = query['normalized'] || ""
+
+    cleaned = text.gsub(/\s+/, ' ').strip
+    cleaned.size > 80 ? "#{cleaned[0..77]}..." : cleaned
+  end
+
+  def format_plan(plan)
+    return "" unless plan
+
+    <<~PLAN
+    **Execution Plan:**
+    ```json
+    #{plan.is_a?(Hash) ? JSON.pretty_generate(plan) : plan.to_s}
+    ```
+
+    PLAN
+  end
+
+  def make_request(url, parse_json: true)
+    http = Net::HTTP.new(url.host, url.port)
+    http.use_ssl = (url.scheme == 'https')
+    http.read_timeout = 120
+
+    request = Net::HTTP::Get.new(url)
+    request['PRIVATE-TOKEN'] = GITLAB_TOKEN if GITLAB_TOKEN
+
+    begin
+      response = http.request(request)
+
+      case response
+      when Net::HTTPSuccess
+        parse_json ? JSON.parse(response.body) : response.body
+      when Net::HTTPTooManyRequests
+        puts "Warning: API rate limit exceeded. Waiting and retrying..."
+        sleep(30)
+        make_request(url, parse_json: parse_json)
+      when Net::HTTPRedirection
+        location = response['location']
+        if location
+          redirect_url = URI(location)
+          make_request(redirect_url, parse_json: parse_json)
+        else
+          puts "HTTP redirection without location header"
+          parse_json ? [] : nil
+        end
+      else
+        puts "HTTP request failed: #{response.code} - #{response.message}"
+        parse_json ? [] : nil
+      end
+    rescue StandardError => e
+      puts "Error making request: #{e.message}"
+      parse_json ? [] : nil
+    end
+  end
+end
+
+# CLI execution
+if $PROGRAM_NAME == __FILE__
+  if ARGV.empty?
+    puts "Usage: #{$PROGRAM_NAME} <path/to/mr_auto_explain.ndjson[.gz]>"
+    exit 1
+  end
+
+  mr_auto_explain_path = ARGV[0]
+  unless File.exist?(mr_auto_explain_path)
+    puts "Error: File not found - #{mr_auto_explain_path}"
+    exit 1
+  end
+
+  diff = MrQueryDiffer.new(mr_auto_explain_path)
+  diff.run
+end
