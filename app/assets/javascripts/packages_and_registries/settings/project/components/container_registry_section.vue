@@ -1,7 +1,7 @@
 <script>
 import { GlLink, GlSprintf } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import ContainerExpirationPolicy from '~/packages_and_registries/settings/project/components/container_expiration_policy.vue';
 import ContainerProtectionRepositoryRules from '~/packages_and_registries/settings/project/components/container_protection_repository_rules.vue';
 import ContainerProtectionTagRules from '~/packages_and_registries/settings/project/components/container_protection_tag_rules.vue';
@@ -13,7 +13,7 @@ export default {
     ContainerExpirationPolicy,
     ContainerProtectionRepositoryRules,
     ContainerProtectionTagRules,
-    SettingsBlock,
+    SettingsSection,
   },
   inject: ['isContainerRegistryMetadataDatabaseEnabled'],
   props: {
@@ -33,10 +33,10 @@ export default {
 </script>
 
 <template>
-  <settings-block
+  <settings-section
     id="container-registry-settings"
     :default-expanded="expanded"
-    :title="s__('ContainerRegistry|Container registry')"
+    :heading="s__('ContainerRegistry|Container registry')"
   >
     <template #description>
       <gl-sprintf
@@ -58,5 +58,5 @@ export default {
         <container-expiration-policy />
       </div>
     </template>
-  </settings-block>
+  </settings-section>
 </template>

@@ -1,7 +1,7 @@
 import { GlLink, GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import ContainerRegistrySection from '~/packages_and_registries/settings/project/components/container_registry_section.vue';
 import ContainerExpirationPolicy from '~/packages_and_registries/settings/project/components/container_expiration_policy.vue';
 import ContainerProtectionRepositoryRules from '~/packages_and_registries/settings/project/components/container_protection_repository_rules.vue';
@@ -10,8 +10,8 @@ import ContainerProtectionTagRules from '~/packages_and_registries/settings/proj
 describe('Container registry project settings section', () => {
   let wrapper;
 
-  const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
-  const findLink = () => findSettingsBlock().findComponent(GlLink);
+  const findSettingsSection = () => wrapper.findComponent(SettingsSection);
+  const findLink = () => findSettingsSection().findComponent(GlLink);
   const findContainerExpirationPolicy = () => wrapper.findComponent(ContainerExpirationPolicy);
   const findContainerProtectionRepositoryRules = () =>
     wrapper.findComponent(ContainerProtectionRepositoryRules);
@@ -40,12 +40,11 @@ describe('Container registry project settings section', () => {
     });
 
     it('renders with title', () => {
-      expect(findSettingsBlock().props('title')).toBe('Container registry');
-      expect(findSettingsBlock().props('defaultExpanded')).toBe(false);
+      expect(findSettingsSection().props('heading')).toBe('Container registry');
     });
 
     it('renders with description', () => {
-      expect(findSettingsBlock().text()).toBe(
+      expect(findSettingsSection().text()).toBe(
         'The GitLab container registry is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
       );
     });
@@ -61,16 +60,6 @@ describe('Container registry project settings section', () => {
       expect(findContainerExpirationPolicy().exists()).toBe(true);
       expect(findContainerProtectionRepositoryRules().exists()).toBe(true);
       expect(findContainerProtectionTagRules().exists()).toBe(true);
-    });
-  });
-
-  describe('with `expanded` prop set', () => {
-    beforeEach(() => {
-      mountComponent({ props: { expanded: true } });
-    });
-
-    it('sets settings block `defaultExpanded` prop to true', () => {
-      expect(findSettingsBlock().props('defaultExpanded')).toBe(true);
     });
   });
 

@@ -1,7 +1,7 @@
 import { GlLink, GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import PackageRegistrySection from '~/packages_and_registries/settings/project/components/package_registry_section.vue';
 import PackagesCleanupPolicy from '~/packages_and_registries/settings/project/components/packages_cleanup_policy.vue';
 import PackagesProtectionRules from '~/packages_and_registries/settings/project/components/packages_protection_rules.vue';
@@ -10,8 +10,8 @@ import DependencyProxyPackagesSettings from 'ee_component/packages_and_registrie
 describe('Package registry project settings section', () => {
   let wrapper;
 
-  const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
-  const findLink = () => findSettingsBlock().findComponent(GlLink);
+  const findSettingsSection = () => wrapper.findComponent(SettingsSection);
+  const findLink = () => findSettingsSection().findComponent(GlLink);
   const findPackagesCleanupPolicy = () => wrapper.findComponent(PackagesCleanupPolicy);
   const findPackagesProtectionRules = () => wrapper.findComponent(PackagesProtectionRules);
   const findDependencyProxyPackagesSettings = () =>
@@ -39,11 +39,11 @@ describe('Package registry project settings section', () => {
     });
 
     it('renders with title', () => {
-      expect(findSettingsBlock().props('title')).toBe('Package registry');
+      expect(findSettingsSection().props('heading')).toBe('Package registry');
     });
 
     it('renders with description', () => {
-      expect(findSettingsBlock().text()).toBe(
+      expect(findSettingsSection().text()).toBe(
         'With the GitLab package registry, you can use GitLab as a private or public registry for a variety of supported package managers. You can publish and share packages, which can be consumed as a dependency in downstream projects.',
       );
     });

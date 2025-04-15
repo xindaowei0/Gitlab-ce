@@ -2,7 +2,7 @@
 import { GlLink, GlSprintf } from '@gitlab/ui';
 import DependencyProxyPackagesSettings from 'ee_component/packages_and_registries/settings/project/components/dependency_proxy_packages_settings.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import PackagesCleanupPolicy from '~/packages_and_registries/settings/project/components/packages_cleanup_policy.vue';
 import PackagesProtectionRules from '~/packages_and_registries/settings/project/components/packages_protection_rules.vue';
 
@@ -13,7 +13,7 @@ export default {
     GlSprintf,
     PackagesCleanupPolicy,
     PackagesProtectionRules,
-    SettingsBlock,
+    SettingsSection,
   },
   inject: ['showDependencyProxySettings'],
   supportedPackageManagersHelpPath: helpPagePath(
@@ -23,7 +23,10 @@ export default {
 </script>
 
 <template>
-  <settings-block id="package-registry-settings" :title="s__('PackageRegistry|Package registry')">
+  <settings-section
+    id="package-registry-settings"
+    :heading="s__('PackageRegistry|Package registry')"
+  >
     <template #description>
       <gl-sprintf
         :message="
@@ -44,5 +47,5 @@ export default {
         <packages-cleanup-policy />
       </div>
     </template>
-  </settings-block>
+  </settings-section>
 </template>
