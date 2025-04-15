@@ -11,6 +11,10 @@ module Ai
         @current_user = current_user
       end
 
+      def set_branch(branch)
+        @branch = branch
+      end
+
       def job
         {
           image: IMAGE,
@@ -50,7 +54,8 @@ module Ai
           DUO_WORKFLOW_GIT_HTTP_BASE_URL: Gitlab.config.gitlab.url,
           DUO_WORKFLOW_GIT_HTTP_PASSWORD: @params[:workflow_oauth_token],
           DUO_WORKFLOW_GIT_HTTP_USER: "oauth",
-          GITLAB_BASE_URL: Gitlab.config.gitlab.url
+          GITLAB_BASE_URL: Gitlab.config.gitlab.url,
+          GIT_BRANCH: @branch
         }
       end
 
@@ -60,9 +65,15 @@ module Ai
           %(tar xf /tmp/duo-workflow-executor.tar.gz --directory /tmp),
           %(chmod +x /tmp/duo-workflow-executor),
           %(/tmp/duo-workflow-executor),
+          %(echo $GIT_BRANCH),
+          %(git checkout $GIT_BRANCH),
           %(git add .),
           %(git diff --staged),
-          %(git diff --staged > workflow.diff)
+          %(git diff --staged > 'workflow.diff'),
+          %(git config user.name 'Duo Workflow'),
+          %(git config user.email 'test@test.com'),
+          %(git commit -m 'Changes Proposed by Duo Workflow')
+          # %(git push)
         ]
       end
     end
