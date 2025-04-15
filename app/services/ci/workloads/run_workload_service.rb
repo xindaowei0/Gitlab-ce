@@ -11,19 +11,27 @@ module Ci
     # In the future it's likely that this class will persist additional models and the concept of a `Workload` may
     # become first class. For that reason we abstract users from the underlying `Ci::Pipeline` semantics.
     class RunWorkloadService
-      def initialize(project:, current_user:, source:, workload:, create_branch: false)
+      def initialize(
+        project:, current_user:, source:, workload:, create_branch: false, service_account_user: nil,
+        use_current_user: true)
         @project = project
         @current_user = current_user
         @source = source
         @workload = workload
         @create_branch = create_branch
+        @service_account_user = service_account_user
+        @use_current_user = use_current_user
       end
 
       def execute
         validate_source!
         ref = @create_branch ? create_repository_branch : default_branch
 
-        service = ::Ci::CreatePipelineService.new(@project, @current_user, ref: ref)
+        service = ::Ci::CreatePipelineService.new(
+          @project,
+          @use_current_user ? @current_user : @service_account_user,
+          ref: ref
+        )
         service.execute(
           @source,
           ignore_skip_ci: true,

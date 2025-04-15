@@ -6,6 +6,7 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, group: group) }
   let_it_be(:user) { create(:user, maintainer_of: project) }
+  let_it_be(:service_account) { create(:user, :service_account) }
   let_it_be(:image) { 'test_docker_image' }
   let_it_be(:source) { :duo_workflow }
   let_it_be(:commands) { ['echo hello world'] }
@@ -24,7 +25,14 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
   describe '#execute' do
     subject(:execute) do
       described_class
-        .new(project: project, current_user: user, source: source, workload: workload, create_branch: create_branch)
+        .new(
+          project: project,
+          current_user: user,
+          source: source,
+          workload: workload,
+          create_branch: create_branch,
+          service_account_user: service_account
+        )
         .execute
     end
 
@@ -36,7 +44,7 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
         create(:ci_instance_variable, key: 'A_INSTANCE_VARIABLE')
       end
 
-      it 'starts a pipeline to execute workload' do
+      it 'starts a pipeline to execute workload with current user by default' do
         expect_next_instance_of(Ci::CreatePipelineService, project, user,
           hash_including(ref: project.default_branch_or_main)) do |pipeline_service|
           expect(pipeline_service).to receive(:execute)
@@ -47,6 +55,35 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
 
         pipeline = execute.payload
         expect(pipeline.full_error_messages).to eq('')
+      end
+
+      context 'when use_current_user is explicitly set to false' do
+        subject(:execute) do
+          described_class
+            .new(
+              project: project,
+              current_user: user,
+              source: source,
+              workload: workload,
+              create_branch: create_branch,
+              service_account_user: service_account,
+              use_current_user: false
+            )
+            .execute
+        end
+
+        it 'starts a pipeline to execute workload with service account' do
+          expect_next_instance_of(Ci::CreatePipelineService, project, service_account,
+            hash_including(ref: project.default_branch_or_main)) do |pipeline_service|
+            expect(pipeline_service).to receive(:execute)
+                                          .and_call_original
+          end
+          expect(execute).to be_success
+          expect(execute.payload).to be_a(Ci::Pipeline)
+
+          pipeline = execute.payload
+          expect(pipeline.full_error_messages).to eq('')
+        end
       end
 
       it 'does not include project/group/instance variables' do
