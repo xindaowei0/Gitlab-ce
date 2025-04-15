@@ -38,7 +38,7 @@ module Gitlab
           strong_memoize(:registry) do
             REGISTRY_MUTEX.synchronize do
               strong_memoize(:registry) do
-                ::Prometheus::Client.registry
+                Labkit::Metrics::Prometheus.registry
               end
             end
           end
