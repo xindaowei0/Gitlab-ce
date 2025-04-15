@@ -112,6 +112,8 @@ describe('CRUD Component', () => {
     createComponent({ isLoading: true }, { default: '<p>Body slot</p>' });
 
     expect(findLoadingIcon().exists()).toBe(true);
+    expect(findCount().exists()).toBe(false);
+    expect(findIcon().exists()).toBe(false);
     expect(findBody().text()).toBe('');
   });
 
