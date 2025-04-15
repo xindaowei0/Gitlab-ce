@@ -1,12 +1,12 @@
 import { GlSprintf } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import SearchResultFocusLayover from '~/super_sidebar/components/global_search/components/global_search_focus_overlay.vue';
+import SearchResultHoverLayover from '~/super_sidebar/components/global_search/components/global_search_hover_overlay.vue';
 
-describe('SearchResultFocusLayover', () => {
+describe('SearchResultHoverLayover', () => {
   let wrapper;
 
   const createComponent = (textMessage = 'test') => {
-    wrapper = shallowMountExtended(SearchResultFocusLayover, {
+    wrapper = shallowMountExtended(SearchResultHoverLayover, {
       propsData: {
         textMessage,
       },

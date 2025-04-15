@@ -979,11 +979,6 @@ paths:
         default: false
         required: false
       - in: query
-        name: archived
-        description: Limit by archived status
-        type: boolean
-        required: false
-      - in: query
         name: skip_groups
         description: Array of group ids to exclude from list
         type: array
@@ -1191,52 +1186,6 @@ paths:
       tags:
       - groups
       operationId: deleteApiV4GroupsId
-  "/api/v4/groups/{id}/archive":
-    post:
-      description: Archive a group
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Archive a group
-          schema:
-            "$ref": "#/definitions/API_Entities_Group"
-        '403':
-          description: Unauthenticated
-      tags:
-      - groups
-      operationId: postApiV4GroupsIdArchive
-  "/api/v4/groups/{id}/unarchive":
-    post:
-      description: Unarchive a group
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Unarchive a group
-          schema:
-            "$ref": "#/definitions/API_Entities_Group"
-        '403':
-          description: Unauthenticated
-      tags:
-      - groups
-      operationId: postApiV4GroupsIdUnarchive
   "/api/v4/groups/{id}/restore":
     post:
       description: Restore a group.
@@ -1718,11 +1667,6 @@ paths:
         default: false
         required: false
       - in: query
-        name: archived
-        description: Limit by archived status
-        type: boolean
-        required: false
-      - in: query
         name: skip_groups
         description: Array of group ids to exclude from list
         type: array
@@ -1853,11 +1797,6 @@ paths:
         description: Include project statistics
         type: boolean
         default: false
-        required: false
-      - in: query
-        name: archived
-        description: Limit by archived status
-        type: boolean
         required: false
       - in: query
         name: skip_groups
@@ -29024,11 +28963,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[merge_request_title_regex]
-        description: The regex the Merge Request must adhere to
-        type: string
-        required: false
-      - in: formData
         name: override_params[only_allow_merge_if_all_status_checks_passed]
         description: Blocks merge requests from merging unless all status checks have
           passed
@@ -29672,11 +29606,6 @@ paths:
         name: override_params[mr_default_target_self]
         description: Merge requests of this forked project targets itself by default
         type: boolean
-        required: false
-      - in: formData
-        name: override_params[merge_request_title_regex]
-        description: The regex the Merge Request must adhere to
-        type: string
         required: false
       - in: formData
         name: override_params[only_allow_merge_if_all_status_checks_passed]
@@ -30401,11 +30330,6 @@ paths:
         name: override_params[mr_default_target_self]
         description: Merge requests of this forked project targets itself by default
         type: boolean
-        required: false
-      - in: formData
-        name: override_params[merge_request_title_regex]
-        description: The regex the Merge Request must adhere to
-        type: string
         required: false
       - in: formData
         name: override_params[only_allow_merge_if_all_status_checks_passed]
@@ -43530,8 +43454,6 @@ definitions:
         type: string
       lfs_enabled:
         type: string
-      archived:
-        type: boolean
       math_rendering_limits_enabled:
         type: boolean
       lock_math_rendering_limits_enabled:
@@ -44177,8 +44099,6 @@ definitions:
         type: string
       lfs_enabled:
         type: string
-      archived:
-        type: boolean
       math_rendering_limits_enabled:
         type: boolean
       lock_math_rendering_limits_enabled:
@@ -44611,9 +44531,6 @@ definitions:
       merge_method:
         type: string
         example: merge
-      merge_request_title_regex:
-        type: string
-        example: "/Title of merge request/"
       squash_option:
         type: string
         example: default_off
@@ -59289,9 +59206,6 @@ definitions:
       mr_default_target_self:
         type: boolean
         description: Merge requests of this forked project targets itself by default
-      merge_request_title_regex:
-        type: string
-        description: The regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
@@ -59695,9 +59609,6 @@ definitions:
       mr_default_target_self:
         type: boolean
         description: Merge requests of this forked project targets itself by default
-      merge_request_title_regex:
-        type: string
-        description: The regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
@@ -60079,9 +59990,6 @@ definitions:
       merge_method:
         type: string
         example: merge
-      merge_request_title_regex:
-        type: string
-        example: "/Title of merge request/"
       squash_option:
         type: string
         example: default_off
@@ -60561,9 +60469,6 @@ definitions:
       mr_default_target_self:
         type: boolean
         description: Merge requests of this forked project targets itself by default
-      merge_request_title_regex:
-        type: string
-        description: The regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have

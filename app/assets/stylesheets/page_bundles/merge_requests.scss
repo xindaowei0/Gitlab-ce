@@ -215,7 +215,11 @@
 
 .diff-tr {
   .timeline-discussion-body {
-    padding: 0 0 $gl-padding-4 $gl-padding-32;
+    clear: left;
+
+    .note-body {
+      padding: 0 $gl-padding-8 $gl-padding-8 $gl-padding-32;
+    }
   }
 
   .timeline-entry img.avatar {

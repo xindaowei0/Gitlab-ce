@@ -96,11 +96,6 @@ msgid_plural "%d Approvals"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d Artifact"
-msgid_plural "%d Artifacts"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d Module"
 msgid_plural "%d Modules"
 msgstr[0] ""
@@ -3932,6 +3927,9 @@ msgstr ""
 msgid "Adjust how frequently the GitLab UI polls for updates."
 msgstr ""
 
+msgid "Admin Area &gt; GitLab Duo"
+msgstr ""
+
 msgid "Admin Mode"
 msgstr ""
 
@@ -4934,9 +4932,6 @@ msgstr ""
 msgid "AdminUsers|Access level"
 msgstr ""
 
-msgid "AdminUsers|Access summary for %{userType} user"
-msgstr ""
-
 msgid "AdminUsers|Access the API"
 msgstr ""
 
@@ -4995,9 +4990,6 @@ msgid "AdminUsers|Ban user %{username}?"
 msgstr ""
 
 msgid "AdminUsers|Banned"
-msgstr ""
-
-msgid "AdminUsers|Based on member role in groups and projects. %{linkStart}Learn more about member roles.%{linkEnd}"
 msgstr ""
 
 msgid "AdminUsers|Be added to groups and projects"
@@ -5123,13 +5115,7 @@ msgstr ""
 msgid "AdminUsers|Full access to all groups, projects, users, features, and the Admin area. You cannot remove your own administrator access."
 msgstr ""
 
-msgid "AdminUsers|Full read and write access."
-msgstr ""
-
 msgid "AdminUsers|Group Managed Account"
-msgstr ""
-
-msgid "AdminUsers|Groups and project settings"
 msgstr ""
 
 msgid "AdminUsers|Here are some helpful links to help you manage your instance:"
@@ -5171,16 +5157,10 @@ msgstr ""
 msgid "AdminUsers|Manage (accept/reject) pending user sign ups"
 msgstr ""
 
-msgid "AdminUsers|May be directly added to groups and projects. %{linkStart}Learn more about auditor role.%{linkEnd}"
-msgstr ""
-
 msgid "AdminUsers|Name not matching"
 msgstr ""
 
 msgid "AdminUsers|New user"
-msgstr ""
-
-msgid "AdminUsers|No access."
 msgstr ""
 
 msgid "AdminUsers|Owned groups will be left"
@@ -5210,9 +5190,6 @@ msgstr ""
 msgid "AdminUsers|Reactivating a user will:"
 msgstr ""
 
-msgid "AdminUsers|Read access to all groups and projects."
-msgstr ""
-
 msgid "AdminUsers|Read-only access to all groups and projects. No access to the Admin area by default."
 msgstr ""
 
@@ -5231,16 +5208,10 @@ msgstr ""
 msgid "AdminUsers|Rejected users:"
 msgstr ""
 
-msgid "AdminUsers|Requires at least Maintainer role in specific groups and projects."
-msgstr ""
-
 msgid "AdminUsers|Reset link will be generated and sent to the user. User will be forced to set the password on first sign in."
 msgstr ""
 
 msgid "AdminUsers|Restore user access to the account, including web, Git and API."
-msgstr ""
-
-msgid "AdminUsers|Review and set Admin area access with a custom admin role."
 msgstr ""
 
 msgid "AdminUsers|Role Promotions"
@@ -5765,6 +5736,9 @@ msgstr ""
 msgid "AiPowered|GitLab Duo seat assignment is now located in GitLab Duo settings."
 msgstr ""
 
+msgid "AiPowered|GitLab Duo settings have moved"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo with Amazon Q"
 msgstr ""
 
@@ -5808,6 +5782,9 @@ msgid "AiPowered|Specify how code completion requests are sent to the AI gateway
 msgstr ""
 
 msgid "AiPowered|Start date: %{startDate}"
+msgstr ""
+
+msgid "AiPowered|To make it easier to configure GitLab Duo, the settings have moved to a more visible location. To access them, go to "
 msgstr ""
 
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
@@ -8970,6 +8947,9 @@ msgid "Authenticate"
 msgstr ""
 
 msgid "Authenticate user SSH keys without requiring additional configuration. Performance of GitLab can be improved by using the GitLab database instead. %{link_start}How do I configure authentication using the GitLab database? %{link_end}"
+msgstr ""
+
+msgid "Authenticate with Docker Hub"
 msgstr ""
 
 msgid "Authenticate with GitHub"
@@ -14747,6 +14727,9 @@ msgstr ""
 msgid "Collapse sidebar"
 msgstr ""
 
+msgid "Collapses this file (only for you) until it’s changed again."
+msgstr ""
+
 msgid "Collector hostname"
 msgstr ""
 
@@ -17379,9 +17362,6 @@ msgstr ""
 msgid "ContainerRegistry|There are no container images stored for this project"
 msgstr ""
 
-msgid "ContainerRegistry|This container image tag cannot be overwritten or deleted."
-msgstr ""
-
 msgid "ContainerRegistry|This field is required."
 msgstr ""
 
@@ -17437,9 +17417,6 @@ msgid "ContainerRegistry|You are about to remove %{item}. Are you sure?"
 msgstr ""
 
 msgid "ContainerRegistry|You can add an image to this registry with the following commands:"
-msgstr ""
-
-msgid "ContainerRegistry|immutable"
 msgstr ""
 
 msgid "ContainerRegistry|index"
@@ -19203,9 +19180,6 @@ msgid "CycleAnalytics|Data is collecting and loading."
 msgstr ""
 
 msgid "CycleAnalytics|Date"
-msgstr ""
-
-msgid "CycleAnalytics|Failed to parse default stages."
 msgstr ""
 
 msgid "CycleAnalytics|Failed to parse stage events."
@@ -22720,6 +22694,9 @@ msgstr ""
 msgid "Do you want to remove this deploy key?"
 msgstr ""
 
+msgid "Docker Hub pull rate limits begin April 1, 2025 and might affect CI/CD pipelines that pull Docker images. To prevent pipeline failures, configure the GitLab Dependency Proxy to authenticate with Docker Hub."
+msgstr ""
+
 msgid "Dockerfile"
 msgstr ""
 
@@ -23009,6 +22986,18 @@ msgid "DuoChat|GitLab Duo with Amazon Q"
 msgstr ""
 
 msgid "DuoChat|Give feedback"
+msgstr ""
+
+msgid "DuoChat|How do I change my password in GitLab?"
+msgstr ""
+
+msgid "DuoChat|How do I clone a repository?"
+msgstr ""
+
+msgid "DuoChat|How do I create a template?"
+msgstr ""
+
+msgid "DuoChat|How do I fork a project?"
 msgstr ""
 
 msgid "DuoChat|How to use GitLab"
@@ -25774,9 +25763,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr ""
 
-msgid "Failed to assign custom admin role. Try again or select a different role."
-msgstr ""
-
 msgid "Failed to assign the framework to project %{project_name}"
 msgstr ""
 
@@ -26370,9 +26356,6 @@ msgid "Fetch cloud observability alerts"
 msgstr ""
 
 msgid "Fetching incoming email"
-msgstr ""
-
-msgid "Field alias must be of type `String`."
 msgstr ""
 
 msgid "File"
@@ -34673,7 +34656,7 @@ msgstr[1] ""
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr ""
 
-msgid "Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the job is still running."
+msgid "Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the runner is unresponsive."
 msgstr ""
 
 msgid "Job|Browse"
@@ -38014,9 +37997,6 @@ msgid "MergeRequest|This description was generated for revision %{revision} usin
 msgstr ""
 
 msgid "MergeRequest|This description was generated using AI"
-msgstr ""
-
-msgid "MergeRequest|Viewed by me"
 msgstr ""
 
 msgid "MergeTopics|%{sourceTopic} will be removed"
@@ -47377,6 +47357,9 @@ msgstr ""
 msgid "ProjectQualitySummary|Get insight into the overall percentage of tests in your project that succeed, fail and are skipped."
 msgstr ""
 
+msgid "ProjectQualitySummary|Help us improve this page"
+msgstr ""
+
 msgid "ProjectQualitySummary|Latest pipeline results"
 msgstr ""
 
@@ -47390,6 +47373,9 @@ msgid "ProjectQualitySummary|Learn more about test reports"
 msgstr ""
 
 msgid "ProjectQualitySummary|Measure of how much of your code is covered by tests."
+msgstr ""
+
+msgid "ProjectQualitySummary|Provide feedback"
 msgstr ""
 
 msgid "ProjectQualitySummary|See full report"
@@ -47417,6 +47403,9 @@ msgid "ProjectQualitySummary|Test runs"
 msgstr ""
 
 msgid "ProjectQualitySummary|The percentage of tests that succeed, fail, or are skipped."
+msgstr ""
+
+msgid "ProjectQualitySummary|This page helps you understand the code testing trends for your project. Let us know how we can improve it!"
 msgstr ""
 
 msgid "ProjectQualitySummary|Violations"
@@ -47899,9 +47888,6 @@ msgstr ""
 msgid "ProjectSettings|Publish, store, and view packages in a project."
 msgstr ""
 
-msgid "ProjectSettings|Regex that all merge request titles must match"
-msgstr ""
-
 msgid "ProjectSettings|Relative path:"
 msgstr ""
 
@@ -48032,9 +48018,6 @@ msgid "ProjectSettings|This setting is applied on the server level but has been 
 msgstr ""
 
 msgid "ProjectSettings|This setting will be applied to all projects unless overridden by an admin."
-msgstr ""
-
-msgid "ProjectSettings|Title regex"
 msgstr ""
 
 msgid "ProjectSettings|Topics are publicly visible even on private projects. Do not include sensitive information in topic names. %{linkStart}Learn more%{linkEnd}."
@@ -51132,6 +51115,9 @@ msgstr ""
 msgid "Restrict membership by email domain"
 msgstr ""
 
+msgid "Restrict projects for this runner"
+msgstr ""
+
 msgid "Restricted access"
 msgstr ""
 
@@ -51563,12 +51549,6 @@ msgid "Runners|Architecture"
 msgstr ""
 
 msgid "Runners|Are you sure you want to disable instance runners for %{groupName}?"
-msgstr ""
-
-msgid "Runners|Assign"
-msgstr ""
-
-msgid "Runners|Assign this runner to projects"
 msgstr ""
 
 msgid "Runners|Assigned Group"
@@ -52410,9 +52390,6 @@ msgid "Runners|Top projects consuming runners"
 msgstr ""
 
 msgid "Runners|UTC Time"
-msgstr ""
-
-msgid "Runners|Unassign"
 msgstr ""
 
 msgid "Runners|Understand how long it takes for runners to pick up a job. %{linkStart}How is this calculated?%{linkEnd}"
@@ -53781,9 +53758,6 @@ msgstr ""
 msgid "Secrets|Secrets can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, secrets must be explicitly requested by a job."
 msgstr ""
 
-msgid "Secrets|Secure your sensitive information"
-msgstr ""
-
 msgid "Secrets|Select a reminder interval"
 msgstr ""
 
@@ -53791,9 +53765,6 @@ msgid "Secrets|Stored secrets"
 msgstr ""
 
 msgid "Secrets|The name should be unique within this project."
-msgstr ""
-
-msgid "Secrets|Use the Secrets Manager to store your sensitive credentials, and then safely use them in your processes."
 msgstr ""
 
 msgid "Secure Code Warrior"
@@ -56989,6 +56960,9 @@ msgid "Setting high package limits can impact database performance. Consider the
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Settings &gt; GitLab Duo"
 msgstr ""
 
 msgid "Settings for the License Compliance feature"
@@ -60917,9 +60891,6 @@ msgstr ""
 msgid "The time period in seconds that the maximum requests per project limit applies to."
 msgstr ""
 
-msgid "The title must match the required regex."
-msgstr ""
-
 msgid "The update action will time out after %{number_of_minutes} minutes. For big repositories, use a clone/push combination."
 msgstr ""
 
@@ -64359,9 +64330,6 @@ msgstr ""
 msgid "Unsubscribes from notifications."
 msgstr ""
 
-msgid "Unsupported node type for alias: %{type}"
-msgstr ""
-
 msgid "Unsupported signature"
 msgstr ""
 
@@ -66441,9 +66409,6 @@ msgid "VirtualRegistries|Configure Virtual Registries settings."
 msgstr ""
 
 msgid "VirtualRegistries|Virtual Registries"
-msgstr ""
-
-msgid "VirtualRegistry|Maven"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registries"
@@ -68533,11 +68498,6 @@ msgstr ""
 
 msgid "WorkItem|Issue"
 msgstr ""
-
-msgid "WorkItem|Issue has 1 related vulnerability"
-msgid_plural "WorkItem|Issue has %{itemCount} related vulnerabilities"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|Issues settings"
 msgstr ""

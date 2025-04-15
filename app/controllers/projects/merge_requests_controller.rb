@@ -13,7 +13,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   include Gitlab::Cache::Helpers
   include MergeRequestsHelper
   include ParseCommitDate
-  include RapidDiffs::Resource
+  include RapidDiffsResource
 
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
   skip_before_action :merge_request, only: [:index, :bulk_update, :export_csv]
@@ -111,7 +111,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     streaming_offset = 5
     @reload_stream_url = diffs_stream_url(@merge_request)
     @stream_url = diffs_stream_url(@merge_request, streaming_offset, diff_view)
-    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset, diff_options)
+    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset)
     @diff_files_endpoint = diff_files_metadata_namespace_project_merge_request_path
     @diffs_stats_endpoint = diffs_stats_namespace_project_merge_request_path
 

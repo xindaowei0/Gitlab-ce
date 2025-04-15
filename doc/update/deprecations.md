@@ -854,22 +854,6 @@ You shouldn't experience any impact as a result of this change, as these are end
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### The GitLab legacy requirement IID is deprecated in favor of work item IID
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">15.9</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/390263).
-
-</div>
-
-We will be transitioning to a new IID as a result of moving requirements to a [work item type](https://docs.gitlab.com/development/work_items/#work-items-and-work-item-types). Users should begin using the new IID as support for the legacy IID and existing formatting will end in GitLab 18.0. The legacy requirement IID remains available until its removal in GitLab 18.0.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### The `Project.services` GraphQL field is deprecated
 
 <div class="deprecation-notes">
@@ -1320,16 +1304,6 @@ Removing these two variables will simplify DAST configuration, and provide a bet
 The `DAST_DEVTOOLS_API_TIMEOUT` environment variable determines how long a DAST scan waits for a response from the browser. Before GitLab 18.0, the variable has a static value of 45 seconds. After GitLab 18.0, `DAST_DEVTOOLS_API_TIMEOUT` environment variable has a dynamic value, which is calculated based on other timeout configurations.
 In most cases, the 45-second value was higher than the timeout value of many scanner functions. The dynamically calculated value makes the `DAST_DEVTOOLS_API_TIMEOUT` variable more useful by increasing the number of cases it applies to.
 
-To lessen potential disruptions, we will incrementally adjust the default timeout value according to this schedule:
-
-| Timeout value | Milestone |
-|:--------------|:----------|
-| 45            | Current   |
-| 30            | 18.0      |
-| 20            | 18.1      |
-| 10            | 18.2      |
-| 5             | 18.3      |
-
 </div>
 
 <div class="deprecation breaking-change" data-milestone="18.0">
@@ -1453,67 +1427,6 @@ To prepare for this change, we recommend reviewing and updating your GraphQL que
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
-### Fallback support for GitLab NGINX chart controller image v1.3.1
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.6</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/5794).
-
-</div>
-
-{{< alert type="note" >}}
-This change affects you only if you're using the
-[GitLab NGINX chart](https://docs.gitlab.com/charts/charts/nginx/), and
-you have set your own NGINX RBAC rules.
-
-If you're using your own
-[external NGINX chart](https://docs.gitlab.com/charts/advanced/external-nginx/),
-or you're using the GitLab NGINX chart without any NGINX RBAC rules
-changes, this deprecation doesn't apply to you.
-{{< /alert >}}
-
-In GitLab 17.6 (Helm chart 8.6), the GitLab chart updated the default NGINX
-controller image from version 1.3.1 to 1.11.2. This new version requires new
-RBAC rules that were added to our GitLab NGINX chart, so you'll need to
-ultimately create those rules. This change is also backported to:
-
-- GitLab 17.5.1 (Helm chart 8.5.1)
-- GitLab 17.4.3 (Helm chart 8.4.3)
-- GitLab 17.3.6 (Helm chart 8.3.6)
-
-{{< alert type="note" >}}
-
-The latest patch versions of Helm chart 8.3 to 8.7 contain the NGINX
-controller version 1.11.2.
-Later chart versions include version 1.11.5, since it contains various
-security fixes. GitLab 18.0 will default to controller version 1.11.5.
-
-{{< /alert >}}
-
-If you manage your own NGINX RBAC rules, it means that you have set
-`nginx-ingress.rbac.create` to `false`. In that case, from GitLab 17.3 (Helm
-chart 8.3) up until GitLab 17.11 (Helm chart 8.11), there's a fallback
-mechanism that detects that change and uses the old controller image,
-which means you don't need to make any RBAC rules changes.
-
-Starting with GitLab 18.0 (Helm chart 9.0), this fallback mechanism will
-be removed, so the new controller image will be used and the new RBAC
-rules must exist.
-
-If you want to take advantage of the new NGINX controller image before it's
-enforced in GitLab 18.0:
-
-1. Add the new RBAC rules to your cluster [see an example](https://gitlab.com/gitlab-org/charts/gitlab/-/merge_requests/3901/diffs?commit_id=93a3cbdb5ad83db95e12fa6c2145df0800493d8b).
-1. Set `nginx-ingress.controller.image.disableFallback` to `true`.
-
-For more information, see the [charts release page](https://docs.gitlab.com/charts/releases/8_0/#upgrade-to-86x-851-843-836).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
 ### GitLab Advanced SAST will be enabled by default
 
 <div class="deprecation-notes">
@@ -1534,6 +1447,38 @@ An automated process migrates results from previous scanners after the first sca
 Because it scans your project in more detail, Advanced SAST may take more time to scan your project.
 If needed, you can [disable GitLab Advanced SAST](https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast#disable-gitlab-advanced-sast-scanning) by setting the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `false`.
 You can set this variable in your project, group, or policy now to prevent Advanced SAST from being enabled by default in GitLab 18.0.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### GitLab chart use of NGINX controller image v1.3.1
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.6</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/5794).
+
+</div>
+
+In GitLab 17.6, the GitLab chart updated the default NGINX controller image to v1.11.2. This new version requires new RBAC rules that were added to our Ingress
+NGINX-bundled subchart.
+
+This change is being backported to 17.5.1, 17.4.3, and 17.3.6.
+
+Some users prefer to manage RBAC rules themselves by setting the Helm key `nginx-ingress.rbac.create` to `false`. To give time for users who manage their own RBAC rules to
+add the new required rules before they adopt the new v1.11.2 version, we've implemented a fallback mechanism to detect `nginx-ingress.rbac.create: false` and force the chart
+to keep using NGINX image v1.3.1, which does not need the new RBAC rules.
+
+If you manage your own NGINX RBAC rules, but you also want to take advantage of the new NGINX controller image v1.11.2 immediately:
+
+1. Add the new RBAC rules to your cluster [like we did](https://gitlab.com/gitlab-org/charts/gitlab/-/merge_requests/3901/diffs?commit_id=93a3cbdb5ad83db95e12fa6c2145df0800493d8b).
+1. Set `nginx-ingress.controller.image.disableFallback` to true.
+
+We plan to remove this fallback support and support for NGINX controller image v1.3.1 in GitLab 18.0.
+
+You can read more about it in the [charts release page](https://docs.gitlab.com/charts/releases/8_0/#upgrade-to-86x-851-843-836).
 
 </div>
 
@@ -1563,6 +1508,30 @@ provide better safeguards, rate limiting is less effective.
 
 Therefore, we're depecating rate limiting in favor of the more reliable concurrency limiting. Gitaly RPC-based
 rate limiting will be removed in GitLab 18.0.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### Legacy Geo Prometheus repository checks metrics
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
+
+</div>
+
+Following the migration of projects to the [Geo self-service framework](https://docs.gitlab.com/development/geo/framework/) we have removed the support for [repository checks](https://docs.gitlab.com/administration/repository_checks/) using `git fsck` on Geo secondary sites.
+The following Geo-related [Prometheus](https://docs.gitlab.com/administration/monitoring/prometheus/) metrics are deprecated and will be removed in GitLab 18.0.
+The table below lists the deprecated metrics and their respective replacements. The replacements are available in GitLab 16.3.0 and later.
+
+| Deprecated metric                 |  Replacement metric        |
+| --------------------------------- | -------------------------- |
+| `geo_repositories`                | `geo_project_repositories` |
+| `geo_repositories_checked`        |  None available            |
+| `geo_repositories_checked_failed` |  None available            |
 
 </div>
 
@@ -1761,22 +1730,6 @@ In 18.0 we are removing the `duoProAssignedUsersCount` GraphQL field. Users may 
 
 </div>
 
-<div class="deprecation " data-milestone="18.0">
-
-### Rename options to skip GitGuardian secret detection
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.3</span>
-- Removal in GitLab <span class="milestone">18.0</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470119).
-
-</div>
-
-The options to skip GitGuardian secret detection, `[skip secret detection]` and `secret_detection.skip_all`, are deprecated. You should use `[skip secret push protection]` and `secret_push_protection.skip_all` instead.
-
-</div>
-
 <div class="deprecation breaking-change" data-milestone="18.0">
 
 ### Replace `add_on_purchase` GraphQL field with `add_on_purchases`
@@ -1853,6 +1806,22 @@ From GitLab 18.0, to resolve SpotBugs analyzer build failures, you should:
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
+### The GitLab legacy requirement IID is deprecated in favor of work item IID
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/390263).
+
+</div>
+
+We will be transitioning to a new IID as a result of moving requirements to a [work item type](https://docs.gitlab.com/development/work_items/#work-items-and-work-item-types). Users should begin using the new IID as support for the legacy IID and existing formatting will end in GitLab 18.0. The legacy requirement IID remains available until its removal in GitLab 18.0.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
 ### The `direction` GraphQL argument for `ciJobTokenScopeRemoveProject` is deprecated
 
 <div class="deprecation-notes">
@@ -1902,27 +1871,6 @@ Support for using `git_data_dirs` to configure Gitaly storages for Linux package
 
 For migration instructions, see
 [Migrating from `git_data_dirs`](https://docs.gitlab.com/omnibus/settings/configuration/#migrating-from-git_data_dirs).
-
-</div>
-</div>
-
-<div class="milestone-wrapper" data-milestone="17.11">
-
-## GitLab 17.11
-
-<div class="deprecation breaking-change" data-milestone="17.11">
-
-### OAuth ROPC grant without client credentials is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.11</span>
-- Removal in GitLab <span class="milestone">17.11</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/535298).
-
-</div>
-
-GitLab.com requires client authentication for OAuth Resource Owner Password Credentials (ROPC) OAuth grant as of April 8, 2025. ROPC was omitted by the OAuth working group in RFC Version 2.1. Existing ROPC integrations without client credentials will experience service disruption after this date. If you experience disruption, update your integrations to include client credentials before the deadline. More information can be found [on our blog](https://about.gitlab.com/blog/2025/04/01/improving-oauth-ropc-security-on-gitlab-com/).
 
 </div>
 </div>
@@ -7692,6 +7640,29 @@ To continue showing these findings, you must configure the `CS_SEVERITY_THRESHOL
 
 <div class="deprecation breaking-change">
 
+### Deprecate CI job implementation of Repository X-Ray
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.6</span>
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/500146).
+
+</div>
+{{< alert type="note" >}}
+
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
+
+GitLab 18.0 removes the Repository X-Ray CI job:
+
+- The initial implementation of [Repository X-Ray](https://docs.gitlab.com/user/project/repository/code_suggestions/repository_xray/), using a CI job, is deprecated in GitLab 17.6.
+- This CI job is being replaced by an automated [background job](https://docs.gitlab.com/user/project/repository/code_suggestions/repository_xray/#how-repository-x-ray-works), triggered when a new commit is pushed to your project's default branch.
+
+</div>
+
+<div class="deprecation breaking-change">
+
 ### GitLab.com certificate-based integration with Kubernetes
 
 <div class="deprecation-notes">
@@ -7935,6 +7906,26 @@ Following [new guidance](https://docs.gitlab.com/development/api_styleguide/#wha
 
 <div class="deprecation breaking-change">
 
+### Rename options to skip GitGuardian secret detection
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.3</span>
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470119).
+
+</div>
+{{< alert type="note" >}}
+
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
+
+The options to skip GitGuardian secret detection, `[skip secret detection]` and `secret_detection.skip_all`, are deprecated and will be removed in GitLab 18.0. You should use `[skip secret push protection]` and `secret_push_protection.skip_all` instead.
+
+</div>
+
+<div class="deprecation breaking-change">
+
 ### SAST jobs no longer use global cache settings
 
 <div class="deprecation-notes">
@@ -8018,6 +8009,35 @@ GitLab 16.1 introduced [API endpoints for the job token scope](https://gitlab.co
 
 <div class="deprecation breaking-change">
 
+### Workspaces `editor` GraphQL field is deprecated
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.8</span>
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/508155).
+
+</div>
+{{< alert type="note" >}}
+
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
+
+The `editor` field is not used internally. It will be deprecated in the following GraphQL elements:
+
+- `Workspace` type.
+- Input to `workspaceCreate` mutation.
+
+To prepare for this change:
+
+- Review and update your GraphQL queries that interact with the `Workspace` type.
+- Remove any references to the `editor` field.
+- Adjust your application logic accordingly.
+
+</div>
+
+<div class="deprecation breaking-change">
+
 ### `ciJobTokenScopeAddProject` GraphQL mutation is deprecated
 
 <div class="deprecation-notes">
@@ -8052,7 +8072,7 @@ This change has been removed from its original milestone and is being reassessed
 
 {{< /alert >}}
 
-We'll remove support for the `kpt`-based installation of the agent for Kubernetes.
+In GitLab 18.0, we'll remove support for the `kpt`-based installation of the agent for Kubernetes.
 Instead, you should install the agent with one of the supported installation methods:
 
 - Helm (recommended)
