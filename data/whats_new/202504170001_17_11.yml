@@ -1,0 +1,23 @@
+- name: Customize compliance frameworks with requirements and compliance controls
+  description: |  # Do not modify this line, instead modify the lines below.
+    Previously, compliance frameworks in GitLab could be created as a label to identify that your project has certain compliance requirements or needs additional oversight. This label could then be used as a scoping mechanism to ensure that security policies could be enforced on all projects within a group.
+
+In this release, we are introducing a new way for compliance managers to get more in-depth compliance monitoring in GitLab through 'requirements'.
+
+With requirements, as part of a custom compliance framework, you can define specific requirements from a number of different compliance standards, laws, and regulations that must be followed as an organization.
+
+We are also expanding the number of compliance controls (previously known as compliance checks) that we offer from five to over 50! These 50 out-of-the-box (OOTB) controls can be mapped to the compliance framework requirements.
+
+These controls check particular project, security, and merge request settings across your GitLab instance to help you meet requirements under a number of different compliance standards, laws, and regulations such as SOC2, NIST, ISO 27001, and the GitLab CIS Benchmark.
+
+Adherence to these controls is reflected in standard adherence report, which is redesigned to take into account requirements and the mapping of controls to those requirements.
+
+In addition to expanding our OOTB controls, we now allow users to map requirements to external controls, which can be for items, programs, or systems that exist outside the GitLab platform. These mappings allow you to use the GitLab compliance centre as the single source of truth when it comes to your compliance monitoring and audit evidence needs.
+  stage:  software_supply_chain_security
+  self-managed:  true
+  gitlab-com:  true
+  available_in:  [Ultimate]
+  documentation_link:  https://docs.gitlab.com/user/compliance/compliance_center/compliance_status_report
+  image_url:  https://about.gitlab.com/images/17_11/custom_compliance_frameworks.png
+  published_at:   2025-04-17
+  release:   17.11
