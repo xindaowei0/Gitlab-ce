@@ -51168,6 +51168,9 @@ msgstr ""
 msgid "Retry downstream pipeline"
 msgstr ""
 
+msgid "Retry interval for the namespaces which failed in the previous attempt"
+msgstr ""
+
 msgid "Retry job"
 msgstr ""
 
