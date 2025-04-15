@@ -26,8 +26,24 @@ RSpec.describe Gitlab::Ci::Status::Build::Manual, feature_category: :continuous_
         end
       end
 
-      context 'when the job is retryable' do
+      context 'when the job is retryable and user can set pipeline variables' do
         before do
+          job.update!(status: :failed)
+        end
+
+        it 'instructs the user about possible actions' do
+          expect(subject.illustration[:content]).to eq(
+            _("This job does not start automatically and must be started manually. You can add CI/CD variables below for last-minute configuration changes before starting the job.")
+          )
+        end
+      end
+
+      context 'when the job is retryable and user cannot set pipeline variables' do
+        before do
+          allow_next_instance_of(Gitlab::Ci::Status::Build::Manual) do |instance|
+            allow(instance).to receive(:can?)
+                      .with(user, :set_pipeline_variables, job.project).and_return(false)
+          end
           job.update!(status: :failed)
         end
 
