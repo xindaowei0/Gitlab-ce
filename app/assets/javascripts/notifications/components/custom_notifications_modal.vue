@@ -52,14 +52,14 @@ export default {
       this.$refs.modal.show();
     },
     buildEvents(events) {
-      const rawEvents = Object.keys(events).map((key) => ({
+      const eventKeys = Object.keys(events).map((key) => ({
         id: key,
         enabled: Boolean(events[key]),
-        name: this.$options.i18n.eventNames[key] || '',
+        name: this.$options.i18n.eventNames[key] || key,
         loading: false,
       }));
 
-      return sortBy(rawEvents, 'name');
+      return sortBy(eventKeys, 'name');
     },
     async onOpen() {
       if (!this.events.length) {

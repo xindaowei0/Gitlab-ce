@@ -23,6 +23,14 @@ const mockNotificationSettingsResponses = {
       new_note: true,
     },
   },
+  defaultWithUknownEvent: {
+    level: 'custom',
+    events: {
+      new_release: true,
+      new_note: false,
+      event_without_translation: true,
+    },
+  },
 };
 
 const mockToastShow = jest.fn();
@@ -82,13 +90,13 @@ describe('CustomNotificationsModal', () => {
       );
     });
 
-    describe('checkbox items', () => {
+    describe('checkbox items with unknown event', () => {
       beforeEach(async () => {
         const endpointUrl = '/api/v4/notification_settings';
 
         mockAxios
           .onGet(endpointUrl)
-          .reply(HTTP_STATUS_OK, mockNotificationSettingsResponses.default);
+          .reply(HTTP_STATUS_OK, mockNotificationSettingsResponses.defaultWithUknownEvent);
 
         wrapper = createComponent();
 
@@ -98,9 +106,10 @@ describe('CustomNotificationsModal', () => {
       });
 
       it.each`
-        index | eventId          | eventName               | enabled  | loading
-        ${0}  | ${'new_note'}    | ${'Comment is added'}   | ${false} | ${false}
-        ${1}  | ${'new_release'} | ${'Release is created'} | ${true}  | ${false}
+        index | eventId                        | eventName                      | enabled  | loading
+        ${0}  | ${'new_note'}                  | ${'Comment is added'}          | ${false} | ${false}
+        ${1}  | ${'new_release'}               | ${'Release is created'}        | ${true}  | ${false}
+        ${2}  | ${'event_without_translation'} | ${'event_without_translation'} | ${true}  | ${false}
       `(
         'renders a checkbox for "$eventName" with checked=$enabled',
         ({ index, eventName, enabled, loading }) => {
