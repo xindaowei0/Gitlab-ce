@@ -21,7 +21,7 @@ module EnforcesAdminAuthentication
   end
 
   def authenticate_admin!
-    return render_404 unless current_user.admin?
+    return render_404 unless current_user.can_access_admin_area?
     return unless Gitlab::CurrentSettings.admin_mode
 
     unless current_user_mode.admin_mode?

@@ -168,7 +168,7 @@ export default {
       return this.$refs.userBar.$el.querySelector('a');
     },
     lastFocusableElement() {
-      if (this.sidebarData.is_admin) {
+      if (this.sidebarData.admin_mode.user_is_admin) {
         return this.$refs.adminAreaLink.$el;
       }
       return this.$refs.helpCenter.$el.querySelector('button');
@@ -248,7 +248,7 @@ export default {
         <div class="gl-p-2">
           <help-center ref="helpCenter" :sidebar-data="sidebarData" />
           <gl-button
-            v-if="sidebarData.is_admin"
+            v-if="sidebarData.admin_mode.user_is_admin"
             ref="adminAreaLink"
             class="gl-fixed gl-right-0 gl-mr-3 gl-mt-2"
             data-testid="sidebar-admin-link"
