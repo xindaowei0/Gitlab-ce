@@ -996,11 +996,11 @@ export const workItemDevelopmentMRNodes = [
       headPipeline: null,
       milestone: null,
       project: {
-        name: 'Flight',
+        name: 'My Project',
         id: 'gid://gitlab/Project/1',
-        path: 'flight',
+        path: 'my-project',
         namespace: {
-          path: 'flightjs',
+          fullPath: 'top-group/subgroup',
           __typename: 'Namespace',
         },
         __typename: 'Project',
@@ -1041,7 +1041,7 @@ export const workItemDevelopmentMRNodes = [
         name: 'Flight',
         path: 'flight',
         namespace: {
-          path: 'flightjs',
+          fullPath: 'flightjs',
           __typename: 'Namespace',
         },
         __typename: 'Project',
@@ -1072,7 +1072,7 @@ export const workItemDevelopmentMRNodes = [
         name: 'Flight',
         path: 'flight',
         namespace: {
-          path: 'flightjs',
+          fullPath: 'flightjs',
           __typename: 'Namespace',
         },
         __typename: 'Project',
@@ -1103,7 +1103,7 @@ export const workItemDevelopmentMRNodes = [
         name: 'Flight',
         path: 'flight',
         namespace: {
-          path: 'flightjs',
+          fullPath: 'flightjs',
           __typename: 'Namespace',
         },
         __typename: 'Project',
@@ -1144,7 +1144,7 @@ export const workItemDevelopmentMRNodes = [
         name: 'Flight',
         path: 'flight',
         namespace: {
-          path: 'flightjs',
+          fullPath: 'flightjs',
           __typename: 'Namespace',
         },
         __typename: 'Project',

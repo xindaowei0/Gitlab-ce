@@ -80,7 +80,7 @@ export default {
       return '';
     },
     mrFullPath() {
-      return `${this.itemContent.project.namespace.path}/${this.itemContent.project.path}`;
+      return `${this.itemContent.project.namespace.fullPath}/${this.itemContent.project.path}`;
     },
     showPath() {
       return this.mrFullPath !== this.workItemFullPath;
