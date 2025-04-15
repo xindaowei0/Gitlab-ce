@@ -105,11 +105,6 @@ export const I18N_AGENT_TOKEN = {
   helmVersionText: s__(
     'ClusterAgents|Use a Helm version compatible with your Kubernetes version (see %{linkStart}Helm version support policy%{linkEnd}).',
   ),
-
-  advancedInstallTitle: s__('ClusterAgents|Advanced installation methods'),
-  advancedInstallBody: s__(
-    'ClusterAgents|%{linkStart}View the documentation%{linkEnd} for advanced installation. Ensure you have your access token available.',
-  ),
 };
 
 export const HELM_VERSION_POLICY_URL = 'https://helm.sh/docs/topics/version_skew/';
