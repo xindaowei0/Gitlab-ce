@@ -131,6 +131,8 @@ rspec background_migration pg16:
     - .rspec-base-migration
     - .rspec-background-migration-parallel
     - .rails:rules:ee-and-foss-background-migration
+  tags:
+    - $GITLAB_LARGE_RUNNER_OPTIONAL
 
 rspec migration pg16 single-db:
   extends:
