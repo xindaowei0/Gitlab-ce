@@ -16,22 +16,6 @@ title: GitLab Self-Managed subscription
 After you subscribe to GitLab, you can manage the details of your self-managed subscription.
 If you experience any issues, see the [troubleshooting page](../gitlab_com/gitlab_subscription_troubleshooting.md).
 
-## Obtain a self-managed subscription
-
-To subscribe to GitLab for a GitLab Self-Managed instance:
-
-1. Go to the [Pricing page](https://about.gitlab.com/pricing/) and select a self-managed plan. You are redirected to the [Customers Portal](https://customers.gitlab.com/) to complete your purchase.
-1. After purchase, an activation code is sent to the email address associated with the Customers Portal account.
-   You must [add this code to your GitLab instance](../../administration/license.md).
-
-{{< alert type="note" >}}
-
-If you're purchasing a subscription for an existing **Free** GitLab Self-Managed
-instance, ensure you're purchasing enough seats to
-[cover your users](../../administration/admin_area.md#administering-users).
-
-{{< /alert >}}
-
 ## How GitLab bills for users
 
 A GitLab Self-Managed subscription uses a hybrid model. You pay for a subscription
@@ -357,27 +341,6 @@ Example of a license sync request:
 }
 ```
 
-## View your subscription
-
-Prerequisites:
-
-- You must be an administrator.
-
-You can view the status of your subscription:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Subscription**.
-
-The **Subscription** page includes the following information:
-
-- Licensee
-- Plan
-- When it was uploaded, started, and when it expires
-- Number of [users in subscription](#users-in-subscription)
-- Number of [billable users](#billable-users)
-- [Maximum users](#maximum-users)
-- Number of [users over subscription](#users-over-subscription)
-
 ## Export your license usage
 
 Prerequisites:
@@ -573,25 +536,6 @@ the card is charged for the invoice amount.
 
 If we are unable to process a payment or the auto-renewal fails for any other reason,
 you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
-
-## Upgrade your subscription tier
-
-To upgrade your [GitLab tier](https://about.gitlab.com/pricing/):
-
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Upgrade plan** on the relevant subscription card.
-1. Confirm the active form of payment, or add a new form of payment.
-1. Select the **I accept the Privacy Statement and Terms of Service** checkbox.
-1. Select **Upgrade subscription**.
-
-The following is emailed to you:
-
-- A payment receipt. You can also access this information in the Customers Portal under
-  [**Invoices**](https://customers.gitlab.com/invoices).
-- A new activation code for your license.
-
-The new tier takes effect on the next subscription sync, or you can [synchronize your subscription manually](#manually-synchronize-subscription-data)
-to upgrade right away.
 
 ## Add or change the contacts for your subscription
 

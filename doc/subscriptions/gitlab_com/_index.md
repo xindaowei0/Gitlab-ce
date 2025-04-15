@@ -31,49 +31,6 @@ The subscription determines which features are available for your private projec
 Qualifying open source projects also get 50,000 compute minutes and free access to the **Ultimate** tier
 through the [GitLab for Open Source program](https://about.gitlab.com/solutions/open-source/).
 
-## Obtain a GitLab.com subscription
-
-A GitLab.com subscription applies to a top-level group.
-Members of every subgroup and project in the group:
-
-- Can use the features of the subscription.
-- Consume seats in the subscription.
-
-To subscribe to GitLab.com:
-
-1. View the [GitLab.com feature comparison](https://about.gitlab.com/pricing/feature-comparison/)
-   and decide which tier you want.
-1. Create a user account for yourself by using the
-   [sign up page](https://gitlab.com/users/sign_up).
-1. Create a [group](../../user/group/_index.md#create-a-group). Your subscription tier applies to the top-level group, its subgroups, and projects.
-1. Create additional users and
-   [add them to the group](../../user/group/_index.md#add-users-to-a-group). The users in this group, its subgroups, and projects can use
-   the features of your subscription tier, and they consume a seat in your subscription.
-1. On the left sidebar, select **Settings > Billing** and choose a tier. You are taken to the Customers Portal.
-1. Fill out the form to complete your purchase.
-
-## View GitLab.com subscription
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To see the status of your GitLab.com subscription:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Billing**.
-
-The following information is displayed:
-
-| Field                       | Description |
-|:----------------------------|:------------|
-| **Seats in subscription**   | If this is a paid plan, represents the number of seats you've bought for this group. |
-| **Seats currently in use**  | Number of seats in use. Select **See usage** to see a list of the users using these seats. |
-| **Maximum seats used**          | Highest number of seats you've used. |
-| **Seats owed**              | **Max seats used** minus **Seats in subscription**. |
-| **Subscription start date** | Date your subscription started. |
-| **Subscription end date**   | Date your current subscription ends. |
-
 ## Renew GitLab.com subscription
 
 15 days before a subscription expires, a banner with the subscription expiry date displays for group owners in the GitLab user interface.
@@ -123,19 +80,6 @@ For example, if a subscription has a start date of January 1, 2024 and an end da
 - Paid features are no longer available as of 12:00:00 AM UTC January 15, 2025.
 
 To resume paid feature functionality, purchase a new subscription.
-
-## Upgrade subscription tier
-
-To upgrade your [GitLab tier](https://about.gitlab.com/pricing/):
-
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Upgrade** on the relevant subscription card.
-1. Select the desired upgrade.
-1. Confirm the active form of payment, or add a new form of payment.
-1. Check the **I accept the Privacy Statement and Terms of Service** checkbox.
-1. Select **Confirm purchase**.
-
-When the purchase has been processed, you receive confirmation of your new subscription tier.
 
 ## Add or change subscription contacts
 
