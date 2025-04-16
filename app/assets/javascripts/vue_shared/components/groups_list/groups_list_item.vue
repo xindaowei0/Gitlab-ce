@@ -21,6 +21,7 @@ import {
   deleteParams,
 } from 'ee_else_ce/vue_shared/components/groups_list/utils';
 import GroupListItemPreventDeleteModal from './group_list_item_prevent_delete_modal.vue';
+import GroupListItemInactiveBadge from './group_list_item_inactive_badge.vue';
 
 export default {
   i18n: {
@@ -38,8 +39,7 @@ export default {
     GlBadge,
     GroupListItemPreventDeleteModal,
     GroupListItemDeleteModal,
-    GroupListItemInactiveBadge: () =>
-      import('ee_component/vue_shared/components/groups_list/group_list_item_inactive_badge.vue'),
+    GroupListItemInactiveBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
