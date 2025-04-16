@@ -14,7 +14,6 @@ RSpec.describe 'Multi-file editor new file', :js, feature_category: :web_ide do
 
   with_them do
     before do
-      stub_feature_flags(vscode_web_ide: false)
       stub_feature_flags(directory_code_dropdown_updates: directory_code_dropdown_updates)
 
       project.add_maintainer(user)

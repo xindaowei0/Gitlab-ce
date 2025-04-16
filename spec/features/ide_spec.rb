@@ -21,17 +21,8 @@ RSpec.describe 'IDE', :js, :with_current_organization, feature_category: :web_id
     sign_in(user)
   end
 
-  shared_examples "legacy Web IDE" do
-    it 'loads legacy Web IDE', :aggregate_failures do
-      expect(page).to have_selector('.context-header', text: project.name)
-
-      # Assert new Web IDE is not loaded
-      expect(page).not_to have_selector(ide_iframe_selector)
-    end
-  end
-
-  shared_examples "new Web IDE" do
-    it 'loads new Web IDE', :aggregate_failures do
+  shared_examples "Web IDE" do
+    it 'loads Web IDE', :aggregate_failures do
       iframe = find(ide_iframe_selector)
 
       page.within_frame(iframe) do
@@ -58,24 +49,12 @@ RSpec.describe 'IDE', :js, :with_current_organization, feature_category: :web_id
       let(:project) { subgroup_project }
 
       before do
-        stub_feature_flags(vscode_web_ide: true)
         stub_feature_flags(directory_code_dropdown_updates: directory_code_dropdown_updates)
 
         ide_visit(project)
       end
 
-      it_behaves_like 'new Web IDE'
-    end
-
-    describe 'with vscode feature flag off' do
-      before do
-        stub_feature_flags(vscode_web_ide: false)
-        stub_feature_flags(directory_code_dropdown_updates: directory_code_dropdown_updates)
-
-        ide_visit(project)
-      end
-
-      it_behaves_like 'legacy Web IDE'
+      it_behaves_like 'Web IDE'
     end
   end
 end

@@ -23,7 +23,6 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
   let_it_be(:project_with_crlf) { create(:project, :custom_repo, name: 'Project with crlf', files: { 'crlf_file.txt' => crlf_text }) }
 
   before do
-    stub_feature_flags(vscode_web_ide: false)
     stub_feature_flags(blob_overflow_menu: false)
 
     sign_in(user)

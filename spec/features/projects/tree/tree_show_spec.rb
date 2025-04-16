@@ -136,10 +136,6 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
   end
 
   context 'web IDE' do
-    before do
-      stub_feature_flags(vscode_web_ide: false)
-    end
-
     context 'when directory_code_dropdown_updates is enabled' do
       it 'opens folder in IDE' do
         stub_feature_flags(directory_code_dropdown_updates: true)
