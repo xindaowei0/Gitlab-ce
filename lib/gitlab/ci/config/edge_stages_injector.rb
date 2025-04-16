@@ -10,8 +10,14 @@ module Gitlab
 
         def self.wrap_stages(stages)
           stages = stages.to_a - EDGES
-          stages.unshift PRE_PIPELINE
-          stages.push POST_PIPELINE
+
+          inject_missing_stages(stages)
+        end
+
+        def self.inject_missing_stages(stages)
+          stages = stages.to_a
+          stages.unshift PRE_PIPELINE unless stages.include?(PRE_PIPELINE)
+          stages.push POST_PIPELINE unless stages.include?(POST_PIPELINE)
 
           stages
         end

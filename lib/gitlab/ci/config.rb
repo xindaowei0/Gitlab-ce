@@ -184,11 +184,15 @@ module Gitlab
           Config::Yaml::Tags::Resolver.new(initial_config).to_hash
         end
 
-        return initial_config unless inject_edge_stages
+        return initial_config unless inject_edge_stages?
 
         logger.instrument(:config_stages_inject, once: true) do
           Config::EdgeStagesInjector.new(initial_config).to_hash
         end
+      end
+
+      def inject_edge_stages?
+        inject_edge_stages
       end
 
       def find_sha(project)

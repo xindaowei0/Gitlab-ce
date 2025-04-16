@@ -73,4 +73,26 @@ RSpec.describe Gitlab::Ci::Config::EdgeStagesInjector, feature_category: :pipeli
       it { is_expected.to eq %w[.pre s1 .post] }
     end
   end
+
+  describe '.inject_missing_stages' do
+    subject { described_class.inject_missing_stages(stages) }
+
+    context 'with nil value' do
+      let(:stages) { nil }
+
+      it { is_expected.to eq %w[.pre .post] }
+    end
+
+    context 'with .pre' do
+      let(:stages) { %w[s1 .pre] }
+
+      it { is_expected.to eq %w[s1 .pre .post] }
+    end
+
+    context 'with .post' do
+      let(:stages) { %w[.post s1] }
+
+      it { is_expected.to eq %w[.pre .post s1] }
+    end
+  end
 end
