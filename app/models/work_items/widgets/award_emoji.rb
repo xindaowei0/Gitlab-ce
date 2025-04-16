@@ -4,6 +4,21 @@ module WorkItems
   module Widgets
     class AwardEmoji < Base
       delegate :award_emoji, :downvotes, :upvotes, to: :work_item
+
+      def work_item_namespace
+        work_item.project&.namespace
+      end
+
+      def new_custom_emoji_path(user)
+        namespace = work_item_namespace
+        return unless namespace
+
+        return unless user.can?(:create_custom_emoji, namespace)
+
+        Gitlab::Routing.url_helpers.new_group_custom_emoji_path(namespace)
+      end
     end
   end
 end
+
+WorkItems::Widgets::AwardEmoji.prepend_mod
