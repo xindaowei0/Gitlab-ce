@@ -54,10 +54,7 @@ module DiscussionOnDiff
     if lines.nil?
       Gitlab::ErrorTracking.track_exception(
         TruncatedDiffLinesError.new(
-          "Lines is empty.
-           Highlighted lines state: #{highlight}.
-           Diff lines empty: #{diff_lines&.empty?}.
-           Highlighted diff lines empty: #{highlighted_diff_lines&.empty?}.
+          "Lines is empty. Highlighted lines state: #{highlight}.
           Initial line index: #{initial_line_index}.
           Diff line index: #{diff_line&.index}"
         )

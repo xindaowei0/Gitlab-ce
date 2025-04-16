@@ -34,7 +34,6 @@ describe('NestedGroupsProjectsList', () => {
       defaultPropsData.items.map((item) => ({
         item,
         timestampType: defaultPropsData.timestampType,
-        initialExpanded: false,
       })),
     );
   });
