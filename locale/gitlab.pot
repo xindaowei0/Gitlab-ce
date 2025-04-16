@@ -53017,7 +53017,13 @@ msgstr ""
 msgid "ScanResultPolicy|Edit allowlist"
 msgstr ""
 
+msgid "ScanResultPolicy|Edit allowlist (%{variablesCount} %{variables})"
+msgstr ""
+
 msgid "ScanResultPolicy|Edit denylist"
+msgstr ""
+
+msgid "ScanResultPolicy|Edit denylist (%{variablesCount} %{variables})"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -53854,6 +53860,51 @@ msgid "Security Dashboard"
 msgstr ""
 
 msgid "Security Finding not found"
+msgstr ""
+
+msgid "Security Orchestration|%{listType} attempts from %{linkStart}other files settings%{linkEnd} to override variables in %{list} when the policy runs."
+msgstr ""
+
+msgid "Security Orchestration|Add another variable"
+msgstr ""
+
+msgid "Security Orchestration|Create custom variable"
+msgstr ""
+
+msgid "Security Orchestration|Edit allowlist"
+msgstr ""
+
+msgid "Security Orchestration|Edit denylist"
+msgstr ""
+
+msgid "Security Orchestration|Key"
+msgstr ""
+
+msgid "Security Orchestration|Please remove duplicates."
+msgstr ""
+
+msgid "Security Orchestration|Save allowlist"
+msgstr ""
+
+msgid "Security Orchestration|Save denylist"
+msgstr ""
+
+msgid "Security Orchestration|Select a variable"
+msgstr ""
+
+msgid "Security Orchestration|Type in custom variable"
+msgstr ""
+
+msgid "Security Orchestration|Variable option"
+msgstr ""
+
+msgid "Security Orchestration|Variables that are allowed to be overwritten:"
+msgstr ""
+
+msgid "Security Orchestration|allowlist"
+msgstr ""
+
+msgid "Security Orchestration|denylist"
 msgstr ""
 
 msgid "Security Policy project already exists, but is not linked."
@@ -73110,6 +73161,11 @@ msgstr ""
 
 msgid "value: %{value} must be a string"
 msgstr ""
+
+msgid "variable"
+msgid_plural "variables"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "verify ownership"
 msgstr ""
