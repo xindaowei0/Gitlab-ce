@@ -3743,6 +3743,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#latest_successful_build_for_ref' do
     let_it_be(:project) { create(:project, :repository) }
     let_it_be(:pipeline) { create_pipeline(project) }
+    let(:job_name) { 'test_job' }
+    let(:ref) { 'master' }
 
     it_behaves_like 'latest successful build for sha or ref'
 
@@ -3754,6 +3756,98 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       subject { project.latest_successful_build_for_ref(build.name, project.default_branch) }
 
       it { is_expected.to eq(build) }
+    end
+
+    context 'when there are no pipelines for the ref' do
+      it 'returns nil' do
+        expect(project.latest_successful_build_for_ref(job_name, ref)).to be_nil
+      end
+    end
+
+    context 'when there are pipelines but no successful builds for the job name' do
+      before do
+        create(:ci_pipeline, :success, project: project, ref: ref)
+      end
+
+      it 'returns nil' do
+        expect(project.latest_successful_build_for_ref(job_name, ref)).to be_nil
+      end
+    end
+
+    context 'when there is a successful pipeline with the build' do
+      let!(:pipeline) { create(:ci_pipeline, :success, project: project, ref: ref) }
+      let!(:build) { create(:ci_build, :success, :artifacts, name: job_name, pipeline: pipeline) }
+
+      it 'returns the build' do
+        expect(project.latest_successful_build_for_ref(job_name, ref)).to eq(build)
+      end
+    end
+
+    context 'when there are multiple successful pipelines with the build' do
+      let!(:old_pipeline) { create(:ci_pipeline, :success, project: project, ref: ref, created_at: 2.days.ago) }
+      let!(:new_pipeline) { create(:ci_pipeline, :success, project: project, ref: ref, created_at: 1.day.ago) }
+      let!(:old_build) { create(:ci_build, :success, :artifacts, name: job_name, pipeline: old_pipeline) }
+      let!(:new_build) { create(:ci_build, :success, :artifacts, name: job_name, pipeline: new_pipeline) }
+
+      it 'returns the build from the latest pipeline' do
+        expect(project.latest_successful_build_for_ref(job_name, ref)).to eq(new_build)
+      end
+    end
+
+    context 'when the pipeline is not successful' do
+      before do
+        create(:ci_pipeline, :failed, project: project, ref: ref)
+      end
+
+      it 'returns nil' do
+        expect(project.latest_successful_build_for_ref(job_name, ref)).to be_nil
+      end
+    end
+
+    context 'when no ref is specified' do
+      it 'uses the default branch' do
+        expect(project).to receive(:default_branch).and_return('main')
+        expect(project).to receive(:latest_successful_build_for_ref).with(job_name, 'main', search_all: false, limit: 100)
+
+        project.latest_successful_build_for_ref(job_name)
+      end
+    end
+
+    context 'with search_all parameter' do
+      let!(:first_pipeline) { create(:ci_pipeline, :success, project: project, ref: ref, created_at: 3.days.ago) }
+      let!(:second_pipeline) { create(:ci_pipeline, :success, project: project, ref: ref, created_at: 2.days.ago) }
+      let!(:latest_pipeline) { create(:ci_pipeline, :success, project: project, ref: ref, created_at: 1.day.ago) }
+
+      context 'when search_all is false (default)' do
+        before do
+          # Only the latest pipeline has the build we're looking for
+          create(:ci_build, :success, :artifacts, name: 'different_job', pipeline: latest_pipeline)
+        end
+
+        it 'only searches in the latest pipeline and returns nil if not found' do
+          expect(project.latest_successful_build_for_ref(job_name, ref)).to be_nil
+        end
+      end
+
+      context 'when search_all is true' do
+        before do
+          # Create the build in an older pipeline
+          create(:ci_build, :success, :artifacts, name: job_name, pipeline: first_pipeline)
+        end
+
+        it 'searches in all pipelines and finds the build' do
+          expect(project.latest_successful_build_for_ref(job_name, ref, search_all: true)).to be_a(Ci::Build)
+        end
+      end
+    end
+
+    context 'with limit parameter' do
+      it 'passes the limit to find_successful_build_for_ref' do
+        custom_limit = 50
+        expect(project).to receive(:find_successful_build_for_ref).with(job_name, ref, limit: custom_limit)
+
+        project.latest_successful_build_for_ref(job_name, ref, search_all: true, limit: custom_limit)
+      end
     end
   end
 
@@ -3857,6 +3951,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#latest_successful_build_for_ref!' do
     let_it_be(:project) { create(:project, :repository) }
     let_it_be(:pipeline) { create_pipeline(project) }
+    let(:ref) { 'master' }
+    let(:job_name) { 'test_job' }
 
     context 'with many builds' do
       it 'gives the latest builds from latest pipeline' do
@@ -3869,6 +3965,44 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
         expect(project.latest_successful_build_for_ref!(build1_p2.name))
           .to eq(build1_p2)
+      end
+
+      context 'when a build exists' do
+        let!(:pipeline) { create(:ci_pipeline, :success, project: project, ref: ref) }
+        let!(:build) { create(:ci_build, :success, :artifacts, name: job_name, pipeline: pipeline) }
+
+        it 'returns the build' do
+          expect(project.latest_successful_build_for_ref!(job_name, ref)).to eq(build)
+        end
+      end
+
+      context 'when no build exists' do
+        it 'raises ActiveRecord::RecordNotFound' do
+          expect { project.latest_successful_build_for_ref!(job_name, ref) }
+            .to raise_error(ActiveRecord::RecordNotFound, "Couldn't find job #{job_name}")
+        end
+      end
+
+      context 'with search_all parameter' do
+        let!(:old_pipeline) { create(:ci_pipeline, :success, project: project, ref: ref, created_at: 2.days.ago) }
+        let!(:old_build) { create(:ci_build, :success, :artifacts, name: job_name, pipeline: old_pipeline) }
+
+        it 'searches in all pipelines when specified' do
+          # No build in the latest pipeline, but there is one in an older pipeline
+          expect(project.latest_successful_build_for_ref!(job_name, ref, search_all: true)).to eq(old_build)
+        end
+      end
+
+      context 'with limit parameter' do
+        let!(:pipeline) { create(:ci_pipeline, :success, project: project, ref: ref) }
+        let!(:build) { create(:ci_build, :success, :artifacts, name: job_name, pipeline: pipeline) }
+
+        it 'passes the limit parameter' do
+          custom_limit = 50
+          expect(project).to receive(:latest_successful_build_for_ref).with(job_name, ref, search_all: false, limit: custom_limit).and_return(build)
+
+          project.latest_successful_build_for_ref!(job_name, ref, search_all: false, limit: custom_limit)
+        end
       end
     end
 

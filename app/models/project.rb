@@ -1495,14 +1495,38 @@ class Project < ApplicationRecord
       has_root_container_repository_tags?
   end
 
-  # ref can't be HEAD, can only be branch/tag name
-  def latest_successful_build_for_ref(job_name, ref = default_branch)
+  # Find the job in all successful pipelines for the ref
+  def find_successful_build_for_ref(job_name, ref = default_branch, limit: 100)
     return unless ref
 
-    latest_pipeline = ci_pipelines.latest_successful_for_ref(ref)
-    return unless latest_pipeline
+    # Find all successful pipelines for the ref, ordered by creation date (newest first)
+    # Limit the number of pipelines to check
+    successful_pipelines = ci_pipelines.where(ref: ref, status: 'success')
+                                      .order(id: :desc)
+                                      .limit(limit)
 
-    latest_pipeline.build_with_artifacts_in_self_and_project_descendants(job_name)
+    # Look for the job in each pipeline, returning the first one found
+    successful_pipelines.each do |pipeline|
+      build = pipeline.build_with_artifacts_in_self_and_project_descendants(job_name)
+      return build if build
+    end
+
+    nil
+  end
+
+  # ref can't be HEAD, can only be branch/tag name
+  def latest_successful_build_for_ref(job_name, ref = default_branch, search_all: false, limit: 100)
+    return unless ref
+
+    # First try the latest successful pipeline (current behavior)
+    latest_pipeline = ci_pipelines.latest_successful_for_ref(ref)
+    if latest_pipeline
+      build = latest_pipeline.build_with_artifacts_in_self_and_project_descendants(job_name)
+      return build if build
+    end
+
+    # If not found and search_all is true, search in all successful pipelines
+    find_successful_build_for_ref(job_name, ref, limit: limit) if search_all
   end
 
   def latest_successful_build_for_sha(job_name, sha)
@@ -1514,8 +1538,9 @@ class Project < ApplicationRecord
     latest_pipeline.build_with_artifacts_in_self_and_project_descendants(job_name)
   end
 
-  def latest_successful_build_for_ref!(job_name, ref = default_branch)
-    latest_successful_build_for_ref(job_name, ref) || raise(ActiveRecord::RecordNotFound, "Couldn't find job #{job_name}")
+  def latest_successful_build_for_ref!(job_name, ref = default_branch, search_all: false, limit: 100)
+    latest_successful_build_for_ref(job_name, ref, search_all: search_all, limit: limit) ||
+      raise(ActiveRecord::RecordNotFound, "Couldn't find job #{job_name}")
   end
 
   def latest_pipelines(ref: default_branch, sha: nil, limit: nil)

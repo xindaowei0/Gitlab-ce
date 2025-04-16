@@ -22,6 +22,7 @@ available in the Premium and Ultimate tier.
 {{< history >}}
 
 - The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
+- The `search_all_successful_pipelines` and `pipeline_search_limit` parameters were introduced in GitLab 18.0.
 
 {{< /history >}}
 
@@ -92,6 +93,11 @@ Download a zipped archive of a job's artifacts in the latest **successful**
 pipeline using the reference name. This endpoint is the same as
 [getting the job's artifacts](#get-job-artifacts), but uses the job's name instead of its ID.
 
+By default, artifacts are retrieved only from the latest successful pipeline. By using the 
+`search_all_successful_pipelines` parameter, you can search in all successful pipelines for the job 
+artifacts, not just the latest one. The `pipeline_search_limit` parameter limits how many pipelines 
+are searched to prevent performance issues.
+
 The latest successful pipeline is determined based on creation time.
 The start or end time of individual jobs does not affect which pipeline is the latest.
 
@@ -121,11 +127,19 @@ Parameters
 | `job`                         | string         | Yes      | The name of the job. |
 | `ref_name`                    | string         | Yes      | Branch or tag name in repository. HEAD or SHA references are not supported. |
 | `job_token`                   | string         | No       | To be used with [triggers](../ci/jobs/job_artifacts.md#with-a-cicd-job-token) for multi-project pipelines. It should be invoked only in a CI/CD job defined in the `.gitlab-ci.yml` file. The value is always `$CI_JOB_TOKEN`. The job associated with the `$CI_JOB_TOKEN` must be running when this token is used. Premium and Ultimate only. |
+| `search_all_successful_pipelines` | boolean    | No       | Whether to search for the job in all successful pipelines for the ref, not just the latest one. Default is `false`. |
+| `pipeline_search_limit`       | integer        | No       | Maximum number of pipelines to search when `search_all_successful_pipelines` is true. Default is `100`. |
 
 Example request using the `PRIVATE-TOKEN` header:
 
 ```shell
 curl --location --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/jobs/artifacts/main/download?job=test"
+```
+
+Example request to search in all successful pipelines with a limit:
+
+```shell
+curl --location --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/jobs/artifacts/main/download?job=test&search_all_successful_pipelines=true&pipeline_search_limit=150"
 ```
 
 In the Premium and Ultimate tier you can authenticate with this endpoint
@@ -142,6 +156,15 @@ Use either:
     stage: test
     script:
       - 'curl --location --output artifacts.zip "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/jobs/artifacts/main/download?job=test&job_token=$CI_JOB_TOKEN"'
+  ```
+
+  Example using the `job_token` attribute to search in all successful pipelines:
+
+  ```yaml
+  artifact_download_all_pipelines:
+    stage: test
+    script:
+      - 'curl --location --output artifacts.zip "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/jobs/artifacts/main/download?job=test&job_token=$CI_JOB_TOKEN&search_all_successful_pipelines=true&pipeline_search_limit=150"'
   ```
 
 - The `JOB-TOKEN` header with the GitLab-provided `CI_JOB_TOKEN` predefined variable.

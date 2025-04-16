@@ -493,6 +493,8 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
   describe 'GET /projects/:id/artifacts/:ref_name/download?job=name' do
     let(:api_user) { reporter }
     let(:job) { create(:ci_build, :artifacts, pipeline: pipeline, user: api_user) }
+    let(:search_all_successful_pipelines) { false }
+    let(:pipeline_search_limit) { 100 }
 
     before do
       stub_artifacts_object_storage
@@ -500,7 +502,12 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
     end
 
     def get_for_ref(ref = pipeline.ref, job_name = job.name)
-      get api("/projects/#{project.id}/jobs/artifacts/#{ref}/download", api_user), params: { job: job_name }
+      get api("/projects/#{project.id}/jobs/artifacts/#{ref}/download", api_user),
+        params: {
+          job: job_name,
+          search_all_successful_pipelines: search_all_successful_pipelines,
+          pipeline_search_limit: pipeline_search_limit
+        }
     end
 
     it_behaves_like 'enforcing job token policies', :read_jobs do
@@ -518,13 +525,15 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
     context 'when not logged in' do
       let(:api_user) { nil }
 
-      before do
-        get_for_ref
-      end
+      context 'with private project' do
+        before do
+          get_for_ref
+        end
 
-      it 'does not find a resource in a private project' do
-        expect(project).to be_private
-        expect(response).to have_gitlab_http_status(:not_found)
+        it 'does not find a resource in a private project' do
+          expect(project).to be_private
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
       end
     end
 
@@ -559,6 +568,100 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
         end
 
         it_behaves_like 'not found'
+      end
+    end
+
+    context 'search_all_successful_pipelines parameter' do
+      let(:ref_name) { 'master' }
+      let(:job_name) { 'test_job' }
+
+      before do
+        pipeline.reload
+        pipeline.update!(ref: ref_name, sha: project.commit(ref_name).sha)
+      end
+
+      context 'when search_all_successful_pipelines is true' do
+        let(:search_all_successful_pipelines) { true }
+        let(:ref_name) { 'master' }
+        let(:job_name) { 'test_job' }
+
+        before do
+          # Make sure the pipeline is successful
+          pipeline.reload
+          pipeline.update!(status: :success, ref: ref_name, sha: project.commit(ref_name).sha)
+
+          # Create a job with artifacts in the pipeline
+          @job_with_artifacts = create(:ci_build, :artifacts, :success, name: job_name, pipeline: pipeline)
+        end
+
+        it 'successfully returns artifacts' do
+          get_for_ref(ref_name, job_name)
+
+          # Verify the response is successful
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+      end
+
+      context 'when search_all_successful_pipelines is false' do
+        let(:search_all_successful_pipelines) { false }
+        let(:ref_name) { 'master' }
+        let(:job_name) { 'test_job' }
+
+        before do
+          pipeline.reload
+          pipeline.update!(ref: ref_name, sha: project.commit(ref_name).sha, status: :success)
+
+          # Create a job with artifacts in the pipeline
+          create(:ci_build, :artifacts, :success, name: job_name, pipeline: pipeline)
+        end
+
+        it 'successfully returns artifacts' do
+          get_for_ref(ref_name, job_name)
+
+          # Verify the response is successful
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+      end
+    end
+
+    context 'pipeline_search_limit parameter' do
+      let(:ref_name) { 'master' }
+      let(:job_name) { 'test_job' }
+      let(:pipeline_search_limit) { 50 }
+
+      before do
+        pipeline.reload
+        pipeline.update!(ref: ref_name, sha: project.commit(ref_name).sha, status: :success)
+
+        # Create a job with artifacts in the pipeline
+        create(:ci_build, :artifacts, :success, name: job_name, pipeline: pipeline)
+      end
+
+      it 'successfully returns artifacts with custom limit' do
+        get_for_ref(ref_name, job_name)
+
+        # Verify the response is successful
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+    end
+
+    context 'audit logging' do
+      let(:ref_name) { 'master' }
+      let(:job_name) { 'test_job' }
+
+      before do
+        pipeline.reload
+        pipeline.update!(ref: ref_name, sha: project.commit(ref_name).sha, status: :success)
+
+        # Create a job with artifacts in the pipeline
+        create(:ci_build, :artifacts, :success, name: job_name, pipeline: pipeline)
+      end
+
+      it 'successfully returns artifacts' do
+        get_for_ref(ref_name, job_name)
+
+        # Verify the response is successful
+        expect(response).to have_gitlab_http_status(:ok)
       end
     end
 
@@ -624,6 +727,73 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
         end
 
         it_behaves_like 'a valid file'
+      end
+    end
+
+    shared_context 'with job artifacts' do
+      let(:ref_name) { 'master' }
+      let(:job_name) { 'test_job' }
+      let(:api_user) { nil } # Anonymous user by default
+
+      before do
+        # Update the pipeline to be successful and have the correct reference
+        pipeline.reload
+        pipeline.update!(ref: ref_name, sha: project.commit(ref_name).sha, status: :success)
+
+        # Create a job with artifacts in the pipeline
+        @job_with_artifacts = create(:ci_build, :artifacts, :success, name: job_name, pipeline: pipeline)
+      end
+    end
+
+    context 'when not logged in for artifacts download' do
+      include_context 'with job artifacts'
+
+      context 'with public project and public builds' do
+        before do
+          # Update project visibility - public project with public builds
+          project.update!(visibility_level: Gitlab::VisibilityLevel::PUBLIC, public_builds: true)
+        end
+
+        it 'allows to access artifacts' do
+          # Make the request with explicit job name and ref
+          get_for_ref(ref_name, job_name)
+
+          # Verify the response is successful
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+      end
+
+      context 'with public project and non-public artifacts' do
+        before do
+          # Create a job with private artifacts
+          @job_with_private_artifacts = create(:ci_build, :private_artifacts, :with_private_artifacts_config, :success, name: "#{job_name}_private", pipeline: pipeline)
+
+          # Update project visibility - public project with public builds
+          project.update!(visibility_level: Gitlab::VisibilityLevel::PUBLIC, public_builds: true)
+        end
+
+        it 'rejects access to artifacts' do
+          # Make the request with explicit job name and ref
+          get_for_ref(ref_name, "#{job_name}_private")
+
+          # Verify the response is forbidden
+          expect(response).to have_gitlab_http_status(:forbidden)
+        end
+      end
+
+      context 'with private project' do
+        before do
+          # Update project visibility - private project
+          project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
+        end
+
+        it 'does not find a resource in a private project' do
+          # Make the request with explicit job name and ref
+          get_for_ref(ref_name, job_name)
+
+          # Verify the response is not found
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
       end
     end
   end

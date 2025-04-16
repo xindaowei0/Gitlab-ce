@@ -37,6 +37,10 @@ module API
           optional :job_token, type: String,
             desc: 'To be used with triggers for multi-project pipelines, ' \
                   'available only on Premium and Ultimate tiers.'
+          optional :search_all_successful_pipelines, type: Boolean, default: false,
+            desc: 'Whether to search for the job in all successful pipelines for the ref, not just the latest one.'
+          optional :pipeline_search_limit, type: Integer, default: 100,
+            desc: 'Maximum number of pipelines to search when search_all_successful_pipelines is true.'
         end
         route_setting :authentication, job_token_allowed: true
         route_setting :authorization, job_token_policies: :read_jobs
@@ -45,7 +49,12 @@ module API
           requirements: { ref_name: /.+/ } do
           authorize_download_artifacts!
 
-          latest_build = user_project.latest_successful_build_for_ref!(params[:job], params[:ref_name])
+          latest_build = user_project.latest_successful_build_for_ref!(
+            params[:job],
+            params[:ref_name],
+            search_all: params[:search_all_successful_pipelines],
+            limit: params[:pipeline_search_limit]
+          )
           authorize_read_job_artifacts!(latest_build)
           audit_download(latest_build, latest_build.artifacts_file.filename)
           present_artifacts_file!(latest_build.artifacts_file)
