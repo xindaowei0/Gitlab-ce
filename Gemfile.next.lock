@@ -1,3 +1,22 @@
+GIT
+  remote: https://gitlab.com/gitlab-org/ruby/gems/gitlab_quality-test_tooling.git
+  revision: a078da13b93e698cb37986fdff07a013258f6717
+  branch: ddieulivol-push_failed_tests_to_gcs
+  specs:
+    gitlab_quality-test_tooling (2.9.0)
+      activesupport (>= 7.0, < 7.3)
+      amatch (~> 0.4.1)
+      fog-google (~> 1.24, >= 1.24.1)
+      gitlab (>= 4.19, < 6.0)
+      http (~> 5.0)
+      influxdb-client (~> 3.1)
+      nokogiri (~> 1.10)
+      parallel (>= 1, < 2)
+      rainbow (>= 3, < 4)
+      rspec-parameterized (~> 1.0.0)
+      table_print (= 1.5.7)
+      zeitwerk (>= 2, < 3)
+
 PATH
   remote: gems/activerecord-gitlab
   specs:
@@ -826,19 +845,6 @@ GEM
       omniauth (>= 1.3, < 3)
       pyu-ruby-sasl (>= 0.0.3.3, < 0.1)
       rubyntlm (~> 0.5)
-    gitlab_quality-test_tooling (2.8.0)
-      activesupport (>= 7.0, < 7.2)
-      amatch (~> 0.4.1)
-      fog-google (~> 1.24, >= 1.24.1)
-      gitlab (>= 4.19, < 6.0)
-      http (~> 5.0)
-      influxdb-client (~> 3.1)
-      nokogiri (~> 1.10)
-      parallel (>= 1, < 2)
-      rainbow (>= 3, < 4)
-      rspec-parameterized (~> 1.0.0)
-      table_print (= 1.5.7)
-      zeitwerk (>= 2, < 3)
     globalid (1.1.0)
       activesupport (>= 5.0)
     gon (6.4.0)
@@ -2164,7 +2170,7 @@ DEPENDENCIES
   gitlab-utils!
   gitlab_chronic_duration (~> 0.12)
   gitlab_omniauth-ldap (~> 2.2.0)
-  gitlab_quality-test_tooling (~> 2.8.0)
+  gitlab_quality-test_tooling (~> 2.9.0)!
   gon (~> 6.4.0)
   google-apis-androidpublisher_v3 (~> 0.34.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)

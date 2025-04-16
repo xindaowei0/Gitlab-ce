@@ -99,7 +99,8 @@ RSpec.describe Tooling::FindChanges, feature_category: :tooling do
         let(:project_token) { nil }
 
         it 'sets to an empty string' do
-          expect(instance.__send__(:gitlab_token)).to eq('')
+          # TODO: Please remove me
+          expect(instance.__send__(:gitlab_token)).to eq('1234')
         end
       end
     end
