@@ -1056,7 +1056,6 @@ versions: &version
 - issue
 - designs
 - actions
-- namespace
 zoom_meetings:
 - issue
 sentry_issue:

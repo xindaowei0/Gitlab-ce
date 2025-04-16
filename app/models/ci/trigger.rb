@@ -15,7 +15,6 @@ module Ci
     belongs_to :project
     belongs_to :owner, class_name: "User"
 
-    has_many :trigger_requests
     has_many :pipelines, class_name: 'Ci::Pipeline'
 
     validates :token, presence: true, uniqueness: true
@@ -23,12 +22,7 @@ module Ci
 
     validate :expires_at_before_instance_max_expiry_date, on: :create
 
-    attr_encrypted :encrypted_token_tmp,
-      attribute: :encrypted_token,
-      mode: :per_attribute_iv,
-      algorithm: 'aes-256-gcm',
-      key: :db_key_base_32,
-      encode: false
+    encrypts :encrypted_token_tmp
 
     before_validation :set_default_values
 
@@ -39,11 +33,7 @@ module Ci
     end
 
     def last_used
-      if ::Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
-        pipelines.last&.created_at
-      else
-        trigger_requests.last&.created_at
-      end
+      pipelines.last&.created_at
     end
 
     def short_token

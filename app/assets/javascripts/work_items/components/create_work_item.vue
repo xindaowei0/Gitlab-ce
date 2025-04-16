@@ -247,7 +247,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.selectedProjectFullPath,
+          fullPath: this.fullPath,
         };
       },
       update(data) {
@@ -276,7 +276,7 @@ export default {
 
         for await (const workItemType of this.workItemTypes) {
           await setNewWorkItemCache(
-            this.selectedProjectFullPath,
+            this.fullPath,
             workItemType?.widgetDefinitions,
             workItemType.name,
             workItemType.id,
@@ -305,7 +305,7 @@ export default {
   },
   computed: {
     newWorkItemPath() {
-      return newWorkItemFullPath(this.selectedProjectFullPath, this.selectedWorkItemTypeName);
+      return newWorkItemFullPath(this.fullPath, this.selectedWorkItemTypeName);
     },
     isLoading() {
       return (
@@ -313,13 +313,13 @@ export default {
       );
     },
     skipWorkItemQuery() {
-      return !this.selectedProjectFullPath || !this.selectedWorkItemTypeName;
+      return !this.fullPath || !this.selectedWorkItemTypeName;
     },
     hasWidgets() {
       return this.workItem?.widgets?.length > 0;
     },
     relatedItemReference() {
-      return getDisplayReference(this.selectedProjectFullPath, this.relatedItem.reference);
+      return getDisplayReference(this.fullPath, this.relatedItem.reference);
     },
     relatedItemType() {
       return WORK_ITEM_TYPE_NAME_LOWERCASE_MAP[this.relatedItem?.type];
@@ -620,7 +620,7 @@ export default {
           mutation: updateNewWorkItemMutation,
           variables: {
             input: {
-              fullPath: this.selectedProjectFullPath,
+              fullPath: this.fullPath,
               workItemType: this.selectedWorkItemTypeName,
               [type]: value,
             },
@@ -643,7 +643,7 @@ export default {
       const workItemCreateInput = {
         title: this.workItemTitle,
         workItemTypeId: this.selectedWorkItemTypeId,
-        namespacePath: this.selectedProjectFullPath,
+        namespacePath: this.selectedProjectFullPath || this.fullPath,
         confidential: this.workItem.confidential,
         descriptionWidget: {
           description: this.workItemDescription || '',
@@ -805,10 +805,7 @@ export default {
           numberOfDiscussionsResolved: this.numberOfDiscussionsResolved,
         });
 
-        const autosaveKey = getNewWorkItemAutoSaveKey(
-          this.selectedProjectFullPath,
-          this.selectedWorkItemTypeName,
-        );
+        const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, this.selectedWorkItemTypeName);
         clearDraft(autosaveKey);
       } catch {
         this.error = this.createErrorText;
@@ -828,16 +825,13 @@ export default {
       }
     },
     handleDiscardDraft() {
-      const autosaveKey = getNewWorkItemAutoSaveKey(
-        this.selectedProjectFullPath,
-        this.selectedWorkItemTypeName,
-      );
+      const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, this.selectedWorkItemTypeName);
       clearDraft(autosaveKey);
 
       const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
 
       setNewWorkItemCache(
-        this.selectedProjectFullPath,
+        this.fullPath,
         selectedWorkItemWidgets,
         this.selectedWorkItemTypeName,
         this.selectedWorkItemTypeId,
@@ -898,7 +892,7 @@ export default {
           @updateDraft="updateDraftData('title', $event)"
         />
         <title-suggestions
-          :project-path="selectedProjectFullPath"
+          :project-path="fullPath"
           :search="workItemTitle"
           :help-text="$options.i18n.similarWorkItemHelpText"
           :title="$options.i18n.suggestionTitle"
@@ -910,7 +904,7 @@ export default {
               is-create-flow
               :autofocus="false"
               :description="description"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :show-buttons-below-field="false"
               :hide-fullscreen-markdown-button="isModal"
               :work-item-id="workItemId"
@@ -965,7 +959,7 @@ export default {
               v-if="workItemAssignees"
               class="js-assignee work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :is-group="isGroup"
               :work-item-id="workItemId"
               :assignees="workItemAssignees.assignees.nodes"
@@ -980,7 +974,7 @@ export default {
               v-if="workItemLabels"
               class="js-labels work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :is-group="isGroup"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
@@ -990,7 +984,7 @@ export default {
             <work-item-iteration
               v-if="workItemIteration"
               class="work-item-attributes-item"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :is-group="isGroup"
               :iteration="workItemIteration.iteration"
               :can-update="canUpdate"
@@ -1003,7 +997,7 @@ export default {
               v-if="workItemMilestone"
               class="js-milestone work-item-attributes-item"
               :is-group="isGroup"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-milestone="workItemMilestone.milestone"
@@ -1015,7 +1009,7 @@ export default {
               v-if="workItemWeight"
               class="work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :widget="workItemWeight"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
@@ -1026,7 +1020,7 @@ export default {
               v-if="workItemStartAndDueDate"
               class="work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :start-date="workItemStartAndDueDate.startDate"
               :due-date="workItemStartAndDueDate.dueDate"
               :is-fixed="workItemStartAndDueDate.isFixed"
@@ -1041,14 +1035,14 @@ export default {
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type="selectedWorkItemTypeName"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               @error="$emit('error', $event)"
             />
             <work-item-color
               v-if="workItemColor"
               class="work-item-attributes-item"
               :work-item="workItem"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />
@@ -1057,7 +1051,7 @@ export default {
               :work-item-id="workItemId"
               :work-item-type="selectedWorkItemTypeName"
               :custom-fields="workItemCustomFields"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :is-group="isGroup"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
@@ -1069,7 +1063,7 @@ export default {
               :work-item-id="workItemId"
               :work-item-type="selectedWorkItemTypeName"
               :group-path="groupPath"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :parent="workItemParent"
               :is-group="isGroup"
               @error="$emit('error', $event)"
@@ -1077,7 +1071,7 @@ export default {
             <work-item-crm-contacts
               v-if="workItemCrmContacts"
               class="work-item-attributes-item"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type="selectedWorkItemTypeName"

@@ -72,7 +72,7 @@ export default {
       <gl-button
         v-gl-tooltip="loading ? '' : tooltip"
         :aria-label="ariaLabel"
-        :icon="loading ? '' : icon"
+        :icon="icon"
         :class="buttonClass"
         :loading="loading"
         variant="danger"
