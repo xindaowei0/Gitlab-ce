@@ -92,6 +92,7 @@ import {
   WORK_ITEM_TYPE_ENUM_ISSUE,
 } from '../constants';
 import getWorkItemsQuery from '../graphql/list/get_work_items.query.graphql';
+import getWorkItemsForEpicsQuery from '../graphql/list/get_work_items_for_epics.query.graphql';
 import getWorkItemStateCountsQuery from '../graphql/list/get_work_item_state_counts.query.graphql';
 import { sortOptions, urlSortParams } from './list/constants';
 
@@ -188,7 +189,9 @@ export default {
   },
   apollo: {
     workItems: {
-      query: getWorkItemsQuery,
+      query() {
+        return this.isEpicsList ? getWorkItemsForEpicsQuery : getWorkItemsQuery;
+      },
       variables() {
         return this.queryVariables;
       },
