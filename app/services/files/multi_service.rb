@@ -48,7 +48,8 @@ module Files
         start_project: @start_project,
         start_branch_name: @start_branch,
         start_sha: @start_sha,
-        force: force?
+        force: force?,
+        sign: sign?
       )
     rescue ArgumentError => e
       raise_error(e)

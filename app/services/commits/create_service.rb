@@ -62,6 +62,10 @@ module Commits
       !!@force
     end
 
+    def sign?
+      project.project_setting.web_based_commit_signing_enabled
+    end
+
     def validate!
       validate_permissions!
       validate_start_sha!
