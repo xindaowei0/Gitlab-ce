@@ -92,7 +92,7 @@ export default {
   <!-- `:container="null"` renders the datepicker in the body to prevent conflicting CSS table styles -->
   <gl-datepicker
     v-model="selectedDate"
-    class="gl-max-w-full"
+    class="gl-w-20"
     show-clear-button
     :target="null"
     :container="null"

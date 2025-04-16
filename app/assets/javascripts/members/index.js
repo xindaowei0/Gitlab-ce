@@ -39,6 +39,7 @@ export const initMembersApp = (el, context, options) => {
     namespaceUserLimit,
     availableRoles,
     reassignmentCsvPath,
+    isLdapSynced,
     ...vuexStoreAttributes
   } = parseDataAttributes(el);
 
@@ -82,6 +83,7 @@ export const initMembersApp = (el, context, options) => {
       canApproveAccessRequests,
       namespaceUserLimit,
       availableRoles,
+      isLdapSynced,
       context,
       reassignmentCsvPath,
       group: {

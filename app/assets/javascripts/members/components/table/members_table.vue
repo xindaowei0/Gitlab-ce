@@ -63,7 +63,7 @@ export default {
     RoleBadges: () => import('ee_component/members/components/table/role_badges.vue'),
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['namespace', 'currentUserId', 'canManageMembers'],
+  inject: ['namespace', 'currentUserId', 'canManageMembers', 'isLdapSynced'],
   props: {
     tabQueryParamValue: {
       type: String,
@@ -124,7 +124,7 @@ export default {
     showField(field) {
       switch (field.key) {
         case FIELD_KEY_ACTIONS:
-          if (!this.userIsLoggedIn) {
+          if (!this.userIsLoggedIn || this.isLdapSynced) {
             return false;
           }
 
@@ -146,7 +146,7 @@ export default {
     },
     actionsFieldTdClass(value, key, member) {
       if (this.hasActionButtons(member)) {
-        return ['col-actions', '!gl-align-middle'];
+        return ['col-actions', '!gl-align-middle', 'gl-text-right'];
       }
 
       return ['col-actions', '!gl-hidden', 'lg:!gl-table-cell', '!gl-align-middle'];
@@ -244,7 +244,7 @@ export default {
       v-bind="tableAttrs.table"
       class="members-table"
       data-testid="members-table"
-      stacked="lg"
+      stacked="md"
       :fields="filteredAndModifiedFields"
       :items="members"
       primary-key="id"
@@ -289,12 +289,16 @@ export default {
             <gl-button
               variant="link"
               :disabled="isRoleDrawerBusy"
-              class="gl-block"
+              button-text-classes="!gl-whitespace-normal gl-text-right md:gl-text-left"
               @click="selectedMember = member"
             >
               {{ member.accessLevel.stringValue }}
             </gl-button>
-            <role-badges :member="member" :role="member.accessLevel" class="gl-mt-3" />
+            <role-badges
+              :member="member"
+              :role="member.accessLevel"
+              class="gl-mt-3 gl-justify-end md:gl-justify-start"
+            />
           </div>
           <max-role v-else :permissions="permissions" :member="member" />
         </members-table-cell>
@@ -317,12 +321,9 @@ export default {
             :is-current-user="isCurrentUser"
             :permissions="permissions"
             :member="member"
+            class="-gl-m-3"
           />
         </members-table-cell>
-      </template>
-
-      <template #head(actions)="{ label }">
-        <span data-testid="col-actions" class="gl-sr-only">{{ label }}</span>
       </template>
     </gl-table>
     <empty-result v-else />

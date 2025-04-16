@@ -50,13 +50,13 @@
 }
 
 .members-table {
-  @include media-breakpoint-up(lg) {
+  @include media-breakpoint-up(md) {
     .col-meta {
       width: px-to-rem(150px);
     }
 
     .col-max-role {
-      width: px-to-rem(175px);
+      min-width: px-to-rem(175px);
     }
 
     .col-expiration {
@@ -64,11 +64,11 @@
     }
 
     .col-activity {
-      width: px-to-rem(250px);
+      width: 1%; // Shrink to content width.
     }
 
     .col-actions {
-      width: px-to-rem(65px);
+      width: 1%; // Shrink to content width.
     }
   }
 }

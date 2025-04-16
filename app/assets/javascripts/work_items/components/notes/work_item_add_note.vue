@@ -127,9 +127,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -401,7 +402,7 @@ export default {
             :has-email-participants-widget="hasEmailParticipantsWidget"
             :parent-id="parentId"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :uploads-path="uploadsPath"
+            :is-group-work-item="isGroupWorkItem"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateWorkItem"
             @cancelEditing="cancelEditing"

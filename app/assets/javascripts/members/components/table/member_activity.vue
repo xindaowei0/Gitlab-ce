@@ -28,7 +28,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-col gl-gap-2">
+  <div class="gl-inline-flex gl-flex-col gl-gap-2 gl-whitespace-nowrap">
     <div v-if="userCreated" class="gl-flex gl-gap-3">
       <gl-icon
         ref="userCreated"
