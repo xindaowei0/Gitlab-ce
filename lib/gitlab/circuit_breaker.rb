@@ -18,6 +18,12 @@ module Gitlab
         circuit(service_name, options).run(exception: false, &block)
       end
 
+      # @param [String] unique name for the circuit
+      def reset_circuit(service_name)
+        circuit = circuit(service_name, {})
+        circuit.try_close_next_time if circuit
+      end
+
       private
 
       def circuit(service_name, options)

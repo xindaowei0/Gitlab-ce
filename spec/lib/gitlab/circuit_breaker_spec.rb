@@ -117,4 +117,35 @@ RSpec.describe Gitlab::CircuitBreaker, :clean_gitlab_redis_rate_limiting, featur
       described_class.run_with_circuit('service', &block)
     end
   end
+
+  describe '#reset_circuit' do
+    before do
+      6.times do
+        instance.dummy_method
+      end
+    end
+
+    it 'resets an open circuit to allow the next request to run' do
+      expect(circuit).to be_open
+
+      described_class.reset_circuit(service_name)
+
+      expect(circuit).not_to be_open
+
+      instance.another_dummy_method
+    end
+
+    it 'uses the private circuit method with empty options' do
+      expect(described_class).to receive(:circuit).with(service_name, {}).and_return(circuit)
+      expect(circuit).to receive(:try_close_next_time)
+
+      described_class.reset_circuit(service_name)
+    end
+
+    it 'handles nil circuit gracefully' do
+      expect(described_class).to receive(:circuit).with(service_name, {}).and_return(nil)
+
+      expect { described_class.reset_circuit(service_name) }.not_to raise_error
+    end
+  end
 end
