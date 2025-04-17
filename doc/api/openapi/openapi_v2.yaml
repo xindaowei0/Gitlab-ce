@@ -43607,8 +43607,10 @@ definitions:
         type: string
       repository_storage:
         type: string
-      duo_nano_features_enabled:
-        type: string
+      duo_base_features_enabled:
+        type: boolean
+        description: "[Experimental] Indicates whether GitLab Duo features are enabled
+          for the group"
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
@@ -43808,7 +43810,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -43828,7 +43829,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -43995,7 +43995,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -44015,7 +44014,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -44135,10 +44133,10 @@ definitions:
       service_access_tokens_expiration_enforced:
         type: boolean
         description: To enforce token expiration for Service accounts users for group
-      duo_nano_features_enabled:
+      duo_base_features_enabled:
         type: boolean
-        description: Indicates whether GitLab Duo Nano features are enabled for the
-          group
+        description: "[Experimental] Indicates whether GitLab Duo features are enabled
+          for the group"
       duo_features_enabled:
         type: boolean
         description: Indicates whether GitLab Duo features are enabled for the group
@@ -44254,8 +44252,10 @@ definitions:
         type: string
       repository_storage:
         type: string
-      duo_nano_features_enabled:
-        type: string
+      duo_base_features_enabled:
+        type: boolean
+        description: "[Experimental] Indicates whether GitLab Duo features are enabled
+          for the group"
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
@@ -60935,7 +60935,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
       merge_access_level:
         type: integer
@@ -60945,7 +60944,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
       allow_force_push:
         type: boolean
@@ -60959,7 +60957,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
       allowed_to_push:
         type: array
         description: An array of users/groups allowed to push
@@ -60972,7 +60969,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             deploy_key_id:
               type: integer
@@ -61005,7 +61001,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
@@ -61034,7 +61029,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
             user_id:
               type: integer
               format: int32
@@ -61070,7 +61064,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
       allowed_to_push:
         type: array
         description: An array of users/groups allowed to push
@@ -61083,7 +61076,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             deploy_key_id:
               type: integer
@@ -61116,7 +61108,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
@@ -61145,7 +61136,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
             user_id:
               type: integer
               format: int32
@@ -61189,7 +61179,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
         example: 30
       allowed_to_create:
@@ -61204,7 +61193,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
