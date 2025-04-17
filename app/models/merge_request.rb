@@ -478,6 +478,15 @@ class MergeRequest < ApplicationRecord
     where(reviewers_subquery.exists.not)
   end
 
+  scope :with_review_states_or_no_reviewer, ->(states) do
+    left_outer_joins(:merge_request_reviewers)
+      .where(
+        merge_request_reviewers: { state: states }
+      ).or(
+        where.missing(:merge_request_reviewers)
+      ).distinct
+  end
+
   scope :no_review_requested_or_only_user, ->(user) do
     reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
 
