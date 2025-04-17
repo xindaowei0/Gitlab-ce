@@ -378,6 +378,7 @@ export default {
           <work-item-comment-form
             v-if="isEditing"
             :key="addNoteKey"
+            ref="commentForm"
             :work-item-type="workItemType"
             :aria-label="__('Add a reply')"
             :is-submitting="isSubmitting"

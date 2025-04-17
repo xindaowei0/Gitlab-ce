@@ -153,7 +153,32 @@ export default {
       deep: true,
     },
   },
+  mounted() {
+    this.$root.$on('quote-reply', this.handleQuoteReply);
+  },
+  beforeDestroy() {
+    this.$root.$off('quote-reply', this.handleQuoteReply);
+  },
   methods: {
+    handleQuoteReply({ event, discussionId, text }) {
+      // Ensure we're using correct discussion block for reply form.
+      if (this.note.discussion.id === discussionId) {
+        // Prevent 'r' being written.
+        if (event && typeof event.preventDefault === 'function') {
+          event.preventDefault();
+        }
+
+        // Show reply form if not open already.
+        if (!this.showForm) this.showReplyForm();
+
+        // Wait for form rendering.
+        this.$nextTick(() => {
+          // We're using `append` method from ~/vue_shared/components/markdown/markdown_editor.vue,
+          // so only way to access the component reference is via series of $refs.
+          this.$refs.addNote.$refs.commentForm.$refs.markdownEditor.append(text);
+        });
+      }
+    },
     showReplyForm() {
       this.showForm = true;
       this.isExpanded = true;
@@ -340,6 +365,7 @@ export default {
                     />
                     <work-item-add-note
                       v-if="shouldShowReplyForm"
+                      ref="addNote"
                       :notes-form="false"
                       :autofocus="autofocus"
                       :full-path="fullPath"
