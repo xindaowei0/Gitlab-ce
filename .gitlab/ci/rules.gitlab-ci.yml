@@ -503,12 +503,6 @@
 .frontend-predictive-patterns: &frontend-predictive-patterns
   - "{,ee/,jh/}{app/assets/javascripts,spec/frontend}/**/*"
 
-.frontend-code-patterns: &frontend-code-patterns
-  - "**/{package.json,yarn.lock}"
-  - "**/*.{js,cjs,mjs,vue,graphql}"
-  # match the .rc config files like .browserslistrc, .stylelintrc etc.,
-  - "{.,}*rc"
-
 # Code patterns + .ci-patterns
 .code-patterns: &code-patterns
   - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
@@ -1152,6 +1146,27 @@
     - <<: *if-merge-request
       changes: *code-qa-patterns
 
+.build-images:rules:build-assets-image:
+  rules:
+    - <<: *if-not-canonical-namespace
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - if: '$ENABLE_BUILD_ASSETS_IMAGE == "true"'
+    - <<: *if-tag
+    - <<: *if-sync-changes-on-stable-branches
+    - !reference [".frontend:rules:assets-shared", rules]
+    # Always build on stable branches to serve release-environments pipeline
+    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
+    # to avoid the side effect of "never" rules
+    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
+
+.build-images:rules:build-assets-image-as-if-foss:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - !reference [".build-images:rules:build-assets-image", "rules"]
+
 #################
 # Caching rules #
 #################
@@ -1392,23 +1407,6 @@
       changes: *code-backstage-qa-patterns
     - <<: *if-default-refs
       changes: *workhorse-patterns
-
-.frontend:rules:eslint-changed-files:
-  rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-default-branch-refs
-      when: never
-    - !reference [".prevent-tier-2-and-above", "rules"]
-    - <<: *if-merge-request-no-tier
-      changes: *frontend-code-patterns
-    - <<: *if-merge-request-tier-1
-      changes: *frontend-code-patterns
-
-.frontend:rules:eslint-default:
-  rules:
-    - !reference [".prevent-tier-1", "rules"]
-    - !reference [.frontend:rules:default-frontend-jobs, rules]
 
 .frontend:rules:default-frontend-jobs:
   rules:
@@ -2626,8 +2624,17 @@
       changes: *static-analysis-patterns
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
+
+.static-analysis:rules:haml-lint-ee:
+  rules:
+    - <<: *if-not-ee
+      when: never
     - <<: *if-default-refs
-      changes: *docs-patterns
+      changes: *rubocop-patterns
+    - <<: *if-default-refs
+      changes: *static-analysis-patterns
+    - <<: *if-default-refs
+      changes: *code-backstage-qa-patterns
 
 .semgrep-appsec-custom-rules:rules:
   rules:
@@ -3137,6 +3144,7 @@
 # We want to start this for any FOSS jobs we want to run. For example:
 # (This is not an exhaustive list and can be outdated!)
 # .build-images:rules:build-qa-image-merge-requests
+# .build-images:rules:build-assets-image
 # .frontend:rules:compile-production-assets
 # .rails:rules:single-db
 # .rails:rules:single-db-ci-connection

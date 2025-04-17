@@ -43,6 +43,7 @@ To set up GitLab Duo with Amazon Q, you must:
 - [Add the policy](#add-the-policy)
 - [Allow administrators to use customer managed keys](#allow-administrators-to-use-customer-managed-keys)
 - [Enter the ARN in GitLab and enable Amazon Q](#enter-the-arn-in-gitlab-and-enable-amazon-q)
+- [Add the Amazon Q user to your project](#add-the-amazon-q-user-to-your-project)
 
 ### Prerequisites
 
@@ -54,8 +55,7 @@ To set up GitLab Duo with Amazon Q, you must:
     - `54.226.244.221`
   - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
     For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
-  - With an Ultimate subscription that is synchronized with GitLab, and
-    the GitLab Duo with Amazon Q add-on.
+  - With an Ultimate subscription that is synchronized with GitLab. (No trial access.)
 
 ### Create a profile in the Amazon Q Developer console
 
@@ -70,7 +70,7 @@ Create an Amazon Q Developer profile.
 
 ### Create an IAM identity provider
 
-Next, create an IAM identity provider.
+Start by creating an IAM identity provider.
 
 First, you need the some values from GitLab:
 
@@ -125,7 +125,7 @@ After you set up the IAM role, you cannot change the AWS account that's associat
             },
             "Condition": {
                 "StringEquals": {
-                    "auth.token.gitlab.com/cc/oidc/<Instance_ID>:aud": "gitlab-cc-<Instance_ID>"
+                    "auth.token.gitlab.com/cc/oidc/<Instance_ID>": "gitlab-cc-<Instance_ID>"
                 },
 
             }
@@ -276,6 +276,17 @@ To confirm that it was successful:
 - In GitLab, a notification that says `Amazon Q settings have been saved` is displayed.
 - In GitLab, on the left sidebar, select **Applications**. The Amazon Q OAuth application is displayed.
 
+## Add the Amazon Q user to your project
+
+Now add the Amazon Q service account user as a member of your project.
+
+1. In GitLab, on the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Members**.
+1. In the upper-right corner, select **Invite members**.
+1. For **Username, name, or email address**, select **Amazon Q Service**.
+1. For **Select a role**, select **Developer**.
+1. Select **Invite**.
+
 ## Turn off GitLab Duo with Amazon Q
 
 You can turn off GitLab Duo with Amazon Q for the instance, group, or project.
@@ -322,7 +333,6 @@ To turn off GitLab Duo with Amazon Q for a project:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
-1. Expand **Visibility, project features, permissions**.
 1. Under **Amazon Q**, turn the toggle off.
 1. Select **Save changes**.
 
