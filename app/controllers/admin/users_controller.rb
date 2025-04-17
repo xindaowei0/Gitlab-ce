@@ -394,6 +394,7 @@ class Admin::UsersController < Admin::ApplicationController
       :mastodon,
       :name,
       :note,
+      :orcid,
       :organization_id,
       :organization_access_level,
       :password_expires_at,

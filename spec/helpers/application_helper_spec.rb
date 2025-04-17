@@ -675,6 +675,21 @@ RSpec.describe ApplicationHelper do
         end
       end
     end
+
+    context 'when orcid is set' do
+      let(:user) { build(:user) }
+      let(:orcid) { orcid_url(user) }
+
+      it 'returns an empty string if orcid did id is not set' do
+        expect(orcid).to eq('')
+      end
+
+      it 'returns orcid url when orcid did id is set' do
+        user.orcid = '1234-1234-1234-1234'
+
+        expect(orcid).to eq(external_redirect_path(url: 'https://orcid.org/1234-1234-1234-1234'))
+      end
+    end
   end
 
   describe '#gitlab_ui_form_for' do
