@@ -270,7 +270,7 @@ export default {
         return;
       }
 
-      this.trackEvent(this.eventTracking.tabs, { label: tab.value });
+      this.trackEvent(this.eventTracking.tabs, { label: tab.text });
     },
     tabCount(tab) {
       return this.tabCounts[tab.value];
@@ -296,7 +296,7 @@ export default {
         return;
       }
 
-      this.trackEvent(this.eventTracking.sort, { label: this.activeTab.value, property: sort });
+      this.trackEvent(this.eventTracking.sort, { label: this.activeTab.text, property: sort });
     },
     onFilter(filters) {
       const { sort } = this.$route.query;
@@ -317,14 +317,38 @@ export default {
         // Don't record the value when using text search.
         // Only record with pre-set values (e.g language or access level).
         if (filter === this.filteredSearchTermKey) {
-          this.trackEvent(event, { label: this.activeTab.value });
+          this.trackEvent(event, { label: this.activeTab.text });
 
           return;
         }
 
+        const filteredSearchToken = this.filteredSearchTokens.find(
+          (token) => token.type === filter,
+        );
+
+        if (!filteredSearchToken) {
+          return;
+        }
+
+        const optionTitles = filterValues.flatMap((filterValue) => {
+          const optionTitle = filteredSearchToken.options.find(
+            ({ value }) => filterValue === value,
+          )?.title;
+
+          if (!optionTitle) {
+            return [];
+          }
+
+          return [optionTitle];
+        });
+
+        if (!optionTitles.length) {
+          return;
+        }
+
         this.trackEvent(event, {
-          label: this.activeTab.value,
-          property: filterValues.join(','),
+          label: this.activeTab.text,
+          property: optionTitles.join(','),
         });
       });
     },
@@ -338,7 +362,7 @@ export default {
       }
 
       this.trackEvent(this.eventTracking.pagination, {
-        label: this.activeTab.value,
+        label: this.activeTab.text,
         property: pagination.startCursor === null ? 'next' : 'previous',
       });
     },

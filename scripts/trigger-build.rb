@@ -494,8 +494,7 @@ module Trigger
         "GITLAB_SIDEKIQ_TAG" => container_versions["gitlab-sidekiq-#{edition}"],
         "GITLAB_WEBSERVICE_TAG" => container_versions["gitlab-webservice-#{edition}"],
         "GITLAB_WORKHORSE_TAG" => container_versions["gitlab-workhorse-#{edition}"],
-        "GITLAB_KAS_TAG" => container_versions["gitlab-kas"],
-        "GITLAB_CONTAINER_REGISTRY_TAG" => container_versions["gitlab-container-registry"]
+        "GITLAB_KAS_TAG" => container_versions["gitlab-kas"]
       }
     end
 
@@ -551,13 +550,7 @@ module Trigger
         false
       end
 
-      jobs_to_skip = existing_tags.keys
-      return jobs_to_skip unless jobs == jobs_to_skip
-
-      # Trigger job will fail with no error message if downstream pipeline has no jobs or only skipped/manual jobs.
-      # Trigger gitlab-rails job if that is the case for downstream pipeline to work correctly.
-      logger.warn("Retaining gitlab-rails job to avoid empty downstream pipeline to not fail trigger job!")
-      jobs_to_skip.reject { |name| name.start_with?("gitlab-rails") }
+      existing_tags.keys
     end
 
     # rubocop:disable Gitlab/HTTParty -- CI script
