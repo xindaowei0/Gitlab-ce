@@ -396,7 +396,7 @@ module API
 
         project = ::Projects::CreateService.new(current_user, attrs).execute
 
-        if project.saved?
+        if project.persisted?
           present_project project, with: Entities::Project,
             user_can_admin_project: can?(current_user, :admin_project, project),
             current_user: current_user
@@ -444,7 +444,7 @@ module API
 
         project = ::Projects::CreateService.new(user, attrs).execute
 
-        if project.saved?
+        if project.persisted?
           present_project project, with: Entities::Project,
             user_can_admin_project: can?(current_user, :admin_project, project),
             current_user: current_user

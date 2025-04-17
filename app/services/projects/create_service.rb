@@ -246,7 +246,7 @@ module Projects
           # See https://github.com/rails/rails/issues/41701.
           Namespaces::ProjectNamespace.create_from_project!(@project) if @project.valid?
 
-          if @project.saved?
+          if @project.persisted?
             Integration.create_from_default_integrations(@project, :project_id)
 
             @import_export_upload.save if @import_export_upload

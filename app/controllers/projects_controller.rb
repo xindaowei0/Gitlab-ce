@@ -108,7 +108,7 @@ class ProjectsController < Projects::ApplicationController
   def create
     @project = ::Projects::CreateService.new(current_user, project_params(attributes: project_params_create_attributes)).execute
 
-    if @project.saved?
+    if @project.persisted?
       redirect_to(
         project_path(@project, custom_import_params),
         notice: safe_format(_("Project '%{project_name}' was successfully created."), project_name: @project.name)

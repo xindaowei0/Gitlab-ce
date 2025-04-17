@@ -25,7 +25,7 @@ class Import::GitlabProjectsController < Import::BaseController
 
     @project = ::Projects::GitlabProjectsImportService.new(current_user, project_params).execute
 
-    if @project.saved?
+    if @project.persisted?
       redirect_to(
         project_path(@project),
         notice: safe_format(_("Project '%{project_name}' is being imported."), project_name: @project.name)

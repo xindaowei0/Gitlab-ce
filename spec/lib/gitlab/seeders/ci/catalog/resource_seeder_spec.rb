@@ -48,7 +48,7 @@ RSpec.describe ::Gitlab::Seeders::Ci::Catalog::ResourceSeeder, feature_category:
       end
     end
 
-    context 'when project.saved? fails' do
+    context 'when project.persisted? fails' do
       before do
         project = build(:project, name: nil)
 

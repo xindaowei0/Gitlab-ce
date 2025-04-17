@@ -27,7 +27,7 @@ module Projects
     private
 
     def after_fork(project)
-      return unless project&.saved?
+      return unless project&.persisted?
 
       refresh_forks_count
       stream_audit_event(project)

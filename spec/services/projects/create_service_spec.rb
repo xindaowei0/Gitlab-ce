@@ -641,7 +641,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
         project = create_project(admin, opts)
 
         expect(project.errors.any?).to be(true)
-        expect(project.saved?).to be_falsey
+        expect(project.persisted?).to be_falsey
       end
 
       it 'allows a restricted visibility level for admins when admin mode is enabled', :enable_admin_mode do
@@ -649,7 +649,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
         project = create_project(admin, opts)
 
         expect(project.errors.any?).to be(false)
-        expect(project.saved?).to be(true)
+        expect(project.persisted?).to be(true)
       end
     end
 
@@ -687,7 +687,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
           project = create_project(user, opts)
 
           expect(project.errors.any?).to be(false)
-          expect(project.saved?).to be(true)
+          expect(project.persisted?).to be(true)
         end
       end
     end
@@ -1075,7 +1075,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
       expect(project).to respond_to(:errors)
       expect(project.errors).to have_key(:import_source_disabled)
-      expect(project.saved?).to be_falsey
+      expect(project.persisted?).to be_falsey
     end
   end
 

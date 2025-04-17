@@ -1535,10 +1535,6 @@ class Project < ApplicationRecord
     commit_by(oid: sha) if sha
   end
 
-  def saved?
-    id && persisted?
-  end
-
   def import_status
     import_state&.status || 'none'
   end
@@ -2888,6 +2884,10 @@ class Project < ApplicationRecord
     raise ArgumentError, _("Invalid feature") unless HASHED_STORAGE_FEATURES.include?(feature)
 
     self.storage_version && self.storage_version >= HASHED_STORAGE_FEATURES[feature]
+  end
+
+  def archived
+    super && !marked_for_deletion?
   end
 
   def renamed?

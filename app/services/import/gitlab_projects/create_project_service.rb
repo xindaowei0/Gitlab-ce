@@ -28,7 +28,7 @@ module Import
       # @return [Services::ServiceResponse]
       def execute
         return error(errors.full_messages) unless valid?
-        return error(project.errors.full_messages) unless project.saved?
+        return error(project.errors.full_messages) unless project.persisted?
 
         success(project)
       rescue StandardError => e
