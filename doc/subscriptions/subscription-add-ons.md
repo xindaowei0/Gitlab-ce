@@ -180,8 +180,13 @@ Prerequisites:
 
 After you purchase GitLab Duo, you can assign seats to users to grant access to the add-on.
 
-To retrieve the **Last Duo activity** date for assigned GitLab Duo users,
-you can also use the [GraphQL API](../api/graphql/reference/_index.md#addonuser) with the `AddOnUser` type.
+The GitLab Duo seat utilization page shows the following information for each user:
+
+- User's full name and username
+- Seat assignment status
+- Public email address
+- Last GitLab activity
+- Last GitLab Duo activity
 
 ### For GitLab.com
 
