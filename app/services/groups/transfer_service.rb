@@ -68,6 +68,7 @@ module Groups
           ensure_ownership
           update_integrations
           update_crm_objects
+          cleanup_old_root_namespace_seat_assignments(old_root_ancestor_id)
           remove_namespace_commit_emails(was_root_group)
         end
       end
@@ -334,6 +335,11 @@ module Groups
 
     def remove_namespace_commit_emails(was_root_group)
       Users::NamespaceCommitEmail.delete_for_namespace(@group) if was_root_group
+    end
+
+    def cleanup_old_root_namespace_seat_assignments(old_root_ancestor_id)
+      # change to perform_async
+      GitlabSubscriptions::CleanupSubscriptionSeatAssignmentWorker.new.perform(old_root_ancestor_id)
     end
   end
 end
