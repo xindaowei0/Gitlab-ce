@@ -19,7 +19,6 @@ desired_sharding_key:
         table: bulk_import_trackers
         sharding_key: project_id
         belongs_to: tracker
-    awaiting_backfill_on_parent: true
   namespace_id:
     references: namespaces
     backfill_via:
@@ -28,7 +27,6 @@ desired_sharding_key:
         table: bulk_import_trackers
         sharding_key: namespace_id
         belongs_to: tracker
-    awaiting_backfill_on_parent: true
   organization_id:
     references: organizations
     backfill_via:
@@ -37,4 +35,3 @@ desired_sharding_key:
         table: bulk_import_trackers
         sharding_key: organization_id
         belongs_to: tracker
-    awaiting_backfill_on_parent: true
