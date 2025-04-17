@@ -302,10 +302,7 @@ module QA
         end
 
         def mark_to_squash
-          # Refresh page if commit arrived after loading the MR page
-          wait_until(reload: true, message: 'Wait for MR to be unblocked') do
-            has_no_element?('head-mismatch-content', wait: 1)
-          end
+          unblock_when_new_changes
 
           # The squash checkbox is enabled via JS
           wait_until(reload: false) do
@@ -313,6 +310,13 @@ module QA
           end
 
           check_element('squash-checkbox', true)
+        end
+
+        def unblock_when_new_changes
+          # Users need to refresh page if commit arrives after loading the MR page
+          wait_until(reload: true, message: 'Wait for MR to be unblocked') do
+            has_no_element?('head-mismatch-content', wait: 1)
+          end
         end
 
         def edit_commit_message
@@ -422,6 +426,8 @@ module QA
 
         def try_to_merge!(wait_for_no_auto_merge: true)
           wait_until_ready_to_merge
+          unblock_when_new_changes
+
           wait_until { !find_element('merge-button').text.include?('auto-merge') } if wait_for_no_auto_merge # rubocop:disable Rails/NegateInclude -- Wait for text auto-merge to change
           wait_until { !merge_blocked_by_new_changes? }
 
