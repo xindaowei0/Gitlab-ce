@@ -14,7 +14,7 @@ $crud-header-min-height: px-to-rem(49px);
 
 .crud-body:has(.gl-table) {
   margin-block: -1px;
-  margin-inline: 0;
+  margin-inline: $gl-spacing-scale-4;
 
   // Table adjustments
   @mixin new-card-table-adjustments {
@@ -56,6 +56,16 @@ $crud-header-min-height: px-to-rem(49px);
   table.b-table-stacked-lg {
     margin-bottom: 0;
 
+    tr th:first-child,
+    tr td:first-child {
+      padding-inline-start: $gl-spacing-scale-2;
+    }
+
+    tr th:last-child,
+    tr td:last-child {
+      padding-inline-end: $gl-spacing-scale-2;
+    }
+
     tr:first-of-type th {
       border-top-width: 0;
     }
@@ -65,7 +75,7 @@ $crud-header-min-height: px-to-rem(49px);
     }
 
     tr th, tr td {
-      @apply gl-border-subtle;
+      @apply gl-border-default;
     }
   }
 
@@ -92,8 +102,9 @@ $crud-header-min-height: px-to-rem(49px);
   margin: 0;
 
   .content-list > li {
-    padding-inline: $gl-spacing-scale-5;
-    @apply gl-border-b-section #{!important};
+    margin-inline: $gl-spacing-scale-4;
+    padding-inline: $gl-spacing-scale-2;
+    @apply gl-border-b-default #{!important};
   }
 }
 
