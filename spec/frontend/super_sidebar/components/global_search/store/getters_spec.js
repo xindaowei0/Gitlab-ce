@@ -1,5 +1,7 @@
 import * as getters from '~/super_sidebar/components/global_search/store/getters';
 import initState from '~/super_sidebar/components/global_search/store/state';
+// bin/rspec spec/frontend/fixtures/search_autocomplete.rb
+import mockAutocompleteOptions from 'test_fixtures/search_autocomplete/autocomplete.json';
 import { sprintf } from '~/locale';
 import {
   MOCK_USERNAME,
@@ -17,12 +19,169 @@ import {
   MOCK_GROUP,
   MOCK_ALL_PATH,
   MOCK_SEARCH,
-  MOCK_AUTOCOMPLETE_OPTIONS,
   MOCK_GROUPED_AUTOCOMPLETE_OPTIONS,
   MOCK_SORTED_AUTOCOMPLETE_OPTIONS,
   MOCK_SCOPED_SEARCH_OPTIONS_DEF,
   MOCK_DASHBOARD_FLAG_ENABLED_SEARCH_OPTIONS,
 } from '../mock_data';
+
+const mockGroupedAutocompleteOptions = [
+  {
+    name: 'Groups',
+    items: [
+      {
+        id: 1,
+        category: 'Groups',
+        value: 'MockGroup1',
+        label: 'MockGroup1',
+        text: 'MockGroup1',
+        href: '/mockgroup1',
+        avatar_url: '',
+        avatar_size: 32,
+        namespace: 'MockGroup1',
+        entity_id: 1,
+        entity_name: 'MockGroup1',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'groups',
+        },
+      },
+    ],
+  },
+  {
+    name: 'Projects',
+    items: [
+      {
+        id: 1,
+        category: 'Projects',
+        value: 'MockProject1',
+        label: 'MockGroup1 / MockProject1',
+        text: 'MockProject1',
+        href: '/mockgroup1/mockproject1',
+        avatar_url: '',
+        avatar_size: 32,
+        namespace: 'MockGroup1 / MockProject1',
+        entity_id: 1,
+        entity_name: 'MockProject1',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'projects',
+        },
+      },
+      {
+        id: 2,
+        category: 'Projects',
+        value: 'MockProject2',
+        label: 'MockGroup1 / MockProject2',
+        text: 'MockProject2',
+        href: '/mockgroup1/mockproject2',
+        avatar_url: '',
+        avatar_size: 32,
+        namespace: 'MockGroup1 / MockProject2',
+        entity_id: 2,
+        entity_name: 'MockProject2',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'projects',
+        },
+      },
+    ],
+  },
+  {
+    name: 'Users',
+    items: [
+      {
+        id: 2,
+        category: 'Users',
+        value: 'Sidney Jones2',
+        label: 'mock_user_a',
+        text: 'Sidney Jones2',
+        href: '/mock_user_a',
+        avatar_url:
+          'https://www.gravatar.com/avatar/6dbc6cbc2beab4e357f8a479c870de0f3f80ac18237dd1dd6295771efe0fb2ac?s=80&d=identicon',
+        avatar_size: 16,
+        namespace: 'mock_user_a',
+        entity_id: 2,
+        entity_name: 'mock_user_a',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+      },
+      {
+        id: 3,
+        category: 'Users',
+        value: 'Sidney Jones3',
+        label: 'mock_user_b',
+        text: 'Sidney Jones3',
+        href: '/mock_user_b',
+        avatar_url:
+          'https://www.gravatar.com/avatar/af7a1ff1d96b39d9db8cdcac4f6159dabf5118f0e39fac4795acf1f394ce3ef7?s=80&d=identicon',
+        avatar_size: 16,
+        namespace: 'mock_user_b',
+        entity_id: 3,
+        entity_name: 'mock_user_b',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+      },
+      {
+        id: 4,
+        category: 'Users',
+        value: 'Sidney Jones4',
+        label: 'mock_user_c',
+        text: 'Sidney Jones4',
+        href: '/mock_user_c',
+        avatar_url:
+          'https://www.gravatar.com/avatar/b6d7cc43059699df3b6a3e80ada4a4c3af6f18bb236c38165371b31bf1290556?s=80&d=identicon',
+        avatar_size: 16,
+        namespace: 'mock_user_c',
+        entity_id: 4,
+        entity_name: 'mock_user_c',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+      },
+      {
+        id: 5,
+        category: 'Users',
+        value: 'Sidney Jones5',
+        label: 'mock_user_d',
+        text: 'Sidney Jones5',
+        href: '/mock_user_d',
+        avatar_url:
+          'https://www.gravatar.com/avatar/44ea2c04b290d985fff4bdc86f621721f1c9181071830582ebe8447e8156a1b1?s=80&d=identicon',
+        avatar_size: 16,
+        namespace: 'mock_user_d',
+        entity_id: 5,
+        entity_name: 'mock_user_d',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+      },
+    ],
+  },
+  {
+    name: 'Help',
+    items: [
+      {
+        category: 'Help',
+        label: 'API Help',
+        text: 'API Help',
+        href: '/help/api/_index.md',
+        avatar_size: 16,
+        entity_name: 'API Help',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'help',
+        },
+      },
+    ],
+  },
+];
 
 describe('Global Search Store Getters', () => {
   let state;
@@ -396,15 +555,68 @@ describe('Global Search Store Getters', () => {
   });
 
   describe('autocompleteGroupedSearchOptions', () => {
-    beforeEach(() => {
-      createState();
-      state.autocompleteOptions = MOCK_AUTOCOMPLETE_OPTIONS;
+    const findGroupItems = (res, name) => res.find((group) => group.name === name).items;
+
+    const totalResults = 4;
+    const totalProjects = 2;
+
+    const expectUniqueAutocompleteResults = (result) => {
+      expect(result).toStrictEqual(mockGroupedAutocompleteOptions);
+
+      expect(findGroupItems(result, 'Users').length).toBe(totalResults);
+      expect(findGroupItems(result, 'Projects').length).toBe(totalProjects);
+    };
+
+    describe('without duplicates', () => {
+      beforeEach(() => {
+        createState();
+
+        state.autocompleteOptions = mockAutocompleteOptions;
+      });
+
+      it('returns the correct grouped array', () => {
+        expectUniqueAutocompleteResults(getters.autocompleteGroupedSearchOptions(state));
+      });
     });
 
-    it('returns the correct grouped array', () => {
-      expect(getters.autocompleteGroupedSearchOptions(state)).toStrictEqual(
-        MOCK_GROUPED_AUTOCOMPLETE_OPTIONS,
-      );
+    describe('with duplicates', () => {
+      beforeEach(() => {
+        createState();
+
+        state.autocompleteOptions = [
+          ...mockAutocompleteOptions,
+          {
+            id: 5,
+            category: 'Users',
+            value: 'Sidney Jones5',
+            label: 'mock_user_d',
+            text: 'Sidney Jones5',
+            href: '/mock_user_d',
+            avatar_url:
+              'https://www.gravatar.com/avatar/44ea2c04b290d985fff4bdc86f621721f1c9181071830582ebe8447e8156a1b1?s=80&d=identicon',
+            avatar_size: 16,
+            namespace: 'mock_user_d',
+            entity_id: 5,
+            entity_name: 'mock_user_d',
+            extraAttrs: {
+              'data-track-action': 'click_command_palette_item',
+              'data-track-label': 'users',
+            },
+          },
+          {
+            category: 'Projects',
+            id: 1,
+            label: 'Gitlab Org / MockProject1 (duplicate)',
+            value: 'MockProject1',
+            url: 'project/1',
+            avatar_url: '/project/avatar/1/avatar.png',
+          },
+        ];
+      });
+
+      it('returns the correct grouped array with duplicates removed', () => {
+        expectUniqueAutocompleteResults(getters.autocompleteGroupedSearchOptions(state));
+      });
     });
   });
 

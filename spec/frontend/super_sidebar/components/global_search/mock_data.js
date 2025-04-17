@@ -216,70 +216,6 @@ export const MOCK_SCOPED_SEARCH_GROUP = {
   ],
 };
 
-export const MOCK_AUTOCOMPLETE_OPTIONS_RES = [
-  {
-    category: 'Projects',
-    id: 1,
-    label: 'Gitlab Org / MockProject1',
-    value: 'MockProject1',
-    url: 'project/1',
-    avatar_url: '/project/avatar/1/avatar.png',
-  },
-  {
-    avatar_url: '/groups/avatar/1/avatar.png',
-    category: 'Groups',
-    id: 1,
-    label: 'Gitlab Org / MockGroup1',
-    value: 'MockGroup1',
-    url: 'group/1',
-  },
-  {
-    avatar_url: '/project/avatar/2/avatar.png',
-    category: 'Projects',
-    id: 2,
-    label: 'Gitlab Org / MockProject2',
-    value: 'MockProject2',
-    url: 'project/2',
-  },
-  {
-    category: 'Help',
-    label: 'GitLab Help',
-    url: 'help/gitlab',
-  },
-];
-
-export const MOCK_AUTOCOMPLETE_OPTIONS = [
-  {
-    category: 'Projects',
-    id: 1,
-    label: 'Gitlab Org / MockProject1',
-    value: 'MockProject1',
-    url: 'project/1',
-    avatar_url: '/project/avatar/1/avatar.png',
-  },
-  {
-    category: 'Groups',
-    id: 1,
-    label: 'Gitlab Org / MockGroup1',
-    value: 'MockGroup1',
-    url: 'group/1',
-    avatar_url: '/groups/avatar/1/avatar.png',
-  },
-  {
-    category: 'Projects',
-    id: 2,
-    label: 'Gitlab Org / MockProject2',
-    value: 'MockProject2',
-    url: 'project/2',
-    avatar_url: '/project/avatar/2/avatar.png',
-  },
-  {
-    category: 'Help',
-    label: 'GitLab Help',
-    url: 'help/gitlab',
-  },
-];
-
 export const MOCK_GROUPED_AUTOCOMPLETE_OPTIONS = [
   {
     name: 'Groups',
@@ -343,15 +279,90 @@ export const MOCK_GROUPED_AUTOCOMPLETE_OPTIONS = [
     ],
   },
   {
+    name: 'Users',
+    items: [
+      {
+        avatar_size: 16,
+        avatar_url:
+          'https://www.gravatar.com/avatar/6dbc6cbc2beab4e357f8a479c870de0f3f80ac18237dd1dd6295771efe0fb2ac?s=80&d=identicon',
+        category: 'Users',
+        entity_id: 256,
+        entity_name: 'maddievn_mock',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+        href: '/maddievn_mock',
+        id: 256,
+        label: 'maddievn_mock',
+        namespace: 'maddievn_mock',
+        text: 'Madelein van Niekerk',
+        value: 'Madelein van Niekerk',
+      },
+      {
+        id: 18478596,
+        category: 'Users',
+        value: 'Ben Madden',
+        label: 'benmadden',
+        text: 'Ben Madden',
+        href: '/benmadden',
+        avatar_url:
+          'https://secure.gravatar.com/avatar/85562f816f3da990011dfe131bd5d0e1b976f8fcc16416130963799aa8d08563?s=80&d=identicon',
+        avatar_size: 16,
+        namespace: 'benmadden',
+        entity_id: 18478596,
+        entity_name: 'benmadden',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+      },
+      {
+        id: 13986091,
+        category: 'Users',
+        value: 'Dean Kadiev',
+        label: 'dean.kadiev',
+        text: 'Dean Kadiev',
+        href: '/dean.kadiev',
+        avatar_url:
+          'https://secure.gravatar.com/avatar/544ddc3cad1e42783ddf2f3c951b84656b16f29ef6cdf6d42a9ad1b09fc3558b?s=80&d=identicon',
+        avatar_size: 16,
+        namespace: 'dean.kadiev',
+        entity_id: 13986091,
+        entity_name: 'dean.kadiev',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+      },
+      {
+        avatar_url: '/uploads/-/system/user/avatar/12457737/avatar.png',
+        category: 'Users',
+        entity_id: 26276383,
+        entity_name: 'chris1062',
+        extraAttrs: {
+          'data-track-action': 'click_command_palette_item',
+          'data-track-label': 'users',
+        },
+        href: '/chris1062',
+        id: 26276383,
+        label: 'chris1062',
+        namespace: 'chris1062',
+        text: 'Chris Madden',
+        value: 'Chris Madden',
+      },
+    ],
+  },
+  {
     name: 'Help',
     items: [
       {
         category: 'Help',
-        label: 'GitLab Help',
-        text: 'GitLab Help',
-        href: 'help/gitlab',
+        href: '/help/api/_index.md',
+        label: 'API Help',
+        text: 'API Help',
         avatar_size: 16,
-        entity_name: 'GitLab Help',
+        entity_name: 'API Help',
         extraAttrs: {
           'data-track-action': 'click_command_palette_item',
           'data-track-label': 'help',
@@ -415,11 +426,81 @@ export const MOCK_SORTED_AUTOCOMPLETE_OPTIONS = [
   },
   {
     avatar_size: 16,
-    entity_name: 'GitLab Help',
+    avatar_url:
+      'https://www.gravatar.com/avatar/6dbc6cbc2beab4e357f8a479c870de0f3f80ac18237dd1dd6295771efe0fb2ac?s=80&d=identicon',
+    category: 'Users',
+    entity_id: 256,
+    entity_name: 'maddievn_mock',
+    extraAttrs: {
+      'data-track-action': 'click_command_palette_item',
+      'data-track-label': 'users',
+    },
+    href: '/maddievn_mock',
+    id: 256,
+    label: 'maddievn_mock',
+    namespace: 'maddievn_mock',
+    text: 'Madelein van Niekerk',
+    value: 'Madelein van Niekerk',
+  },
+  {
+    id: 18478596,
+    category: 'Users',
+    value: 'Ben Madden',
+    label: 'benmadden',
+    text: 'Ben Madden',
+    href: '/benmadden',
+    avatar_url:
+      'https://secure.gravatar.com/avatar/85562f816f3da990011dfe131bd5d0e1b976f8fcc16416130963799aa8d08563?s=80&d=identicon',
+    avatar_size: 16,
+    namespace: 'benmadden',
+    entity_id: 18478596,
+    entity_name: 'benmadden',
+    extraAttrs: {
+      'data-track-action': 'click_command_palette_item',
+      'data-track-label': 'users',
+    },
+  },
+  {
+    id: 13986091,
+    category: 'Users',
+    value: 'Dean Kadiev',
+    label: 'dean.kadiev',
+    text: 'Dean Kadiev',
+    href: '/dean.kadiev',
+    avatar_url:
+      'https://secure.gravatar.com/avatar/544ddc3cad1e42783ddf2f3c951b84656b16f29ef6cdf6d42a9ad1b09fc3558b?s=80&d=identicon',
+    avatar_size: 16,
+    namespace: 'dean.kadiev',
+    entity_id: 13986091,
+    entity_name: 'dean.kadiev',
+    extraAttrs: {
+      'data-track-action': 'click_command_palette_item',
+      'data-track-label': 'users',
+    },
+  },
+  {
+    avatar_url: '/uploads/-/system/user/avatar/12457737/avatar.png',
+    category: 'Users',
+    entity_id: 26276383,
+    entity_name: 'chris1062',
+    extraAttrs: {
+      'data-track-action': 'click_command_palette_item',
+      'data-track-label': 'users',
+    },
+    href: '/chris1062',
+    id: 26276383,
+    label: 'chris1062',
+    namespace: 'chris1062',
+    text: 'Chris Madden',
+    value: 'Chris Madden',
+  },
+  {
+    avatar_size: 16,
+    entity_name: 'API Help',
     category: 'Help',
-    label: 'GitLab Help',
-    text: 'GitLab Help',
-    href: 'help/gitlab',
+    label: 'API Help',
+    text: 'API Help',
+    href: '/help/api/_index.md',
     extraAttrs: {
       'data-track-action': 'click_command_palette_item',
       'data-track-label': 'help',
