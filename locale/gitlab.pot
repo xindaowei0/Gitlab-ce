@@ -43138,7 +43138,7 @@ msgstr ""
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr ""
 
-msgid "PackageRegistry|Manually Published"
+msgid "PackageRegistry|Manually published"
 msgstr ""
 
 msgid "PackageRegistry|Maven"
@@ -71726,6 +71726,9 @@ msgid "if"
 msgstr ""
 
 msgid "image diff"
+msgstr ""
+
+msgid "image_pull_secrets.namespace and shared_namespace must match if shared_namespace is specified"
 msgstr ""
 
 msgid "impersonation token"
