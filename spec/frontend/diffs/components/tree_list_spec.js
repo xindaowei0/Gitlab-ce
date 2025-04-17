@@ -219,17 +219,26 @@ describe('Diffs tree list component', () => {
       expect(getFileRow().props('hideFileStats')).toBe(true);
     });
 
-    it('calls toggleTreeOpen when clicking folder', () => {
+    it('re-emits toggleTreeOpen event as toggleFolder', () => {
       getFileRow().vm.$emit('toggleTreeOpen', 'app');
-
-      expect(useLegacyDiffs().toggleTreeOpen).toHaveBeenCalledWith('app');
+      expect(wrapper.emitted('toggleFolder')).toStrictEqual([['app']]);
     });
 
-    it('renders when renderTreeList is false', async () => {
-      useLegacyDiffs().renderTreeList = false;
+    describe('when renderTreeList is false', () => {
+      beforeEach(() => {
+        useLegacyDiffs().renderTreeList = false;
+      });
 
-      await nextTick();
-      expect(getScroller().props('items')).toHaveLength(5);
+      it('renders list items', async () => {
+        await nextTick();
+        expect(getScroller().props('items')).toHaveLength(5);
+      });
+
+      it('renders ungrouped list items', async () => {
+        createComponent({ groupBlobsListItems: false });
+        await nextTick();
+        expect(getScroller().props('items')).toHaveLength(5);
+      });
     });
 
     it('dispatches setTreeOpen with all paths for the current diff file', async () => {
