@@ -54961,6 +54961,9 @@ msgstr ""
 msgid "SecurityOrchestration|Scan will automatically choose a runner to run on because there are no tags exist on runners. You can %{linkStart}create a new tag in settings%{linkEnd}."
 msgstr ""
 
+msgid "SecurityOrchestration|Scanner variables can not be overwritten"
+msgstr ""
+
 msgid "SecurityOrchestration|Schedule a new"
 msgstr ""
 
@@ -55186,6 +55189,9 @@ msgstr ""
 msgid "SecurityOrchestration|Use the format %{schemaStart}path-to-package@package-version%{schemaEnd}. For multiple packages, separate paths with commas. For example: npm/lodash@4.17.21, maven/org.apache.commons/commons-lang3@3.12.0, pypi/requests"
 msgstr ""
 
+msgid "SecurityOrchestration|User can overwrite scanner variables"
+msgstr ""
+
 msgid "SecurityOrchestration|Users can skip pipelines"
 msgstr ""
 
@@ -55193,6 +55199,9 @@ msgid "SecurityOrchestration|Users can't skip pipelines"
 msgstr ""
 
 msgid "SecurityOrchestration|Validating branch names, which might take a while."
+msgstr ""
+
+msgid "SecurityOrchestration|Variables override configuration"
 msgstr ""
 
 msgid "SecurityOrchestration|View policy project"
@@ -70583,6 +70592,9 @@ msgid "Your request for access could not be processed: %{error_message}"
 msgstr ""
 
 msgid "Your request for access has been queued for review."
+msgstr ""
+
+msgid "Your request has succeeded. Results will be visible in a couple of minutes."
 msgstr ""
 
 msgid "Your request to join %{host} has been rejected."
