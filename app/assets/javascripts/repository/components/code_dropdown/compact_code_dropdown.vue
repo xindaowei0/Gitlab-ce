@@ -128,7 +128,7 @@ export default {
       return actions;
     },
     sourceCodeGroup() {
-      return this.directoryDownloadLinks.map((link) => ({
+      return (this.directoryDownloadLinks || []).map((link) => ({
         text: link.text,
         href: link.path,
         extraAttrs: {
@@ -138,7 +138,7 @@ export default {
       }));
     },
     directoryDownloadGroup() {
-      return this.directoryDownloadLinks.map((link) => ({
+      return (this.directoryDownloadLinks || []).map((link) => ({
         text: link.text,
         href: `${link.path}?path=${this.currentPath}`,
         extraAttrs: {
@@ -146,6 +146,17 @@ export default {
           download: '',
         },
       }));
+    },
+    showIdeGroup() {
+      return this.ideGroup && this.ideGroup.length > 0;
+    },
+    showSourceCodeGroup() {
+      return this.directoryDownloadLinks && this.directoryDownloadLinks.length > 0;
+    },
+    showDirectoryDownloadLinksGroup() {
+      return (
+        this.currentPath && this.directoryDownloadLinks && this.directoryDownloadLinks.length > 0
+      );
     },
   },
   methods: {
@@ -219,7 +230,7 @@ export default {
       />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group v-if="ideGroup.length" bordered>
+    <gl-disclosure-dropdown-group v-if="showIdeGroup" bordered>
       <template #group-label>{{ __('Open with') }}</template>
       <code-dropdown-ide-item
         v-for="(item, index) in ideGroup"
@@ -230,12 +241,12 @@ export default {
       />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group v-if="directoryDownloadLinks.length" bordered>
+    <gl-disclosure-dropdown-group v-if="showSourceCodeGroup" bordered>
       <template #group-label>{{ __('Download source code') }}</template>
       <code-dropdown-download-items :items="sourceCodeGroup" @close-dropdown="closeDropdown" />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group v-if="currentPath && directoryDownloadLinks.length" bordered>
+    <gl-disclosure-dropdown-group v-if="showDirectoryDownloadLinksGroup" bordered>
       <template #group-label>{{ __('Download directory') }}</template>
       <code-dropdown-download-items
         :items="directoryDownloadGroup"

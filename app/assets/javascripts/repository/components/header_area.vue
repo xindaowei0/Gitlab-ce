@@ -333,7 +333,7 @@ export default {
           v-on="$listeners"
         />
         <!-- code + mobile panel -->
-        <div v-if="!isReadmeView" class="project-code-holder gl-w-full sm:gl-w-auto">
+        <div class="project-code-holder gl-w-full sm:gl-w-auto">
           <div v-if="showCompactCodeDropdown" class="gl-flex gl-justify-end gl-gap-3">
             <add-to-tree
               v-if="!isReadmeView"
@@ -372,27 +372,29 @@ export default {
             <repository-overflow-menu v-if="comparePath" />
           </div>
           <template v-else>
-            <code-dropdown
-              class="git-clone-holder js-git-clone-holder gl-hidden sm:gl-inline-block"
-              :ssh-url="sshUrl"
-              :http-url="httpUrl"
-              :kerberos-url="kerberosUrl"
-              :xcode-url="xcodeUrl"
-              :current-path="currentPath"
-              :directory-download-links="downloadLinks"
-            />
-            <div class="gl-flex gl-items-stretch gl-gap-3 sm:gl-hidden">
-              <source-code-download-dropdown
-                :download-links="downloadLinks"
-                :download-artifacts="downloadArtifacts"
-              />
-              <clone-code-dropdown
-                class="mobile-git-clone js-git-clone-holder !gl-w-full"
+            <div v-if="!isReadmeView">
+              <code-dropdown
+                class="git-clone-holder js-git-clone-holder gl-hidden sm:gl-inline-block"
                 :ssh-url="sshUrl"
                 :http-url="httpUrl"
                 :kerberos-url="kerberosUrl"
+                :xcode-url="xcodeUrl"
+                :current-path="currentPath"
+                :directory-download-links="downloadLinks"
               />
-              <repository-overflow-menu v-if="comparePath" />
+              <div class="gl-flex gl-items-stretch gl-gap-3 sm:gl-hidden">
+                <source-code-download-dropdown
+                  :download-links="downloadLinks"
+                  :download-artifacts="downloadArtifacts"
+                />
+                <clone-code-dropdown
+                  class="mobile-git-clone js-git-clone-holder !gl-w-full"
+                  :ssh-url="sshUrl"
+                  :http-url="httpUrl"
+                  :kerberos-url="kerberosUrl"
+                />
+                <repository-overflow-menu v-if="comparePath" />
+              </div>
             </div>
           </template>
         </div>
