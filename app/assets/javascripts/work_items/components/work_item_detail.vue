@@ -137,8 +137,6 @@ export default {
     WorkItemDrawer,
     WorkItemDevelopment,
     WorkItemCreateBranchMergeRequestSplitButton,
-    WorkItemVulnerabilities: () =>
-      import('ee_component/work_items/components/work_item_vulnerabilities.vue'),
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
   inject: ['fullPath', 'groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
@@ -456,9 +454,6 @@ export default {
     showWorkItemTree() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
     },
-    showWorkItemVulnerabilities() {
-      return this.glFeatures.workItemRelatedVulnerabilities;
-    },
     titleClassHeader() {
       return {
         'sm:!gl-hidden gl-mt-3': this.shouldShowAncestors,
@@ -579,10 +574,6 @@ export default {
         showSidebar: this.showSidebar,
         truncationEnabled: this.truncationEnabled,
       };
-    },
-    uploadsPath() {
-      const rootPath = this.workItem?.namespace?.webUrl || '';
-      return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
     },
   },
   mounted() {
@@ -1092,7 +1083,6 @@ export default {
                 :without-heading-anchors="isDrawer"
                 :hide-fullscreen-markdown-button="isDrawer"
                 :truncation-enabled="truncationEnabled"
-                :uploads-path="uploadsPath"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"
@@ -1232,14 +1222,6 @@ export default {
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
             />
-
-            <work-item-vulnerabilities
-              v-if="showWorkItemVulnerabilities"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
-              data-testid="work-item-vulnerabilities"
-            />
-
             <work-item-notes
               v-if="workItemNotes"
               :full-path="workItemFullPath"
@@ -1259,7 +1241,6 @@ export default {
               :small-header-style="isModal"
               :parent-id="parentWorkItemId"
               :hide-fullscreen-markdown-button="isDrawer"
-              :uploads-path="uploadsPath"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
               @startEditing="isAddingNotes = true"

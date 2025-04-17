@@ -6,6 +6,7 @@ import { debounce, throttle } from 'lodash';
 import { mapState, mapGetters, mapActions } from 'vuex';
 import { mapState as mapPiniaState, mapActions as mapPiniaActions } from 'pinia';
 import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import {
   keysFor,
@@ -13,7 +14,6 @@ import {
   MR_NEXT_FILE_IN_DIFF,
   MR_COMMITS_NEXT_COMMIT,
   MR_COMMITS_PREVIOUS_COMMIT,
-  MR_TOGGLE_REVIEW,
 } from '~/behaviors/shortcuts/keybindings';
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
@@ -90,7 +90,7 @@ export default {
     GlSprintf,
     GlAlert,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
   alerts: {
     ALERT_OVERFLOW_HIDDEN,
     ALERT_MERGE_CONFLICT,
@@ -464,8 +464,6 @@ export default {
       'setDiffViewType',
       'setShowWhitespace',
       'goToFile',
-      'reviewFile',
-      'setFileCollapsedByUser',
     ]),
     ...mapActions('findingsDrawer', ['setDrawer']),
     ...mapPiniaActions(useFileBrowser, ['setFileBrowserVisibility']),
@@ -477,16 +475,6 @@ export default {
       createAlert({
         message: __('Something went wrong fetching the scanner findings. Please try again.'),
       });
-    },
-    toggleActiveFileReview() {
-      const activeFile = this.diffFiles.find((file) => file.file_hash === this.currentDiffFileId);
-
-      if (activeFile) {
-        const reviewed = !this.fileReviews[activeFile.id];
-        this.reviewFile({ file: activeFile, reviewed });
-
-        this.setFileCollapsedByUser({ filePath: activeFile.file_path, collapsed: reviewed });
-      }
     },
     subscribeToEvents() {
       notesEventHub.$once('fetchDiffData', this.fetchData);
@@ -656,7 +644,7 @@ export default {
       Mousetrap.bind(keysFor(MR_COMMITS_PREVIOUS_COMMIT), () =>
         this.moveToNeighboringCommit({ direction: 'previous' }),
       );
-      Mousetrap.bind(keysFor(MR_TOGGLE_REVIEW), () => this.toggleActiveFileReview());
+
       Mousetrap.bind(['mod+f', 'mod+g'], () => {
         this.keydownTime = new Date().getTime();
       });
@@ -670,7 +658,6 @@ export default {
       Mousetrap.unbind(keysFor(MR_NEXT_FILE_IN_DIFF));
       Mousetrap.unbind(keysFor(MR_COMMITS_NEXT_COMMIT));
       Mousetrap.unbind(keysFor(MR_COMMITS_PREVIOUS_COMMIT));
-      Mousetrap.unbind(keysFor(MR_TOGGLE_REVIEW));
       Mousetrap.unbind(['ctrl+f', 'command+f', 'mod+f', 'mod+g']);
       window.removeEventListener('blur', this.handleBrowserFindActivation);
       this.listenersAttached = false;

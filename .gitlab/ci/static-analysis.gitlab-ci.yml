@@ -69,22 +69,15 @@ generate-apollo-graphql-schema:
     paths:
       - "${GRAPHQL_SCHEMA_APOLLO_FILE}"
 
-.eslint-base:
+eslint:
   extends:
     - .static-analysis-base
     - .yarn-cache
+    - .frontend:rules:default-frontend-jobs
   needs: ['generate-apollo-graphql-schema']
   variables:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
-
-eslint-changed-files:
-  extends:
-    - .eslint-base
-    - .frontend:rules:eslint-changed-files
   script:
     - |
       function eslint_script() {
@@ -94,18 +87,9 @@ eslint-changed-files:
 
       run_with_custom_exit_code eslint_script
 
-eslint:
-  extends:
-    - .eslint-base
-    - .frontend:rules:eslint-default
-  script:
-    - |
-      function eslint_script() {
-        yarn_install_script
-        yarn run lint:eslint:all --format gitlab
-      }
-
-      run_with_custom_exit_code eslint_script
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json
 
 eslint-docs:
   extends:

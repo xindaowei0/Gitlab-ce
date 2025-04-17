@@ -12,8 +12,8 @@ title: Users API
 
 {{< /details >}}
 
-Use this API to interact with user accounts on GitLab. These endpoints can help manage [your account](../user/profile/_index.md) or
-[accounts for other users](../administration/administer_users.md).
+You can [manage your account](../user/profile/_index.md) and
+[manage other users](../user/profile/account/create_accounts.md) by using the REST API.
 
 ## List users
 
@@ -1146,7 +1146,7 @@ GET /user_counts
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user_counts"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/user_counts"
 ```
 
 Example response:

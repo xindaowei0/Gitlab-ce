@@ -979,11 +979,6 @@ paths:
         default: false
         required: false
       - in: query
-        name: archived
-        description: Limit by archived status
-        type: boolean
-        required: false
-      - in: query
         name: skip_groups
         description: Array of group ids to exclude from list
         type: array
@@ -1191,52 +1186,6 @@ paths:
       tags:
       - groups
       operationId: deleteApiV4GroupsId
-  "/api/v4/groups/{id}/archive":
-    post:
-      description: Archive a group
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Archive a group
-          schema:
-            "$ref": "#/definitions/API_Entities_Group"
-        '403':
-          description: Unauthenticated
-      tags:
-      - groups
-      operationId: postApiV4GroupsIdArchive
-  "/api/v4/groups/{id}/unarchive":
-    post:
-      description: Unarchive a group
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Unarchive a group
-          schema:
-            "$ref": "#/definitions/API_Entities_Group"
-        '403':
-          description: Unauthenticated
-      tags:
-      - groups
-      operationId: postApiV4GroupsIdUnarchive
   "/api/v4/groups/{id}/restore":
     post:
       description: Restore a group.
@@ -1718,11 +1667,6 @@ paths:
         default: false
         required: false
       - in: query
-        name: archived
-        description: Limit by archived status
-        type: boolean
-        required: false
-      - in: query
         name: skip_groups
         description: Array of group ids to exclude from list
         type: array
@@ -1853,11 +1797,6 @@ paths:
         description: Include project statistics
         type: boolean
         default: false
-        required: false
-      - in: query
-        name: archived
-        description: Limit by archived status
-        type: boolean
         required: false
       - in: query
         name: skip_groups
@@ -29024,11 +28963,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[merge_request_title_regex]
-        description: The regex the Merge Request must adhere to
-        type: string
-        required: false
-      - in: formData
         name: override_params[only_allow_merge_if_all_status_checks_passed]
         description: Blocks merge requests from merging unless all status checks have
           passed
@@ -29672,11 +29606,6 @@ paths:
         name: override_params[mr_default_target_self]
         description: Merge requests of this forked project targets itself by default
         type: boolean
-        required: false
-      - in: formData
-        name: override_params[merge_request_title_regex]
-        description: The regex the Merge Request must adhere to
-        type: string
         required: false
       - in: formData
         name: override_params[only_allow_merge_if_all_status_checks_passed]
@@ -30401,11 +30330,6 @@ paths:
         name: override_params[mr_default_target_self]
         description: Merge requests of this forked project targets itself by default
         type: boolean
-        required: false
-      - in: formData
-        name: override_params[merge_request_title_regex]
-        description: The regex the Merge Request must adhere to
-        type: string
         required: false
       - in: formData
         name: override_params[only_allow_merge_if_all_status_checks_passed]
@@ -31820,12 +31744,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -31842,6 +31760,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -32303,12 +32227,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -32325,6 +32243,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -36163,11 +36087,6 @@ paths:
         - embedding
         - geo
         required: false
-      - in: query
-        name: job_class_name
-        description: Filter migrations by job class name.
-        type: string
-        required: false
       responses:
         '200':
           description: Get the list of batched background migrations
@@ -39768,12 +39687,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -39790,6 +39703,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -40099,12 +40018,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -40121,6 +40034,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -43535,8 +43454,6 @@ definitions:
         type: string
       lfs_enabled:
         type: string
-      archived:
-        type: boolean
       math_rendering_limits_enabled:
         type: boolean
       lock_math_rendering_limits_enabled:
@@ -43589,8 +43506,6 @@ definitions:
             type: string
           uploads_size:
             type: string
-      marked_for_deletion_on:
-        type: string
       root_storage_statistics:
         "$ref": "#/definitions/API_Entities_Namespace_RootStorageStatistics"
       ldap_cn:
@@ -43603,11 +43518,11 @@ definitions:
         "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
+      marked_for_deletion_on:
+        type: string
       wiki_access_level:
         type: string
       repository_storage:
-        type: string
-      duo_nano_features_enabled:
         type: string
       duo_features_enabled:
         type: string
@@ -44135,10 +44050,6 @@ definitions:
       service_access_tokens_expiration_enforced:
         type: boolean
         description: To enforce token expiration for Service accounts users for group
-      duo_nano_features_enabled:
-        type: boolean
-        description: Indicates whether GitLab Duo Nano features are enabled for the
-          group
       duo_features_enabled:
         type: boolean
         description: Indicates whether GitLab Duo features are enabled for the group
@@ -44182,8 +44093,6 @@ definitions:
         type: string
       lfs_enabled:
         type: string
-      archived:
-        type: boolean
       math_rendering_limits_enabled:
         type: boolean
       lock_math_rendering_limits_enabled:
@@ -44236,8 +44145,6 @@ definitions:
             type: string
           uploads_size:
             type: string
-      marked_for_deletion_on:
-        type: string
       root_storage_statistics:
         "$ref": "#/definitions/API_Entities_Namespace_RootStorageStatistics"
       ldap_cn:
@@ -44250,11 +44157,11 @@ definitions:
         "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
+      marked_for_deletion_on:
+        type: string
       wiki_access_level:
         type: string
       repository_storage:
-        type: string
-      duo_nano_features_enabled:
         type: string
       duo_features_enabled:
         type: string
@@ -44616,9 +44523,6 @@ definitions:
       merge_method:
         type: string
         example: merge
-      merge_request_title_regex:
-        type: string
-        example: "/Title of merge request/"
       squash_option:
         type: string
         example: default_off
@@ -50208,16 +50112,7 @@ definitions:
         example: '2017-05-19T13:40:17.727Z'
       owner:
         "$ref": "#/definitions/API_Entities_UserBasic"
-      inputs:
-        "$ref": "#/definitions/API_Entities_Ci_Input"
     description: API_Entities_Ci_PipelineSchedule model
-  API_Entities_Ci_Input:
-    type: object
-    properties:
-      name:
-        type: string
-      value:
-        type: string
   API_Entities_Ci_PipelineScheduleDetails:
     type: object
     properties:
@@ -50254,8 +50149,6 @@ definitions:
         example: '2017-05-19T13:40:17.727Z'
       owner:
         "$ref": "#/definitions/API_Entities_UserBasic"
-      inputs:
-        "$ref": "#/definitions/API_Entities_Ci_Input"
       last_pipeline:
         "$ref": "#/definitions/API_Entities_Ci_PipelineBasic"
       variables:
@@ -50286,30 +50179,6 @@ definitions:
         description: The activation of pipeline schedule
         default: true
         example: true
-      inputs:
-        type: array
-        description: Inputs for the pipeline schedule
-        example:
-        - name: array_input
-          value:
-          - 1
-          - 2
-        - name: boolean_input
-          value: true
-        items:
-          type: object
-          properties:
-            name:
-              type: string
-              description: The name of the input
-              example: deploy_strategy
-            value:
-              type: string
-              description: The value of the input
-              example: blue-green
-          required:
-          - name
-          - value
     required:
     - description
     - ref
@@ -50338,30 +50207,6 @@ definitions:
         type: boolean
         description: The activation of pipeline schedule
         example: true
-      inputs:
-        type: array
-        description: Inputs for the pipeline schedule
-        example:
-        - name: deploy_strategy
-          value: blue-green
-        items:
-          type: object
-          properties:
-            name:
-              type: string
-              description: The name of the input
-              example: deploy_strategy
-            destroy:
-              type: boolean
-              description: Whether to delete the input
-              default: false
-            value:
-              type: string
-              description: The value of the input
-              example: blue-green
-          required:
-          - name
-          - value
     description: Edit a pipeline schedule
   postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariables:
     type: object
@@ -59353,9 +59198,6 @@ definitions:
       mr_default_target_self:
         type: boolean
         description: Merge requests of this forked project targets itself by default
-      merge_request_title_regex:
-        type: string
-        description: The regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
@@ -59759,9 +59601,6 @@ definitions:
       mr_default_target_self:
         type: boolean
         description: Merge requests of this forked project targets itself by default
-      merge_request_title_regex:
-        type: string
-        description: The regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
@@ -60143,9 +59982,6 @@ definitions:
       merge_method:
         type: string
         example: merge
-      merge_request_title_regex:
-        type: string
-        example: "/Title of merge request/"
       squash_option:
         type: string
         example: default_off
@@ -60625,9 +60461,6 @@ definitions:
       mr_default_target_self:
         type: boolean
         description: Merge requests of this forked project targets itself by default
-      merge_request_title_regex:
-        type: string
-        description: The regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
