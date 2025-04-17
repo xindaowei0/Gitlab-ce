@@ -2,16 +2,24 @@
 
 .issues-list {
   &.manual-ordering {
-    background-color: var(--gray-10, $gray-10);
+    background-color: var(--gl-background-color-subtle);
     border-radius: $gl-border-radius-base;
-    padding: $gl-padding-8;
+    padding: $gl-padding-8 $gl-padding-8 $gl-padding-4;
 
     .issue {
-      background-color: var(--white, $white);
-      margin-bottom: $gl-padding-8;
-      border-radius: $gl-border-radius-base;
-      border: 1px solid var(--gl-border-color-default);
-      box-shadow: 0 1px 2px $issue-boards-card-shadow;
+      border: 1px solid var(--gl-border-color-transparent);
+      margin-bottom: $gl-padding-4;
+
+      &:not(:last-of-type) {
+        border-bottom-color: var(--gl-border-color-section);
+      }
+      
+      &:hover {
+        background-color: var(--gl-background-color-section);
+        border-color: var(--gl-border-color-section);
+        border-radius: $gl-border-radius-base;
+        cursor: grab;
+      }
     }
   }
 
