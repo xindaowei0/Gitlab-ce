@@ -395,8 +395,7 @@ Starting with GitLab 17.1, migrations are executed in an
 
 {{< alert type="warning" >}}
 
-This feature is experimental, and isn't enabled by default. Use caution when
-running in a production environment, and run during off-peak times.
+Use with caution when running in a production environment, and run during off-peak times.
 
 {{< /alert >}}
 
@@ -410,7 +409,6 @@ Prerequisites:
 
 - This feature requires PostgreSQL 12 or later.
 - These index types are **not supported**: expression indexes and indexes used for constraint exclusion.
-- Not enabled by default. A feature flag must be set for this task to work: `Feature.enable("database_reindexing")`
 
 ### Run reindexing
 
