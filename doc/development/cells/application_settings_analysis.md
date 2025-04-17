@@ -14,12 +14,12 @@ title: Application Settings analysis
 
 ## Statistics
 
-- Number of attributes: 495
+- Number of attributes: 488
 - Number of encrypted attributes: 41 (8.0%)
-- Number of attributes documented: 298 (60.0%)
-- Number of attributes on GitLab.com different from the defaults: 222 (45.0%)
-- Number of attributes with `clusterwide` set: 495 (100.0%)
-- Number of attributes with `clusterwide: true` set: 126 (25.0%)
+- Number of attributes documented: 294 (60.0%)
+- Number of attributes on GitLab.com different from the defaults: 221 (45.0%)
+- Number of attributes with `clusterwide` set: 488 (100.0%)
+- Number of attributes with `clusterwide: true` set: 127 (26.0%)
 
 ## Individual columns
 
@@ -62,6 +62,7 @@ title: Application Settings analysis
 | `bulk_import_concurrent_pipeline_batch_limit` | `false` | `smallint` | `integer` | `true` | `25` | `false` | `false`| `true` |
 | `bulk_import_enabled` | `false` | `boolean` | `boolean` | `true` | `false` | `true` | `false`| `true` |
 | `bulk_import_max_download_file_size` | `false` | `bigint` | `integer` | `true` | `5120` | `false` | `false`| `true` |
+| `bypass_placeholder_user_reassignment_confirmation` | `false` | `boolean` | `boolean` | `true` | `false` | `false` | `true`| `true` |
 | `cached_markdown_version` | `false` | `integer` | `` | `false` | `null` | `false` | `false`| `false` |
 | `can_create_group` | `false` | `boolean` | `boolean` | `true` | `true` | `false` | `false`| `true` |
 | `can_create_organization` | `false` | `boolean` | `` | `true` | `true` | `false` | `false`| `false` |

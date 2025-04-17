@@ -267,6 +267,7 @@ module ApplicationSettingsHelper
       :auto_devops_domain,
       :autocomplete_users_limit,
       :autocomplete_users_unauthenticated_limit,
+      :bypass_placeholder_user_reassignment_confirmation,
       :ci_job_live_trace_enabled,
       :concurrent_github_import_jobs_limit,
       :concurrent_bitbucket_import_jobs_limit,

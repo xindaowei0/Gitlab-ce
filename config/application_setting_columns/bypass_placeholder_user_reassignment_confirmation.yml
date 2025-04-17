@@ -1,0 +1,14 @@
+---
+api_type: boolean
+attr: bypass_placeholder_user_reassignment_confirmation
+clusterwide: true
+column: bypass_placeholder_user_reassignment_confirmation
+db_type: boolean
+default: 'false'
+description: Allow bypass of placeholder user confirmation and allow placeholders
+  to be mapped to blocked users. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/534330)
+  in GitLab 18.0.
+encrypted: false
+gitlab_com_different_than_default: false
+jihu: false
+not_null: true

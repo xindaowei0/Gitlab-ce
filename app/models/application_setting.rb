@@ -956,6 +956,10 @@ class ApplicationSetting < ApplicationRecord
   validates :vscode_extension_marketplace,
     json_schema: { filename: "application_setting_vscode_extension_marketplace", detail_errors: true }
 
+  validates :bypass_placeholder_user_reassignment_confirmation,
+    allow_nil: false,
+    inclusion: { in: [true, false], message: N_('must be a boolean value') }
+
   jsonb_accessor :vscode_extension_marketplace,
     vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }]
 

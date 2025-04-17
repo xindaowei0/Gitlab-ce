@@ -119,6 +119,23 @@ To allow mapping of imported user contributions to administrators:
 1. Scroll to **Allow contribution mapping to administrators**.
 1. Select the **Enabled** checkbox.
 
+## Allow bypass of placeholder user confirmation
+
+{{< history >}}
+
+- Introduced in GitLab 18.0 [with a flag](../feature_flags.md) named `bypass_placeholder_user_confirmation`. Disabled by default.
+
+{{< /history >}}
+
+Allow placeholders to be reassigned without confirmation by the reassigned user and allows placeholder reassignment to blocked users.
+
+To allow placeholder reassignment without user confirmation:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**, then expand **Import and export settings**.
+1. Scroll to **Allow bypass of placeholder user confirmation**.
+1. Select the **Enabled** checkbox.
+
 ## Max export size
 
 {{< history >}}
