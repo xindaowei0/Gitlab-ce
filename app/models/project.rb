@@ -1652,7 +1652,7 @@ class Project < ApplicationRecord
   end
 
   def import?
-    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration?
+    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration? || gitlab_built_in_project_template?
   end
 
   def external_import?
@@ -1701,6 +1701,10 @@ class Project < ApplicationRecord
   def github_enterprise_import?
     github_import? &&
       URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
+  end
+
+  def gitlab_built_in_project_template?
+    import_type == 'gitlab_built_in_project_template'
   end
 
   # Determine whether any kind of import is in progress.

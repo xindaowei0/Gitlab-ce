@@ -94,7 +94,7 @@ RSpec.describe ::Import::GitlabProjects::CreateProjectService, :aggregate_failur
       expect(project.name).to eq('name')
       expect(project.path).to eq('path')
       expect(project.namespace_id).to eq(user.namespace.id)
-      expect(project.import_type).to eq('gitlab_project')
+      expect(project.import_type).to eq('gitlab_built_in_project_template')
     end
 
     context 'when the project creation raises an error' do
@@ -176,7 +176,7 @@ RSpec.describe ::Import::GitlabProjects::CreateProjectService, :aggregate_failur
         expect(project.name).to eq('the strategy name')
         expect(project.path).to eq('path')
         expect(project.namespace_id).to eq(user.namespace.id)
-        expect(project.import_type).to eq('gitlab_project')
+        expect(project.import_type).to eq('gitlab_built_in_project_template')
       end
     end
   end

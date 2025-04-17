@@ -73,7 +73,7 @@ module Import
           path: params[:path],
           namespace_id: params[:namespace].id,
           overwrite: params[:overwrite],
-          import_type: 'gitlab_project'
+          import_type: 'gitlab_built_in_project_template'
         }.merge(strategy.project_params)
       end
     end
