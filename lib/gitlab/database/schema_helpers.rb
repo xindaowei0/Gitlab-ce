@@ -20,6 +20,54 @@ module Gitlab
         execute("ALTER FUNCTION #{quote_table_name(function_name)} RESET ALL")
       end
 
+      def find_table_triggers(table_name)
+        triggers_query = <<~SQL
+          SELECT
+            t.tgname AS trigger_name,
+            p.proname AS function_name,
+            pg_get_triggerdef(t.oid) AS trigger_definition
+          FROM pg_trigger t
+          JOIN pg_class c ON t.tgrelid = c.oid
+          JOIN pg_namespace n ON c.relnamespace = n.oid
+          JOIN pg_proc p ON t.tgfoid = p.oid
+          WHERE n.nspname = #{connection.quote(connection.current_schema)}
+            AND c.relname = #{connection.quote(table_name)}
+            AND NOT t.tgisinternal
+        SQL
+
+        connection.select_all(triggers_query)
+      end
+
+      # Check if a trigger is related to a column
+      def trigger_related_to_column?(trigger, column)
+        definition = trigger['trigger_definition']
+        function_name = trigger['function_name']
+
+        definition.include?(column.to_s) ||
+          definition.include?("NEW.#{column}") ||
+          definition.include?("OLD.#{column}") ||
+          function_name.include?(column.to_s)
+      end
+
+      # Reset trigger functions for a specific table with optional column filtering
+      def reset_trigger_functions(table_name, *columns)
+        triggers = find_table_triggers(table_name)
+
+        if columns.empty?
+          # Reset all trigger functions for the table
+          triggers.each do |trigger|
+            reset_trigger_function(trigger['function_name'])
+          end
+        else
+          # Reset only trigger functions related to the specified columns
+          triggers.each do |trigger|
+            next unless columns.any? { |col| trigger_related_to_column?(trigger, col) }
+
+            reset_trigger_function(trigger['function_name'])
+          end
+        end
+      end
+
       def function_exists?(name)
         !!connection.select_value("SELECT 1 FROM pg_proc WHERE proname = '#{name}'")
       end
