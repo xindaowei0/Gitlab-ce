@@ -1,8 +1,10 @@
 %table.rd-text-view-root
+  %caption.gl-sr-only= change_summary
   %thead.gl-sr-only
     %tr
       - column_titles.each do |title|
-        %th= title
+        %th{ scope: 'col' }
+          = title
   %tbody.rd-text-view-content
     - @diff_file.viewer_hunks.each do |hunk|
       = render RapidDiffs::Viewers::Text::ParallelHunkComponent.new(diff_hunk: hunk, file_hash: @diff_file.file_hash, file_path: @diff_file.file_path)

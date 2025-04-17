@@ -36,7 +36,15 @@ module RapidDiffs
           case @border
           when :right then 'rd-line-number-border-right'
           when :both  then 'rd-line-number-border-both'
+          else ''
           end
+        end
+
+        def label
+          return helpers.safe_format(s_('RapidDiffs|Old line number %{number}'), number: line_number) if @line.removed?
+          return helpers.safe_format(s_('RapidDiffs|New line number %{number}'), number: line_number) if @line.added?
+
+          helpers.safe_format(s_('RapidDiffs|Line number %{number}'), number: line_number)
         end
 
         def visible?

@@ -11,17 +11,18 @@
             streamRequest: fetch('#{Gitlab::UrlSanitizer.sanitize(@stream_url)}', { signal: controller.signal })
           }
 
-.rd-app{ data: { rapid_diffs: true, reload_stream_url: @reload_stream_url, diffs_stats_endpoint: @diffs_stats_endpoint, diff_files_endpoint: @diff_files_endpoint } }
-  .rd-app-header
+%article.rd-app{ data: { rapid_diffs: true, reload_stream_url: @reload_stream_url, diffs_stats_endpoint: @diffs_stats_endpoint, diff_files_endpoint: @diff_files_endpoint } }
+  %header.rd-app-header
     .rd-app-file-browser-toggle
       %div{ data: { file_browser_toggle: true } }
     .rd-app-settings
       %div{ data: { view_settings: true, show_whitespace: @show_whitespace.to_json, diff_view_type: @diff_view, update_user_endpoint: @update_user_endpoint } }
   .rd-app-body
-    .rd-app-sidebar{ data: { file_browser: true }, style: sidebar_style }
-      .rd-app-sidebar-loading
-        = helpers.gl_loading_icon(size: 'sm')
-    .rd-app-content
+    %aside
+      .rd-app-sidebar{ data: { file_browser: true }, style: sidebar_style }
+        .rd-app-sidebar-loading
+          = helpers.gl_loading_icon(size: 'sm')
+    %section.rd-app-content
       .rd-app-content-header{ data: { hidden_files_warning: true } }
 
       - if empty_diff? && !@lazy
