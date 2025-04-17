@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 Doorkeeper::OpenidConnect.configure do
-  issuer Gitlab.config.gitlab.url
+  issuer Gitlab.config.oidc_provider.issuer_claim || Gitlab.config.gitlab.url
 
   signing_key Rails.application.credentials.openid_connect_signing_key
 

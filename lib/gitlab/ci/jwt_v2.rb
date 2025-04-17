@@ -31,7 +31,7 @@ module Gitlab
 
       def default_payload
         super.merge({
-          iss: Gitlab.config.gitlab.url,
+          iss: Gitlab.config.oidc_provider.issuer_claim || Gitlab.config.gitlab.url,
           sub: sub,
           aud: aud,
           target_audience: target_audience

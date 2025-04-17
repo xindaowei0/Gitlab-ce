@@ -1421,6 +1421,56 @@ To configure a custom duration for your ID tokens:
 
 {{< /tabs >}}
 
+### Configure a custom iss: claim for ID Tokens
+
+{{< details >}}
+
+- Tier: Free, Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335186) in GitLab 18.0
+
+{{< /history >}}
+
+By default, the issuer claim `iss:` in the ID token is set to the URL of the GitLab instance like `https://gitlab.example.com`
+
+To configure a custom URL for the `iss:` claim in ID tokens:
+
+{{< tabs >}}
+
+{{< tab title="Linux package (Omnibus)" >}}
+
+1. Edit `/etc/gitlab/gitlab.rb`:
+
+   ```ruby
+   gitlab_rails['oidc_provider_issuer_claim'] = `https://oidc-config.example.com`
+   ```
+
+1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
+
+{{< /tab >}}
+
+{{< tab title="Self-compiled (source)" >}}
+
+1. Edit `/home/git/gitlab/config/gitlab.yml`:
+
+   ```yaml
+   production: &base
+     oidc_provider:
+      issuer_claim: https://oidc-config.example.com
+   ```
+
+1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)
+   for the changes to take effect.
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
 ## Step-up authentication for Admin Mode
 
 {{< details >}}
