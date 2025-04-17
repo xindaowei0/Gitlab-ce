@@ -178,6 +178,7 @@ export default {
             :aria-label="$options.i18n.forceCancelJobButtonTooltip"
             :href="restJob.force_cancel_path"
             :data-confirm="$options.i18n.forceCancelJobConfirmText"
+            :data-confirm-btn-text="$options.i18n.forceCancelJobButtonLabel"
             data-confirm-btn-variant="danger"
             variant="danger"
             data-method="post"
