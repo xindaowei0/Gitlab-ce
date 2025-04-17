@@ -5687,6 +5687,9 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
+msgid "AiPowered|Add self-hosted models and assign them to specific AI-powered features."
+msgstr ""
+
 msgid "AiPowered|Always off"
 msgstr ""
 
@@ -5711,10 +5714,16 @@ msgstr ""
 msgid "AiPowered|Configuration"
 msgstr ""
 
+msgid "AiPowered|Configure AI features"
+msgstr ""
+
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
 msgid "AiPowered|Configure how long GitLab Duo Chat conversations persist before they expire:"
+msgstr ""
+
+msgid "AiPowered|Configure self-hosted models"
 msgstr ""
 
 msgid "AiPowered|Connection method"
