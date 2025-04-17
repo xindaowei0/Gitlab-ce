@@ -52,6 +52,11 @@ module ActiveContext
       module ElasticProcessor
         include ActiveContext::Databases::Concerns::Processor
 
+        def initialize(collection:, user:)
+          @collection = collection
+          @user = user
+        end
+
         # Processes a query node and returns the corresponding Elasticsearch query
         #
         # @param node [ActiveContext::Query] The query node to process
@@ -71,6 +76,8 @@ module ActiveContext
         end
 
         private
+
+        attr_reader :collection, :user
 
         # Processes filter conditions into term or terms queries
         #
@@ -230,6 +237,25 @@ module ActiveContext
         # @return [Hash] The query part
         def extract_query(processed)
           processed[:query]
+        end
+
+        def knn_node_values(node)
+          node_values = node.value
+          preset_values = collection.current_search_embedding_version
+
+          k = node_values[:limit]
+          field = node_values[:target] || preset_values[:field]
+          vector = node_values[:vector] || get_embeddings(node_values[:content], preset_values[:model])
+
+          {
+            k: k,
+            field: field,
+            vector: vector
+          }
+        end
+
+        def get_embeddings(content, model)
+          ActiveContext::Embeddings.generate_embeddings(content, model: model, user: user)&.first
         end
       end
     end
