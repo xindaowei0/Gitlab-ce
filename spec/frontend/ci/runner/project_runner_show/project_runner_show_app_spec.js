@@ -29,7 +29,7 @@ const mockRunnerSha = mockRunner.shortSha;
 Vue.use(VueApollo);
 Vue.use(VueRouter);
 
-describe('ProjectRunnerShowApp', () => {
+describe('AdminRunnerShowApp', () => {
   let wrapper;
   let mockRunnerQuery;
 

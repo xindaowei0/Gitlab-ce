@@ -7,7 +7,7 @@ class Projects::CompareController < Projects::ApplicationController
   include DiffHelper
   include RendersCommits
   include CompareHelper
-  include RapidDiffs::Resource
+  include RapidDiffsResource
 
   # Authorize
   before_action :require_non_empty_project
