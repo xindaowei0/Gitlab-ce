@@ -89,6 +89,20 @@ module Gitlab
           Coordinator.new(index).drop
         end
       end
+
+      def self.minimum_index_size!(bytes)
+        current_settings = Gitlab::CurrentSettings.current_application_settings.database_reindexing || {}
+        updated_settings = current_settings.merge(reindexing_minimum_index_size: bytes)
+
+        Gitlab::CurrentSettings.current_application_settings.update!(database_reindexing: updated_settings)
+      end
+
+      def self.minimum_relative_bloat_size!(threshold)
+        current_settings = Gitlab::CurrentSettings.current_application_settings.database_reindexing || {}
+        updated_settings = current_settings.merge(reindexing_minimum_relative_bloat_size: threshold)
+
+        Gitlab::CurrentSettings.current_application_settings.update!(database_reindexing: updated_settings)
+      end
     end
   end
 end
