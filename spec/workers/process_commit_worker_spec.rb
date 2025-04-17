@@ -17,6 +17,97 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
     expect(described_class.get_deduplicate_strategy).to eq(:until_executed)
     expect(described_class.get_deduplication_options).to include(feature_flag: :deduplicate_process_commit_worker)
   end
+  
+  describe '#track_time_from_commit_message' do
+    let_it_be(:project) { create(:project) }
+    let(:user) { create(:user) }
+    let(:author) { create(:user) }
+    let(:issue) { create(:issue, project: project) }
+    let(:commit) { double('commit', safe_message: message, committed_date: Time.current) }
+    let(:time_spent) { 7200 } # 2 hours in seconds
+    let(:message) { "Fix bug in #{issue.to_reference} @2h" }
+    let(:time_tracking_extractor) { instance_double(Gitlab::WorkItems::TimeTrackingExtractor) }
+    
+    subject { worker.send(:track_time_from_commit_message, project, commit, author) }
+    
+    before do
+      allow(Gitlab::WorkItems::TimeTrackingExtractor).to receive(:new).with(project, author).and_return(time_tracking_extractor)
+      allow(time_tracking_extractor).to receive(:extract_time_spent).with(message).and_return({ issue => time_spent })
+      allow(issue).to receive(:supports_time_tracking?).and_return(true)
+      allow(issue).to receive(:save)
+    end
+    
+    context 'when commit message contains time tracking information and issue references' do
+      it 'adds time spent to the referenced issues' do
+        expect(issue).to receive(:spend_time).with(
+          duration: time_spent,
+          user_id: author.id,
+          spent_at: commit.committed_date
+        )
+        expect(SystemNoteService).to receive(:change_time_spent).with(issue, issue.project, author)
+        
+        subject
+      end
+    end
+    
+    context 'when commit message contains no time tracking information' do
+      before do
+        allow(time_tracking_extractor).to receive(:extract_time_spent).with(message).and_return({})
+      end
+      
+      it 'does not add time spent to any issues' do
+        expect(issue).not_to receive(:spend_time)
+        expect(SystemNoteService).not_to receive(:change_time_spent)
+        
+        subject
+      end
+    end
+    
+    context 'when referenced issue does not support time tracking' do
+      before do
+        allow(issue).to receive(:supports_time_tracking?).and_return(false)
+      end
+      
+      it 'does not add time spent to the issue' do
+        expect(issue).not_to receive(:spend_time)
+        expect(SystemNoteService).not_to receive(:change_time_spent)
+        
+        subject
+      end
+    end
+    
+    context 'when multiple issues are referenced' do
+      let_it_be(:issue2) { create(:issue) }
+      let(:time_spent) { 10800 } # 3 hours in seconds
+      
+      before do
+        allow(time_tracking_extractor).to receive(:extract_time_spent).with(message).and_return({ 
+          issue => time_spent,
+          issue2 => time_spent
+        })
+        allow(issue2).to receive(:supports_time_tracking?).and_return(true)
+        allow(issue2).to receive(:save)
+      end
+      
+      it 'adds time spent to all referenced issues' do
+        expect(issue).to receive(:spend_time).with(
+          duration: time_spent,
+          user_id: author.id,
+          spent_at: commit.committed_date
+        )
+        expect(SystemNoteService).to receive(:change_time_spent).with(issue, issue.project, author)
+        
+        expect(issue2).to receive(:spend_time).with(
+          duration: time_spent,
+          user_id: author.id,
+          spent_at: commit.committed_date
+        )
+        expect(SystemNoteService).to receive(:change_time_spent).with(issue2, issue2.project, author)
+        
+        subject
+      end
+    end
+  end
 
   it 'has a concurrency limit' do
     expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: described_class)).to eq(1000)
@@ -100,6 +191,12 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
           it 'creates cross references' do
             expect(commit).to receive(:create_cross_references!).with(author, [issue])
 
+            perform
+          end
+
+          it 'tracks time from commit message' do
+            expect(worker).to receive(:track_time_from_commit_message).with(project, commit, author)
+            
             perform
           end
 

@@ -266,6 +266,38 @@ To do so:
 
 With this option enabled, `75h` is displayed instead of `1w 4d 3h`.
 
+## Time tracking in commit messages
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/16543) in GitLab 18.0.
+
+{{< /history >}}
+
+You can record time spent on issues directly in your commit messages. This is useful when you want to track time as you work, without having to update the issue separately.
+
+### Add time spent via commit message
+
+To add time spent via a commit message, include a reference to the issue and a time tracking marker in the format `@<time>` (with no spaces between time units).
+
+For example:
+
+```plaintext
+Fix a bug in the login form #123 @1d3h15m
+```
+
+This will add 1 day, 3 hours, and 15 minutes of time spent to issue #123.
+
+The time tracking marker must:
+- Start with the `@` symbol
+- Be followed immediately by time units with no spaces between them
+- Use the same [time units](#available-time-units) as regular time tracking
+
+When you push a commit with time tracking information:
+1. GitLab extracts the time spent from the commit message
+2. The time is added to any issues referenced in the same commit message
+3. A system note is added to the issue indicating time was added via a commit
+
 ## Related topics
 
 - Time tracking GraphQL references:

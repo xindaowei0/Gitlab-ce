@@ -53,6 +53,29 @@ class ProcessCommitWorker
 
     close_issues(project, user, author, commit, closed_issues) if closed_issues.any?
     commit.create_cross_references!(author, closed_issues)
+
+    # Track time from commit message
+    track_time_from_commit_message(project, commit, author)
+  end
+
+  def track_time_from_commit_message(project, commit, author)
+    time_tracking_extractor = Gitlab::WorkItems::TimeTrackingExtractor.new(project, author)
+    time_spent_entries = time_tracking_extractor.extract_time_spent(commit.safe_message)
+
+    time_spent_entries.each do |issue, time_spent|
+      next unless issue.supports_time_tracking?
+
+      issue.spend_time(
+        duration: time_spent,
+        user_id: author.id,
+        spent_at: commit.committed_date
+      )
+
+      issue.save
+
+      # Create a system note to record that time was added via commit
+      SystemNoteService.change_time_spent(issue, issue.project, author)
+    end
   end
 
   def close_issues(project, user, author, commit, issues)
