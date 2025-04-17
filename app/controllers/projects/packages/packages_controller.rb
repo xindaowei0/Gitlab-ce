@@ -12,7 +12,14 @@ module Projects
 
       # The show action renders index to allow frontend routing to work on page refresh
       def show
+        @id = package_params[:id]
         render :index
+      end
+
+      private
+
+      def package_params
+        params.permit(:id)
       end
     end
   end
