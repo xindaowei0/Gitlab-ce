@@ -93,9 +93,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -252,7 +253,7 @@ export default {
     :work-item-iid="workItemIid"
     :is-resolving="isResolving"
     :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-    :uploads-path="uploadsPath"
+    :is-group-work-item="isGroupWorkItem"
     @startEditing="$emit('startEditing')"
     @resolve="resolveDiscussion"
     @startReplying="showReplyForm"
@@ -288,7 +289,7 @@ export default {
                   :is-discussion-resolvable="isDiscussionResolvable"
                   :is-resolving="isResolving"
                   :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-                  :uploads-path="uploadsPath"
+                  :is-group-work-item="isGroupWorkItem"
                   @startReplying="showReplyForm"
                   @startEditing="$emit('startEditing')"
                   @deleteNote="$emit('deleteNote', note)"
@@ -324,7 +325,7 @@ export default {
                         :is-discussion-resolvable="isDiscussionResolvable"
                         :is-resolving="isResolving"
                         :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-                        :uploads-path="uploadsPath"
+                        :is-group-work-item="isGroupWorkItem"
                         @startReplying="showReplyForm"
                         @deleteNote="$emit('deleteNote', reply)"
                         @reportAbuse="$emit('reportAbuse', reply)"
@@ -360,7 +361,7 @@ export default {
                       :is-resolving="isResolving"
                       :has-replies="hasReplies"
                       :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-                      :uploads-path="uploadsPath"
+                      :is-group-work-item="isGroupWorkItem"
                       @startReplying="showReplyForm"
                       @cancelEditing="hideReplyForm"
                       @replied="onReplied"

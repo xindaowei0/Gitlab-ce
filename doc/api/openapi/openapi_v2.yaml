@@ -31820,12 +31820,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -31842,6 +31836,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -32303,12 +32303,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -32325,6 +32319,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -36163,11 +36163,6 @@ paths:
         - embedding
         - geo
         required: false
-      - in: query
-        name: job_class_name
-        description: Filter migrations by job class name.
-        type: string
-        required: false
       responses:
         '200':
           description: Get the list of batched background migrations
@@ -39768,12 +39763,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -39790,6 +39779,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -40099,12 +40094,6 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Date when the project was marked for deletion
-        type: string
-        format: date
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -40121,6 +40110,12 @@ paths:
         description: Include hidden projects. Can only be set by admins
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the project was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -43589,8 +43584,6 @@ definitions:
             type: string
           uploads_size:
             type: string
-      marked_for_deletion_on:
-        type: string
       root_storage_statistics:
         "$ref": "#/definitions/API_Entities_Namespace_RootStorageStatistics"
       ldap_cn:
@@ -43602,6 +43595,8 @@ definitions:
       saml_group_links:
         "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
+        type: string
+      marked_for_deletion_on:
         type: string
       wiki_access_level:
         type: string
@@ -44236,8 +44231,6 @@ definitions:
             type: string
           uploads_size:
             type: string
-      marked_for_deletion_on:
-        type: string
       root_storage_statistics:
         "$ref": "#/definitions/API_Entities_Namespace_RootStorageStatistics"
       ldap_cn:
@@ -44249,6 +44242,8 @@ definitions:
       saml_group_links:
         "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
+        type: string
+      marked_for_deletion_on:
         type: string
       wiki_access_level:
         type: string

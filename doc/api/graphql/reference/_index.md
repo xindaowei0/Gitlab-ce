@@ -336,10 +336,9 @@ Returns [`BlobSearch`](#blobsearch).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="queryblobsearchchunkcount"></a>`chunkCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Maximum chunks per file. |
-| <a id="queryblobsearchexcludeforks"></a>`excludeForks` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.11. **Status**: Experiment. Excludes forked projects in the search. Always false for project search. |
 | <a id="queryblobsearchgroupid"></a>`groupId` {{< icon name="warning-solid" >}} | [`GroupID`](#groupid) | **Introduced** in GitLab 17.2. **Status**: Experiment. Group to search in. |
 | <a id="queryblobsearchincludearchived"></a>`includeArchived` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.7. **Status**: Experiment. Includes archived projects in the search. Always true for project search. Default is false. |
-| <a id="queryblobsearchincludeforked"></a>`includeForked` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.7. **Status**: Experiment. Includes forked projects in the search. Always true for project search. Not available for global search. |
+| <a id="queryblobsearchincludeforked"></a>`includeForked` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 17.7. **Status**: Experiment. Includes forked projects in the search. Always true for project search. Not available for global search. Default is false. |
 | <a id="queryblobsearchpage"></a>`page` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Page number to fetch the results. |
 | <a id="queryblobsearchperpage"></a>`perPage` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Number of results per page. |
 | <a id="queryblobsearchprojectid"></a>`projectId` {{< icon name="warning-solid" >}} | [`ProjectID`](#projectid) | **Introduced** in GitLab 17.2. **Status**: Experiment. Project to search in. |
@@ -909,7 +908,7 @@ Returns [`Iteration`](#iteration).
 
 All jobs on this GitLab instance. Returns an empty result for users without administrator access.
 
-Returns [`CiJobInterfaceConnection`](#cijobinterfaceconnection).
+Returns [`CiJobConnection`](#cijobconnection).
 
 This field returns a [connection](#connections). It accepts the
 four standard [pagination arguments](#pagination-arguments):
@@ -14107,43 +14106,6 @@ The edge type for [`CiJob`](#cijob).
 | <a id="cijobedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="cijobedgenode"></a>`node` | [`CiJob`](#cijob) | The item at the end of the edge. |
 
-#### `CiJobInterfaceConnection`
-
-The connection type for [`CiJobInterface`](#cijobinterface).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceconnectionedges"></a>`edges` | [`[CiJobInterfaceEdge]`](#cijobinterfaceedge) | A list of edges. |
-| <a id="cijobinterfaceconnectionnodes"></a>`nodes` | [`[CiJobInterface]`](#cijobinterface) | A list of nodes. |
-| <a id="cijobinterfaceconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-##### Fields with arguments
-
-###### `CiJobInterfaceConnection.count`
-
-Limited count of collection. Returns limit + 1 for counts greater than the limit.
-
-Returns [`Int!`](#int).
-
-####### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceconnectioncountlimit"></a>`limit` | [`Int`](#int) | Limit value to be applied to the count query. Default is 1000. |
-
-#### `CiJobInterfaceEdge`
-
-The edge type for [`CiJobInterface`](#cijobinterface).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="cijobinterfaceedgenode"></a>`node` | [`CiJobInterface`](#cijobinterface) | The item at the end of the edge. |
-
 #### `CiJobTokenAccessibleGroupConnection`
 
 The connection type for [`CiJobTokenAccessibleGroup`](#cijobtokenaccessiblegroup).
@@ -22702,58 +22664,6 @@ CI/CD variables for a GitLab instance.
 | <a id="cijobartifactname"></a>`name` | [`String`](#string) | File name of the artifact. |
 | <a id="cijobartifactsize"></a>`size` | [`BigInt!`](#bigint) | Size of the artifact in bytes. |
 
-### `CiJobMinimalAccess`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobminimalaccessactive"></a>`active` | [`Boolean!`](#boolean) | Indicates the job is active. |
-| <a id="cijobminimalaccessallowfailure"></a>`allowFailure` | [`Boolean!`](#boolean) | Whether the job is allowed to fail. |
-| <a id="cijobminimalaccessartifacts"></a>`artifacts` | [`CiJobArtifactConnection`](#cijobartifactconnection) | Artifacts generated by the job. (see [Connections](#connections)) |
-| <a id="cijobminimalaccessbrowseartifactspath"></a>`browseArtifactsPath` | [`String`](#string) | URL for browsing the artifact's archive. |
-| <a id="cijobminimalaccesscanplayjob"></a>`canPlayJob` | [`Boolean`](#boolean) | Indicates whether the current user can play the job. |
-| <a id="cijobminimalaccesscancelable"></a>`cancelable` | [`Boolean`](#boolean) | Indicates the job can be canceled. |
-| <a id="cijobminimalaccesscommitpath"></a>`commitPath` | [`String`](#string) | Path to the commit that triggered the job. |
-| <a id="cijobminimalaccesscoverage"></a>`coverage` | [`Float`](#float) | Coverage level of the job. |
-| <a id="cijobminimalaccesscreatedat"></a>`createdAt` | [`Time`](#time) | When the job was created. |
-| <a id="cijobminimalaccesscreatedbytag"></a>`createdByTag` | [`Boolean!`](#boolean) | Whether the job was created by a tag. |
-| <a id="cijobminimalaccessdetailedstatus"></a>`detailedStatus` | [`DetailedStatus`](#detailedstatus) | Detailed status of the job. |
-| <a id="cijobminimalaccessduration"></a>`duration` | [`Int`](#int) | Duration of the job in seconds. |
-| <a id="cijobminimalaccesserasedat"></a>`erasedAt` | [`Time`](#time) | When the job was erased. |
-| <a id="cijobminimalaccessexitcode"></a>`exitCode` | [`Int`](#int) | Exit code of the job. Available for jobs that started after upgrading to GitLab 16.10 and failed with an exit code. |
-| <a id="cijobminimalaccessfailuremessage"></a>`failureMessage` | [`String`](#string) | Message on why the job failed. |
-| <a id="cijobminimalaccessfinishedat"></a>`finishedAt` | [`Time`](#time) | When a job has finished running. |
-| <a id="cijobminimalaccessid"></a>`id` | [`JobID`](#jobid) | ID of the job. |
-| <a id="cijobminimalaccesskind"></a>`kind` | [`CiJobKind`](#cijobkind) | Indicates the type of job. |
-| <a id="cijobminimalaccessmanualjob"></a>`manualJob` | [`Boolean`](#boolean) | Whether the job has a manual action. |
-| <a id="cijobminimalaccessname"></a>`name` | [`String`](#string) | Name of the job. |
-| <a id="cijobminimalaccesspipeline"></a>`pipeline` | [`PipelineInterface`](#pipelineinterface) | Pipeline the job belongs to. |
-| <a id="cijobminimalaccessplaypath"></a>`playPath` | [`String`](#string) | Play path of the job. |
-| <a id="cijobminimalaccessplayable"></a>`playable` | [`Boolean`](#boolean) | Indicates the job can be played. |
-| <a id="cijobminimalaccessproject"></a>`project` | [`ProjectInterface`](#projectinterface) | Project that the job belongs to. |
-| <a id="cijobminimalaccessqueuedat"></a>`queuedAt` | [`Time`](#time) | When the job was enqueued and marked as pending. |
-| <a id="cijobminimalaccessqueuedduration"></a>`queuedDuration` | [`Duration`](#duration) | How long the job was enqueued before starting. |
-| <a id="cijobminimalaccessrefname"></a>`refName` | [`String`](#string) | Ref name of the job. |
-| <a id="cijobminimalaccessrefpath"></a>`refPath` | [`String`](#string) | Path to the ref. |
-| <a id="cijobminimalaccessretried"></a>`retried` | [`Boolean`](#boolean) | Indicates that the job has been retried. |
-| <a id="cijobminimalaccessretryable"></a>`retryable` | [`Boolean`](#boolean) | Indicates the job can be retried. |
-| <a id="cijobminimalaccessrunner"></a>`runner` | [`CiRunner`](#cirunner) | Runner assigned to execute the job. |
-| <a id="cijobminimalaccessscheduled"></a>`scheduled` | [`Boolean`](#boolean) | Indicates the job is scheduled. |
-| <a id="cijobminimalaccessscheduledat"></a>`scheduledAt` | [`Time`](#time) | Schedule for the build. |
-| <a id="cijobminimalaccessschedulingtype"></a>`schedulingType` | [`String`](#string) | Type of job scheduling. Value is `dag` if the job uses the `needs` keyword, and `stage` otherwise. |
-| <a id="cijobminimalaccessshortsha"></a>`shortSha` | [`String!`](#string) | Short SHA1 ID of the commit. |
-| <a id="cijobminimalaccesssource"></a>`source` | [`String`](#string) | Policy or action that initiated the job. If not set, the value is inherited from the pipeline. |
-| <a id="cijobminimalaccessstage"></a>`stage` | [`CiStage`](#cistage) | Stage of the job. |
-| <a id="cijobminimalaccessstartedat"></a>`startedAt` | [`Time`](#time) | When the job was started. |
-| <a id="cijobminimalaccessstatus"></a>`status` | [`CiJobStatus`](#cijobstatus) | Status of the job. |
-| <a id="cijobminimalaccessstuck"></a>`stuck` | [`Boolean!`](#boolean) | Indicates the job is stuck. |
-| <a id="cijobminimalaccesstags"></a>`tags` | [`[String!]`](#string) | Tags for the current job. |
-| <a id="cijobminimalaccesstrace"></a>`trace` | [`CiJobTrace`](#cijobtrace) | Trace generated by the job. |
-| <a id="cijobminimalaccesstriggered"></a>`triggered` | [`Boolean`](#boolean) | Whether the job was triggered. |
-| <a id="cijobminimalaccessuserpermissions"></a>`userPermissions` | [`JobPermissions`](#jobpermissions) | Permissions for the current user on the job. |
-| <a id="cijobminimalaccesswebpath"></a>`webPath` | [`String`](#string) | Web path of the job. |
-
 ### `CiJobTokenAccessibleGroup`
 
 Group that can access the current project by authenticating with a CI/CD job token.
@@ -23004,7 +22914,7 @@ Returns [`Int`](#int).
 
 Jobs assigned to the runner. This field can only be resolved for one runner in any single request.
 
-Returns [`CiJobInterfaceConnection`](#cijobinterfaceconnection).
+Returns [`CiJobConnection`](#cijobconnection).
 
 This field returns a [connection](#connections). It accepts the
 four standard [pagination arguments](#pagination-arguments):
@@ -39204,7 +39114,7 @@ Representing a to-do entry.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="treeblobs"></a>`blobs` | [`BlobConnection!`](#blobconnection) | Blobs of the tree. (see [Connections](#connections)) |
-| <a id="treepermalinkpath"></a>`permalinkPath` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.11. **Status**: Experiment. Web path to tree permalink. The `permalinkPath` field returns a string that represents the web path to a specific version of a directory, identified by its commit SHA. Use this path to create permanent links to directories at specific points in your repository's history. |
+| <a id="treepermalinkpath"></a>`permalinkPath` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.11. **Status**: Experiment. Web path to tree permalink. |
 | <a id="treesubmodules"></a>`submodules` | [`SubmoduleConnection!`](#submoduleconnection) | Sub-modules of the tree. (see [Connections](#connections)) |
 | <a id="treetrees"></a>`trees` | [`TreeEntryConnection!`](#treeentryconnection) | Trees of the tree. (see [Connections](#connections)) |
 
@@ -47179,63 +47089,6 @@ Implementations:
 | <a id="basenoteinterfaceresolvedby"></a>`resolvedBy` | [`UserCore`](#usercore) | User who resolved the object. |
 | <a id="basenoteinterfaceupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of the note's last activity. |
 | <a id="basenoteinterfaceurl"></a>`url` | [`String`](#string) | URL to view the note in the Web UI. |
-
-#### `CiJobInterface`
-
-Implementations:
-
-- [`CiJob`](#cijob)
-- [`CiJobMinimalAccess`](#cijobminimalaccess)
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobinterfaceactive"></a>`active` | [`Boolean`](#boolean) | Indicates the job is active. |
-| <a id="cijobinterfaceallowfailure"></a>`allowFailure` | [`Boolean`](#boolean) | Whether the job is allowed to fail. |
-| <a id="cijobinterfaceartifacts"></a>`artifacts` | [`CiJobArtifactConnection`](#cijobartifactconnection) | Artifacts generated by the job. (see [Connections](#connections)) |
-| <a id="cijobinterfacebrowseartifactspath"></a>`browseArtifactsPath` | [`String`](#string) | URL for browsing the artifact's archive. |
-| <a id="cijobinterfacecanplayjob"></a>`canPlayJob` | [`Boolean`](#boolean) | Indicates whether the current user can play the job. |
-| <a id="cijobinterfacecancelable"></a>`cancelable` | [`Boolean`](#boolean) | Indicates the job can be canceled. |
-| <a id="cijobinterfacecommitpath"></a>`commitPath` | [`String`](#string) | Path to the commit that triggered the job. |
-| <a id="cijobinterfacecoverage"></a>`coverage` | [`Float`](#float) | Coverage level of the job. |
-| <a id="cijobinterfacecreatedat"></a>`createdAt` | [`Time`](#time) | When the job was created. |
-| <a id="cijobinterfacecreatedbytag"></a>`createdByTag` | [`Boolean`](#boolean) | Whether the job was created by a tag. |
-| <a id="cijobinterfacedetailedstatus"></a>`detailedStatus` | [`DetailedStatus`](#detailedstatus) | Detailed status of the job. |
-| <a id="cijobinterfaceduration"></a>`duration` | [`Int`](#int) | Duration of the job in seconds. |
-| <a id="cijobinterfaceerasedat"></a>`erasedAt` | [`Time`](#time) | When the job was erased. |
-| <a id="cijobinterfaceexitcode"></a>`exitCode` | [`Int`](#int) | Exit code of the job. Available for jobs that started after upgrading to GitLab 16.10 and failed with an exit code. |
-| <a id="cijobinterfacefailuremessage"></a>`failureMessage` | [`String`](#string) | Message on why the job failed. |
-| <a id="cijobinterfacefinishedat"></a>`finishedAt` | [`Time`](#time) | When a job has finished running. |
-| <a id="cijobinterfaceid"></a>`id` | [`JobID`](#jobid) | ID of the job. |
-| <a id="cijobinterfacekind"></a>`kind` | [`CiJobKind`](#cijobkind) | Indicates the type of job. |
-| <a id="cijobinterfacemanualjob"></a>`manualJob` | [`Boolean`](#boolean) | Whether the job has a manual action. |
-| <a id="cijobinterfacename"></a>`name` | [`String`](#string) | Name of the job. |
-| <a id="cijobinterfacepipeline"></a>`pipeline` | [`PipelineInterface`](#pipelineinterface) | Pipeline the job belongs to. |
-| <a id="cijobinterfaceplaypath"></a>`playPath` | [`String`](#string) | Play path of the job. |
-| <a id="cijobinterfaceplayable"></a>`playable` | [`Boolean`](#boolean) | Indicates the job can be played. |
-| <a id="cijobinterfaceproject"></a>`project` | [`ProjectInterface`](#projectinterface) | Project that the job belongs to. |
-| <a id="cijobinterfacequeuedat"></a>`queuedAt` | [`Time`](#time) | When the job was enqueued and marked as pending. |
-| <a id="cijobinterfacequeuedduration"></a>`queuedDuration` | [`Duration`](#duration) | How long the job was enqueued before starting. |
-| <a id="cijobinterfacerefname"></a>`refName` | [`String`](#string) | Ref name of the job. |
-| <a id="cijobinterfacerefpath"></a>`refPath` | [`String`](#string) | Path to the ref. |
-| <a id="cijobinterfaceretried"></a>`retried` | [`Boolean`](#boolean) | Indicates that the job has been retried. |
-| <a id="cijobinterfaceretryable"></a>`retryable` | [`Boolean`](#boolean) | Indicates the job can be retried. |
-| <a id="cijobinterfacerunner"></a>`runner` | [`CiRunner`](#cirunner) | Runner assigned to execute the job. |
-| <a id="cijobinterfacescheduled"></a>`scheduled` | [`Boolean`](#boolean) | Indicates the job is scheduled. |
-| <a id="cijobinterfacescheduledat"></a>`scheduledAt` | [`Time`](#time) | Schedule for the build. |
-| <a id="cijobinterfaceschedulingtype"></a>`schedulingType` | [`String`](#string) | Type of job scheduling. Value is `dag` if the job uses the `needs` keyword, and `stage` otherwise. |
-| <a id="cijobinterfaceshortsha"></a>`shortSha` | [`String`](#string) | Short SHA1 ID of the commit. |
-| <a id="cijobinterfacesource"></a>`source` | [`String`](#string) | Policy or action that initiated the job. If not set, the value is inherited from the pipeline. |
-| <a id="cijobinterfacestage"></a>`stage` | [`CiStage`](#cistage) | Stage of the job. |
-| <a id="cijobinterfacestartedat"></a>`startedAt` | [`Time`](#time) | When the job was started. |
-| <a id="cijobinterfacestatus"></a>`status` | [`CiJobStatus`](#cijobstatus) | Status of the job. |
-| <a id="cijobinterfacestuck"></a>`stuck` | [`Boolean`](#boolean) | Indicates the job is stuck. |
-| <a id="cijobinterfacetags"></a>`tags` | [`[String!]`](#string) | Tags for the current job. |
-| <a id="cijobinterfacetrace"></a>`trace` | [`CiJobTrace`](#cijobtrace) | Trace generated by the job. |
-| <a id="cijobinterfacetriggered"></a>`triggered` | [`Boolean`](#boolean) | Whether the job was triggered. |
-| <a id="cijobinterfaceuserpermissions"></a>`userPermissions` | [`JobPermissions`](#jobpermissions) | Permissions for the current user on the job. |
-| <a id="cijobinterfacewebpath"></a>`webPath` | [`String`](#string) | Web path of the job. |
 
 #### `CiVariable`
 
