@@ -3,9 +3,9 @@ import { formatGroup } from 'ee_else_ce/groups/your_work/graphql/utils';
 
 export const resolvers = (endpoint) => ({
   Query: {
-    async groups(_, { search: filter, sort, parentId }) {
+    async groups(_, { search: filter, sort }) {
       const { data } = await axios.get(endpoint, {
-        params: { filter, sort, parent_id: parentId },
+        params: { filter, sort },
       });
 
       return {
