@@ -111,7 +111,7 @@ module ClickHouse
       ActiveSupport::Notifications.instrument('sql.click_house', { query: query, database: database }) do |instrument|
         # Use a multipart POST request where the placeholders are sent with the param_ prefix
         # See: https://github.com/ClickHouse/ClickHouse/issues/8842
-        query_with_params = query.placeholders.transform_keys { |key| "param_#{key}" }
+        query_with_params = query.prepared_placeholders.transform_keys { |key| "param_#{key}" }
         query_with_params['query'] = query.to_sql
 
         response = configuration.http_post_proc.call(
