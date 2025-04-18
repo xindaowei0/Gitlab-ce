@@ -23,6 +23,7 @@ import {
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_TIME_TRACKING,
   WIDGET_TYPE_WEIGHT,
+  WIDGET_TYPE_ITERATION,
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
@@ -89,6 +90,9 @@ export const findHierarchyWidgetChildren = (workItem) =>
 
 export const findHierarchyWidgetAncestors = (workItem) =>
   findHierarchyWidget(workItem)?.ancestors?.nodes || [];
+
+export const findIterationWidget = (workItem) =>
+  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_ITERATION);
 
 export const formatLabelForListbox = (label) => ({
   text: label.title || label.text,
