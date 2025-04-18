@@ -16,7 +16,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     it { is_expected.to have_many(:runner_managers).inverse_of(:runner) }
     it { is_expected.to have_many(:builds) }
-    it { is_expected.to have_one(:last_build).class_name('Ci::Build') }
     it { is_expected.to have_many(:running_builds).inverse_of(:runner) }
 
     it { is_expected.to have_many(:runner_projects).inverse_of(:runner) }
@@ -2436,6 +2435,16 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:runner) { build(:ci_runner, :project, projects: [project]) }
 
       it { is_expected.to be(3) }
+    end
+  end
+
+  describe '#last_build' do
+    it 'returns the last build' do
+      runner = create(:ci_runner)
+      create(:ci_build, runner: runner)
+      last_build = create(:ci_build, runner: runner)
+
+      expect(runner.last_build).to eq(last_build)
     end
   end
 

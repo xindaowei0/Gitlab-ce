@@ -109,7 +109,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:container_expiration_policy) }
     it { is_expected.to have_one(:statistics).class_name('ProjectStatistics') }
     it { is_expected.to have_one(:import_data).class_name('ProjectImportData') }
-    it { is_expected.to have_one(:last_event).class_name('Event') }
     it { is_expected.to have_one(:forked_from_project).through(:fork_network_member) }
     it { is_expected.to have_one(:auto_devops).class_name('ProjectAutoDevops') }
     it { is_expected.to have_one(:error_tracking_setting).class_name('ErrorTracking::ProjectErrorTrackingSetting') }
@@ -9985,6 +9984,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'returns only the OIDs of LFS objects owned by the project' do
       expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
+    end
+  end
+
+  describe '#last_event' do
+    it 'returns the last event (by created_at)' do
+      project = create(:project)
+      last_event = create(:event, project: project, created_at: 1.day.ago)
+      create(:event, project: project, created_at: 3.days.ago)
+
+      expect(project.last_event).to eq(last_event)
     end
   end
 end

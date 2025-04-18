@@ -94,4 +94,14 @@ RSpec.describe ErrorTracking::Error, type: :model do
     it { expect(subject.first_release_version).to eq('db853d7') }
     it { expect(subject.last_release_version).to eq('db853d7') }
   end
+
+  describe '#last_event' do
+    it 'returns the last event' do
+      error = create(:error_tracking_error)
+      create(:error_tracking_error_event, error: error)
+      last_event = create(:error_tracking_error_event, error: error)
+
+      expect(error.last_event).to eq(last_event)
+    end
+  end
 end

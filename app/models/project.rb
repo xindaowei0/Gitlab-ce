@@ -211,7 +211,6 @@ class Project < ApplicationRecord
   has_many :catalog_resource_versions, class_name: 'Ci::Catalog::Resources::Version', inverse_of: :project
   has_many :catalog_resource_sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', inverse_of: :project
 
-  has_one :last_event, -> { order 'events.created_at DESC' }, class_name: 'Event'
   has_many :boards
 
   def self.integration_association_name(name)
@@ -3556,6 +3555,10 @@ class Project < ApplicationRecord
     namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
   end
   strong_memoize_attr :job_token_policies_enabled?
+
+  def last_event
+    events.order(created_at: :desc).first
+  end
 
   private
 

@@ -11,10 +11,6 @@ class ErrorTracking::Error < ApplicationRecord
     -> { order(id: :asc) },
     class_name: 'ErrorTracking::ErrorEvent'
 
-  has_one :last_event,
-    -> { order(id: :desc) },
-    class_name: 'ErrorTracking::ErrorEvent'
-
   scope :for_status, ->(status) { where(status: status) }
 
   validates :project, presence: true
@@ -104,6 +100,10 @@ class ErrorTracking::Error < ApplicationRecord
       first_release_version: first_event&.release,
       last_release_version: last_event&.release
     )
+  end
+
+  def last_event
+    events.last
   end
 
   private

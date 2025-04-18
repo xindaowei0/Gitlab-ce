@@ -108,8 +108,6 @@ module Ci
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
 
-    has_one :last_build, -> { order('id DESC') }, class_name: 'Ci::Build'
-
     belongs_to :creator, class_name: 'User', optional: true
 
     before_save :ensure_token
@@ -571,6 +569,10 @@ module Ci
 
     def partition_id
       self.class.runner_types[runner_type]
+    end
+
+    def last_build
+      builds.last
     end
 
     private
