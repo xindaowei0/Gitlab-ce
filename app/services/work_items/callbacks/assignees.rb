@@ -26,8 +26,7 @@ module WorkItems
       def filter_assignee_ids(assignee_ids)
         assignee_ids = assignee_ids.first(1) unless work_item.allows_multiple_assignees?
 
-        assignees = User.id_in(assignee_ids)
-        assignees.select { |assignee| assignee.can?(:read_work_item, work_item) }.map(&:id)
+        User.id_in(assignee_ids)
       end
     end
   end
