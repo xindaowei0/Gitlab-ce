@@ -2737,7 +2737,6 @@ Instead of:
 ## you can
 
 When possible, start sentences with an active verb instead of **you can**.
-
 For example:
 
 - Use code review analytics to view merge request data.

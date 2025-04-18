@@ -1,5 +1,5 @@
 - title: "Deprecate License Scanning CI/CD artifact report type"
-  removal_milestone: "Cancelled"
+  removal_milestone: "19.0"
   announcement_milestone: "16.9"
   breaking_change: true
   window: 1

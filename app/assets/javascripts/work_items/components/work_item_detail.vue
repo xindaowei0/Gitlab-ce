@@ -580,10 +580,6 @@ export default {
         truncationEnabled: this.truncationEnabled,
       };
     },
-    uploadsPath() {
-      const rootPath = this.workItem?.namespace?.webUrl || '';
-      return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
-    },
   },
   mounted() {
     addShortcutsExtension(ShortcutsWorkItems);
@@ -1008,8 +1004,10 @@ export default {
               />
               <work-item-notifications-widget
                 v-if="newTodoAndNotificationsEnabled"
+                :full-path="workItemFullPath"
                 :work-item-id="workItem.id"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
+                :can-update="canUpdate"
                 @error="updateError = $event"
               />
               <work-item-actions
@@ -1090,7 +1088,6 @@ export default {
                 :without-heading-anchors="isDrawer"
                 :hide-fullscreen-markdown-button="isDrawer"
                 :truncation-enabled="truncationEnabled"
-                :uploads-path="uploadsPath"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"
@@ -1233,8 +1230,7 @@ export default {
 
             <work-item-vulnerabilities
               v-if="showWorkItemVulnerabilities"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
+              :work-item-id="workItem.id"
               data-testid="work-item-vulnerabilities"
             />
 
@@ -1257,7 +1253,6 @@ export default {
               :small-header-style="isModal"
               :parent-id="parentWorkItemId"
               :hide-fullscreen-markdown-button="isDrawer"
-              :uploads-path="uploadsPath"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
               @startEditing="isAddingNotes = true"

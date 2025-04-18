@@ -32,7 +32,6 @@ export const formatGroups = (groups) =>
       userPermissions,
       organizationEditPath: editPath,
       descendantGroupsCount,
-      children,
       ...group
     }) => ({
       ...group,
@@ -45,7 +44,7 @@ export const formatGroups = (groups) =>
       editPath,
       availableActions: availableGroupActions(userPermissions),
       descendantGroupsCount,
-      children: children?.length ? formatGroups(children) : [],
+      children: [],
       childrenLoading: false,
       hasChildren: Boolean(descendantGroupsCount),
     }),
