@@ -124,6 +124,18 @@ module CommitsHelper
     end
   end
 
+  def path_to_browse_file_or_directory(project)
+    return unless current_controller?(:commits)
+
+    if @path.blank?
+      project_tree_path(project, @ref)
+    elsif commit_blob.present?
+      project_blob_path(project, tree_join(@ref, @path))
+    elsif @path.present?
+      project_tree_path(project, tree_join(@ref, @path))
+    end
+  end
+
   def commit_options_dropdown_data(project, commit)
     can_collaborate = current_user && can_collaborate_with_project?(project)
 
