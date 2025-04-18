@@ -35,7 +35,7 @@ module API
           authorize! :read_pipeline_schedule, user_project
 
           schedules = ::Ci::PipelineSchedulesFinder.new(user_project).execute(scope: params[:scope])
-            .preload([:owner, :last_pipeline, :inputs])
+            .preload([:owner, :inputs])
           present paginate(schedules), with: Entities::Ci::PipelineSchedule
         end
         # rubocop: enable CodeReuse/ActiveRecord
@@ -317,7 +317,7 @@ module API
           @pipeline_schedule ||=
             user_project
               .pipeline_schedules
-              .preload(:owner, :last_pipeline)
+              .preload(:owner)
               .find_by(id: params.delete(:pipeline_schedule_id)).tap do |pipeline_schedule|
                 unless can?(current_user, :read_pipeline_schedule, pipeline_schedule)
                   not_found!('Pipeline Schedule')
