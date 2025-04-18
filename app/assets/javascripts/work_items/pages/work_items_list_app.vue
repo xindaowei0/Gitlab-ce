@@ -1,5 +1,11 @@
 <script>
-import { GlButton, GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
+import {
+  GlButton,
+  GlFilteredSearchToken,
+  GlLoadingIcon,
+  GlDisclosureDropdownItem,
+  GlDisclosureDropdown,
+} from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
@@ -127,6 +133,8 @@ export default {
     EmptyStateWithoutAnyIssues,
     CreateWorkItemModal,
     LocalBoard,
+    GlDisclosureDropdown,
+    GlDisclosureDropdownItem,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -140,6 +148,7 @@ export default {
     'isSignedIn',
     'workItemType',
     'hasIssueDateFilterFeature',
+    'projectImportJiraPath',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -556,6 +565,12 @@ export default {
     preselectedWorkItemType() {
       return this.isEpicsList ? WORK_ITEM_TYPE_ENUM_EPIC : WORK_ITEM_TYPE_ENUM_ISSUE;
     },
+    importFromJIRA() {
+      return {
+        text: __('Import from Jira'),
+        href: this.projectImportJiraPath,
+      };
+    },
   },
   watch: {
     eeWorkItemUpdateCount() {
@@ -876,6 +891,22 @@ export default {
             @click="showLocalBoard = true"
             >{{ __('Launch board') }}</gl-button
           >
+          <gl-disclosure-dropdown
+            v-gl-tooltip.hover="__('Actions')"
+            category="tertiary"
+            icon="ellipsis_v"
+            no-caret
+            :toggle-text="__('Actions')"
+            text-sr-only
+            data-testid="work-items-list-more-actions-dropdown"
+            toggle-class="!gl-m-0 gl-h-full"
+            class="!gl-w-7"
+          >
+            <gl-disclosure-dropdown-item
+              data-testid="import-from-jira-link"
+              :item="importFromJIRA"
+            />
+          </gl-disclosure-dropdown>
           <slot name="nav-actions"> </slot>
         </template>
 

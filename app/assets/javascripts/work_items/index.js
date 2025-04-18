@@ -60,6 +60,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     newProjectPath,
     hasIssueDateFilterFeature,
     timeTrackingLimitToHours,
+    projectImportJiraPath,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -149,6 +150,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       newProjectPath,
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
+      projectImportJiraPath,
     },
     mounted() {
       performanceMarkAndMeasure({
