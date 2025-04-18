@@ -2,7 +2,7 @@
 
 = render Pajamas::AlertComponent.new(title: _('Check your sign-up restrictions'),
   variant: :warning,
-  alert_options: { class: 'js-registration-enabled-callout',
+  alert_options: { class: 'js-persistent-callout',
                    data: { feature_id: Users::CalloutsHelper::REGISTRATION_ENABLED_CALLOUT,
                            dismiss_endpoint: callouts_path }},
   close_button_options: { data: { testid: 'close-registration-enabled-callout' }}) do |c|
