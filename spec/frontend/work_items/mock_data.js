@@ -999,10 +999,13 @@ export const workItemDevelopmentMRNodes = [
       headPipeline: null,
       milestone: null,
       project: {
-        name: 'My Project',
+        name: 'Flight',
         id: 'gid://gitlab/Project/1',
-        path: 'my-project',
-        fullPath: 'top-group/subgroup/my-project',
+        path: 'flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1040,7 +1043,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1068,7 +1074,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1096,7 +1105,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1134,7 +1146,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -5403,7 +5418,6 @@ export const groupWorkItemsQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            hidden: true,
             namespace: {
               id: 'full-path-epic-id',
               fullPath: 'full-path',
@@ -5458,7 +5472,6 @@ export const groupWorkItemsQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            hidden: true,
             namespace: {
               id: 'full-path-epic-id',
               fullPath: 'full-path',

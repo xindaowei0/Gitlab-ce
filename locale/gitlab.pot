@@ -96,11 +96,6 @@ msgid_plural "%d Approvals"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d Artifact"
-msgid_plural "%d Artifacts"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d Module"
 msgid_plural "%d Modules"
 msgstr[0] ""
@@ -636,7 +631,7 @@ msgstr ""
 msgid "%{author} commented %{time}"
 msgstr ""
 
-msgid "%{author} has created a merge request that you can approve."
+msgid "%{author} has added you as an approver."
 msgstr ""
 
 msgid "%{author} requested to merge %{source_branch} %{copy_button} into %{target_branch} %{target_copy_button} %{created_at}"
@@ -1444,7 +1439,7 @@ msgstr ""
 msgid "%{strongStart}Tip:%{strongEnd} You can also %{linkStart}check out with merge request ID%{linkEnd}."
 msgstr ""
 
-msgid "%{strong_start}%{author}%{strong_end} has created a merge request that you can approve."
+msgid "%{strong_start}%{author}%{strong_end} has added you as an approver."
 msgstr ""
 
 msgid "%{strong_start}%{branch_count}%{strong_end} Branch"
@@ -3681,6 +3676,9 @@ msgstr ""
 msgid "Add new key"
 msgstr ""
 
+msgid "Add new pipeline subscription"
+msgstr ""
+
 msgid "Add new pipeline trigger token"
 msgstr ""
 
@@ -3927,6 +3925,9 @@ msgid "AdherenceReport|We are replacing the standards adherence report with the 
 msgstr ""
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
+msgstr ""
+
+msgid "Admin Area &gt; GitLab Duo"
 msgstr ""
 
 msgid "Admin Mode"
@@ -4931,9 +4932,6 @@ msgstr ""
 msgid "AdminUsers|Access level"
 msgstr ""
 
-msgid "AdminUsers|Access summary for %{userType} user"
-msgstr ""
-
 msgid "AdminUsers|Access the API"
 msgstr ""
 
@@ -4992,9 +4990,6 @@ msgid "AdminUsers|Ban user %{username}?"
 msgstr ""
 
 msgid "AdminUsers|Banned"
-msgstr ""
-
-msgid "AdminUsers|Based on member role in groups and projects. %{linkStart}Learn more about member roles.%{linkEnd}"
 msgstr ""
 
 msgid "AdminUsers|Be added to groups and projects"
@@ -5120,13 +5115,7 @@ msgstr ""
 msgid "AdminUsers|Full access to all groups, projects, users, features, and the Admin area. You cannot remove your own administrator access."
 msgstr ""
 
-msgid "AdminUsers|Full read and write access."
-msgstr ""
-
 msgid "AdminUsers|Group Managed Account"
-msgstr ""
-
-msgid "AdminUsers|Groups and project settings"
 msgstr ""
 
 msgid "AdminUsers|Here are some helpful links to help you manage your instance:"
@@ -5168,16 +5157,10 @@ msgstr ""
 msgid "AdminUsers|Manage (accept/reject) pending user sign ups"
 msgstr ""
 
-msgid "AdminUsers|May be directly added to groups and projects. %{linkStart}Learn more about auditor role.%{linkEnd}"
-msgstr ""
-
 msgid "AdminUsers|Name not matching"
 msgstr ""
 
 msgid "AdminUsers|New user"
-msgstr ""
-
-msgid "AdminUsers|No access."
 msgstr ""
 
 msgid "AdminUsers|Owned groups will be left"
@@ -5207,9 +5190,6 @@ msgstr ""
 msgid "AdminUsers|Reactivating a user will:"
 msgstr ""
 
-msgid "AdminUsers|Read access to all groups and projects."
-msgstr ""
-
 msgid "AdminUsers|Read-only access to all groups and projects. No access to the Admin area by default."
 msgstr ""
 
@@ -5228,16 +5208,10 @@ msgstr ""
 msgid "AdminUsers|Rejected users:"
 msgstr ""
 
-msgid "AdminUsers|Requires at least Maintainer role in specific groups and projects."
-msgstr ""
-
 msgid "AdminUsers|Reset link will be generated and sent to the user. User will be forced to set the password on first sign in."
 msgstr ""
 
 msgid "AdminUsers|Restore user access to the account, including web, Git and API."
-msgstr ""
-
-msgid "AdminUsers|Review and set Admin area access with a custom admin role."
 msgstr ""
 
 msgid "AdminUsers|Role Promotions"
@@ -5762,6 +5736,9 @@ msgstr ""
 msgid "AiPowered|GitLab Duo seat assignment is now located in GitLab Duo settings."
 msgstr ""
 
+msgid "AiPowered|GitLab Duo settings have moved"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo with Amazon Q"
 msgstr ""
 
@@ -5805,6 +5782,9 @@ msgid "AiPowered|Specify how code completion requests are sent to the AI gateway
 msgstr ""
 
 msgid "AiPowered|Start date: %{startDate}"
+msgstr ""
+
+msgid "AiPowered|To make it easier to configure GitLab Duo, the settings have moved to a more visible location. To access them, go to "
 msgstr ""
 
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
@@ -6453,12 +6433,6 @@ msgstr ""
 msgid "Amazon Q connectivity check failed: %{message}"
 msgstr ""
 
-msgid "Amazon Q could not call your GitLab instance. Please review your configuration and try again. Detail: %{error}"
-msgstr ""
-
-msgid "Amazon Q successfully received the callback request from your GitLab instance."
-msgstr ""
-
 msgid "AmazonQ|Active cloud connector token not found."
 msgstr ""
 
@@ -6514,9 +6488,6 @@ msgid "AmazonQ|Copy to clipboard"
 msgstr ""
 
 msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions"
-msgstr ""
-
-msgid "AmazonQ|Create an Amazon Q Developer profile in the %{linkStart}Amazon Q Developer console.%{linkEnd}"
 msgstr ""
 
 msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
@@ -6769,9 +6740,6 @@ msgid "An error occurred loading the project counts."
 msgstr ""
 
 msgid "An error occurred loading the projects. Please refresh the page to try again."
-msgstr ""
-
-msgid "An error occurred loading the tab counts."
 msgstr ""
 
 msgid "An error occurred previewing the blob"
@@ -8973,6 +8941,9 @@ msgid "Authenticate"
 msgstr ""
 
 msgid "Authenticate user SSH keys without requiring additional configuration. Performance of GitLab can be improved by using the GitLab database instead. %{link_start}How do I configure authentication using the GitLab database? %{link_end}"
+msgstr ""
+
+msgid "Authenticate with Docker Hub"
 msgstr ""
 
 msgid "Authenticate with GitHub"
@@ -11581,9 +11552,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Allow composite identities to run pipelines"
-msgstr ""
-
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
@@ -11639,9 +11607,6 @@ msgid "CICD|Continuous deployment to production"
 msgstr ""
 
 msgid "CICD|Continuous deployment to production using timed incremental rollout"
-msgstr ""
-
-msgid "CICD|Controls whether AI agents can automatically run pipelines. When disabled, pipelines triggered by AI agents will require manual review and execution by a human user."
 msgstr ""
 
 msgid "CICD|Default (user membership and role)"
@@ -12434,6 +12399,9 @@ msgid "Checking branch validity…"
 msgstr ""
 
 msgid "Checking group path availability…"
+msgstr ""
+
+msgid "Checking if %{message} failed: %{error}"
 msgstr ""
 
 msgid "Checking if merge request can be merged…"
@@ -13504,6 +13472,9 @@ msgstr ""
 msgid "ClusterAgents|%{agentName} successfully created."
 msgstr ""
 
+msgid "ClusterAgents|%{linkStart}View the documentation%{linkEnd} for advanced installation. Ensure you have your access token available."
+msgstr ""
+
 msgid "ClusterAgents|%{name} successfully deleted"
 msgstr ""
 
@@ -13529,6 +13500,9 @@ msgid "ClusterAgents|%{tokenName} revoked"
 msgstr ""
 
 msgid "ClusterAgents|Access tokens"
+msgstr ""
+
+msgid "ClusterAgents|Advanced installation methods"
 msgstr ""
 
 msgid "ClusterAgents|Agent"
@@ -13723,7 +13697,7 @@ msgstr ""
 msgid "ClusterAgents|If you're %{linkStart}bootstrapping the agent with Flux%{linkEnd}, you can close this dialog."
 msgstr ""
 
-msgid "ClusterAgents|Install using Helm"
+msgid "ClusterAgents|Install using Helm (recommended)"
 msgstr ""
 
 msgid "ClusterAgents|Instance wide settings for the GitLab Agent for Kubernetes."
@@ -14526,9 +14500,6 @@ msgstr ""
 msgid "CodeSuggestions|Get started with GitLab Duo Pro today."
 msgstr ""
 
-msgid "CodeSuggestions|GitLab Duo"
-msgstr ""
-
 msgid "CodeSuggestions|GitLab Duo Enterprise"
 msgstr ""
 
@@ -14742,6 +14713,9 @@ msgid "Collapse settings section"
 msgstr ""
 
 msgid "Collapse sidebar"
+msgstr ""
+
+msgid "Collapses this file (only for you) until it’s changed again."
 msgstr ""
 
 msgid "Collector hostname"
@@ -17376,9 +17350,6 @@ msgstr ""
 msgid "ContainerRegistry|There are no container images stored for this project"
 msgstr ""
 
-msgid "ContainerRegistry|This container image tag cannot be overwritten or deleted."
-msgstr ""
-
 msgid "ContainerRegistry|This field is required."
 msgstr ""
 
@@ -17434,9 +17405,6 @@ msgid "ContainerRegistry|You are about to remove %{item}. Are you sure?"
 msgstr ""
 
 msgid "ContainerRegistry|You can add an image to this registry with the following commands:"
-msgstr ""
-
-msgid "ContainerRegistry|immutable"
 msgstr ""
 
 msgid "ContainerRegistry|index"
@@ -18774,13 +18742,13 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
-msgid "Credentials stored in Amazon Q are valid and functioning correctly."
-msgstr ""
-
 msgid "CredentialsInventory|Deleted user"
 msgstr ""
 
 msgid "CredentialsInventory|Expired"
+msgstr ""
+
+msgid "CredentialsInventory|GPG Keys"
 msgstr ""
 
 msgid "CredentialsInventory|GPG keys"
@@ -19200,9 +19168,6 @@ msgid "CycleAnalytics|Data is collecting and loading."
 msgstr ""
 
 msgid "CycleAnalytics|Date"
-msgstr ""
-
-msgid "CycleAnalytics|Failed to parse default stages."
 msgstr ""
 
 msgid "CycleAnalytics|Failed to parse stage events."
@@ -20850,6 +20815,9 @@ msgid "Delete source branch"
 msgstr ""
 
 msgid "Delete source branch when merge request is accepted."
+msgstr ""
+
+msgid "Delete subscription"
 msgstr ""
 
 msgid "Delete table"
@@ -22505,9 +22473,6 @@ msgstr ""
 msgid "Direction"
 msgstr ""
 
-msgid "Directory locked"
-msgstr ""
-
 msgid "Directory name"
 msgstr ""
 
@@ -22715,6 +22680,9 @@ msgid "Do not include the username in the URL, use the username field below if r
 msgstr ""
 
 msgid "Do you want to remove this deploy key?"
+msgstr ""
+
+msgid "Docker Hub pull rate limits begin April 1, 2025 and might affect CI/CD pipelines that pull Docker images. To prevent pipeline failures, configure the GitLab Dependency Proxy to authenticate with Docker Hub."
 msgstr ""
 
 msgid "Dockerfile"
@@ -23006,6 +22974,18 @@ msgid "DuoChat|GitLab Duo with Amazon Q"
 msgstr ""
 
 msgid "DuoChat|Give feedback"
+msgstr ""
+
+msgid "DuoChat|How do I change my password in GitLab?"
+msgstr ""
+
+msgid "DuoChat|How do I clone a repository?"
+msgstr ""
+
+msgid "DuoChat|How do I create a template?"
+msgstr ""
+
+msgid "DuoChat|How do I fork a project?"
 msgstr ""
 
 msgid "DuoChat|How to use GitLab"
@@ -23448,7 +23428,7 @@ msgstr ""
 msgid "Edit description"
 msgstr ""
 
-msgid "Edit diagram URL and alt text"
+msgid "Edit diagram description"
 msgstr ""
 
 msgid "Edit environment"
@@ -25771,9 +25751,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr ""
 
-msgid "Failed to assign custom admin role. Try again or select a different role."
-msgstr ""
-
 msgid "Failed to assign the framework to project %{project_name}"
 msgstr ""
 
@@ -26369,9 +26346,6 @@ msgstr ""
 msgid "Fetching incoming email"
 msgstr ""
 
-msgid "Field alias must be of type `String`."
-msgstr ""
-
 msgid "File"
 msgstr ""
 
@@ -26406,9 +26380,6 @@ msgid "File hooks are similar to system hooks but are executed as files instead 
 msgstr ""
 
 msgid "File is too big (%{fileSize}MiB). Max filesize: %{maxFileSize}MiB."
-msgstr ""
-
-msgid "File locked"
 msgstr ""
 
 msgid "File mode changed from %{a_mode} to %{b_mode}"
@@ -27040,10 +27011,10 @@ msgstr ""
 msgid "GPG Key ID:"
 msgstr ""
 
-msgid "GPG key mismatch"
+msgid "GPG Keys"
 msgstr ""
 
-msgid "GPG keys"
+msgid "GPG key mismatch"
 msgstr ""
 
 msgid "GPG keys allow you to verify signed commits."
@@ -27926,6 +27897,9 @@ msgstr ""
 msgid "GitLab container registry API not supported"
 msgstr ""
 
+msgid "GitLab credentials used by Amazon Q are valid"
+msgstr ""
+
 msgid "GitLab detected an attempt to sign in to your %{host} account using an incorrect verification code"
 msgstr ""
 
@@ -27948,6 +27922,9 @@ msgid "GitLab group: %{source_link}"
 msgstr ""
 
 msgid "GitLab informs you if a new version is available. %{link_start}What information does GitLab Inc. collect?%{link_end}"
+msgstr ""
+
+msgid "GitLab instance is reachable by Amazon Q"
 msgstr ""
 
 msgid "GitLab is a complete DevOps platform, delivered as a single application, fundamentally changing the way Development, Security, and Ops teams collaborate"
@@ -29646,9 +29623,6 @@ msgstr ""
 msgid "GroupSAML|An error occurred resetting your SCIM token. Please try again."
 msgstr ""
 
-msgid "GroupSAML|Any Provider (Default)"
-msgstr ""
-
 msgid "GroupSAML|Are you sure you want to remove the SAML group link?"
 msgstr ""
 
@@ -29701,9 +29675,6 @@ msgid "GroupSAML|Generate a SCIM token to set up your System for Cross-Domain Id
 msgstr ""
 
 msgid "GroupSAML|Identifier"
-msgstr ""
-
-msgid "GroupSAML|Identity Provider"
 msgstr ""
 
 msgid "GroupSAML|Identity provider single sign-on URL"
@@ -29799,9 +29770,6 @@ msgstr ""
 msgid "GroupSAML|Valid SAML Response"
 msgstr ""
 
-msgid "GroupSAML|When selected, group sync will only occur when both the SAML group name and provider match."
-msgstr ""
-
 msgid "GroupSAML|as %{access_level}"
 msgstr ""
 
@@ -29877,6 +29845,9 @@ msgstr ""
 msgid "GroupSettings|Be careful. Changing a group's parent can have unintended side effects. %{learn_more_link_start}Learn more.%{learn_more_link_end}"
 msgstr ""
 
+msgid "GroupSettings|Building the cache is asynchronous, happens in a background job. The cache invalidation is synchronous with strong consistency guarantees."
+msgstr ""
+
 msgid "GroupSettings|Cannot update the path because there are projects under this group that contain Docker images in their container registry. Please remove the images from your projects first and try again."
 msgstr ""
 
@@ -29926,6 +29897,9 @@ msgid "GroupSettings|Enable JWT format for CI/CD job tokens"
 msgstr ""
 
 msgid "GroupSettings|Enable JWT format for the CI_JOB_TOKEN variable. When disabled, it uses the legacy database format."
+msgstr ""
+
+msgid "GroupSettings|Enable caching of hierarchical objects (subgroups and projects) to improve the performance of group-level features within a large group."
 msgstr ""
 
 msgid "GroupSettings|Enable email notifications"
@@ -30794,9 +30768,6 @@ msgid "Hook execution failed. %{error}"
 msgstr ""
 
 msgid "Horizontal rule"
-msgstr ""
-
-msgid "Hosted runner usage"
 msgstr ""
 
 msgid "Hostname"
@@ -34664,7 +34635,7 @@ msgstr[1] ""
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr ""
 
-msgid "Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the job is still running."
+msgid "Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the runner is unresponsive."
 msgstr ""
 
 msgid "Job|Browse"
@@ -36351,9 +36322,6 @@ msgstr ""
 msgid "Make and review changes in the browser with the Web IDE"
 msgstr ""
 
-msgid "Make changes to the diagram"
-msgstr ""
-
 msgid "Make everyone on your team more productive regardless of their location. GitLab Geo creates read-only mirrors of your GitLab instance so you can reduce the time it takes to clone and fetch large repos."
 msgstr ""
 
@@ -38008,9 +37976,6 @@ msgid "MergeRequest|This description was generated for revision %{revision} usin
 msgstr ""
 
 msgid "MergeRequest|This description was generated using AI"
-msgstr ""
-
-msgid "MergeRequest|Viewed by me"
 msgstr ""
 
 msgid "MergeTopics|%{sourceTopic} will be removed"
@@ -40367,6 +40332,9 @@ msgstr ""
 msgid "No project selected"
 msgstr ""
 
+msgid "No project subscribes to the pipelines in this project."
+msgstr ""
+
 msgid "No projects"
 msgstr ""
 
@@ -40437,9 +40405,6 @@ msgid "No starrers matched your search"
 msgstr ""
 
 msgid "No start date – %{dueDate}"
-msgstr ""
-
-msgid "No status"
 msgstr ""
 
 msgid "No suggestions found"
@@ -40764,16 +40729,10 @@ msgstr ""
 msgid "NotificationEvent|Merge request is reopened"
 msgstr ""
 
-msgid "NotificationEvent|Merge request is set to auto-merge"
-msgstr ""
-
 msgid "NotificationEvent|Merge request receives a push"
 msgstr ""
 
 msgid "NotificationEvent|Merge request reviewers are changed"
-msgstr ""
-
-msgid "NotificationEvent|Merge request you're eligible to approve is created"
 msgstr ""
 
 msgid "NotificationEvent|Merge when pipeline succeeds"
@@ -40827,6 +40786,9 @@ msgstr ""
 msgid "NotificationEvent|Reopen merge request"
 msgstr ""
 
+msgid "NotificationEvent|You are added as an approver on a merge request"
+msgstr ""
+
 msgid "NotificationLevel|Custom"
 msgstr ""
 
@@ -40858,9 +40820,6 @@ msgid "Notifications off"
 msgstr ""
 
 msgid "Notifications on"
-msgstr ""
-
-msgid "Notifications temporarily disabled"
 msgstr ""
 
 msgid "Notifications turned off."
@@ -42041,9 +42000,6 @@ msgstr ""
 msgid "One and only one of %{params} is required"
 msgstr ""
 
-msgid "One and only one of [cn, filter] arguments is required"
-msgstr ""
-
 msgid "One more item"
 msgid_plural "%d more items"
 msgstr[0] ""
@@ -43090,9 +43046,6 @@ msgstr ""
 msgid "PackageRegistry|Gradle Kotlin DSL install command"
 msgstr ""
 
-msgid "PackageRegistry|Group-level"
-msgstr ""
-
 msgid "PackageRegistry|Helm"
 msgstr ""
 
@@ -43135,7 +43088,7 @@ msgstr ""
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr ""
 
-msgid "PackageRegistry|Manually published"
+msgid "PackageRegistry|Manually Published"
 msgstr ""
 
 msgid "PackageRegistry|Maven"
@@ -43210,9 +43163,6 @@ msgid "PackageRegistry|Package registry"
 msgstr ""
 
 msgid "PackageRegistry|Package updated by commit %{link} on branch %{branch}, built by pipeline %{pipeline}, and published to the registry %{datetime}"
-msgstr ""
-
-msgid "PackageRegistry|Packages"
 msgstr ""
 
 msgid "PackageRegistry|Packages and assets cleanup is ready to be executed when the next cleanup job runs."
@@ -43846,6 +43796,9 @@ msgid "Perform code reviews and enhance collaboration with merge requests."
 msgstr ""
 
 msgid "Perform common operations on GitLab project"
+msgstr ""
+
+msgid "Performance"
 msgstr ""
 
 msgid "Performance optimization"
@@ -44550,7 +44503,7 @@ msgstr ""
 msgid "PipelineSubscriptions|Subscription for this project will be removed. Do you want to continue?"
 msgstr ""
 
-msgid "PipelineSubscriptions|Subscription successfully created."
+msgid "PipelineSubscriptions|Subscription successfully added."
 msgstr ""
 
 msgid "PipelineSubscriptions|Subscription successfully deleted."
@@ -47377,6 +47330,9 @@ msgstr ""
 msgid "ProjectQualitySummary|Get insight into the overall percentage of tests in your project that succeed, fail and are skipped."
 msgstr ""
 
+msgid "ProjectQualitySummary|Help us improve this page"
+msgstr ""
+
 msgid "ProjectQualitySummary|Latest pipeline results"
 msgstr ""
 
@@ -47390,6 +47346,9 @@ msgid "ProjectQualitySummary|Learn more about test reports"
 msgstr ""
 
 msgid "ProjectQualitySummary|Measure of how much of your code is covered by tests."
+msgstr ""
+
+msgid "ProjectQualitySummary|Provide feedback"
 msgstr ""
 
 msgid "ProjectQualitySummary|See full report"
@@ -47417,6 +47376,9 @@ msgid "ProjectQualitySummary|Test runs"
 msgstr ""
 
 msgid "ProjectQualitySummary|The percentage of tests that succeed, fail, or are skipped."
+msgstr ""
+
+msgid "ProjectQualitySummary|This page helps you understand the code testing trends for your project. Let us know how we can improve it!"
 msgstr ""
 
 msgid "ProjectQualitySummary|Violations"
@@ -47899,9 +47861,6 @@ msgstr ""
 msgid "ProjectSettings|Publish, store, and view packages in a project."
 msgstr ""
 
-msgid "ProjectSettings|Regex that all merge request titles must match"
-msgstr ""
-
 msgid "ProjectSettings|Relative path:"
 msgstr ""
 
@@ -48032,9 +47991,6 @@ msgid "ProjectSettings|This setting is applied on the server level but has been 
 msgstr ""
 
 msgid "ProjectSettings|This setting will be applied to all projects unless overridden by an admin."
-msgstr ""
-
-msgid "ProjectSettings|Title regex"
 msgstr ""
 
 msgid "ProjectSettings|Topics are publicly visible even on private projects. Do not include sensitive information in topic names. %{linkStart}Learn more%{linkEnd}."
@@ -48867,6 +48823,9 @@ msgstr ""
 msgid "Protected Tag"
 msgstr ""
 
+msgid "Protected Tags"
+msgstr ""
+
 msgid "Protected branches"
 msgstr ""
 
@@ -48939,9 +48898,6 @@ msgstr ""
 msgid "ProtectedBranch|Code owner approval"
 msgstr ""
 
-msgid "ProtectedBranch|Couldn't find any matching branches."
-msgstr ""
-
 msgid "ProtectedBranch|Create wildcard"
 msgstr ""
 
@@ -48967,9 +48923,6 @@ msgid "ProtectedBranch|Learn more."
 msgstr ""
 
 msgid "ProtectedBranch|Manage branch related settings in one area with branch rules."
-msgstr ""
-
-msgid "ProtectedBranch|Matching Branches"
 msgstr ""
 
 msgid "ProtectedBranch|New Protected Tag"
@@ -49253,6 +49206,9 @@ msgid "ProtectedTag|Protected tags"
 msgstr ""
 
 msgid "ProtectedTag|What are protected tags?"
+msgstr ""
+
+msgid "ProtectedTag|default"
 msgstr ""
 
 msgid "Provide Feedback"
@@ -50195,9 +50151,6 @@ msgstr ""
 msgid "Remove iteration"
 msgstr ""
 
-msgid "Remove labels"
-msgstr ""
-
 msgid "Remove license"
 msgstr ""
 
@@ -51135,6 +51088,9 @@ msgstr ""
 msgid "Restrict membership by email domain"
 msgstr ""
 
+msgid "Restrict projects for this runner"
+msgstr ""
+
 msgid "Restricted access"
 msgstr ""
 
@@ -51566,12 +51522,6 @@ msgid "Runners|Architecture"
 msgstr ""
 
 msgid "Runners|Are you sure you want to disable instance runners for %{groupName}?"
-msgstr ""
-
-msgid "Runners|Assign"
-msgstr ""
-
-msgid "Runners|Assign this runner to projects"
 msgstr ""
 
 msgid "Runners|Assigned Group"
@@ -52415,9 +52365,6 @@ msgstr ""
 msgid "Runners|UTC Time"
 msgstr ""
 
-msgid "Runners|Unassign"
-msgstr ""
-
 msgid "Runners|Understand how long it takes for runners to pick up a job. %{linkStart}How is this calculated?%{linkEnd}"
 msgstr ""
 
@@ -53021,9 +52968,6 @@ msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
-msgstr ""
-
-msgid "ScanResultPolicy|Exceptions that do not require approval"
 msgstr ""
 
 msgid "ScanResultPolicy|Exceptions that require approval"
@@ -53691,7 +53635,7 @@ msgstr[1] ""
 msgid "Secrets"
 msgstr ""
 
-msgid "Secrets manager"
+msgid "Secrets represent sensitive information your CI job needs to complete work."
 msgstr ""
 
 msgid "Secrets|Actions"
@@ -53787,9 +53731,6 @@ msgstr ""
 msgid "Secrets|Secrets can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, secrets must be explicitly requested by a job."
 msgstr ""
 
-msgid "Secrets|Secure your sensitive information"
-msgstr ""
-
 msgid "Secrets|Select a reminder interval"
 msgstr ""
 
@@ -53797,9 +53738,6 @@ msgid "Secrets|Stored secrets"
 msgstr ""
 
 msgid "Secrets|The name should be unique within this project."
-msgstr ""
-
-msgid "Secrets|Use the Secrets Manager to store your sensitive credentials, and then safely use them in your processes."
 msgstr ""
 
 msgid "Secure Code Warrior"
@@ -54354,6 +54292,9 @@ msgid "SecurityOrchestration|Add new rule"
 msgstr ""
 
 msgid "SecurityOrchestration|Add project full path after @ to following branches: %{branches}"
+msgstr ""
+
+msgid "SecurityOrchestration|Add project full path after @ to following exceptions: %{exceptions}"
 msgstr ""
 
 msgid "SecurityOrchestration|Add protected branches"
@@ -55081,12 +55022,6 @@ msgstr ""
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
 msgstr ""
 
-msgid "SecurityOrchestration|The schedule is snoozed until %{until} for reason: %{reason}."
-msgstr ""
-
-msgid "SecurityOrchestration|The schedule is snoozed until %{until}."
-msgstr ""
-
 msgid "SecurityOrchestration|Then automatically set the status of these vulnerabilities to %{type}."
 msgstr ""
 
@@ -55180,7 +55115,7 @@ msgstr ""
 msgid "SecurityOrchestration|Use default mode for scoping"
 msgstr ""
 
-msgid "SecurityOrchestration|Use the format %{schemaStart}path-to-package@package-version%{schemaEnd}. For multiple packages, separate paths with commas. For example: npm/lodash@4.17.21, maven/org.apache.commons/commons-lang3@3.12.0, pypi/requests"
+msgid "SecurityOrchestration|Use the format %{schemaStart}path-to-package@package-version%{schemaEnd}. For multiple packages, separate paths with commas. For example: path/file1.yaml@1.1.1, path/file2.yaml@2.2.2"
 msgstr ""
 
 msgid "SecurityOrchestration|Users can skip pipelines"
@@ -56469,9 +56404,6 @@ msgstr ""
 msgid "ServiceDesk|Cannot convert issue to ticket because no email was provided or the format was invalid."
 msgstr ""
 
-msgid "ServiceDesk|Cannot convert to ticket because Service Desk is disabled."
-msgstr ""
-
 msgid "ServiceDesk|Cannot convert to ticket because it is already a ticket."
 msgstr ""
 
@@ -56998,6 +56930,9 @@ msgid "Setting high package limits can impact database performance. Consider the
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Settings &gt; GitLab Duo"
 msgstr ""
 
 msgid "Settings for the License Compliance feature"
@@ -58926,6 +58861,9 @@ msgstr ""
 msgid "Subscribed to notifications."
 msgstr ""
 
+msgid "Subscribed to this project"
+msgstr ""
+
 msgid "Subscribes to notifications."
 msgstr ""
 
@@ -58939,6 +58877,9 @@ msgid "Subscription can be synchronized."
 msgstr ""
 
 msgid "Subscription deletion failed."
+msgstr ""
+
+msgid "Subscription for %{subscription} will be removed. Do you want to continue?"
 msgstr ""
 
 msgid "Subscription for this instance cannot be synchronized. Contact GitLab customer support to obtain a license."
@@ -60310,9 +60251,6 @@ msgstr ""
 msgid "The CSV export will be created in the background. Once finished, it will be sent to %{email} in an attachment."
 msgstr ""
 
-msgid "The GitLab instance can be reached but the credentials stored in Amazon Q are not valid. Please disconnect and start over."
-msgstr ""
-
 msgid "The GitLab subscription service (customers.gitlab.com) is currently experiencing an outage. You can monitor the status and get updates at %{linkStart}status.gitlab.com%{linkEnd}."
 msgstr ""
 
@@ -60921,9 +60859,6 @@ msgid "The target topic is not a topic."
 msgstr ""
 
 msgid "The time period in seconds that the maximum requests per project limit applies to."
-msgstr ""
-
-msgid "The title must match the required regex."
 msgstr ""
 
 msgid "The update action will time out after %{number_of_minutes} minutes. For big repositories, use a clone/push combination."
@@ -61976,6 +61911,9 @@ msgid "This project is licensed under the %{strong_start}%{license_name}%{strong
 msgstr ""
 
 msgid "This project is mirrored from %{link}."
+msgstr ""
+
+msgid "This project is not subscribed to any project pipelines."
 msgstr ""
 
 msgid "This project is pending deletion, and will be deleted on %{date}. Repository and other project resources are read-only."
@@ -63083,9 +63021,6 @@ msgstr ""
 msgid "Todos|assigned you"
 msgstr ""
 
-msgid "Todos|created a merge request you can approve"
-msgstr ""
-
 msgid "Todos|has requested access to %{what} %{which}"
 msgstr ""
 
@@ -63102,6 +63037,9 @@ msgid "Todos|requested an OKR update for %{which}"
 msgstr ""
 
 msgid "Todos|reviewed your merge request"
+msgstr ""
+
+msgid "Todos|set %{who} as an approver"
 msgstr ""
 
 msgid "Todos|you"
@@ -64362,9 +64300,6 @@ msgstr ""
 msgid "Unsubscribes from notifications."
 msgstr ""
 
-msgid "Unsupported node type for alias: %{type}"
-msgstr ""
-
 msgid "Unsupported signature"
 msgstr ""
 
@@ -64590,22 +64525,19 @@ msgstr ""
 msgid "Upstream Gitaly has been exhausted. Try again later"
 msgstr ""
 
+msgid "Upstream already exists"
+msgstr ""
+
 msgid "Upvotes"
 msgstr ""
 
 msgid "Usage"
 msgstr ""
 
-msgid "Usage Quotas"
-msgstr ""
-
 msgid "Usage breakdown"
 msgstr ""
 
 msgid "Usage statistics"
-msgstr ""
-
-msgid "Usage this month"
 msgstr ""
 
 msgid "Usage trends"
@@ -64686,16 +64618,7 @@ msgstr ""
 msgid "UsageQuota|Excess storage usage"
 msgstr ""
 
-msgid "UsageQuota|Filter by runner"
-msgstr ""
-
-msgid "UsageQuota|Filter chart by year"
-msgstr ""
-
 msgid "UsageQuota|Filter charts by year"
-msgstr ""
-
-msgid "UsageQuota|Filter list by month"
 msgstr ""
 
 msgid "UsageQuota|Filter projects data by month"
@@ -64711,12 +64634,6 @@ msgid "UsageQuota|Gitlab-integrated Docker container registry for storing Docker
 msgstr ""
 
 msgid "UsageQuota|Group settings %{gt} Usage quotas"
-msgstr ""
-
-msgid "UsageQuota|Hosted runner duration"
-msgstr ""
-
-msgid "UsageQuota|Hosted runner pipeline duration by month"
 msgstr ""
 
 msgid "UsageQuota|How are limits applied?"
@@ -64750,9 +64667,6 @@ msgid "UsageQuota|Local proxy used for frequently-accessed upstream Docker image
 msgstr ""
 
 msgid "UsageQuota|Month"
-msgstr ""
-
-msgid "UsageQuota|Namespace"
 msgstr ""
 
 msgid "UsageQuota|Namespace entities"
@@ -64809,16 +64723,10 @@ msgstr ""
 msgid "UsageQuota|Shared bits of code and text."
 msgstr ""
 
-msgid "UsageQuota|Something went wrong while fetching compute usage"
-msgstr ""
-
 msgid "UsageQuota|Something went wrong while fetching pipeline statistics"
 msgstr ""
 
 msgid "UsageQuota|Something went wrong while fetching project storage statistics"
-msgstr ""
-
-msgid "UsageQuota|Something went wrong while fetching runner filters"
 msgstr ""
 
 msgid "UsageQuota|Something went wrong while loading Usage Quotas Tabs."
@@ -64893,9 +64801,6 @@ msgstr ""
 msgid "UsageQuota|Usage by month"
 msgstr ""
 
-msgid "UsageQuota|Usage by namespace"
-msgstr ""
-
 msgid "UsageQuota|Usage by project"
 msgstr ""
 
@@ -64906,9 +64811,6 @@ msgid "UsageQuota|Usage of project resources across the %{strong_start}%{project
 msgstr ""
 
 msgid "UsageQuota|Usage of resources across your projects"
-msgstr ""
-
-msgid "UsageQuota|Usage of shared resources across the projects in your instance"
 msgstr ""
 
 msgid "UsageQuota|User settings %{gt} Usage quotas"
@@ -66479,21 +66381,6 @@ msgstr ""
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
-msgid "VirtualRegistry|Maven"
-msgstr ""
-
-msgid "VirtualRegistry|Maven virtual registries"
-msgstr ""
-
-msgid "VirtualRegistry|New maven virtual registry"
-msgstr ""
-
-msgid "VirtualRegistry|No upstreams yet"
-msgstr ""
-
-msgid "VirtualRegistry|Upstreams"
-msgstr ""
-
 msgid "VirtualRegistry|Virtual registries"
 msgstr ""
 
@@ -66603,9 +66490,6 @@ msgid "Vulnerabilities|This link will expire in %{number} days."
 msgstr ""
 
 msgid "Vulnerabilities|Vulnerability report export"
-msgstr ""
-
-msgid "Vulnerabilities|changed vulnerability status to Needs Triage because it was redetected in pipeline %{pipeline_link}"
 msgstr ""
 
 msgid "Vulnerability"
@@ -68205,9 +68089,6 @@ msgstr ""
 msgid "WorkItemCustomField|Remove"
 msgstr ""
 
-msgid "WorkItemCustomField|To add multiple options at once, paste a list of items, one per line."
-msgstr ""
-
 msgid "WorkItemCustomField|Type"
 msgstr ""
 
@@ -68588,11 +68469,6 @@ msgstr ""
 msgid "WorkItem|Issue"
 msgstr ""
 
-msgid "WorkItem|Issue has 1 related vulnerability"
-msgid_plural "WorkItem|Issue has %{itemCount} related vulnerabilities"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "WorkItem|Issues settings"
 msgstr ""
 
@@ -68779,9 +68655,6 @@ msgstr ""
 msgid "WorkItem|Related to"
 msgstr ""
 
-msgid "WorkItem|Related vulnerabilities"
-msgstr ""
-
 msgid "WorkItem|Remove"
 msgstr ""
 
@@ -68885,9 +68758,6 @@ msgid "WorkItem|Something went wrong when fetching iterations. Please try again.
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching labels. Please try again."
-msgstr ""
-
-msgid "WorkItem|Something went wrong when fetching status. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching work item types. Please try again"
@@ -70624,9 +70494,6 @@ msgstr ""
 msgid "Your request for access has been queued for review."
 msgstr ""
 
-msgid "Your request has succeeded. Results will be visible in a couple of minutes."
-msgstr ""
-
 msgid "Your request to join %{host} has been rejected."
 msgstr ""
 
@@ -70959,9 +70826,6 @@ msgid "can not be true if shared runners are enabled"
 msgstr ""
 
 msgid "can only be changed by a group admin."
-msgstr ""
-
-msgid "can only be set for root group namespace"
 msgstr ""
 
 msgid "can only have a maximum of %{limit} active custom fields."
@@ -71546,9 +71410,6 @@ msgstr ""
 msgid "does not match dast_site_validation.project"
 msgstr ""
 
-msgid "does not match the name of the predefined control."
-msgstr ""
-
 msgid "does not support select options."
 msgstr ""
 
@@ -71889,9 +71750,6 @@ msgstr ""
 msgid "is not part of the given organization"
 msgstr ""
 
-msgid "is not valid."
-msgstr ""
-
 msgid "is not valid. The iteration group has to match the iteration cadence group."
 msgstr ""
 
@@ -72061,9 +71919,6 @@ msgid "milestone"
 msgstr ""
 
 msgid "milestone should belong either to a project or a group."
-msgstr ""
-
-msgid "minutes"
 msgstr ""
 
 msgid "missing"
