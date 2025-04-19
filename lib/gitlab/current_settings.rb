@@ -26,6 +26,7 @@ module Gitlab
 
       # rubocop:disable GitlabSecurity/PublicSend -- Method calls are forwarded to one of the setting classes
       def method_missing(name, *args, **kwargs, &block)
+        # debugger
         application_settings = current_application_settings
 
         return application_settings.send(name, *args, **kwargs, &block) if application_settings.respond_to?(name)
