@@ -22,6 +22,7 @@ import {
   convertWorkItemMutationResponse,
   workItemChangeTypeWidgets,
   workItemQueryResponse,
+  workItemWithEpicParentQueryResponse,
 } from '../mock_data';
 import { designCollectionResponse, mockDesign } from './design_management/mock_data';
 
@@ -78,6 +79,7 @@ describe('WorkItemChangeTypeModal component', () => {
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     designQueryHandler = noDesignQueryHandler,
     allowedConversionTypesEE = [],
+    hasSubepicsFeature = true,
   } = {}) => {
     wrapper = mountExtended(WorkItemChangeTypeModal, {
       apolloProvider: createMockApollo([
@@ -100,6 +102,7 @@ describe('WorkItemChangeTypeModal component', () => {
         glFeatures: {
           workItemsAlpha,
         },
+        hasSubepicsFeature,
       },
       stubs: {
         GlModal: stubComponent(GlModal, {
@@ -139,6 +142,22 @@ describe('WorkItemChangeTypeModal component', () => {
 
   it('renders all types as select options', () => {
     expect(findGlFormSelect().findAll('option')).toHaveLength(2);
+  });
+
+  it('allows type change and enables button when work item has epic parent with subepics feature', async () => {
+    createComponent({
+      hasParent: true,
+      widgets: workItemWithEpicParentQueryResponse.data.workItem.widgets,
+    });
+
+    await waitForPromises();
+
+    findGlFormSelect().vm.$emit('change', issueTypeId);
+
+    await nextTick();
+
+    expect(findWarningAlert().exists()).toBe(false);
+    expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(false);
   });
 
   it('does not allow to change type and disables `Change type` button when the work item has a parent', async () => {
