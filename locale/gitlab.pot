@@ -10967,6 +10967,39 @@ msgstr ""
 msgid "Branches|protected"
 msgstr ""
 
+msgid "BreachedPasswordDetection|Change GitLab Password"
+msgstr ""
+
+msgid "BreachedPasswordDetection|Details on changing your password can be found in %{doc_link}."
+msgstr ""
+
+msgid "BreachedPasswordDetection|During a recent sign-in, we became aware that the password used for your GitLab account “%{username}” was previously exposed in a data breach of another service or platform. This does not necessarily mean that your GitLab account has been accessed, but leaving your password unchanged presents a significant security risk to your account."
+msgstr ""
+
+msgid "BreachedPasswordDetection|For your security, we also recommend enabling %{mfa_link} if you have not done so already."
+msgstr ""
+
+msgid "BreachedPasswordDetection|GitLab disallows weak passwords. Failure to change your password may lead to temporary account access restrictions to prevent any potential unauthorized access."
+msgstr ""
+
+msgid "BreachedPasswordDetection|GitLab documentation"
+msgstr ""
+
+msgid "BreachedPasswordDetection|Please change your password as soon as possible."
+msgstr ""
+
+msgid "BreachedPasswordDetection|Security Alert: Change Your GitLab Password"
+msgstr ""
+
+msgid "BreachedPasswordDetection|Security Alert: Change Your GitLab.com Password"
+msgstr ""
+
+msgid "BreachedPasswordDetection|Your GitLab password is a known, breached password. Please change your password as soon as possible."
+msgstr ""
+
+msgid "BreachedPasswordDetection|two-factor authentication"
+msgstr ""
+
 msgid "Breadcrumbs"
 msgstr ""
 
@@ -27906,6 +27939,9 @@ msgid "GitLab Support Bot"
 msgstr ""
 
 msgid "GitLab Team"
+msgstr ""
+
+msgid "GitLab Trust and Safety Team"
 msgstr ""
 
 msgid "GitLab University"
@@ -60282,6 +60318,9 @@ msgid "Thank you for your report. A GitLab administrator will look into it short
 msgstr ""
 
 msgid "Thank you for your support request! We are tracking your request as ticket #%{issue_iid}, and will respond as soon as we can."
+msgstr ""
+
+msgid "Thank you,"
 msgstr ""
 
 msgid "Thanks for signing up to GitLab!"

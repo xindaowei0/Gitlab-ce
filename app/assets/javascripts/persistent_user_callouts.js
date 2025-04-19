@@ -34,6 +34,7 @@ const PERSISTENT_USER_CALLOUTS = [
   '.js-gold-trial-callout',
   '.js-namespace-user-cap-reached-alert',
   '.js-data-collection-callout',
+  '.js-breached-password-detection-alert',
 ];
 
 const initCallouts = () => {

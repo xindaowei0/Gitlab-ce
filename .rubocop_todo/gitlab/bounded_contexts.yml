@@ -2604,6 +2604,7 @@ Gitlab/BoundedContexts:
     - 'ee/app/mailers/ee/notify.rb'
     - 'ee/app/mailers/ee/preview/notify_preview.rb'
     - 'ee/app/mailers/emails/block_seat_overages.rb'
+    - 'ee/app/mailers/emails/breached_password_detection.rb'
     - 'ee/app/mailers/emails/ci_runner_usage_by_project.rb'
     - 'ee/app/mailers/emails/compliance_frameworks.rb'
     - 'ee/app/mailers/emails/compliance_project_frameworks.rb'
