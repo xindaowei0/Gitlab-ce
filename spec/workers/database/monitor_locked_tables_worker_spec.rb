@@ -170,6 +170,18 @@ RSpec.describe Database::MonitorLockedTablesWorker, feature_category: :cell do
                 worker.perform
               end
             end
+
+            context 'when feature flag disallow_database_ddl_feature_flags is disabled' do
+              before do
+                stub_feature_flags(disallow_database_ddl_feature_flags: false)
+              end
+
+              it 'does not lock the tables that need to be locked' do
+                expect(Database::LockTablesWorker).not_to receive(:perform_async)
+
+                worker.perform
+              end
+            end
           end
         end
       end
