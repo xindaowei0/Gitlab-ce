@@ -1056,15 +1056,15 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Return groups that are marked for deletion on this date
-        type: string
-        format: date
-        required: false
-      - in: query
         name: repository_storage
         description: Filter by repository storage used by the group
         type: string
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the group was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -1795,15 +1795,15 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Return groups that are marked for deletion on this date
-        type: string
-        format: date
-        required: false
-      - in: query
         name: repository_storage
         description: Filter by repository storage used by the group
         type: string
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the group was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -1932,15 +1932,15 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: marked_for_deletion_on
-        description: Return groups that are marked for deletion on this date
-        type: string
-        format: date
-        required: false
-      - in: query
         name: repository_storage
         description: Filter by repository storage used by the group
         type: string
+        required: false
+      - in: query
+        name: marked_for_deletion_on
+        description: Date when the group was marked for deletion
+        type: string
+        format: date
         required: false
       - in: query
         name: page
@@ -43607,10 +43607,8 @@ definitions:
         type: string
       repository_storage:
         type: string
-      duo_base_features_enabled:
-        type: boolean
-        description: "[Experimental] Indicates whether GitLab Duo features are enabled
-          for the group"
+      duo_nano_features_enabled:
+        type: string
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
@@ -44137,10 +44135,10 @@ definitions:
       service_access_tokens_expiration_enforced:
         type: boolean
         description: To enforce token expiration for Service accounts users for group
-      duo_base_features_enabled:
+      duo_nano_features_enabled:
         type: boolean
-        description: "[Experimental] Indicates whether GitLab Duo features are enabled
-          for the group"
+        description: Indicates whether GitLab Duo Nano features are enabled for the
+          group
       duo_features_enabled:
         type: boolean
         description: Indicates whether GitLab Duo features are enabled for the group
@@ -44256,10 +44254,8 @@ definitions:
         type: string
       repository_storage:
         type: string
-      duo_base_features_enabled:
-        type: boolean
-        description: "[Experimental] Indicates whether GitLab Duo features are enabled
-          for the group"
+      duo_nano_features_enabled:
+        type: string
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
@@ -49498,7 +49494,7 @@ definitions:
     properties:
       force:
         type: boolean
-        description: Force cancellation for a job with a state of `canceling`
+        description: Whether to force cancellation for a job in `canceling` state
         example: true
     description: Cancel a specific job of a project
   postApiV4ProjectsIdJobsJobIdPlay:
