@@ -7,7 +7,7 @@ module Authn
         RANDOM_BYTES_LENGTH = 16
         BASE64_PAYLOAD_LENGTH_HOLDER_BYTES = 2
         CRC_BYTES = 7
-        VALID_ROUTING_KEYS = %i[c g o p u t].freeze
+        VALID_ROUTING_KEYS = %i[c g o p u].freeze
         REQUIRED_ROUTING_KEYS = %i[o].freeze
         MAXIMUM_SIZE_OF_ROUTING_PAYLOAD = 159
         DEFAULT_ROUTING_PAYLOAD_HASH =
@@ -65,7 +65,7 @@ module Authn
         end
 
         def encode_payload(payload, random_bytes)
-          encodable_payload = "#{random_bytes}#{payload}#{[payload.size].pack('C')}"
+          encodable_payload = "#{payload}#{random_bytes}#{[random_bytes.size].pack('C')}"
           base64_payload = Base64.urlsafe_encode64(encodable_payload, padding: false)
           base64_payload_length = base64_payload.size.to_s(36).rjust(BASE64_PAYLOAD_LENGTH_HOLDER_BYTES, '0')
           "#{prefix}#{base64_payload}.#{base64_payload_length}"

@@ -19,7 +19,7 @@ design files, videos, and other non-text content.
 GitLab supports two different types of file locking:
 
 - [Exclusive file locks](../../topics/git/file_management.md#file-locks): Applied through the
-  command line with Git LFS and [`.gitattributes`](repository/files/git_attributes.md).
+  command line with Git LFS and `.gitattributes`.
   These locks prevent modifications to locked files on any branch.
 - [Default branch file and directory locks](#default-branch-file-and-directory-locks): Applied
   through the GitLab UI. These locks prevent modifications to files and directories on the
@@ -27,8 +27,8 @@ GitLab supports two different types of file locking:
 
 ## Permissions
 
-You must have at least the Developer role for the project to create, view, or manage file locks.
-For more information, see [Roles and permissions](../permissions.md).
+You can create file locks if you have at least the Developer role for the project.
+For more information, see [Roles and permissions](../../user/permissions.md).
 
 ## Default branch file and directory locks
 
@@ -60,10 +60,6 @@ to be aware of in-flight work without restricting their workflow on other branch
 
 ## Lock a file or directory
 
-Prerequisites:
-
-- You must have at least the Developer role for the project.
-
 To lock a file or directory:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -73,70 +69,22 @@ To lock a file or directory:
 
 If **Lock** is not enabled, you don't have the required permissions to lock the file.
 
-To view the user who locked a directory (if it was not you), hover over the button. Reinstatement of
-similar functionality for locked files is discussed in
-[issue 376222](https://gitlab.com/gitlab-org/gitlab/-/issues/376222).
-
-### File operations from the Actions menu
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `blob_overflow_menu`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
-
-To lock a file:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Go to the file you want to lock.
-1. In the upper-right corner, next to a filename, select **Actions** ({{< icon name="ellipsis_v" >}}) **> Lock**.
-1. On the confirmation dialog, select **OK**.
-
-If you do not have permission to lock the file, the menu item is disabled.
+To see who locked a directory, if it wasn't you, hover over the **Lock**. For a similar function
+for locked files, see [issue 4623](https://gitlab.com/gitlab-org/gitlab/-/issues/4623).
 
 ## View and remove locks
 
-To view locked files:
+Locks can be removed by:
+
+- The user who created the lock.
+- Any user with at least the Maintainer role for the project.
+
+To view and manage file locks:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Locked files**.
 
-The **Locked files** page displays all files locked with either Git LFS exclusive locks or the GitLab UI.
-
-Prerequisites:
-
-- You must be the user who created the lock.
-- You must have at least the Maintainer role for the project.
-
-To remove a lock:
-
-{{< tabs >}}
-
-{{< tab title="From a file" >}}
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Go to the file you want to unlock.
-1. Select **Unlock**.
-1. On the confirmation dialog, select **Unlock**.
-
-{{< /tab >}}
-
-{{< tab title="From the Locked file page" >}}
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code > Locked files**.
-1. To the right of the file you want to unlock, select **Unlock**.
-1. On the confirmation dialog, select **OK**.
-
-{{< /tab >}}
-
-{{< /tabs >}}
+This list displays all files locked either through Git LFS exclusive locks or the GitLab UI.
 
 ## Related topics
 

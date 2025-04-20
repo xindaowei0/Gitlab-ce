@@ -16,13 +16,14 @@ import {
   setSortPreferenceMutationResponse,
   setSortPreferenceMutationResponseWithErrors,
 } from 'jest/issues/list/mock_data';
+import { TYPENAME_USER } from '~/graphql_shared/constants';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
+import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { STATUS_CLOSED, STATUS_OPEN, TYPE_ISSUE } from '~/issues/constants';
 import { CREATED_DESC, UPDATED_DESC } from '~/issues/list/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
-import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
+import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_IS,
@@ -31,16 +32,13 @@ import {
   TOKEN_TYPE_CLOSED,
   TOKEN_TYPE_CONFIDENTIAL,
   TOKEN_TYPE_CREATED,
-  TOKEN_TYPE_DUE_DATE,
   TOKEN_TYPE_GROUP,
   TOKEN_TYPE_LABEL,
   TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_MY_REACTION,
   TOKEN_TYPE_SEARCH_WITHIN,
-  TOKEN_TYPE_STATE,
-  TOKEN_TYPE_SUBSCRIBED,
   TOKEN_TYPE_TYPE,
-  TOKEN_TYPE_UPDATED,
+  TOKEN_TYPE_STATE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
@@ -49,11 +47,9 @@ import getWorkItemStateCountsQuery from '~/work_items/graphql/list/get_work_item
 import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
-  DETAIL_VIEW_QUERY_PARAM_NAME,
   STATE_CLOSED,
+  DETAIL_VIEW_QUERY_PARAM_NAME,
   WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
 } from '~/work_items/constants';
 import { createRouter } from '~/work_items/router';
 import {
@@ -126,35 +122,12 @@ describeSkipVue3(skipReason, () => {
         isSignedIn: true,
         workItemType: null,
         hasIssueDateFilterFeature: false,
-        timeTrackingLimitToHours: false,
         ...provide,
       },
       propsData: {
         ...props,
       },
     });
-  };
-
-  const mountComponentWithShowParam = async (issue) => {
-    const showParams = {
-      id: getIdFromGraphQLId(issue.id),
-      iid: issue.iid,
-      full_path: issue.namespace.fullPath,
-    };
-    const show = btoa(JSON.stringify(showParams));
-    setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-    getParameterByName.mockReturnValue(show);
-
-    mountComponent({
-      provide: {
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-        glFeatures: {
-          issuesListDrawer: true,
-        },
-      },
-    });
-    await waitForPromises();
-    await nextTick();
   };
 
   it('renders loading icon when initially fetching work items', () => {
@@ -253,7 +226,8 @@ describeSkipVue3(skipReason, () => {
 
   describe('when workItemType is provided', () => {
     it('filters work items by workItemType', async () => {
-      mountComponent({ provide: { workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+      const type = 'EPIC';
+      mountComponent({ provide: { workItemType: type } });
 
       await waitForPromises();
 
@@ -263,15 +237,16 @@ describeSkipVue3(skipReason, () => {
           includeDescendants: true,
           sort: CREATED_DESC,
           state: STATUS_OPEN,
-          types: WORK_ITEM_TYPE_ENUM_EPIC,
+          types: type,
         }),
       );
     });
   });
 
-  describe('when workItemType Epic is provided', () => {
+  describe('when workItemType EPIC is provided', () => {
     it('sends excludeProjects variable in GraphQL query', async () => {
-      mountComponent({ provide: { workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+      const type = 'EPIC';
+      mountComponent({ provide: { workItemType: type } });
 
       await waitForPromises();
 
@@ -320,93 +295,97 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('tokens', () => {
-    it('renders tokens', async () => {
+    const mockCurrentUser = {
+      id: 1,
+      name: 'Administrator',
+      username: 'root',
+      avatar_url: 'avatar/url',
+    };
+    const preloadedUsers = [
+      { ...mockCurrentUser, id: convertToGraphQLId(TYPENAME_USER, mockCurrentUser.id) },
+    ];
+
+    beforeEach(() => {
+      window.gon = {
+        current_user_id: mockCurrentUser.id,
+        current_user_fullname: mockCurrentUser.name,
+        current_username: mockCurrentUser.username,
+        current_user_avatar_url: mockCurrentUser.avatar_url,
+      };
+    });
+
+    it('renders all tokens', async () => {
       mountComponent();
       await waitForPromises();
-      const tokens = findIssuableList()
-        .props('searchTokens')
-        .map((token) => token.type);
 
-      expect(tokens).toEqual([
-        TOKEN_TYPE_ASSIGNEE,
-        TOKEN_TYPE_AUTHOR,
-        TOKEN_TYPE_CONFIDENTIAL,
-        TOKEN_TYPE_GROUP,
-        TOKEN_TYPE_LABEL,
-        TOKEN_TYPE_MILESTONE,
-        TOKEN_TYPE_MY_REACTION,
-        TOKEN_TYPE_SEARCH_WITHIN,
-        TOKEN_TYPE_SUBSCRIBED,
-        TOKEN_TYPE_TYPE,
+      expect(findIssuableList().props('searchTokens')).toMatchObject([
+        { type: TOKEN_TYPE_ASSIGNEE, preloadedUsers },
+        { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
+        { type: TOKEN_TYPE_CONFIDENTIAL },
+        { type: TOKEN_TYPE_GROUP },
+        { type: TOKEN_TYPE_LABEL },
+        { type: TOKEN_TYPE_MILESTONE },
+        { type: TOKEN_TYPE_MY_REACTION },
+        { type: TOKEN_TYPE_SEARCH_WITHIN },
+        { type: TOKEN_TYPE_TYPE },
       ]);
     });
 
     describe('when workItemType is defined', () => {
       it('renders all tokens except "Type"', async () => {
-        mountComponent({ provide: { workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+        mountComponent({ provide: { workItemType: 'EPIC' } });
         await waitForPromises();
-        const tokens = findIssuableList()
-          .props('searchTokens')
-          .map((token) => token.type);
 
-        expect(tokens).not.toContain(TOKEN_TYPE_TYPE);
-      });
-    });
-
-    describe('when hasIssueDateFilterFeature is available', () => {
-      it('renders date-related tokens too', async () => {
-        mountComponent({ provide: { hasIssueDateFilterFeature: true } });
-        await waitForPromises();
-        const tokens = findIssuableList()
-          .props('searchTokens')
-          .map((token) => token.type);
-
-        expect(tokens).toEqual([
-          TOKEN_TYPE_ASSIGNEE,
-          TOKEN_TYPE_AUTHOR,
-          TOKEN_TYPE_CLOSED,
-          TOKEN_TYPE_CONFIDENTIAL,
-          TOKEN_TYPE_CREATED,
-          TOKEN_TYPE_DUE_DATE,
-          TOKEN_TYPE_GROUP,
-          TOKEN_TYPE_LABEL,
-          TOKEN_TYPE_MILESTONE,
-          TOKEN_TYPE_MY_REACTION,
-          TOKEN_TYPE_SEARCH_WITHIN,
-          TOKEN_TYPE_SUBSCRIBED,
-          TOKEN_TYPE_TYPE,
-          TOKEN_TYPE_UPDATED,
+        expect(findIssuableList().props('searchTokens')).toMatchObject([
+          { type: TOKEN_TYPE_ASSIGNEE, preloadedUsers },
+          { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
+          { type: TOKEN_TYPE_CONFIDENTIAL },
+          { type: TOKEN_TYPE_GROUP },
+          { type: TOKEN_TYPE_LABEL },
+          { type: TOKEN_TYPE_MILESTONE },
+          { type: TOKEN_TYPE_MY_REACTION },
+          { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
     });
+  });
 
-    describe('custom field tokens', () => {
-      it('combines eeSearchTokens with default search tokens', async () => {
-        const customToken = {
-          type: `custom`,
-          title: 'Custom Field',
-          token: () => {},
-        };
-        mountComponent({ props: { eeSearchTokens: [customToken] } });
-        await waitForPromises();
-        const tokens = findIssuableList()
-          .props('searchTokens')
-          .map((token) => token.type);
+  describe('custom field tokens', () => {
+    it('combines eeSearchTokens with default search tokens', async () => {
+      const customToken = {
+        type: `custom`,
+        title: 'Custom Field',
+        token: () => {},
+      };
 
-        expect(tokens).toEqual([
-          TOKEN_TYPE_ASSIGNEE,
-          TOKEN_TYPE_AUTHOR,
-          TOKEN_TYPE_CONFIDENTIAL,
-          customToken.type,
-          TOKEN_TYPE_GROUP,
-          TOKEN_TYPE_LABEL,
-          TOKEN_TYPE_MILESTONE,
-          TOKEN_TYPE_MY_REACTION,
-          TOKEN_TYPE_SEARCH_WITHIN,
-          TOKEN_TYPE_SUBSCRIBED,
-          TOKEN_TYPE_TYPE,
-        ]);
+      mountComponent({
+        props: {
+          eeSearchTokens: [customToken],
+        },
       });
+
+      await waitForPromises();
+
+      const searchTokens = findIssuableList().props('searchTokens');
+
+      expect(searchTokens).toContainEqual(
+        expect.objectContaining({
+          type: customToken.type,
+          title: customToken.title,
+        }),
+      );
+
+      // Other tokens are still included
+      expect(searchTokens).toContainEqual(
+        expect.objectContaining({
+          type: TOKEN_TYPE_ASSIGNEE,
+        }),
+      );
+      expect(searchTokens).toContainEqual(
+        expect.objectContaining({
+          type: TOKEN_TYPE_LABEL,
+        }),
+      );
     });
   });
 
@@ -659,7 +638,7 @@ describeSkipVue3(skipReason, () => {
                 issuesListDrawer: true,
                 epicsListDrawer: false,
               },
-              workItemType: WORK_ITEM_TYPE_NAME_EPIC,
+              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
             },
           });
           await waitForPromises();
@@ -676,7 +655,7 @@ describeSkipVue3(skipReason, () => {
                 issuesListDrawer: false,
                 epicsListDrawer: true,
               },
-              workItemType: WORK_ITEM_TYPE_NAME_EPIC,
+              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
             },
           });
           await waitForPromises();
@@ -691,8 +670,24 @@ describeSkipVue3(skipReason, () => {
     describe('When the `show` parameter matches an item in the list', () => {
       it('displays the item in the drawer', async () => {
         const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-        await mountComponentWithShowParam(issue);
-
+        const showParams = {
+          id: getIdFromGraphQLId(issue.id),
+          iid: issue.iid,
+          full_path: issue.namespace.fullPath,
+        };
+        const show = btoa(JSON.stringify(showParams));
+        setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
+        getParameterByName.mockReturnValue(show);
+        mountComponent({
+          provide: {
+            workItemType: TYPE_ISSUE,
+            glFeatures: {
+              issuesListDrawer: true,
+            },
+          },
+        });
+        await waitForPromises();
+        await nextTick();
         expect(findDrawer().props('open')).toBe(true);
         expect(findDrawer().props('activeItem')).toMatchObject(issue);
       });
@@ -706,7 +701,7 @@ describeSkipVue3(skipReason, () => {
         getParameterByName.mockReturnValue(show);
         mountComponent({
           provide: {
-            workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+            workItemType: TYPE_ISSUE,
             glFeatures: {
               issuesListDrawer: true,
             },
@@ -719,44 +714,6 @@ describeSkipVue3(skipReason, () => {
       });
       it('calls `removeParams` to remove the `show` param', () => {
         expect(removeParams).toHaveBeenCalledWith([DETAIL_VIEW_QUERY_PARAM_NAME]);
-      });
-    });
-
-    describe('when window `popstate` event is triggered', () => {
-      it('closes the drawer if there is no `show` param', async () => {
-        const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-        await mountComponentWithShowParam(issue);
-        expect(findDrawer().props('open')).toBe(true);
-        expect(findDrawer().props('activeItem')).toMatchObject(issue);
-
-        setWindowLocation('?');
-        window.dispatchEvent(new Event('popstate'));
-
-        await nextTick();
-        expect(findDrawer().props('open')).toBe(false);
-      });
-
-      it('updates the drawer with the new item if there is a `show` param', async () => {
-        const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-        const nextIssue = groupWorkItemsQueryResponse.data.group.workItems.nodes[1];
-        await mountComponentWithShowParam(issue);
-
-        expect(findDrawer().props('open')).toBe(true);
-        expect(findDrawer().props('activeItem')).toMatchObject(issue);
-
-        const showParams = {
-          id: getIdFromGraphQLId(nextIssue.id),
-          iid: nextIssue.iid,
-          full_path: nextIssue.namespace.fullPath,
-        };
-        const show = btoa(JSON.stringify(showParams));
-        setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-
-        window.dispatchEvent(new Event('popstate'));
-        await waitForPromises();
-
-        expect(findDrawer().props('open')).toBe(true);
-        expect(findDrawer().props('activeItem')).toMatchObject(issue);
       });
     });
   });

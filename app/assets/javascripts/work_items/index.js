@@ -8,7 +8,6 @@ import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { injectVueAppBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
-import { ISSUE_WIT_FEEDBACK_BADGE, WORK_ITEM_TYPE_NAME_ISSUE } from '~/work_items/constants';
 import App from './components/app.vue';
 import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
@@ -59,11 +58,10 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     canCreateProjects,
     newProjectPath,
     hasIssueDateFilterFeature,
-    timeTrackingLimitToHours,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
-  const router = createRouter({ fullPath, workspaceType, defaultBranch, isGroup });
+  const router = createRouter({ fullPath, workItemType, workspaceType, defaultBranch, isGroup });
   let listPath = issuesListPath;
 
   const breadcrumbParams = { workItemType: listWorkItemType, isGroup };
@@ -88,23 +86,10 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     },
   });
 
-  let feedback = {};
-
-  if (gon.features.workItemViewForIssues) {
-    feedback = {
-      ...ISSUE_WIT_FEEDBACK_BADGE,
-    };
-  }
-
-  if (
-    workItemType === WORK_ITEM_TYPE_NAME_ISSUE &&
-    gon.features.workItemsViewPreference &&
-    !isGroup &&
-    !gon.features.useWiViewForIssues
-  ) {
+  if (workItemType === 'issue' && gon.features.workItemsViewPreference && !isGroup) {
     import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
       .then(({ initWorkItemsFeedback }) => {
-        initWorkItemsFeedback(feedback);
+        initWorkItemsFeedback();
       })
       .catch({});
   }
@@ -148,7 +133,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       newIssuePath: '',
       newProjectPath,
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
-      timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
     },
     mounted() {
       performanceMarkAndMeasure({

@@ -41,17 +41,13 @@ The tests in
 look for page content problems that Vale and markdownlint cannot test for.
 The `docs-lint markdown` job fails if any of these `lint-doc.sh` tests fail:
 
-- Curl (`curl`) commands [must use long-form options (`--header`)](../restful_api_styleguide.md#curl-commands)
-  instead of short options, like `-h`.
-- Documentation pages [must contain front matter](../metadata.md#stage-and-group-metadata)
-  indicating ownership of the page.
+- Curl (`curl`) commands must use long-form options (`--header`) instead of short options, like `-h`.
+- Documentation pages must contain front matter indicating ownership of the page.
 - `CHANGELOG.md` must not contain duplicate versions.
-- Files in the `doc/` directory must not be executable.
-- [Filenames and directories must](../site_architecture/folder_structure.md#work-with-directories-and-files):
-  - Use `_index.md` instead of `README.md`
-  - Use underscores instead of dashes.
-  - Be lower case.
-- Image filenames must [specify the version they were added in](../styleguide/_index.md#image-requirements).
+- No files in the `doc/` directory may be executable.
+- Use `_index.md` instead of `README.md`.
+- Directories and filenames must use underscores instead of dashes.
+- Directories and filenames must be in lower case.
 - Mermaid charts must render without errors.
 
 ### Mermaid chart linting
@@ -86,13 +82,6 @@ pipelines:
 
 These jobs check links, including anchor links, and report any problems. Any link that requires a network
 connection is skipped.
-
-## Translation documentation tests
-
-We also run tests on documentation translations documentation. Merge requests containing changes to
-Markdown (`.md`) files in the `/doc-locale/` directory run these CI/CD jobs:
-
-- `docs-i18n-lint markdown`: Runs `scripts/lint-i18n-doc.sh` which runs Vale and markdownlint.
 
 ## Install documentation linters
 

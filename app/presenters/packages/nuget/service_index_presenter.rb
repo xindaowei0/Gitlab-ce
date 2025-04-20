@@ -79,8 +79,7 @@ module Packages
 
       def scope
         return :project if project_or_group.is_a?(::Project)
-
-        :group if project_or_group.is_a?(::Group)
+        return :group if project_or_group.is_a?(::Group)
       end
 
       def download_service_url

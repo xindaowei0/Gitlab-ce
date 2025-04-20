@@ -268,40 +268,6 @@ RSpec.describe Note, feature_category: :team_planning do
   end
 
   describe 'callbacks' do
-    describe '#touch_noteable' do
-      let_it_be_with_reload(:noteable) { create(:issue) }
-
-      it 'calls #touch on the noteable' do
-        note = build(:note, project: noteable.project, noteable: noteable)
-
-        expect(note).to receive(:touch_noteable).and_call_original
-        expect(note.noteable).to receive(:touch)
-
-        note.save!
-      end
-
-      shared_examples_for 'skips #touch_noteable' do
-        it 'skips #touch_noteable' do
-          expect(note).not_to receive(:touch_noteable)
-          expect(note.noteable).not_to receive(:touch)
-
-          note.save!
-        end
-      end
-
-      context "when 'importing' is true" do
-        let(:note) { build(:note, project: noteable.project, noteable: noteable, importing: true) }
-
-        it_behaves_like 'skips #touch_noteable'
-      end
-
-      context "when 'skip_touch_noteable' is true" do
-        let(:note) { build(:note, project: noteable.project, noteable: noteable, skip_touch_noteable: true) }
-
-        it_behaves_like 'skips #touch_noteable'
-      end
-    end
-
     describe '#keep_around_commit' do
       let!(:noteable) { create(:issue) }
 
@@ -756,56 +722,6 @@ RSpec.describe Note, feature_category: :team_planning do
     context "without updated_by" do
       it "returns false" do
         expect(note.edited?).to be_falsy
-      end
-    end
-  end
-
-  describe '#last_edited_by' do
-    let_it_be(:note, reload: true) do
-      create_timestamp = 1.day.ago
-      create(:note, created_at: create_timestamp, updated_at: create_timestamp)
-    end
-
-    let(:editor) { note.author }
-
-    context 'when the note is not edited' do
-      it 'returns nil' do
-        expect(note.last_edited_by).to be_nil
-      end
-    end
-
-    def update_note(note, **attributes)
-      # Update updated_at manually because of ThrottledTouch concern
-      note.update!(attributes.merge(updated_at: Time.current))
-    end
-
-    context 'with an edited note' do
-      before do
-        update_note(note, last_edited_at: Time.current, updated_by: editor)
-      end
-
-      it 'returns the updated_by user' do
-        expect(note.last_edited_by).to eq(editor)
-      end
-    end
-
-    context 'with an edited note by a deleted user' do
-      before do
-        update_note(note, last_edited_at: Time.current, updated_by: nil)
-      end
-
-      it 'returns the ghost user' do
-        expect(note.last_edited_by).to eq(Users::Internal.ghost)
-      end
-    end
-
-    context 'with a legacy edited note where last_edited_at is not set' do
-      before do
-        update_note(note, updated_by: editor)
-      end
-
-      it 'returns the updated_by user' do
-        expect(note.last_edited_by).to eq(editor)
       end
     end
   end
@@ -2026,6 +1942,18 @@ RSpec.describe Note, feature_category: :team_planning do
     end
   end
 
+  describe '#attachment' do
+    it 'is cleaned up correctly when project is destroyed' do
+      note = create(:note_on_issue, :with_attachment)
+
+      attachment = note.attachment
+
+      note.project.destroy!
+
+      expect(attachment).not_to be_exist
+    end
+  end
+
   describe '#post_processed_cache_key' do
     let(:note) { build(:note) }
 
@@ -2130,6 +2058,15 @@ RSpec.describe Note, feature_category: :team_planning do
 
         it { is_expected.to be_truthy }
       end
+    end
+  end
+
+  describe '#uploads_sharding_key' do
+    it 'returns namespace_id' do
+      namespace = build_stubbed(:namespace)
+      note = build_stubbed(:note, namespace: namespace)
+
+      expect(note.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
 end

@@ -14,10 +14,7 @@ module Glql
     # failures within the time window trigger throttling.
     def execute
       start_time = Gitlab::Metrics::System.monotonic_time
-
-      ::Gitlab::Database::LoadBalancing::SessionMap.use_replica_if_available do
-        super
-      end
+      super
     rescue StandardError => error
       # We catch all errors here so they are tracked by SLIs.
       # But we only increment the rate limiter failure count for ActiveRecord::QueryAborted.
@@ -79,7 +76,7 @@ module Glql
       return if error_type
 
       Gitlab::Metrics::GlqlSlis.record_apdex(
-        labels: labels.merge(error_type: nil),
+        labels: labels,
         success: duration_s <= query_urgency.duration
       )
     end

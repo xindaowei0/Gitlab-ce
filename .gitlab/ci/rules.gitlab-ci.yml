@@ -108,9 +108,6 @@
 .if-merge-request-labels-run-all-e2e: &if-merge-request-labels-run-all-e2e
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-e2e/'
 
-.if-merge-request-labels-run-search-tests: &if-merge-request-labels-run-search-tests
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-search-tests/'
-
 .if-merge-request-labels-run-observability-e2e-tests-main-branch: &if-merge-request-labels-run-observability-e2e-tests-main-branch
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-observability-e2e-tests-main-branch/'
 
@@ -179,9 +176,6 @@
 
 .if-merge-request-tier-3: &if-merge-request-tier-3
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-3/'
-
-.if-merge-train: &if-merge-train
-  if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
 
 .if-schedule-pipeline: &if-schedule-pipeline
   if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -320,15 +314,6 @@
   - "rubocop/cop/gitlab/documentation_links/**/*"
   - "scripts/frontend/lint_docs_links.mjs"
   - "tooling/eslint-config/eslint-local-rules/**/*"
-
-.docs-i18n-patterns: &docs-i18n-patterns
-  - "doc-locale/**/*"
-  - "scripts/lint-i18n-doc.sh"
-
-.if-tech-docs-localization: &if-tech-docs-localization
-  if: '($CI_PROJECT_PATH == "gitlab-com/localization" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH) ||
-      ($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") ||
-      ($CI_MERGE_REQUEST_SOURCE_BRANCH_NAME =~ /^docs-i18n-/ || $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME =~ /-docs-i18n$/)'
 
 .docs-deprecations-and-removals-patterns: &docs-deprecations-and-removals-patterns
   - "doc/update/breaking_windows.md"
@@ -512,12 +497,6 @@
 .frontend-predictive-patterns: &frontend-predictive-patterns
   - "{,ee/,jh/}{app/assets/javascripts,spec/frontend}/**/*"
 
-.frontend-code-patterns: &frontend-code-patterns
-  - "**/{package.json,yarn.lock}"
-  - "**/*.{js,cjs,mjs,vue,graphql}"
-  # match the .rc config files like .browserslistrc, .stylelintrc etc.,
-  - "{.,}*rc"
-
 # Code patterns + .ci-patterns
 .code-patterns: &code-patterns
   - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
@@ -618,11 +597,6 @@
   - ".dockerignore"
   - "{,jh/}qa/**/*"
 
-.code-rest-api-patterns: &code-rest-api-patterns
-  - "{,ee/,jh/}lib/api/**/*"
-  # Auto-generated files
-  - "doc/api/openapi/openapi_v2.yaml"
-
 # .code-patterns + .backstage-patterns + .qa-patterns
 .code-backstage-qa-patterns: &code-backstage-qa-patterns
   - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
@@ -644,7 +618,6 @@
   - "vendor/assets/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
-  - "doc/api/openapi/openapi_v2.yaml"
   # CI changes
   - "{,jh/}.gitlab-ci.yml"
   - "{,jh/}.gitlab/ci/**/*"
@@ -788,7 +761,7 @@
   - "doc/ci/jobs/fine_grained_permissions.md"
   - "tooling/ci/job_tokens/docs/templates/fine_grained_permissions.md.erb"
 
-.gitlab-orchestrator-patterns: &gitlab-orchestrator-patterns
+.cng-orchestrator-patterns: &cng-orchestrator-patterns
   - "qa/gems/gitlab-orchestrator/**/*.rb"
   - "qa/gems/gitlab-orchestrator/{Gemfile,Gemfile.lock}"
 
@@ -821,14 +794,11 @@
 
 .rails:rules:run-search-tests:
   rules:
-    - <<: *if-merge-request-labels-run-search-tests
-      changes: *ci-patterns
-    - <<: *if-merge-request-labels-group-global-search
-      changes: *ci-patterns
-    - <<: *if-merge-request-labels-run-search-tests
-      changes: *search-backend-patterns
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
     - <<: *if-merge-request-labels-group-global-search
       changes: *search-backend-patterns
+    - <<: *if-merge-request-labels-group-global-search
+      changes: *ci-patterns
 
 .rails:rules:ee-and-foss-default-rules:
   rules:
@@ -1161,6 +1131,27 @@
     - <<: *if-merge-request
       changes: *code-qa-patterns
 
+.build-images:rules:build-assets-image:
+  rules:
+    - <<: *if-not-canonical-namespace
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - if: '$ENABLE_BUILD_ASSETS_IMAGE == "true"'
+    - <<: *if-tag
+    - <<: *if-sync-changes-on-stable-branches
+    - !reference [".frontend:rules:assets-shared", rules]
+    # Always build on stable branches to serve release-environments pipeline
+    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
+    # to avoid the side effect of "never" rules
+    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
+
+.build-images:rules:build-assets-image-as-if-foss:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - !reference [".build-images:rules:build-assets-image", "rules"]
+
 #################
 # Caching rules #
 #################
@@ -1275,19 +1266,10 @@
     - <<: *if-default-refs
       changes: *docs-patterns
 
-.docs:rules:docs-i18n-lint:
-  rules:
-    - <<: *if-tech-docs-localization
-      changes: *docs-i18n-patterns
-
 .docs:rules:deprecations-and-removals:
   rules:
     - <<: *if-default-refs
       changes: *docs-deprecations-and-removals-patterns
-
-.docs:rules:rubocop-docs-site:
-  rules:
-    - <<: *if-dot-com-ee-schedule-default-branch-maintenance
 
 ##################
 # GraphQL rules  #
@@ -1298,16 +1280,6 @@
       when: never
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
-
-##################
-# OpenAPI rules  #
-##################
-.openapi:rules:openapi-check_docs:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-default-refs
-      changes: *code-rest-api-patterns
 
 ############################
 # Audit event types rules  #
@@ -1406,23 +1378,6 @@
       changes: *code-backstage-qa-patterns
     - <<: *if-default-refs
       changes: *workhorse-patterns
-
-.frontend:rules:eslint-changed-files:
-  rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-default-branch-refs
-      when: never
-    - !reference [".prevent-tier-2-and-above", "rules"]
-    - <<: *if-merge-request-no-tier
-      changes: *frontend-code-patterns
-    - <<: *if-merge-request-tier-1
-      changes: *frontend-code-patterns
-
-.frontend:rules:eslint-default:
-  rules:
-    - !reference [".prevent-tier-1", "rules"]
-    - !reference [.frontend:rules:default-frontend-jobs, rules]
 
 .frontend:rules:default-frontend-jobs:
   rules:
@@ -1681,35 +1636,19 @@
 ############
 .qa:rules:update-gem-cache:
   rules:
-    - <<: *if-merge-train
-      when: never
     - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/ || $CI_COMMIT_REF_NAME =~ /^\d+-\d+-auto-deploy-\d+$/ || $CI_COMMIT_REF_NAME =~ /^security\//'
       changes:
         - qa/Gemfile.lock
-    - <<: *if-merge-request
-      changes:
-        - qa/Gemfile.lock
-    - when: manual
-      allow_failure: true
+    - <<: *if-schedule-maintenance
+    - <<: *if-security-schedule
+    - <<: *if-foss-schedule
+    - <<: *if-merge-request-labels-update-caches
 
 .qa:rules:update-gem-cache-e2e:
   rules:
     - <<: *if-not-dot-com-gitlab-org-and-not-jihulab
       when: never
     - !reference [.qa:rules:update-gem-cache, rules]
-
-.qa:rules:update-orchestrator-gem-cache:
-  rules:
-    - <<: *if-merge-train
-      when: never
-    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/ || $CI_COMMIT_REF_NAME =~ /^\d+-\d+-auto-deploy-\d+$/ || $CI_COMMIT_REF_NAME =~ /^security\//'
-      changes:
-        - qa/gems/gitlab-orchestrator/Gemfile.lock
-    - <<: *if-merge-request
-      changes:
-        - qa/gems/gitlab-orchestrator/Gemfile.lock
-    - when: manual
-      allow_failure: true
 
 .qa:rules:metadata-lint:
   rules:
@@ -1718,14 +1657,14 @@
     - <<: *if-default-refs
       changes: *ci-qa-patterns
 
-.qa:rules:gitlab-orchestrator:
+.qa:rules:gitlab-cng:
   rules:
     - <<: *if-merge-request
-      changes: *gitlab-orchestrator-patterns
+      changes: *cng-orchestrator-patterns
     - <<: *if-merge-request
       changes: *rubocop-patterns
     - <<: *if-default-refs
-      changes: *gitlab-orchestrator-patterns
+      changes: *cng-orchestrator-patterns
 
 .qa:rules:code-merge-request:
   rules:
@@ -2426,6 +2365,36 @@
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
+.rails:rules:ee-gitlab-duo-chat-base:
+  rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - if: '$ANTHROPIC_API_KEY == null'
+      when: never
+    - <<: *if-fork-merge-request
+      when: never
+
+.rails:rules:ee-gitlab-duo-chat-optional:
+  rules:
+    - !reference [".rails:rules:ee-gitlab-duo-chat-base", rules]
+    - <<: *if-merge-request
+      changes: *backend-patterns
+      when: manual
+      allow_failure: true
+
+.rails:rules:ee-gitlab-duo-chat-always:
+  rules:
+    - !reference [".rails:rules:ee-gitlab-duo-chat-base", rules]
+    - <<: *if-merge-request
+      changes: *ai-patterns
+
+.rails:rules:ee-gitlab-duo-chat-qa-full:
+  rules:
+    - !reference [".rails:rules:ee-gitlab-duo-chat-optional", rules]
+    - <<: *if-default-branch-refs
+      changes: *setup-test-env-patterns
+      when: manual
+      allow_failure: true
+
 .rails:rules:db:check-schema:
   rules:
     - <<: *if-not-ee
@@ -2640,8 +2609,17 @@
       changes: *static-analysis-patterns
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
+
+.static-analysis:rules:haml-lint-ee:
+  rules:
+    - <<: *if-not-ee
+      when: never
     - <<: *if-default-refs
-      changes: *docs-patterns
+      changes: *rubocop-patterns
+    - <<: *if-default-refs
+      changes: *static-analysis-patterns
+    - <<: *if-default-refs
+      changes: *code-backstage-qa-patterns
 
 .semgrep-appsec-custom-rules:rules:
   rules:
@@ -3151,6 +3129,7 @@
 # We want to start this for any FOSS jobs we want to run. For example:
 # (This is not an exhaustive list and can be outdated!)
 # .build-images:rules:build-qa-image-merge-requests
+# .build-images:rules:build-assets-image
 # .frontend:rules:compile-production-assets
 # .rails:rules:single-db
 # .rails:rules:single-db-ci-connection

@@ -295,7 +295,6 @@ Each feature flag is defined in a separate YAML file consisting of a number of f
 | Field               | Required | Description                                                    |
 |---------------------|----------|----------------------------------------------------------------|
 | `name`              | yes      | Name of the feature flag.                                      |
-| `description`       | yes      | A short description of the reason for the feature flag.        |
 | `type`              | yes      | Type of feature flag.                                          |
 | `default_enabled`   | yes      | The default state of the feature flag.                         |
 | `introduced_by_url` | yes      | The URL to the merge request that introduced the feature flag. |
@@ -386,9 +385,7 @@ To create a feature flag that is only used in EE, add the `--ee` flag: `bin/feat
 
 When choosing a name for a new feature flag, consider the following guidelines:
 
-- Describe the feature the feature flag is holding
-  - A long, **descriptive** name is better than a short but confusing one.
-- Avoid names that indicates state/phase of the feature like `_mvc`, `_alpha`, `_beta`, etc
+- A long, descriptive name is better than a short but confusing one.
 - Write the name in snake case (`my_cool_feature_flag`).
 - Avoid using `disable` in the name to avoid having to think (or [document](../documentation/feature_flags.md))
   with double negatives. Consider starting the name with `hide_`, `remove_`, or `disallow_`.
@@ -416,13 +413,10 @@ For this tool to automatically remove the usages of the feature flag in your cod
 
 For example you can create a patch file for `config/feature_flags/beta/my_feature_flag.yml` using the following steps:
 
-1. Ensure you have a clean Git working directory.
-1. Delete `config/feature_flags/beta/my_feature_flag.yml`.
-1. Edit the code locally to remove any usage of `my_feature_flag` as though that the feature flag is already enabled and the feature is moving forward.
-1. Run `git diff > config/feature_flags/beta/my_feature_flag.patch`. If your feature flag is not a `beta` flag, ensure your patch file in the same directory as the YAML file that defines your feature flag.
-1. Undo the deletion of `config/feature_flags/beta/my_feature_flag.yml`
-1. Undo the changes to the files you ended to remove the feature flag usage
-1. Commit the patch file to the branch where you are adding the feature flag
+1. Edit the code locally to remove the feature flag `my_feature_flag` usage assuming that the feature flag is already enabled and we are rolling forward
+1. Run `git diff > config/feature_flags/beta/my_feature_flag.patch`
+1. Undo the changes to the files where you removed the feature flag usage
+1. Commit this file `config/feature_flags/beta/my_feature_flag.patch` file to the branch where you are adding the feature flag
 
 Then in future the `gitlab-housekeeper` will automatically clean up your
 feature flag for you by applying this patch.

@@ -24,17 +24,23 @@ describe('DiffView', () => {
   const DiffExpansionCell = { template: `<div/>` };
   const DiffRow = { template: `<div/>` };
   const DiffCommentCell = { template: `<div/>` };
+  const showCommentForm = jest.fn();
   const setSelectedCommentPosition = jest.fn();
   const getDiffRow = (wrapper) => wrapper.findComponent(DiffRow).vm;
 
   const createWrapper = ({ props } = {}) => {
+    const diffs = {
+      actions: { showCommentForm },
+      getters: { commitId: () => 'abc123', fileLineCoverage: () => ({}) },
+      namespaced: true,
+    };
     const notes = {
       actions: { setSelectedCommentPosition },
       state: { selectedCommentPosition: null, selectedCommentPositionHover: null },
     };
 
     const store = new Vuex.Store({
-      modules: { notes },
+      modules: { diffs, notes },
     });
 
     const propsData = {
@@ -67,7 +73,7 @@ describe('DiffView', () => {
         })),
       ],
     });
-    useLegacyDiffs().commit = { id: 'abc123' };
+    useLegacyDiffs();
     useNotes();
   });
 
@@ -150,7 +156,7 @@ describe('DiffView', () => {
 
       diffRow.$emit('stopdragging');
       expect(wrapper.vm.idState.dragStart).toBeNull();
-      expect(useLegacyDiffs().showCommentForm).toHaveBeenCalled();
+      expect(showCommentForm).toHaveBeenCalled();
     });
 
     it('throttles multiple calls to enterdragging', () => {
