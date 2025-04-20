@@ -2,6 +2,8 @@
 
 class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   include FindGroupProjects
+  include CrudPolicyHelpers
+  include Namespaces::Groups::ArchivedAbilities
 
   desc "Group is public"
   with_options scope: :subject, score: 0
@@ -132,11 +134,21 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     Feature.enabled?(:archive_group, @subject.root_ancestor)
   end
 
+  rule { (admin | owner) & archive_group_enabled }.enable :archive_group
+
+  condition(:archived?, scope: :subject) { @subject.archived }
+
+  rule { archived? & archive_group_enabled }.policy do
+    prevent(*archived_abilities)
+
+    archived_features.each do |feature|
+      prevent(*create_update_admin(feature))
+    end
+  end
+
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
   end
-
-  rule { (admin | owner) & archive_group_enabled }.enable :archive_group
 
   rule { public_group }.policy do
     enable :read_group

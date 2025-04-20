@@ -590,6 +590,73 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'group archiving abilities' do
+    let(:policy) { described_class.new(current_user, group) }
+
+    context 'when group is archived' do
+      let(:current_user) { owner }
+
+      before do
+        allow(group).to receive(:archived).and_return(true)
+      end
+
+      context 'and the archive_group feature is enabled' do
+        before do
+          stub_feature_flags(archive_group: true)
+        end
+
+        it 'prevents abilities defined in archived_abilities' do
+          archived_abilities = [:create_projects, :create_subgroup]
+          allow(policy).to receive_messages(
+            archived_abilities: archived_abilities,
+            create_update_admin: [],
+            archived_features: []
+          )
+
+          archived_abilities.each do |ability|
+            expect(policy).not_to be_allowed(ability)
+          end
+        end
+
+        it 'prevents actions on archived features' do
+          archived_features = [:issue, :milestone]
+          allow(policy).to receive(:archived_features).and_return(archived_features)
+
+          create_update_admin_abilities = {
+            issue: [:create_issue, :update_issue, :admin_issue],
+            milestone: [:create_milestone, :update_milestone, :admin_milestone]
+          }
+
+          archived_features.each do |feature|
+            abilities = create_update_admin_abilities[feature]
+            allow(policy).to receive(:create_update_admin).with(feature).and_return(abilities)
+
+            abilities.each do |ability|
+              expect(policy).not_to be_allowed(ability)
+            end
+          end
+        end
+      end
+
+      context 'but the archive_group feature is disabled' do
+        let(:current_user) { owner }
+
+        before do
+          stub_feature_flags(archive_group: false)
+        end
+
+        it 'does not prevent abilities' do
+          abilities = [:create_projects, :create_subgroup]
+          allow(policy).to receive(:archived_abilities).and_return(abilities)
+
+          abilities.each do |ability|
+            expect(policy).to be_allowed(ability)
+          end
+        end
+      end
+    end
+  end
+
   context 'transfer_projects' do
     shared_examples_for 'allowed to transfer projects' do
       before do
