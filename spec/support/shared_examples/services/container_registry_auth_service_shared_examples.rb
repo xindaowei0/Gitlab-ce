@@ -275,7 +275,7 @@ RSpec.shared_examples 'a container registry auth service' do
   describe '.push_pull_nested_repositories_access_token' do
     let_it_be(:project) { create(:project) }
     let(:name) { project.full_path }
-    let(:token) { described_class.push_pull_nested_repositories_access_token(name) }
+    let(:token) { described_class.push_pull_nested_repositories_access_token(name, project:) }
     let(:access) do
       [
         {
@@ -318,7 +318,7 @@ RSpec.shared_examples 'a container registry auth service' do
     let_it_be(:project) { create(:project) }
     let_it_be(:group) { create(:group) }
     let(:name) { project.full_path }
-    let(:token) { described_class.push_pull_move_repositories_access_token(name, group.full_path) }
+    let(:token) { described_class.push_pull_move_repositories_access_token(name, group.full_path, project:) }
     let(:access) do
       [
         {
