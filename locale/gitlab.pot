@@ -19273,9 +19273,6 @@ msgstr ""
 msgid "CycleAnalytics|not allowed for the given start event"
 msgstr ""
 
-msgid "CycleAnalytics|project dropdown filter"
-msgstr ""
-
 msgid "CycleAnalytics|seconds"
 msgstr ""
 
@@ -44723,6 +44720,18 @@ msgstr ""
 msgid "Pipelines|Inputs"
 msgstr ""
 
+msgid "Pipelines|Inputs not supported for this CI config source"
+msgstr ""
+
+msgid "Pipelines|Insufficient permissions to read inputs"
+msgstr ""
+
+msgid "Pipelines|Invalid YAML config"
+msgstr ""
+
+msgid "Pipelines|Invalid input specification: expected a hash-like object, got %{class_name}"
+msgstr ""
+
 msgid "Pipelines|It is recommended the code is reviewed thoroughly before running this pipeline with the parent project's CI resource."
 msgstr ""
 
@@ -44798,6 +44807,9 @@ msgstr ""
 msgid "Pipelines|Rebasing creates a pipeline that runs code originating from a forked project merge request. Consequently there are potential security implications, such as the exposure of CI variables."
 msgstr ""
 
+msgid "Pipelines|Ref can only be an existing branch or tag"
+msgstr ""
+
 msgid "Pipelines|Remove from merge train"
 msgstr ""
 
@@ -44867,7 +44879,7 @@ msgstr ""
 msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
-msgid "Pipelines|There was a problem fetching the pipeline inputs."
+msgid "Pipelines|There was a problem fetching the pipeline inputs. Please try again."
 msgstr ""
 
 msgid "Pipelines|There was a problem fetching the pipeline stage jobs."

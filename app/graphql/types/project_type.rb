@@ -951,7 +951,12 @@ module Types
         project: object,
         ref: ref).execute
 
-      raise Gitlab::Graphql::Errors::ArgumentError, response.message if response.error?
+      if response.error?
+        raise Gitlab::Graphql::Errors::ArgumentError.new(
+          response.message,
+          extensions: { reason: response.reason }
+        )
+      end
 
       response.payload[:inputs].all_inputs
     end

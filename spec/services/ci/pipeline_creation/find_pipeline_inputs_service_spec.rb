@@ -74,7 +74,8 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
         result = service.execute
 
         expect(result).to be_error
-        expect(result.message).to eq('insufficient permissions to read inputs')
+        expect(result.message).to eq(s_('Pipelines|Insufficient permissions to read inputs'))
+        expect(result.reason).to eq(:forbidden)
       end
     end
 
@@ -90,7 +91,8 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
           result = service.execute
 
           expect(result).to be_error
-          expect(result.message).to eq('ref can only be an existing branch or tag')
+          expect(result.message).to eq(s_('Pipelines|Ref can only be an existing branch or tag'))
+          expect(result.reason).to eq(:bad_request)
         end
       end
 
@@ -101,7 +103,8 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
           result = service.execute
 
           expect(result).to be_error
-          expect(result.message).to eq('ref can only be an existing branch or tag')
+          expect(result.message).to eq(s_('Pipelines|Ref can only be an existing branch or tag'))
+          expect(result.reason).to eq(:bad_request)
         end
       end
 
@@ -143,7 +146,8 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
             result = service.execute
 
             expect(result).to be_error
-            expect(result.message).to eq('invalid YAML config')
+            expect(result.message).to eq(s_('Pipelines|Invalid YAML config'))
+            expect(result.reason).to eq(:invalid_configuration)
           end
         end
       end
@@ -158,6 +162,7 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
 
           expect(result).to be_error
           expect(result.message).to match(/YAML load error/)
+          expect(result.reason).to eq(:internal_error)
         end
       end
 
@@ -191,7 +196,8 @@ RSpec.describe Ci::PipelineCreation::FindPipelineInputsService, feature_category
           result = service.execute
 
           expect(result).to be_error
-          expect(result.message).to eq('inputs not supported for this CI config source')
+          expect(result.message).to eq(s_('Pipelines|Inputs not supported for this CI config source'))
+          expect(result.reason).to eq(:not_supported)
         end
       end
     end

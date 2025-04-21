@@ -20,6 +20,14 @@ module Ci
           @inputs = []
           @errors = []
 
+          unless specs.respond_to?(:to_h)
+            @errors.push(
+              s_("Pipelines|Invalid input specification: expected a hash-like object, got %{class_name}"),
+              class_name: specs.class.name
+            )
+            return
+          end
+
           build_inputs!(specs.to_h)
         end
 
