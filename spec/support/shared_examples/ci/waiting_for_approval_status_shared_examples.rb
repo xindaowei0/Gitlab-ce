@@ -55,11 +55,11 @@ RSpec.shared_examples 'a deployment job waiting for approval' do |factory_type|
   end
 
   describe '#action_icon' do
-    it { expect(subject.action_icon).to be_nil }
+    it { expect(subject.action_icon).to eq('play') }
   end
 
   describe '#action_title' do
-    it { expect(subject.action_title).to be_nil }
+    it { expect(subject.action_title).to _('View deployment details page') }
   end
 
   describe '#action_button_title' do

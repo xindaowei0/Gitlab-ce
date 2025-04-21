@@ -18,6 +18,7 @@ describe('pipeline graph action component', () => {
     tooltipText: 'bar',
     link: 'foo',
     actionIcon: 'cancel',
+    actionMethod: 'post',
   };
 
   const createComponent = ({ props } = {}) => {
@@ -86,6 +87,16 @@ describe('pipeline graph action component', () => {
 
       expect(findLoadingIcon().exists()).toBe(false);
       expect(findButton().props('disabled')).toBe(false);
+    });
+  });
+
+  describe('when the action is get', () => {
+    beforeEach(() => {
+      createComponent({ props: { actionMethod: 'get', link: 'link/to/action' } });
+    });
+
+    it('renders href attribute', () => {
+      expect(findButton().attributes('href')).toBe('link/to/action');
     });
   });
 

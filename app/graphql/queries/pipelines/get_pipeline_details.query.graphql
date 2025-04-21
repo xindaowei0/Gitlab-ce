@@ -139,6 +139,7 @@ query getPipelineDetails($projectPath: ID!, $iid: ID!) {
                       confirmationMessage
                       icon
                       path
+                      method
                       title
                     }
                   }

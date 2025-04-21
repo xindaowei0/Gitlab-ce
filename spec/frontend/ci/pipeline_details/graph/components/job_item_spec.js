@@ -149,6 +149,7 @@ describe('pipeline graph job item', () => {
       expect(actionComponent.exists()).toBe(true);
       expect(actionComponent.props('actionIcon')).toBe('retry');
       expect(actionComponent.attributes('disabled')).toBeUndefined();
+      expect(actionComponent.props('actionMethod')).toBe('post');
     });
 
     it('should render disabled action icon when user cannot run the action', () => {

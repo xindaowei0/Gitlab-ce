@@ -39,6 +39,11 @@ export default {
       type: String,
       required: true,
     },
+    actionMethod: {
+      type: String,
+      required: false,
+      default: 'post',
+    },
     withConfirmationModal: {
       type: Boolean,
       required: false,
@@ -61,6 +66,9 @@ export default {
       const actionIconDash = dasherize(this.actionIcon);
       return `${actionIconDash} js-icon-${actionIconDash}`;
     },
+    isMethodGet() {
+      return this.actionMethod === 'get';
+    },
   },
   watch: {
     shouldTriggerClick(flag) {
@@ -78,6 +86,9 @@ export default {
      *
      */
     onClickAction(e) {
+      if (this.isMethodGet) {
+        return;
+      }
       e.preventDefault();
 
       if (this.withConfirmationModal) {
@@ -121,6 +132,7 @@ export default {
     :title="tooltipText"
     :class="cssClass"
     :disabled="isDisabled"
+    :href="isMethodGet ? link : null"
     size="small"
     class="js-ci-action gl-ci-action-icon-container ci-action-icon-container ci-action-icon-wrapper gl-flex gl-items-center gl-justify-center"
     data-testid="ci-action-button"
