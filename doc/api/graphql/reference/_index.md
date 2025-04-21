@@ -14329,6 +14329,29 @@ The edge type for [`CiMinutesProjectMonthlyUsage`](#ciminutesprojectmonthlyusage
 | <a id="ciminutesprojectmonthlyusageedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="ciminutesprojectmonthlyusageedgenode"></a>`node` | [`CiMinutesProjectMonthlyUsage`](#ciminutesprojectmonthlyusage) | The item at the end of the edge. |
 
+#### `CiMissingRunnerConnection`
+
+The connection type for [`CiMissingRunner`](#cimissingrunner).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cimissingrunnerconnectionedges"></a>`edges` | [`[CiMissingRunnerEdge]`](#cimissingrunneredge) | A list of edges. |
+| <a id="cimissingrunnerconnectionnodes"></a>`nodes` | [`[CiMissingRunner]`](#cimissingrunner) | A list of nodes. |
+| <a id="cimissingrunnerconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `CiMissingRunnerEdge`
+
+The edge type for [`CiMissingRunner`](#cimissingrunner).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cimissingrunneredgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="cimissingrunneredgenode"></a>`node` | [`CiMissingRunner`](#cimissingrunner) | The item at the end of the edge. |
+
 #### `CiProjectSubscriptionConnection`
 
 The connection type for [`CiProjectSubscription`](#ciprojectsubscription).
@@ -22521,6 +22544,7 @@ Filter options available for GitLab Dedicated runner usage data.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="cidedicatedhostedrunnerfiltersmissingrunners"></a>`missingRunners` | [`CiMissingRunnerConnection`](#cimissingrunnerconnection) | List of runner IDs from usage data without associated runner records. (see [Connections](#connections)) |
 | <a id="cidedicatedhostedrunnerfiltersrunners"></a>`runners` | [`CiRunnerConnection`](#cirunnerconnection) | List of unique runners with usage data. (see [Connections](#connections)) |
 | <a id="cidedicatedhostedrunnerfiltersyears"></a>`years` | [`[Int!]`](#int) | List of years with available usage data. |
 
@@ -22924,6 +22948,16 @@ CI/CD variables given to a manual job.
 | <a id="ciminutesprojectmonthlyusagename"></a>`name` {{< icon name="warning-solid" >}} | [`String`](#string) | **Deprecated** in GitLab 15.6. Use `project.name`. |
 | <a id="ciminutesprojectmonthlyusageproject"></a>`project` | [`Project`](#project) | Project having the recorded usage. |
 | <a id="ciminutesprojectmonthlyusagesharedrunnersduration"></a>`sharedRunnersDuration` | [`Int`](#int) | Total duration (in seconds) of shared runners use by the project for the month. |
+
+### `CiMissingRunner`
+
+Reference to a missing runner.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cimissingrunnerid"></a>`id` | [`CiRunnerID!`](#cirunnerid) | ID of the missing runner. |
 
 ### `CiPipelineCreationRequest`
 
