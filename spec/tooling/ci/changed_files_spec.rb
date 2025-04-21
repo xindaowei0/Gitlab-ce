@@ -117,6 +117,60 @@ RSpec.describe CI::ChangedFiles, feature_category: :tooling do
         expect(instance.run_eslint_for_changed_files).to eq(0)
       end
     end
+
+    context 'when todo files have been changed' do
+      let(:eslint_command) do
+        ['yarn', 'run', 'lint:eslint', '--no-warn-ignored', '--format', 'gitlab',
+          '.eslint_todo/vue-no-unused-properties.mjs',
+          'app/assets/javascripts/add_context_commits_modal/components/add_context_commits_modal_wrapper.vue',
+          'app/assets/javascripts/admin/abuse_report/components/notes/abuse_report_comment_form.vue',
+          'app/assets/javascripts/admin/abuse_report/components/notes/abuse_report_edit_note.vue',
+          'app/assets/javascripts/admin/statistics_panel/components/app.vue',
+          'app/assets/javascripts/badges/components/badge.vue',
+          'app/assets/javascripts/badges/components/badge_form.vue',
+          'app/assets/javascripts/batch_comments/components/draft_note.vue']
+      end
+
+      let(:files) { ['.eslint_todo/vue-no-unused-properties.mjs'] }
+      let(:git_diff_output) do
+        <<-DIFF
+          diff --git a/.eslint_todo/vue-no-unused-properties.mjs b/.eslint_todo/vue-no-unused-properties.mjs
+          index 81f0b2cbcf84..ef936567f2e8 100644
+          --- a/.eslint_todo/vue-no-unused-properties.mjs
+          +++ b/.eslint_todo/vue-no-unused-properties.mjs
+          @@ -3,13 +3,7 @@
+            */
+          export default {
+            files: [
+          -    'app/assets/javascripts/add_context_commits_modal/components/add_context_commits_modal_wrapper.vue',
+          -    'app/assets/javascripts/admin/abuse_report/components/notes/abuse_report_comment_form.vue',
+          -    'app/assets/javascripts/admin/abuse_report/components/notes/abuse_report_edit_note.vue',
+          -    'app/assets/javascripts/admin/statistics_panel/components/app.vue',
+          -    'app/assets/javascripts/badges/components/badge.vue',
+          -    'app/assets/javascripts/badges/components/badge_form.vue',
+          -    'app/assets/javascripts/batch_comments/components/draft_note.vue',
+          +    'app/assets/javascripts/batch_comments/components/preview_item.vue',
+              'app/assets/javascripts/behaviors/components/json_table.vue',
+              'app/assets/javascripts/behaviors/components/sandboxed_mermaid.vue',
+        DIFF
+      end
+
+      before do
+        allow(instance).to receive(:filter_and_get_changed_files_in_mr).and_return(files)
+        allow(instance).to receive(:`)
+          .with('git diff HEAD~..HEAD -- .eslint_todo/vue-no-unused-properties.mjs')
+          .and_return(git_diff_output)
+      end
+
+      it 'runs eslint with the correct arguments and returns exit 1 on failure' do
+        expect(instance).to receive(:system).with(*eslint_command).and_return(false)
+
+        status = instance_double(Process::Status, exitstatus: 1)
+        allow(instance).to receive(:last_command_status).and_return(status)
+
+        expect(instance.run_eslint_for_changed_files).to eq(1)
+      end
+    end
   end
 
   describe 'Run CLI commands' do
