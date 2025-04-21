@@ -14102,6 +14102,34 @@ CREATE SEQUENCE draft_notes_id_seq
 
 ALTER SEQUENCE draft_notes_id_seq OWNED BY draft_notes.id;
 
+CREATE TABLE duo_workflows_checkpoint_blobs (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    workflow_checkpoint_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    thread_ts text NOT NULL,
+    checkpoint jsonb NOT NULL,
+    channel text NOT NULL,
+    version text NOT NULL,
+    blob_type text NOT NULL,
+    data text NOT NULL,
+    CONSTRAINT check_1542be87a4 CHECK ((char_length(blob_type) <= 255)),
+    CONSTRAINT check_b1b9968234 CHECK ((char_length(thread_ts) <= 255)),
+    CONSTRAINT check_c40b70ace7 CHECK ((char_length(version) <= 255)),
+    CONSTRAINT check_ebf5e6c34d CHECK ((char_length(channel) <= 255)),
+    CONSTRAINT check_fa773efc3b CHECK ((char_length(data) <= 10000))
+);
+
+CREATE SEQUENCE duo_workflows_checkpoint_blobs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE duo_workflows_checkpoint_blobs_id_seq OWNED BY duo_workflows_checkpoint_blobs.id;
+
 CREATE TABLE duo_workflows_checkpoint_writes (
     id bigint NOT NULL,
     workflow_id bigint NOT NULL,
@@ -27263,6 +27291,8 @@ ALTER TABLE ONLY dora_performance_scores ALTER COLUMN id SET DEFAULT nextval('do
 
 ALTER TABLE ONLY draft_notes ALTER COLUMN id SET DEFAULT nextval('draft_notes_id_seq'::regclass);
 
+ALTER TABLE ONLY duo_workflows_checkpoint_blobs ALTER COLUMN id SET DEFAULT nextval('duo_workflows_checkpoint_blobs_id_seq'::regclass);
+
 ALTER TABLE ONLY duo_workflows_checkpoint_writes ALTER COLUMN id SET DEFAULT nextval('duo_workflows_checkpoint_writes_id_seq'::regclass);
 
 ALTER TABLE ONLY duo_workflows_checkpoints ALTER COLUMN id SET DEFAULT nextval('duo_workflows_checkpoints_id_seq'::regclass);
@@ -29697,6 +29727,9 @@ ALTER TABLE ONLY dora_performance_scores
 
 ALTER TABLE ONLY draft_notes
     ADD CONSTRAINT draft_notes_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY duo_workflows_checkpoint_blobs
+    ADD CONSTRAINT duo_workflows_checkpoint_blobs_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY duo_workflows_checkpoint_writes
     ADD CONSTRAINT duo_workflows_checkpoint_writes_pkey PRIMARY KEY (id);
@@ -35120,6 +35153,12 @@ CREATE INDEX index_draft_notes_on_discussion_id ON draft_notes USING btree (disc
 CREATE INDEX index_draft_notes_on_merge_request_id ON draft_notes USING btree (merge_request_id);
 
 CREATE INDEX index_draft_notes_on_project_id ON draft_notes USING btree (project_id);
+
+CREATE INDEX index_duo_workflows_checkpoint_blobs_on_project_id ON duo_workflows_checkpoint_blobs USING btree (project_id);
+
+CREATE INDEX index_duo_workflows_checkpoint_blobs_on_workflow_checkpoint_id ON duo_workflows_checkpoint_blobs USING btree (workflow_checkpoint_id);
+
+CREATE INDEX index_duo_workflows_checkpoint_blobs_pct ON duo_workflows_checkpoint_blobs USING btree (project_id, workflow_checkpoint_id, thread_ts);
 
 CREATE INDEX index_duo_workflows_checkpoint_writes_on_project_id ON duo_workflows_checkpoint_writes USING btree (project_id);
 
@@ -42579,6 +42618,9 @@ ALTER TABLE ONLY user_achievements
 ALTER TABLE ONLY approval_group_rules_protected_branches
     ADD CONSTRAINT fk_4f85f13b20 FOREIGN KEY (approval_group_rule_id) REFERENCES approval_group_rules(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY duo_workflows_checkpoint_blobs
+    ADD CONSTRAINT fk_4fbd87f481 FOREIGN KEY (workflow_checkpoint_id) REFERENCES duo_workflows_checkpoints(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY project_compliance_standards_adherence
     ADD CONSTRAINT fk_4fd1d9d9b0 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE SET NULL;
 
@@ -44030,6 +44072,9 @@ ALTER TABLE ONLY compliance_requirements_controls
 
 ALTER TABLE ONLY system_note_metadata
     ADD CONSTRAINT fk_fbd87415c9 FOREIGN KEY (description_version_id) REFERENCES description_versions(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY duo_workflows_checkpoint_blobs
+    ADD CONSTRAINT fk_fc6a43184a FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY work_item_dates_sources
     ADD CONSTRAINT fk_fc7bc5e687 FOREIGN KEY (due_date_sourcing_milestone_id) REFERENCES milestones(id) ON DELETE SET NULL;

@@ -1,0 +1,13 @@
+---
+table_name: duo_workflows_checkpoint_blobs
+classes:
+- Ai::DuoWorkflows::CheckpointBlob
+feature_categories:
+- duo_workflow
+description: Stores Langgraph checkpoint blobs to save space
+introduced_by_url:
+milestone: '18.0'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects
+table_size: medium
