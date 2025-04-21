@@ -1,3 +1,4 @@
+import { cloneDeep, set } from 'lodash';
 import { GlSearchBoxByType } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
@@ -226,6 +227,30 @@ describe('RunnerProjects', () => {
 
     it('Shows a "None" label', () => {
       expect(wrapper.findByText(I18N_NO_PROJECTS_FOUND).exists()).toBe(true);
+    });
+  });
+
+  describe('When runner.projectCount > 0 but runner.projects.nodes is empty', () => {
+    beforeEach(async () => {
+      const data = cloneDeep(runnerProjectsData);
+      set(data, ['data', 'runner', 'projectCount'], 1);
+      set(data, ['data', 'runner', 'projects'], {
+        nodes: [],
+        pageInfo: {
+          hasNextPage: false,
+          hasPreviousPage: false,
+          startCursor: '',
+          endCursor: '',
+        },
+      });
+
+      mockRunnerProjectsQuery.mockResolvedValueOnce(data);
+      createComponent();
+      await waitForPromises();
+    });
+
+    it('does not render anything', () => {
+      expect(findCrud().exists()).toBe(false);
     });
   });
 
