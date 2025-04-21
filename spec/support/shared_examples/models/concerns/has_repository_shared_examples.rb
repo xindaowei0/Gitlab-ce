@@ -139,6 +139,11 @@ RSpec.shared_examples 'model with repository' do
     it { expect(container.repo_exists?).to be(true) }
   end
 
+  describe '#ref_exists?' do
+    it { expect(container.ref_exists?('refs/heads/master')).to be(true) }
+    it { expect(container.ref_exists?('foo')).to be(false) }
+  end
+
   describe '#root_ref' do
     let(:root_ref) { container.repository.root_ref }
 
