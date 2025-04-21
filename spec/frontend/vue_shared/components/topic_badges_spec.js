@@ -50,6 +50,16 @@ describe('Topic Badges', () => {
       );
     });
 
+    describe('when topic is clicked', () => {
+      beforeEach(() => {
+        findBadges().at(0).vm.$emit('click');
+      });
+
+      it('emits click-topic event', () => {
+        expect(wrapper.emitted('click-topic')).toEqual([[]]);
+      });
+    });
+
     it('renders label to open popover', () => {
       const expectedButtonId = 'project-topics-popover-1';
 
@@ -67,6 +77,16 @@ describe('Topic Badges', () => {
       expect(badgesHref).toEqual(
         topics.map((topic) => `/explore/projects/topics/${encodeURIComponent(topic)}`),
       );
+    });
+
+    describe('when topic in popover is clicked', () => {
+      beforeEach(() => {
+        findPopover().findAllComponents(GlBadge).at(0).vm.$emit('click');
+      });
+
+      it('emits click-topic event', () => {
+        expect(wrapper.emitted('click-topic')).toEqual([[]]);
+      });
     });
   });
 

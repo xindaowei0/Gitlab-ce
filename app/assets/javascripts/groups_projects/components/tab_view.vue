@@ -126,6 +126,9 @@ export default {
             pageInfo,
           };
         },
+        result() {
+          this.$emit('query-complete');
+        },
         error(error) {
           createAlert({ message: this.$options.i18n.errorMessage, error, captureError: true });
         },
@@ -294,6 +297,44 @@ export default {
     onOffsetInput(page) {
       this.$emit('offset-page-change', page);
     },
+    onClickAvatar() {
+      if (!this.eventTracking?.clickItemAfterFilter) {
+        return;
+      }
+
+      const activeFilters = Object.entries(this.filters).reduce((accumulator, [key, value]) => {
+        // Exclude filters that have no value.
+        if (!value) {
+          return accumulator;
+        }
+
+        // Don't keep track of user provided values
+        if (key === this.filteredSearchTermKey) {
+          // eslint-disable-next-line @gitlab/require-i18n-strings
+          return { ...accumulator, search: 'user provided value' };
+        }
+
+        return { ...accumulator, [key]: value };
+      }, {});
+
+      if (!Object.keys(activeFilters).length) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.clickItemAfterFilter, {
+        label: this.tab.value,
+        property: JSON.stringify(activeFilters),
+      });
+    },
+    onClickTopic() {
+      if (!this.eventTracking?.clickTopic) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.clickTopic, {
+        label: this.tab.value,
+      });
+    },
   },
 };
 </script>
@@ -309,6 +350,8 @@ export default {
       @hover-visibility="onHoverVisibility"
       @hover-stat="onHoverStat"
       @click-stat="onClickStat"
+      @click-avatar="onClickAvatar"
+      @click-topic="onClickTopic"
     />
     <template v-if="paginationType === $options.PAGINATION_TYPE_OFFSET">
       <div v-if="pageInfo.nextPage || pageInfo.previousPage" class="gl-mt-5">

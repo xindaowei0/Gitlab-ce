@@ -126,6 +126,7 @@ export default {
           [tab.value]: undefined,
         };
       }, {}),
+      initialLoad: true,
     };
   },
   computed: {
@@ -374,6 +375,19 @@ export default {
         Sentry.captureException(error);
       }
     },
+    onQueryComplete() {
+      if (!this.initialLoad) {
+        return;
+      }
+
+      this.initialLoad = false;
+
+      if (!this.eventTracking?.initialLoad) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.initialLoad, { label: this.activeTab.value });
+    },
   },
 };
 </script>
@@ -409,6 +423,7 @@ export default {
         :pagination-type="paginationType"
         @keyset-page-change="onKeysetPageChange"
         @offset-page-change="onOffsetPageChange"
+        @query-complete="onQueryComplete"
       />
       <template v-else>{{ tab.text }}</template>
     </gl-tab>

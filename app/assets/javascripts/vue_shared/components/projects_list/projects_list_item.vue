@@ -278,6 +278,7 @@ export default {
     :timestamp-type="timestampType"
     :data-testid="dataTestid"
     content-testid="project-content"
+    @click-avatar="$emit('click-avatar')"
   >
     <template #avatar-meta>
       <template v-if="visibility">
@@ -306,6 +307,7 @@ export default {
         :topics="project.topics"
         class="gl-mt-3"
         data-testid="project-topics"
+        @click-topic="$emit('click-topic')"
       />
     </template>
 
