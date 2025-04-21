@@ -19,6 +19,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
           {
             autocomplete_award_emojis_path: autocomplete_award_emojis_path,
             can_admin_label: 'true',
+            can_bulk_update: 'true',
             full_path: project.full_path,
             group_path: nil,
             issues_list_path: project_issues_path(project),
