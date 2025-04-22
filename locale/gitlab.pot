@@ -66473,7 +66473,7 @@ msgstr ""
 msgid "VirtualRegistry|Maven"
 msgstr ""
 
-msgid "VirtualRegistry|Maven virtual registries"
+msgid "VirtualRegistry|Maven virtual registry"
 msgstr ""
 
 msgid "VirtualRegistry|New maven virtual registry"
@@ -66485,7 +66485,7 @@ msgstr ""
 msgid "VirtualRegistry|Upstreams"
 msgstr ""
 
-msgid "VirtualRegistry|Virtual registries"
+msgid "VirtualRegistry|Virtual registry"
 msgstr ""
 
 msgid "Visibility"
