@@ -242,7 +242,7 @@ class Projects::JobsController < Projects::ApplicationController
   end
 
   def force_param
-    params[:force] == "true"
+    %w[1 t true y yes].include?(params[:force].to_s.downcase)
   end
 
   def play_params
