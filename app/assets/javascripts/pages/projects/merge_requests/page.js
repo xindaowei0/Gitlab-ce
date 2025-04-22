@@ -90,6 +90,7 @@ const initReviewDrawer = () => {
     el,
     pinia,
     store,
+    apolloProvider,
     render(h) {
       return h(ReviewDrawer);
     },
