@@ -175,16 +175,8 @@ Prerequisites:
 {{< /details >}}
 
 By default, an approval on a merge request is removed when you add more changes
-after the approval.
-
-GitLab uses [`git patch-id`](https://git-scm.com/docs/git-patch-id) to identify diffs
-in merge requests. This value is a reasonably stable and unique identifier, and it enables
-smarter decisions about resetting approvals inside a merge request. When you push new changes
-to a merge request, the `patch-id` is evaluated against the previous `patch-id` to determine
-if the approvals should be reset. This enables GitLab to make better reset decisions when
-you perform commands like `git rebase` or `git merge <target>` on a feature branch.
-
-To keep existing approvals after more changes are added to a merge request:
+after the approval. In GitLab Premium and Ultimate tiers, to keep existing approvals
+after more changes are added to the merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Merge requests**.
@@ -192,10 +184,12 @@ To keep existing approvals after more changes are added to a merge request:
    clear the **Remove all approvals** checkbox.
 1. Select **Save changes**.
 
-If you automate the creation and approval of merge requests, build in logic to ensure commits are
-processed fully before approving the merge request. This prevents an unintentional approval reset.
-See [Approvals for automated merge requests](../../../../api/merge_request_approvals.md#approvals-for-automated-merge-requests)
-for more details.
+GitLab uses [`git patch-id`](https://git-scm.com/docs/git-patch-id) to identify diffs
+in merge requests. This value is a reasonably stable and unique identifier, and it enables
+smarter decisions about resetting approvals inside a merge request. When you push new changes
+to a merge request, the `patch-id` is evaluated against the previous `patch-id` to determine
+if the approvals should be reset. This enables GitLab to make better reset decisions when
+you perform commands like `git rebase` or `git merge <target>` on a feature branch.
 
 ## Remove approvals by Code Owners if their files changed
 

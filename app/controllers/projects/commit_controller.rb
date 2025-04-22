@@ -9,7 +9,7 @@ class Projects::CommitController < Projects::ApplicationController
   include DiffForPath
   include DiffHelper
   include SourcegraphDecorator
-  include RapidDiffs::Resource
+  include RapidDiffsResource
 
   # Authorize
   before_action :require_non_empty_project
@@ -167,7 +167,6 @@ class Projects::CommitController < Projects::ApplicationController
     @diffs_slice = @commit.first_diffs_slice(streaming_offset, commit_diff_options)
     @diff_files_endpoint = diff_files_metadata_namespace_project_commit_path
     @diffs_stats_endpoint = diffs_stats_namespace_project_commit_path
-    @update_current_user_path = expose_path(api_v4_user_preferences_path)
 
     show
   end
@@ -308,11 +307,11 @@ class Projects::CommitController < Projects::ApplicationController
   end
 
   def complete_diff_path
-    project_commit_path(project, commit, format: :diff)
+    project_commit_path(project, commit, format: :patch)
   end
 
   def email_format_path
-    project_commit_path(project, commit, format: :patch)
+    project_commit_path(project, commit, format: :diff)
   end
 end
 

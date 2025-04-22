@@ -61,7 +61,7 @@ describe('HeaderArea', () => {
         historyLink: '/history',
         refType: 'branch',
         projectId: '123',
-        currentRef: 'main',
+        refSelectorValue: 'refs/heads/main',
         ...props,
       },
       stubs: {
