@@ -12,7 +12,7 @@ module Gitlab
         DEFAULT_URI = 'http://localhost:9090'
 
         override :options
-        def options(group)
+        def frontend_client_options(group)
           super.update(
             protocol: uri.scheme,
             port: uri.port,

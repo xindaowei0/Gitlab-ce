@@ -40,7 +40,7 @@ module Gitlab
           emitter.input(payload)
         end
 
-        def options(group)
+        def frontend_client_options(group)
           additional_features = Feature.enabled?(:additional_snowplow_tracking, group, type: :ops)
           {
             namespace: SNOWPLOW_NAMESPACE,
