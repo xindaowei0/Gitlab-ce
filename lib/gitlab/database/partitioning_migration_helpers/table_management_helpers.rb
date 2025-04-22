@@ -10,7 +10,7 @@ module Gitlab
 
         ALLOWED_TABLES = %w[group_audit_events project_audit_events instance_audit_events user_audit_events
           audit_events web_hook_logs merge_request_diff_files merge_request_diff_commits
-          ci_runners ci_runner_machines uploads].freeze
+          ci_runners ci_runner_machines uploads web_hook_logs].freeze
 
         ERROR_SCOPE = 'table partitioning'
 
@@ -331,10 +331,10 @@ module Gitlab
         #
         #   replace_with_partitioned_table :audit_events
         #
-        def replace_with_partitioned_table(table_name)
+        def replace_with_partitioned_table(table_name, partitioned_table_name = nil)
           assert_table_is_allowed(table_name)
 
-          partitioned_table_name = make_partitioned_table_name(table_name)
+          partitioned_table_name ||= make_partitioned_table_name(table_name)
           archived_table_name = make_archived_table_name(table_name)
           primary_key_name = connection.primary_key(table_name)
 
@@ -348,10 +348,10 @@ module Gitlab
         #
         #   rollback_replace_with_partitioned_table :audit_events
         #
-        def rollback_replace_with_partitioned_table(table_name)
+        def rollback_replace_with_partitioned_table(table_name, partitioned_table_name = nil)
           assert_table_is_allowed(table_name)
 
-          partitioned_table_name = make_partitioned_table_name(table_name)
+          partitioned_table_name ||= make_partitioned_table_name(table_name)
           archived_table_name = make_archived_table_name(table_name)
           primary_key_name = connection.primary_key(archived_table_name)
 
