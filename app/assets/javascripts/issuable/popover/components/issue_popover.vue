@@ -15,7 +15,6 @@ import {
 import { WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
 
 export default {
-  name: 'IssuePopover',
   components: {
     GlIcon,
     GlPopover,
@@ -32,7 +31,7 @@ export default {
   mixins: [timeagoMixin],
   props: {
     target: {
-      type: [HTMLElement, Function, Object, String],
+      type: HTMLAnchorElement,
       required: true,
     },
     namespacePath: {
@@ -45,13 +44,7 @@ export default {
     },
     cachedTitle: {
       type: String,
-      required: false,
-      default: '',
-    },
-    show: {
-      type: Boolean,
-      required: false,
-      default: false,
+      required: true,
     },
   },
   data() {
@@ -103,7 +96,7 @@ export default {
 </script>
 
 <template>
-  <gl-popover :target="target" boundary="viewport" placement="top" :show="show">
+  <gl-popover :target="target" boundary="viewport" placement="top" show>
     <gl-skeleton-loader v-if="$apollo.queries.workItem.loading" :height="15">
       <rect width="250" height="15" rx="4" />
     </gl-skeleton-loader>
@@ -122,7 +115,7 @@ export default {
           {{ __('Opened') }} <time :datetime="workItem.createdAt">{{ formattedTime }}</time>
         </span>
       </div>
-      <div class="gl-heading-5 gl-my-3" data-testid="popover-title">{{ title }}</div>
+      <div class="gl-heading-5 gl-my-3">{{ title }}</div>
       <div>
         <work-item-type-icon :work-item-type="type" />
         <span class="gl-text-subtle">{{ reference }}</span>

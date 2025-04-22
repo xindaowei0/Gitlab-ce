@@ -140,7 +140,6 @@ RSpec.describe 'Database schema',
       members: %w[source_id created_by_id],
       merge_requests: %w[last_edited_by_id state_id],
       merge_request_cleanup_schedules: %w[project_id],
-      merge_request_commits_metadata: %w[project_id commit_author_id committer_id],
       merge_requests_compliance_violations: %w[target_project_id],
       merge_request_diffs: %w[project_id],
       merge_request_diff_files: %w[project_id],
@@ -259,7 +258,9 @@ RSpec.describe 'Database schema',
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
       # system_defined_status_id reference to fixed items model which is stored in code
-      work_item_current_statuses: %w[system_defined_status_id]
+      # custom_status_id to be implemented association, column exists for better column ordering
+      # TODO: Remove custom_status_id https://gitlab.com/gitlab-org/gitlab/-/work_items/520312
+      work_item_current_statuses: %w[system_defined_status_id custom_status_id]
     }.with_indifferent_access.freeze
   end
 

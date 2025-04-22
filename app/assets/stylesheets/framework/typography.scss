@@ -25,7 +25,6 @@
 
     > code {
       font-weight: inherit;
-      @apply gl-break-all gl-whitespace-break-spaces;
     }
   }
 
@@ -844,11 +843,11 @@ h4 {
 }
 
 .idiff.deletion {
-  background: var(--code-old-inline-diff-background-color, $line-removed-dark);
+  background: $line-removed-dark;
 }
 
 .idiff.addition {
-  background: var(--code-new-inline-diff-background-color, $line-added-dark);
+  background: $line-added-dark;
 }
 
 /**

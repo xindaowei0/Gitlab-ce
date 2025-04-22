@@ -1302,7 +1302,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         warn_about_potentially_unwanted_characters?
         enforce_auth_checks_on_uploads
         enforce_auth_checks_on_uploads?
-        merge_request_title_regex
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).allow_nil }
       end
@@ -1313,7 +1312,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         show_default_award_emojis=
         warn_about_potentially_unwanted_characters=
         enforce_auth_checks_on_uploads=
-        merge_request_title_regex=
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).with_arguments(:args).allow_nil }
       end
@@ -2355,18 +2353,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       projects = described_class.sort_by_attribute(:path_desc)
 
       expect(projects).to eq([project1, project2, project3].sort_by(&:path).reverse)
-    end
-
-    it 'reorders the input relation by full path asc' do
-      projects = described_class.sort_by_attribute(:full_path_asc)
-
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path))
-    end
-
-    it 'reorders the input relation by full path desc' do
-      projects = described_class.sort_by_attribute(:full_path_desc)
-
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path).reverse)
     end
 
     context 'with project_statistics' do
