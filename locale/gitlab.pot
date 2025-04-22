@@ -13017,6 +13017,9 @@ msgstr ""
 msgid "CiVariables|What are pipeline variables?"
 msgstr ""
 
+msgid "CiVariables|You can add CI/CD variables below for last-minute configuration changes before starting the job."
+msgstr ""
+
 msgid "CiVariables|You can use CI/CD variables with the same name in different places, but the variables might overwrite each other. %{linkStart}What is the order of precedence for variables?%{linkEnd}"
 msgstr ""
 
@@ -23033,9 +23036,6 @@ msgid "DuoCodeReview|:wave: There's nothing for me to review."
 msgstr ""
 
 msgid "DuoCodeReview|Can't access the merge request. When SAML single sign-on is enabled on a group or its parent, Duo Code Reviews can't be requested from the API. Request a review from the GitLab UI instead."
-msgstr ""
-
-msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr ""
 
 msgid "DuoCodeReview|Hey :wave: I'm reviewing your merge request now. I will let you know when I'm finished."
@@ -46708,6 +46708,9 @@ msgstr ""
 msgid "Profiles|Setting locked"
 msgstr ""
 
+msgid "Profiles|Social accounts"
+msgstr ""
+
 msgid "Profiles|Some options are unavailable for LDAP accounts"
 msgstr ""
 
@@ -47635,9 +47638,6 @@ msgstr ""
 msgid "ProjectSettings|Enable \"Delete source branch\" option by default"
 msgstr ""
 
-msgid "ProjectSettings|Enable automatic reviews by GitLab Duo"
-msgstr ""
-
 msgid "ProjectSettings|Enable email notifications"
 msgstr ""
 
@@ -47705,9 +47705,6 @@ msgid "ProjectSettings|Git Large File Storage (LFS)"
 msgstr ""
 
 msgid "ProjectSettings|GitLab Duo"
-msgstr ""
-
-msgid "ProjectSettings|GitLab Duo reviews new merge requests immediately, and when a draft is marked ready."
 msgstr ""
 
 msgid "ProjectSettings|Global"
@@ -54994,9 +54991,6 @@ msgstr ""
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "SecurityOrchestration|Select a cadence"
-msgstr ""
-
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
 msgstr ""
 
@@ -61796,9 +61790,6 @@ msgstr ""
 msgid "This job does not start automatically and must be started manually."
 msgstr ""
 
-msgid "This job does not start automatically and must be started manually. You can add CI/CD variables below for last-minute configuration changes before starting the job."
-msgstr ""
-
 msgid "This job has been canceled"
 msgstr ""
 
@@ -64719,7 +64710,16 @@ msgstr ""
 msgid "UsageQuota|Excess storage usage"
 msgstr ""
 
+msgid "UsageQuota|Filter by runner"
+msgstr ""
+
+msgid "UsageQuota|Filter chart by year"
+msgstr ""
+
 msgid "UsageQuota|Filter charts by year"
+msgstr ""
+
+msgid "UsageQuota|Filter list by month"
 msgstr ""
 
 msgid "UsageQuota|Filter projects data by month"
@@ -68783,6 +68783,9 @@ msgid "WorkItem|Only 10 items can be added at a time."
 msgstr ""
 
 msgid "WorkItem|Options:"
+msgstr ""
+
+msgid "WorkItem|Parent"
 msgstr ""
 
 msgid "WorkItem|Parent item type %{parentWorkItemType} is not supported on %{workItemType}. Remove the parent item to change type."

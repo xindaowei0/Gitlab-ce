@@ -15,7 +15,7 @@ module QA
             content: <<~YAML
               test:
                 tags: ["#{runner_name}"]
-                script: sleep 45
+                script: sleep 25
                 only:
                   - merge_requests
             YAML
