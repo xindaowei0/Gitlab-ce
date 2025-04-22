@@ -1,6 +1,155 @@
 @import '@gitlab/ui/src/tokens/build/scss/tokens';
 
 /*
+ * Platform colors
+ */
+
+/**
+ * Platform Colors
+ * --------------
+ * 👀 This section contains color variables for feature-specific components that
+ * aren't yet part of our design system tokens.
+ *
+ * These variables:
+ * - Change value between light/dark modes
+ * - Are maintained by the feature teams listed in each section
+ * - Should follow the naming pattern: component-element-state-property
+ *
+ * If you need to add new variables, please follow the examples below to ensure
+ * consistency. This will make it easier to potentially migrate these to
+ * design tokens in the future if they become widely used.
+ *
+ * For more information about our design tokens system, see:
+ * https://design.gitlab.com/product-foundations/design-tokens
+ */
+
+/* CI icon styles */
+/* Link to discussion: #issueissue */
+/* Owned by Verify: Pipeline execution */
+
+:root {
+  /* Success state */
+  --ci-icon-success-background-color: var(--gl-color-green-100);
+  --ci-icon-success-text-color: var(--gl-color-green-700);
+  --ci-icon-success-icon-color: var(--gl-color-neutral-0);
+  --ci-icon-success-icon-background-color: var(--gl-color-green-500);
+
+  /* Warning state */
+  --ci-icon-warning-background-color: var(--gl-color-orange-100);
+  --ci-icon-warning-text-color: var(--gl-color-orange-700);
+  --ci-icon-warning-icon-color: var(--gl-color-neutral-0);
+  --ci-icon-warning-icon-background-color: var(--gl-color-orange-500);
+
+  /* Danger state */
+  --ci-icon-danger-background-color: var(--gl-color-red-100);
+  --ci-icon-danger-text-color: var(--gl-color-red-700);
+  --ci-icon-danger-icon-color: var(--gl-color-neutral-0);
+  --ci-icon-danger-icon-background-color: var(--gl-color-red-500);
+
+  /* Info state */
+  --ci-icon-info-background-color: var(--gl-color-blue-100);
+  --ci-icon-info-text-color: var(--gl-color-blue-700);
+  --ci-icon-info-icon-color: var(--gl-color-blue-500);
+  --ci-icon-info-icon-background-color: var(--gl-color-neutral-0);
+
+  /* Neutral state */
+  --ci-icon-neutral-background-color: var(--gl-color-neutral-100);
+  --ci-icon-neutral-text-color: var(--gl-color-neutral-700);
+  --ci-icon-neutral-icon-color: var(--gl-color-neutral-500);
+  --ci-icon-neutral-icon-background-color: var(--gl-color-neutral-0);
+}
+
+:root.gl-dark {
+  /* Success state - dark mode */
+  --ci-icon-success-background-color: var(--gl-color-green-300);
+  --ci-icon-success-text-color: var(--gl-color-green-900);
+  --ci-icon-success-icon-color: var(--gl-color-green-300);
+  --ci-icon-success-icon-background-color: var(--gl-color-green-900);
+
+  /* Warning state - dark mode */
+  --ci-icon-warning-background-color: var(--gl-color-orange-300);
+  --ci-icon-warning-text-color: var(--gl-color-orange-900);
+  --ci-icon-warning-icon-color: var(--gl-color-orange-300);
+  --ci-icon-warning-icon-background-color: var(--gl-color-orange-900);
+
+  /* Danger state - dark mode */
+  --ci-icon-danger-background-color: var(--gl-color-red-300);
+  --ci-icon-danger-text-color: var(--gl-color-red-900);
+  --ci-icon-danger-icon-color: var(--gl-color-red-300);
+  --ci-icon-danger-icon-background-color: var(--gl-color-red-900);
+
+  /* Info state - dark mode */
+  --ci-icon-info-background-color: var(--gl-color-blue-300);
+  --ci-icon-info-text-color: var(--gl-color-blue-900);
+  --ci-icon-info-icon-color: var(--gl-color-blue-300);
+  --ci-icon-info-icon-background-color: var(--gl-color-blue-900);
+
+  /* Neutral state - dark mode */
+  --ci-icon-neutral-background-color: var(--gl-color-neutral-300);
+  --ci-icon-neutral-text-color: var(--gl-color-neutral-900);
+  --ci-icon-neutral-icon-color: var(--gl-color-neutral-300);
+  --ci-icon-neutral-icon-background-color: var(--gl-color-neutral-900);
+}
+
+/* Timeline entry styles */
+/* Link to discussion: #issueissue */
+/* Owned by Plan: Project management */
+
+:root {
+  /* Timeline entries for different note types */
+  --timeline-entry-internal-note-background-color: var(--gl-color-orange-50);
+  --timeline-entry-target-background-color: var(--gl-color-blue-50);
+  --timeline-entry-draft-note-background-color: var(--gl-color-orange-50);
+}
+
+:root.gl-dark {
+  /* Timeline entries - dark mode */
+  --timeline-entry-internal-note-background-color: #453522;
+  --timeline-entry-target-background-color: #2A394E;
+  --timeline-entry-draft-note-background-color: #453522;
+}
+
+/* Contribution graph styles */
+/* Link to discussion: #issueissue */
+/* Owned by Tenant scale: Organizations */
+
+:root {
+  /* User contribution level indicators, increasing intensity from 0-4 */
+  --user-contribution-graph-cell-level-0: var(--gl-color-neutral-50);
+  --user-contribution-graph-cell-level-1: var(--gl-color-data-blue-100);
+  --user-contribution-graph-cell-level-2: var(--gl-color-data-blue-400);
+  --user-contribution-graph-cell-level-3: var(--gl-color-data-blue-600);
+  --user-contribution-graph-cell-level-4: var(--gl-color-data-blue-900);
+}
+
+:root.gl-dark {
+  /* User contribution levels - dark mode (inverted intensity) */
+  --user-contribution-graph-cell-level-0: var(--gl-color-neutral-900);
+  --user-contribution-graph-cell-level-1: var(--gl-color-data-blue-900);
+  --user-contribution-graph-cell-level-2: var(--gl-color-data-blue-600);
+  --user-contribution-graph-cell-level-3: var(--gl-color-data-blue-400);
+  --user-contribution-graph-cell-level-4: var(--gl-color-data-blue-100);
+}
+
+/* Diff styles */
+/* Link to discussion: #issueissue */
+/* Owned by TBD */
+
+:root {
+  /* Warning background for diff components */
+  --diff-warning-background-color: var(--gl-feedback-warning-background-color);
+}
+
+:root.gl-dark {
+  /* Diff warning - dark mode */
+  --diff-warning-background-color: #453522;
+}
+
+/*
+ * END platform colors
+ */
+
+/*
  * Layout
  */
 $grid-size: 8px;
