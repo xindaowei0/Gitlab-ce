@@ -70,7 +70,7 @@ module RapidDiffs
       if !!ActiveModel::Type::Boolean.new.cast(params.permit(:diff_blobs)[:diff_blobs])
         stream_diff_blobs(options)
       else
-        diffs.diff_files.each do |diff_file|
+        diffs.diff_files(sorted: sorted?).each do |diff_file|
           response.stream.write(render_diff_file(diff_file))
         end
       end
@@ -89,6 +89,10 @@ module RapidDiffs
           response.stream.write(render_diff_file(diff_file))
         end
       end
+    end
+
+    def sort?
+      false
     end
 
     class Request < SimpleDelegator

@@ -21,6 +21,10 @@ module Projects
           layout: false
         )
       end
+
+      def sorted?
+        true
+      end
     end
   end
 end
