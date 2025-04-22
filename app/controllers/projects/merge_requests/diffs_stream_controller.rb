@@ -3,7 +3,7 @@
 module Projects
   module MergeRequests
     class DiffsStreamController < Projects::MergeRequests::ApplicationController
-      include RapidDiffs::StreamingResource
+      include StreamDiffs
 
       private
 

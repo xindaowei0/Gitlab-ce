@@ -137,8 +137,6 @@ export default {
     WorkItemDrawer,
     WorkItemDevelopment,
     WorkItemCreateBranchMergeRequestSplitButton,
-    WorkItemVulnerabilities: () =>
-      import('ee_component/work_items/components/work_item_vulnerabilities.vue'),
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
   inject: ['fullPath', 'groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
@@ -177,11 +175,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    isBoard: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -392,7 +385,7 @@ export default {
       return this.findWidget(WIDGET_TYPE_DESCRIPTION);
     },
     hasDesignWidget() {
-      return this.findWidget(WIDGET_TYPE_DESIGNS) && (this.$router || this.isBoard);
+      return this.findWidget(WIDGET_TYPE_DESIGNS) && this.$router;
     },
     showUploadDesign() {
       return this.hasDesignWidget && this.workspacePermissions.createDesign;
@@ -460,9 +453,6 @@ export default {
     },
     showWorkItemTree() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
-    },
-    showWorkItemVulnerabilities() {
-      return this.glFeatures.workItemRelatedVulnerabilities;
     },
     titleClassHeader() {
       return {
@@ -1013,8 +1003,10 @@ export default {
               />
               <work-item-notifications-widget
                 v-if="newTodoAndNotificationsEnabled"
+                :full-path="workItemFullPath"
                 :work-item-id="workItem.id"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
+                :can-update="canUpdate"
                 @error="updateError = $event"
               />
               <work-item-actions
@@ -1175,7 +1167,6 @@ export default {
               :upload-error-variant="designUploadErrorVariant"
               :is-saving="isSaving"
               :can-reorder-design="canReorderDesign"
-              :is-board="isBoard"
               @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             >
@@ -1236,14 +1227,6 @@ export default {
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
             />
-
-            <work-item-vulnerabilities
-              v-if="showWorkItemVulnerabilities"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
-              data-testid="work-item-vulnerabilities"
-            />
-
             <work-item-notes
               v-if="workItemNotes"
               :full-path="workItemFullPath"
