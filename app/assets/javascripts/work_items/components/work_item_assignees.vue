@@ -64,6 +64,11 @@ export default {
       required: false,
       default: () => [],
     },
+    workItemAuthor: {
+      type: Object,
+      required: false,
+      default: () => ({}),
+    },
   },
   data() {
     return {
@@ -170,7 +175,6 @@ export default {
         text: user?.name,
       }));
     },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
