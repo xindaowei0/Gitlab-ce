@@ -197,6 +197,7 @@ This table documents all available controls that can be used in GitLab complianc
 | Name | ID | Description | Documentation Link |
 |------|----|-----------|--------------------|
 | SAST running | `scanner_sast_running` | Ensures Static Application Security Testing (SAST) is configured and running in the project pipelines. | [SAST Configuration](../application_security/sast/_index.md) |
+| At least one approval | `minimum_approvals_required_1` | Ensures that merge requests require at least one approval before merging. | [Merge request approvals](../project/merge_requests/approvals/_index.md) |
 | At least two approvals | `minimum_approvals_required_2` | Ensures that merge requests require at least two approvals before merging. | [Merge request approvals](../project/merge_requests/approvals/_index.md) |
 | Author approved merge request | `merge_request_prevent_author_approval` | Ensures that the author of a merge request cannot approve their own changes. | [Merge request approvals](../project/merge_requests/approvals/_index.md) |
 | Committers approved merge request | `merge_request_prevent_committers_approval` | Ensures that users who have committed to a merge request cannot approve it. | [Merge Request Approvals](../project/merge_requests/approvals/_index.md) |
