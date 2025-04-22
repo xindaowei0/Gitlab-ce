@@ -4,10 +4,10 @@ module API
   module Entities
     module Packages
       module Conan
-        class Revision < Grape::Entity
+        class RecipeRevision < Grape::Entity
           expose :revision, documentation: {
             type: String,
-            desc: 'The revision hash of the Conan recipe or package',
+            desc: 'The revision hash of the Conan recipe',
             example: '75151329520e7685dcf5da49ded2fec0'
           }
 
