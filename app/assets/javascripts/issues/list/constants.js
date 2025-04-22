@@ -58,6 +58,8 @@ export const RELATIVE_POSITION = 'relative_position';
 
 export const BLOCKING_ISSUES_ASC = 'BLOCKING_ISSUES_ASC';
 export const BLOCKING_ISSUES_DESC = 'BLOCKING_ISSUES_DESC';
+export const BLOCKING_ITEMS_ASC = 'BLOCKING_ITEMS_ASC';
+export const BLOCKING_ITEMS_DESC = 'BLOCKING_ITEMS_DESC';
 export const CLOSED_AT_ASC = 'CLOSED_AT_ASC';
 export const CLOSED_AT_DESC = 'CLOSED_AT_DESC';
 export const CREATED_ASC = 'CREATED_ASC';
@@ -142,6 +144,8 @@ export const urlSortParams = {
   [WEIGHT_DESC]: 'weight_desc',
   [BLOCKING_ISSUES_ASC]: 'blocking_issues_asc',
   [BLOCKING_ISSUES_DESC]: 'blocking_issues_desc',
+  [BLOCKING_ITEMS_ASC]: 'blocking_items_asc',
+  [BLOCKING_ITEMS_DESC]: 'blocking_items_desc',
   [MERGED_AT_ASC]: 'merged_at_asc',
   [MERGED_AT_DESC]: 'merged_at_desc',
 };

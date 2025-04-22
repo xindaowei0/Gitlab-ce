@@ -44,6 +44,8 @@ import {
   API_PARAM,
   BLOCKING_ISSUES_ASC,
   BLOCKING_ISSUES_DESC,
+  BLOCKING_ITEMS_ASC,
+  BLOCKING_ITEMS_DESC,
   CLOSED_AT_ASC,
   CLOSED_AT_DESC,
   CREATED_ASC,
@@ -76,6 +78,8 @@ import {
   WEIGHT_DESC,
   MERGED_AT_ASC,
   MERGED_AT_DESC,
+  START_DATE_ASC,
+  START_DATE_DESC,
 } from './constants';
 
 /**
@@ -130,6 +134,8 @@ export const getSortOptions = ({
   hasManualSort = true,
   hasMergedDate = false,
   hasDueDate = true,
+  hasStartDate = false,
+  isWorkItems = false,
 } = {}) => {
   const sortOptions = [
     {
@@ -214,6 +220,17 @@ export const getSortOptions = ({
     },
   ];
 
+  if (hasStartDate) {
+    sortOptions.push({
+      id: sortOptions.length + 1,
+      title: __('Start date'),
+      sortDirection: {
+        ascending: START_DATE_ASC,
+        descending: START_DATE_DESC,
+      },
+    });
+  }
+
   if (hasMergedDate) {
     sortOptions.push({
       id: sortOptions.length + 1,
@@ -252,8 +269,8 @@ export const getSortOptions = ({
       id: sortOptions.length + 1,
       title: __('Blocking'),
       sortDirection: {
-        ascending: BLOCKING_ISSUES_ASC,
-        descending: BLOCKING_ISSUES_DESC,
+        ascending: isWorkItems ? BLOCKING_ITEMS_ASC : BLOCKING_ISSUES_ASC,
+        descending: isWorkItems ? BLOCKING_ITEMS_DESC : BLOCKING_ISSUES_DESC,
       },
     });
   }
