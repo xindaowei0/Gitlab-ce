@@ -867,7 +867,7 @@ RSpec.describe TodoService, feature_category: :notifications do
   describe 'Merge Requests' do
     let(:mentioned_mr) { create(:merge_request, source_project: project, author: author, description: "- [ ] Task 1\n- [ ] Task 2 #{mentions}") }
     let(:addressed_mr) { create(:merge_request, source_project: project, author: author, description: "#{directly_addressed}\n- [ ] Task 1\n- [ ] Task 2") }
-    let(:assigned_mr) { create(:merge_request, source_project: project, author: author, assignees: [john_doe]) }
+    let_it_be(:assigned_mr) { create(:merge_request, source_project: project, author: author, assignees: [john_doe]) }
     let(:unassigned_mr) { create(:merge_request, source_project: project, author: author, assignees: []) }
 
     describe '#new_merge_request' do
@@ -1221,17 +1221,47 @@ RSpec.describe TodoService, feature_category: :notifications do
     end
 
     describe '#new_review' do
-      it 'marks related pending todos to the target MR for the user as done' do
-        first_todo = create(:todo, :pending, :assigned, user: john_doe, project: project, target: mentioned_mr, author: author)
-        second_todo = create(:todo, :pending, :review_requested, user: john_doe, project: project, target: mentioned_mr, author: author)
-        third_todo = create(:todo, :pending, :mentioned, user: john_doe, project: project, target: mentioned_mr, author: author)
+      let_it_be(:review) { create(:review, merge_request: assigned_mr) }
 
-        review = Review.new(merge_request: mentioned_mr)
+      it 'marks related pending todos to the target MR for the user as done' do
+        first_todo = create(:todo, :pending, :assigned, user: john_doe, project: project, target: assigned_mr, author: author)
+        second_todo = create(:todo, :pending, :review_requested, user: john_doe, project: project, target: assigned_mr, author: author)
+        third_todo = create(:todo, :pending, :mentioned, user: john_doe, project: project, target: assigned_mr, author: author)
+
         service.new_review(review, john_doe)
 
         expect(first_todo.reload).to be_done
         expect(second_todo.reload).to be_done
         expect(third_todo.reload).to be_done
+      end
+
+      it 'creates a pending todo for reviewed merge request author and assignees' do
+        service.new_review(review, review.author)
+
+        should_create_todo(user: john_doe, author: review.author, target: assigned_mr, action: Todo::REVIEW_SUBMITTED)
+        should_create_todo(user: assigned_mr.author, author: review.author, target: assigned_mr, action: Todo::REVIEW_SUBMITTED)
+      end
+
+      context 'when merge request author is the review author' do
+        let(:review) { create(:review, merge_request: assigned_mr, author: assigned_mr.author) }
+
+        it 'does not create a pending todo for reviewed merge request author' do
+          service.new_review(review, review.author)
+
+          should_create_todo(user: john_doe, author: review.author, target: assigned_mr, action: Todo::REVIEW_SUBMITTED)
+          should_not_create_todo(user: assigned_mr.author, author: review.author, target: assigned_mr, action: Todo::REVIEW_SUBMITTED)
+        end
+      end
+
+      context 'when merge request assignee is the review author' do
+        let(:review) { create(:review, merge_request: assigned_mr, author: john_doe) }
+
+        it 'does not create a pending todo for reviewed merge request author' do
+          service.new_review(review, review.author)
+
+          should_not_create_todo(user: john_doe, author: review.author, target: assigned_mr, action: Todo::REVIEW_SUBMITTED)
+          should_create_todo(user: assigned_mr.author, author: review.author, target: assigned_mr, action: Todo::REVIEW_SUBMITTED)
+        end
       end
     end
   end
