@@ -871,8 +871,9 @@ Gitlab.ee do
   Settings.cron_jobs['sync_seat_link_worker']['cron'] ||= "#{rand(60)} #{rand(3..4)} * * * UTC"
   Settings.cron_jobs['sync_seat_link_worker']['job_class'] = 'SyncSeatLinkWorker'
   Settings.cron_jobs['sync_service_token_worker'] ||= {}
-  Settings.cron_jobs['sync_service_token_worker']['cron'] ||= "#{rand(60)} * * * * UTC"
-  Settings.cron_jobs['sync_service_token_worker']['job_class'] = '::CloudConnector::SyncServiceTokenWorker'
+  Settings.cron_jobs['sync_service_token_worker']['cron'] ||= "0 * * * * UTC"
+  Settings.cron_jobs['sync_service_token_worker']['job_class'] = '::Scalability::ScheduleWithinWorker'
+  Settings.cron_jobs['sync_service_token_worker']['args'] = { 'worker_class' => '::CloudConnector::SyncServiceTokenWorker', 'within_minutes' => 60 }
   Settings.cron_jobs['users_create_statistics_worker'] ||= {}
   Settings.cron_jobs['users_create_statistics_worker']['cron'] ||= '2 15 * * *'
   Settings.cron_jobs['users_create_statistics_worker']['job_class'] = 'Users::CreateStatisticsWorker'
