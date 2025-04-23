@@ -608,6 +608,7 @@ class Group < Namespace
   end
 
   def add_member(user, access_level, ...)
+    pp 'QWERTY'
     Members::Groups::CreatorService.add_member(self, user, access_level, ...) # rubocop:disable CodeReuse/ServiceClass
   end
 
