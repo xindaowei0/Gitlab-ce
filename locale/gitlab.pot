@@ -22565,6 +22565,9 @@ msgstr ""
 msgid "Discard review"
 msgstr ""
 
+msgid "Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are your sure?"
+msgstr ""
+
 msgid "Discord webhook (for example, `https://discord.com/api/webhooks/…`)."
 msgstr ""
 
@@ -46420,9 +46423,6 @@ msgstr ""
 msgid "Profiles|Achievements"
 msgstr ""
 
-msgid "Profiles|Active"
-msgstr ""
-
 msgid "Profiles|Add email address"
 msgstr ""
 
@@ -46501,10 +46501,10 @@ msgstr ""
 msgid "Profiles|Deleting an account has the following effects:"
 msgstr ""
 
-msgid "Profiles|Disconnect"
+msgid "Profiles|Disconnect %{provider}"
 msgstr ""
 
-msgid "Profiles|Disconnect %{provider}"
+msgid "Profiles|Disconnect SAML for %{group_name}"
 msgstr ""
 
 msgid "Profiles|Discord ID is too long (maximum is %{max_length} characters)."
@@ -46682,6 +46682,9 @@ msgid "Profiles|Remove avatar"
 msgstr ""
 
 msgid "Profiles|Resend confirmation email"
+msgstr ""
+
+msgid "Profiles|SAML for %{group_name} Active"
 msgstr ""
 
 msgid "Profiles|SSH Key: %{title}"
@@ -52519,9 +52522,6 @@ msgstr ""
 msgid "SAML discovery tokens"
 msgstr ""
 
-msgid "SAML for %{group_name}"
-msgstr ""
-
 msgid "SAML group membership settings"
 msgstr ""
 
@@ -53679,10 +53679,19 @@ msgstr ""
 msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
 msgstr ""
 
+msgid "Secrets|Are you sure you want to delete secret %{secretName}? This action cannot be undone, and the secret cannot be recovered."
+msgstr ""
+
 msgid "Secrets|Created"
 msgstr ""
 
 msgid "Secrets|Delete"
+msgstr ""
+
+msgid "Secrets|Delete Secret"
+msgstr ""
+
+msgid "Secrets|Delete secret"
 msgstr ""
 
 msgid "Secrets|Description must be 200 characters or less."
@@ -53736,6 +53745,9 @@ msgstr ""
 msgid "Secrets|Rotation reminder"
 msgstr ""
 
+msgid "Secrets|Secret %{secretName} has been deleted."
+msgstr ""
+
 msgid "Secrets|Secrets"
 msgstr ""
 
@@ -53758,6 +53770,9 @@ msgid "Secrets|Stored secrets"
 msgstr ""
 
 msgid "Secrets|The name should be unique within this project."
+msgstr ""
+
+msgid "Secrets|To confirm, enter %{secretName}:"
 msgstr ""
 
 msgid "Secrets|Use the Secrets Manager to store your sensitive credentials, and then safely use them in your processes."
