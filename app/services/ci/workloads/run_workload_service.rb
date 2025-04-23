@@ -21,6 +21,8 @@ module Ci
 
       def execute
         validate_source!
+        onboard_duo_workflow_composite_identity
+
         ref = @create_branch ? create_repository_branch : default_branch
 
         service = ::Ci::CreatePipelineService.new(@project, @current_user, ref: ref)
@@ -56,6 +58,22 @@ module Ci
         return if ::Enums::Ci::Pipeline.workload_sources.include?(@source)
 
         raise ArgumentError, "unsupported source `#{@source}` for workloads"
+      end
+
+      def onboard_duo_workflow_composite_identity
+        return unless Feature.enabled?(:ai_duo_workflow_composite_identity_onboarding, @project)
+
+        return if ::Ai::DuoWorkflow.available?
+
+        if ::Ai::DuoWorkflow.connected?
+          ::Ai::DuoWorkflow.ensure_service_account_unblocked!(current_user: @current_user)
+        else
+          organization = @project.namespace.root_ancestor
+          ::Ai::DuoWorkflows::OnboardingService.new(current_user: @current_user,
+            organization: organization).execute
+        end
+        # returns regardless of success or failure as we don't want to block the workload creation, will be resolved
+        # in a follow up MR that implements using the composite identity service account
       end
     end
   end

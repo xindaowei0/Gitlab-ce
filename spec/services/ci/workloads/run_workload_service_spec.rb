@@ -19,6 +19,8 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
     }
   end
 
+  let(:onboarding_service_instance) { instance_double(::Ai::DuoWorkflows::OnboardingService) }
+
   let(:create_branch) { false }
 
   describe '#execute' do
@@ -103,6 +105,77 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
 
         pipeline = execute.payload
         expect(pipeline.full_error_messages).to eq('I am an error')
+      end
+    end
+
+    describe 'onboard_duo_workflow_composite_identity' do
+      context 'when the feature flag is enabled' do
+        before do
+          stub_feature_flags(ai_duo_workflow_composite_identity_onboarding: true)
+          allow(workload).to receive(:job).and_return(ci_job)
+          create(:ci_variable, key: 'A_PROJECT_VARIABLE', project: project)
+          create(:ci_group_variable, key: 'A_GROUP_VARIABLE', group: group)
+          create(:ci_instance_variable, key: 'A_INSTANCE_VARIABLE')
+        end
+
+        context 'when Duo Workflow is not available and not connected' do
+          before do
+            allow(::Ai::DuoWorkflow).to receive_messages(available?: false, connected?: false)
+            allow(::Ai::DuoWorkflows::OnboardingService).to receive(:new).and_return(onboarding_service_instance)
+            allow(onboarding_service_instance).to receive(:execute)
+          end
+
+          it 'does not call ensure_service_account_unblocked' do
+            expect(::Ai::DuoWorkflow).not_to receive(:ensure_service_account_unblocked!)
+            expect(execute).to be_success
+          end
+
+          it 'calls OnboardingService' do
+            expect_next_instance_of(::Ai::DuoWorkflows::OnboardingService) do |instance|
+              expect(instance).to receive(:execute)
+            end
+
+            expect(execute).to be_success
+          end
+        end
+
+        context 'when Duo Workflow is not available but is connected' do
+          before do
+            allow(::Ai::DuoWorkflow).to receive_messages(available?: false, connected?: true)
+            allow(::Ai::DuoWorkflows::OnboardingService).to receive(:new).and_return(onboarding_service_instance)
+            allow(onboarding_service_instance).to receive(:execute)
+          end
+
+          it 'calls ensure_service_account_unblocked' do
+            expect(::Ai::DuoWorkflow).to receive(:ensure_service_account_unblocked!)
+            expect(execute).to be_success
+          end
+
+          it 'does not calls OnboardingService' do
+            expect(::Ai::DuoWorkflows::OnboardingService).not_to receive(:new)
+
+            expect(execute).to be_success
+          end
+        end
+
+        context 'when Duo Workflow is available' do
+          before do
+            allow(::Ai::DuoWorkflow).to receive(:available?).and_return(true)
+            allow(::Ai::DuoWorkflows::OnboardingService).to receive(:new).and_return(onboarding_service_instance)
+            allow(onboarding_service_instance).to receive(:execute)
+          end
+
+          it 'does not call ensure_service_account_unblocked' do
+            expect(::Ai::DuoWorkflow).not_to receive(:ensure_service_account_unblocked!)
+            expect(execute).to be_success
+          end
+
+          it 'does not calls OnboardingService' do
+            expect(::Ai::DuoWorkflows::OnboardingService).not_to receive(:new)
+
+            expect(execute).to be_success
+          end
+        end
       end
     end
   end
