@@ -43785,9 +43785,6 @@ msgstr ""
 msgid "People without permission will never get a notification and won't be able to comment."
 msgstr ""
 
-msgid "People without permission will never get a notification."
-msgstr ""
-
 msgid "Percent rollout must be an integer number between 0 and 100"
 msgstr ""
 
@@ -61427,9 +61424,6 @@ msgstr ""
 msgid "This %{issuable} would exceed the maximum number of linked %{issuables} (%{limit})."
 msgstr ""
 
-msgid "This %{noteableTypeText} is %{confidentialLinkStart}confidential%{confidentialLinkEnd} and its %{lockedLinkStart}discussion is locked%{lockedLinkEnd}."
-msgstr ""
-
 msgid "This Cron pattern is invalid"
 msgstr ""
 
@@ -61583,6 +61577,9 @@ msgstr ""
 msgid "This directory cannot be locked while %{locker} has a lock on \"%{path}\". %{additionalPhrase}"
 msgstr ""
 
+msgid "This discussion is locked. Only project members can comment."
+msgstr ""
+
 msgid "This domain is not verified. You will need to verify ownership before access is enabled."
 msgstr ""
 
@@ -61718,9 +61715,6 @@ msgstr ""
 msgid "This is a child pipeline within the parent pipeline"
 msgstr ""
 
-msgid "This is a confidential %{noteableTypeText}."
-msgstr ""
-
 msgid "This is a delayed job to run in %{remainingTime}"
 msgstr ""
 
@@ -61737,6 +61731,12 @@ msgid "This is an archived project. Repository and other project resources are r
 msgstr ""
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
+msgstr ""
+
+msgid "This is marked as %{confidentialLinkStart}confidential%{confidentialLinkEnd} and its %{lockedLinkStart}discussion is locked%{lockedLinkEnd}."
+msgstr ""
+
+msgid "This is marked as confidential. People without permission will never get a notification."
 msgstr ""
 
 msgid "This is really just a warning"
