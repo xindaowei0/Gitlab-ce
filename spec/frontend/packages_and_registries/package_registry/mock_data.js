@@ -169,6 +169,7 @@ export const packageData = (extend) => ({
   protectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
+  metadata: null,
 });
 
 export const conanMetadata = () => ({
