@@ -315,7 +315,18 @@ class IssuableFinder
     # When finding issues for multiple projects it's more efficient
     # to use a JOIN instead of running a sub-query
     # See https://gitlab.com/gitlab-org/gitlab/-/commit/8591cc02be6b12ed60f763a5e0147f2cbbca99e1
-    if params.projects.is_a?(ActiveRecord::Relation)
+    if ::Feature.enabled?(:use_namespace_id_for_issue_and_work_item_finders, current_user, type: :wip) &&
+        items.klass.column_names.include?('namespace_id')
+
+      # First attempt to filter via namespace_id if the item class supports it
+      if params.projects.is_a?(ActiveRecord::Relation)
+        items.of_namespaces(params.projects.reorder(nil).select(:project_namespace_id)).join_project
+      elsif params.projects
+        items.of_namespaces(params.projects.map(&:project_namespace_id)).references_project
+      else
+        items.none
+      end
+    elsif params.projects.is_a?(ActiveRecord::Relation)
       items.merge(params.projects.reorder(nil)).join_project
     elsif params.projects
       items.of_projects(params.projects).references_project
