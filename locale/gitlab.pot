@@ -689,6 +689,9 @@ msgid_plural "%{bold_start}%{count}%{bold_end} opened merge requests"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%{bot} is reviewing your merge request and will let you know when it's finished"
+msgstr ""
+
 msgid "%{chartTitle} no data series"
 msgstr ""
 

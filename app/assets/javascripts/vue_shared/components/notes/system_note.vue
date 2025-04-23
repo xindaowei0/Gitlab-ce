@@ -16,7 +16,16 @@
  *    }"
  *   />
  */
-import { GlButton, GlSkeletonLoader, GlTooltipDirective, GlIcon } from '@gitlab/ui';
+import {
+  GlButton,
+  GlSkeletonLoader,
+  GlTooltipDirective,
+  GlIcon,
+  GlAnimatedLoaderIcon,
+  GlSprintf,
+  GlAvatar,
+  GlAvatarLink,
+} from '@gitlab/ui';
 import $ from 'jquery';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapActions, mapState } from 'vuex';
@@ -51,6 +60,10 @@ export default {
     TimelineEntryItem,
     GlButton,
     GlSkeletonLoader,
+    GlAnimatedLoaderIcon,
+    GlSprintf,
+    GlAvatar,
+    GlAvatarLink,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -117,6 +130,9 @@ export default {
       }
       return icon;
     },
+    isDuoCodeReviewSystemNote() {
+      return this.note.author.user_type === 'duo_code_review_bot';
+    },
   },
   mounted() {
     renderGFM(this.$refs['gfm-content']);
@@ -163,15 +179,40 @@ export default {
       ]"
       class="gl-relative gl-float-left gl-flex gl-items-center gl-justify-center gl-rounded-full"
     >
+      <gl-avatar-link v-if="isDuoCodeReviewSystemNote" :href="note.author.path">
+        <gl-avatar
+          :src="note.author.avatar_url"
+          :entity-name="note.author.username"
+          :alt="note.author.name"
+          :size="32"
+        />
+      </gl-avatar-link>
       <gl-icon
-        v-if="isAllowedIcon"
+        v-else-if="isAllowedIcon"
         :name="systemNoteIconName"
         :size="14"
         data-testid="timeline-icon"
       />
     </div>
     <div class="gl-ml-7">
-      <div class="gl-flex gl-items-start gl-justify-between">
+      <div
+        v-if="isDuoCodeReviewSystemNote"
+        class="note-header-info gl-flex gl-items-center gl-gap-3"
+      >
+        <gl-animated-loader-icon is-on />
+        <div class="gl-text-subtle">
+          <gl-sprintf
+            :message="
+              __(`%{bot} is reviewing your merge request and will let you know when it's finished`)
+            "
+          >
+            <template #bot>
+              <strong>{{ note.author.name }}</strong>
+            </template>
+          </gl-sprintf>
+        </div>
+      </div>
+      <div v-else class="gl-flex gl-items-start gl-justify-between">
         <note-header
           :author="note.author"
           :created-at="note.created_at"

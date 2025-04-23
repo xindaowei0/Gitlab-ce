@@ -433,6 +433,8 @@ class Note < ApplicationRecord
   end
 
   def editable?
+    return true if system? && system_note_metadata&.action&.to_sym == :duo_code_review
+
     !system?
   end
 
