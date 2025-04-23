@@ -13,7 +13,7 @@ export default {
     GlDatepicker,
     GlFormGroup,
     MaxExpirationDateMessage: () =>
-      import('ee_component/access_tokens/components/max_expiration_date_message.vue'),
+      import('~/access_tokens/components/max_expiration_date_message.vue'),
   },
   props: {
     defaultDateOffset: {
