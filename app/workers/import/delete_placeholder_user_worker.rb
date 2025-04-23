@@ -15,6 +15,9 @@ module Import
       placeholder_user_id = placeholder_user.id
       if placeholder_user_referenced?(placeholder_user_id)
         log_placeholder_user_not_deleted(placeholder_user_id)
+
+        placeholder_user.import_placeholder_user_attribute&.update(marked_for_deletion: false)
+
         return
       end
 

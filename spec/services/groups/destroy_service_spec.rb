@@ -61,6 +61,36 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
       end
     end
 
+    context 'placeholder users', :sidekiq_might_not_need_inline do
+      let(:import_source_user) { create(:import_source_user, namespace: group) }
+      let(:placeholder_user) { import_source_user.placeholder_user }
+
+      before do
+        attr = placeholder_user.build_import_placeholder_user_attribute
+        attr.update!(marked_for_deletion: false)
+      end
+
+      it 'marks placeholder users for deletion' do
+        destroy_group(group, user, async)
+        expect(placeholder_user.reload.import_placeholder_user_attribute.marked_for_deletion).to eq(true)
+      end
+
+      context 'when placeholder user has no import_placeholder_user_attribute' do
+        before do
+          placeholder_user.import_placeholder_user_attribute&.destroy!
+          placeholder_user.reload
+        end
+
+        it 'creates and marks the attribute for deletion' do
+          expect do
+            destroy_group(group, user, async)
+          end.to change {
+            placeholder_user.reload.import_placeholder_user_attribute&.marked_for_deletion
+          }.from(nil).to(true)
+        end
+      end
+    end
+
     context 'file system', :sidekiq_might_not_need_inline do
       context 'Sidekiq inline' do
         before do

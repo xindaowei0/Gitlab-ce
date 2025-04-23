@@ -33,6 +33,15 @@ RSpec.describe Import::DeletePlaceholderUserWorker, feature_category: :importers
 
       perform
     end
+
+    it 'sets marked_for_deletion to false as it is no longer eligible for deletion' do
+      placeholder_user.import_placeholder_user_attribute.update!(marked_for_deletion: true)
+
+      perform
+
+      attribute = placeholder_user.reload.import_placeholder_user_attribute
+      expect(attribute.marked_for_deletion).to be(false)
+    end
   end
 
   context 'when no tables reference the user' do

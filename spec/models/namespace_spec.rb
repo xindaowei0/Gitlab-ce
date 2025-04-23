@@ -834,6 +834,36 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
+  describe '#import_source_users_with_placeholders' do
+    let(:namespace) { create(:group) }
+
+    let!(:source_user_with_placeholder) do
+      create(:import_source_user,
+        namespace: namespace)
+    end
+
+    let!(:source_user_without_placeholder) do
+      create(:import_source_user,
+        :completed,
+        placeholder_user: nil,
+        namespace: namespace
+      )
+    end
+
+    it 'returns only import source users with placeholder_user_id set' do
+      result = namespace.import_source_users_with_placeholders
+
+      expect(result).to contain_exactly(source_user_with_placeholder)
+      expect(result).not_to include(source_user_without_placeholder)
+    end
+
+    it 'returns an empty collection when namespace has no import source users' do
+      empty_namespace = create(:namespace)
+
+      expect(empty_namespace.import_source_users_with_placeholders).to be_empty
+    end
+  end
+
   describe '#traversal_ids' do
     let(:namespace) { build(:group) }
 

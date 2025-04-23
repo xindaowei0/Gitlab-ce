@@ -388,6 +388,10 @@ class Namespace < ApplicationRecord
     end
   end
 
+  def import_source_users_with_placeholders
+    import_source_users.where.not(placeholder_user_id: nil)
+  end
+
   def archive
     return false if namespace_settings.archived?
 

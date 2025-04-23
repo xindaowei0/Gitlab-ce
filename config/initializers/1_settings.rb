@@ -751,6 +751,9 @@ Settings.cron_jobs['ci_schedule_old_pipelines_removal_cron_worker']['job_class']
 Settings.cron_jobs['version_version_check_cron'] ||= {}
 Settings.cron_jobs['version_version_check_cron']['cron'] ||= "#{rand(60)} #{rand(24)} * * *"
 Settings.cron_jobs['version_version_check_cron']['job_class'] = 'Gitlab::Version::VersionCheckCronWorker'
+Settings.cron_jobs['import_placeholder_user_cleanup_worker'] ||= {}
+Settings.cron_jobs['import_placeholder_user_cleanup_worker']['cron'] ||= "0 0 1 * *"
+Settings.cron_jobs['import_placeholder_user_cleanup_worker']['job_class'] = 'Import::PlaceholderUserCleanupWorker'
 
 Gitlab.ee do
   Settings.cron_jobs['analytics_devops_adoption_create_all_snapshots_worker'] ||= {}

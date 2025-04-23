@@ -1,0 +1,11 @@
+---
+table_name: import_placeholder_user_attributes
+classes:
+- Import::PlaceholderUserAttribute
+feature_categories:
+- importers
+description: Used to store additional information related to placeholder users.  
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188764
+milestone: '18.0'
+gitlab_schema: gitlab_main_clusterwide
+table_size: small

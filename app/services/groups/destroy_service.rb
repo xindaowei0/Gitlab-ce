@@ -39,6 +39,8 @@ module Groups
 
       destroy_associated_users
 
+      mark_associated_placeholder_users_for_deletion
+
       group.destroy
 
       if user_ids_for_project_authorizations_refresh.present?
@@ -123,6 +125,15 @@ module Groups
       )
 
       Gitlab::EventStore.publish(event)
+    end
+
+    def mark_associated_placeholder_users_for_deletion
+      group.import_source_users_with_placeholders.find_each do |source_user|
+        attr = source_user.placeholder_user.import_placeholder_user_attribute ||
+          source_user.placeholder_user.build_import_placeholder_user_attribute
+
+        attr.update(marked_for_deletion: true)
+      end
     end
   end
 end
