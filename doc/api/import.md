@@ -291,6 +291,45 @@ curl --request POST \
 }'
 ```
 
+## Import a repository from Gitea
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442717) in GitLab 16.11.
+
+Import your projects from Gitea Server to GitLab using the API.
+
+Prerequisites:
+
+- [Prerequisites for Gitea importer](../user/project/import/gitea.md#prerequisites).
+- The namespace set in `target_namespace` must exist.
+- The namespace can be your user namespace or an existing group that you have at least the Maintainer role for.
+
+```plaintext
+POST /import/gitea
+```
+
+| Attribute                  | Type    | Required | Description                                                                                                                                                                                                                                                |
+|----------------------------|---------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `personal_access_token`    | string  | yes      | Gitea personal access token                                                                                                                                                                                                                                |
+| `repo_id`                  | integer | yes      | Gitea repository ID                                                                                                                                                                                                                                        |
+| `new_name`                 | string  | no       | New repository name                                                                                                                                                                                                                                        |
+| `target_namespace`         | string  | yes      | Namespace to import repository into. Supports subgroups like `/namespace/subgroup`. Must not be blank                                                                                                                                                      |
+| `gitea_host_url`          | string  | no  | Gitea host URL                                                                                                                                                                                                                                               |
+| `optional_stages`          | object  | no  | [Additional items to import](../user/project/import/github.md#select-additional-items-to-import).                                                                      |
+| `timeout_strategy`          | string | no  | Strategy for handling import timeouts. Valid values are `optimistic` (continue to next stage of import) or `pessimistic` (fail immediately). Defaults to `pessimistic`. |
+
+```shell
+curl --request POST \
+  --url "https://gitlab.example.com/api/v4/import/gitea" \
+  --header "content-type: application/json" \
+  --header "Authorization: Bearer <your_access_token>" \
+  --data '{
+    "personal_access_token": "aBc123abC12aBc123abC12abC123+_A/c123",
+    "repo_id": "12345",
+    "target_namespace": "group/subgroup",
+    "new_name": "NEW-NAME",
+    "gitea_host_url": "https://mygitea.example.com"
+```
+
 ## Related topics
 
 - [Group migration by direct transfer API](bulk_imports.md).

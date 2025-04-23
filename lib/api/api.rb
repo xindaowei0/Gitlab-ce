@@ -279,6 +279,7 @@ module API
         mount ::API::ImportBitbucket
         mount ::API::ImportBitbucketServer
         mount ::API::ImportGithub
+        mount ::API::ImportGitea
         mount ::API::Integrations
         mount ::API::Integrations::Slack::Events
         mount ::API::Integrations::Slack::Interactions
