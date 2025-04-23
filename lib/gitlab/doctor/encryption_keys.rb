@@ -1,13 +1,10 @@
 # frozen_string_literal: true
 
-require 'base64'
-
 module Gitlab
   module Doctor
     class EncryptionKeys
       attr_reader :logger
 
-      PRINT_PROGRESS_EVERY = 1000
       KEY_TYPES = Gitlab::Encryption::KeyProvider::KEY_PROVIDERS.keys.grep(/active_record/)
       Key = Struct.new(:type, :id, :truncated_secret)
 
@@ -67,20 +64,19 @@ module Gitlab
 
         encryption_keys_usage = Hash.new { |hash, key| hash[key] = 0 }
 
-        model.find_each.with_index do |instance, index|
-          encrypted_attributes.each do |attribute_name|
-            encryption_keys_usage[encryption_key(instance, attribute_name)] += 1
+        encrypted_attributes.each do |attribute_name|
+          encryption_keys(model, attribute_name).each do |key|
+            encryption_keys_usage[key] += 1
           end
-
-          logger.info "Checked #{index + 1}/#{total_count} #{model.name.pluralize}" if index % PRINT_PROGRESS_EVERY == 0
         end
-        logger.info "Checked #{total_count} #{model.name.pluralize}\n"
+        logger.info "Checked #{total_count} #{model.name.pluralize}"
 
         encryption_keys_usage
       end
 
-      def encryption_key(instance, attribute_name)
-        Base64.decode64(Gitlab::Json.parse(instance.ciphertext_for(attribute_name))['h']['i'])
+      def encryption_keys(model, attribute_name)
+        model.connection.execute("SELECT id, #{attribute_name}->'h'->'i' as key_id FROM #{model.table_name}")
+          .filter_map { |a| a['key_id'] && Base64.decode64(a['key_id']) }
       end
 
       def models_with_encrypted_attributes
