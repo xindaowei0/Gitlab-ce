@@ -28,7 +28,7 @@
    * uncollapse themselves when more space becomes available, as they won't "grow" into it, not triggering
    * their ResizeObserver.
    */
-  nav.gl-breadcrumbs:only-of-type {
+  nav.gl-breadcrumbs:only-child {
     flex-grow: 1;
   }
 }

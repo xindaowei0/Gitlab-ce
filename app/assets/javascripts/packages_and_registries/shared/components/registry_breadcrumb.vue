@@ -3,11 +3,12 @@
 // until this gitlab-ui issue is resolved: https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1079
 //
 // See the CSS workaround in app/assets/stylesheets/pages/registry.scss when this file is changed.
-import { GlBreadcrumb } from '@gitlab/ui';
+import { GlBreadcrumb, GlSkeletonLoader } from '@gitlab/ui';
 
 export default {
   components: {
     GlBreadcrumb,
+    GlSkeletonLoader,
   },
   computed: {
     rootRoute() {
@@ -45,5 +46,10 @@ export default {
 </script>
 
 <template>
-  <gl-breadcrumb :key="isLoaded" :items="allCrumbs" :auto-resize="false" />
+  <div v-if="!isLoaded" class="gl-flex gl-gap-3" data-testid="breadcrumbs-skeleton">
+    <gl-skeleton-loader :lines="1" :width="75" :equal-width-lines="true" />
+    <span class="gl-text-sm gl-text-tertiary">/</span>
+    <gl-skeleton-loader :lines="1" :width="75" :equal-width-lines="true" />
+  </div>
+  <gl-breadcrumb v-else :key="isLoaded" :items="allCrumbs" :auto-resize="false" />
 </template>
