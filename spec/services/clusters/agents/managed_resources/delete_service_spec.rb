@@ -30,9 +30,11 @@ RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_catego
 
     context 'when KAS returns an error' do
       let(:attempt_count) { 1 }
+      let(:object) { managed_resource.tracked_objects.first }
+      let(:error) { Gitlab::Agent::ManagedResources::Rpc::ObjectError.new(error: 'error message', object: object) }
       let(:kas_response) do
         Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentResponse.new(
-          errors: [Gitlab::Agent::ManagedResources::Rpc::ObjectError.new(error: 'error message', object: {})],
+          errors: [error],
           in_progress: []
         )
       end
@@ -46,6 +48,14 @@ RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_catego
         expect(Clusters::Agents::ManagedResources::DeleteWorker).to receive(:perform_in)
           .with(described_class::POLLING_SCHEDULE.first, managed_resource.id, attempt_count)
           .and_call_original
+
+        expect_next_instance_of(Gitlab::Kubernetes::Logger) do |logger|
+          expect(logger).to receive(:error).with(
+            message: "Error deleting managed resources: Namespace 'production' failed with message 'error message'",
+            agent_id: managed_resource.cluster_agent_id,
+            environment_id: managed_resource.environment_id
+          ).and_call_original
+        end
 
         execute
 
@@ -115,6 +125,14 @@ RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_catego
             .and_return(kas_response)
 
           expect(Clusters::Agents::ManagedResources::DeleteWorker).not_to receive(:perform_in)
+
+          expect_next_instance_of(Gitlab::Kubernetes::Logger) do |logger|
+            expect(logger).to receive(:error).with(
+              message: "Error deleting managed resources: timeout",
+              agent_id: managed_resource.cluster_agent_id,
+              environment_id: managed_resource.environment_id
+            ).and_call_original
+          end
 
           execute
 

@@ -25,6 +25,11 @@ module Clusters
           if response.errors.any?
             requeue!
 
+            response.errors.each do |error|
+              details = "#{error.object.kind} '#{error.object.name}' failed with message '#{error.error}'"
+              log_error(details: details)
+            end
+
             return
           end
 
@@ -44,6 +49,7 @@ module Clusters
         def requeue!
           if attempt_count >= POLLING_SCHEDULE.length
             update_status!(:delete_failed)
+            log_error(details: 'timeout')
           else
             next_attempt_in = POLLING_SCHEDULE[attempt_count]
 
@@ -58,6 +64,18 @@ module Clusters
 
         def kas_client
           @kas_client ||= Gitlab::Kas::Client.new
+        end
+
+        def log_error(details:)
+          logger.error(
+            message: "Error deleting managed resources: #{details}",
+            agent_id: managed_resource.cluster_agent_id,
+            environment_id: managed_resource.environment_id
+          )
+        end
+
+        def logger
+          @logger ||= Gitlab::Kubernetes::Logger.build
         end
       end
     end
