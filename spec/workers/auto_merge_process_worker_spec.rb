@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe AutoMergeProcessWorker, feature_category: :continuous_delivery do
-  let(:merge_request) { create(:merge_request) }
+  let(:merge_request) { create(:merge_request, :unique_branches) }
 
   describe '#perform' do
     subject { described_class.new.perform(args) }
@@ -25,6 +25,41 @@ RSpec.describe AutoMergeProcessWorker, feature_category: :continuous_delivery do
 
       it 'does not execute AutoMergeService' do
         expect(AutoMergeService).not_to receive(:new)
+
+        subject
+      end
+    end
+
+    context 'when a project id is passed' do
+      let(:merge_service) { instance_double(AutoMergeService, process: true) }
+      let(:project) { create(:project) }
+      let!(:mwcp_merge_request_1) do
+        create(:merge_request, :unique_branches, :with_head_pipeline, :merge_when_checks_pass, target_project: project,
+          source_project: project)
+      end
+
+      let!(:mwcp_merge_request_2) do
+        create(:merge_request, :unique_branches, :with_head_pipeline, :merge_when_checks_pass, target_project: project,
+          source_project: project)
+      end
+
+      let!(:normal_merge_request_2) do
+        create(:merge_request, :unique_branches, :with_head_pipeline, target_project: project, source_project: project)
+      end
+
+      let(:args) do
+        {
+          'project_id' => project.id,
+          'merge_request_id' => merge_request.id
+        }
+      end
+
+      it 'executes the auto merge service for only auto merge MRs' do
+        expect(AutoMergeService).to receive(:new).exactly(3).times.and_return(merge_service)
+
+        expect(merge_service).to receive(:process).with(merge_request)
+        expect(merge_service).to receive(:process).with(mwcp_merge_request_1)
+        expect(merge_service).to receive(:process).with(mwcp_merge_request_2)
 
         subject
       end

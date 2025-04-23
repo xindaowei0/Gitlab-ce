@@ -30,7 +30,11 @@ class AutoMergeProcessWorker # rubocop:disable Scalability/IdempotentWorker
       end
     end
 
-    all_merge_requests = merge_requests.to_a + pipeline_merge_requests.to_a
+    project_merge_requests = params['project_id'].try do |proj_id|
+      Project.id_in(proj_id).first&.merge_requests&.with_auto_merge_enabled
+    end
+
+    all_merge_requests = (merge_requests.to_a + pipeline_merge_requests.to_a + project_merge_requests.to_a).uniq
 
     all_merge_requests.each do |merge_request|
       AutoMergeService.new(merge_request.project, merge_request.merge_user).process(merge_request)
