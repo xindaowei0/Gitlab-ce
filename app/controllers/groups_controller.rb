@@ -157,18 +157,32 @@ class GroupsController < Groups::ApplicationController
   end
 
   def update
-    if Groups::UpdateService.new(@group, current_user, group_params).execute
+    update_result = Groups::UpdateService.new(@group, current_user, group_params).execute
 
-      if @group.namespace_settings.errors.present?
-        flash[:alert] = group.namespace_settings.errors.full_messages.to_sentence
-      else
-        flash[:notice] = "Group '#{@group.name}' was successfully updated."
+    respond_to do |format|
+      format.html do
+        if update_result
+
+          if @group.namespace_settings.errors.present?
+            flash[:alert] = @group.namespace_settings.errors.full_messages.to_sentence
+          else
+            flash[:notice] = "Group '#{@group.name}' was successfully updated."
+          end
+
+          redirect_to edit_group_origin_location
+        else
+          @group.reset
+          render action: "edit"
+        end
       end
 
-      redirect_to edit_group_origin_location
-    else
-      @group.reset
-      render action: "edit"
+      format.json do
+        if update_result
+          render json: { status: :success, message: "Group '#{@group.name}' was successfully updated." }
+        else
+          render json: { status: :error, errors: @group.errors.full_messages }, status: :unprocessable_entity
+        end
+      end
     end
   end
 
