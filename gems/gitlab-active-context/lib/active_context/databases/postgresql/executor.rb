@@ -78,6 +78,9 @@ module ActiveContext
             when Field::Prefix
               # Text fields are variable width
               variable_columns << field
+            when Field::Text
+              # Text fields are variable width
+              variable_columns << field
             else
               raise ArgumentError, "Unknown field type: #{field.class}"
             end
@@ -94,6 +97,8 @@ module ActiveContext
           when Field::Bigint
             table.bigint(field.name, **field.options.except(:index))
           when Field::Prefix
+            table.text(field.name, **field.options.except(:index))
+          when Field::Text
             table.text(field.name, **field.options.except(:index))
           else
             raise ArgumentError, "Unknown field type: #{field.class}"

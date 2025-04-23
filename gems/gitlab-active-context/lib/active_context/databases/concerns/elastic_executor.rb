@@ -66,6 +66,8 @@ module ActiveContext
                                      { type: 'long' }
                                    when Field::Prefix
                                      { type: 'keyword' }
+                                   when Field::Text
+                                     { type: 'text' }
                                    when Field::Vector
                                      vector_field_mapping(field)
                                    else
