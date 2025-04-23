@@ -18429,9 +18429,6 @@ msgstr ""
 msgid "Create or edit diagram"
 msgstr ""
 
-msgid "Create or import your first project"
-msgstr ""
-
 msgid "Create project"
 msgstr ""
 
@@ -48211,7 +48208,7 @@ msgstr ""
 msgid "Projects contributed to"
 msgstr ""
 
-msgid "Projects help you organize your work. They contain your file repository, issues, merge requests, and so much more."
+msgid "Projects help organize work. They can contain a file repository, issues, merge requests, and so much more."
 msgstr ""
 
 msgid "Projects in this group can use Git LFS"
@@ -48273,9 +48270,6 @@ msgid_plural "ProjectsNew|%d groups or namespaces found"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "ProjectsNew|(optional)"
-msgstr ""
-
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr ""
 
@@ -48310,9 +48304,6 @@ msgid "ProjectsNew|Contact an administrator to enable options for importing your
 msgstr ""
 
 msgid "ProjectsNew|Contact an administrator to enable options for importing your project."
-msgstr ""
-
-msgid "ProjectsNew|Create"
 msgstr ""
 
 msgid "ProjectsNew|Create a blank project to store your files, plan your work, and collaborate on code, among other things."
@@ -48355,9 +48346,6 @@ msgid "ProjectsNew|Gitea host URL"
 msgstr ""
 
 msgid "ProjectsNew|Group name"
-msgstr ""
-
-msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
@@ -48477,9 +48465,6 @@ msgstr ""
 msgid "ProjectsNew|Select"
 msgstr ""
 
-msgid "ProjectsNew|Select a template"
-msgstr ""
-
 msgid "ProjectsNew|To move or copy an entire GitLab project from another GitLab installation to this one, navigate to the original project's settings page, generate an export file, and upload it here."
 msgstr ""
 
@@ -48487,6 +48472,9 @@ msgid "ProjectsNew|Unable to suggest a path. Please refresh and try again."
 msgstr ""
 
 msgid "ProjectsNew|Use SHA-256 for repository hashing algorithm"
+msgstr ""
+
+msgid "ProjectsNew|Use a template"
 msgstr ""
 
 msgid "ProjectsNew|Visibility Level"
@@ -57452,6 +57440,9 @@ msgid "Size Limits"
 msgstr ""
 
 msgid "Size limit per repository (MiB)"
+msgstr ""
+
+msgid "Skip for now"
 msgstr ""
 
 msgid "Skip to main content"
