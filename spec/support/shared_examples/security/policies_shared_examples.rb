@@ -42,7 +42,7 @@ RSpec.shared_examples 'merge request approval policy editor' do
     within_testid('disabled-actions') do
       click_button _('Remove'), match: :first
     end
-    click_button _('Configure with a merge request')
+    click_button _('Save policy')
     expect(page).to have_current_path(project_merge_request_path(policy_management_project, 1))
   end
 end
@@ -56,7 +56,7 @@ RSpec.shared_examples 'merge request approval policy invalid policy properties' 
   end
 
   it "fails to create a policy without name" do
-    click_button _('Configure with a merge request')
+    click_button _('Save policy')
 
     expect(page).to have_content('Empty policy name')
     expect(page).to have_current_path(path_to_merge_request_approval_policy_editor)
@@ -64,7 +64,7 @@ RSpec.shared_examples 'merge request approval policy invalid policy properties' 
 
   it "fails to create a policy without approvers" do
     fill_in _('Name'), with: 'Missing approvers'
-    click_button _('Configure with a merge request')
+    click_button _('Save policy')
 
     expect(page).to have_content('Required approvals exceed eligible approvers.')
     expect(page).to have_current_path(path_to_merge_request_approval_policy_editor)
@@ -78,7 +78,7 @@ RSpec.shared_examples 'merge request approval policy invalid policy properties' 
       select_from_listbox 'Owner', from: 'Choose specific role'
     end
 
-    click_button _('Configure with a merge request')
+    click_button _('Save policy')
 
     expect(page).to have_content("Invalid policy YAML")
     expect(page).to have_current_path(path_to_merge_request_approval_policy_editor)
@@ -88,7 +88,7 @@ RSpec.shared_examples 'merge request approval policy invalid policy properties' 
     click_button _('.yaml mode')
     editor_set_value(merge_request_approval_policy_with_exceeding_number_of_rules.to_s)
 
-    click_button _('Configure with a merge request')
+    click_button _('Save policy')
 
     expect(page).to have_content("Invalid policy YAML")
     expect(page).to have_current_path(path_to_merge_request_approval_policy_editor)
