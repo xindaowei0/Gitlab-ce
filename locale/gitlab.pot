@@ -5807,6 +5807,12 @@ msgstr ""
 msgid "AiPowered|Start date: %{startDate}"
 msgstr ""
 
+msgid "AiPowered|This setting applies namespace-wide. Subgroup, project and user-level access controls are coming soon. By turning this on, you accept the %{linkStart}GitLab AI functionality terms%{linkEnd}."
+msgstr ""
+
+msgid "AiPowered|Turn on IDE features"
+msgstr ""
+
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
@@ -5817,6 +5823,9 @@ msgid "AiPowered|View GitLab Duo settings"
 msgstr ""
 
 msgid "AiPowered|View configuration"
+msgstr ""
+
+msgid "AiPowered|When GitLab Duo Core is not available, IDE features cannot be turned on."
 msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
@@ -28314,6 +28323,9 @@ msgid "GithubIntegration|Static status check names (optional)"
 msgstr ""
 
 msgid "GithubIntegration|This requires mirroring your GitHub repository to this project. %{docs_link}"
+msgstr ""
+
+msgid "Gitlab Duo Core"
 msgstr ""
 
 msgid "Gitpod"
