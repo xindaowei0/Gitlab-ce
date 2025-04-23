@@ -552,6 +552,8 @@ RSpec.configure do |config|
     # a lot of times in our test suite and ids mighht not match any more.
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
     Users::Internal.clear_memoization(:support_bot_id)
+
+    stub_snowplow_request
   end
 end
 

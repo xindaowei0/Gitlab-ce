@@ -18,4 +18,9 @@ module StubSnowplow
     allow(SnowplowTracker::SelfDescribingJson).to receive(:new).and_call_original
     allow(Gitlab::Tracking).to receive(:event).and_call_original # rubocop:disable RSpec/ExpectGitlabTracking
   end
+
+  def stub_snowplow_request
+    WebMock.stub_request(:post, %r{/com.snowplowanalytics.snowplow/tp2})
+           .to_return(status: 200, body: "", headers: {})
+  end
 end
