@@ -74,9 +74,8 @@ Some group items are excluded from migration because they:
   - Deploy tokens
   - Webhooks
 - Are not supported:
-  - Iteration cadence settings
-  - Pending member invitations
   - Push rules
+  - Iteration cadence settings
 
 ## Migrated project items
 
@@ -177,7 +176,6 @@ Issue-related project items that are migrated to the destination GitLab instance
 | Issue resource iteration events | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/issues/291983)        |
 | Merge request URL references    | [GitLab 15.6](https://gitlab.com/gitlab-org/gitlab/-/issues/267947)        |
 | Time tracking                   | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/issues/267946)        |
-| Comments                        | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/issues/267946)        |
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
 
@@ -196,7 +194,6 @@ Merge request-related project items that are migrated to the destination GitLab 
 | Merge request resource milestone events | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/issues/291983) |
 | Issue URL references                    | [GitLab 15.6](https://gitlab.com/gitlab-org/gitlab/-/issues/267947) |
 | Time tracking                           | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339403) |
-| Comments                                | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339403) |
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
 
@@ -220,8 +217,8 @@ Setting-related project items that are migrated to the destination GitLab instan
 Some project items are excluded from migration because they:
 
 - Might contain sensitive information:
-  - CI/CD job logs
   - CI/CD variables
+  - CI/CD job logs
   - Container registry images
   - Deploy keys
   - Deploy tokens
@@ -232,11 +229,6 @@ Some project items are excluded from migration because they:
   - Webhooks
 - Are not supported:
   - Agents
-  - Container registry
-  - Environments
-  - Feature flags
-  - Infrastructure registry
-  - Linked issues
   - Merge request approval rules
 
     {{< alert type="note" >}}
@@ -245,8 +237,10 @@ Some project items are excluded from migration because they:
 
     {{< /alert >}}
 
-  - Merge request dependencies
+  - Container registry
+  - Environments
+  - Feature flags
+  - Infrastructure registry
   - Package registry
   - Pages domains
-  - Pending member invitations
   - Remote mirrors

@@ -12,9 +12,9 @@ title: Groups API
 
 {{< /details >}}
 
-Use this API to view and manage GitLab groups. For more information, see [groups](../user/group/_index.md).
+Interact with [groups](../user/group/_index.md) by using the REST API.
 
-Endpoint responses might vary based on the [permissions](../user/permissions.md) of the authenticated user in the group.
+The fields returned in responses vary based on the [permissions](../user/permissions.md) of the authenticated user.
 
 ## Get a single group
 
@@ -299,7 +299,7 @@ Parameters:
 | Attribute                | Type              | Required | Description |
 |--------------------------|-------------------|----------|-------------|
 | `skip_groups`            | array of integers | no       | Skip the group IDs passed |
-| `all_available`          | boolean           | no       | When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member. Defaults to `false` for users, `true` for administrators. Unauthenticated requests always return all public groups. The `owned` and `min_access_level` attributes take precedence. |
+| `all_available`          | boolean           | no       | Show all the groups you have access to (defaults to `false` for authenticated users, `true` for administrators); Attributes `owned` and `min_access_level` have precedence |
 | `search`                 | string            | no       | Return the list of authorized groups matching the search criteria |
 | `order_by`               | string            | no       | Order groups by `name`, `path`, `id`, or `similarity`. Default is `name` |
 | `sort`                   | string            | no       | Order groups in `asc` or `desc` order. Default is `asc` |
@@ -368,14 +368,6 @@ When adding the parameter `statistics=true` and the authenticated user is an adm
 ```plaintext
 GET /groups?statistics=true
 ```
-
-When the parameter `statistics=true` is used and the authenticated user is an administrator, the response includes information about container registry storage size:
-
-- `container_registry_size`: Total storage size in bytes used by all container repositories in the group and its subgroups. Calculated as the sum of all repository sizes within the group's projects and subgroups. Available only when the container registry metadata database is enabled.
-
-- `container_registry_size_is_estimated`: Indicates whether the size is an exact calculation based on actual data from all repositories (`false`) or estimated due to performance constraints (`true`).
-
-For GitLab Self-Managed instances, the [container registry metadata database](../administration/packages/container_registry_metadata_database.md) must be enabled to include the container registry size attributes.
 
 ```json
 [
@@ -928,7 +920,6 @@ Parameters:
 | `with_custom_attributes` | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
 | `owned`                  | boolean           | no       | Limit to groups explicitly owned by the current user |
 | `min_access_level`       | integer           | no       | Limit to groups where current user has at least this [role (`access_level`)](members.md#roles) |
-| `all_available`          | boolean           | no       | When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member. Defaults to `false` for users, `true` for administrators. Unauthenticated requests always return all public groups. The `owned` and `min_access_level` attributes take precedence. |
 
 ```plaintext
 GET /groups/:id/subgroups
@@ -998,7 +989,7 @@ Parameters:
 | ------------------------ | ----------------- | -------- | ----------- |
 | `id`                     | integer/string    | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) of the immediate parent group |
 | `skip_groups`            | array of integers | no       | Skip the group IDs passed |
-| `all_available`          | boolean           | no       | When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member. Defaults to `false` for users, `true` for administrators. Unauthenticated requests always return all public groups. The `owned` and `min_access_level` attributes take precedence. |
+| `all_available`          | boolean           | no       | Show all the groups you have access to (defaults to `false` for authenticated users, `true` for administrators). Attributes `owned` and `min_access_level` have precedence |
 | `search`                 | string            | no       | Return the list of authorized groups matching the search criteria. Only descendant group short paths are searched (not full paths) |
 | `order_by`               | string            | no       | Order groups by `name`, `path`, or `id`. Default is `name` |
 | `sort`                   | string            | no       | Order groups in `asc` or `desc` order. Default is `asc` |
@@ -1357,166 +1348,6 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      --header "Content-Type: application/json" \
      --data '{"path": "<subgroup_path>", "name": "<subgroup_name>", "parent_id": <parent_group_id> }' \
      "https://gitlab.example.com/api/v4/groups/"
-```
-
-### Archive a group
-
-Archive a group.
-
-Prerequisites:
-
-- You must be an administrator or be assigned the Owner role on the group.
-
-This endpoint returns a `422` unprocessable entity error if the group is already archived.
-
-```plaintext
-POST /groups/:id/archive
-```
-
-Parameters:
-
-| Attribute                             | Type              | Required | Description |
-| ------------------------------------- | ----------------- | -------- | ---------- |
-| `id`                                  | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) owned by the authenticated user |
-
-Example response:
-
-```json
-{
-  "id": 96,
-  "web_url": "https://gitlab.example.com/groups/test-1",
-  "name": "test-1",
-  "path": "test-1",
-  "description": "",
-  "visibility": "public",
-  "share_with_group_lock": false,
-  "require_two_factor_authentication": false,
-  "two_factor_grace_period": 48,
-  "project_creation_level": "developer",
-  "auto_devops_enabled": null,
-  "subgroup_creation_level": "maintainer",
-  "emails_disabled": false,
-  "emails_enabled": true,
-  "mentions_disabled": null,
-  "lfs_enabled": true,
-  "archived": true,
-  "math_rendering_limits_enabled": true,
-  "lock_math_rendering_limits_enabled": false,
-  "default_branch": null,
-  "default_branch_protection": 2,
-  "default_branch_protection_defaults": {
-    "allowed_to_push": [
-      {
-        "access_level": 40
-      }
-    ],
-    "allow_force_push": false,
-    "allowed_to_merge": [
-      {
-        "access_level": 40
-      }
-    ],
-    "developer_can_initial_push": false
-  },
-  "avatar_url": null,
-  "request_access_enabled": true,
-  "full_name": "test-1",
-  "full_path": "test-1",
-  "created_at": "2025-03-25T12:05:24.813Z",
-  "parent_id": null,
-  "organization_id": 1,
-  "shared_runners_setting": "enabled",
-  "max_artifacts_size": null,
-  "ldap_cn": null,
-  "ldap_access": null,
-  "wiki_access_level": "enabled",
-  "shared_with_groups": [],
-  "prevent_sharing_groups_outside_hierarchy": false,
-  "shared_runners_minutes_limit": null,
-  "extra_shared_runners_minutes_limit": null,
-  "prevent_forking_outside_group": null,
-  "membership_lock": false
-}
-```
-
-### Unarchive a group
-
-Unarchive a group.
-
-Prerequisites:
-
-- You must be an administrator or be assigned the Owner role on the group.
-
-This endpoint returns a `422` unprocessable entity error if the group is not archived.
-
-```plaintext
-POST /groups/:id/unarchive
-```
-
-Parameters:
-
-| Attribute                             | Type              | Required | Description |
-| ------------------------------------- | ----------------- | -------- | ---------- |
-| `id`                                  | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) owned by the authenticated user |
-
-Example response:
-
-```json
-{
-  "id": 96,
-  "web_url": "https://gitlab.example.com/groups/test-1",
-  "name": "test-1",
-  "path": "test-1",
-  "description": "",
-  "visibility": "public",
-  "share_with_group_lock": false,
-  "require_two_factor_authentication": false,
-  "two_factor_grace_period": 48,
-  "project_creation_level": "developer",
-  "auto_devops_enabled": null,
-  "subgroup_creation_level": "maintainer",
-  "emails_disabled": false,
-  "emails_enabled": true,
-  "mentions_disabled": null,
-  "lfs_enabled": true,
-  "archived": false,
-  "math_rendering_limits_enabled": true,
-  "lock_math_rendering_limits_enabled": false,
-  "default_branch": null,
-  "default_branch_protection": 2,
-  "default_branch_protection_defaults": {
-    "allowed_to_push": [
-      {
-        "access_level": 40
-      }
-    ],
-    "allow_force_push": false,
-    "allowed_to_merge": [
-      {
-        "access_level": 40
-      }
-    ],
-    "developer_can_initial_push": false
-  },
-  "avatar_url": null,
-  "request_access_enabled": true,
-  "full_name": "test-1",
-  "full_path": "test-1",
-  "created_at": "2025-03-25T12:05:24.813Z",
-  "parent_id": null,
-  "organization_id": 1,
-  "shared_runners_setting": "enabled",
-  "max_artifacts_size": null,
-  "ldap_cn": null,
-  "ldap_access": null,
-  "wiki_access_level": "enabled",
-  "shared_with_groups": [],
-  "prevent_sharing_groups_outside_hierarchy": false,
-  "shared_runners_minutes_limit": null,
-  "extra_shared_runners_minutes_limit": null,
-  "prevent_forking_outside_group": null,
-  "membership_lock": false
-}
 ```
 
 ### Sync a group with LDAP
@@ -1918,7 +1749,7 @@ POST /groups/:id/share
 | `group_id`     | integer        | yes      | The ID of the group to share with |
 | `group_access` | integer        | yes      | The [role (`access_level`)](members.md#roles) to grant the group |
 | `expires_at`   | string         | no       | Share expiration date in ISO 8601 format: 2016-09-26 |
-| `member_role_id`   | integer         | no       | The ID of a [Custom Role](../user/custom_roles/_index.md#assign-a-custom-role-to-an-invited-group) to assign to the invited group |
+| `member_role_id`   | integer         | no       | The ID of a [Custom Role](../user/custom_roles.md#assign-a-custom-role-to-an-invited-group) to assign to the invited group |
 
 #### Delete the link that shares a group with another group
 

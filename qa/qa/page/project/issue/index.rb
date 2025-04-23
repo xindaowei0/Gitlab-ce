@@ -46,16 +46,7 @@ module QA
           end
 
           def click_closed_issues_tab
-            if has_element?('closed-issuables-tab')
-              click_element('closed-issuables-tab')
-            else
-              # When we no longer use tabs for open/closed/all lists
-              click_element('clear-icon')
-              click_element('filtered-search-token-segment')
-              click_link('State')
-              click_link('Closed')
-              click_element('search-button')
-            end
+            click_element('closed-issuables-tab')
           end
 
           def click_export_as_csv_button
@@ -99,10 +90,6 @@ module QA
 
           def has_no_issue?(issue)
             has_no_element? 'issuable-container', issuable_title: issue.title
-          end
-
-          def work_item_enabled?
-            has_element?('work-item-overview')
           end
         end
       end

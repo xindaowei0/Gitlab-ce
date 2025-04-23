@@ -3,9 +3,10 @@ import { createAlert, VARIANT_SUCCESS } from '~/alert';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import { InternalEvents } from '~/tracking';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
-import { PROJECT_TYPE } from '../constants';
+import { DEFAULT_PLATFORM, GOOGLE_CLOUD_PLATFORM, PROJECT_TYPE } from '../constants';
 import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
 
 export default {
@@ -14,12 +15,17 @@ export default {
     RunnerCreateForm,
     PageHeading,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
   props: {
     projectId: {
       type: String,
       required: true,
     },
+  },
+  data() {
+    return {
+      platform: DEFAULT_PLATFORM,
+    };
   },
   methods: {
     onSaved(runner) {
@@ -36,6 +42,7 @@ export default {
     },
   },
   PROJECT_TYPE,
+  GOOGLE_CLOUD_PLATFORM,
 };
 </script>
 

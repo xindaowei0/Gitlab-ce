@@ -20,8 +20,6 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
   let_it_be(:group_request_todo) { create(:todo, author: author_1, user: john_doe, project: nil, group: group_2, target: group_2, action: Todo::MEMBER_ACCESS_REQUESTED) }
   let_it_be(:alert_todo) { create(:todo, project: project_1, author: john_doe, user: john_doe, target: alert) }
   let_it_be(:merge_request_todo) { create(:todo, project: project_1, author: author_2, user: john_doe, target: merge_request) }
-  let_it_be(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project_1) }
-  let_it_be(:wiki_page_todo) { create(:todo, project: project_1, author: author_2, user: john_doe, target: wiki_page_meta, action: Todo::MENTIONED) }
   let_it_be(:pending_1) { create(:todo, :mentioned, project: project_1, author: author_1, user: john_doe, target: issue) }
   let_it_be(:pending_2) { create(:todo, project: project_2, author: author_2, user: john_doe, target: create(:issue, project: project_2)) }
   let_it_be(:pending_3) { create(:on_commit_todo, project: project_1, author: author_2, user: john_doe) }
@@ -71,7 +69,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to include_pagination_headers
         expect(json_response).to be_an Array
-        expect(json_response.length).to eq(9)
+        expect(json_response.length).to eq(8)
 
         expect(json_response[0]).to include(
           'id' => pending_5.id,
@@ -110,19 +108,9 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
           )
         )
 
-        expect(json_response[4]).to include(
-          'target_type' => 'WikiPage::Meta',
-          'action_name' => 'mentioned',
-          'target' => hash_including(
-            'id' => wiki_page_meta.id,
-            'title' => wiki_page_meta.title,
-            'slug' => wiki_page_meta.canonical_slug
-          )
-        )
-
         # Only issues get a merge request count at the moment
-        expect(json_response[5].dig('target', 'merge_requests_count')).to be_nil
-        expect(json_response[5]).to include(
+        expect(json_response[4].dig('target', 'merge_requests_count')).to be_nil
+        expect(json_response[4]).to include(
           'target_type' => 'MergeRequest',
           'target' => hash_including(
             'upvotes' => 1,
@@ -130,7 +118,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
           )
         )
 
-        expect(json_response[6]).to include(
+        expect(json_response[5]).to include(
           'target_type' => 'AlertManagement::Alert',
           'target' => hash_including(
             'iid' => alert.iid,
@@ -138,7 +126,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
           )
         )
 
-        expect(json_response[7]).to include(
+        expect(json_response[6]).to include(
           'target_type' => 'Namespace',
           'action_name' => 'member_access_requested',
           'target' => hash_including(
@@ -149,7 +137,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
           'target_url' => Gitlab::Routing.url_helpers.group_group_members_url(group_2, tab: 'access_requests')
         )
 
-        expect(json_response[8]).to include(
+        expect(json_response[7]).to include(
           'target_type' => 'Project',
           'action_name' => 'member_access_requested',
           'target' => hash_including(
@@ -170,7 +158,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
 
           get api('/todos', john_doe)
 
-          expect(json_response.count).to eq(9)
+          expect(json_response.count).to eq(8)
           expect(json_response.map { |t| t['id'] }).not_to include(no_access_todo.id, pending_4.id)
         end
       end
@@ -182,7 +170,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to include_pagination_headers
           expect(json_response).to be_an Array
-          expect(json_response.length).to eq(4)
+          expect(json_response.length).to eq(3)
         end
       end
 
@@ -228,7 +216,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to include_pagination_headers
           expect(json_response).to be_an Array
-          expect(json_response.length).to eq(6)
+          expect(json_response.length).to eq(5)
         end
       end
 
@@ -239,18 +227,8 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to include_pagination_headers
           expect(json_response).to be_an Array
-          expect(json_response.length).to eq(3)
+          expect(json_response.length).to eq(2)
         end
-      end
-    end
-
-    context 'when user is a bot' do
-      it_behaves_like 'internal event tracking' do
-        let(:event) { 'request_todos_by_bot_user' }
-        let(:user) { create(:user, :service_account) }
-        let(:additional_properties) { { label: 'user_type', property: user.user_type } }
-        let(:event_attribute_overrides) { { project: nil, namespace: nil } }
-        subject(:api_request) { get api('/todos', user) }
       end
     end
 

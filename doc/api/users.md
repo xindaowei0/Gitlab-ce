@@ -12,8 +12,8 @@ title: Users API
 
 {{< /details >}}
 
-Use this API to interact with user accounts on GitLab. These endpoints can help manage [your account](../user/profile/_index.md) or
-[accounts for other users](../administration/administer_users.md).
+You can [manage your account](../user/profile/_index.md) and
+[manage other users](../user/profile/account/create_accounts.md) by using the REST API.
 
 ## List users
 
@@ -97,7 +97,7 @@ GET /users?username=jack_smith
 
 {{< alert type="note" >}}
 
-Username search is case-insensitive.
+Username search is case insensitive.
 
 {{< /alert >}}
 
@@ -1146,7 +1146,7 @@ GET /user_counts
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user_counts"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/user_counts"
 ```
 
 Example response:
@@ -1450,182 +1450,3 @@ Supported attributes:
 |:-----------|:--------|:---------|:------------|
 | `id`       | integer | yes      | ID of a user |
 | `provider` | string  | yes      | External provider name |
-
-## Create a Support PIN
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175040)
-in GitLab 17.8.
-
-{{< /history >}}
-
-Creates a Support PIN for your user account. The PIN expires seven days after creation.
-GitLab Support may ask for this PIN to validate your identity.
-
-Prerequisites:
-
-- You must be authenticated.
-
-```plaintext
-POST /user/support_pin
-```
-
-Example request:
-
-```shell
-curl --request POST |
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/support_pin"
-```
-
-Example response:
-
-```json
-{
-  "pin":"123456",
-  "expires_at":"2025-02-27T22:06:57Z"
-}
-```
-
-## Get details on a Support PIN
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175040)
-in GitLab 17.8.
-
-{{< /history >}}
-
-Gets details on the Support PIN for your account.
-GitLab Support may ask for this PIN to validate your identity.
-
-Prerequisites:
-
-- You must be authenticated.
-
-```plaintext
-GET /user/support_pin
-```
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/support_pin"
-```
-
-Example response:
-
-```json
-{
-  "pin":"123456",
-  "expires_at":"2025-02-27T22:06:57Z"
-}
-```
-
-## Get a Support PIN for a user
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175040)
-in GitLab 17.8.
-
-{{< /history >}}
-
-Gets details on a Support PIN for the specified user.
-GitLab Support may ask for this PIN to validate your identity.
-
-Prerequisites:
-
-- You must be an administrator.
-
-```plaintext
-GET /users/:id/support_pin
-```
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/1234/support_pin"
-```
-
-Example response:
-
-```json
-{
-  "pin":"123456",
-  "expires_at":"2025-02-27T22:06:57Z"
-}
-```
-
-Supported attributes:
-
-| Attribute              | Type     | Required | Description |
-|:-----------------------|:---------|:---------|:------------|
-| `id`             | integer   | yes       | ID of user account |
-
-## Revoke a Support PIN for a user
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187657)
-in GitLab 17.11.
-
-{{< /history >}}
-
-Revokes a Support PIN for the specified user before its natural expiration.
-This immediately expires and removes the PIN.
-
-Prerequisites:
-
-- You must be an administrator.
-
-```plaintext
-POST /users/:id/support_pin/revoke
-```
-
-Example request:
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/1234/support_pin/revoke"
-```
-
-Example response:
-
-If successful, returns `202 Accepted`.
-
-Supported attributes:
-
-| Attribute    | Type      | Required | Description         |
-|:-------------|:----------|:---------|:--------------------|
-| `id`         | integer   | yes      | ID of a user  |

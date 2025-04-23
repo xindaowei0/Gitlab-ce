@@ -865,7 +865,7 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
       let!(:batched_job) { create(:batched_background_migration_job, :succeeded, batched_migration: migration) }
 
       it 'returns nil' do
-        expect(subject).to be_nil
+        expect(subject).to be nil
       end
     end
 
@@ -877,15 +877,6 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
       it 'calculates the progress' do
         expect(subject).to be 8
       end
-    end
-  end
-
-  describe '.for_job_class' do
-    let(:other_migration) { create(:batched_background_migration) }
-    let(:my_migration) { create(:batched_background_migration, job_class_name: "MyJob") }
-
-    it 'returns migrations matching the job class name' do
-      expect(described_class.for_job_class("MyJob")).to eq([my_migration])
     end
   end
 

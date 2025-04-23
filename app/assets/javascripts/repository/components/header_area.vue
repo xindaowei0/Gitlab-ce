@@ -16,6 +16,7 @@ import Breadcrumbs from '~/repository/components/header_area/breadcrumbs.vue';
 import BlobControls from '~/repository/components/header_area/blob_controls.vue';
 import RepositoryOverflowMenu from '~/repository/components/header_area/repository_overflow_menu.vue';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
+import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import SourceCodeDownloadDropdown from '~/vue_shared/components/download_dropdown/download_dropdown.vue';
 import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
 import AddToTree from '~/repository/components/header_area/add_to_tree.vue';
@@ -35,16 +36,13 @@ export default {
     RepositoryOverflowMenu,
     BlobControls,
     CodeDropdown,
-    CompactCodeDropdown: () =>
-      import('ee_else_ce/repository/components/code_dropdown/compact_code_dropdown.vue'),
+    CompactCodeDropdown,
     SourceCodeDownloadDropdown,
     CloneCodeDropdown,
     AddToTree,
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
     LockDirectoryButton: () =>
       import('ee_component/repository/components/lock_directory_button.vue'),
-    HeaderLockIcon: () =>
-      import('ee_component/repository/components/header_area/header_lock_icon.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -70,11 +68,11 @@ export default {
     'isReadmeView',
     'isFork',
     'needsToFork',
-    'isGitpodEnabledForUser',
+    'gitpodEnabled',
     'isBlob',
     'showEditButton',
     'showWebIdeButton',
-    'isGitpodEnabledForInstance',
+    'showGitpodButton',
     'showPipelineEditorUrl',
     'webIdeUrl',
     'editUrl',
@@ -89,13 +87,7 @@ export default {
     'downloadLinks',
     'downloadArtifacts',
     'isBinary',
-    'rootRef',
   ],
-  provide() {
-    return {
-      currentRef: this.currentRef,
-    };
-  },
   props: {
     projectPath: {
       type: String,
@@ -116,13 +108,6 @@ export default {
       required: true,
     },
   },
-  data() {
-    return {
-      directoryLocked: false,
-      fileLocked: false,
-      lockAuthor: undefined,
-    };
-  },
   computed: {
     isTreeView() {
       return this.$route.name !== 'blobPathDecoded';
@@ -140,9 +125,6 @@ export default {
     },
     fileIconName() {
       return this.isTreeView ? 'folder-open' : this.directoryName;
-    },
-    isLocked() {
-      return this.isTreeView ? this.directoryLocked : this.fileLocked;
     },
     getRefType() {
       return this.$route.query.ref_type;
@@ -199,14 +181,6 @@ export default {
       InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
       Shortcuts.focusSearchFile();
     },
-    onLockedDirectory({ isLocked, lockAuthor }) {
-      this.directoryLocked = isLocked;
-      this.lockAuthor = lockAuthor;
-    },
-    onLockedFile({ isLocked, lockAuthor }) {
-      this.fileLocked = isLocked;
-      this.lockAuthor = lockAuthor;
-    },
   },
 };
 </script>
@@ -252,7 +226,7 @@ export default {
     >
       <h1
         v-if="!isReadmeView && !isProjectOverview"
-        class="gl-mt-0 gl-inline-flex gl-flex-1 gl-items-center gl-gap-3 gl-break-words gl-text-size-h1 sm:gl-my-0"
+        class="gl-mt-0 gl-flex-1 gl-break-words gl-text-size-h1 sm:gl-my-0"
         data-testid="repository-heading"
       >
         <file-icon
@@ -260,15 +234,9 @@ export default {
           :folder="isTreeView"
           opened
           aria-hidden="true"
-          class="gl-inline-flex"
-          :class="{ 'gl-text-subtle': isTreeView }"
+          class="gl-mr-3 gl-inline-flex"
+          :class="{ 'gl-text-gray-700': isTreeView }"
         />{{ directoryName }}
-        <header-lock-icon
-          v-if="!isRoot"
-          :is-tree-view="isTreeView"
-          :is-locked="isLocked"
-          :lock-author="lockAuthor"
-        />
       </h1>
 
       <!-- Tree controls -->
@@ -293,12 +261,7 @@ export default {
           :new-dir-path="newDirPath"
         />
         <!-- EE: = render_if_exists 'projects/tree/lock_link' -->
-        <lock-directory-button
-          v-if="!isRoot"
-          :project-path="projectPath"
-          :path="currentPath"
-          @lockedDirectory="onLockedDirectory"
-        />
+        <lock-directory-button v-if="!isRoot" :project-path="projectPath" :path="currentPath" />
         <gl-button
           v-gl-tooltip.html="findFileTooltip"
           :aria-keyshortcuts="findFileShortcutKey"
@@ -316,11 +279,11 @@ export default {
           :project-path="projectPath"
           :is-fork="isFork"
           :needs-to-fork="needsToFork"
-          :is-gitpod-enabled-for-user="isGitpodEnabledForUser"
+          :gitpod-enabled="gitpodEnabled"
           :is-blob="isBlob"
           :show-edit-button="showEditButton"
           :show-web-ide-button="showWebIdeButton"
-          :is-gitpod-enabled-for-instance="isGitpodEnabledForInstance"
+          :show-gitpod-button="showGitpodButton"
           :show-pipeline-editor-url="showPipelineEditorUrl"
           :web-ide-url="webIDEUrl"
           :edit-url="editUrl"
@@ -360,14 +323,8 @@ export default {
               :http-url="httpUrl"
               :kerberos-url="kerberosUrl"
               :xcode-url="xcodeUrl"
-              :web-ide-url="webIDEUrl"
-              :gitpod-url="gitpodUrl"
               :current-path="currentPath"
               :directory-download-links="downloadLinks"
-              :project-id="projectId"
-              :project-path="projectPath"
-              :show-web-ide-button="showWebIdeButton"
-              :show-gitpod-button="isGitpodEnabledForInstance"
             />
             <repository-overflow-menu v-if="comparePath" />
           </div>
@@ -403,13 +360,7 @@ export default {
       </div>
 
       <!-- Blob controls -->
-      <blob-controls
-        :project-path="projectPath"
-        :project-id-as-number="projectIdAsNumber"
-        :ref-type="getRefType"
-        :is-binary="isBinary"
-        @lockedFile="onLockedFile"
-      />
+      <blob-controls :project-path="projectPath" :ref-type="getRefType" :is-binary="isBinary" />
     </div>
   </section>
 </template>

@@ -17,6 +17,7 @@ $command-palette-spacing: px-to-rem(14px);
 
 .super-sidebar-skip-to {
   top: $calc-application-bars-height;
+  width: calc(#{$super-sidebar-width} - #{$gl-spacing-scale-5});
   z-index: $super-sidebar-skip-to-z-index;
 }
 
@@ -539,10 +540,9 @@ $command-palette-spacing: px-to-rem(14px);
   }
 
 
-  .show-focus-layover {
-    &:focus,
-    &:focus-within {
-      .show-focus-layover-hint {
+  .show-hover-layover {
+    &:hover {
+      .show-hover-layover-hint {
         @apply gl-opacity-10;
       }
     }

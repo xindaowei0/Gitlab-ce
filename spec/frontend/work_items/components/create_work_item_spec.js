@@ -18,10 +18,13 @@ import WorkItemParent from '~/work_items/components/work_item_parent.vue';
 import WorkItemProjectsListbox from '~/work_items/components/work_item_links/work_item_projects_listbox.vue';
 import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import {
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_ENUM_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
+  WORK_ITEM_TYPE_VALUE_MAP,
+  WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEMS_TYPE_MAP,
 } from '~/work_items/constants';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
@@ -31,10 +34,10 @@ import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.grap
 import { resolvers } from '~/graphql_shared/issuable_client';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import {
-  createWorkItemMutationResponse,
   createWorkItemMutationErrorResponse,
+  createWorkItemMutationResponse,
   createWorkItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 jest.mock('~/alert');
 jest.mock('~/work_items/graphql/cache_utils', () => ({
@@ -88,13 +91,10 @@ describe('Create work item component', () => {
   const findCreateButton = () => wrapper.find('[data-testid="create-button"]');
   const findCancelButton = () => wrapper.find('[data-testid="cancel-button"]');
 
-  const namespaceWorkItemTypes =
-    namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes;
-
   const createComponent = ({
     props = {},
     mutationHandler = createWorkItemSuccessHandler,
-    preselectedWorkItemType = WORK_ITEM_TYPE_NAME_EPIC,
+    workItemTypeName = WORK_ITEM_TYPE_ENUM_EPIC,
   } = {}) => {
     mockApollo = createMockApollo(
       [
@@ -108,7 +108,7 @@ describe('Create work item component', () => {
     wrapper = shallowMount(CreateWorkItem, {
       apolloProvider: mockApollo,
       propsData: {
-        preselectedWorkItemType,
+        workItemTypeName,
         ...props,
       },
       provide: {
@@ -191,10 +191,11 @@ describe('Create work item component', () => {
       'Clears cache on cancel for workItemType: %s with the correct data',
       async (type) => {
         const typeName = WORK_ITEMS_TYPE_MAP[type].value;
-        const expectedWorkItemTypeData = namespaceWorkItemTypes.find(
-          ({ name }) => name === typeName,
-        );
-        createComponent({ preselectedWorkItemType: typeName });
+        const expectedWorkItemTypeData =
+          namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
+            ({ name }) => name === typeName,
+          );
+        createComponent({ workItemTypeName: WORK_ITEM_TYPE_VALUE_MAP[typeName] });
         await waitForPromises();
 
         findCancelButton().vm.$emit('click');
@@ -213,7 +214,7 @@ describe('Create work item component', () => {
 
   describe('When there is no work item type', () => {
     beforeEach(() => {
-      createComponent({ preselectedWorkItemType: null });
+      createComponent({ workItemTypeName: null });
       return waitForPromises();
     });
 
@@ -238,67 +239,58 @@ describe('Create work item component', () => {
     );
 
     it('defaults the selected project to the injected `fullPath` value', async () => {
-      const namespaceFullName = 'GitLab.org / GitLab';
-      createComponent({
-        props: { showProjectSelector: true, namespaceFullName },
-      });
+      createComponent({ props: { showProjectSelector: true } });
       await waitForPromises();
 
-      expect(findProjectsSelector().props('currentProjectName')).toBe(namespaceFullName);
       expect(findProjectsSelector().props('selectedProjectFullPath')).toBe('full-path');
     });
   });
 
   describe('Work item types dropdown', () => {
-    it('displays a list of work item types including "Select type" option when preselectedWorkItemType is not provided', async () => {
-      createComponent({ props: { preselectedWorkItemType: null } });
+    it('displays a list of work item types including "Select type" option when workItemTypeName is not provided', async () => {
+      createComponent({ props: { workItemTypeName: null } });
       await waitForPromises();
       // +1 for the "Select type" option
-      const expectedOptions = namespaceWorkItemTypes.length + 1;
+      const expectedOptions =
+        namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.length + 1;
 
       expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
     });
 
-    it('hides the type selector if preselectedWorkItemType is provided', async () => {
-      createComponent({ props: { preselectedWorkItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+    it('hides the type selector if workItemTypeName is provided', async () => {
+      createComponent({ props: { workItemTypeName: WORK_ITEM_TYPE_ENUM_EPIC } });
       await waitForPromises();
 
       expect(findSelect().exists()).toBe(false);
     });
 
-    it('shows the type selector when alwaysShowWorkItemTypeSelect=true even if preselectedWorkItemType is provided', async () => {
+    it('shows the type selector when alwaysShowWorkItemTypeSelect=true even if workItemTypeName is provided', async () => {
       createComponent({
-        props: {
-          preselectedWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
-          alwaysShowWorkItemTypeSelect: true,
-        },
+        props: { workItemTypeName: WORK_ITEM_TYPE_ENUM_EPIC, alwaysShowWorkItemTypeSelect: true },
       });
       await waitForPromises();
 
       expect(findSelect().exists()).toBe(true);
     });
 
-    it('does not show the "Select type" option when preselectedWorkItemType is provided and alwaysShowWorkItemTypeSelect=true', async () => {
+    it('does not show the "Select type" option when workItemTypeName is provided and alwaysShowWorkItemTypeSelect=true', async () => {
       createComponent({
-        props: {
-          preselectedWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
-          alwaysShowWorkItemTypeSelect: true,
-        },
+        props: { workItemTypeName: WORK_ITEM_TYPE_ENUM_EPIC, alwaysShowWorkItemTypeSelect: true },
       });
       await waitForPromises();
 
       expect(findSelect().attributes('options').split(',')).toHaveLength(
-        namespaceWorkItemTypes.length,
+        namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.length,
       );
     });
 
     it('restricts the type selector to types provided by allowedWorkItemTypes', async () => {
       const allowedWorkItemTypes = [
-        WORK_ITEM_TYPE_NAME_INCIDENT,
-        WORK_ITEM_TYPE_NAME_ISSUE,
-        WORK_ITEM_TYPE_NAME_TASK,
+        WORK_ITEM_TYPE_VALUE_INCIDENT,
+        WORK_ITEM_TYPE_VALUE_ISSUE,
+        WORK_ITEM_TYPE_VALUE_TASK,
       ];
-      createComponent({ props: { preselectedWorkItemType: null, allowedWorkItemTypes } });
+      createComponent({ props: { workItemTypeName: null, allowedWorkItemTypes } });
       await waitForPromises();
       // +1 for the "Select type" option
       const expectedOptions = allowedWorkItemTypes.length + 1;
@@ -307,7 +299,7 @@ describe('Create work item component', () => {
     });
 
     it('selects a work item type on click', async () => {
-      createComponent({ props: { preselectedWorkItemType: null } });
+      createComponent({ props: { workItemTypeName: null } });
       await waitForPromises();
       const mockId = 'Issue';
 
@@ -335,11 +327,6 @@ describe('Create work item component', () => {
 
   describe('Create work item', () => {
     it('emits workItemCreated on successful mutation', async () => {
-      const workItem = { ...createWorkItemMutationResponse.data.workItemCreate.workItem };
-      // there is a mismatch between the response and the expected workItem object between CE and EE fixture
-      // so we need to remove the `promotedToEpicUrl` property from the expected workItem object
-      delete workItem.promotedToEpicUrl;
-
       createComponent();
       await waitForPromises();
 
@@ -350,7 +337,7 @@ describe('Create work item component', () => {
       expect(wrapper.emitted('workItemCreated')).toEqual([
         [
           {
-            workItem: expect.objectContaining(workItem),
+            workItem: createWorkItemMutationResponse.data.workItemCreate.workItem,
             numberOfDiscussionsResolved: '1',
           },
         ],
@@ -403,20 +390,6 @@ describe('Create work item component', () => {
           namespacePath: fullPath,
         }),
       });
-    });
-
-    it('correct fullPath is provided to components when project is selected', async () => {
-      const fullPath = 'chosen/full/path';
-      createComponent({ props: { showProjectSelector: true } });
-      await waitForPromises();
-
-      expect(findAssigneesWidget().props('fullPath')).toBe('full-path');
-
-      findProjectsSelector().vm.$emit('selectProject', fullPath);
-
-      await nextTick();
-
-      expect(findAssigneesWidget().props('fullPath')).toBe(fullPath);
     });
 
     it('does not commit when title is empty', async () => {
@@ -539,7 +512,7 @@ describe('Create work item component', () => {
   describe('Create work item widgets for Issue work item type', () => {
     describe('default', () => {
       beforeEach(async () => {
-        createComponent({ preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE });
+        createComponent({ workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE });
         await waitForPromises();
       });
 
@@ -566,13 +539,17 @@ describe('Create work item component', () => {
       it('renders the work item milestone widget', () => {
         expect(findMilestoneWidget().exists()).toBe(true);
       });
+
+      it('renders the work item parent widget', () => {
+        expect(findParentWidget().exists()).toBe(true);
+      });
     });
   });
 
   describe('Create work item widgets for Incident work item type', () => {
     describe('default', () => {
       beforeEach(async () => {
-        createComponent({ preselectedWorkItemType: WORK_ITEM_TYPE_NAME_INCIDENT });
+        createComponent({ workItemTypeName: WORK_ITEM_TYPE_ENUM_INCIDENT });
         await waitForPromises();
       });
 
@@ -609,13 +586,11 @@ describe('Create work item component', () => {
   describe('With related item', () => {
     const id = 'gid://gitlab/WorkItem/1';
     const type = 'Epic';
-    const reference = 'related-full-path#1';
+    const reference = 'full-path#1';
     const webUrl = 'web/url';
 
     beforeEach(async () => {
-      createComponent({
-        props: { relatedItem: { id, type, reference, webUrl }, showProjectSelector: true },
-      });
+      createComponent({ props: { relatedItem: { id, type, reference, webUrl } } });
       await waitForPromises();
     });
 
@@ -630,18 +605,6 @@ describe('Create work item component', () => {
 
       expect(link.text()).toBe('#1');
       expect(link.attributes('href')).toBe('web/url');
-    });
-
-    it('provides the related item fullPath to the project listbox', () => {
-      const listbox = findProjectsSelector();
-
-      expect(listbox.props('selectedProjectFullPath')).toBe('related-full-path');
-    });
-
-    it('provides the related item fullPath to the widget components', () => {
-      const assigneesWidget = findAssigneesWidget();
-
-      expect(assigneesWidget.props('fullPath')).toBe('related-full-path');
     });
 
     it('includes the related item in the create work item request', async () => {
@@ -732,10 +695,7 @@ describe('Create work item component', () => {
 
   describe('New work item to resolve threads', () => {
     it('when not resolving any thread, does not pass resolve params to mutation', async () => {
-      createComponent({
-        singleWorkItemType: true,
-        preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-      });
+      createComponent({ singleWorkItemType: true, workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE });
       await waitForPromises();
 
       await updateWorkItemTitle();
@@ -751,10 +711,7 @@ describe('Create work item component', () => {
     it('when resolving all threads in a merge request', async () => {
       setWindowLocation('?merge_request_id=13');
 
-      createComponent({
-        singleWorkItemType: true,
-        preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-      });
+      createComponent({ singleWorkItemType: true, workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE });
       await waitForPromises();
 
       await updateWorkItemTitle();
@@ -775,10 +732,7 @@ describe('Create work item component', () => {
         '?discussion_to_resolve=13&merge_request_to_resolve_discussions_of=112&merge_request_id=13',
       );
 
-      createComponent({
-        singleWorkItemType: true,
-        preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-      });
+      createComponent({ singleWorkItemType: true, workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE });
       await waitForPromises();
 
       await updateWorkItemTitle();

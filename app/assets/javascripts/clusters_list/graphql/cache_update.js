@@ -37,13 +37,11 @@ export function removeAgentFromStore(store, deleteClusterAgent, query, variables
       variables,
     });
 
-    const type = variables.isGroup ? 'group' : 'project';
-
     const data = produce(sourceData, (draftData) => {
-      draftData[type].clusterAgents.nodes = draftData[type].clusterAgents.nodes.filter(
+      draftData.project.clusterAgents.nodes = draftData.project.clusterAgents.nodes.filter(
         ({ id }) => id !== deleteClusterAgent.id,
       );
-      draftData[type].clusterAgents.count -= 1;
+      draftData.project.clusterAgents.count -= 1;
     });
 
     store.writeQuery({

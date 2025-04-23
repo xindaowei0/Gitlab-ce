@@ -86,19 +86,14 @@ the instructions for
 
 By default, the application security jobs are configured to run for branch pipelines only.
 To use them with [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md),
-you must set the CI/CD variable `AST_ENABLE_MR_PIPELINES` to `"true"` (introduced in 17.11).
+you must reference their [`latest` edition template](#template-editions).
 
-Alternatively, you can use the [`latest` edition template](#template-editions) which enables merge request pipelines by default.
-
-For example, to run both SAST and Dependency Scanning with merge request pipelines enabled, the following configuration is used:
+For example, to run both SAST and Dependency Scanning, the following template is used:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-
-variables:
-  AST_ENABLE_MR_PIPELINES: "true"
+  - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
+  - template: Jobs/SAST.latest.gitlab-ci.yml
 ```
 
 ### Use a custom scanning stage
@@ -185,7 +180,7 @@ For more information about overriding security jobs, see:
 - [Overriding SAST jobs](../sast/_index.md#overriding-sast-jobs).
 - [Overriding Dependency Scanning jobs](../dependency_scanning/_index.md#overriding-dependency-scanning-jobs).
 - [Overriding Container Scanning jobs](../container_scanning/_index.md#overriding-the-container-scanning-template).
-- [Overriding Secret Detection jobs](../secret_detection/pipeline/configure.md).
+- [Overriding Secret Detection jobs](../secret_detection/pipeline/_index.md#configuration).
 - [Overriding DAST jobs](../dast/browser/_index.md).
 
 All the security scanning tools define their stage, so this error can occur with all of them.

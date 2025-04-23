@@ -2,31 +2,25 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: AI-native features and functionality.
+description: AI-powered features and functionality.
 title: Get started with GitLab Duo
 ---
 
-GitLab Duo is your AI-native assistant. It can help you write, review, and edit code,
+GitLab Duo is your AI-powered assistant. It can help you write, review, and edit code,
 along with a variety of other tasks throughout your GitLab workflow.
 It can help you troubleshoot your pipeline, write tests, address vulnerabilities, and more.
 
 ## Step 1: Ensure you have a subscription
 
-Your organization has purchased a GitLab Duo add-on subscription: either GitLab Duo Pro or Duo Enterprise.
-Each subscription includes a set of AI-native features to help improve your workflow.
+Your organization has purchased a GitLab Duo add-on subscription: either Duo Pro or Duo Enterprise.
+Each subscription includes a set of AI-powered features to help improve your workflow.
 
 After your organization purchases a subscription, an administrator must assign seats to users.
 You likely received an email that notified you of your seat.
 
-The AI-native features you have access to use language models to help streamline
-your workflow:
-
-- If you're on GitLab.com, you use default GitLab AI vendor models.
-- If you're on GitLab Self-Managed, your administrator can either:
-  - [Use default GitLab AI vendor models](../gitlab_duo/setup.md).
-  - Self-host the AI gateway and language models with
-    [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)
-    and choose from among supported models.
+The AI-powered features you have access to use language models to help streamline
+your workflow. If you're on GitLab Self-Managed, your administrator can choose to use
+GitLab models, or self-host their own models.
 
 If you have issues accessing GitLab Duo features, ask your administrator.
 They can check the health of the installation.
@@ -36,8 +30,7 @@ For more information, see:
 - [Assign seats to users](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 - [Features included in Duo Pro and Duo Enterprise](https://about.gitlab.com/gitlab-duo/#pricing).
 - [List of GitLab Duo features and their language models](../gitlab_duo/_index.md).
-- [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
-- [GitLab Duo features supported by GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md#supported-gitlab-duo-features).
+- [Self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md).
 - [Health check details](../gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo).
 
 ## Step 2: Try GitLab Duo Chat in the UI

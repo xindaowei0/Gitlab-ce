@@ -8,19 +8,10 @@ import createState from './state';
 
 Vue.use(Vuex);
 
-export const createMilestoneComboboxModule = () => ({
-  actions,
-  getters,
-  mutations,
-  state: createState(),
-});
-
 export default () =>
   new Vuex.Store({
-    modules: {
-      milestoneCombobox: {
-        namespaced: true,
-        ...createMilestoneComboboxModule(),
-      },
-    },
+    actions,
+    getters,
+    mutations,
+    state: createState(),
   });

@@ -104,7 +104,6 @@ module Gitlab
         # If present, DisableCache must be a Boolean. Otherwise
         # workhorse ignores it.
         params['DisableCache'] = true if git_archive_cache_disabled?
-        params['UseArchiveCleaner'] = git_archive_cache_cleaner_enabled?
         params['GitalyServer'] = gitaly_server_hash(repository)
 
         [
@@ -187,7 +186,8 @@ module Gitlab
         timeouts: {},
         response_statuses: {},
         response_headers: {},
-        allowed_uris: []
+        allowed_uris: [],
+        restrict_forwarded_response_headers: {}
       )
         params = {
           'URL' => url,
@@ -199,7 +199,7 @@ module Gitlab
           'Header' => headers.transform_values { |v| Array.wrap(v) },
           'ResponseHeaders' => response_headers.transform_values { |v| Array.wrap(v) },
           'Method' => method
-        }.compact
+        }.merge(restrict_forwarded_response_headers_params(restrict_forwarded_response_headers)).compact
 
         if timeouts.present?
           params['DialTimeout'] = "#{timeouts[:open]}s" if timeouts[:open]
@@ -243,7 +243,8 @@ module Gitlab
         upload_config: {},
         response_headers: {},
         ssrf_filter: false,
-        allowed_uris: [])
+        allowed_uris: [],
+        restrict_forwarded_response_headers: {})
         params = {
           'AllowLocalhost' => allow_localhost,
           'AllowedURIs' => allowed_uris,
@@ -257,9 +258,8 @@ module Gitlab
             'Headers' => (upload_config[:headers] || {}).transform_values { |v| Array.wrap(v) },
             'AuthorizedUploadResponse' => upload_config[:authorized_upload_response] || {}
           }.compact_blank!
-        }
+        }.merge(restrict_forwarded_response_headers_params(restrict_forwarded_response_headers))
         params.compact_blank!
-
         [
           SEND_DATA_HEADER,
           "send-dependency:#{encode(params)}"
@@ -365,10 +365,6 @@ module Gitlab
         ENV['WORKHORSE_ARCHIVE_CACHE_DISABLED'].present? || Feature.enabled?(:workhorse_archive_cache_disabled)
       end
 
-      def git_archive_cache_cleaner_enabled?
-        ENV["WORKHORSE_ARCHIVE_CACHE_CLEANER_DISABLED"].blank?
-      end
-
       def archive_format(format)
         case format
         when "tar.bz2", "tbz", "tbz2", "tb2", "bz2"
@@ -385,7 +381,6 @@ module Gitlab
       def send_git_archive_params(repository, metadata, path, format, include_lfs_blobs, exclude_paths)
         {
           'ArchivePath' => metadata['ArchivePath'],
-          'StoragePath' => metadata['StoragePath'],
           'GetArchiveRequest' => encode_binary(
             Gitaly::GetArchiveRequest.new(
               repository: repository.gitaly_repository,
@@ -398,6 +393,16 @@ module Gitlab
             ).to_proto
           )
         }
+      end
+
+      def restrict_forwarded_response_headers_params(params)
+        params[:enabled] = false unless params.key?(:enabled)
+        {
+          'RestrictForwardedResponseHeaders' => {
+            'Enabled' => params[:enabled],
+            'AllowList' => params[:allow_list] || []
+          }
+        }.compact_blank!
       end
     end
   end

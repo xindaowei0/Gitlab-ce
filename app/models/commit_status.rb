@@ -9,6 +9,8 @@ class CommitStatus < Ci::ApplicationRecord
   include BulkInsertableAssociations
   include TaggableQueries
 
+  ignore_columns :stage, remove_with: '17.10', remove_after: '2025-03-14'
+
   self.table_name = :p_ci_builds
   self.sequence_name = :ci_builds_id_seq
   self.primary_key = :id
@@ -70,7 +72,6 @@ class CommitStatus < Ci::ApplicationRecord
   scope :after_stage, ->(index) { where('stage_idx > ?', index) }
   scope :for_project, ->(project_id) { where(project_id: project_id) }
   scope :for_ref, ->(ref) { where(ref: ref) }
-  scope :for_user, ->(user) { where(user: user) }
   scope :by_name, ->(name) { where(name: name) }
   scope :in_pipelines, ->(pipelines) { where(pipeline: pipelines) }
   scope :with_pipeline, -> { joins(:pipeline) }
@@ -81,7 +82,6 @@ class CommitStatus < Ci::ApplicationRecord
   }
   scope :with_when_executed, ->(when_executed) { where(when: when_executed) }
   scope :with_type, ->(type) { where(type: type) }
-  scope :ref_protected, -> { where(protected: true) }
 
   # The scope applies `pluck` to split the queries. Use with care.
   scope :for_project_paths, ->(paths) do
@@ -174,10 +174,6 @@ class CommitStatus < Ci::ApplicationRecord
       transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual] => :canceled
     end
 
-    event :force_cancel do
-      transition canceling: :canceled, if: :supports_force_cancel?
-    end
-
     before_transition [
       :created,
       :waiting_for_resource,
@@ -256,14 +252,16 @@ class CommitStatus < Ci::ApplicationRecord
   end
 
   def group_name
-    Gitlab::Utils::Job.group_name(name)
+    # [\b\s:] -> whitespace or column
+    # (\[.*\])|(\d+[\s:\/\\]+\d+) -> variables/matrix or parallel-jobs numbers
+    # {1,3} -> number of times that matches the variables/matrix or parallel-jobs numbers
+    #          we limit this to 3 because of possible abuse
+    regex = %r{([\b\s:]+((\[.*\])|(\d+[\s:\/\\]+\d+))){1,3}\s*\z}
+
+    name.to_s.sub(regex, '').strip
   end
 
   def supports_canceling?
-    false
-  end
-
-  def supports_force_cancel?
     false
   end
 
@@ -293,12 +291,8 @@ class CommitStatus < Ci::ApplicationRecord
     false
   end
 
-  def force_cancelable?
-    false
-  end
-
   def archived?
-    pipeline.archived?
+    false
   end
 
   def stuck?

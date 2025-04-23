@@ -23,7 +23,7 @@ import {
   PLACEHOLDER_STATUS_REASSIGNING,
   PLACEHOLDER_USER_STATUS,
   PLACEHOLDER_SORT_STATUS_ASC,
-  PLACEHOLDER_SORT_ID_DESC,
+  PLACEHOLDER_SORT_SOURCE_NAME_DESC,
   PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER,
 } from '~/import_entities/import_groups/constants';
 import { mockSourceUsersQueryResponse, mockSourceUsers, pagination } from '../mock_data';
@@ -141,17 +141,6 @@ describe('PlaceholdersTabApp', () => {
       });
     });
 
-    describe('with invalid sort query', () => {
-      beforeEach(() => {
-        setWindowLocation('?sort=last_joined');
-        createComponent();
-      });
-
-      it('falls back to default sort for FilteredSearchBar', () => {
-        expect(findFilteredSearchBar().props('initialSortBy')).toBe('SOURCE_NAME_ASC');
-      });
-    });
-
     describe('with status, search and sort queries present on load', () => {
       beforeEach(() => {
         setWindowLocation('?status=failed&search=foo&sort=STATUS_ASC');
@@ -190,15 +179,15 @@ describe('PlaceholdersTabApp', () => {
         );
       });
 
-      it('updates URL when a new sort is passed', async () => {
-        findFilteredSearchBar().vm.$emit('onSort', 'CREATED_AT_DESC');
+      it('updates URL on new sort', async () => {
+        findFilteredSearchBar().vm.$emit('onSort', 'SOURCE_NAME_DESC');
         await nextTick();
 
-        expect(findUnassignedTable().props('querySort')).toBe(PLACEHOLDER_SORT_ID_DESC);
+        expect(findUnassignedTable().props('querySort')).toBe(PLACEHOLDER_SORT_SOURCE_NAME_DESC);
         expect(window.location.search).toBe(
-          `?tab=placeholders&subtab=awaiting&status=failed&search=foo&sort=CREATED_AT_DESC`,
+          `?tab=placeholders&subtab=awaiting&status=failed&search=foo&sort=SOURCE_NAME_DESC`,
         );
-        expect(findFilteredSearchBar().props('initialSortBy')).toBe('CREATED_AT_DESC');
+        expect(findFilteredSearchBar().props('initialSortBy')).toBe('SOURCE_NAME_DESC');
       });
     });
 
@@ -302,21 +291,39 @@ describe('PlaceholdersTabApp', () => {
   });
 
   describe('reassign CSV button', () => {
-    beforeEach(() => {
-      createComponent({ mountFn: mountExtended });
+    describe('when the feature flag is enabled', () => {
+      beforeEach(() => {
+        createComponent({
+          provide: {
+            glFeatures: { importerUserMappingReassignmentCsv: true },
+          },
+          mountFn: mountExtended,
+        });
+      });
+
+      it('renders the button and the modal', () => {
+        expect(findReassignCsvButton().exists()).toBe(true);
+        expect(findCsvModal().exists()).toBe(true);
+      });
+
+      it('shows modal when button is clicked', async () => {
+        findReassignCsvButton().trigger('click');
+
+        await nextTick();
+
+        expect(findCsvModal().findComponent(GlModal).isVisible()).toBe(true);
+      });
     });
 
-    it('renders the button and the modal', () => {
-      expect(findReassignCsvButton().exists()).toBe(true);
-      expect(findCsvModal().exists()).toBe(true);
-    });
+    describe('when the feature flag is disabled', () => {
+      beforeEach(() => {
+        createComponent({ provide: { glFeatures: { importerUserMappingReassignmentCsv: false } } });
+      });
 
-    it('shows modal when button is clicked', async () => {
-      findReassignCsvButton().trigger('click');
-
-      await nextTick();
-
-      expect(findCsvModal().findComponent(GlModal).isVisible()).toBe(true);
+      it('does not render the button and the modal', () => {
+        expect(findReassignCsvButton().exists()).toBe(false);
+        expect(findCsvModal().exists()).toBe(false);
+      });
     });
   });
 

@@ -145,7 +145,7 @@ module IssuesHelper
       is_signed_in: current_user.present?.to_s,
       rss_path: url_for(safe_params.merge(rss_url_options)),
       sign_in_path: new_user_session_path,
-      wi: work_items_data(namespace, current_user)
+      wi: work_items_show_data(namespace, current_user)
     }
   end
 
@@ -181,8 +181,7 @@ module IssuesHelper
       quick_actions_help_path: help_page_path('user/project/quick_actions.md'),
       releases_path: project_releases_path(project, format: :json),
       reset_path: new_issuable_address_project_path(project, issuable_type: 'issue'),
-      show_new_issue_link: show_new_issue_link?(project).to_s,
-      time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s
+      show_new_issue_link: show_new_issue_link?(project).to_s
     )
   end
 
@@ -194,8 +193,7 @@ module IssuesHelper
       group_id: group.id,
       has_any_issues: @has_issues.to_s,
       has_any_projects: @has_projects.to_s,
-      new_project_path: new_project_path(namespace_id: group.id),
-      time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s
+      new_project_path: new_project_path(namespace_id: group.id)
     )
   end
 

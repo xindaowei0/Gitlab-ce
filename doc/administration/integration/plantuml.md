@@ -135,7 +135,7 @@ In this basic `docker-compose.yml` file, PlantUML is accessible to GitLab at the
 version: "3"
 services:
   gitlab:
-    image: 'gitlab/gitlab-ee:17.9.1-ee.0'
+    image: 'gitlab/gitlab-ee:12.2.5-ee.0'
     environment:
       GITLAB_OMNIBUS_CONFIG: |
         nginx['custom_gitlab_server_config'] = "location /-/plantuml/ { \n    rewrite ^/-/plantuml/(.*) /$1 break;\n proxy_cache off; \n    proxy_pass  http://plantuml:8005/; \n}\n"
@@ -367,22 +367,6 @@ start
 stop;
 @enduml
 ```
-
-#### Secure PlantUML SVG diagram output
-
-When generating PlantUML diagrams in SVG format, configure your server for enhanced security.
-Disable the SVG output route in your NGINX configuration to prevent potential security issues.
-
-To disable the SVG output route, add this configuration to your NGINX server hosting
-the PlantUML service:
-
-```nginx
-location ~ ^/-/plantuml/svg/ {
-    return 403;
-}
-```
-
-This configuration prevents potentially malicious diagram code from executing in browsers.
 
 ## Enable PlantUML integration
 

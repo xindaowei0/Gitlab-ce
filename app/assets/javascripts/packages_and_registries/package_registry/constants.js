@@ -158,7 +158,7 @@ export const ERRORED_PACKAGE_TEXT = s__(
 export const ERROR_PUBLISHING = s__('PackageRegistry|Error publishing');
 export const WARNING_TEXT = __('Warning');
 
-export const PACKAGE_REGISTRY_TITLE = __('Package registry');
+export const PACKAGE_REGISTRY_TITLE = __('Package Registry');
 
 export const PACKAGE_ERROR_STATUS = 'ERROR';
 export const PACKAGE_DEFAULT_STATUS = 'DEFAULT';
@@ -168,7 +168,6 @@ export const NPM_PACKAGE_MANAGER = 'npm';
 export const YARN_PACKAGE_MANAGER = 'yarn';
 
 export const PROJECT_PACKAGE_ENDPOINT_TYPE = 'project';
-export const GROUP_PACKAGE_ENDPOINT_TYPE = 'group';
 export const INSTANCE_PACKAGE_ENDPOINT_TYPE = 'instance';
 
 export const GRAPHQL_PAGE_SIZE = 20;

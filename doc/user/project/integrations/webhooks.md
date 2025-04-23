@@ -13,16 +13,16 @@ title: Webhooks
 
 {{< /details >}}
 
-Webhooks connect GitLab to your other tools and systems through real-time notifications.
-When important events happen in GitLab, webhooks send that information directly to your external applications.
-Build automation workflows by reacting to merge requests, code pushes, and issue updates.
+Webhooks are custom HTTP callbacks that send JSON data about events in GitLab to a configured URI.
 
-With webhooks, your team stays synchronized as changes occur:
+You can use webhooks to:
 
-- External issue trackers update automatically when GitLab issues change.
-- Chat applications notify team members about pipeline completions.
-- Custom scripts deploy applications when code reaches the main branch.
-- Monitoring systems track development activity across your entire organization.
+- Trigger CI/CD jobs.
+- Update external issue trackers.
+- Deploy to your production server.
+- [Integrate with Twilio to receive SMS alerts](https://www.datadoghq.com/blog/send-alerts-sms-customizable-webhooks-twilio/)
+  every time an issue is created for a project or group in GitLab.
+- [Assign labels to merge requests automatically](https://about.gitlab.com/blog/2016/08/19/applying-gitlab-labels-automatically/).
 
 ## Webhook events
 
@@ -481,8 +481,6 @@ To optimize your webhook receivers:
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/329849) for project webhooks in GitLab 15.7. Feature flag `web_hooks_disable_failed` removed.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385902) for group webhooks in GitLab 15.10.
 - [Disabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/390157) in GitLab 15.10 [with a flag](../../../administration/feature_flags.md) named `auto_disabling_web_hooks`.
-- **Fails to connect** and **Failing to connect** [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166329) to **Disabled** and **Temporarily disabled** in GitLab 17.11.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166329) to become permanently disabled after 40 consecutive failures in GitLab 17.11.
 
 {{< /history >}}
 
@@ -502,34 +500,24 @@ To view auto-disabled webhooks:
 
 In the webhook list, auto-disabled webhooks display as:
 
-- **Temporarily disabled** for [temporarily disabled](#temporarily-disabled-webhooks) webhooks
-- **Disabled** for [permanently disabled](#permanently-disabled-webhooks) webhooks
+- **Fails to connect** for [temporarily disabled](#temporarily-disabled-webhooks) webhooks
+- **Failed to connect** for [permanently disabled](#permanently-disabled-webhooks) webhooks
 
-![Badges on failing webhooks](img/failed_badges_v17_11.png)
+![Badges on failing webhooks](img/failed_badges_v14_9.png)
 
 #### Temporarily disabled webhooks
 
-Webhooks are temporarily disabled if they fail four consecutive times.
-If webhooks fail 40 consecutive times, they become [permanently disabled](#permanently-disabled-webhooks).
+Webhooks are temporarily disabled if they:
 
-Failure occurs when:
+- Return response codes in the `5xx` range.
+- Experience a [timeout](../../gitlab_com/_index.md#webhooks).
+- Encounter other HTTP errors.
 
-- The [webhook receiver](#webhook-receiver-requirements) returns a response code in the `4xx` or `5xx` range.
-- The webhook experiences a [timeout](../../gitlab_com/_index.md#webhooks) when attempting to connect to the webhook receiver.
-- The webhook encounters other HTTP errors.
-
-Temporarily disabled webhooks are initially disabled for one minute,
-with the duration extending on subsequent failures up to 24 hours.
-After this period has elapsed, these webhooks are automatically re-enabled.
+These webhooks are initially disabled for one minute, with the duration extending on subsequent failures up to 24 hours.
 
 #### Permanently disabled webhooks
 
-Webhooks are permanently disabled if they fail 40 consecutive times.
-Unlike [temporarily disabled webhooks](#temporarily-disabled-webhooks), these webhooks are not automatically re-enabled.
-
-Webhooks that were permanently disabled in GitLab 17.10 and earlier underwent a data migration.
-These webhooks might display four failures in [**Recent events**](#view-webhook-request-history)
-even though the UI might state they have 40 failures.
+Webhooks are permanently disabled if they return response codes in the `4xx` range, indicating a misconfiguration.
 
 #### Re-enable disabled webhooks
 
@@ -540,7 +528,10 @@ even though the UI might state they have 40 failures.
 
 {{< /history >}}
 
-To re-enable a disabled webhook, [send a test request](#test-a-webhook).
+To re-enable a temporarily or permanently disabled webhook:
+
+- [Send a test request](#test-a-webhook) to the webhook.
+
 The webhook is re-enabled if the test request returns a response code in the `2xx` range.
 
 ### Delivery headers
@@ -580,13 +571,13 @@ If the original image reference in a merge request, comment, or wiki page is:
 The rewritten image reference in the webhook body would be:
 
 ```markdown
-![image](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
+![image](https://gitlab.example.com/example-group/example-project/uploads/<SHA>/image.png)
 ```
 
 This example assumes:
 
 - GitLab is installed at `gitlab.example.com`.
-- The project ID is at `123`.
+- The project is at `example-group/example-project`.
 
 #### Exceptions to image URL rewriting
 
@@ -602,6 +593,3 @@ GitLab does not rewrite image URLs when:
 - [Group webhooks API](../../../api/group_webhooks.md)
 - [System hooks API](../../../api/system_hooks.md)
 - [Troubleshooting](webhooks_troubleshooting.md)
-- [Webhook developer guide](../../../development/webhooks.md)
-- [Send SMS alerts with webhooks and Twilio](https://www.datadoghq.com/blog/send-alerts-sms-customizable-webhooks-twilio/)
-- [Applying GitLab labels automatically](https://about.gitlab.com/blog/2016/08/19/applying-gitlab-labels-automatically/)

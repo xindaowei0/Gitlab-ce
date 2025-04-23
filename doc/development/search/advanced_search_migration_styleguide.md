@@ -101,7 +101,7 @@ To apply setting changes, for example adding an analyzer, either:
 To apply mapping changes, either:
 
 - Use a [zero-downtime reindexing migration](#zero-downtime-reindex-migration).
-- Use an [update mapping migration](#searchelasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#searchelasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
+- Use an [update mapping migration](#elasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#elasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
 
 #### Zero-downtime reindex migration
 
@@ -119,82 +119,11 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-### Spec support helpers
-
-The following helper methods are available in `ElasticsearchHelpers` in `ee/spec/support/helpers/elasticsearch_helpers.rb`.
-`ElasticsearchHelpers` is automatically included when using any of
-the [Elasticsearch specs metadata](../testing_guide/best_practices.md#elasticsearch-specs)
-
-#### `assert_names_in_query`
-
-Validate that [named queries](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/query-dsl-bool-query.html#named-queries)
-exist (`with`) or do not exist (`without`) in an Elasticsearch query. 
-
-#### `assert_fields_in_query`
-
-Validate that an Elasticsearch query contains the specified fields.
-
-#### `assert_named_queries`
-
-{{< alert type="warning" >}}
-
-This method requires sending a search request to Elasticsearch. Use `assert_names_in_query` to test
-the queries generated directly. 
-
-{{< /alert >}}
-
-Validate that a request was made to Elasticsearch with [named queries](https://www.elastic.co/guide/en/elasticsearch/reference/8.18/query-dsl-bool-query.html#named-queries)
-Use `without` to validate the named query was not in the request.
-
-#### `assert_routing_field`
-
-Validate that a request was made to Elasticsearch
-with [a specific routing](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field).
-
-#### `ensure_elasticsearch_index!`
-
-Runs `execute` for all `Elastic::ProcessBookkeepingService` classes and calls `refresh_index!`. This method indexes any
-records that have been queued for indexing using the `track!` method.
-
-#### `refresh_index!`
-
-Performs an Elasticsearch index refresh on all indices (including the migrations index). This makes recent operations
-performed on an index available for search. 
-
-#### `set_elasticsearch_migration_to`
-
-Set the current migration in the migrations index to a specific migration (by name or version). The migration is
-marked as completed by default and can set to pending by sending `including: false`. 
-
-#### `es_helper`
-
-Provides an instance of `Gitlab::Elastic::Helper.default`
-
-#### `warm_elasticsearch_migrations_cache!`
-
-Primes the `::Elastic::DataMigrationService` migration cache by calling `migration_has_finished?` for each migration.
-
-#### `elastic_wiki_indexer_worker_random_delay_range`
-
-Returns a random delay between 0 and `ElasticWikiIndexerWorker::MAX_JOBS_PER_HOUR`
-
-#### `elastic_delete_group_wiki_worker_random_delay_range`
-
-Returns a random delay between 0 and `Search::Wiki::ElasticDeleteGroupWikiWorker::MAX_JOBS_PER_HOUR`
-
-#### `elastic_group_association_deletion_worker_random_delay_range`
-
-Returns a random delay between 0 and `Search::ElasticGroupAssociationDeletionWorker::MAX_JOBS_PER_HOUR`
-
-#### `items_in_index`
-
-Returns an array of `id` that exist in the provided index name.
-
 ### Migration helpers
 
 The following migration helpers are available in `ee/app/workers/concerns/elastic/`:
 
-#### `Search::Elastic::MigrationBackfillHelper`
+#### `Elastic::MigrationBackfillHelper`
 
 Backfills a specific field in an index. In most cases, the mapping for the field should already be added.
 
@@ -202,7 +131,7 @@ Requires the `field_name` method and `DOCUMENT_TYPE` constant to backfill a sing
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationBackfillHelper
+  include Elastic::MigrationBackfillHelper
 
   DOCUMENT_TYPE = Issue
 
@@ -218,7 +147,7 @@ Requires the `field_names` method and `DOCUMENT_TYPE` constant to backfill multi
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationBackfillHelper
+  include Elastic::MigrationBackfillHelper
 
   DOCUMENT_TYPE = Issue
 
@@ -230,20 +159,7 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-You can test this migration with the `'migration backfills fields'` shared examples.
-
-```ruby
-describe 'migration', :elastic_delete_by_query, :sidekiq_inline do
-  include_examples 'migration backfills fields' do
-    let(:expected_throttle_delay) { 1.minute }
-    let(:expected_batch_size) { 9000 }
-    let(:objects) { create_list(:issues, 3) }
-    let(:expected_fields) { schema_version: '25_09' }
-  end
-end
-```
-
-#### `Search::Elastic::MigrationUpdateMappingsHelper`
+#### `Elastic::MigrationUpdateMappingsHelper`
 
 Updates a mapping in an index by calling `put_mapping` with the mapping specified.
 
@@ -251,7 +167,7 @@ Requires the `new_mappings` method and `DOCUMENT_TYPE` constant.
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationUpdateMappingsHelper
+  include Elastic::MigrationUpdateMappingsHelper
 
   DOCUMENT_TYPE = Issue
 
@@ -267,15 +183,7 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-You can test this migration with the `'migration adds mapping'` shared examples.
-
-```ruby
-describe 'migration', :elastic, :sidekiq_inline do
-  include_examples 'migration adds mapping'
-end
-```
-
-#### `Search::Elastic::MigrationRemoveFieldsHelper`
+#### `Elastic::MigrationRemoveFieldsHelper`
 
 Removes specified fields from an index.
 
@@ -285,7 +193,7 @@ Checks in batches if any documents that match `document_type` have the fields sp
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationRemoveFieldsHelper
+  include Elastic::MigrationRemoveFieldsHelper
 
   batched!
   throttle_delay 1.minute
@@ -310,7 +218,7 @@ The default batch size is `10_000`. You can override this value by specifying `B
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationRemoveFieldsHelper
+  include Elastic::MigrationRemoveFieldsHelper
 
   batched!
   BATCH_SIZE = 100
@@ -319,34 +227,19 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-You can test this migration with the `'migration removes field'` shared examples.
-
-```ruby
-include_examples 'migration removes field' do
-  let(:expected_throttle_delay) { 1.minute }
-  let(:objects) { create_list(:work_item, 6) }
-  let(:index_name) { ::Search::Elastic::Types::WorkItem.index_name }
-  let(:field) { :correct_work_item_type_id }
-  let(:type) { 'long' }
-end
-```
-
-#### `Search::Elastic::MigrationObsolete`
+#### `Elastic::MigrationObsolete`
 
 Marks a migration as obsolete when it's no longer required.
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationObsolete
+  include Elastic::MigrationObsolete
 end
 ```
 
 When marking a skippable migration as obsolete, you must keep the `skip_if` condition.
 
-You can test this migration with the `'a deprecated Advanced Search migration'`
-shared examples. Follow the [process for marking migrations as obsolete](#process-for-marking-migrations-as-obsolete).
-
-#### `Search::Elastic::MigrationCreateIndexHelper`
+#### `Elastic::MigrationCreateIndex`
 
 Creates a new index.
 
@@ -363,7 +256,7 @@ You must perform a follow-up migration to populate the index in the same milesto
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationCreateIndexHelper
+  include Elastic::MigrationCreateIndex
 
   retry_on_failure
 
@@ -373,57 +266,6 @@ class MigrationName < Elastic::Migration
 
   def target_class
     Epic
-  end
-end
-```
-
-You can test this migration with the `'migration creates a new index'` shared examples.
-
-```ruby
-it_behaves_like 'migration creates a new index', 20240501134252, WorkItem
-```
-
-#### `Search::Elastic::MigrationReindexTaskHelper`
-
-Creates a reindex task which creates a new index and copies data over to the new index.
-
-Requires:
-
-- The `targets` method.
-
-```ruby
-class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationReindexTaskHelper
-
-  def targets
-    %w[MergeRequest]
-  end
-end
-```
-
-You can test this migration with the following specs.
-
-```ruby
-let(:migration) { described_class.new(version) }
-let(:task) { Search::Elastic::ReindexingTask.last }
-let(:targets) { %w[MergeRequest] }
-
-it 'does not have migration options set', :aggregate_failures do
-  expect(migration).not_to be_batched
-  expect(migration).not_to be_retry_on_failure
-end
-
-describe '#migrate', :aggregate_failures do
-  it 'creates reindexing task with correct target and options' do
-    expect { migration.migrate }.to change { Search::Elastic::ReindexingTask.count }.by(1)
-    expect(task.targets).to eq(targets)
-    expect(task.options).to eq('skip_pending_migrations_check' => true)
-  end
-end
-
-describe '#completed?' do
-  it 'always returns true' do
-    expect(migration.completed?).to be(true)
   end
 end
 ```
@@ -452,16 +294,6 @@ class MigrationName < Elastic::Migration
   DOCUMENT_TYPE = WorkItem
   NEW_SCHEMA_VERSION = 24_46
   UPDATE_BATCH_SIZE = 100
-end
-```
-
-You can test this migration with the `'migration reindex based on schema_version'` shared examples.
-
-```ruby
-include_examples 'migration reindex based on schema_version' do
-  let(:expected_throttle_delay) { 1.minute }
-  let(:expected_batch_size) { 9_000 }
-  let(:objects) { create_list(:project, 3) }
 end
 ```
 
@@ -495,16 +327,6 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-You can test this migration with the `'migration deletes documents based on schema version'` shared examples.
-
-```ruby
-include_examples 'migration deletes documents based on schema version' do
-  let(:objects) { create_list(:issue, 3) }
-  let(:expected_throttle_delay) { 1.minute }
-  let(:expected_batch_size) { 20000 }
-end
-```
-
 #### `Search::Elastic::MigrationDatabaseBackfillHelper`
 
 Reindexes all documents in the database to the elastic search index respecting the `limited_indexing` setting.
@@ -528,13 +350,13 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-#### `Search::Elastic::MigrationHelper`
+#### `Elastic::MigrationHelper`
 
 Contains methods you can use when a migration doesn't fit the previous examples.
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationHelper
+  include Elastic::MigrationHelper
 
   def migrate
   ...
@@ -556,7 +378,7 @@ end
 
 - `batch_size` - Sets the number of documents modified during a `batched!` migration run. This size should be set to a value which allows the updates
   enough time to finish. This can be tuned in combination with the `throttle_delay` option described below. The batching
-  must be handled in a custom `migrate` method or by using the [`Search::Elastic::MigrationBackfillHelper`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/concerns/elastic/migration_backfill_helper.rb)
+  must be handled in a custom `migrate` method or by using the [`Elastic::MigrationBackfillHelper`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/concerns/elastic/migration_backfill_helper.rb)
   `migrate` method which uses this setting. Default value is 1000 documents.
 
 - `throttle_delay` - Sets the wait time in between batch runs. This time should be set high enough to allow each migration batch
@@ -649,9 +471,9 @@ Use the following formula to calculate the runtime:
 Follow these best practices for best results:
 
 - Order all migrations for each document type so that any migrations that use
-  [`Search::Elastic::MigrationUpdateMappingsHelper`](#searchelasticmigrationupdatemappingshelper)
+  [`Elastic::MigrationUpdateMappingsHelper`](#elasticmigrationupdatemappingshelper)
   are executed before migrations that use the
-  [`Search::Elastic::MigrationBackfillHelper`](#searchelasticmigrationbackfillhelper). This avoids
+  [`Elastic::MigrationBackfillHelper`](#elasticmigrationbackfillhelper). This avoids
   reindexing the same documents multiple times if all of the migrations are unapplied
   and reduces the backfill time.
 - When working in batches, keep the batch size under 9,000 documents.
@@ -714,7 +536,7 @@ the Keep:
 1. Retains the content of the migration and adds a prepend to the bottom:
 
    ```ruby
-    ClassName.prepend ::Search::Elastic::MigrationObsolete
+    ClassName.prepend ::Elastic::MigrationObsolete
    ```
 
 1. Replaces the spec file content with the `'a deprecated Advanced Search migration'` shared example.
@@ -745,16 +567,3 @@ The MR assignee must:
 1. Backup migrations from the default branch to the [migration graveyard](https://gitlab.com/gitlab-org/search-team/migration-graveyard)
 1. Verify that no references to the migration or spec files exist in the `.rubocop_todo/` directory.
 1. Push any required changes to the merge request.
-
-## ChatOps commands for monitoring migrations
-
-You can check migration status from Slack (or any ChatOps‑enabled channel) at any time:
-
-```plaintext
-/chatops run search_migrations --help
-/chatops run search_migrations list
-/chatops run search_migrations get MigrationName
-/chatops run search_migrations get VersionNumber
-```
-
-The above uses the [search_migrations](https://gitlab.com/gitlab-com/chatops/-/blob/master/lib/chatops/commands/search_migrations.rb) ChatOps plugin to fetch current migration state.

@@ -359,8 +359,5 @@ tree
     └── 4352.json
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 When updating these fixtures, ensure you update both `json` files and `tree` folder, as the tests apply to both.
-
-{{< /alert >}}

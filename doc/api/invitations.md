@@ -12,7 +12,8 @@ title: Invitations API
 
 {{< /details >}}
 
-Use this API to manage invitations and add users to a [group](../user/group/_index.md#add-users-to-a-group) or [project](../user/project/members/_index.md).
+Use the Invitations API to invite or add users to a group or project, and to list pending
+invitations.
 
 ## Valid access levels
 

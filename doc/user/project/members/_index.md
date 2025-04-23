@@ -12,12 +12,9 @@ title: Members of a project
 
 {{< /details >}}
 
-Members are the users and groups who have access to your project. Members can be added directly to your
-project or inherit access through groups.
+Members are the users and groups who have access to your project.
 
-Each member has a role that determines what they can do in the project. Project members with the
-appropriate role can add users to projects, remove users from projects, and manage access requests to
-control access to project resources.
+Each member gets a role, which determines what they can do in the project.
 
 ## Membership types
 
@@ -37,7 +34,7 @@ Indirect membership can be inherited, shared, or inherited shared.
 | Direct | The user is added directly to the current group or project. |
 | Inherited | The user is a member of a parent group that contains the current group or project. |
 | [Shared](sharing_projects_groups.md) | The user is a member of a group invited to the current group or project. |
-| [Inherited shared](sharing_projects_groups.md#invite-a-group-to-a-group) | The user is a member of a group invited to an ancestor of the current group or project. |
+| [Inherited shared](../members/sharing_projects_groups.md#invite-a-group-to-a-group) | The user is a member of a group invited to an ancestor of the current group or project. |
 | Indirect | An umbrella term for inherited, shared, or inherited shared members. |
 
 ```mermaid
@@ -107,7 +104,7 @@ To add a user to a project:
    - Has a GitLab account, enter their username.
    - Doesn't have a GitLab account, enter their email address.
 
-1. Select a [default role](../../permissions.md) or [custom role](../../custom_roles/_index.md).
+1. Select a [default role](../../permissions.md) or [custom role](../../custom_roles.md).
 1. Optional. Select an **Access expiration date**.
    From that date onward, the user can no longer access the project.
 
@@ -175,7 +172,7 @@ Only direct members of a project are imported. Inherited or shared members of a 
 
 Prerequisites:
 
-- You must have at least the Maintainer role.
+- You must have the Maintainer or Owner role.
 
 If the importing member's role for the target project is:
 

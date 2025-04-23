@@ -1,20 +1,16 @@
 # frozen_string_literal: true
 
 RSpec.describe Gitlab::Backup::Cli::Services::Database do
-  let(:context) { build_test_context }
-  let(:connection) { database.send(:connection) }
+  let(:database_yml) { YAML.load_file(fixtures_path.join('config/database.yml'), aliases: true) }
   let(:mocked_configuration) do
-    database_yml = YAML.load_file(fixtures_path.join('config/database.yml'), aliases: true)
     ActiveRecord::DatabaseConfigurations.new(database_yml).configs_for(env_name: 'test', include_hidden: false).first
   end
 
   let(:test_configuration) do
-    Gitlab::Backup::Cli::Services::Postgres.new(context).send(:database_configurations).first
+    Gitlab::Backup::Cli::Services::Postgres.new(build_test_context).send(:database_configurations).first
   end
 
-  after do
-    context.cleanup!
-  end
+  let(:connection) { database.send(:connection) }
 
   context 'with mocked configuration' do
     subject(:database) { described_class.new(mocked_configuration) }
@@ -57,13 +53,6 @@ RSpec.describe Gitlab::Backup::Cli::Services::Database do
 
         expect(database.connection_params).to be_a(Hash)
         expect(database.connection_params).to include(expected)
-      end
-    end
-
-    describe '#connection_name' do
-      it 'returns a connection name string' do
-        expect(database.connection_name).to be_a(String)
-        expect(database.connection_name).to eq('main')
       end
     end
   end

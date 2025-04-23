@@ -28,16 +28,12 @@ Software Bill of Materials, SBOM, or BOM.
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Project Dependency](https://www.youtube.com/watch?v=ckqkn9Tnbw4).
 
-## Set up the dependency list
+## Prerequisites
 
-To list your project's dependencies, run [Dependency Scanning](../dependency_scanning/_index.md)
-or [Container Scanning](../container_scanning/_index.md) on the default branch of your project.
+To list your project's dependencies the SBOM document must:
 
-The dependency list also shows dependencies from any
-[CycloneDX reports](../../../ci/yaml/artifacts_reports.md#artifactsreportscyclonedx) uploaded from the
-latest default branch pipeline.
-The CycloneDX reports must comply with [the CycloneDX specification](https://github.com/CycloneDX/specification) version `1.4`, `1.5`, or `1.6`.
-You can use the [CycloneDX Web Tool](https://cyclonedx.github.io/cyclonedx-web-tool/validate) to validate CycloneDX reports.
+- Comply with [the CycloneDX specification](https://github.com/CycloneDX/specification) version `1.4`, `1.5`, or `1.6`. Online validator available on [CycloneDX Web Tool](https://cyclonedx.github.io/cyclonedx-web-tool/validate).
+- Be uploaded as [a CI/CD artifact report](../../../ci/yaml/artifacts_reports.md#artifactsreportscyclonedx) from a successful pipeline on the default branch.
 
 {{< alert type="note" >}}
 
@@ -46,30 +42,31 @@ Although this is not mandatory for populating the dependency list, the SBOM docu
 
 {{< /alert >}}
 
+GitLab already generates this document when the following requirements are met:
+
+- The [Dependency Scanning](../dependency_scanning/_index.md)
+  or [Container Scanning](../container_scanning/_index.md)
+  CI job must be configured for your project.
+- Your project uses at least one of the
+  [languages and package managers](../dependency_scanning/_index.md#supported-languages-and-package-managers)
+  supported by Gemnasium.
+- A successful pipeline was run on the default branch.
+  You should not change the default behavior of allowing the
+  [application security jobs](../detect/_index.md) to fail.
+
 ## View project dependencies
 
 {{< history >}}
 
 - In GitLab 17.2, the `location` field no longer links to the commit where the dependency was last detected when the feature flag `skip_sbom_occurrences_update_on_pipeline_id_change` is enabled. The flag is disabled by default.
 - In GitLab 17.3 the `location` field always links to the commit where the dependency was first detected. Feature flag `skip_sbom_occurrences_update_on_pipeline_id_change` removed.
-- View dependency paths option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519965) in GitLab 17.11 [with a flag](../../../administration/feature_flags.md) named `dependency_paths`. Disabled by default.
 
 {{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
 
 To view the dependencies of a project or all projects in a group:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Secure > Dependency list**.
-1. Optional. If there are transitive dependencies, you can also view all of the dependency paths:
-   - For a project, in the **Location** column, select **View dependency paths**.
-   - For a group, in the **Location** column, select the location, then select **View dependency paths**.
 
 Details of each dependency are listed, sorted by decreasing severity of vulnerabilities (if any). You can sort the list instead by component name, packager, or license.
 
@@ -77,7 +74,7 @@ Details of each dependency are listed, sorted by decreasing severity of vulnerab
 |:----------|:-----------|
 | Component | The dependency's name and version. |
 | Packager  | The packager used to install the dependency. |
-| Location  | For system dependencies, this field lists the image that was scanned. For application dependencies, this field shows a link to the packager-specific lock file in your project that declared the dependency. It also shows the direct [dependents](#dependency-paths), if any. If there are transitive dependencies, selecting **View dependency paths** shows the full path of all dependents. Transitive dependencies are indirect dependents that have a direct dependent as an ancestor. |
+| Location  | For system dependencies, this lists the image that was scanned. For application dependencies, this shows a link to the packager-specific lock file in your project that declared the dependency. It also shows the [direct dependents](#dependency-paths) of the dependency, if any, and if supported. |
 | License (for projects only) | Links to dependency's software licenses. A warning badge that includes the number of vulnerabilities detected in the dependency. |
 | Projects (for groups only) | Links to the project with the dependency. If multiple projects have the same dependency, the total number of these projects is shown. To go to a project with this dependency, select the **Projects** number, then search for and select its name. The project search feature is supported only on groups that have up to 600 occurrences in their group hierarchy. |
 
@@ -90,7 +87,6 @@ Details of each dependency are listed, sorted by decreasing severity of vulnerab
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422356) dependency filtering for groups in GitLab 16.7 [with a flag](../../../administration/feature_flags.md) named `group_level_dependencies_filtering`. Disabled by default.
 - Dependency filtering for group [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/422356) in GitLab 16.10. Feature flag `group_level_dependencies_filtering` removed.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/513320) dependency filtering for projects in GitLab 17.9 with a flag named [`project_component_filter`](../../../administration/feature_flags.md). Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/513321) in GitLab 17.10. Feature flag `project_component_filter` removed.
 
 {{< /history >}}
 
@@ -183,8 +179,8 @@ If the [Dependency Scanning](../dependency_scanning/_index.md) CI job is configu
 
 ## Download the dependency list
 
-You can download the full list of dependencies and their details in JSON, CSV, or CycloneDX format.
-The dependency list shows only the results of the last successful pipeline that ran on the default branch.
+You can download the full list of dependencies and their details in JSON format. The dependency
+list shows only the results of the last successful pipeline that ran on the default branch.
 
 To download the dependency list:
 

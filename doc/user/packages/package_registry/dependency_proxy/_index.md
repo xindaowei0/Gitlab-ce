@@ -26,11 +26,13 @@ The dependency proxy is in [beta](../../../../policy/development_stages_support.
 
 {{< /alert >}}
 
-The GitLab dependency proxy is a local proxy server that downloads and stores copies of packages.
+The GitLab dependency proxy for packages is a local proxy for frequently pulled packages.
+It is implemented as a pull-through cache that works at the project level.
 
-The first time you request a package, GitLab fetches it from the upstream package registry and saves a copy in your project. When you request the same package again, GitLab serves the saved copy in the project's package registry.
-
-This approach reduces the number of downloads from external sources and makes package builds faster.
+Packages are pulled from the upstream package registry and automatically published to the
+project's package registry. Subsequent identical requests are fulfilled with the project's
+package registry. You can use the dependency proxy for packages to reduce unnecessary traffic
+to the upstream registry.
 
 ## Enable the dependency proxy
 
@@ -40,7 +42,7 @@ and that users who pull from the cache have the necessary authentication:
 1. In the global configuration, if the following features are disabled, enable them:
    - The [`package` feature](../../../../administration/packages/_index.md#enable-or-disable-the-package-registry). Enabled by default.
    - The [`dependency_proxy` feature](../../../../administration/packages/dependency_proxy.md#turn-on-the-dependency-proxy). Enabled by default.
-1. In the project settings, if the [`package` feature](../_index.md#turn-off-the-package-registry)
+1. In the project settings, if the [`package` feature](../_index.md#disable-the-package-registry)
    is disabled, enable it. It is enabled by default.
 1. [Add an authentication method](#configure-a-client). The dependency proxy supports the same [authentication methods](../_index.md#authenticate-with-the-registry) as the package registry:
    - [Personal access token](../../../profile/personal_access_tokens.md)
@@ -65,15 +67,26 @@ Advanced caching support depends on how the upstream package registry
 responds to dependency proxy requests, and on
 which package format you use.
 
-For Maven packages:
+{{< tabs >}}
 
-| Package registry                                                                                                                      | Advanced caching supported? |
-|---------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
-| [GitLab](../../maven_repository/_index.md)                                                                                            | {{< icon name="check-circle" >}} Yes |
-| [Maven Central](https://mvnrepository.com/repos/central)                                                                              | {{< icon name="check-circle" >}} Yes |
-| [Artifactory](https://jfrog.com/integration/maven-repository/)                                                                        | {{< icon name="check-circle" >}} Yes |
-| [Sonatype Nexus](https://help.sonatype.com/en/maven-repositories.html)                                                                | {{< icon name="check-circle" >}} Yes |
-| [GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry) | {{< icon name="dotted-circle" >}} No |
+{{< tab title="Maven" >}}
+
+| Package registry                                                                                                                         | Advanced caching supported? |
+|------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
+
+| [GitLab](../../maven_repository/_index.md)                                                                                                | {{< icon name="check-circle" >}} Yes      |
+
+| [Maven Central](https://mvnrepository.com/repos/central)                                                                                 | {{< icon name="check-circle" >}} Yes      |
+
+| [Artifactory](https://jfrog.com/integration/maven-repository/)                                                                           | {{< icon name="check-circle" >}} Yes      |
+
+| [Sonatype Nexus](https://help.sonatype.com/en/maven-repositories.html)                                                                   | {{< icon name="check-circle" >}} Yes      |
+
+| [GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry)    | {{< icon name="dotted-circle" >}} No      |
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ### Permissions
 

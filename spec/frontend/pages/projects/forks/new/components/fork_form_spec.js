@@ -6,16 +6,17 @@ import {
   GlFormRadio,
   GlSprintf,
 } from '@gitlab/ui';
+import { getByRole } from '@testing-library/dom';
+import { mount, shallowMount } from '@vue/test-utils';
 import axios from 'axios';
 import AxiosMockAdapter from 'axios-mock-adapter';
-import { kebabCase, merge } from 'lodash';
+import { kebabCase } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { createAlert } from '~/alert';
 import * as urlUtility from '~/lib/utils/url_utility';
 import ForkForm from '~/pages/projects/forks/new/components/fork_form.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import searchQuery from '~/pages/projects/forks/new/queries/search_forkable_namespaces.query.graphql';
 import ProjectNamespace from '~/pages/projects/forks/new/components/project_namespace.vue';
 import { START_RULE, CONTAINS_RULE } from '~/projects/project_name_rules';
@@ -30,9 +31,9 @@ describe('ForkForm component', () => {
 
   const PROJECT_VISIBILITY_TYPE = {
     private:
-      'Project access must be granted explicitly to each user. If this project is part of a group, access will be granted to members of the group.',
-    internal: 'The project can be accessed by any logged in user.',
-    public: 'The project can be accessed without any authentication.',
+      'Private Project access must be granted explicitly to each user. If this project is part of a group, access will be granted to members of the group.',
+    internal: 'Internal The project can be accessed by any logged in user.',
+    public: 'Public The project can be accessed without any authentication.',
   };
 
   const GON_API_VERSION = 'v7';
@@ -89,14 +90,6 @@ describe('ForkForm component', () => {
         },
       });
 
-      let overridenFormData = {};
-
-      if (data.form) {
-        overridenFormData = {
-          form: merge({}, ForkForm.data().form, data.form || {}),
-        };
-      }
-
       wrapper = mountFn(ForkForm, {
         apolloProvider,
         provide: {
@@ -106,7 +99,6 @@ describe('ForkForm component', () => {
         data() {
           return {
             ...data,
-            ...overridenFormData,
           };
         },
         stubs: {
@@ -119,8 +111,8 @@ describe('ForkForm component', () => {
       });
     };
 
-  const createComponent = createComponentFactory(shallowMountExtended);
-  const createFullComponent = createComponentFactory(mountExtended);
+  const createComponent = createComponentFactory(shallowMount);
+  const createFullComponent = createComponentFactory(mount);
 
   beforeEach(() => {
     axiosMock = new AxiosMockAdapter(axios);
@@ -133,21 +125,23 @@ describe('ForkForm component', () => {
     axiosMock.restore();
   });
 
-  const findPrivateRadio = () => wrapper.findByTestId('radio-private');
-  const findInternalRadio = () => wrapper.findByTestId('radio-internal');
-  const findPublicRadio = () => wrapper.findByTestId('radio-public');
-  const findForkNameInput = () => wrapper.findByTestId('fork-name-input');
+  const findPrivateRadio = () => wrapper.find('[data-testid="radio-private"]');
+  const findInternalRadio = () => wrapper.find('[data-testid="radio-internal"]');
+  const findPublicRadio = () => wrapper.find('[data-testid="radio-public"]');
+  const findForkNameInput = () => wrapper.find('[data-testid="fork-name-input"]');
   const findForkUrlInput = () => wrapper.findComponent(ProjectNamespace);
-  const findForkSlugInput = () => wrapper.findByTestId('fork-slug-input');
-  const findForkDescriptionTextarea = () => wrapper.findByTestId('fork-description-textarea');
-  const findVisibilityRadioGroup = () => wrapper.findByTestId('fork-visibility-radio-group');
-  const findBranchesRadioGroup = () => wrapper.findByTestId('fork-branches-radio-group');
+  const findForkSlugInput = () => wrapper.find('[data-testid="fork-slug-input"]');
+  const findForkDescriptionTextarea = () =>
+    wrapper.find('[data-testid="fork-description-textarea"]');
+  const findVisibilityRadioGroup = () =>
+    wrapper.find('[data-testid="fork-visibility-radio-group"]');
+  const findBranchesRadioGroup = () => wrapper.find('[data-testid="fork-branches-radio-group"]');
 
   it('will go to cancelPath when click cancel button', () => {
     createComponent();
 
     const { cancelPath } = DEFAULT_PROVIDE;
-    const cancelButton = wrapper.findByTestId('cancel-button');
+    const cancelButton = wrapper.find('[data-testid="cancel-button"]');
 
     expect(cancelButton.attributes('href')).toBe(cancelPath);
   });
@@ -241,7 +235,7 @@ describe('ForkForm component', () => {
       const formRadios = findVisibilityRadioGroup().findAllComponents(GlFormRadio);
 
       Object.keys(PROJECT_VISIBILITY_TYPE).forEach((visibilityType, index) => {
-        expect(formRadios.at(index).text()).toContain(PROJECT_VISIBILITY_TYPE[visibilityType]);
+        expect(formRadios.at(index).text()).toBe(PROJECT_VISIBILITY_TYPE[visibilityType]);
       });
     });
 
@@ -276,7 +270,7 @@ describe('ForkForm component', () => {
         });
         await nextTick();
 
-        expect(findInternalRadio().element.checked).toBe(true);
+        expect(getByRole(wrapper.element, 'radio', { name: /internal/i }).checked).toBe(true);
       });
 
       it('does not reset the visibility when current level is allowed', async () => {
@@ -291,7 +285,7 @@ describe('ForkForm component', () => {
         });
         await nextTick();
 
-        expect(findPublicRadio().element.checked).toBe(true);
+        expect(getByRole(wrapper.element, 'radio', { name: /public/i }).checked).toBe(true);
       });
 
       it('does not reset the visibility when visibility cap is increased', async () => {
@@ -313,7 +307,7 @@ describe('ForkForm component', () => {
         });
         await nextTick();
 
-        expect(findInternalRadio().element.checked).toBe(true);
+        expect(getByRole(wrapper.element, 'radio', { name: /internal/i }).checked).toBe(true);
       });
 
       it('sets the visibility to be next highest from current when restrictedVisibilityLevels is set', async () => {
@@ -330,7 +324,7 @@ describe('ForkForm component', () => {
         });
         await nextTick();
 
-        expect(findPrivateRadio().element.checked).toBe(true);
+        expect(getByRole(wrapper.element, 'radio', { name: /private/i }).checked).toBe(true);
       });
 
       it('sets the visibility to be next lowest from current when nothing lower is allowed', async () => {
@@ -346,7 +340,7 @@ describe('ForkForm component', () => {
         });
         await nextTick();
 
-        expect(findPrivateRadio().element.checked).toBe(true);
+        expect(getByRole(wrapper.element, 'radio', { name: /private/i }).checked).toBe(true);
 
         fillForm({
           name: 'six',
@@ -355,7 +349,7 @@ describe('ForkForm component', () => {
         });
         await nextTick();
 
-        expect(findInternalRadio().element.checked).toBe(true);
+        expect(getByRole(wrapper.element, 'radio', { name: /internal/i }).checked).toBe(true);
       });
     });
 
@@ -440,36 +434,13 @@ describe('ForkForm component', () => {
             restrictedVisibilityLevels,
           },
           {
-            form: {
-              fields: {
-                visibility: { value: {} },
-                namespace: { value: { visibility: namespace } },
-              },
-            },
+            form: { fields: { namespace: { value: { visibility: namespace } } } },
           },
         );
 
-        const privateRadioDisabled = findPrivateRadio().attributes('disabled');
-        const internalRadioDisabled = findInternalRadio().attributes('disabled');
-        const publicRadioDisabled = findPublicRadio().attributes('disabled');
-
-        if (privateIsDisabled) {
-          expect(privateRadioDisabled).toBeDefined();
-        } else {
-          expect(privateRadioDisabled).toBeUndefined();
-        }
-
-        if (publicIsDisabled) {
-          expect(publicRadioDisabled).toBeDefined();
-        } else {
-          expect(publicRadioDisabled).toBeUndefined();
-        }
-
-        if (internalIsDisabled) {
-          expect(internalRadioDisabled).toBeDefined();
-        } else {
-          expect(internalRadioDisabled).toBeUndefined();
-        }
+        expect(findPrivateRadio().attributes('disabled')).toBe(privateIsDisabled);
+        expect(findInternalRadio().attributes('disabled')).toBe(internalIsDisabled);
+        expect(findPublicRadio().attributes('disabled')).toBe(publicIsDisabled);
       },
     );
   });
@@ -488,6 +459,10 @@ describe('ForkForm component', () => {
         },
       );
     };
+
+    beforeEach(() => {
+      setupComponent();
+    });
 
     const submitForm = async () => {
       fillForm();
@@ -570,7 +545,7 @@ describe('ForkForm component', () => {
       it('make POST request with project param', async () => {
         jest.spyOn(axios, 'post');
 
-        createFullComponent();
+        setupComponent();
         await submitForm();
 
         const { projectId, projectDescription, projectName, projectPath, projectVisibility } =
@@ -592,10 +567,9 @@ describe('ForkForm component', () => {
 
       it('redirect to POST web_url response', async () => {
         const webUrl = `new/fork-project`;
-        jest.spyOn(urlUtility, 'visitUrl').mockImplementation();
         jest.spyOn(axios, 'post').mockResolvedValue({ data: { web_url: webUrl } });
 
-        createFullComponent();
+        setupComponent();
         await submitForm();
 
         expect(urlUtility.visitUrl).toHaveBeenCalledWith(webUrl);
@@ -604,10 +578,9 @@ describe('ForkForm component', () => {
       it('displays an alert with message coming from server when POST is unsuccessful', async () => {
         const error = { response: { data: { message: ['Update error'] } } };
 
-        jest.spyOn(urlUtility, 'visitUrl').mockImplementation();
         jest.spyOn(axios, 'post').mockRejectedValue(error);
 
-        createFullComponent();
+        setupComponent();
         await submitForm();
 
         expect(urlUtility.visitUrl).not.toHaveBeenCalled();
@@ -619,10 +592,9 @@ describe('ForkForm component', () => {
       it('displays an alert with general error when POST is unsuccessful', async () => {
         const dummyError = 'Fork project failed';
 
-        jest.spyOn(urlUtility, 'visitUrl').mockImplementation();
         jest.spyOn(axios, 'post').mockRejectedValue(dummyError);
 
-        createFullComponent();
+        setupComponent();
         await submitForm();
 
         expect(urlUtility.visitUrl).not.toHaveBeenCalled();

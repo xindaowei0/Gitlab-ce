@@ -41,12 +41,29 @@ module GroupsHelper
     group.try(:avatar_url) || ActionController::Base.helpers.image_path('no_group_avatar.png')
   end
 
-  def push_group_breadcrumbs(group)
-    sorted_ancestors(group).with_route.reverse_each do |parent|
+  def group_title(group)
+    @has_group_title = true
+    full_title = []
+
+    sorted_ancestors(group).with_route.reverse_each.with_index do |parent, index|
+      if index > 0
+        add_to_breadcrumb_collapsed_links(
+          { text: simple_sanitize(parent.name), href: group_path(parent), avatar_url: parent.try(:avatar_url) },
+          location: :before
+        )
+      else
+        full_title << breadcrumb_list_item(group_title_link(parent, hidable: false))
+      end
+
       push_to_schema_breadcrumb(simple_sanitize(parent.name), group_path(parent), parent.try(:avatar_url))
     end
 
+    full_title << render("layouts/nav/breadcrumbs/collapsed_inline_list", location: :before, title: _("Show all breadcrumbs"))
+
+    full_title << breadcrumb_list_item(group_title_link(group))
     push_to_schema_breadcrumb(simple_sanitize(group.name), group_path(group), group.try(:avatar_url))
+
+    full_title.join.html_safe
   end
 
   def projects_lfs_status(group)
@@ -86,23 +103,17 @@ module GroupsHelper
     }
   end
 
+  # Overridden in EE
   def remove_group_message(group, permanently_remove)
-    return permanently_delete_group_message(group) if permanently_remove
-    return permanently_delete_group_message(group) unless group.adjourned_deletion?
-    return permanently_delete_group_message(group) if group.marked_for_deletion?
+    content_tag :div do
+      content = ''.html_safe
+      content << content_tag(:span, _("You are about to delete the group %{group_name}.") % { group_name: group.name })
 
-    date = permanent_deletion_date_formatted(Date.current)
+      additional_content = additional_removed_items(group)
+      content << additional_content if additional_content.present?
 
-    _("The contents of this group, its subgroups and projects will be permanently deleted after %{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered.") %
-      { date: date, deletion_adjourned_period: group.deletion_adjourned_period }
-  end
-
-  def permanently_delete_group_message(group)
-    content = ''.html_safe
-    content << content_tag(:span, format(_("You are about to delete the group %{group_name}."), group_name: group.name))
-    additional_content = additional_removed_items(group)
-    content << additional_content if additional_content.present?
-    content << remove_group_warning
+      content << remove_group_warning
+    end
   end
 
   def additional_removed_items(group)

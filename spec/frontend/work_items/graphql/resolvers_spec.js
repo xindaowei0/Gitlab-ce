@@ -9,7 +9,7 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_HIERARCHY,
 } from '~/work_items/constants';
-import { createWorkItemQueryResponse } from 'ee_else_ce_jest/work_items/mock_data';
+import { createWorkItemQueryResponse } from '../mock_data';
 
 describe('work items graphql resolvers', () => {
   describe('updateNewWorkItemCache', () => {
@@ -152,11 +152,6 @@ describe('work items graphql resolvers', () => {
             id: 'gid://gitlab/WorkItem/1259',
             iid: '56',
             title: 'PARENT',
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: 'http://127.0.0.1:3000/groups/flightjs/-/epics/56',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',
@@ -175,11 +170,6 @@ describe('work items graphql resolvers', () => {
             id: 'gid://gitlab/WorkItem/1259',
             iid: '56',
             title: 'PARENT',
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: 'http://127.0.0.1:3000/groups/flightjs/-/epics/56',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',

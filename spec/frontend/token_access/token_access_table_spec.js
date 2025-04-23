@@ -22,7 +22,6 @@ describe('Token access table', () => {
   const findName = () => wrapper.findByTestId('token-access-name');
   const findPolicies = () => findAllTableRows().at(0).findAll('td').at(1);
   const findAutopopulatedIcon = () => wrapper.findByTestId('autopopulated-icon');
-  const findLoadingMessage = () => wrapper.findByTestId('loading-message');
 
   describe.each`
     type         | items
@@ -87,17 +86,6 @@ describe('Token access table', () => {
       createComponent({ items: mockGroups, loading: true });
 
       expect(findTable().findComponent(GlLoadingIcon).props('size')).toBe('md');
-      expect(findLoadingMessage().exists()).toBe(false);
-    });
-
-    it('shows loading message when available', () => {
-      createComponent({
-        items: mockGroups,
-        loading: true,
-        loadingMessage: 'Removing auto-populated entries...',
-      });
-
-      expect(findLoadingMessage().text()).toBe('Removing auto-populated entries...');
     });
   });
 
@@ -106,7 +94,7 @@ describe('Token access table', () => {
       createComponent({ items: [mockGroups[0]] });
 
       expect(findPolicies().findAll('li').at(0).text()).toBe('Read to Jobs');
-      expect(findPolicies().findAll('li').at(1).text()).toBe('Read and write to Deployments');
+      expect(findPolicies().findAll('li').at(1).text()).toBe('Read and write to Containers');
     });
 
     it('shows default text when item has default permissions selected', () => {

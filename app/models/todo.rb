@@ -26,8 +26,6 @@ class Todo < ApplicationRecord
   ADDED_APPROVER = 13 # This is an EE-only feature,
   SSH_KEY_EXPIRED = 14
   SSH_KEY_EXPIRING_SOON = 15
-  DUO_PRO_ACCESS_GRANTED = 16 # This is an EE-only feature,
-  DUO_ENTERPRISE_ACCESS_GRANTED = 17 # This is an EE-only feature,
 
   ACTION_NAMES = {
     ASSIGNED => :assigned,
@@ -44,21 +42,10 @@ class Todo < ApplicationRecord
     OKR_CHECKIN_REQUESTED => :okr_checkin_requested,
     ADDED_APPROVER => :added_approver,
     SSH_KEY_EXPIRED => :ssh_key_expired,
-    SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon,
-    DUO_PRO_ACCESS_GRANTED => :duo_pro_access_granted,
-    DUO_ENTERPRISE_ACCESS_GRANTED => :duo_enterprise_access_granted
+    SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon
   }.freeze
 
   ACTIONS_MULTIPLE_ALLOWED = [Todo::MENTIONED, Todo::DIRECTLY_ADDRESSED, Todo::MEMBER_ACCESS_REQUESTED].freeze
-
-  PARENTLESS_ACTION_TYPES = [
-    DUO_PRO_ACCESS_GRANTED,
-    DUO_ENTERPRISE_ACCESS_GRANTED,
-    SSH_KEY_EXPIRED,
-    SSH_KEY_EXPIRING_SOON
-  ].freeze
-
-  BATCH_DELETE_SIZE = 100
 
   belongs_to :author, class_name: "User"
   belongs_to :note
@@ -81,8 +68,8 @@ class Todo < ApplicationRecord
   validates :author, presence: true
   validates :target_id, presence: true, unless: :for_commit?
   validates :commit_id, presence: true, if: :for_commit?
-  validates :project, presence: true, unless: -> { group_id || parentless_type? }
-  validates :group, presence: true, unless: -> { project_id || parentless_type? }
+  validates :project, presence: true, unless: -> { group_id || for_ssh_key? }
+  validates :group, presence: true, unless: -> { project_id || for_ssh_key? }
 
   scope :pending, -> { with_state(:pending) }
   scope :snoozed, -> { where(arel_table[:snoozed_until].gt(Time.current)) }
@@ -109,7 +96,7 @@ class Todo < ApplicationRecord
   scope :pending_without_hidden, -> { pending.without_banned_user }
   scope :all_without_hidden, -> { without_banned_user.or(where.not(state: :pending)) }
 
-  enum :resolved_by_action, { system_done: 0, api_all_done: 1, api_done: 2, mark_all_done: 3, mark_done: 4 }, prefix: :resolved_by
+  enum resolved_by_action: { system_done: 0, api_all_done: 1, api_done: 2, mark_all_done: 3, mark_done: 4 }, _prefix: :resolved_by
 
   state_machine :state, initial: :pending do
     event :done do
@@ -266,12 +253,19 @@ class Todo < ApplicationRecord
       distinct.pluck(:user_id)
     end
 
-    # Count pending todos grouped by user_id and state
-    # so we can utilize the index on state / user id.
-    def pending_count_by_user_id
-      where(state: :pending)
-        .group(:user_id)
-        .count(:id)
+    # Count todos grouped by user_id and state, using an UNION query
+    # so we can utilize the partial indexes for each state.
+    def count_grouped_by_user_id_and_state
+      grouped_count = select(:user_id, 'count(id) AS count').group(:user_id)
+
+      done = grouped_count.where(state: :done).select("'done' AS state")
+      pending = grouped_count.where(state: :pending).select("'pending' AS state")
+      union = unscoped.from_union([done, pending], remove_duplicates: false)
+        .select(:user_id, :count, :state)
+
+      connection.select_all(union).each_with_object({}) do |row, counts|
+        counts[[row['user_id'], row['state']]] = row['count']
+      end
     end
   end
 
@@ -359,14 +353,6 @@ class Todo < ApplicationRecord
     target_type == Key.name
   end
 
-  def for_duo_access_granted?
-    action == DUO_PRO_ACCESS_GRANTED || action == DUO_ENTERPRISE_ACCESS_GRANTED
-  end
-
-  def parentless_type?
-    PARENTLESS_ACTION_TYPES.include?(action)
-  end
-
   # override to return commits, which are not active record
   def target
     if for_commit?
@@ -392,8 +378,6 @@ class Todo < ApplicationRecord
 
   def target_url
     return if target.nil?
-
-    return build_duo_getting_started_url if for_duo_access_granted?
 
     case target
     when WorkItem
@@ -427,11 +411,11 @@ class Todo < ApplicationRecord
     self_added? && (assigned? || review_requested?)
   end
 
-  private
-
-  def build_duo_getting_started_url
-    ::Gitlab::Routing.url_helpers.help_page_path('user/get_started/getting_started_gitlab_duo.md')
+  def keep_around_commit
+    project.repository.keep_around(self.commit_id, source: self.class.name)
   end
+
+  private
 
   def build_work_item_target_url
     ::Gitlab::UrlBuilder.build(
