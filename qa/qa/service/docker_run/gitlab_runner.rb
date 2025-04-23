@@ -53,11 +53,8 @@ module QA
         end
 
         def run_unregister_command!
-          cmd = <<~CMD.tr("\n", ' ')
-            docker exec --detach #{@name} sh -c "#{unregister_command}"
-          CMD
-
-          shell(cmd, mask_secrets: [runner_auth_token])
+          output = shell("docker exec #{@name} sh -c '#{unregister_command}'", mask_secrets: [runner_auth_token])
+          raise("Failed to unregister") unless output.include?(unregister_message)
         end
 
         def tags=(tags)
@@ -120,6 +117,10 @@ module QA
 
         def unregister_command
           "gitlab-runner unregister --url #{@address} --token #{runner_auth_token}"
+        end
+
+        def unregister_message
+          "Unregistering runner manager from GitLab succeeded"
         end
 
         # Ping Cloudflare DNS, should fail
