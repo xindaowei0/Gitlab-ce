@@ -4,6 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Environments::DeleteManagedResourcesService, feature_category: :deployment_management do
   let_it_be(:project) { create(:project) }
+  let_it_be(:user) { create(:user, developer_of: project) }
   let_it_be(:environment) { create(:environment, :stopped, project: project) }
   let_it_be(:agent) { create(:cluster_agent, project: project) }
   let_it_be(:build) { create(:ci_build, project: project) }
@@ -20,11 +21,15 @@ RSpec.describe Environments::DeleteManagedResourcesService, feature_category: :d
   end
 
   describe '#execute' do
-    subject(:execute) { described_class.new(environment).execute }
+    subject(:execute) { described_class.new(environment, user).execute }
 
-    it 'sets the status to :deleting and queues the deletion worker' do
+    it 'sets the status to :deleting, queues the deletion worker, and emits an event' do
       expect(Clusters::Agents::ManagedResources::DeleteWorker).to receive(:perform_async)
         .with(managed_resource.id).once.and_call_original
+      expect(Gitlab::InternalEvents).to receive(:track_event)
+        .with('delete_environment_for_managed_resource', user: user, project: project,
+          additional_properties: { label: project.namespace.actual_plan_name, property: environment.tier,
+                                   value: environment.id })
 
       expect(execute.status).to eq(:success)
       expect(managed_resource.reload.status).to eq('deleting')
