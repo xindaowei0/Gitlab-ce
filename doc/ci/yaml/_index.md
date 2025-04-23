@@ -437,7 +437,7 @@ In this example:
 
 **Related topics**:
 
-- [Set input values when using `include`](../inputs/_index.md#for-configuration-added-with-include).
+- [Set input values when using `include`](../inputs/_index.md#set-input-values-when-using-include).
 
 #### `include:rules`
 
@@ -911,17 +911,16 @@ with `---`.
 Add a `spec` section to the header of a YAML file to configure the behavior of a pipeline
 when a configuration is added to the pipeline with the `include` keyword.
 
-Specs must be declared at the top of a configuration file, in a header section separated
-from the rest of the configuration with `---`.
-
 #### `spec:inputs`
 
-You can use `spec:inputs` to define [inputs](inputs.md) for the CI/CD configuration.
+You can use `spec:inputs` to define input parameters for the CI/CD configuration you intend to add
+to a pipeline with `include`. Use `include:inputs` to define the values to use when the pipeline runs.
+
+Use the inputs to customize the behavior of the configuration when included in CI/CD configuration.
 
 Use the interpolation format `$[[ inputs.input-id ]]` to reference the values outside of the header section.
-Inputs are evaluated and interpolated when the configuration is fetched during pipeline creation.
-When using `inputs`, interpolation completes before the configuration is merged
-with the contents of the `.gitlab-ci.yml` file.
+Inputs are evaluated and interpolated when the configuration is fetched during pipeline creation, but before the
+configuration is merged with the contents of the `.gitlab-ci.yml` file.
 
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
@@ -945,13 +944,11 @@ scan-website:
 **Additional details**:
 
 - Inputs are mandatory unless you use [`spec:inputs:default`](#specinputsdefault)
-  to set a default value. Avoid mandatory inputs unless you only use inputs with
-  [`include:inputs`](#includeinputs).
+  to set a default value.
 - Inputs expect strings unless you use [`spec:inputs:type`](#specinputstype) to set a
   different input type.
 - A string containing an interpolation block must not exceed 1 MB.
 - The string inside an interpolation block must not exceed 1 KB.
-- You can define input values [when running a new pipeline](../inputs/_index.md#for-a-pipeline).
 
 **Related topics**:
 
@@ -1869,7 +1866,7 @@ cache-job:
 
 ##### `cache:key:files`
 
-Use the `cache:key:files` keyword to generate a new key when files matching either of the defined paths or patterns
+Use the `cache:key:files` keyword to generate a new key when one or two specific files
 change. `cache:key:files` lets you reuse some caches, and rebuild them less often,
 which speeds up subsequent pipeline runs.
 
@@ -1878,7 +1875,7 @@ which speeds up subsequent pipeline runs.
 
 **Supported values**:
 
-- An array of up to two file paths or patterns.
+- An array of one or two file paths.
 
 CI/CD variables are not supported.
 
@@ -1909,8 +1906,6 @@ use the new cache, instead of rebuilding the dependencies.
 - The cache `key` is a SHA computed from the most recent commits
   that changed each listed file.
   If neither file is changed in any commits, the fallback key is `default`.
-- Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
-  exists to increase the number of paths or patterns allowed for a cache key.
 
 ##### `cache:key:prefix`
 
@@ -3366,8 +3361,8 @@ build_job:
 
 #### `needs:pipeline:job`
 
-A [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines) can download artifacts from a
-successfully finished job in its parent pipeline or another child pipeline in the same parent-child pipeline hierarchy.
+A [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines) can download artifacts from a job in
+its parent pipeline or another child pipeline in the same parent-child pipeline hierarchy.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -3381,10 +3376,6 @@ successfully finished job in its parent pipeline or another child pipeline in th
 - Parent pipeline (`.gitlab-ci.yml`):
 
   ```yaml
-  stages:
-    - build
-    - test
-
   create-artifact:
     stage: build
     script: echo "sample artifact" > artifact.txt
@@ -3414,8 +3405,6 @@ In this example, the `create-artifact` job in the parent pipeline creates some a
 The `child-pipeline` job triggers a child pipeline, and passes the `CI_PIPELINE_ID`
 variable to the child pipeline as a new `PARENT_PIPELINE_ID` variable. The child pipeline
 can use that variable in `needs:pipeline` to download artifacts from the parent pipeline.
-Having the `create-artifact` and `child-pipeline` jobs in subsequent stages ensures that
-the `use-artifact` job only executes when `create-artifact` has successfully finished.
 
 **Additional details**:
 
@@ -3424,9 +3413,6 @@ the `use-artifact` job only executes when `create-artifact` has successfully fin
 - You cannot use `needs:pipeline:job` in a [trigger job](#trigger), or to fetch artifacts
   from a [multi-project pipeline](../pipelines/downstream_pipelines.md#multi-project-pipelines).
   To fetch artifacts from a multi-project pipeline use [`needs:project`](#needsproject).
-- The job listed in `needs:pipeline:job` must complete with a status of `success`
-  or the artifacts can't be fetched. [Issue 367229](https://gitlab.com/gitlab-org/gitlab/-/issues/367229)
-  proposes to allow fetching artifacts from any job with artifacts.
 
 #### `needs:optional`
 
@@ -3790,8 +3776,7 @@ In this example, a different pages deployment is created for each branch.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/456478) in GitLab 17.4.
-- Support for variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/492289) in GitLab 17.11.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/456478) in GitLab 17.4
 
 {{< /history >}}
 
@@ -3806,7 +3791,7 @@ To disable this behavior, set the value to `never`.
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
 **Supported values**: The expiry time. If no unit is provided, the time is in seconds.
-Variables are also supported. Valid values include:
+Valid values include:
 
 - `'42'`
 - `42 seconds`
@@ -3817,7 +3802,6 @@ Variables are also supported. Valid values include:
 - `47 yrs 6 mos and 4d`
 - `3 weeks and 2 days`
 - `never`
-- `$DURATION`
 
 **Example of `pages.expire_in`**:
 
@@ -5713,26 +5697,6 @@ trigger-multi-project-pipeline:
   to authenticate with the [pipeline triggers API](../../api/pipeline_triggers.md).
   The trigger token is different than the `trigger` keyword.
 
-#### `trigger:inputs`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
-
-{{</history >}}
-
-Use `trigger:inputs` to set the [inputs](../inputs/_index.md) for a multi-project pipeline
-when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).
-
-**Example of `trigger:inputs`**:
-
-```yaml
-trigger:
-  - project: 'my-group/my-project'
-    inputs:
-      website: "My website"
-```
-
 #### `trigger:include`
 
 Use `trigger:include` to declare that a job is a "trigger job" which starts a
@@ -5761,28 +5725,6 @@ trigger-child-pipeline:
 **Related topics**:
 
 - [Child pipeline configuration examples](../pipelines/downstream_pipelines.md#trigger-a-downstream-pipeline-from-a-job-in-the-gitlab-ciyml-file).
-
-#### `trigger:include:inputs`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
-
-{{</history >}}
-
-Use `trigger:include:inputs` to set the [inputs](../inputs/_index.md) for a child pipeline
-when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).
-
-**Example of `trigger:inputs`**:
-
-```yaml
-trigger-job:
-  trigger:
-    include:
-      - local: path/to/child-pipeline.yml
-        inputs:
-          website: "My website"
-```
 
 #### `trigger:project`
 
@@ -5857,6 +5799,26 @@ successfully complete before starting.
   jobs in later stages do not start until the trigger job completes.
 - If the downstream pipeline has a failed job, but the job uses [`allow_failure: true`](#allow_failure),
   the downstream pipeline is considered successful and the trigger job shows **success**.
+
+#### `trigger:inputs`
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11 [with a flag](../../administration/feature_flags.md) named `ci_inputs_for_pipelines`. Disabled by default.
+
+{{</history >}}
+
+Use `trigger:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
+uses [`spec:inputs`](#specinputs).
+
+**Example of `trigger:inputs`**:
+
+```yaml
+trigger:
+  - project: 'my-group/my-project'
+    inputs:
+      website: "My website"
+```
 
 #### `trigger:forward`
 

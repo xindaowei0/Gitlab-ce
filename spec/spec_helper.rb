@@ -224,7 +224,6 @@ RSpec.configure do |config|
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
   config.include WorkItems::DataSync::AssociationsHelpers
-  config.include StateMachinesRspec::Matchers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
@@ -276,6 +275,10 @@ RSpec.configure do |config|
   config.prepend_before do
     ApplicationRecord.set_open_transactions_baseline
     ::Ci::ApplicationRecord.set_open_transactions_baseline
+  end
+
+  config.around do |example|
+    example.run
   end
 
   config.append_after do
@@ -356,10 +359,6 @@ RSpec.configure do |config|
       # New issue page can cause tests to fail if they link to issue or issue list page
       # Default false while we make it compatible
       stub_feature_flags(work_item_view_for_issues: false)
-
-      # New approval rules cause tests to fail
-      # Default false while we make them compatible
-      stub_feature_flags(v2_approval_rules: false)
     else
       unstub_all_feature_flags
     end
@@ -609,26 +608,28 @@ RedisClient.register(RedisCommands::Instrumentation)
 module UsersInternalAllowExclusiveLease
   extend ActiveSupport::Concern
 
-  def unique_internal(scope, username, email_pattern, &block)
-    # this lets skip transaction checks when Users::Internal bots are created in
-    # let_it_be blocks during test set-up.
-    #
-    # Users::Internal bot creation within examples are still checked since the RSPec.current_scope is :example
-    if ::RSpec.respond_to?(:current_scope) && ::RSpec.current_scope == :before_all
-      Gitlab::ExclusiveLease.skipping_transaction_check { super }
-    else
+  class_methods do
+    def unique_internal(scope, username, email_pattern, &block)
+      # this lets skip transaction checks when Users::Internal bots are created in
+      # let_it_be blocks during test set-up.
+      #
+      # Users::Internal bot creation within examples are still checked since the RSPec.current_scope is :example
+      if ::RSpec.respond_to?(:current_scope) && ::RSpec.current_scope == :before_all
+        Gitlab::ExclusiveLease.skipping_transaction_check { super }
+      else
+        super
+      end
+    end
+
+    # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
+    # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
+    # constraint violations when creating internal users. We're not seeding organizations before all specs for
+    # performance.
+    def create_unique_internal(scope, username, email_pattern, &creation_block)
+      Organizations::Organization.first || FactoryBot.create(:organization)
+
       super
     end
-  end
-
-  # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
-  # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
-  # constraint violations when creating internal users. We're not seeding organizations before all specs for
-  # performance.
-  def create_unique_internal(scope, username, email_pattern, &creation_block)
-    Organizations::Organization.first || FactoryBot.create(:organization)
-
-    super
   end
 end
 

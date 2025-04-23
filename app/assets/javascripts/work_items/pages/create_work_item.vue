@@ -6,11 +6,11 @@ import {
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
   BASE_ALLOWED_CREATE_TYPES,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+  NAME_TO_ENUM_MAP,
+  WORK_ITEM_TYPE_ENUM_INCIDENT,
 } from '../constants';
 import workItemRelatedItemQuery from '../graphql/work_item_related_item.query.graphql';
-import { convertTypeEnumToName } from '../utils';
 
 export default {
   name: 'CreateWorkItemPage',
@@ -20,7 +20,7 @@ export default {
   },
   inject: ['isGroup'],
   props: {
-    workItemTypeEnum: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: null,
@@ -32,7 +32,7 @@ export default {
       relatedItemId: getParameterByName(RELATED_ITEM_ID_URL_QUERY_PARAM),
       isCancelConfirmationModalVisible: false,
       shouldDiscardDraft: false,
-      workItemType: convertTypeEnumToName(this.workItemTypeEnum),
+      workItemType: this.workItemTypeName,
     };
   },
   apollo: {
@@ -62,10 +62,10 @@ export default {
   },
   computed: {
     isIssue() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE;
+      return this.workItemTypeName === WORK_ITEM_TYPE_ENUM_ISSUE;
     },
     isIncident() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_INCIDENT;
+      return this.workItemTypeName === WORK_ITEM_TYPE_ENUM_INCIDENT;
     },
     allowedWorkItemTypes() {
       if (this.isIssue || this.isIncident) {
@@ -80,7 +80,7 @@ export default {
       this.workItemType = type;
     },
     workItemCreated({ workItem, numberOfDiscussionsResolved }) {
-      if (this.$router && !this.isIncident) {
+      if (this.$router && NAME_TO_ENUM_MAP[this.workItemType] !== WORK_ITEM_TYPE_ENUM_INCIDENT) {
         const routerPushObject = {
           name: ROUTES.workItem,
           params: { iid: workItem.iid },
@@ -138,7 +138,7 @@ export default {
 <template>
   <div>
     <create-work-item
-      :preselected-work-item-type="workItemType"
+      :work-item-type-name="workItemTypeName"
       :is-group="isGroup"
       :related-item="relatedItem"
       :should-discard-draft="shouldDiscardDraft"
@@ -152,7 +152,7 @@ export default {
     <create-work-item-cancel-confirmation-modal
       v-if="workItemType"
       :is-visible="isCancelConfirmationModalVisible"
-      :work-item-type="workItemType"
+      :work-item-type-name="workItemType"
       @continueEditing="handleContinueEditing"
       @discardDraft="handleDiscardDraft('confirmModal')"
     />

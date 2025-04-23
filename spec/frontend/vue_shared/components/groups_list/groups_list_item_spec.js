@@ -8,6 +8,7 @@ import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
 import GroupListItemDeleteModal from 'ee_else_ce/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
+import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import {
   VISIBILITY_TYPE_ICON,
   VISIBILITY_LEVEL_INTERNAL_STRING,
@@ -16,7 +17,11 @@ import {
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
+import {
+  ACTION_EDIT,
+  ACTION_DELETE,
+  ACTION_LEAVE,
+} from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
@@ -61,13 +66,17 @@ describe('GroupsListItem', () => {
   const findGroupDescription = () => wrapper.findByTestId('description');
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
   const findListActions = () => wrapper.findComponent(ListActions);
-  const findConfirmationModal = () => wrapper.findComponent(GroupListItemDeleteModal);
+  const findDeleteConfirmationModal = () => wrapper.findComponent(GroupListItemDeleteModal);
   const findPreventDeleteModal = () => wrapper.findComponent(GroupListItemPreventDeleteModal);
+  const findLeaveModal = () => wrapper.findComponent(GroupListItemLeaveModal);
   const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
+
+  const fireLeaveAction = () => findListActions().props('actions')[ACTION_LEAVE].action();
   const fireDeleteAction = () => findListActions().props('actions')[ACTION_DELETE].action();
+
   const deleteModalFireConfirmEvent = async () => {
-    findConfirmationModal().vm.$emit('confirm', {
+    findDeleteConfirmationModal().vm.$emit('confirm', {
       preventDefault: jest.fn(),
     });
     await nextTick();
@@ -276,8 +285,50 @@ describe('GroupsListItem', () => {
           [ACTION_DELETE]: {
             action: expect.any(Function),
           },
+          [ACTION_LEAVE]: {
+            action: expect.any(Function),
+          },
         },
-        availableActions: [ACTION_EDIT, ACTION_DELETE],
+        availableActions: [ACTION_EDIT, ACTION_DELETE, ACTION_LEAVE],
+      });
+    });
+
+    describe('when group has leave action', () => {
+      beforeEach(createComponent);
+
+      it('renders hidden leave modal', () => {
+        createComponent();
+
+        expect(findLeaveModal().exists()).toBe(true);
+        expect(findLeaveModal().props('visible')).toBe(false);
+      });
+
+      describe('when leave action is fired', () => {
+        beforeEach(async () => {
+          await fireLeaveAction();
+        });
+
+        it('shows leave modal', () => {
+          expect(findLeaveModal().props('visible')).toBe(true);
+        });
+
+        describe('when leave modal emits visibility change', () => {
+          it("updates the modal's visibility prop", async () => {
+            findLeaveModal().vm.$emit('change', false);
+
+            await nextTick();
+
+            expect(findLeaveModal().props('visible')).toBe(false);
+          });
+        });
+
+        describe('when leave modal emits confirmed', () => {
+          it('emits refetch event', () => {
+            findLeaveModal().vm.$emit('confirm');
+
+            expect(wrapper.emitted('refetch')).toEqual([[]]);
+          });
+        });
       });
     });
 
@@ -325,7 +376,7 @@ describe('GroupsListItem', () => {
         });
 
         it('displays confirmation modal with correct props', () => {
-          expect(findConfirmationModal().props()).toMatchObject({
+          expect(findDeleteConfirmationModal().props()).toMatchObject({
             visible: true,
             phrase: groupWithDeleteAction.fullName,
             confirmLoading: false,
@@ -338,12 +389,12 @@ describe('GroupsListItem', () => {
               axiosMock.onDelete(`/${groupWithDeleteAction.fullPath}`).reply(200);
 
               await deleteModalFireConfirmEvent();
-              expect(findConfirmationModal().props('confirmLoading')).toBe(true);
+              expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
 
               await waitForPromises();
 
               expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-              expect(findConfirmationModal().props('confirmLoading')).toBe(false);
+              expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(false);
               expect(wrapper.emitted('refetch')).toEqual([[]]);
               expect(renderDeleteSuccessToast).toHaveBeenCalledWith(groupWithDeleteAction);
               expect(createAlert).not.toHaveBeenCalled();
@@ -355,12 +406,12 @@ describe('GroupsListItem', () => {
               axiosMock.onDelete(`/${groupWithDeleteAction.fullPath}`).networkError();
 
               await deleteModalFireConfirmEvent();
-              expect(findConfirmationModal().props('confirmLoading')).toBe(true);
+              expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
 
               await waitForPromises();
 
               expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-              expect(findConfirmationModal().props('confirmLoading')).toBe(false);
+              expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(false);
               expect(wrapper.emitted('refetch')).toBeUndefined();
               expect(createAlert).toHaveBeenCalledWith({
                 message:
@@ -375,11 +426,11 @@ describe('GroupsListItem', () => {
 
         describe('when change is fired', () => {
           beforeEach(() => {
-            findConfirmationModal().vm.$emit('change', false);
+            findDeleteConfirmationModal().vm.$emit('change', false);
           });
 
           it('updates visibility prop', () => {
-            expect(findConfirmationModal().props('visible')).toBe(false);
+            expect(findDeleteConfirmationModal().props('visible')).toBe(false);
           });
         });
       });
@@ -403,7 +454,7 @@ describe('GroupsListItem', () => {
     });
 
     it('does not display confirmation modal', () => {
-      expect(findConfirmationModal().exists()).toBe(false);
+      expect(findDeleteConfirmationModal().exists()).toBe(false);
     });
   });
 

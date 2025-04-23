@@ -14,6 +14,7 @@ export const formatGroup = (group) => ({
   updatedAt: group.updated_at,
   avatarUrl: group.avatar_url,
   userPermissions: {
+    canLeave: group.can_leave,
     removeGroup: group.can_remove,
     viewEditPage: group.can_edit,
   },
@@ -28,7 +29,7 @@ export const formatGroup = (group) => ({
   },
   descendantGroupsCount: group.subgroup_count,
   projectsCount: group.project_count,
-  children: group.children?.length ? group.children.map(formatGroup) : [],
+  children: group.children ? group.children.map(formatGroup) : [],
   // Properties below are hard coded for now until API has been
   // updated to support these fields.
   organizationEditPath: '',

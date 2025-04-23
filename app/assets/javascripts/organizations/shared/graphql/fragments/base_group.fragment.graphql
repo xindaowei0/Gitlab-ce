@@ -16,6 +16,7 @@ fragment BaseGroup on Group {
   createdAt
   updatedAt
   userPermissions {
+    canLeave
     removeGroup
     viewEditPage
   }

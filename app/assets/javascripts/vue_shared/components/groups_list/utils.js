@@ -9,6 +9,14 @@ export const renderDeleteSuccessToast = (group) => {
   );
 };
 
+export const renderLeaveSuccessToast = (group) => {
+  toast(
+    sprintf(__("Left the '%{group_name}' group successfully."), {
+      group_name: group.fullName,
+    }),
+  );
+};
+
 export const deleteParams = () => {
   // Overridden in EE
   return {};

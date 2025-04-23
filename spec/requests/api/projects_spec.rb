@@ -1043,33 +1043,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    context 'when using the marked_for_deletion_on filter' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:group) { create(:group, owners: user) }
-      let_it_be(:marked_for_deletion_project) do
-        create(:project, marked_for_deletion_at: Date.parse('2024-01-01'), group: group)
-      end
-
-      it 'returns groups marked for deletion on the specified date' do
-        get api("/projects", user), params: { marked_for_deletion_on: Date.parse('2024-01-01') }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(json_response.map { |project| project["id"] }).to contain_exactly(marked_for_deletion_project.id)
-        expect(json_response.map { |project| project["marked_for_deletion_on"] }).to contain_exactly(Date.parse('2024-01-01').iso8601)
-      end
-
-      it 'returns all projects when marked_for_deletion_on is not specified' do
-        get api("/projects", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(json_response.map { |project| project["id"] }).to contain_exactly(public_project.id, marked_for_deletion_project.id)
-      end
-    end
-
     context 'filtering by repository_storage' do
       before do
         [project, project3].each { |proj| proj.update_columns(repository_storage: 'nfs-11') }
@@ -4848,20 +4821,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(response).to have_gitlab_http_status(:ok)
 
         expect(json_response['topics']).to eq(%w[topic2])
-      end
-
-      it 'updates the merge_request_title_regex' do
-        project3.update!(merge_request_title_regex: nil)
-
-        project_param = { merge_request_title_regex: '/aaa/' }
-
-        expect { put api("/projects/#{project3.id}", user), params: project_param }
-          .to change { project3.reload.merge_request_title_regex }
-          .from(nil)
-          .to(/aaa/)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['merge_request_title_regex']).to eq("/aaa/")
       end
 
       it 'updates enforce_auth_checks_on_uploads' do

@@ -127,9 +127,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -240,12 +241,6 @@ export default {
     generateUniqueId() {
       // used to rerender work-item-comment-form so the text in the textarea is cleared
       return uniqueId(`work-item-add-note-${this.workItemId}-`);
-    },
-    // This method is called from parent components so we need
-    // ignore linter here.
-    // eslint-disable-next-line vue/no-unused-properties
-    appendText(text) {
-      this.$refs.commentForm.$refs.markdownEditor.append(text);
     },
     async updateWorkItem({ commentText, isNoteInternal = false }) {
       this.isSubmitting = true;
@@ -384,7 +379,6 @@ export default {
           <work-item-comment-form
             v-if="isEditing"
             :key="addNoteKey"
-            ref="commentForm"
             :work-item-type="workItemType"
             :aria-label="__('Add a reply')"
             :is-submitting="isSubmitting"
@@ -408,7 +402,7 @@ export default {
             :has-email-participants-widget="hasEmailParticipantsWidget"
             :parent-id="parentId"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :uploads-path="uploadsPath"
+            :is-group-work-item="isGroupWorkItem"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateWorkItem"
             @cancelEditing="cancelEditing"
