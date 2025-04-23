@@ -18,7 +18,8 @@ module Gitlab
           key_id: signature.signed_by_key&.id,
           key_fingerprint_sha256: signature.key_fingerprint,
           user_id: signature.user_id,
-          verification_status: signature.verification_status
+          verification_status: signature.verification_status,
+          author_email: signature.author_email
         }
       end
     end

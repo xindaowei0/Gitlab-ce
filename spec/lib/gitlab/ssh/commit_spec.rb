@@ -33,7 +33,8 @@ RSpec.describe Gitlab::Ssh::Commit, feature_category: :source_code_management do
     allow(verifier).to receive_messages({
       verification_status: verification_status,
       signed_by_key: signed_by_key,
-      key_fingerprint: fingerprint
+      key_fingerprint: fingerprint,
+      author_email: author_email
     })
 
     allow(verifier).to receive(:user_id).and_return(user_author.id)
@@ -120,8 +121,9 @@ RSpec.describe Gitlab::Ssh::Commit, feature_category: :source_code_management do
         end
 
         context 'when author_email is present' do
-          it 'updates stored signature with user_id from signature author_email' do
-            expect(signature.user).to eq(user_author)
+          it 'updates stored signature with author_email only' do
+            expect(signature.author_email).to eq(user_author.email)
+            expect(signature.user).to be_nil
           end
         end
 
@@ -129,7 +131,7 @@ RSpec.describe Gitlab::Ssh::Commit, feature_category: :source_code_management do
           let(:author_email) { nil }
 
           it 'does not update the stored signature' do
-            expect(signature.user).to be_nil
+            expect(signature).not_to receive(:update_column)
           end
         end
 

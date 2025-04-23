@@ -322,19 +322,5 @@ RSpec.describe Gitlab::Ssh::Signature, feature_category: :source_code_management
     it 'returns the user id from signed by key' do
       expect(signature.user_id).to eq(user.id)
     end
-
-    context 'for system verified commits' do
-      let(:signer) { :SIGNER_SYSTEM }
-      let(:new_user) { create(:user) }
-
-      before do
-        allow(User).to receive(:find_by_any_email)
-          .with(author_email).and_return(new_user)
-      end
-
-      it 'returns the user id from author email' do
-        expect(signature.user_id).to eq(new_user.id)
-      end
-    end
   end
 end

@@ -56,11 +56,14 @@ module CommitSignature
 
   private
 
+  # Only SshSignature currently has the `author_email` column.
+  # GpgSignature also includes this shared concern but does not define `author_email`,
+  # so we guard against calling it here to prevent NoMethodError.
+  # TODO: Remove respond_to?(:author_email) once `author_email` is available on gpg too.
   def emails_for_verification
-    if x509?
-      x509_certificate.all_emails
-    else
-      signed_by_user&.verified_emails
-    end
+    return x509_certificate.all_emails if x509?
+    return author_email if verified_system? && respond_to?(:author_email)
+
+    signed_by_user&.verified_emails
   end
 end

@@ -26,7 +26,7 @@ module Gitlab
       # This is because of the introduction of mailmap. See https://gitlab.com/gitlab-org/gitlab/-/issues/425042#note_1997022896.
       if cached_signature.present? && verified_system_user_missing?(cached_signature) && Feature.enabled?(
         :check_for_mailmapped_commit_emails, @commit.project)
-        return @signature = update_signature!(cached_signature)
+        return @signature = update_author_email!(cached_signature)
       end
 
       return @signature = cached_signature if cached_signature.present?
@@ -40,6 +40,13 @@ module Gitlab
 
     def update_signature!(cached_signature)
       cached_signature.update!(attributes)
+      @signature = cached_signature
+    end
+
+    def update_author_email!(cached_signature)
+      return cached_signature if author_email.nil?
+
+      cached_signature.update_column(:author_email, author_email)
       @signature = cached_signature
     end
 

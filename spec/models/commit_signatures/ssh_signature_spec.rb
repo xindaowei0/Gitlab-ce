@@ -16,7 +16,7 @@ RSpec.describe CommitSignatures::SshSignature, feature_category: :source_code_ma
 
   let(:signature) do
     create(:ssh_signature, commit_sha: commit_sha, key: ssh_key, key_fingerprint_sha256: key_fingerprint, user: user,
-      verification_status: verification_status)
+      verification_status: verification_status, author_email: commit.author_email)
   end
 
   let(:attributes) do
@@ -25,7 +25,8 @@ RSpec.describe CommitSignatures::SshSignature, feature_category: :source_code_ma
       project: project,
       key: ssh_key,
       key_fingerprint_sha256: key_fingerprint,
-      user: user
+      user: user,
+      author_email: commit.author_email
     }
   end
 
@@ -123,8 +124,8 @@ RSpec.describe CommitSignatures::SshSignature, feature_category: :source_code_ma
       context 'and the author email does not belong to the signed by user' do
         let(:user) { create(:user) }
 
-        it 'returns unverified_author_email' do
-          expect(signature.verification_status).to eq('unverified_author_email')
+        it 'returns verified_system' do
+          expect(signature.verification_status).to eq('verified_system')
         end
 
         context 'when check_for_mailmapped_commit_emails feature flag is disabled' do

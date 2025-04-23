@@ -11,6 +11,8 @@ module Gitlab
 
       GIT_NAMESPACE = 'git'
 
+      attr_reader :author_email
+
       def initialize(signature_text, signed_text, signer, commit, author_email)
         @signature_text = signature_text
         @signed_text = signed_text
@@ -49,17 +51,12 @@ module Gitlab
       end
 
       def user_id
-        if verification_status == :verified_system && Feature.enabled?(:check_for_mailmapped_commit_emails,
-          @commit.project)
-          return User.find_by_any_email(author_email)&.id
-        end
-
         signed_by_key&.user_id
       end
 
       private
 
-      attr_reader :commit, :committer_email, :author_email
+      attr_reader :commit, :committer_email
 
       def all_attributes_present?
         # Signing an empty string is valid, but signature_text and committer_email
