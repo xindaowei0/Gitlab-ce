@@ -28,13 +28,15 @@ module Types
       private
 
       def runner_url(owner:, url_type: :default)
-        # Only ::Group is supported at the moment, future iterations will include ::Project.
-        # See https://gitlab.com/gitlab-org/gitlab/-/issues/16338
         case owner
         when ::Group
           return Gitlab::Routing.url_helpers.edit_group_runner_url(owner, @runner) if url_type == :edit_url
 
           Gitlab::Routing.url_helpers.group_runner_url(owner, @runner)
+        when ::Project
+          return Gitlab::Routing.url_helpers.edit_project_runner_url(owner, @runner) if url_type == :edit_url
+
+          Gitlab::Routing.url_helpers.project_runner_url(owner, @runner)
         end
       end
     end

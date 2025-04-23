@@ -1,9 +1,11 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import { GlToast } from '@gitlab/ui';
 import createDefaultClient from '~/lib/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import ProjectRunnersSettingsApp from './project_runners_settings_app.vue';
 
+Vue.use(GlToast);
 Vue.use(VueApollo);
 
 export const initProjectRunnersSettings = (selector = '#js-project-runners-settings') => {
@@ -22,7 +24,7 @@ export const initProjectRunnersSettings = (selector = '#js-project-runners-setti
     allowRegistrationToken,
     registrationToken,
     newProjectRunnerPath,
-    groupFullPath,
+    projectFullPath,
   } = el.dataset;
 
   return new Vue({
@@ -35,7 +37,7 @@ export const initProjectRunnersSettings = (selector = '#js-project-runners-setti
           allowRegistrationToken: parseBoolean(allowRegistrationToken),
           registrationToken,
           newProjectRunnerPath,
-          groupFullPath,
+          projectFullPath,
         },
       });
     },
