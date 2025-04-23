@@ -15,8 +15,7 @@ title: Migrating to the new runner registration workflow
 {{< alert type="disclaimer" />}}
 
 In GitLab 16.0, we introduced a new runner creation workflow that uses runner authentication tokens to register
-runners. The legacy workflow that uses registration tokens is deprecated and is planned for removal in GitLab 20.0.
-Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token) instead.
+runners. The legacy workflow that uses registration tokens is deprecated and is scheduled for removal in GitLab 18.0.
 
 For information about the current development status of the new workflow, see [epic 7663](https://gitlab.com/groups/gitlab-org/-/epics/7663).
 
@@ -44,7 +43,8 @@ The new runner registration workflow has the following benefits:
 ## Estimated time frame for planned changes
 
 - In GitLab 15.10 and later, you can use the new runner registration workflow.
-- In GitLab 20.0, we plan to disable runner registration tokens.
+- In GitLab 17.0, we plan to disable runner registration tokens.
+- In GitLab 18.0, we plan to completely remove support for runner registration tokens.
 
 ## Prevent your runner registration workflow from breaking
 
@@ -73,13 +73,13 @@ you must [enable the tokens](../../administration/settings/continuous_integratio
 To continue using registration tokens after GitLab 17.0:
 
 - On GitLab.com, you can manually [enable the legacy runner registration process](runners_scope.md#enable-use-of-runner-registration-tokens-in-projects-and-groups)
-  in the top-level group settings.
+  in the top-level group settings until GitLab 18.0.
 - On GitLab Self-Managed, you can manually [enable the legacy runner registration process](../../administration/settings/continuous_integration.md#allow-runner-registration-tokens)
-  in the **Admin** area settings.
+  in the **Admin** area settings until GitLab 18.0.
 
 ## Impact on existing runners
 
-Existing runners will continue to work as usual after upgrading to GitLab 17.0. This change only affects registration of new runners.
+Existing runners will continue to work as usual after upgrading to GitLab 18.0. This change only affects registration of new runners.
 
 The [GitLab Runner Helm chart](https://docs.gitlab.com/runner/install/kubernetes.html) generates new runner pods every time a job is executed.
 For these runners, [enable legacy runner registration](#using-registration-tokens-after-gitlab-170) to use registration tokens.
@@ -93,16 +93,16 @@ The runner authentication tokens are recognizable by their `glrt-` prefix.
 
 When you create a runner in the GitLab UI, you specify configuration values that were previously command-line options
 prompted by the `gitlab-runner register` command.
-These command-line options will be deprecated in the future.
+These command-line options have been [deprecated](../../update/deprecations.md#registration-tokens-and-server-side-runner-arguments-in-post-apiv4runners-endpoint).
 
 If you specify a runner authentication token with:
 
 - the `--token` command-line option, the `gitlab-runner register` command does not accept the configuration values.
 - the `--registration-token` command-line option, the `gitlab-runner register` command ignores the configuration values.
 
-| Token                                  | Registration command |
-|----------------------------------------|----------------------|
-| Runner authentication token            | `gitlab-runner register --token $RUNNER_AUTHENTICATION_TOKEN` |
+| Token                                  | Registration command                                                                                      |
+|----------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| Runner authentication token            | `gitlab-runner register --token $RUNNER_AUTHENTICATION_TOKEN`                                             |
 | Runner registration token (deprecated) | `gitlab-runner register --registration-token $RUNNER_REGISTRATION_TOKEN <runner configuration arguments>` |
 
 Authentication tokens have the prefix, `glrt-`.
@@ -179,10 +179,9 @@ runUntagged: true
 protected: true
 ```
 
-For GitLab Runner on Kubernetes, Helm deploy passes the runner authentication token to the runner worker pod and creates the runner configuration.
-In GitLab 17.0 and later, if you use the `runnerRegistrationToken` token field on Kubernetes hosted runners attached to GitLab.com, the runner worker pod tries to use the unsupported Registration API method during creation.
+The `runnerRegistrationToken` field replaces the `runnerToken` field. For GitLab Runner on Kubernetes, Helm deploy passes the runner `authentication token` to the runner worker pod and creates the runner configuration. In GitLab 17.0, if Kubernetes hosted runners attached to GitLab.com use `runnerRegistrationToken`, the runner worker pod uses an unsupported Registration API method at creation.
 
-Replace the invalid `runnerRegistrationToken` field with the `runnerToken` field. You must also modify the runner authentication token stored in `secrets`.
+If you store the runner authentication token in `secrets`, you must also modify them.
 
 In the legacy runner registration workflow, fields were specified with:
 

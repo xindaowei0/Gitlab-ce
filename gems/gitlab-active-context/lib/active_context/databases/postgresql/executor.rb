@@ -48,12 +48,8 @@ module ActiveContext
                 add_column_from_field(table, field)
               end
 
-              # Add id columns
+              # Add id column
               table.string :id, null: false
-              table.string :ref_id, null: false
-
-              # Add ref_version column
-              table.bigint :ref_version, null: false
 
               # Add variable width columns last
               variable_columns.each do |field|
@@ -75,7 +71,7 @@ module ActiveContext
             when Field::Bigint
               # Bigint is 8 bytes
               fixed_columns << [field, 8]
-            when Field::Keyword
+            when Field::Prefix
               # Text fields are variable width
               variable_columns << field
             else
@@ -93,7 +89,7 @@ module ActiveContext
             table.column(field.name, "vector(#{field.options[:dimensions]})")
           when Field::Bigint
             table.bigint(field.name, **field.options.except(:index))
-          when Field::Keyword
+          when Field::Prefix
             table.text(field.name, **field.options.except(:index))
           else
             raise ArgumentError, "Unknown field type: #{field.class}"

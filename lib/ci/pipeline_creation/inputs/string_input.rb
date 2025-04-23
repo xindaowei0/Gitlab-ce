@@ -51,11 +51,6 @@ module Ci
         rescue RegexpError
           error('invalid regular expression')
         end
-
-        override :coerced_value
-        def coerced_value(value)
-          value.to_s
-        end
       end
     end
   end

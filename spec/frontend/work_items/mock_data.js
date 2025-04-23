@@ -32,27 +32,6 @@ export const mockAssignees = [
   },
 ];
 
-export const mockParticipants = [
-  {
-    __typename: 'UserCore',
-    id: 'gid://gitlab/User/3',
-    avatarUrl: '',
-    webUrl: '',
-    webPath: '/l_zadeh',
-    name: 'Lotfi Zadeh',
-    username: 'l_zadeh',
-  },
-  {
-    __typename: 'UserCore',
-    id: 'gid://gitlab/User/4',
-    avatarUrl: '',
-    webUrl: '',
-    webPath: '/fbar',
-    name: 'Foo Bar',
-    username: 'fbar',
-  },
-];
-
 export const mockLabels = [
   {
     __typename: 'Label',
@@ -233,7 +212,6 @@ export const workItemQueryResponse = {
         fullPath: 'test-project-path',
         name: 'Project name',
         fullName: 'Group name',
-        webUrl: 'http://127.0.0.1:3000/test-project-path',
       },
       workItemType: {
         __typename: 'WorkItemType',
@@ -283,11 +261,6 @@ export const workItemQueryResponse = {
             iid: '5',
             title: 'Parent title',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/1',
@@ -367,7 +340,6 @@ export const updateWorkItemMutationResponse = {
           fullPath: 'test-project-path',
           name: 'Project name',
           fullName: 'Group name',
-          webUrl: 'http://127.0.0.1:3000/test-project-path',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -449,7 +421,7 @@ export const updateWorkItemMutationErrorResponse = {
   },
 };
 
-export const mockWorkItemReferenceQueryResponse = {
+export const mockworkItemReferenceQueryResponse = {
   data: {
     workItemsByReference: {
       nodes: [
@@ -458,11 +430,6 @@ export const mockWorkItemReferenceQueryResponse = {
           iid: '111',
           title: 'Objective linked items 104',
           confidential: false,
-          namespace: {
-            id: 'gid://gitlab/Group/1',
-            fullPath: 'test-project-path',
-            __typename: 'Namespace',
-          },
           workItemType: {
             iconName: 'issue-type-objective',
             id: 'gid://gitlab/WorkItems::Type/6',
@@ -521,7 +488,6 @@ export const convertWorkItemMutationResponse = {
           fullPath: 'test-project-path',
           name: 'Project name',
           fullName: 'Group name',
-          webUrl: 'http://127.0.0.1:3000/test-project-path',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -599,11 +565,6 @@ export const mockParent = {
     iid: '5',
     title: 'Parent title',
     confidential: false,
-    namespace: {
-      id: 'gid://gitlab/Group/1',
-      fullPath: 'test-project-path',
-      __typename: 'Namespace',
-    },
     webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/1',
@@ -1035,10 +996,12 @@ export const workItemDevelopmentMRNodes = [
       headPipeline: null,
       milestone: null,
       project: {
-        name: 'My Project',
+        name: 'Flight',
         id: 'gid://gitlab/Project/1',
-        path: 'my-project',
-        fullPath: 'top-group/subgroup/my-project',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1075,8 +1038,10 @@ export const workItemDevelopmentMRNodes = [
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
-        path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1103,8 +1068,10 @@ export const workItemDevelopmentMRNodes = [
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
-        path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1131,8 +1098,10 @@ export const workItemDevelopmentMRNodes = [
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
-        path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1169,8 +1138,10 @@ export const workItemDevelopmentMRNodes = [
       project: {
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
-        path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1465,7 +1436,6 @@ export const workItemResponseFactory = ({
   notificationsWidgetPresent = true,
   currentUserTodosWidgetPresent = true,
   awardEmojiWidgetPresent = true,
-  newCustomEmojiPath = '',
   subscribed = true,
   allowsMultipleAssignees = true,
   assigneesWidgetPresent = true,
@@ -1550,7 +1520,6 @@ export const workItemResponseFactory = ({
         fullPath: 'test-project-path',
         name: 'Project name',
         fullName: 'Group name',
-        webUrl: 'http://127.0.0.1:3000/test-project-path',
       },
       workItemType,
       userPermissions: {
@@ -1819,7 +1788,6 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetAwardEmoji',
               type: 'AWARD_EMOJI',
               awardEmoji,
-              ...(newCustomEmojiPath ? { newCustomEmojiPath } : {}),
             }
           : { type: 'MOCK TYPE' },
         linkedItemsWidgetPresent ? linkedItems : { type: 'MOCK TYPE' },
@@ -1934,7 +1902,6 @@ export const createWorkItemMutationResponse = {
           fullPath: 'test-project-path',
           name: 'Project name',
           fullName: 'Group name',
-          webUrl: 'http://127.0.0.1:3000/test-project-path',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -2040,7 +2007,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
         fullPath: 'test-project-path',
         name: 'Project name',
         fullName: 'Project name',
-        webUrl: 'http://127.0.0.1:3000/test-project-path',
       },
       confidential: false,
       reference: 'test-project-path#1',
@@ -2477,7 +2443,6 @@ export const workItemHierarchyResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          webUrl: 'http://127.0.0.1:3000/test-project-path',
         },
         description: 'Issue description',
         state: 'OPEN',
@@ -2524,7 +2489,6 @@ export const workItemObjectiveWithChild = {
     fullPath: 'test-project-path',
     name: 'Project name',
     fullName: 'Group name',
-    webUrl: 'http://127.0.0.1:3000/test-project-path',
   },
   userPermissions: {
     adminParentLink: true,
@@ -2618,7 +2582,6 @@ export const workItemObjectiveWithoutChild = {
     fullPath: 'test-project-path',
     name: 'Project name',
     fullName: 'Group name',
-    webUrl: 'http://127.0.0.1:3000/test-project-path',
   },
   userPermissions: {
     adminParentLink: true,
@@ -2697,7 +2660,6 @@ export const workItemHierarchyTreeEmptyResponse = {
         fullPath: 'test-project-path',
         name: 'Project name',
         fullName: 'Project name',
-        webUrl: 'http://127.0.0.1:3000/test-project-path',
       },
       widgets: [
         {
@@ -2966,7 +2928,6 @@ export const workItemHierarchyTreeResponse = {
         fullPath: 'test-project-path',
         name: 'Project name',
         fullName: 'Project name',
-        webUrl: 'http://127.0.0.1:3000/test-project-path',
       },
       widgets: [
         {
@@ -3014,7 +2975,6 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
         fullPath: 'test-project-path',
         name: 'Project name',
         fullName: 'Project name',
-        webUrl: 'http://127.0.0.1:3000/test-project-path',
       },
       widgets: [
         {
@@ -3244,7 +3204,6 @@ export const changeWorkItemParentMutationResponse = {
           fullPath: 'test-project-path',
           name: 'Project name',
           fullName: 'Group name',
-          webUrl: 'http://127.0.0.1:3000/test-project-path',
         },
         reference: 'test-project-path#2',
         createNoteEmail:
@@ -3333,11 +3292,6 @@ export const availableObjectivesResponse = {
             iid: '122',
             title: 'Objective 101',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3351,11 +3305,6 @@ export const availableObjectivesResponse = {
             iid: '118',
             title: 'Objective 103',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3369,11 +3318,6 @@ export const availableObjectivesResponse = {
             iid: '117',
             title: 'Objective 102',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3400,11 +3344,6 @@ export const searchedObjectiveResponse = {
             iid: '122',
             title: 'Objective 101',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3669,11 +3608,6 @@ export const mockParentWidgetResponse = {
   iid: '122',
   title: 'Objective 101',
   confidential: false,
-  namespace: {
-    id: 'gid://gitlab/Group/1',
-    fullPath: 'test-project-path',
-    __typename: 'Namespace',
-  },
   webUrl: 'http://127.0.0.1:3000/gitlab-org/gitlab-test/-/work_items/122',
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/6',
@@ -3699,11 +3633,6 @@ export const mockAncestorWidgetResponse = {
               iid: '149',
               title: 'Objective 333',
               confidential: false,
-              namespace: {
-                id: 'gid://gitlab/Group/1',
-                fullPath: 'test-project-path',
-                __typename: 'Namespace',
-              },
               webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test/-/work_items/149',
               workItemType: {
                 id: 'gid://gitlab/WorkItems::Type/6',
@@ -5471,62 +5400,6 @@ export const groupWorkItemsQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            hidden: true,
-            namespace: {
-              id: 'full-path-epic-id',
-              fullPath: 'full-path',
-            },
-            reference: 'javascriptjs/js#23',
-            state: 'OPEN',
-            title: 'a group level work item',
-            updatedAt: '',
-            webUrl: 'web/url',
-            userDiscussionsCount: 0,
-            widgets: [
-              {
-                __typename: 'WorkItemWidgetAssignees',
-                assignees: {
-                  nodes: mockAssignees,
-                },
-                type: 'ASSIGNEES',
-              },
-              {
-                __typename: 'WorkItemWidgetLabels',
-                allowsScopedLabels: false,
-                labels: {
-                  nodes: [
-                    {
-                      __typename: 'Label',
-                      id: 'gid://gitlab/Label/7',
-                      color: '#f00',
-                      description: '',
-                      title: 'Label 7',
-                    },
-                  ],
-                },
-                type: 'LABELS',
-              },
-            ],
-            workItemType: {
-              id: 'gid://gitlab/WorkItems::Type/5',
-              name: 'Issue',
-            },
-          },
-          {
-            id: 'gid://gitlab/WorkItem/51',
-            iid: '21',
-            author: {
-              id: 'gid://gitlab/User/9',
-              avatarUrl: 'author/avatar/url',
-              name: 'Arthur',
-              username: 'arthur',
-              webUrl: 'author/web/url',
-              webPath: 'author/web/url',
-            },
-            closedAt: '',
-            confidential: true,
-            createdAt: '2020-01-23T12:34:56Z',
-            hidden: true,
             namespace: {
               id: 'full-path-epic-id',
               fullPath: 'full-path',
@@ -5830,7 +5703,6 @@ export const createWorkItemQueryResponse = {
           fullPath: 'full-path',
           name: 'Gitlab Org',
           fullName: 'Group name',
-          webUrl: 'http://127.0.0.1:3000/test-project-path',
           __typename: 'Namespace',
         },
         author: {
@@ -6013,7 +5885,6 @@ export const createWorkItemQueryResponse = {
             },
             __typename: 'WorkItemWidgetWeight',
           },
-          customFieldsWidgetResponseFactory(),
         ],
         __typename: 'WorkItem',
       },
@@ -6327,7 +6198,6 @@ export const workItemHierarchyNoChildrenTreeResponse = {
         fullPath: 'test-project-path',
         name: 'Project name',
         fullName: 'Project name',
-        webUrl: 'http://127.0.0.1:3000/test-project-path',
       },
       widgets: [
         {
@@ -6409,82 +6279,6 @@ export const workItemEmailParticipantsEmptyResponse = {
         __typename: 'WorkItem',
       },
       __typename: 'Namespace',
-    },
-  },
-};
-
-export const getErrorTrackingQueryResponse = ({ nodes = [], status = 'SUCCESS' }) => ({
-  data: {
-    namespace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Project/1',
-      workItem: {
-        __typename: 'WorkItem',
-        id: 'gid://gitlab/WorkItem/10',
-        widgets: [
-          {
-            __typename: 'WorkItemWidgetErrorTracking',
-            type: 'ERROR_TRACKING',
-            identifier: '1',
-            stackTrace: {
-              nodes,
-            },
-            status,
-          },
-        ],
-      },
-    },
-  },
-});
-
-export const errorTrackingQueryResponseWithStackTrace = getErrorTrackingQueryResponse({
-  nodes: [
-    {
-      absolutePath: 'test.rb',
-      columnNumber: null,
-      context: [
-        {
-          line: '<span id="LC1" class="line" lang="ruby"><span class="k">end</span></span>',
-          lineNumber: 13,
-        },
-        {
-          line: '<span id="LC1" class="line" lang="ruby"></span>',
-          lineNumber: 14,
-        },
-        {
-          line: '<span id="LC1" class="line" lang="ruby"><span class="k">begin</span></span>',
-          lineNumber: 15,
-        },
-        {
-          line: '<span id="LC1" class="line" lang="ruby">  <span class="mi">1</span> <span class="o">/</span> <span class="mi">0</span></span>',
-          lineNumber: 16,
-        },
-        {
-          line: '<span id="LC1" class="line" lang="ruby"><span class="k">rescue</span> <span class="no">ZeroDivisionError</span> <span class="o">=&gt;</span> <span class="n">exception</span></span>',
-          lineNumber: 17,
-        },
-        {
-          line: '<span id="LC1" class="line" lang="ruby">  <span class="no">Sentry</span><span class="p">.</span><span class="nf">capture_exception</span><span class="p">(</span><span class="n">exception</span><span class="p">)</span></span>',
-          lineNumber: 18,
-        },
-        {
-          line: '<span id="LC1" class="line" lang="ruby"><span class="k">end</span></span>',
-          lineNumber: 19,
-        },
-      ],
-      filename: 'test.rb',
-      function: '<main>',
-      lineNumber: 16,
-    },
-  ],
-});
-
-export const mockRolledUpHealthStatus = [];
-
-export const workItemParentQueryResponse = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Group/1',
     },
   },
 };

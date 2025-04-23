@@ -38,7 +38,7 @@ User limits do not apply to users in the Free tier of:
     - GitLab for Open Source
     - GitLab for Education
     - GitLab for Startups
-- [GitLab Self-Managed subscriptions](../subscriptions/self_managed/_index.md)
+- [Self-managed subscriptions](../subscriptions/self_managed/_index.md)
 
 For more information, you can [talk to an expert](https://page.gitlab.com/usage_limits_help.html).
 
@@ -136,7 +136,7 @@ For example, your company has Group A and Group B:
 
 Users that are not part of the top-level namespace require additional seats to
 remain active. For more information, see
-[buy seats for your subscription](../subscriptions/gitlab_com/_index.md#buy-seats-for-a-subscription).
+[add seats to your subscription](../subscriptions/gitlab_com/_index.md#add-seats-to-subscription).
 
 ## Increase the five-user limit
 

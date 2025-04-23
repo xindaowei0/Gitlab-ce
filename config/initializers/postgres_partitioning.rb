@@ -35,8 +35,7 @@ Gitlab::Database::Partitioning.register_models(
     Gitlab::Database::BackgroundMigration::BatchedJobTransitionLog,
     LooseForeignKeys::DeletedRecord,
     Users::GroupVisit,
-    Users::ProjectVisit,
-    MergeRequest::CommitsMetadata
+    Users::ProjectVisit
     # WebHookLog is temporarily removed from this list and managed without a model
     # during the switch from web_hook_logs to web_hook_logs_daily
   ])
@@ -52,9 +51,6 @@ if Gitlab.ee?
       Search::Zoekt::Task,
       Ai::CodeSuggestionEvent,
       Ai::DuoChatEvent,
-      Ai::TroubleshootJobEvent,
-      Vulnerabilities::Archive,
-      Vulnerabilities::ArchivedRecord,
       Vulnerabilities::ArchiveExport
     ])
 else

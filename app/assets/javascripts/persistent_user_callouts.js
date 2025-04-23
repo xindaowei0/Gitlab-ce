@@ -32,8 +32,6 @@ const PERSISTENT_USER_CALLOUTS = [
   '.js-pipl-compliance-alert',
   '.gcp-signup-offer',
   '.js-gold-trial-callout',
-  '.js-namespace-user-cap-reached-alert',
-  '.js-data-collection-callout',
 ];
 
 const initCallouts = () => {

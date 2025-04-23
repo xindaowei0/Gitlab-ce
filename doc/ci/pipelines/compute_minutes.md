@@ -138,7 +138,7 @@ can be higher than the end-to-end duration of a pipeline.
 
 [Trigger jobs](../yaml/_index.md#trigger) do not execute on runners, so they do not
 consume compute minutes, even when using [`strategy:depend`](../yaml/_index.md#triggerstrategy)
-to wait for the [downstream pipeline](downstream_pipelines.md) status.
+to wait for the [downstream pipeline](../pipelines/downstream_pipelines.md) status.
 The triggered downstream pipeline consumes compute minutes the same as other pipelines.
 
 ### Cost factor
@@ -196,9 +196,9 @@ GitLab-hosted runners have different cost factors depending on the runner type
 | Linux Arm64                | `small`                | `1`         |
 | Linux Arm64                | `medium`               | `2`         |
 | Linux Arm64                | `large`                | `3`         |
-| macOS M1                   | `medium`               | `6` (**Status:** Beta) |
+| macOS M1                   | `medium`               | `6` (**Status:** Beta)  |
 | macOS M2 Pro               | `large`                | `12` (**Status:** Beta) |
-| Windows                    | `medium`               | `1` (**Status:** Beta) |
+| Windows                    | `medium`               | `1` (**Status:** Beta)  |
 
 ### Monthly reset of compute usage
 

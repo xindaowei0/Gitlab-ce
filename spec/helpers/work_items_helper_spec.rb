@@ -19,7 +19,6 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
           {
             autocomplete_award_emojis_path: autocomplete_award_emojis_path,
             can_admin_label: 'true',
-            can_bulk_update: 'true',
             full_path: project.full_path,
             group_path: nil,
             issues_list_path: project_issues_path(project),
@@ -31,8 +30,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
             report_abuse_path: add_category_abuse_reports_path,
             default_branch: project.default_branch_or_main,
             initial_sort: current_user&.user_preference&.issues_sort,
-            is_signed_in: current_user.present?.to_s,
-            time_tracking_limit_to_hours: "false"
+            is_signed_in: current_user.present?.to_s
           }
         )
       end
@@ -45,7 +43,7 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
           expect(helper.work_items_data(group_project, current_user)).to include(
             {
               group_path: group_project.group.full_path,
-              show_new_work_item: 'true'
+              show_new_issue_link: 'true'
             }
           )
         end

@@ -2,6 +2,7 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions } from 'vuex';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { createAlert } from '~/alert';
 import { TYPENAME_COMMIT_STATUS } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -23,7 +24,7 @@ export default {
     forceCancelJobButtonLabel: s__('Job|Force cancel'),
     forceCancelJobButtonTooltip: s__('Job|Force cancel a job stuck in `canceling` state'),
     forceCancelJobConfirmText: s__(
-      'Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the job is still running.',
+      'Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the runner is unresponsive.',
     ),
   },
   forwardDeploymentFailureModalId,
@@ -34,6 +35,7 @@ export default {
     GlButton,
     JobSidebarRetryButton,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath'],
   apollo: {
     job: {
@@ -172,7 +174,7 @@ export default {
             rel="nofollow"
           />
           <gl-button
-            v-if="restJob.force_cancel_path"
+            v-if="restJob.force_cancel_path && glFeatures.forceCancelBuild"
             v-gl-tooltip.bottom
             :title="$options.i18n.forceCancelJobButtonTooltip"
             :aria-label="$options.i18n.forceCancelJobButtonTooltip"

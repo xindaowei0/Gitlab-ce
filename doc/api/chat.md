@@ -3,14 +3,10 @@ stage: AI-Powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Documentation for the REST API for Duo Chat.
-title: GitLab Duo Chat completions API
+title: GitLab Duo Chat Completions API
 ---
 
-This API is used to generate responses for [GitLab Duo Chat](../user/gitlab_duo_chat/_index.md). This API is for internal use only.
-
-Prerequisites:
-
-- You must be a [GitLab team member](https://gitlab.com/groups/gitlab-com/-/group_members).
+The GitLab Duo Chat Completions API generates Chat responses. This API is for internal use only.
 
 ## Generate Chat responses
 
@@ -43,7 +39,7 @@ Supported attributes:
 | `client_subscription_id` | string          | No       | Client Subscription ID.                                                 |
 | `with_clean_history`     | boolean         | No       | Indicates if we need to reset the history before and after the request. |
 | `project_id`             | integer         | No       | Project ID. Required if `resource_type` is a commit.                    |
-| `additional_context`     | array           | No       | An array of additional context items for this chat request. See [Context attributes](#context-attributes) for a list of parameters this attribute accepts. |
+| `additional_context`     | hash            | No       | Additional context for this chat request. See [Context attributes](#context-attributes) for a list of parameters this attribute accepts. |
 
 ### Context attributes
 
@@ -61,14 +57,7 @@ curl --request POST \
   --header "Authorization: Bearer <YOUR_ACCESS_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
-      "content": "how to define class in ruby",
-      "additional_context": [
-        {
-          "category": "file",
-          "id": "main.rb",
-          "content": "class Foo\nend"
-        }
-      ]
+      "content": "how to define class in ruby"
     }' \
   --url "https://gitlab.example.com/api/v4/chat/completions"
 ```

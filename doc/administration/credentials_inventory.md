@@ -24,7 +24,7 @@ For GitLab.com, see [Credentials inventory for GitLab.com](../user/group/credent
 
 {{< /alert >}}
 
-Use the credentials inventory to monitor and control access to your GitLab Self-Managed instance.
+Use the credentials inventory to monitor and control access to your GitLab self-managed instance.
 
 As an administrator, you can:
 
@@ -78,4 +78,4 @@ To view information about GPG keys in your instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
-1. Select the **GPG keys** tab.
+1. Select the **GPG Keys** tab.
