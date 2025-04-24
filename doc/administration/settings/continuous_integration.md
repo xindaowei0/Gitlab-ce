@@ -217,14 +217,15 @@ To set up job archiving:
 
 #### Protect CI/CD variables by default
 
-To set all new [CI/CD variables](../../ci/variables/_index.md) as
-[protected](../../ci/variables/_index.md#protect-a-cicd-variable) by default:
+Set all new CI/CD variables in projects and groups to be protected by default.
+Protected variables are only available to pipelines that run on protected branches or protected tags.
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > CI/CD**.
-1. Select **Protect CI/CD variables by default**.
+To set all new CI/CD variables as protected by default:
 
-#### Maximum includes
+1. Select the **Protect CI/CD variables by default** checkbox.
+1. Select **Save changes**.
+
+#### Set maximum includes
 
 {{< history >}}
 
@@ -232,15 +233,18 @@ To set all new [CI/CD variables](../../ci/variables/_index.md) as
 
 {{< /history >}}
 
-The maximum number of [includes](../../ci/yaml/includes.md) per pipeline can be set for the entire instance.
-The default is `150`.
+Limit how many external YAML files a pipeline can include using the [`include` keyword](../../ci/yaml/includes.md).
+This prevents performance issues when pipelines include too many files.
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > CI/CD**.
-1. Change the value of **Maximum includes**.
-1. Select **Save changes** for the changes to take effect.
+The default maximum is `150` included files per pipeline.
+When a pipeline exceeds this limit, it fails with an error.
 
-#### Maximum downstream pipeline trigger rate
+To set the maximum number of included files per pipeline:
+
+1. Enter a value in the **Maximum includes** field.
+1. Select **Save changes**.
+
+#### Limit downstream pipeline trigger rate
 
 {{< history >}}
 
@@ -248,42 +252,48 @@ The default is `150`.
 
 {{< /history >}}
 
-The maximum number of [downstream pipelines](../../ci/pipelines/downstream_pipelines.md) that can be triggered per minute
-(for a given project, user, and commit) can be set for the entire instance.
-The default value is `0` (no restriction).
+Restrict how many [downstream pipelines](../../ci/pipelines/downstream_pipelines.md)
+can be triggered per minute from a single source.
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > CI/CD**.
-1. Change the value of **Maximum downstream pipeline trigger rate**.
-1. Select **Save changes** for the changes to take effect.
+The maximum downstream pipeline trigger rate limits how many downstream pipelines
+can be triggered per minute for a given combination of project, user, and commit.
+The default value is `0`, which means there is no restriction.
 
-#### Default CI/CD configuration file
+To set the maximum downstream pipeline trigger rate:
 
-The default CI/CD configuration file and path for new projects can be set in the **Admin** area
-of your GitLab instance (`.gitlab-ci.yml` if not set):
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > CI/CD**.
-1. Input the new file and path in the **Default CI/CD configuration file** field.
-1. Select **Save changes** for the changes to take effect.
-
-It is also possible to specify a [custom CI/CD configuration file for a specific project](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file).
-
-#### Disable the pipeline suggestion banner
-
-By default, a banner displays in merge requests with no pipeline suggesting a
-walkthrough on how to add one.
-
-![A banner displays guidance on how to get started with GitLab Pipelines.](img/suggest_pipeline_banner_v14_5.png)
-
-To disable the banner:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > CI/CD**.
-1. Clear the **Enable pipeline suggestion banner** checkbox.
+1. Enter a value in the **Maximum downstream pipeline trigger rate** field.
 1. Select **Save changes**.
 
-#### Disable the migrate from Jenkins banner
+#### Specify default CI/CD configuration file
+
+Set a custom default path and filename for CI/CD configuration files that will apply to all new projects.
+The default filename is `.gitlab-ci.yml` located in the project's root directory.
+
+To set the default CI/CD configuration file path:
+
+1. Enter a value in the **Default CI/CD configuration file** field.
+1. Select **Save changes**.
+
+Individual projects can override this instance default by
+[specifying a custom CI/CD configuration file](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file).
+
+#### Manage pipeline suggestion banner
+
+Control whether to display a guidance banner in merge requests that have no pipelines.
+This banner provides a walkthrough for adding a `.gitlab-ci.yml` file.
+
+![A banner displays guidance on how to get started with GitLab pipelines.](img/suggest_pipeline_banner_v14_5.png)
+
+By default, this banner is enabled.
+
+To display the pipeline suggestion banner:
+
+1. Select the **Enable pipeline suggestion banner** checkbox.
+1. Select **Save changes**.
+
+To hide the pipeline suggestion banner, clear the checkbox instead.
+
+#### Manage Jenkins migration banner
 
 {{< history >}}
 
@@ -291,16 +301,20 @@ To disable the banner:
 
 {{< /history >}}
 
-By default, a banner shows in merge requests in projects with the [Jenkins integration enabled](../../integration/jenkins.md) to prompt migration to GitLab CI/CD.
+Control whether to display a banner encouraging migration from Jenkins to GitLab CI/CD.
+This banner appears in merge requests for projects that have the
+[Jenkins integration enabled](../../integration/jenkins.md).
 
 ![A banner prompting migration from Jenkins to GitLab CI](img/suggest_migrate_from_jenkins_v17_7.png)
 
-To disable the banner:
+By default, this banner is enabled.
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > CI/CD**.
-1. Clear the **Show the migrate from Jenkins banner** checkbox.
+To display the Jenkins migration banner:
+
+1. Select the **Show the migrate from Jenkins banner** checkbox.
 1. Select **Save changes**.
+
+To hide the Jenkins migration banner, clear the checkbox instea
 
 ### Set CI/CD limits
 
@@ -314,26 +328,30 @@ To disable the banner:
 
 {{< /history >}}
 
-You can configure some [CI/CD limits](../instance_limits.md#cicd-limits)
-from the **Admin** area:
+Set CI/CD limits to control resource usage and help prevent performance issues.
+
+The following CI/CD limits can be configured from this section:
 
 <!-- vale gitlab_base.CurrentStatus = NO -->
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > CI/CD**.
-1. Expand **Continuous Integration and Deployment**.
-1. In the **CI/CD limits** section, you can set the following limits:
-   - **Maximum number of instance-level CI/CD variables**
-   - **Maximum size of a dotenv artifact in bytes**
-   - **Maximum number of variables in a dotenv artifact**
-   - **Maximum number of jobs in a single pipeline**
-   - **Total number of jobs in currently active pipelines**
-   - **Maximum number of pipeline subscriptions to and from a project**
-   - **Maximum number of pipeline schedules**
-   - **Maximum number of needs dependencies that a job can have**
-   - **Maximum number of runners created or active in a group during the past seven days**
-   - **Maximum number of runners created or active in a project during the past seven days**
-   - **Maximum number of downstream pipelines in a pipeline's hierarchy tree**
+- Maximum number of instance-level CI/CD variables
+- Maximum size of a dotenv artifact in bytes
+- Maximum number of variables in a dotenv artifact
+- Maximum number of jobs in a single pipeline
+- Total number of jobs in currently active pipelines
+- Maximum number of pipeline subscriptions to and from a project
+- Maximum number of pipeline schedules
+- Maximum number of needs dependencies that a job can have
+- Maximum number of runners created or active in a group during the past seven days
+- Maximum number of runners created or active in a project during the past seven days
+- Maximum number of downstream pipelines in a pipeline's hierarchy tree
 <!-- vale gitlab_base.CurrentStatus = YES -->
+
+For more information on what these limits control, see [CI/CD limits](../instance_limits.md#cicd-limits).
+
+To configure CI/CD limits:
+
+1. Under **CI/CD limits**, set values for the limits you want to configure.
+1. Select **Save changes**.
 
 ## Package registry configuration
 
