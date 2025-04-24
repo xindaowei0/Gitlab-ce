@@ -10,7 +10,7 @@ module Ci
 
       INPUT_ID_LIMIT = 1000
 
-      def initialize(only_ids: nil, exclude_ids: nil, preview: nil, user: nil, output_stream: $stdout)
+      def initialize(only_ids: nil, exclude_ids: nil, preview: nil, user: nil, output_stream: $stdout, concurrency: 1)
         @only_ids = parse_project_ids(only_ids)
         @exclude_ids = parse_project_ids(exclude_ids)
         @preview = !preview.blank?
@@ -18,6 +18,7 @@ module Ci
         @success_count = 0
         @failed_projects = []
         @output_stream = output_stream
+        @concurrency = concurrency.to_i
       end
 
       def execute
@@ -42,9 +43,16 @@ module Ci
         else
           ProjectCiCdSetting.each_batch do |batch|
             batch = batch.where(inbound_job_token_scope_enabled: false)
-
             project_ids = batch.pluck(:project_id) - @exclude_ids # rubocop: disable Database/AvoidUsingPluckWithoutLimit -- pluck limited to batch size
-            migrate_batch(project_ids)
+            chunk_size = (project_ids.size / @concurrency.to_f).ceil
+
+            next if chunk_size == 0
+
+            project_id_chunks = project_ids.each_slice(chunk_size).to_a
+
+            Parallel.each(project_id_chunks, in_threads: @concurrency) do |project_id_chunk|
+              migrate_batch(project_id_chunk)
+            end
           end
         end
       end
@@ -95,9 +103,9 @@ module Ci
 
       def start_message
         if preview_mode?
-          "\nMigrating project(s) in preview mode...\n\n"
+          "\nMigrating project(s) in preview mode, concurrency: #{@concurrency}...\n\n"
         else
-          "\nMigrating project(s)...\n\n"
+          "\nMigrating project(s), concurrency: #{@concurrency}...\n\n"
         end
       end
 

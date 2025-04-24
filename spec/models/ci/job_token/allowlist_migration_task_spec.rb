@@ -49,7 +49,7 @@ RSpec.describe Ci::JobToken::AllowlistMigrationTask, :silence_stdout, feature_ca
       it 'logs the expected messages' do
         messages = []
         messages << task.send(:preview_banner)
-        messages << "\n\nMigrating project(s) in preview mode...\n"
+        messages << "\n\nMigrating project(s) in preview mode, concurrency: 1...\n"
         accessed_projects.each do |accessed_project|
           messages << "\nWould have migrated project id: #{accessed_project.id}."
         end
@@ -72,7 +72,7 @@ RSpec.describe Ci::JobToken::AllowlistMigrationTask, :silence_stdout, feature_ca
 
       it 'logs the expected messages' do
         messages = []
-        messages << "Migrating project(s)..."
+        messages << "Migrating project(s), concurrency: 1..."
         accessed_projects.each do |accessed_project|
           messages << "Migrated project id: #{accessed_project.id}."
         end
