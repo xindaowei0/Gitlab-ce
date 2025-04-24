@@ -24609,9 +24609,6 @@ msgstr ""
 msgid "Epics|Learn more about linking child issues and epics"
 msgstr ""
 
-msgid "Epics|Leave empty to inherit from milestone dates"
-msgstr ""
-
 msgid "Epics|Link child issues and epics together to show that they're related, or that one blocks another."
 msgstr ""
 
@@ -24642,16 +24639,7 @@ msgstr ""
 msgid "Epics|Something went wrong while updating epics."
 msgstr ""
 
-msgid "Epics|The color for the epic when it's visualized, such as on roadmap timeline bars."
-msgstr ""
-
-msgid "Epics|This epic and any containing child epics are confidential and should only be visible to team members with at least the Planner role."
-msgstr ""
-
 msgid "Epics|This will also remove any descendents of %{bStart}%{targetEpicTitle}%{bEnd} from %{bStart}%{parentEpicTitle}%{bEnd}. Are you sure?"
-msgstr ""
-
-msgid "Epics|Unable to save epic. Please try again"
 msgstr ""
 
 msgid "Erased"
@@ -39742,9 +39730,6 @@ msgid "New %{type} in %{project}"
 msgstr ""
 
 msgid "New Application"
-msgstr ""
-
-msgid "New Epic"
 msgstr ""
 
 msgid "New File"
@@ -67448,6 +67433,9 @@ msgstr ""
 msgid "Webhooks help"
 msgstr ""
 
+msgid "Webhooks|+ Add URL masking"
+msgstr ""
+
 msgid "Webhooks|+ Mask another portion of URL"
 msgstr ""
 
@@ -67547,9 +67535,6 @@ msgstr ""
 msgid "Webhooks|Disabled"
 msgstr ""
 
-msgid "Webhooks|Do not show sensitive data such as tokens in the UI."
-msgstr ""
-
 msgid "Webhooks|Edit group hook"
 msgstr ""
 
@@ -67587,9 +67572,6 @@ msgid "Webhooks|Issue events"
 msgstr ""
 
 msgid "Webhooks|Job events"
-msgstr ""
-
-msgid "Webhooks|Mask portions of URL"
 msgstr ""
 
 msgid "Webhooks|Member approval events"
@@ -67634,6 +67616,9 @@ msgstr ""
 msgid "Webhooks|Releases events"
 msgstr ""
 
+msgid "Webhooks|Remove item %{index}"
+msgstr ""
+
 msgid "Webhooks|Response body is empty"
 msgstr ""
 
@@ -67647,9 +67632,6 @@ msgid "Webhooks|Secret token"
 msgstr ""
 
 msgid "Webhooks|Sensitive portion of URL"
-msgstr ""
-
-msgid "Webhooks|Show full URL"
 msgstr ""
 
 msgid "Webhooks|Subgroup events"
@@ -67683,6 +67665,9 @@ msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failu
 msgstr ""
 
 msgid "Webhooks|Trigger"
+msgstr ""
+
+msgid "Webhooks|URL is required."
 msgstr ""
 
 msgid "Webhooks|URL is triggered when a member promotion request is queued, approved, or denied"
