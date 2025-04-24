@@ -67,35 +67,21 @@ By default, when you run a pipeline:
   - On a **new, non-default branch**, the content of all commits from the most recent commit on the parent branch to the latest commit is scanned.
   - On an **existing, non-default branch**, the content of all commits from the last pushed commit to the latest commit is scanned.
 - On a **merge request**, the content of all commits on the branch is scanned. If the analyzer can't access every commit,
-  the content of all commits from the parent to the latest commit is scanned. To scan all commits, you must enable
-  [merge request pipelines](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
+  the content of all commits from the parent to the latest commit is scanned. To use merge request pipelines, you must use the
+  [`latest` pipeline secret detection template](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 To override the default behavior, use the [available CI/CD variables](configure.md#available-cicd-variables).
 
-### Run a historic scan
+### Historic scan
 
 By default, pipeline secret detection scans only the current state of the Git repository. Any secrets
 contained in the repository's history are not detected. Run a historic scan to check for secrets from
 all commits and branches in the Git repository.
 
-You should run a historic scan only once, after enabling pipeline secret detection. Historic scans
+You should do a historic scan only once, after enabling pipeline secret detection. Historic scans
 can take a long time, especially for larger repositories with lengthy Git histories. After
 completing an initial historic scan, use only standard pipeline secret detection as part of your
 pipeline.
-
-If you enable pipeline secret detection with a [scan execution policy](../../policies/scan_execution_policies.md#scanner-behavior),
-by default the first scheduled scan is a historic scan.
-
-To run a historic scan:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build > Pipelines**.
-1. Select **New pipeline**.
-1. Add a CI/CD variable:
-   1. From the dropdown list, select **Variable**.
-   1. In the **Input variable key** box, enter `SECRET_DETECTION_HISTORIC_SCAN`.
-   1. In the **Input variable value** box, enter `true`.
-1. Select **New pipeline**.
 
 ### Advanced vulnerability tracking
 
@@ -187,7 +173,6 @@ your GitLab CI/CD configuration file is complex.
 1. Select **Commit changes**.
 
 Pipelines now include a pipeline secret detection job.
-Consider [running a historic scan](#run-a-historic-scan) after you enable the analyzer.
 
 ### Use an automatically configured merge request
 

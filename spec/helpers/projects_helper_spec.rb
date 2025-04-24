@@ -1353,7 +1353,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
           expect(project.present?).to be(true)
           expect(project.saved?).to be(true)
           expect(project.archived?).to be(true)
-          expect(project.marked_for_deletion?).to be(false)
           expect(helper.show_archived_project_banner?(project)).to be(true)
           expect(helper.show_inactive_project_deletion_banner?(project)).to be(false)
         end
@@ -1964,18 +1963,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       it 'returns the correct boolean response' do
         expect(helper.show_dashboard_projects_welcome_page?).to eq(result)
       end
-    end
-  end
-
-  describe '#scheduled_for_deletion?' do
-    context 'when project is NOT scheduled for deletion' do
-      it { expect(helper.scheduled_for_deletion?(project)).to be false }
-    end
-
-    context 'when project is scheduled for deletion' do
-      let_it_be(:archived_project) { create(:project, :archived, marked_for_deletion_at: 10.minutes.ago) }
-
-      it { expect(helper.scheduled_for_deletion?(archived_project)).to be true }
     end
   end
 

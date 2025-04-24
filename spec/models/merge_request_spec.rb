@@ -717,32 +717,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    describe '#reload_diff_if_branch_changed' do
-      subject(:update_mr) { merge_request.update!(update_params) }
-
-      let(:merge_request) { create(:merge_request, target_branch: 'fix', merge_status: :cannot_be_merged) }
-
-      context 'when the source branch changes' do
-        let(:update_params) { { source_branch: 'feature' } }
-
-        it 'calls reload diff service' do
-          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
-
-          update_mr
-        end
-      end
-
-      context 'when the target branch changes' do
-        let(:update_params) { { target_branch: 'feature' } }
-
-        it 'calls reload diff service' do
-          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
-
-          update_mr
-        end
-      end
-    end
-
     describe '#ensure_merge_request_metrics' do
       let(:merge_request) { create(:merge_request) }
 
@@ -4041,41 +4015,18 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         )
       end
 
-      context 'when rebase_on_merge_automatic is true' do
-        where(:should_be_rebased, :skip_rebase_check) do
-          false | false
-          false | true
-          true  | false
-          true  | true
-        end
-
-        with_them do
-          it 'does not take into account the mergeability check and always returns true' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(true)
-          end
-        end
+      where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
+        false | false | true
+        false | true  | true
+        true  | false | false
+        true  | true  | true
       end
 
-      context 'when rebase_on_merge_automatic is false' do
-        before do
-          stub_feature_flags(rebase_on_merge_automatic: false)
-        end
+      with_them do
+        it 'overrides should_be_rebased?' do
+          allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
 
-        where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
-          false | false | true
-          false | true  | true
-          true  | false | false
-          true  | true  | true
-        end
-
-        with_them do
-          it 'overrides should_be_rebased?' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
-          end
+          expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
         end
       end
     end
@@ -6031,8 +5982,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'deletes all refs from the target project' do
         expect(merge_request.target_project.repository)
           .to receive(:delete_refs)
-          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path,
-            merge_request.rebase_on_merge_path)
+          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path)
 
         subject
       end
@@ -6045,18 +5995,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         expect(merge_request.target_project.repository)
           .to receive(:delete_refs)
           .with(merge_request.train_ref_path)
-
-        subject
-      end
-    end
-
-    context 'when removing only rebase_on_merge_path ref' do
-      let(:only) { :rebase_on_merge_path }
-
-      it 'deletes train ref from the target project' do
-        expect(merge_request.target_project.repository)
-          .to receive(:delete_refs)
-          .with(merge_request.rebase_on_merge_path)
 
         subject
       end

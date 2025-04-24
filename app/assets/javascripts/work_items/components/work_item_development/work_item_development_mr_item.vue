@@ -79,11 +79,14 @@ export default {
       }
       return '';
     },
+    mrFullPath() {
+      return `${this.itemContent.project.namespace.path}/${this.itemContent.project.path}`;
+    },
     showPath() {
-      return this.itemContent.project.fullPath !== this.workItemFullPath;
+      return this.mrFullPath !== this.workItemFullPath;
     },
     fullReferenceWithPath() {
-      return `${this.itemContent.project.fullPath}${this.itemContent?.reference}`;
+      return `${this.mrFullPath}${this.itemContent?.reference}`;
     },
     detailedStatus() {
       return this.itemContent?.headPipeline?.detailedStatus;

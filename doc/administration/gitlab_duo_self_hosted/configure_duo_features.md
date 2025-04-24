@@ -83,27 +83,9 @@ To configure a self-hosted model:
      | Bedrock | `bedrock/<model ID of the model>` | `bedrock/mistral.mixtral-8x7b-instruct-v0:1` |
      | Azure OpenAI | `azure/<model ID of the model>` | `azure/gpt-35-turbo` |
 
-     - For Amazon Bedrock models:
-
-       1. Set your `AWS_REGION` and make sure you have access to models in that region in your AI gateway Docker configuration.
-       1. Add the appropriate region prefix to the model's inference profile ID
-          for cross-region inferencing.
-       1. Enter the region prefix and model inference profile ID in the **Model identifier**
-          field, with the `bedrock/` prefix.
-
-       For example, for the Anthropic Claude 3.5 v2 model in the Tokyo region:
-
-       - The `AWS_REGION` is `ap-northeast-1`.
-       - The cross-region inferencing prefix is `apac.`.
-       - The model identifier is `bedrock/apac.anthropic.claude-3-5-sonnet-20241022-v2:0`
+     For more information about configuring the model identifier for models deployed through vLLM, see the [vLLM documentation](supported_llm_serving_platforms.md#finding-the-model-name).
 
 1. Select **Create self-hosted model**.
-
-For more information about:
-
-- Configuring the model identifier for models deployed through vLLM, see the [vLLM documentation](supported_llm_serving_platforms.md#finding-the-model-name).
-- Configuring Amazon Bedrock models with cross-region inferencing, see the
-  [Amazon supported regions and models for inference profiles documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html)
 
 ## Configure self-hosted beta models and features
 
@@ -157,7 +139,7 @@ Configure the GitLab Duo feature and sub-feature to send queries to the configur
 1. Select the **AI-powered features** tab.
 1. For the feature and sub-feature you want to configure, from the dropdown list, choose the self-hosted model you want to use.
 
-   For example, for the code generation sub-feature under GitLab Duo Code Suggestions, you can select **Claude-3 on Bedrock deployment (Claude 3)**.
+   For example, for the code generation sub-feature under GitLab Duo Code Suggestions, you can select **claude sonnet on bedrock (Claude 3)**.
 
    ![GitLab Duo Self-Hosted Feature Configuration](../img/gitlab_duo_self_hosted_feature_configuration_v17_11.png)
 
@@ -167,7 +149,7 @@ When configuring GitLab Duo Chat sub-features, if you do not select a specific s
 
 ### Self-host the GitLab documentation
 
-If your setup of GitLab Duo Self-Hosted stops you from accessing the GitLab documentation at `docs.gitlab.com`, you can self-host the documentation instead. For more information, see how to [host the GitLab product documentation](../docs_self_host.md).
+If your setup of GitLab Duo Self-Hosted stops you from accessing the GitLab documentation at `docs.gitlab.com`, you can self-host the documentation instead. For more information, see how to [host the GitLab product documentation](../../administration/docs_self_host.md).
 
 ### Disable GitLab Duo features
 

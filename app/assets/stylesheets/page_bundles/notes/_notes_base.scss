@@ -72,6 +72,10 @@
               @apply gl-p-3 gl-pl-5;
             }
 
+            .timeline-discussion-body-footer {
+              padding: 0 $gl-padding-8 0;
+            }
+
             .timeline-avatar {
               margin: $gl-padding-8 0 0 $gl-padding;
             }
@@ -386,15 +390,3 @@
   }
 }
 
-// Safari-specific override to avoid container stacking context problems
-  @supports (-webkit-appearance:none) and (stroke-color:transparent) {
-    .work-item-notes .note-container-query-wrapper {
-      container-type: unset;
-
-      @media (max-width: $breakpoint-sm) {
-        .note-hidden-xs {
-          @apply gl-hidden
-        }
-      }
-    }
-  }

@@ -18,9 +18,7 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
       project: project,
       state: :opened,
       created_at: 3.hours.ago,
-      updated_at: 3.hours.ago,
-      start_date: 3.days.ago,
-      due_date: 1.day.from_now
+      updated_at: 3.hours.ago
     )
   end
 
@@ -32,9 +30,7 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
       title: 'foo',
       created_at: 1.hour.ago,
       updated_at: 1.hour.ago,
-      closed_at: 1.hour.ago,
-      start_date: 1.day.ago,
-      due_date: 3.days.from_now
+      closed_at: 1.hour.ago
     )
   end
 
@@ -92,12 +88,22 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
         end
 
         %w[start_date due_date].each do |field|
-          it 'sorts items ascending' do
-            expect(resolve_items(sort: "#{field}_asc").to_a).to eq [item1, item2]
-          end
+          context "when sorting by #{field}" do
+            let_it_be(:work_item_dates_source1) do
+              create(:work_items_dates_source, work_item: item1, start_date: 2.days.ago, due_date: 1.day.from_now)
+            end
 
-          it 'sorts items descending' do
-            expect(resolve_items(sort: "#{field}_desc").to_a).to eq [item2, item1]
+            let_it_be(:work_item_dates_source2) do
+              create(:work_items_dates_source, work_item: item2, start_date: 1.day.ago, due_date: 2.days.from_now)
+            end
+
+            it 'sorts items ascending' do
+              expect(resolve_items(sort: "#{field}_asc").to_a).to eq [item1, item2]
+            end
+
+            it 'sorts items descending' do
+              expect(resolve_items(sort: "#{field}_desc").to_a).to eq [item2, item1]
+            end
           end
         end
 
@@ -127,7 +133,7 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
       end
 
       it 'batches queries that only include IIDs', :request_store do
-        result = batch_sync(max_queries: 15) do
+        result = batch_sync(max_queries: 11) do
           [item1, item2]
             .map { |item| resolve_items(iid: item.iid.to_s) }
             .flat_map(&:to_a)
@@ -137,7 +143,7 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
       end
 
       it 'finds a specific item with iids', :request_store do
-        result = batch_sync(max_queries: 15) do
+        result = batch_sync(max_queries: 11) do
           resolve_items(iids: [item1.iid]).to_a
         end
 
