@@ -3112,7 +3112,7 @@ msgstr ""
 msgid "AccessTokens|Grants read-write access to repositories on private projects using Git-over-HTTP (not using the API)."
 msgstr ""
 
-msgid "AccessTokens|How do I use DPoP?"
+msgid "AccessTokens|How do I use DPoP headers?"
 msgstr ""
 
 msgid "AccessTokens|IP: %{ips}"
@@ -3163,6 +3163,12 @@ msgid "AccessTokens|Personal / project / group access token expiration"
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
+msgstr ""
+
+msgid "AccessTokens|Require DPoP headers to access the REST or GraphQL API with a personal access token."
+msgstr ""
+
+msgid "AccessTokens|Require Demonstrating Proof of Possession (DPoP) headers"
 msgstr ""
 
 msgid "AccessTokens|Revoke"
@@ -3244,12 +3250,6 @@ msgid "AccessTokens|Tokens expiring in 2 weeks"
 msgstr ""
 
 msgid "AccessTokens|Usage"
-msgstr ""
-
-msgid "AccessTokens|Use DPoP to protect your REST or GraphQL API access when using a personal access token."
-msgstr ""
-
-msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
@@ -5483,6 +5483,9 @@ msgstr ""
 msgid "Admin|Geo"
 msgstr ""
 
+msgid "Admin|GitLab Duo Self-Hosted"
+msgstr ""
+
 msgid "Admin|Kubernetes"
 msgstr ""
 
@@ -5690,9 +5693,6 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
-msgid "AiPowered|Assign self-hosted models to specific AI-native features."
-msgstr ""
-
 msgid "AiPowered|Automatic Code Reviews"
 msgstr ""
 
@@ -5708,13 +5708,7 @@ msgstr ""
 msgid "AiPowered|Configuration"
 msgstr ""
 
-msgid "AiPowered|Configure AI features"
-msgstr ""
-
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
-msgstr ""
-
-msgid "AiPowered|Configure GitLab Duo Self-Hosted"
 msgstr ""
 
 msgid "AiPowered|Configure how long GitLab Duo Chat conversations persist before they expire:"
@@ -5763,9 +5757,6 @@ msgid "AiPowered|Features are not available. However, any group, subgroup, or pr
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Chat conversation expiration"
-msgstr ""
-
-msgid "AiPowered|GitLab Duo Self-Hosted"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo seat assignment is now located in GitLab Duo settings."
@@ -46723,9 +46714,6 @@ msgstr ""
 msgid "Profiles|Setting locked"
 msgstr ""
 
-msgid "Profiles|Social accounts"
-msgstr ""
-
 msgid "Profiles|Some options are unavailable for LDAP accounts"
 msgstr ""
 
@@ -47140,12 +47128,6 @@ msgstr ""
 msgid "ProjectImport|Bitbucket Server"
 msgstr ""
 
-msgid "ProjectImport|Check connection"
-msgstr ""
-
-msgid "ProjectImport|Connection failed: %{error}"
-msgstr ""
-
 msgid "ProjectImport|FogBugz"
 msgstr ""
 
@@ -47165,9 +47147,6 @@ msgid "ProjectImport|Manifest file"
 msgstr ""
 
 msgid "ProjectImport|Project URL"
-msgstr ""
-
-msgid "ProjectImport|The repository must be accessible over http://, https:// or git://"
 msgstr ""
 
 msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the file from Git history."
@@ -53688,6 +53667,9 @@ msgstr ""
 msgid "Secrets manager"
 msgstr ""
 
+msgid "Secrets|Actions"
+msgstr ""
+
 msgid "Secrets|Add a description for the secret"
 msgstr ""
 
@@ -53715,6 +53697,9 @@ msgstr ""
 msgid "Secrets|Created"
 msgstr ""
 
+msgid "Secrets|Delete"
+msgstr ""
+
 msgid "Secrets|Delete Secret"
 msgstr ""
 
@@ -53725,6 +53710,9 @@ msgid "Secrets|Description must be 200 characters or less."
 msgstr ""
 
 msgid "Secrets|Edit %{id}"
+msgstr ""
+
+msgid "Secrets|Edit secret"
 msgstr ""
 
 msgid "Secrets|Enable the Secrets Manager to securely store and manage sensitive information for this project."
@@ -53758,6 +53746,9 @@ msgid "Secrets|Please wait while the Secrets manager is provisioned. It is safe 
 msgstr ""
 
 msgid "Secrets|Provisioning in progress"
+msgstr ""
+
+msgid "Secrets|Revoke"
 msgstr ""
 
 msgid "Secrets|Rotation period"
@@ -65887,6 +65878,12 @@ msgid "UserProfile|You haven't created any snippets"
 msgstr ""
 
 msgid "UserProfile|Your projects can be available publicly, internally, or privately, at your choice."
+msgstr ""
+
+msgid "UserProfile|at"
+msgstr ""
+
+msgid "UserProfile|made a private contribution"
 msgstr ""
 
 msgid "UserProfile|updated %{updated}"
