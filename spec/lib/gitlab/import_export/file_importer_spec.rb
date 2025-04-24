@@ -316,6 +316,42 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
     end
   end
 
+  context 'when destination project is missing the correct ImportExportUpload' do
+    let(:project) { create(:project) }
+
+    subject(:file_importer) do
+      described_class.new(importable: project, archive_file: nil, shared: shared, user: project.creator)
+    end
+
+    context 'and it has no uploads' do
+      it 'returns false and sets an error on shared' do
+        result = file_importer.import
+
+        expect(result).to be false
+        expect(shared.errors.join).to eq(
+          "Missing import file for Project #{project.id} and user #{project.creator.id}. " \
+            "Project has 0 other file(s)."
+        )
+      end
+    end
+
+    context 'and it has other uploads' do
+      before do
+        project.import_export_uploads.create!
+      end
+
+      it 'returns false and sets an error on shared' do
+        result = file_importer.import
+
+        expect(result).to be false
+        expect(shared.errors.join).to eq(
+          "Missing import file for Project #{project.id} and user #{project.creator.id}. " \
+            "Project has 1 other file(s)."
+        )
+      end
+    end
+  end
+
   def setup_files
     FileUtils.rm_rf(shared.export_path)
     FileUtils.mkdir_p("#{shared.export_path}/subfolder/")
