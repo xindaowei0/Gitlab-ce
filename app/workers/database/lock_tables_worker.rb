@@ -13,14 +13,14 @@ module Database
 
     version 1
 
-    def perform(database_name, tables)
+    def perform(database_name, tables, force = false)
       check_if_should_lock_database(database_name)
 
       connection = ::Gitlab::Database.database_base_models_with_gitlab_shared[database_name].connection
       check_if_should_lock_tables(tables, database_name, connection)
 
       performed_actions = tables.map do |table_name|
-        lock_writes_manager(table_name, connection, database_name).lock_writes
+        lock_writes_manager(table_name, connection, database_name, force).lock_writes
       end
 
       log_extra_metadata_on_done(:performed_actions, performed_actions)
@@ -52,14 +52,15 @@ module Database
         db_info.lock_gitlab_schemas.include?(table_schema)
     end
 
-    def lock_writes_manager(table_name, connection, database_name)
+    def lock_writes_manager(table_name, connection, database_name, force)
       Gitlab::Database::LockWritesManager.new(
         table_name: table_name,
         connection: connection,
         database_name: database_name,
         with_retries: !connection.transaction_open?,
         logger: nil,
-        dry_run: false
+        dry_run: false,
+        force: force
       )
     end
   end
