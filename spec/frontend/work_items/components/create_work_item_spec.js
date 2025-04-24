@@ -395,6 +395,7 @@ describe('Create work item component', () => {
       await waitForPromises();
 
       findProjectsSelector().vm.$emit('selectProject', fullPath);
+      await waitForPromises();
       await updateWorkItemTitle();
       wrapper.find('form').trigger('submit');
 
