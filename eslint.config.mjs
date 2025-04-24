@@ -5,7 +5,7 @@ import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
 import * as graphqlEslint from '@graphql-eslint/eslint-plugin';
-import * as todoLists from './.eslint_todo/index.mjs'
+import * as todoLists from './.eslint_todo/index.mjs';
 
 const { dirname } = import.meta;
 const compat = new FlatCompat({
@@ -344,6 +344,10 @@ export default [
             {
               name: 'mousetrap',
               message: 'Import { Mousetrap } from ~/lib/mousetrap instead.',
+            },
+            {
+              name: 'axios',
+              message: 'Import axios from ~/lib/utils/axios_utils instead.',
             },
             {
               name: 'vuex',
