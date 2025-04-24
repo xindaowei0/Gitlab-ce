@@ -1251,6 +1251,7 @@ lib/gitlab/checks/**
 # i18n Docs
 [Localization Team] @gitlab-com/localization/maintainers
 /doc-locale/**
+.gitlab/argo_translation.yml 
 
 [Authorization] @gitlab-org/software-supply-chain-security/authorization/approvers
 /config/initializers/declarative_policy.rb
