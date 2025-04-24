@@ -5803,7 +5803,7 @@ export const namespaceGroupsList = {
   },
 };
 
-export const createWorkItemQueryResponse = (widgets = []) => ({
+export const createWorkItemQueryResponse = {
   data: {
     workspace: {
       id: 'full-path-epic-id',
@@ -6013,14 +6013,14 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
             },
             __typename: 'WorkItemWidgetWeight',
           },
-          ...widgets,
+          customFieldsWidgetResponseFactory(),
         ],
         __typename: 'WorkItem',
       },
       __typename: 'Namespace',
     },
   },
-});
+};
 
 export const mockToggleResolveDiscussionResponse = {
   data: {
