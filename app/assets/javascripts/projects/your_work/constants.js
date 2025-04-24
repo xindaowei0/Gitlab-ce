@@ -1,6 +1,7 @@
+import emptyStateProjectsSvgPath from '@gitlab/svgs/dist/illustrations/empty-state/empty-projects-md.svg?url';
 import { __, s__ } from '~/locale';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
-import ProjectsListEmptyState from '~/vue_shared/components/projects_list/projects_list_empty_state.vue';
+import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
 import { formatProjects } from '~/projects/your_work/utils';
 import projectsQuery from './graphql/queries/projects.query.graphql';
 import userProjectsQuery from './graphql/queries/user_projects.query.graphql';
@@ -16,7 +17,7 @@ const baseTab = {
     listItemClass: 'gl-px-5',
     showProjectIcon: true,
   },
-  emptyStateComponent: ProjectsListEmptyState,
+  emptyStateComponent: ResourceListsEmptyState,
   formatter: formatProjects,
 };
 
@@ -33,6 +34,7 @@ export const CONTRIBUTED_TAB = {
     description: s__(
       'Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here.',
     ),
+    svgPath: emptyStateProjectsSvgPath,
   },
   transformVariables: transformSortToUpperCase,
 };
@@ -50,6 +52,7 @@ export const STARRED_TAB = {
     description: s__(
       'Projects|Visit a project and select the star icon to save projects you want to find later.',
     ),
+    svgPath: emptyStateProjectsSvgPath,
   },
   transformVariables: transformSortToUpperCase,
 };
@@ -64,6 +67,7 @@ export const PERSONAL_TAB = {
   countsQueryPath: 'personal',
   emptyStateComponentProps: {
     title: s__("Projects|You don't have any personal projects yet."),
+    svgPath: emptyStateProjectsSvgPath,
   },
 };
 
@@ -77,6 +81,7 @@ export const MEMBER_TAB = {
   countsQueryPath: 'member',
   emptyStateComponentProps: {
     title: s__("Projects|You aren't a member of any projects yet."),
+    svgPath: emptyStateProjectsSvgPath,
   },
 };
 
@@ -91,6 +96,7 @@ export const INACTIVE_TAB = {
   emptyStateComponentProps: {
     title: s__("Projects|You don't have any inactive projects."),
     description: s__('Projects|Projects that are archived or pending deletion will appear here.'),
+    svgPath: emptyStateProjectsSvgPath,
   },
 };
 
