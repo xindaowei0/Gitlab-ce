@@ -13,9 +13,11 @@ fragment BaseGroup on Group {
   projectsCount
   groupMembersCount
   visibility
+  markedForDeletionOn
   createdAt
   updatedAt
   userPermissions {
+    canLeave
     removeGroup
     viewEditPage
   }

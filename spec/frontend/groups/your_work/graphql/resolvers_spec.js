@@ -73,7 +73,12 @@ describe('your work groups resolver', () => {
       visibility: 'public',
       createdAt: mockGroup.created_at,
       updatedAt: mockGroup.updated_at,
-      userPermissions: { removeGroup: true, viewEditPage: true },
+      markedForDeletionOn: mockGroup.marked_for_deletion_on,
+      userPermissions: {
+        canLeave: false,
+        removeGroup: true,
+        viewEditPage: true,
+      },
       maxAccessLevel: { integerValue: 50 },
       children: [
         {
