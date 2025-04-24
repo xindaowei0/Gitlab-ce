@@ -541,6 +541,8 @@ class ProjectPolicy < BasePolicy
   rule { (can?(:planner_access) | can?(:developer_access)) & can?(:create_issue) }.enable :import_issues
   rule { planner_or_reporter_access & can?(:create_work_item) }.enable :import_work_items
 
+  rule { owner | admin }.enable :create_container_registry_protection_immutable_tag_rule
+
   rule { can?(:developer_access) }.policy do
     enable :create_package
     enable :admin_issue_board

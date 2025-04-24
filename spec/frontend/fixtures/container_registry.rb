@@ -73,6 +73,34 @@ RSpec.describe 'Container registry (JavaScript fixtures)', feature_category: :co
           end
         end
 
+        context 'with immutable tag protection rules' do
+          before do
+            create(:container_registry_protection_tag_rule, :immutable, project: project)
+          end
+
+          it "graphql/#{project_container_protection_tag_rules_query_path}.immutable_rules.json" do
+            post_graphql(query, current_user: user, variables: variables)
+
+            expect_graphql_errors_to_be_empty
+          end
+        end
+
+        context 'with immutable tag protection rules as maintainer' do
+          before_all do
+            project.add_maintainer(user)
+          end
+
+          before do
+            create(:container_registry_protection_tag_rule, :immutable, project: project)
+          end
+
+          it "graphql/#{project_container_protection_tag_rules_query_path}.immutable_rules_maintainer.json" do
+            post_graphql(query, current_user: user, variables: variables)
+
+            expect_graphql_errors_to_be_empty
+          end
+        end
+
         context 'with maximum number of tag protection rules' do
           before do
             5.times do |i|

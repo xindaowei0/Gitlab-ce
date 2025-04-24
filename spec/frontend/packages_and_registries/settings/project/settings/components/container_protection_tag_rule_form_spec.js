@@ -26,6 +26,12 @@ describe('container Protection Rule Form', () => {
 
   const defaultProvidedValues = {
     projectPath: 'path',
+    glFeatures: {
+      containerRegistryImmutableTags: true,
+    },
+    glAbilities: {
+      createContainerRegistryProtectionImmutableTagRule: false,
+    },
   };
 
   const rule =
@@ -33,6 +39,8 @@ describe('container Protection Rule Form', () => {
       .containerProtectionTagRule;
 
   const findForm = () => wrapper.findComponent(GlForm);
+  const findProtectionTypeRadioGroup = () =>
+    wrapper.findByRole('radiogroup', { name: /protection type/i });
   const findTagNamePatternInput = () =>
     wrapper.findByRole('textbox', { name: /protect container tags matching/i });
   const findMinimumAccessLevelForPushSelect = () =>
@@ -77,6 +85,16 @@ describe('container Protection Rule Form', () => {
   };
 
   describe('form fields', () => {
+    describe('form field "protectionType"', () => {
+      beforeEach(() => {
+        mountComponent();
+      });
+
+      it('does not exist', () => {
+        expect(findProtectionTypeRadioGroup().exists()).toBe(false);
+      });
+    });
+
     describe('form field "tagNamePattern"', () => {
       it('exists', () => {
         mountComponent();
@@ -351,6 +369,25 @@ describe('container Protection Rule Form', () => {
           });
         },
       );
+    });
+  });
+
+  describe('when user has abilitiy to create immutable tag rule', () => {
+    beforeEach(() => {
+      mountComponent({
+        provide: {
+          ...defaultProvidedValues,
+          glAbilities: {
+            createContainerRegistryProtectionImmutableTagRule: true,
+          },
+        },
+      });
+    });
+
+    describe('form field "protectionType"', () => {
+      it('exists and default value is set to `protected`', () => {
+        expect(findProtectionTypeRadioGroup().exists()).toBe(true);
+      });
     });
   });
 });
