@@ -233,7 +233,8 @@ class Issue < ApplicationRecord
   scope :confidential_only, -> { where(confidential: true) }
 
   scope :without_hidden, -> {
-    where('NOT EXISTS (?)', Users::BannedUser.select(1).where('issues.author_id = banned_users.user_id'))
+    # We add `+ 0` to the author_id to trick the query planner to use a nested loop instead of a hash join
+    where_not_exists(Users::BannedUser.where('banned_users.user_id = (issues.author_id + 0)'))
   }
 
   scope :counts_by_state, -> { reorder(nil).group(:state_id).count }
