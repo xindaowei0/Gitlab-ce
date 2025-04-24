@@ -7,6 +7,7 @@ query reviewRequests(
   $reviewStates: [MergeRequestReviewState!]
   $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
+  $ignoredReviewerUsername: String
   $perPage: Int!
   $afterCursor: String
   $sort: MergeRequestSort = UPDATED_DESC
@@ -18,6 +19,7 @@ query reviewRequests(
       state: $state
       reviewState: $reviewState
       reviewStates: $reviewStates
+      ignoredReviewerUsername: $ignoredReviewerUsername
       mergedAfter: $mergedAfter
       not: $not
       or: $or
