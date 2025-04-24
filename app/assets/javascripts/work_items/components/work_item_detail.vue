@@ -1177,6 +1177,7 @@ export default {
               :is-saving="isSaving"
               :can-reorder-design="canReorderDesign"
               :is-board="isBoard"
+              :can-paste-design="!isSaving && !isAddingNotes && !editMode"
               @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             >

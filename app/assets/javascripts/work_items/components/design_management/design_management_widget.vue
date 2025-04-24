@@ -5,6 +5,7 @@ import VueDraggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { getFilename, validateImageName } from '~/lib/utils/file_upload';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -72,6 +73,11 @@ export default {
       default: ALERT_VARIANTS.danger,
     },
     canReorderDesign: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    canPasteDesign: {
       type: Boolean,
       required: false,
       default: false,
@@ -227,6 +233,21 @@ export default {
       );
     },
   },
+  watch: {
+    hasDesigns: {
+      handler(value) {
+        if (value) {
+          document.removeEventListener('paste', this.onDesignPaste);
+        } else {
+          document.addEventListener('paste', this.onDesignPaste);
+        }
+      },
+      immediate: true,
+    },
+  },
+  unmounted() {
+    document.removeEventListener('paste', this.onDesignPaste);
+  },
   methods: {
     dismissError() {
       this.error = undefined;
@@ -334,8 +355,8 @@ export default {
     },
     onPointerUp(event) {
       const { clientX, clientY } = event;
-      const deltaX = Math.abs(clientX - this.dragStartPosition.x);
-      const deltaY = Math.abs(clientY - this.dragStartPosition.y);
+      const deltaX = Math.abs(clientX - (this.dragStartPosition ? this.dragStartPosition.x : 0));
+      const deltaY = Math.abs(clientY - (this.dragStartPosition ? this.dragStartPosition.y : 0));
 
       // Checking if the mouse movement was below the drag threshold of 5px
       // to treat the event as a click, not a drag
@@ -370,6 +391,38 @@ export default {
         this.isDraggingDesign = false;
       }, 100);
     },
+    isValidDragDataType(files) {
+      return files.some((item) =>
+        this.$options.VALID_DESIGN_FILE_MIMETYPE.mimetype.includes(item.type),
+      );
+    },
+    onDesignPaste(event) {
+      if (!this.canPasteDesign) return;
+
+      const { clipboardData } = event;
+      const files = Array.from(clipboardData.files);
+      if (clipboardData && files.length > 0) {
+        if (!this.isValidDragDataType(files)) return;
+
+        event.preventDefault();
+        const fileList = [...files];
+        fileList.forEach((file) => {
+          let filename = getFilename(file);
+          filename = validateImageName(file);
+          if (!filename || filename === 'image.png') {
+            filename = `design_${Date.now()}.png`;
+          }
+          const newFile = new File([file], filename);
+          this.$emit('upload', [newFile]);
+        });
+      }
+    },
+    toggleOnPasteListener() {
+      document.addEventListener('paste', this.onDesignPaste);
+    },
+    toggleOffPasteListener() {
+      document.removeEventListener('paste', this.onDesignPaste);
+    },
   },
   dragOptions: {
     animation: 200,
@@ -392,7 +445,13 @@ export default {
 </script>
 
 <template>
-  <div class="work-item-design-widget-container">
+  <div
+    class="work-item-design-widget-container gl-mt-5"
+    role="button"
+    :tabindex="0"
+    @focusin="toggleOnPasteListener"
+    @focusout="toggleOffPasteListener"
+  >
     <slot v-if="!hasDesignsAndVersions" name="empty-state"></slot>
     <crud-component
       v-if="hasDesignsAndVersions"
@@ -400,7 +459,7 @@ export default {
       anchor-id="designs"
       :title="s__('DesignManagement|Designs')"
       data-testid="designs-root"
-      class="gl-relative gl-mt-5"
+      class="gl-relative !gl-mt-0"
       :body-class="crudBodyClass"
       is-collapsible
       persist-collapsed-state
