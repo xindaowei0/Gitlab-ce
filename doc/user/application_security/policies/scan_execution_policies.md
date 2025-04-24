@@ -113,7 +113,6 @@ the following sections and tables provide an alternative.
 
 {{< history >}}
 
-- Feature flags for action limits [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/535605) in GitLab 18.0 [with flags](../../../administration/feature_flags.md) named `scan_execution_policy_action_limit` (for projects) and `scan_execution_policy_action_limit_group` (for groups).
 - Limit of actions per policy [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/472213) in GitLab 17.4 [with flags](../../../administration/feature_flags.md) named `scan_execution_policy_action_limit` (for projects) and `scan_execution_policy_action_limit_group` (for groups). Disabled by default.
 
 {{< /history >}}
@@ -375,7 +374,7 @@ rule in the defined policy are met.
 
 {{< alert type="note" >}}
 
-If you have merge request pipelines enabled for your project, you must set the `AST_ENABLE_MR_PIPELINES` CI/CD variable to `"true"` in your policy for each enforced scan. For more information on using security scanning tools with merge request pipelines, please refer to the [security scanning documentation](../../application_security/detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
+If you have Merge Request Pipelines enabled for your project, you must select `template: latest` in your policy for each enforced scan. Using the latest template is crucial for compatibility with Merge Request Pipelines and allows you to take full advantage of GitLab security features. For more information on using security scanning tools with Merge Request Pipelines, please refer to our [security scanning documentation](../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 {{< /alert >}}
 
@@ -397,7 +396,7 @@ scan.
     mode with `SECRET_DETECTION_LOG_OPTIONS` set to the commit range between last run and current
     SHA. You can override this behavior by specifying CI/CD variables in the scan
     execution policy. For more information, see
-    [Full history pipeline secret detection](../secret_detection/pipeline/_index.md#run-a-historic-scan).
+    [Full history pipeline secret detection](../secret_detection/pipeline/_index.md#historic-scan).
   - For `triggered` scan execution policies, secret detection works just like regular scan
     [configured manually in the `.gitlab-ci.yml`](../secret_detection/pipeline/_index.md#edit-the-gitlab-ciyml-file-manually).
 - Container scanning: A scan that is configured for the `pipeline` rule type ignores the agent

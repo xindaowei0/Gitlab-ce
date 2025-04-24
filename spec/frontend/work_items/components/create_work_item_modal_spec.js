@@ -6,10 +6,9 @@ import waitForPromises from 'helpers/wait_for_promises';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import {
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
   WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
 } from '~/work_items/constants';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
 
@@ -41,7 +40,7 @@ describe('CreateWorkItemModal', () => {
   const createComponent = ({
     asDropdownItem = false,
     hideButton = false,
-    preselectedWorkItemType = WORK_ITEM_TYPE_NAME_EPIC,
+    preselectedWorkItemType = 'EPIC',
     relatedItem = null,
     alwaysShowWorkItemTypeSelect = false,
     namespaceFullName = 'GitLab.org / GitLab',
@@ -152,11 +151,11 @@ describe('CreateWorkItemModal', () => {
     expect(findCreateModal().props('visible')).toBe(false);
   });
 
-  for (const values of Object.values(WORK_ITEMS_TYPE_MAP)) {
-    it(`has link to new work item page in modal header for ${values.value}`, async () => {
-      createComponent({ preselectedWorkItemType: values.value });
+  for (const [preselectedWorkItemType, vals] of Object.entries(WORK_ITEMS_TYPE_MAP)) {
+    it(`has link to new work item page in modal header for ${preselectedWorkItemType}`, async () => {
+      createComponent({ preselectedWorkItemType });
 
-      const routeParamName = values.routeParamName || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
+      const routeParamName = vals.routeParamName || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
 
       await waitForPromises();
 
@@ -188,7 +187,7 @@ describe('CreateWorkItemModal', () => {
 
       expect(wrapper.find('h2').text()).toBe('New epic');
 
-      findForm().vm.$emit('changeType', WORK_ITEM_TYPE_NAME_KEY_RESULT);
+      findForm().vm.$emit('changeType', WORK_ITEM_TYPE_ENUM_KEY_RESULT);
       await nextTick();
       findForm().vm.$emit('workItemCreated', { webUrl: '/' });
 

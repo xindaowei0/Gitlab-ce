@@ -76,7 +76,7 @@ docs code_quality:
     when: always
 
 docs hugo_build:
-  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/technical-writing/docs-gitlab-com/docs-gitlab-com-builder:hugo-0.145.0
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/technical-writing/docs-gitlab-com/docs-gitlab-com-builder:hugo-0.142.0
   extends:
     - .default-retry
     - .docs:rules:docs-lint
@@ -137,22 +137,3 @@ docs-lint redirects:
     - source scripts/utils.sh
   script:
     - run_with_custom_exit_code ./scripts/lint-docs-redirects.rb
-
-docs-i18n-lint markdown:
-  extends:
-    - .default-retry
-    - .docs:rules:docs-i18n-lint
-    - .docs-markdown-lint-image
-    - .yarn-cache
-  stage: lint
-  needs: []
-  script:
-    - source ./scripts/utils.sh
-    - |
-      function docs_lint_markdown() {
-        yarn_install_script
-        install_gitlab_gem
-        scripts/lint-i18n-doc.sh
-      }
-
-      run_with_custom_exit_code docs_lint_markdown

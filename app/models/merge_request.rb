@@ -1394,8 +1394,7 @@ class MergeRequest < ApplicationRecord
       skip_jira_check: merge_when_checks_pass_strat,
       skip_locked_lfs_files_check: merge_when_checks_pass_strat,
       skip_security_policy_check: merge_when_checks_pass_strat,
-      skip_merge_time_check: merge_when_checks_pass_strat,
-      skip_merge_request_title_check: merge_when_checks_pass_strat
+      skip_merge_time_check: merge_when_checks_pass_strat
     }
   end
 
@@ -1427,7 +1426,6 @@ class MergeRequest < ApplicationRecord
       ::MergeRequests::Mergeability::CheckDraftStatusService,
       ::MergeRequests::Mergeability::CheckCommitsStatusService,
       ::MergeRequests::Mergeability::CheckDiscussionsStatusService,
-      ::MergeRequests::Mergeability::CheckMergeRequestTitleRegexService,
       ::MergeRequests::Mergeability::CheckCiStatusService,
       ::MergeRequests::Mergeability::CheckLfsFileLocksService
     ]
@@ -1839,10 +1837,6 @@ class MergeRequest < ApplicationRecord
     "refs/#{Repository::REF_MERGE_REQUEST}/#{iid}/train"
   end
 
-  def rebase_on_merge_path
-    "refs/#{Repository::REF_MERGE_REQUEST}/#{iid}/rebase_on_merge"
-  end
-
   def schedule_cleanup_refs(only: :all)
     if Feature.enabled?(:merge_request_delete_gitaly_refs_in_batches, target_project)
       async_cleanup_refs(only: only)
@@ -1858,7 +1852,6 @@ class MergeRequest < ApplicationRecord
     target_refs << ref_path       if %i[all head].include?(only)
     target_refs << merge_ref_path if %i[all merge].include?(only)
     target_refs << train_ref_path if %i[all train].include?(only)
-    target_refs << rebase_on_merge_path if %i[all rebase_on_merge_path].include?(only)
     target_refs
   end
 
@@ -2522,9 +2515,10 @@ class MergeRequest < ApplicationRecord
     Gitlab::MergeRequests::LockedSet.remove(self.id)
   end
 
-  def first_diffs_slice(limit, diff_options = {})
+  def first_diffs_slice(limit)
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-    diff.paginated_diffs(1, limit, diff_options).diff_files
+
+    diff.paginated_diffs(1, limit).diff_files
   end
 
   def squash_option

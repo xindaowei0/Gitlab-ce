@@ -586,7 +586,6 @@ module ProjectsHelper
 
   def show_archived_project_banner?(project)
     return false unless project.present? && project.saved?
-    return false if project.marked_for_deletion?
 
     project.archived?
   end
@@ -741,10 +740,6 @@ module ProjectsHelper
     ]
 
     dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.exists?
-  end
-
-  def scheduled_for_deletion?(project)
-    project.marked_for_deletion_at.present?
   end
 
   def delete_delayed_message(project)

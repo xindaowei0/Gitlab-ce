@@ -18,11 +18,8 @@ module Groups # rubocop:disable Gitlab/BoundedContexts -- existing top-level mod
 
     private
 
-    def send_group_deletion_notification
-      return unless group.adjourned_deletion?
-
-      ::NotificationService.new.group_scheduled_for_deletion(group)
-    end
+    # overridden in EE
+    def send_group_deletion_notification; end
 
     def create_deletion_schedule
       deletion_schedule = group.build_deletion_schedule(deletion_schedule_params)
@@ -45,7 +42,7 @@ module Groups # rubocop:disable Gitlab/BoundedContexts -- existing top-level mod
     end
 
     def feature_downtiered?
-      Feature.enabled?(:downtier_delayed_deletion, :instance, type: :gitlab_com_derisk)
+      Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
     end
   end
 end

@@ -29,7 +29,9 @@ module Projects
     private
 
     def send_project_deletion_notification
-      return unless project.adjourned_deletion?
+      return unless ::Feature.enabled?(:project_deletion_notification_email, project) &&
+        project.adjourned_deletion? &&
+        project.marked_for_deletion?
 
       ::NotificationService.new.project_scheduled_for_deletion(project)
     end
@@ -49,7 +51,7 @@ module Projects
     end
 
     def feature_downtiered?
-      Feature.enabled?(:downtier_delayed_deletion, :instance, type: :gitlab_com_derisk)
+      Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
     end
   end
 end

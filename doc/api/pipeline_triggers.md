@@ -159,8 +159,7 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 {{< history >}}
 
 - `inputs` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519958) in GitLab 17.10
-  [with a flag](../administration/feature_flags.md) named `ci_inputs_for_pipelines`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/525504) in GitLab 17.11.
+[with a flag](../administration/feature_flags.md) named `ci_inputs_for_pipelines`. Disabled by default.
 
 {{< /history >}}
 
@@ -185,7 +184,7 @@ Supported attributes:
 | `ref`       | string         | Yes      | The branch or tag to run the pipeline on. |
 | `token`     | string         | Yes      | The trigger token or CI/CD job token. |
 | `variables` | hash           | No       | A map of key-valued strings containing the pipeline variables. For example: `{ VAR1: "value1", VAR2: "value2" }`. |
-| `inputs`    | hash           | No       | A map of inputs, as key-value pairs, to use when creating the pipeline. |
+| `inputs`    | hash           | No       | A map of inputs, as key-value pairs, to use when creating the pipeline. Required feature flag: `ci_inputs_for_pipelines` |
 
 Example request with [variables](../ci/variables/_index.md):
 
@@ -197,6 +196,8 @@ curl --request POST \
 ```
 
 Example request with [inputs](../ci/inputs/_index.md):
+
+_Required [feature flag](feature_flags.md): `ci_inputs_for_pipelines`_
 
 ```shell
 curl --request POST \

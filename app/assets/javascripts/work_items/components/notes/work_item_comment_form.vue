@@ -3,8 +3,14 @@ import { GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
-import { STATE_OPEN, WORK_ITEM_TYPE_NAME_TASK, i18n } from '~/work_items/constants';
+import {
+  STATE_OPEN,
+  WORK_ITEM_TYPE_NAME_TASK,
+  WIDGET_TYPE_EMAIL_PARTICIPANTS,
+  i18n,
+} from '~/work_items/constants';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
+import { findWidget } from '~/issues/list/utils';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
@@ -13,7 +19,6 @@ import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
 import workItemEmailParticipantsByIidQuery from '../../graphql/notes/work_item_email_participants_by_iid.query.graphql';
-import { findEmailParticipantsWidget } from '../../utils';
 
 const DOCS_WORK_ITEM_LOCKED_TASKS_PATH = helpPagePath('user/tasks.html', {
   anchor: 'lock-discussion',
@@ -171,9 +176,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -245,6 +251,11 @@ export default {
       }
       return [];
     },
+    uploadsPath() {
+      return this.isGroupWorkItem
+        ? `/groups/${this.fullPath}/-/uploads`
+        : `/${this.fullPath}/uploads`;
+    },
   },
   apollo: {
     emailParticipants: {
@@ -264,7 +275,8 @@ export default {
       },
       update(data) {
         return (
-          findEmailParticipantsWidget(data?.workspace?.workItem)?.emailParticipants?.nodes || []
+          findWidget(WIDGET_TYPE_EMAIL_PARTICIPANTS, data?.workspace?.workItem)?.emailParticipants
+            ?.nodes || []
         );
       },
     },
@@ -359,7 +371,6 @@ export default {
           :noteable-type="workItemTypeKey"
         >
           <markdown-editor
-            ref="markdownEditor"
             class="js-gfm-wrapper"
             :value="commentText"
             :render-markdown-path="markdownPreviewPath"

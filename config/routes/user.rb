@@ -84,6 +84,7 @@ scope '-/users', module: :users do
   resources :group_callouts, only: [:create]
   resources :project_callouts, only: [:create]
   resources :broadcast_message_dismissals, only: [:create]
+  resources :targeted_message_dismissals, only: [:create]
 
   resource :pins, only: [:update]
 end
