@@ -7,7 +7,6 @@ import VueRouter from 'vue-router';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
-import WorkItemBulkEditSidebar from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue';
 import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
 import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -19,7 +18,7 @@ import {
 } from 'jest/issues/list/mock_data';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
+import { STATUS_CLOSED, STATUS_OPEN, TYPE_ISSUE } from '~/issues/constants';
 import { CREATED_DESC, UPDATED_DESC } from '~/issues/list/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
@@ -44,30 +43,20 @@ import {
   TOKEN_TYPE_UPDATED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
-import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
 import { sortOptions, urlSortParams } from '~/work_items/pages/list/constants';
 import getWorkItemStateCountsQuery from '~/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
-import workItemBulkUpdateMutation from '~/work_items/graphql/list/work_item_bulk_update.mutation.graphql';
-import workItemParentQuery from '~/work_items/graphql/list//work_item_parent.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
   STATE_CLOSED,
   WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  WORK_ITEM_TYPE_NAME_TASK,
 } from '~/work_items/constants';
 import { createRouter } from '~/work_items/router';
 import {
   groupWorkItemsQueryResponse,
   groupWorkItemStateCountsQueryResponse,
-  workItemParentQueryResponse,
 } from '../../mock_data';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
@@ -92,8 +81,6 @@ describeSkipVue3(skipReason, () => {
     .fn()
     .mockResolvedValue(groupWorkItemStateCountsQueryResponse);
   const mutationHandler = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse);
-  const workItemParentQueryHandler = jest.fn().mockResolvedValue(workItemParentQueryResponse);
-  const workItemBulkUpdateHandler = jest.fn();
 
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
@@ -101,9 +88,6 @@ describeSkipVue3(skipReason, () => {
   const findWorkItemHealthStatus = () => wrapper.findComponent(WorkItemHealthStatus);
   const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
   const findEmptyStateWithoutAnyIssues = () => wrapper.findComponent(EmptyStateWithoutAnyIssues);
-  const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
-  const findBulkEditStartButton = () => wrapper.find('[data-testid="bulk-edit-start-button"]');
-  const findBulkEditSidebar = () => wrapper.findComponent(WorkItemBulkEditSidebar);
 
   const mountComponent = ({
     provide = {},
@@ -127,26 +111,17 @@ describeSkipVue3(skipReason, () => {
       apolloProvider: createMockApollo([
         [getWorkItemsQuery, queryHandler],
         [getWorkItemStateCountsQuery, countsQueryHandler],
-        [workItemParentQuery, workItemParentQueryHandler],
         [setSortPreferenceMutation, sortPreferenceMutationResponse],
-        [workItemBulkUpdateMutation, workItemBulkUpdateHandler],
       ]),
       provide: {
-        glFeatures: {
-          okrsMvc: true,
-        },
         autocompleteAwardEmojisPath: 'autocomplete/award/emojis/path',
-        canBulkUpdate: true,
-        canBulkEditEpics: true,
         fullPath: 'full/path',
         hasEpicsFeature: false,
-        hasGroupBulkEditFeature: true,
         hasOkrsFeature: false,
         hasQualityManagementFeature: false,
         initialSort: CREATED_DESC,
         isGroup: true,
         isSignedIn: true,
-        showNewWorkItem: true,
         workItemType: null,
         hasIssueDateFilterFeature: false,
         timeTrackingLimitToHours: false,
@@ -170,7 +145,7 @@ describeSkipVue3(skipReason, () => {
 
     mountComponent({
       provide: {
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+        workItemType: TYPE_ISSUE,
         glFeatures: {
           issuesListDrawer: true,
         },
@@ -276,7 +251,8 @@ describeSkipVue3(skipReason, () => {
 
   describe('when workItemType is provided', () => {
     it('filters work items by workItemType', async () => {
-      mountComponent({ provide: { workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+      const type = 'EPIC';
+      mountComponent({ provide: { workItemType: type } });
 
       await waitForPromises();
 
@@ -286,15 +262,16 @@ describeSkipVue3(skipReason, () => {
           includeDescendants: true,
           sort: CREATED_DESC,
           state: STATUS_OPEN,
-          types: WORK_ITEM_TYPE_ENUM_EPIC,
+          types: type,
         }),
       );
     });
   });
 
-  describe('when workItemType Epic is provided', () => {
+  describe('when workItemType EPIC is provided', () => {
     it('sends excludeProjects variable in GraphQL query', async () => {
-      mountComponent({ provide: { workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+      const type = 'EPIC';
+      mountComponent({ provide: { workItemType: type } });
 
       await waitForPromises();
 
@@ -366,7 +343,7 @@ describeSkipVue3(skipReason, () => {
 
     describe('when workItemType is defined', () => {
       it('renders all tokens except "Type"', async () => {
-        mountComponent({ provide: { workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+        mountComponent({ provide: { workItemType: 'EPIC' } });
         await waitForPromises();
         const tokens = findIssuableList()
           .props('searchTokens')
@@ -682,7 +659,7 @@ describeSkipVue3(skipReason, () => {
                 issuesListDrawer: true,
                 epicsListDrawer: false,
               },
-              workItemType: WORK_ITEM_TYPE_NAME_EPIC,
+              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
             },
           });
           await waitForPromises();
@@ -699,7 +676,7 @@ describeSkipVue3(skipReason, () => {
                 issuesListDrawer: false,
                 epicsListDrawer: true,
               },
-              workItemType: WORK_ITEM_TYPE_NAME_EPIC,
+              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
             },
           });
           await waitForPromises();
@@ -729,7 +706,7 @@ describeSkipVue3(skipReason, () => {
         getParameterByName.mockReturnValue(show);
         mountComponent({
           provide: {
-            workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+            workItemType: TYPE_ISSUE,
             glFeatures: {
               issuesListDrawer: true,
             },
@@ -896,150 +873,6 @@ describeSkipVue3(skipReason, () => {
         .map((token) => token.type);
 
       expect(tokenTypes).toEqual(expect.arrayContaining([TOKEN_TYPE_CLOSED, TOKEN_TYPE_CREATED]));
-    });
-  });
-
-  describe('CreateWorkItem modal', () => {
-    it.each([true, false])('renders depending on showNewWorkItem=%s', async (showNewWorkItem) => {
-      mountComponent({ provide: { showNewWorkItem } });
-      await waitForPromises();
-
-      expect(findCreateWorkItemModal().exists()).toBe(showNewWorkItem);
-    });
-
-    describe('allowedWorkItemTypes', () => {
-      it('returns empty array when group', async () => {
-        mountComponent({ provide: { isGroup: true } });
-        await waitForPromises();
-
-        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([]);
-      });
-
-      it('returns project-level types when project', async () => {
-        mountComponent({ provide: { isGroup: false } });
-        await waitForPromises();
-
-        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
-          WORK_ITEM_TYPE_NAME_INCIDENT,
-          WORK_ITEM_TYPE_NAME_ISSUE,
-          WORK_ITEM_TYPE_NAME_TASK,
-        ]);
-      });
-
-      it('returns project-level types including okr types when project and when okrs is enabled', async () => {
-        mountComponent({ provide: { isGroup: false, hasOkrsFeature: true } });
-        await waitForPromises();
-
-        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
-          WORK_ITEM_TYPE_NAME_INCIDENT,
-          WORK_ITEM_TYPE_NAME_ISSUE,
-          WORK_ITEM_TYPE_NAME_TASK,
-          WORK_ITEM_TYPE_NAME_KEY_RESULT,
-          WORK_ITEM_TYPE_NAME_OBJECTIVE,
-        ]);
-      });
-    });
-
-    describe('alwaysShowWorkItemTypeSelect', () => {
-      it.each`
-        workItemType                 | value
-        ${WORK_ITEM_TYPE_NAME_ISSUE} | ${true}
-        ${WORK_ITEM_TYPE_NAME_EPIC}  | ${false}
-      `('renders=$value when workItemType=$workItemType', async ({ workItemType, value }) => {
-        mountComponent({ provide: { workItemType } });
-        await waitForPromises();
-
-        expect(findCreateWorkItemModal().props('alwaysShowWorkItemTypeSelect')).toBe(value);
-      });
-    });
-
-    describe('preselectedWorkItemType', () => {
-      it.each`
-        workItemType                 | value
-        ${WORK_ITEM_TYPE_NAME_ISSUE} | ${WORK_ITEM_TYPE_NAME_ISSUE}
-        ${WORK_ITEM_TYPE_NAME_EPIC}  | ${WORK_ITEM_TYPE_NAME_EPIC}
-      `('renders=$value when workItemType=$workItemType', async ({ workItemType, value }) => {
-        mountComponent({ provide: { workItemType } });
-        await waitForPromises();
-
-        expect(findCreateWorkItemModal().props('preselectedWorkItemType')).toBe(value);
-      });
-    });
-  });
-
-  describe('when bulk editing', () => {
-    describe('when workItemType=Epic', () => {
-      it.each([true, false])('renders=$s when canBulkEditEpics=%s', async (canBulkEditEpics) => {
-        mountComponent({ provide: { canBulkEditEpics, workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
-        await waitForPromises();
-
-        expect(findBulkEditStartButton().exists()).toBe(canBulkEditEpics);
-      });
-    });
-
-    describe('when group', () => {
-      it.each`
-        canBulkUpdate | hasGroupBulkEditFeature | renders
-        ${true}       | ${true}                 | ${true}
-        ${true}       | ${false}                | ${false}
-        ${false}      | ${true}                 | ${false}
-        ${false}      | ${false}                | ${false}
-      `(
-        'renders=$renders when canBulkUpdate=$canBulkUpdate and hasGroupBulkEditFeature=$hasGroupBulkEditFeature',
-        async ({ canBulkUpdate, hasGroupBulkEditFeature, renders }) => {
-          mountComponent({ provide: { isGroup: true, canBulkUpdate, hasGroupBulkEditFeature } });
-          await waitForPromises();
-
-          expect(findBulkEditStartButton().exists()).toBe(renders);
-        },
-      );
-    });
-
-    describe('when project', () => {
-      it.each([true, false])('renders depending on canBulkUpdate=%s', async (canBulkUpdate) => {
-        mountComponent({ provide: { isGroup: false, canBulkUpdate } });
-        await waitForPromises();
-
-        expect(findBulkEditStartButton().exists()).toBe(canBulkUpdate);
-      });
-    });
-
-    it('opens the bulk update sidebar when the toggle is clicked', async () => {
-      mountComponent({ provide: { isGroup: false, canBulkUpdate: true } });
-      await waitForPromises();
-
-      findBulkEditStartButton().vm.$emit('click');
-      await nextTick();
-
-      expect(findIssuableList().props('showBulkEditSidebar')).toBe(true);
-    });
-
-    it('triggers the bulk edit mutation when bulk edit is submitted', async () => {
-      mountComponent({ provide: { isGroup: false, canBulkUpdate: true } });
-      await waitForPromises();
-
-      const ids = ['gid://gitlab/WorkItem/1', 'gid://gitlab/WorkItem/2'];
-      const addLabelIds = ['gid://gitlab/Label/1', 'gid://gitlab/Label/2', 'gid://gitlab/Label/3'];
-      const removeLabelIds = [
-        'gid://gitlab/Label/4',
-        'gid://gitlab/Label/5',
-        'gid://gitlab/Label/6',
-      ];
-
-      findBulkEditStartButton().vm.$emit('click');
-      await waitForPromises();
-      findBulkEditSidebar().vm.$emit('bulk-update', { ids, addLabelIds, removeLabelIds });
-
-      expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
-        input: {
-          parentId: workItemParentQueryResponse.data.namespace.id,
-          ids,
-          labelsWidget: {
-            addLabelIds,
-            removeLabelIds,
-          },
-        },
-      });
     });
   });
 });
