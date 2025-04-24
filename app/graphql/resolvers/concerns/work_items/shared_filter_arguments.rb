@@ -98,6 +98,16 @@ module WorkItems
           value.to_h
         }
 
+      argument :parent_reference, ::Types::WorkItems::WorkItemParentReferenceType,
+        description: 'Filter work items by their parent epic, using the parent epic’s iid ' \
+          'and the project or group path as a reference. ' \
+          'If no project or group path is provided, the query will default to the project or group ' \
+          'from where the query is being executed.',
+        required: false,
+        prepare: ->(value, _ctx) {
+          value.to_h
+        }
+
       validates mutually_exclusive: [:assignee_usernames, :assignee_wildcard_id]
       validates mutually_exclusive: [:milestone_title, :milestone_wildcard_id]
     end

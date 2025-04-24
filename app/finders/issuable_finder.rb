@@ -38,6 +38,7 @@
 #     attempt_project_search_optimizations: boolean
 #     crm_contact_id: integer
 #     crm_organization_id: integer
+#     parent_reference: hash with keys iids, group_path, and project_path used to filter by parent epic.
 #
 class IssuableFinder
   prepend FinderWithCrossProjectAccess
@@ -75,6 +76,7 @@ class IssuableFinder
         my_reaction_emoji
         search
         subscribed
+        parent_reference
       ]
     end
 
@@ -148,6 +150,7 @@ class IssuableFinder
     items = by_my_reaction_emoji(items)
     items = by_crm_contact(items)
     items = by_subscribed(items)
+    items = by_parent_reference(items)
     by_crm_organization(items)
   end
 
@@ -515,6 +518,16 @@ class IssuableFinder
     else
       items
     end
+  end
+
+  def by_parent_reference(items)
+    parent_reference_filter.filter(items)
+  end
+
+  def parent_reference_filter
+    Issuables::ParentReferenceFilter.new(
+      params: params
+    )
   end
 
   def can_filter_by_crm_contact?
