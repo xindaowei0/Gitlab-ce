@@ -5717,6 +5717,9 @@ msgstr ""
 msgid "AiPowered|Connection method"
 msgstr ""
 
+msgid "AiPowered|Contact sales for Duo Enterprise"
+msgstr ""
+
 msgid "AiPowered|Direct connections"
 msgstr ""
 
@@ -5724,6 +5727,9 @@ msgid "AiPowered|Early Access Program banner dismissed. You will not see it agai
 msgstr ""
 
 msgid "AiPowered|Enable AI logs"
+msgstr ""
+
+msgid "AiPowered|Enabled"
 msgstr ""
 
 msgid "AiPowered|Enabling self-hosted beta models and features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
@@ -5759,6 +5765,12 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Chat conversation expiration"
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Core available to all users"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Pro and Enterprise"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo seat assignment is now located in GitLab Duo settings."
 msgstr ""
 
@@ -5783,6 +5795,9 @@ msgstr ""
 msgid "AiPowered|Monitor, manage, and customize AI features to ensure efficient utilization and alignment."
 msgstr ""
 
+msgid "AiPowered|Not enabled"
+msgstr ""
+
 msgid "AiPowered|Off by default"
 msgstr ""
 
@@ -5790,6 +5805,9 @@ msgid "AiPowered|On by default"
 msgstr ""
 
 msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
+msgstr ""
+
+msgid "AiPowered|Purchase Duo Pro seats"
 msgstr ""
 
 msgid "AiPowered|Seat assignment for GitLab Duo has moved"
@@ -5807,7 +5825,16 @@ msgstr ""
 msgid "AiPowered|Start date: %{startDate}"
 msgstr ""
 
+msgid "AiPowered|Tanuki AI icon"
+msgstr ""
+
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
+msgstr ""
+
+msgid "AiPowered|Unlock advanced AI-powered capabilities with premium tiers designed for your development needs."
+msgstr ""
+
+msgid "AiPowered|Upgrade to"
 msgstr ""
 
 msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
@@ -12963,6 +12990,9 @@ msgstr ""
 msgid "CiVariables|The value must have %{charsAmount} characters."
 msgstr ""
 
+msgid "CiVariables|There was a problem fetching the CI/CD settings."
+msgstr ""
+
 msgid "CiVariables|There was a problem fetching the pipeline variables default role."
 msgstr ""
 
@@ -13012,6 +13042,9 @@ msgid "CiVariables|Visible"
 msgstr ""
 
 msgid "CiVariables|What are pipeline variables?"
+msgstr ""
+
+msgid "CiVariables|You can add CI/CD variables below for last-minute configuration changes before starting the job."
 msgstr ""
 
 msgid "CiVariables|You can use CI/CD variables with the same name in different places, but the variables might overwrite each other. %{linkStart}What is the order of precedence for variables?%{linkEnd}"
@@ -16566,6 +16599,9 @@ msgstr ""
 msgid "Confidentiality"
 msgstr ""
 
+msgid "Confidentiality controls have moved to the issue actions menu (%{icon}) at the top of the page."
+msgstr ""
+
 msgid "Configuration help"
 msgstr ""
 
@@ -17191,9 +17227,6 @@ msgstr ""
 msgid "ContainerRegistry|Note: Any policy update will result in a change to the scheduled run date and time"
 msgstr ""
 
-msgid "ContainerRegistry|Now available for upgrade on self-managed instances. This upgraded registry supports online garbage collection, and has significant performance and reliability improvements."
-msgstr ""
-
 msgid "ContainerRegistry|Only users with at least this role can delete tags with a name that matches the protection rule."
 msgstr ""
 
@@ -17340,6 +17373,9 @@ msgstr ""
 msgid "ContainerRegistry|The %{linkStart}GitLab container registry%{linkEnd} is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects."
 msgstr ""
 
+msgid "ContainerRegistry|The %{linkStart}next-generation container registry%{linkEnd} is now available for upgrade on self-managed instances. This upgraded registry supports online garbage collection, and has significant performance and reliability improvements."
+msgstr ""
+
 msgid "ContainerRegistry|The cleanup policy timed out before it could delete all tags. An administrator can %{adminLinkStart}run cleanup now manually%{adminLinkEnd} or you can wait for the next scheduled run of the cleanup policy. %{docLinkStart}More information%{docLinkEnd}"
 msgstr ""
 
@@ -17353,9 +17389,6 @@ msgid "ContainerRegistry|The image repository could not be found."
 msgstr ""
 
 msgid "ContainerRegistry|The last tag related to this image was recently removed. This empty image and any associated data will be automatically removed as part of the regular Garbage Collection process. If you have any questions, contact your administrator."
-msgstr ""
-
-msgid "ContainerRegistry|The next-generation container registry is now available"
 msgstr ""
 
 msgid "ContainerRegistry|The requested image repository does not exist or has been deleted. If you think this is an error, try refreshing the page."
@@ -23032,9 +23065,6 @@ msgstr ""
 msgid "DuoCodeReview|Can't access the merge request. When SAML single sign-on is enabled on a group or its parent, Duo Code Reviews can't be requested from the API. Request a review from the GitLab UI instead."
 msgstr ""
 
-msgid "DuoCodeReview|GitLab Duo Code Review"
-msgstr ""
-
 msgid "DuoCodeReview|Hey :wave: I'm reviewing your merge request now. I will let you know when I'm finished."
 msgstr ""
 
@@ -28239,9 +28269,6 @@ msgid "GithubImporter|Release %{tag} attachment"
 msgstr ""
 
 msgid "GithubImporter|Release attachments"
-msgstr ""
-
-msgid "GithubImporter|Something went wrong while fetching GitHub organizations."
 msgstr ""
 
 msgid "GithubImporter|Your import of GitHub gists into GitLab snippets is complete."
@@ -35355,9 +35382,6 @@ msgid "Last 24 hours"
 msgstr ""
 
 msgid "Last Accessed On"
-msgstr ""
-
-msgid "Last GitLab Duo activity"
 msgstr ""
 
 msgid "Last GitLab activity"
@@ -47638,9 +47662,6 @@ msgstr ""
 msgid "ProjectSettings|Enable \"Delete source branch\" option by default"
 msgstr ""
 
-msgid "ProjectSettings|Enable automatic reviews by GitLab Duo"
-msgstr ""
-
 msgid "ProjectSettings|Enable email notifications"
 msgstr ""
 
@@ -47708,9 +47729,6 @@ msgid "ProjectSettings|Git Large File Storage (LFS)"
 msgstr ""
 
 msgid "ProjectSettings|GitLab Duo"
-msgstr ""
-
-msgid "ProjectSettings|GitLab Duo reviews new merge requests immediately, and when a draft is marked ready."
 msgstr ""
 
 msgid "ProjectSettings|Global"
@@ -51652,6 +51670,9 @@ msgstr ""
 msgid "Runners|Date range limited to %{dateRange} days"
 msgstr ""
 
+msgid "Runners|Delete"
+msgstr ""
+
 msgid "Runners|Delete %d runner"
 msgid_plural "Runners|Delete %d runners"
 msgstr[0] ""
@@ -52347,9 +52368,6 @@ msgid "Runners|To install Runner in Kubernetes follow the instructions described
 msgstr ""
 
 msgid "Runners|To install Runner in a container follow the instructions described in the GitLab documentation"
-msgstr ""
-
-msgid "Runners|To move to the next step, add at least one tag and/or enable the runner to pick up untagged jobs."
 msgstr ""
 
 msgid "Runners|To register new runners, contact your administrator."
@@ -53688,19 +53706,10 @@ msgstr ""
 msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
 msgstr ""
 
-msgid "Secrets|Are you sure you want to delete secret %{secretName}? This action cannot be undone, and the secret cannot be recovered."
-msgstr ""
-
 msgid "Secrets|Created"
 msgstr ""
 
 msgid "Secrets|Delete"
-msgstr ""
-
-msgid "Secrets|Delete Secret"
-msgstr ""
-
-msgid "Secrets|Delete secret"
 msgstr ""
 
 msgid "Secrets|Description must be 200 characters or less."
@@ -53754,9 +53763,6 @@ msgstr ""
 msgid "Secrets|Rotation reminder"
 msgstr ""
 
-msgid "Secrets|Secret %{secretName} has been deleted."
-msgstr ""
-
 msgid "Secrets|Secrets"
 msgstr ""
 
@@ -53779,9 +53785,6 @@ msgid "Secrets|Stored secrets"
 msgstr ""
 
 msgid "Secrets|The name should be unique within this project."
-msgstr ""
-
-msgid "Secrets|To confirm, enter %{secretName}:"
 msgstr ""
 
 msgid "Secrets|Use the Secrets Manager to store your sensitive credentials, and then safely use them in your processes."
@@ -55010,9 +55013,6 @@ msgid "SecurityOrchestration|Security policy project will be unlinked soon"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "SecurityOrchestration|Select a cadence"
 msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
@@ -59856,6 +59856,12 @@ msgstr ""
 msgid "TargetedMessages|Failed to assign namespaces due to error processing CSV: %{error_message}"
 msgstr ""
 
+msgid "TargetedMessages|Failed to create targeted message: %{error_message}"
+msgstr ""
+
+msgid "TargetedMessages|Failed to update targeted message: %{error_message}"
+msgstr ""
+
 msgid "TargetedMessages|New targeted message"
 msgstr ""
 
@@ -59868,19 +59874,13 @@ msgstr ""
 msgid "TargetedMessages|Targeted message was successfully created."
 msgstr ""
 
-msgid "TargetedMessages|Targeted message was successfully created. But %{invalid_namespace_ids_message}"
-msgstr ""
-
 msgid "TargetedMessages|Targeted message was successfully updated."
 msgstr ""
 
-msgid "TargetedMessages|Targeted message was successfully updated. But %{invalid_namespace_ids_message}"
+msgid "TargetedMessages|The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
 msgstr ""
 
 msgid "TargetedMessages|Upload a csv file for targeted namespaces"
-msgstr ""
-
-msgid "TargetedMessages|the following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
 msgstr ""
 
 msgid "Task"
@@ -61812,9 +61812,6 @@ msgid "This job does not run automatically and must be started manually, but you
 msgstr ""
 
 msgid "This job does not start automatically and must be started manually."
-msgstr ""
-
-msgid "This job does not start automatically and must be started manually. You can add CI/CD variables below for last-minute configuration changes before starting the job."
 msgstr ""
 
 msgid "This job has been canceled"
@@ -64737,7 +64734,16 @@ msgstr ""
 msgid "UsageQuota|Excess storage usage"
 msgstr ""
 
+msgid "UsageQuota|Filter by runner"
+msgstr ""
+
+msgid "UsageQuota|Filter chart by year"
+msgstr ""
+
 msgid "UsageQuota|Filter charts by year"
+msgstr ""
+
+msgid "UsageQuota|Filter list by month"
 msgstr ""
 
 msgid "UsageQuota|Filter projects data by month"
@@ -68803,6 +68809,9 @@ msgstr ""
 msgid "WorkItem|Options:"
 msgstr ""
 
+msgid "WorkItem|Parent"
+msgstr ""
+
 msgid "WorkItem|Parent item type %{parentWorkItemType} is not supported on %{workItemType}. Remove the parent item to change type."
 msgstr ""
 
@@ -68951,9 +68960,6 @@ msgid "WorkItem|Something went wrong when trying to create a child. Please try a
 msgstr ""
 
 msgid "WorkItem|Something went wrong when trying to link a item. Please try again."
-msgstr ""
-
-msgid "WorkItem|Something went wrong while bulk editing."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while copying the %{workItemType} email address. Please try again."
