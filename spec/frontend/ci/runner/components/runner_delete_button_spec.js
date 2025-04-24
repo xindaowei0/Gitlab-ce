@@ -113,8 +113,8 @@ describe('RunnerDeleteButton', () => {
       expect(findBtn().text()).toBe('');
     });
 
-    it('Displays remove icon', () => {
-      expect(findBtn().props('icon')).toBe('remove');
+    it('Displays "x" icon', () => {
+      expect(findBtn().props('icon')).toBe('close');
       expect(findBtn().classes('btn-icon')).toBe(true);
     });
 
