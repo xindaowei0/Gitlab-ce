@@ -369,7 +369,11 @@ export default {
               :show-web-ide-button="showWebIdeButton"
               :show-gitpod-button="isGitpodEnabledForInstance"
             />
-            <repository-overflow-menu v-if="comparePath" />
+            <repository-overflow-menu
+              :full-path="projectPath"
+              :path="currentPath"
+              :current-ref="currentRef"
+            />
           </div>
           <template v-else>
             <code-dropdown
@@ -392,13 +396,20 @@ export default {
                 :http-url="httpUrl"
                 :kerberos-url="kerberosUrl"
               />
-              <repository-overflow-menu v-if="comparePath" />
+              <repository-overflow-menu
+                :full-path="projectPath"
+                :path="currentPath"
+                :current-ref="currentRef"
+              />
             </div>
           </template>
         </div>
         <repository-overflow-menu
-          v-if="comparePath && !showCompactCodeDropdown"
+          v-if="!showCompactCodeDropdown"
           class="gl-hidden sm:gl-inline-flex"
+          :full-path="projectPath"
+          :path="currentPath"
+          :current-ref="currentRef"
         />
       </div>
 
