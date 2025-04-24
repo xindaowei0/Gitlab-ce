@@ -1,0 +1,22 @@
+---
+description: Repository file viewer limit exceeded
+internal_events: true
+action: repository_file_limit_exceeded
+identifiers:
+  - project
+  - namespace
+  - user
+additional_properties:
+  label:
+    description: File type
+  property:
+    description: File size
+product_group: source_code
+product_categories:
+  - source_code_management
+milestone: '18.0'
+introduced_by_url: TODO
+tiers:
+  - free
+  - premium
+  - ultimate
