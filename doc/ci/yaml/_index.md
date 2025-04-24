@@ -1869,7 +1869,7 @@ cache-job:
 
 ##### `cache:key:files`
 
-Use the `cache:key:files` keyword to generate a new key when files matching either of the defined paths or patterns
+Use the `cache:key:files` keyword to generate a new key when one or two specific files
 change. `cache:key:files` lets you reuse some caches, and rebuild them less often,
 which speeds up subsequent pipeline runs.
 
@@ -1878,7 +1878,7 @@ which speeds up subsequent pipeline runs.
 
 **Supported values**:
 
-- An array of up to two file paths or patterns.
+- An array of one or two file paths.
 
 CI/CD variables are not supported.
 
@@ -1909,8 +1909,6 @@ use the new cache, instead of rebuilding the dependencies.
 - The cache `key` is a SHA computed from the most recent commits
   that changed each listed file.
   If neither file is changed in any commits, the fallback key is `default`.
-- Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
-  exists to increase the number of paths or patterns allowed for a cache key.
 
 ##### `cache:key:prefix`
 
@@ -3366,8 +3364,8 @@ build_job:
 
 #### `needs:pipeline:job`
 
-A [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines) can download artifacts from a
-successfully finished job in its parent pipeline or another child pipeline in the same parent-child pipeline hierarchy.
+A [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines) can download artifacts from a job in
+its parent pipeline or another child pipeline in the same parent-child pipeline hierarchy.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -3381,10 +3379,6 @@ successfully finished job in its parent pipeline or another child pipeline in th
 - Parent pipeline (`.gitlab-ci.yml`):
 
   ```yaml
-  stages:
-    - build
-    - test
-
   create-artifact:
     stage: build
     script: echo "sample artifact" > artifact.txt
@@ -3414,8 +3408,6 @@ In this example, the `create-artifact` job in the parent pipeline creates some a
 The `child-pipeline` job triggers a child pipeline, and passes the `CI_PIPELINE_ID`
 variable to the child pipeline as a new `PARENT_PIPELINE_ID` variable. The child pipeline
 can use that variable in `needs:pipeline` to download artifacts from the parent pipeline.
-Having the `create-artifact` and `child-pipeline` jobs in subsequent stages ensures that
-the `use-artifact` job only executes when `create-artifact` has successfully finished.
 
 **Additional details**:
 
@@ -3424,9 +3416,6 @@ the `use-artifact` job only executes when `create-artifact` has successfully fin
 - You cannot use `needs:pipeline:job` in a [trigger job](#trigger), or to fetch artifacts
   from a [multi-project pipeline](../pipelines/downstream_pipelines.md#multi-project-pipelines).
   To fetch artifacts from a multi-project pipeline use [`needs:project`](#needsproject).
-- The job listed in `needs:pipeline:job` must complete with a status of `success`
-  or the artifacts can't be fetched. [Issue 367229](https://gitlab.com/gitlab-org/gitlab/-/issues/367229)
-  proposes to allow fetching artifacts from any job with artifacts.
 
 #### `needs:optional`
 
@@ -4153,7 +4142,7 @@ job:
   You can use CI/CD variables to define the description, but some shells
   [use different syntax](../variables/_index.md#use-cicd-variables-in-job-scripts)
   to reference variables. Similarly, some shells might require special characters
-  to be escaped. For example, backticks (`` ` ``) might need to be escaped with a backslash (` \ `).
+  to be escaped. For example, backticks (`` ` ``) might need to be escaped with a backslash (<code>&#92;</code>).
 
 #### `release:ref`
 
@@ -5346,7 +5335,7 @@ In this example, GitLab launches two containers for the job:
 
 - A Ruby container that runs the `script` commands.
 - A PostgreSQL container. The `script` commands in the Ruby container can connect to
-  the PostgreSQL database at the `db-postgres` hostname.
+  the PostgreSQL database at the `db-postgrest` hostname.
 
 **Related topics**:
 

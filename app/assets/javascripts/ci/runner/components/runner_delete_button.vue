@@ -33,7 +33,7 @@ export default {
     },
     icon() {
       if (this.compact) {
-        return 'remove';
+        return 'close';
       }
       return '';
     },

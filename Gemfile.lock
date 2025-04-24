@@ -171,6 +171,14 @@ PATH
       grpc
 
 PATH
+  remote: vendor/gems/graphql
+  specs:
+    graphql (2.4.11)
+      base64
+      fiber-storage
+      logger
+
+PATH
   remote: vendor/gems/mail-smtp_pool
   specs:
     mail-smtp_pool (0.1.0)
@@ -360,12 +368,12 @@ GEM
       aws-sigv4 (~> 1.5)
     aws-sigv4 (1.9.1)
       aws-eventstream (~> 1, >= 1.0.2)
-    axe-core-api (4.10.3)
+    axe-core-api (4.10.2)
       dumb_delegator
       ostruct
       virtus
-    axe-core-rspec (4.10.3)
-      axe-core-api (= 4.10.3)
+    axe-core-rspec (4.10.2)
+      axe-core-api (= 4.10.2)
       dumb_delegator
       ostruct
       virtus
@@ -445,7 +453,7 @@ GEM
     colored2 (3.1.2)
     commonmarker (0.23.11)
     concurrent-ruby (1.2.3)
-    connection_pool (2.5.2)
+    connection_pool (2.5.0)
     console (1.29.2)
       fiber-annotation
       fiber-local (~> 1.1)
@@ -571,6 +579,7 @@ GEM
       zeitwerk (~> 2.6)
     dumb_delegator (1.0.0)
     duo_api (1.4.0)
+    e2mmap (0.1.0)
     ed25519 (1.3.0)
     elasticsearch (7.17.11)
       elasticsearch-api (= 7.17.11)
@@ -692,7 +701,7 @@ GEM
       multi_json (~> 1.10)
     fog-local (0.8.0)
       fog-core (>= 1.27, < 3.0)
-    fog-xml (0.1.5)
+    fog-xml (0.1.3)
       fog-core
       nokogiri (>= 1.5.11, < 2.0.0)
     formatador (0.2.5)
@@ -733,7 +742,7 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.6)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (1.9.0)
+    gitlab-cloud-connector (1.6.0)
       activesupport (~> 7.0)
       jwt (~> 2.9.3)
     gitlab-dangerfiles (4.8.1)
@@ -754,7 +763,7 @@ GEM
       nokogiri (~> 1, >= 1.10.8)
     gitlab-glfm-markdown (0.0.29)
       rb_sys (~> 0.9.109)
-    gitlab-kas-grpc (17.10.4)
+    gitlab-kas-grpc (17.9.1)
       grpc (~> 1.0)
     gitlab-labkit (0.37.0)
       actionpack (>= 5.0.0, < 8.1.0)
@@ -805,8 +814,8 @@ GEM
       omniauth (>= 1.3, < 3)
       pyu-ruby-sasl (>= 0.0.3.3, < 0.1)
       rubyntlm (~> 0.5)
-    gitlab_quality-test_tooling (2.10.0)
-      activesupport (>= 7.0, < 7.3)
+    gitlab_quality-test_tooling (2.8.0)
+      activesupport (>= 7.0, < 7.2)
       amatch (~> 0.4.1)
       fog-google (~> 1.24, >= 1.24.1)
       gitlab (>= 4.19, < 6.0)
@@ -905,7 +914,7 @@ GEM
       google-protobuf (~> 3.14)
       googleapis-common-protos-types (~> 1.2)
       grpc (~> 1.27)
-    googleapis-common-protos-types (1.19.0)
+    googleapis-common-protos-types (1.18.0)
       google-protobuf (>= 3.18, < 5.a)
     googleauth (1.8.1)
       faraday (>= 0.17.3, < 3.a)
@@ -940,10 +949,6 @@ GEM
       grape
       rack
     graphlyte (1.0.0)
-    graphql (2.4.13)
-      base64
-      fiber-storage
-      logger
     graphql-docs (5.0.0)
       commonmarker (~> 0.23, >= 0.23.6)
       escape_utils (~> 1.2)
@@ -1038,7 +1043,7 @@ GEM
     jaeger-client (1.1.0)
       opentracing (~> 0.3)
       thrift
-    jaro_winkler (1.6.0)
+    jaro_winkler (1.5.6)
     jira-ruby (2.3.0)
       activesupport
       atlassian-jwt
@@ -1227,7 +1232,6 @@ GEM
       rack (>= 1.2, < 4)
       snaky_hash (~> 2.0)
       version_gem (~> 1.1)
-    observer (0.1.2)
     octokit (9.2.0)
       faraday (>= 1, < 3)
       sawyer (~> 0.9)
@@ -1444,7 +1448,6 @@ GEM
     parslet (1.8.2)
     pastel (0.8.0)
       tty-color (~> 0.5)
-    pdf-core (0.10.0)
     peek (1.1.0)
       railties (>= 4.0.0)
     pg (1.5.9)
@@ -1452,15 +1455,6 @@ GEM
       google-protobuf (>= 3.25.3)
     plist (3.7.0)
     png_quantizator (0.2.1)
-    prawn (2.5.0)
-      matrix (~> 0.4)
-      pdf-core (~> 0.10.0)
-      ttfunk (~> 1.8)
-    prawn-svg (0.37.0)
-      css_parser (~> 1.6)
-      matrix (~> 0.4.2)
-      prawn (>= 0.11.1, < 3)
-      rexml (>= 3.3.9, < 4)
     premailer (1.23.0)
       addressable
       css_parser (>= 1.12.0)
@@ -1615,7 +1609,7 @@ GEM
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
     retriable (3.1.2)
-    reverse_markdown (2.1.1)
+    reverse_markdown (1.4.0)
       nokogiri
     rexml (3.4.1)
     rinku (2.0.0)
@@ -1794,27 +1788,21 @@ GEM
       hashie
       version_gem (~> 1.1)
     snowplow-tracker (0.8.0)
-    solargraph (0.54.0)
+    solargraph (0.47.2)
       backport (~> 1.2)
       benchmark
-      bundler (~> 2.0)
+      bundler (>= 1.17.2)
       diff-lcs (~> 1.4)
-      jaro_winkler (~> 1.6)
+      e2mmap
+      jaro_winkler (~> 1.5)
       kramdown (~> 2.3)
       kramdown-parser-gfm (~> 1.1)
-      logger (~> 1.6)
-      observer (~> 0.1)
-      ostruct (~> 0.6)
       parser (~> 3.0)
-      rbs (~> 3.3)
-      reverse_markdown (>= 2.0, < 4)
-      rubocop (~> 1.38)
+      reverse_markdown (>= 1.0.5, < 3)
+      rubocop (>= 0.52)
       thor (~> 1.0)
       tilt (~> 2.0)
       yard (~> 0.9, >= 0.9.24)
-      yard-solargraph (~> 0.1)
-    solargraph-rspec (0.5.1)
-      solargraph (~> 0.52, >= 0.52.0)
     sorbet-runtime (0.5.11647)
     spamcheck (1.3.3)
       grpc (~> 1.63)
@@ -1902,8 +1890,6 @@ GEM
     truncato (0.7.13)
       htmlentities (~> 4.3.1)
       nokogiri (>= 1.7.0, <= 2.0)
-    ttfunk (1.8.0)
-      bigdecimal (~> 3.1)
     tty-color (0.6.0)
     tty-command (0.10.1)
       pastel (~> 0.8)
@@ -2014,8 +2000,6 @@ GEM
       nokogiri (~> 1.8)
     yajl-ruby (1.4.3)
     yard (0.9.37)
-    yard-solargraph (0.1.0)
-      yard (~> 0.9)
     zeitwerk (2.6.7)
 
 PLATFORMS
@@ -2131,7 +2115,7 @@ DEPENDENCIES
   gitlab-glfm-markdown (~> 0.0.29)
   gitlab-housekeeper!
   gitlab-http!
-  gitlab-kas-grpc (~> 17.10.4)
+  gitlab-kas-grpc (~> 17.9.0.pre.rc2)
   gitlab-labkit (~> 0.37.0)
   gitlab-license (~> 2.6)
   gitlab-mail_room (~> 0.0.24)
@@ -2150,7 +2134,7 @@ DEPENDENCIES
   gitlab-utils!
   gitlab_chronic_duration (~> 0.12)
   gitlab_omniauth-ldap (~> 2.2.0)
-  gitlab_quality-test_tooling (~> 2.10.0)
+  gitlab_quality-test_tooling (~> 2.8.0)
   gon (~> 6.4.0)
   google-apis-androidpublisher_v3 (~> 0.34.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)
@@ -2176,7 +2160,7 @@ DEPENDENCIES
   grape-swagger-entity (~> 0.5.5)
   grape_logging (~> 1.8, >= 1.8.4)
   graphlyte (~> 1.0.0)
-  graphql (= 2.4.13)
+  graphql (= 2.4.11)!
   graphql-docs (~> 5.0.0)
   grpc (= 1.63.0)
   gssapi (~> 1.3.1)
@@ -2285,8 +2269,6 @@ DEPENDENCIES
   pg (~> 1.5.6)
   pg_query (~> 6.1.0)
   png_quantizator (~> 0.2.1)
-  prawn
-  prawn-svg
   premailer-rails (~> 1.12.0)
   prometheus-client-mmap (~> 1.2.8)
   pry-byebug
@@ -2349,8 +2331,7 @@ DEPENDENCIES
   simplecov-lcov (~> 0.8.0)
   slack-messenger (~> 2.3.5)
   snowplow-tracker (~> 0.8.0)
-  solargraph (~> 0.54.0)
-  solargraph-rspec (~> 0.5.1)
+  solargraph (~> 0.47.2)
   spamcheck (~> 1.3.0)
   spring (~> 4.3.0)
   spring-commands-rspec (~> 1.0.4)

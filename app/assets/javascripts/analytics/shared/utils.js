@@ -147,6 +147,27 @@ export const rawMetricToMetricTile = (metric) => {
 };
 
 /**
+ * Generates a URL link to the analytics dashboard list based on the
+ * namespace path passed into the method.
+ *
+ * @param {String} namespacePath - Path of the specified namespace
+ * @param {Boolean} isProjectNamespace
+ * @returns a URL or blank string if there is no namespacePath set
+ */
+export const generateAnalyticsDashboardsLink = (
+  namespacePath = null,
+  isProjectNamespace = false,
+) => {
+  if (!namespacePath) return '';
+
+  const dashboardsSlug = '/-/analytics/dashboards';
+  const formattedNamespacePath = isProjectNamespace ? namespacePath : `groups/${namespacePath}`;
+  const segments = [gon.relative_url_root || '', '/', formattedNamespacePath, dashboardsSlug];
+
+  return joinPaths(...segments);
+};
+
+/**
  * Generates a URL link to the VSD dashboard based on the
  * namespace path passed into the method.
  *
@@ -157,15 +178,13 @@ export const rawMetricToMetricTile = (metric) => {
 export const generateValueStreamsDashboardLink = (
   namespacePath = null,
   isProjectNamespace = false,
-) => {
-  if (!namespacePath) return '';
-
-  const dashboardsSlug = '/-/analytics/dashboards/value_streams_dashboard';
-  const formattedNamespacePath = isProjectNamespace ? namespacePath : `groups/${namespacePath}`;
-  const segments = [gon.relative_url_root || '', '/', formattedNamespacePath, dashboardsSlug];
-
-  return joinPaths(...segments);
-};
+) =>
+  namespacePath
+    ? joinPaths(
+        generateAnalyticsDashboardsLink(namespacePath, isProjectNamespace),
+        'value_streams_dashboard',
+      )
+    : '';
 
 /**
  * Extracts the relevant feature and license flags needed for VSA

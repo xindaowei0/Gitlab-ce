@@ -13,6 +13,7 @@ class Projects::PipelinesController < Projects::ApplicationController
 
   before_action only: [:charts] do
     push_frontend_feature_flag(:ci_improved_project_pipeline_analytics, project)
+    push_frontend_feature_flag(:dora_metrics_dashboard, project)
   end
 
   before_action only: [:show] do

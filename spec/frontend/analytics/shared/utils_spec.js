@@ -2,6 +2,7 @@ import {
   extractFilterQueryParameters,
   extractPaginationQueryParameters,
   filterBySearchTerm,
+  generateAnalyticsDashboardsLink,
   generateValueStreamsDashboardLink,
   getDataZoomOption,
   overviewMetricsRequestParams,
@@ -179,6 +180,34 @@ describe('getDataZoomOption', () => {
   });
 });
 
+describe('generateAnalyticsDashboardsLink', () => {
+  it.each`
+    namespacePath                | isProjectNamespace | result
+    ${''}                        | ${null}            | ${''}
+    ${'fake-group'}              | ${false}           | ${'/groups/fake-group/-/analytics/dashboards'}
+    ${'fake-group/fake-project'} | ${true}            | ${'/fake-group/fake-project/-/analytics/dashboards'}
+  `(
+    'generates the link when namespacePath=$namespacePath and isProjectNamespace=$isProjectNamespace',
+    ({ namespacePath, isProjectNamespace, result }) => {
+      expect(generateAnalyticsDashboardsLink(namespacePath, isProjectNamespace)).toBe(result);
+    },
+  );
+
+  describe('with a relative url root set', () => {
+    beforeEach(() => {
+      gon.relative_url_root = '/foobar';
+    });
+
+    it.each`
+      namespacePath                | isProjectNamespace | result
+      ${'fake-group'}              | ${false}           | ${'/foobar/groups/fake-group/-/analytics/dashboards'}
+      ${'fake-group/fake-project'} | ${true}            | ${'/foobar/fake-group/fake-project/-/analytics/dashboards'}
+    `('includes a relative path if one is set', ({ namespacePath, isProjectNamespace, result }) => {
+      expect(generateAnalyticsDashboardsLink(namespacePath, isProjectNamespace)).toBe(result);
+    });
+  });
+});
+
 describe('generateValueStreamsDashboardLink', () => {
   it.each`
     namespacePath                | isProjectNamespace | result
@@ -186,7 +215,7 @@ describe('generateValueStreamsDashboardLink', () => {
     ${'fake-group'}              | ${false}           | ${'/groups/fake-group/-/analytics/dashboards/value_streams_dashboard'}
     ${'fake-group/fake-project'} | ${true}            | ${'/fake-group/fake-project/-/analytics/dashboards/value_streams_dashboard'}
   `(
-    'generates the dashboard link when namespacePath=namespacePath and isProjectNamespace=$isProjectNamespace',
+    'generates the dashboard link when namespacePath=$namespacePath and isProjectNamespace=$isProjectNamespace',
     ({ namespacePath, isProjectNamespace, result }) => {
       expect(generateValueStreamsDashboardLink(namespacePath, isProjectNamespace)).toBe(result);
     },

@@ -100,19 +100,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     end
   end
 
-  shared_examples 'API that accepts active parameter for GroupFinder' do
-    [nil, true, false].each do |active_value|
-      it "passes #{active_value.inspect} active parameter to the GroupsFinder" do
-        params = { active: active_value }
-
-        expect(GroupsFinder).to receive(:new)
-          .with(user1, hash_including(active: active_value)).and_call_original
-
-        get api('/groups', user1), params: params
-      end
-    end
-  end
-
   describe "GET /groups" do
     shared_examples 'groups list N+1' do
       it 'avoids N+1 queries', :use_sql_query_cache do
@@ -615,8 +602,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(response_groups).to match_array([group1.id, subgroup1.id])
       end
     end
-
-    it_behaves_like 'API that accepts active parameter for GroupFinder'
   end
 
   describe "GET /groups/:id" do
@@ -1031,31 +1016,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
           expect(json_response).not_to have_key 'marked_for_deletion_on'
         end
-      end
-    end
-
-    context 'when using the marked_for_deletion_on filter' do
-      let_it_be(:group_with_deletion_on) { create(:group_with_deletion_schedule, name: "group_with_deletion_on", marked_for_deletion_on: Date.parse('2024-01-01'), owners: user1) }
-      let_it_be(:group_without_deletion) { create(:group, name: "group_without_deletion", owners: user1) }
-      let(:response_groups) { json_response.map { |group| group['id'] } }
-
-      it 'returns groups marked for deletion on the specified date' do
-        get api("/groups", user1), params: { marked_for_deletion_on: Date.parse('2024-01-01') }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(response_groups).to contain_exactly(group_with_deletion_on.id)
-        expect(json_response.map { |group| group["marked_for_deletion_on"] }).to contain_exactly(Date.parse('2024-01-01').iso8601)
-      end
-
-      it 'returns all groups when marked_for_deletion_on is not specified' do
-        get api("/groups", user1)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(response_groups).to contain_exactly(group1.id, group_with_deletion_on.id, group_without_deletion.id)
       end
     end
   end
@@ -2831,8 +2791,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       let(:parent) { group1 }
       let(:endpoint) { api("/groups/#{group1.id}/subgroups", user1) }
     end
-
-    it_behaves_like 'API that accepts active parameter for GroupFinder'
   end
 
   describe 'GET /groups/:id/descendant_groups' do
@@ -2976,8 +2934,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       let(:parent) { group1 }
       let(:endpoint) { api("/groups/#{group1.id}/descendant_groups", user1) }
     end
-
-    it_behaves_like 'API that accepts active parameter for GroupFinder'
   end
 
   describe "POST /groups" do
