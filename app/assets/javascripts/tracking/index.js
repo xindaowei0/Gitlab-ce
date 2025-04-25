@@ -19,7 +19,11 @@ export function initUserTracking() {
     return;
   }
 
-  const opts = { ...DEFAULT_SNOWPLOW_OPTIONS, ...window.snowplowOptions };
+  const opts = {
+    ...DEFAULT_SNOWPLOW_OPTIONS,
+    ...window.snowplowOptions,
+    ...{ hostname: window.location.hostname, postPath: '/-/collect-events' },
+  };
   window.snowplow('newTracker', opts.namespace, opts.hostname, opts);
 
   document.dispatchEvent(new Event('SnowplowInitialized'));
