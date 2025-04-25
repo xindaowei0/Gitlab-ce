@@ -3314,19 +3314,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    context 'with maintainer' do
-      let(:current_user) { maintainer }
-
-      it { is_expected.to be_allowed(:register_project_runners) }
-
-      context 'with registration tokens disabled' do
-        let(:allow_runner_registration_token) { false }
-
-        it { is_expected.to be_disallowed(:register_project_runners) }
-      end
-    end
-
-    %w[anonymous non_member guest planner reporter developer].each do |role|
+    %w[anonymous non_member guest planner reporter developer maintainer].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
@@ -3386,13 +3374,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    context 'with maintainer' do
-      let(:current_user) { maintainer }
-
-      it { is_expected.to be_allowed(:create_runner) }
-    end
-
-    %w[anonymous guest planner reporter developer].each do |role|
+    %w[anonymous guest planner reporter developer maintainer].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
@@ -3420,13 +3402,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       it { is_expected.to be_allowed(:create_runner) }
     end
 
-    context 'with maintainer' do
-      let(:current_user) { maintainer }
-
-      it { is_expected.to be_allowed(:create_runner) }
-    end
-
-    %w[anonymous guest planner reporter developer].each do |role|
+    %w[anonymous guest planner reporter developer maintainer].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 

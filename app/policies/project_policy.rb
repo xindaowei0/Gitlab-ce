@@ -364,6 +364,9 @@ class ProjectPolicy < BasePolicy
     enable :add_catalog_resource
 
     enable :destroy_pipeline
+
+    enable :register_project_runners
+    enable :create_runner
   end
 
   rule { can?(:guest_access) }.policy do
@@ -639,8 +642,6 @@ class ProjectPolicy < BasePolicy
     enable :update_freeze_period
     enable :destroy_freeze_period
     enable :admin_feature_flags_client
-    enable :register_project_runners
-    enable :create_runner
     enable :admin_project_runners
     enable :read_project_runners
     enable :read_runners_registration_token
