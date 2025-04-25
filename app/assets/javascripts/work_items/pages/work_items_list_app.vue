@@ -99,6 +99,7 @@ import {
 } from '../constants';
 import getWorkItemStateCountsQuery from '../graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from '../graphql/list/get_work_items.query.graphql';
+import getWorkItemsSlimQuery from '../graphql/list/get_work_items_slim.query.graphql';
 import workItemBulkUpdateMutation from '../graphql/list/work_item_bulk_update.mutation.graphql';
 import workItemParent from '../graphql/list/work_item_parent.query.graphql';
 import { sortOptions, urlSortParams } from './list/constants';
@@ -158,11 +159,6 @@ export default {
       required: false,
       default: 0,
     },
-    eeEpicListQuery: {
-      type: Object,
-      required: false,
-      default: null,
-    },
     withTabs: {
       type: Boolean,
       required: false,
@@ -193,7 +189,8 @@ export default {
       showBulkEditSidebar: false,
       sortKey: CREATED_DESC,
       state: STATUS_OPEN,
-      workItems: [],
+      workItemsFull: [],
+      workItemsSlim: [],
       workItemStateCounts: {},
       activeItem: null,
       isRefetching: false,
@@ -203,9 +200,41 @@ export default {
     };
   },
   apollo: {
-    workItems: {
+    workItemsFull: {
       query() {
-        return this.isEpicsList && this.eeEpicListQuery ? this.eeEpicListQuery : getWorkItemsQuery;
+        return getWorkItemsQuery;
+      },
+      variables() {
+        return this.queryVariables;
+      },
+      update(data) {
+        return data?.[this.namespace].workItems.nodes ?? [];
+      },
+      skip() {
+        return isEmpty(this.pageParams);
+      },
+      result({ data }) {
+        this.pageInfo = data?.[this.namespace].workItems.pageInfo ?? {};
+
+        if (data?.[this.namespace]) {
+          document.title = this.calculateDocumentTitle(data);
+        }
+        if (!this.withTabs) {
+          this.hasAnyIssues = Boolean(data?.[this.namespace].workItems.nodes);
+          this.isInitialLoadComplete = true;
+        }
+        this.checkDrawerParams();
+      },
+      error(error) {
+        this.error = s__(
+          'WorkItem|Something went wrong when fetching work items. Please try again.',
+        );
+        Sentry.captureException(error);
+      },
+    },
+    workItemsSlim: {
+      query() {
+        return getWorkItemsSlimQuery;
       },
       variables() {
         return this.queryVariables;
@@ -276,6 +305,12 @@ export default {
     },
   },
   computed: {
+    workItems() {
+      if (this.workItemsFull.length > 0) {
+        return this.workItemsFull;
+      }
+      return this.workItemsSlim;
+    },
     isItemSelected() {
       return !isEmpty(this.activeItem);
     },
@@ -326,7 +361,7 @@ export default {
       return Boolean(this.searchQuery);
     },
     isLoading() {
-      return this.$apollo.queries.workItems.loading && !this.isRefetching;
+      return this.$apollo.queries.workItemsSlim.loading && !this.isRefetching;
     },
     isOpenTab() {
       return this.state === STATUS_OPEN;
@@ -617,13 +652,16 @@ export default {
       if (!this.hasAnyIssues) {
         this.isInitialLoadComplete = false;
       }
-      this.$apollo.queries.workItems.refetch();
+      this.$apollo.queries.workItemsSlim.refetch();
     },
     $route(newValue, oldValue) {
       if (newValue.fullPath !== oldValue.fullPath) {
         this.updateData(getParameterByName(PARAM_SORT));
       }
-      if (newValue.query[DETAIL_VIEW_QUERY_PARAM_NAME] && !this.$apollo.queries.workItems.loading) {
+      if (
+        newValue.query[DETAIL_VIEW_QUERY_PARAM_NAME] &&
+        !this.$apollo.queries.workItemsSlim.loading
+      ) {
         this.checkDrawerParams();
       } else {
         this.activeItem = null;
@@ -813,7 +851,7 @@ export default {
     },
     async refetchItems() {
       this.isRefetching = true;
-      await this.$apollo.queries.workItems.refetch();
+      await this.$apollo.queries.workItemsSlim.refetch();
       this.isRefetching = false;
     },
     updateData(sort) {
@@ -890,7 +928,7 @@ export default {
     },
     handleWorkItemCreated() {
       this.isInitialLoadComplete = false;
-      this.$apollo.queries.workItems.refetch();
+      this.$apollo.queries.workItemsSlim.refetch();
       this.$apollo.queries.workItemStateCounts.refetch();
     },
   },
