@@ -6,7 +6,6 @@ class ApplicationSetting < ApplicationRecord
   include TokenAuthenticatable
   include ChronicDurationAttribute
   include Sanitizable
-  include Gitlab::EncryptedAttribute
 
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
@@ -633,7 +632,6 @@ class ApplicationSetting < ApplicationRecord
       :downstream_pipeline_trigger_limit_per_project_user_sha,
       :gitlab_shell_operation_limit,
       :group_api_limit,
-      :group_archive_unarchive_api_limit,
       :group_invited_groups_api_limit,
       :group_projects_api_limit,
       :group_shared_groups_api_limit,
@@ -679,12 +677,6 @@ class ApplicationSetting < ApplicationRecord
 
   attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
-
-  jsonb_accessor :group_settings,
-    top_level_group_creation_enabled: [:boolean, { default: true }]
-
-  validates :group_settings,
-    json_schema: { filename: "application_setting_group_settings" }
 
   jsonb_accessor :clickhouse,
     use_clickhouse_for_analytics: [:boolean, { default: false }]
@@ -855,14 +847,14 @@ class ApplicationSetting < ApplicationRecord
 
   attr_encrypted :asset_proxy_secret_key,
     mode: :per_attribute_iv,
-    key: :db_key_base_truncated,
+    key: Settings.attr_encrypted_db_key_base_truncated,
     algorithm: 'aes-256-cbc',
     insecure_mode: true
 
   private_class_method def self.encryption_options_base_32_aes_256_gcm
     {
       mode: :per_attribute_iv,
-      key: :db_key_base_32,
+      key: Settings.attr_encrypted_db_key_base_32,
       algorithm: 'aes-256-gcm',
       encode: true
     }
@@ -1098,7 +1090,6 @@ class ApplicationSetting < ApplicationRecord
       members_delete_limit: [:integer, { default: 60 }],
       create_organization_api_limit: [:integer, { default: 10 }],
       project_api_limit: [:integer, { default: 400 }],
-      group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
       user_contributed_projects_api_limit: [:integer, { default: 100 }],
