@@ -160,8 +160,12 @@ class WikiPage
       self.canonical_slug = wiki_page.slug
     end
 
-    def to_reference
-      canonical_slug
+    def gfm_reference(from = nil)
+      "wiki page #{to_reference(from)}"
+    end
+
+    def to_reference(_from = nil)
+      "[[#{canonical_slug}]]"
     end
 
     def reference_link_text
