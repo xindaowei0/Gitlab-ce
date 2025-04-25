@@ -6,10 +6,11 @@ import waitForPromises from 'helpers/wait_for_promises';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import {
+  NAME_TO_ENUM_MAP,
+  NAME_TO_ROUTE_MAP,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
-  WORK_ITEMS_TYPE_MAP,
 } from '~/work_items/constants';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
 
@@ -152,11 +153,11 @@ describe('CreateWorkItemModal', () => {
     expect(findCreateModal().props('visible')).toBe(false);
   });
 
-  for (const values of Object.values(WORK_ITEMS_TYPE_MAP)) {
-    it(`has link to new work item page in modal header for ${values.value}`, async () => {
-      createComponent({ preselectedWorkItemType: values.value });
+  for (const workItemType of Object.keys(NAME_TO_ENUM_MAP)) {
+    it(`has link to new work item page in modal header for ${workItemType}`, async () => {
+      createComponent({ preselectedWorkItemType: workItemType });
 
-      const routeParamName = values.routeParamName || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
+      const routeParamName = NAME_TO_ROUTE_MAP[workItemType] || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
 
       await waitForPromises();
 
