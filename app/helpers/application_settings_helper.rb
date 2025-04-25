@@ -76,29 +76,29 @@ module ApplicationSettingsHelper
     [
       form.gitlab_ui_checkbox_component(
         :global_search_block_anonymous_searches_enabled,
-        _("Restrict global search to authenticated users"),
+        _("Enable blocking of anonymous global search requests"),
         checkbox_options: {
           checked: @application_setting.global_search_block_anonymous_searches_enabled, multiple: false
         }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_issues_enabled,
-        _("Show issues in global search results"),
+        _("Enable issues tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_issues_enabled, multiple: false }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_merge_requests_enabled,
-        _("Show merge requests in global search results"),
+        _("Enable merge requests tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_merge_requests_enabled, multiple: false }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_snippet_titles_enabled,
-        _("Show snippets in global search results"),
+        _("Enable snippet tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_snippet_titles_enabled, multiple: false }
       ),
       form.gitlab_ui_checkbox_component(
         :global_search_users_enabled,
-        _("Show users in global search results"),
+        _("Enable users tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_users_enabled, multiple: false }
       )
     ]
@@ -466,7 +466,6 @@ module ApplicationSettingsHelper
       :throttle_protected_paths_enabled,
       :throttle_protected_paths_period_in_seconds,
       :throttle_protected_paths_requests_per_period,
-      :top_level_group_creation_enabled,
       :protected_paths_raw,
       :protected_paths_for_get_request_raw,
       :time_tracking_limit_to_hours,

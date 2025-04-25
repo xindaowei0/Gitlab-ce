@@ -2,8 +2,8 @@ query getBlobSearchCountQuery(
   $search: String!
   $groupId: GroupID
   $projectId: ProjectID
-  $chunkCount: Int
   $regex: Boolean
+  $chunkCount: Int
   $includeArchived: Boolean
   $includeForked: Boolean
 ) {
@@ -11,8 +11,8 @@ query getBlobSearchCountQuery(
     search: $search
     groupId: $groupId
     projectId: $projectId
-    chunkCount: $chunkCount
     regex: $regex
+    chunkCount: $chunkCount
     includeArchived: $includeArchived
     includeForked: $includeForked
   ) {

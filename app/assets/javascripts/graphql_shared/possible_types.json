@@ -27,10 +27,6 @@
     "AbuseReportNote",
     "Note"
   ],
-  "CiJobInterface": [
-    "CiJob",
-    "CiJobMinimalAccess"
-  ],
   "CiJobTokenScopeTarget": [
     "CiJobTokenAccessibleGroup",
     "CiJobTokenAccessibleProject"
@@ -155,7 +151,6 @@
   "OrchestrationPolicy": [
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
-    "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
     "VulnerabilityManagementPolicy"

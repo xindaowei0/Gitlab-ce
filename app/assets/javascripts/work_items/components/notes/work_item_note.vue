@@ -116,9 +116,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -431,7 +432,7 @@ export default {
             :has-replies="hasReplies"
             :full-path="fullPath"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :uploads-path="uploadsPath"
+            :is-group-work-item="isGroupWorkItem"
             class="gl-mt-3"
             @cancelEditing="cancelEditing"
             @toggleResolveDiscussion="$emit('resolve')"

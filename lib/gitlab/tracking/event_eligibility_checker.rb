@@ -40,7 +40,7 @@ module Gitlab
       private
 
       def snowplow_enabled?
-        Gitlab::Tracking.enabled?
+        Gitlab::CurrentSettings.snowplow_enabled?
       end
 
       def send_usage_data?

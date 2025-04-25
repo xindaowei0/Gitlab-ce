@@ -279,38 +279,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
 
-      context 'when filtering by active parameter' do
-        let_it_be(:marked_for_deletion_project) do
-          create(:project, marked_for_deletion_on: Date.parse('2024-01-01'), namespace: user.namespace)
-        end
-
-        let_it_be(:archived_project) do
-          create(:project, :archived, namespace: user.namespace)
-        end
-
-        context 'when active is true' do
-          it 'returns only non archived and not marked for deletion projects' do
-            get api(path, user), params: { active: true }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to include_pagination_headers
-            expect(json_response).to be_an Array
-            expect(json_response.map { |p| p['id'] }).not_to include(archived_project.id, marked_for_deletion_project.id)
-          end
-        end
-
-        context 'when active is false' do
-          it 'returns only archived or marked for deletion projects' do
-            get api(path, user), params: { active: false }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to include_pagination_headers
-            expect(json_response).to be_an Array
-            expect(json_response.map { |p| p['id'] }).to contain_exactly(archived_project.id, marked_for_deletion_project.id)
-          end
-        end
-      end
-
       shared_examples 'includes container_registry_access_level' do
         specify do
           project.project_feature.update!(container_registry_access_level: ProjectFeature::DISABLED)
@@ -1072,33 +1040,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             expect(project_names).to contain_exactly(project_4.name)
           end
         end
-      end
-    end
-
-    context 'when using the marked_for_deletion_on filter' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:group) { create(:group, owners: user) }
-      let_it_be(:marked_for_deletion_project) do
-        create(:project, marked_for_deletion_at: Date.parse('2024-01-01'), group: group)
-      end
-
-      it 'returns groups marked for deletion on the specified date' do
-        get api("/projects", user), params: { marked_for_deletion_on: Date.parse('2024-01-01') }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(json_response.map { |project| project["id"] }).to contain_exactly(marked_for_deletion_project.id)
-        expect(json_response.map { |project| project["marked_for_deletion_on"] }).to contain_exactly(Date.parse('2024-01-01').iso8601)
-      end
-
-      it 'returns all projects when marked_for_deletion_on is not specified' do
-        get api("/projects", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(json_response.map { |project| project["id"] }).to contain_exactly(public_project.id, marked_for_deletion_project.id)
       end
     end
 

@@ -27,6 +27,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
       *['labels.project_id', 'labels.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
+      'sprints.group_id',
       *['todos.project_id', 'todos.group_id'],
       *uploads_and_partitions
     ]
@@ -126,8 +127,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       # The table contains references in the object storage and thus can't have cascading delete
       # nor being NULL by the definition of a sharding key.
       'packages_nuget_symbols.project_id',
-      'packages_package_files.project_id',
-      'merge_request_commits_metadata.project_id'
+      'packages_package_files.project_id'
     ]
   end
 

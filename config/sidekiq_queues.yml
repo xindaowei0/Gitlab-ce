@@ -359,6 +359,8 @@
   - 1
 - - elastic_association_indexer
   - 1
+- - elastic_commit_indexer
+  - 1
 - - elastic_delete_project
   - 1
 - - elastic_full_index
@@ -893,8 +895,6 @@
   - 1
 - - security_persist_security_policies
   - 1
-- - security_pipeline_analyzers_status_update
-  - 1
 - - security_pipeline_execution_policies_run_schedule
   - 1
 - - security_process_scan_result_policy
@@ -1012,8 +1012,6 @@
 - - vulnerabilities_process_archived_events
   - 1
 - - vulnerabilities_process_bulk_dismissed_events
-  - 1
-- - vulnerabilities_process_bulk_redetected_events
   - 1
 - - vulnerabilities_process_transfer_events
   - 1

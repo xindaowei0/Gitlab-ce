@@ -90,6 +90,8 @@ import DesignUploadButton from './design_management/upload_button.vue';
 import WorkItemDevelopment from './work_item_development/work_item_development.vue';
 import WorkItemCreateBranchMergeRequestSplitButton from './work_item_development/work_item_create_branch_merge_request_split_button.vue';
 
+const WorkItemErrorTracking = () => import('~/work_items/components/work_item_error_tracking.vue');
+
 const defaultWorkspacePermissions = {
   createDesign: false,
   moveDesign: false,
@@ -126,7 +128,7 @@ export default {
     WorkItemTree,
     WorkItemNotes,
     WorkItemRelationships,
-    WorkItemErrorTracking: () => import('~/work_items/components/work_item_error_tracking.vue'),
+    WorkItemErrorTracking,
     WorkItemStickyHeader,
     WorkItemAncestors,
     WorkItemTitle,
@@ -175,11 +177,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    isBoard: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -348,9 +345,6 @@ export default {
     hasBlockedWorkItemsFeature() {
       return this.workItem.userPermissions?.blockedWorkItems;
     },
-    canCreateNote() {
-      return this.workItem.userPermissions?.createNote;
-    },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
     },
@@ -393,7 +387,7 @@ export default {
       return this.findWidget(WIDGET_TYPE_DESCRIPTION);
     },
     hasDesignWidget() {
-      return this.findWidget(WIDGET_TYPE_DESIGNS) && (this.$router || this.isBoard);
+      return this.findWidget(WIDGET_TYPE_DESIGNS) && this.$router;
     },
     showUploadDesign() {
       return this.hasDesignWidget && this.workspacePermissions.createDesign;
@@ -585,10 +579,6 @@ export default {
         showSidebar: this.showSidebar,
         truncationEnabled: this.truncationEnabled,
       };
-    },
-    uploadsPath() {
-      const rootPath = this.workItem?.namespace?.webUrl || '';
-      return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
     },
   },
   mounted() {
@@ -1014,8 +1004,10 @@ export default {
               />
               <work-item-notifications-widget
                 v-if="newTodoAndNotificationsEnabled"
+                :full-path="workItemFullPath"
                 :work-item-id="workItem.id"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
+                :can-update="canUpdate"
                 @error="updateError = $event"
               />
               <work-item-actions
@@ -1096,7 +1088,6 @@ export default {
                 :without-heading-anchors="isDrawer"
                 :hide-fullscreen-markdown-button="isDrawer"
                 :truncation-enabled="truncationEnabled"
-                :uploads-path="uploadsPath"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"
@@ -1176,7 +1167,6 @@ export default {
               :upload-error-variant="designUploadErrorVariant"
               :is-saving="isSaving"
               :can-reorder-design="canReorderDesign"
-              :is-board="isBoard"
               @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             >
@@ -1256,7 +1246,6 @@ export default {
               :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
               :can-set-work-item-metadata="canAssignUnassignUser"
               :can-summarize-comments="canSummarizeComments"
-              :can-create-note="canCreateNote"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
               :new-comment-template-paths="newCommentTemplatePaths"
@@ -1265,7 +1254,6 @@ export default {
               :small-header-style="isModal"
               :parent-id="parentWorkItemId"
               :hide-fullscreen-markdown-button="isDrawer"
-              :uploads-path="uploadsPath"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
               @startEditing="isAddingNotes = true"
