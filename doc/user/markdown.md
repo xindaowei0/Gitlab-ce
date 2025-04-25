@@ -343,7 +343,7 @@ However, you cannot mix the wrapping tags:
 ```
 
 Diff highlighting doesn't work with `` `inline code` ``. If your text includes backticks (`` ` ``), [escape](#escape-characters)
-each backtick with a backslash ` \ `:
+each backtick with a backslash <code>&#92;</code>:
 
 ```markdown
 - {+ Just regular text +}
@@ -1170,10 +1170,6 @@ in the rendered output.
 Embed images using inline or reference links.
 To see title text, hover over the image.
 
-The text in square brackets (`[ ]`) becomes the image alt text.
-To learn about creating accessible alt text, see
-[Accessible images and videos](#accessible-images-and-videos).
-
 <!--
 The following examples use HTML to skip the Vale ReferenceLinks test.
 Do not change it back to a markdown codeblocks.
@@ -1193,18 +1189,18 @@ Inline-style:
 
 <!-- markdownlint-disable proper-names -->
 
-<pre class="highlight"><code>![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+<pre class="highlight"><code>![alt text](img/markdown_logo_v17_11.png "Title Text")
 </code></pre>
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+![alt text](img/markdown_logo_v17_11.png "Title Text")
 
 Reference-style:
 
-<pre class="highlight"><code>![GitLab logo][logo]
+<pre class="highlight"><code>![alt text1][logo]
 &#91;logo]: img/markdown_logo_v17_11.png "Title Text"
 </code></pre>
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+![alt text](img/markdown_logo_v17_11.png "Title Text")
 
 <!-- markdownlint-enable proper-names -->
 
@@ -1241,12 +1237,12 @@ The value must an integer with a unit of either `px` (default) or `%`.
 For example
 
 ```markdown
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=75%}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=75%}
 ```
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
 
 You can also use the `img` HTML tag instead of Markdown and set its `height` and
 `width` parameters.
@@ -2039,22 +2035,6 @@ A backslash doesn't always escape the character that follows it. The backslash a
   - Inline HTML, such as `<kbd>`
 
 In these instances you might need to use the equivalent HTML entity, such as `&#93;` for `]`.
-
-### Use backslash with backticks
-
-When the backslash (` \ `) character is at the end of an inline code sample, the backslash
-can escape the last backtick. In this case, add extra spaces around the inline code,
-for example:
-
-```markdown
-Use the backslash ` \ ` character to escape inline code that ends in a ` backslash\ `.
-```
-
-When rendered, the inline code looks like this:
-
----
-
-Use the backslash ` \ ` character to escape inline code that ends in a ` backslash\ `.
 
 ## Footnotes
 

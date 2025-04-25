@@ -49,7 +49,7 @@ module Projects
     end
 
     def feature_downtiered?
-      Feature.enabled?(:downtier_delayed_deletion, :instance, type: :gitlab_com_derisk)
+      Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
     end
   end
 end

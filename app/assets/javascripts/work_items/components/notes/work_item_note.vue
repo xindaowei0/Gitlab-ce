@@ -9,7 +9,6 @@ import { updateDraft, clearDraft } from '~/lib/utils/autosave';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import EditedAt from '~/issues/show/components/edited.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import NoteHeader from '~/notes/components/note_header.vue';
@@ -117,9 +116,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -217,12 +217,6 @@ export default {
       return this.note.discussion.resolvedBy;
     },
   },
-  mounted() {
-    gfmEventHub.$on('edit-note', this.handleEditNote);
-  },
-  beforeDestroy() {
-    gfmEventHub.$off('edit-note', this.handleEditNote);
-  },
 
   apollo: {
     workItem: {
@@ -253,11 +247,6 @@ export default {
       this.$emit('startEditing');
       this.isEditing = true;
       updateDraft(this.autosaveKey, this.note.body);
-    },
-    handleEditNote({ note }) {
-      if (this.hasAdminPermission && note.id === this.note.id) {
-        this.startEditing();
-      }
     },
     async updateNote({ commentText, executeOptimisticResponse = true }) {
       try {
@@ -443,7 +432,7 @@ export default {
             :has-replies="hasReplies"
             :full-path="fullPath"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :uploads-path="uploadsPath"
+            :is-group-work-item="isGroupWorkItem"
             class="gl-mt-3"
             @cancelEditing="cancelEditing"
             @toggleResolveDiscussion="$emit('resolve')"

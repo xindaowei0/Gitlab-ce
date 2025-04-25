@@ -25,10 +25,9 @@ The GitLab documentation is the SSoT for all product information related to impl
 use, and troubleshooting. The documentation evolves continuously. It is updated with
 new products and features, and with improvements for clarity, accuracy, and completeness.
 
-This policy:
-
-- Prevents information silos and makes it easier to find information about GitLab products.
-- Does not mean that content cannot be duplicated in multiple places in the documentation.
+This policy prevents information silos, making it easier to find information
+about GitLab products. It also informs decisions about the kinds of content
+included in the documentation.
 
 ## Topic types
 
@@ -410,7 +409,7 @@ For numbers in text, spell out zero through nine and use numbers for 10 and grea
 To make the source content easy to read, and to more easily compare diffs,
 follow these best practices when possible.
 
-- Split long lines at approximately 100 characters. (Exception: Do not split links.)
+- Split long lines at approximately 100 characters.
 - Start each new sentence on a new line.
 
 ### Comments
@@ -870,14 +869,13 @@ If you use consecutive numbers, you must disable Markdown rule `029`:
 
 ## Links
 
-Links are an important way to help readers find what they need.
+Links help the docs adhere to the
+[single source of truth](#documentation-is-the-single-source-of-truth-ssot) principle.
 
-However, most content is found by searching, and you should avoid putting too many links on any page.
-Too many links can hinder readability.
+However, you should avoid putting too many links on any page. Too many links can hinder readability.
 
 - Do not duplicate links on the same page. For example, on **Page A**, do not link to **Page B** multiple times.
 - Do not use links in headings. Headings that contain links cause errors.
-- Do not use a hard line wrap between any words in a link.
 - Avoid multiple links in a single paragraph.
 - Avoid multiple links in a single task.
 - On any one page, try not to use more than 15 links to other pages.

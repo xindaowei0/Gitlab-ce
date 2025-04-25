@@ -12,12 +12,6 @@ title: SAML SSO for GitLab.com groups
 
 {{< /details >}}
 
-{{< alert type="note" >}}
-
-For GitLab Self-Managed, see [SAML SSO for GitLab Self-Managed](../../../integration/saml.md).
-
-{{< /alert >}}
-
 Users can sign in to GitLab through their SAML identity provider.
 
 [SCIM](scim_setup.md) synchronizes users with the group on GitLab.com.
@@ -632,7 +626,7 @@ SSO enforcement for web activity has the following effects when enabled:
   group, even if the project is forked.
 - Git activity originating from CI/CD jobs do not have the SSO check enforced.
 - Credentials that are not tied to regular users (for example, project and group
-  access tokens, service accounts, and deploy keys) do not have the SSO check enforced.
+  access tokens, and deploy keys) do not have the SSO check enforced.
 - Users must be signed-in through SSO before they can pull images using the
   [Dependency Proxy](../../packages/dependency_proxy/_index.md).
 - When the **Enforce SSO-only authentication for Git and Dependency Proxy
