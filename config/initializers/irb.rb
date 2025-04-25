@@ -10,16 +10,16 @@ if Gitlab::Runtime.console?
 
       IRB.conf[:SAVE_HISTORY] = false
 
-      init_autocomplete
+      unless ::Gitlab.next_rails?
+        init_autocomplete
+      end
     end
 
-    unless ::Gitlab.next_rails?
-      def init_autocomplete
-        return unless Rails.env.production?
+    def init_autocomplete
+      return unless Rails.env.production?
 
-        # IRB_USE_AUTOCOMPLETE was added in https://github.com/ruby/irb/pull/469
-        IRB.conf[:USE_AUTOCOMPLETE] = ENV.fetch("IRB_USE_AUTOCOMPLETE", "false") == "true"
-      end
+      # IRB_USE_AUTOCOMPLETE was added in https://github.com/ruby/irb/pull/469
+      IRB.conf[:USE_AUTOCOMPLETE] = ENV.fetch("IRB_USE_AUTOCOMPLETE", "false") == "true"
     end
   end
 
