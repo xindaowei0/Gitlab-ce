@@ -202,6 +202,12 @@ class Namespace < ApplicationRecord
   delegate :jwt_ci_cd_job_token_enabled?,
     :job_token_policies_enabled?,
     to: :namespace_settings
+  delegate :web_based_commit_signing_enabled,
+    :lock_web_based_commit_signing_enabled,
+    to: :namespace_settings, allow_nil: true
+  delegate :web_based_commit_signing_enabled?,
+    :lock_web_based_commit_signing_enabled?,
+    to: :namespace_settings
 
   before_create :sync_share_with_group_lock_with_parent
   before_update :sync_share_with_group_lock_with_parent, if: :parent_changed?
