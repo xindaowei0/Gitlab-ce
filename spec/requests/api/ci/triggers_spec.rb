@@ -237,14 +237,10 @@ RSpec.describe API::Ci::Triggers, feature_category: :pipeline_composition do
             { 'Content-Type' => 'application/x-www-form-urlencoded' }
           end
 
-          let(:transformed_values) do
-            inputs.transform_values { |value| value.is_a?(String) ? value : value.to_json }
-          end
-
           subject(:post_request) do
             post api("/projects/#{project.id}/ref/master/trigger/pipeline?token=#{token}"),
               headers: headers,
-              params: { ref: 'refs/heads/other-branch', inputs: transformed_values }
+              params: { ref: 'refs/heads/other-branch', inputs: inputs.transform_values(&:to_json) }
           end
 
           it_behaves_like 'creating a succesful pipeline'
@@ -291,6 +287,25 @@ RSpec.describe API::Ci::Triggers, feature_category: :pipeline_composition do
           create(:ci_empty_pipeline, trigger: trigger3, project: project)
 
           expect { get api("/projects/#{project.id}/triggers", user) }.not_to exceed_query_limit(control)
+        end
+
+        context 'when ff ci_read_trigger_from_ci_pipeline is disabled' do
+          before do
+            stub_feature_flags(ci_read_trigger_from_ci_pipeline: false)
+          end
+
+          it 'does not generate N+1 queries' do
+            control = ActiveRecord::QueryRecorder.new { get api("/projects/#{project.id}/triggers", user) }
+
+            trigger3 = create(:ci_trigger, project: project, token: 'trigger_token_3', owner: user2)
+            create(:ci_trigger_request, trigger: trigger3)
+            create(:ci_trigger_request, trigger: trigger3)
+            create(:ci_empty_pipeline, trigger: trigger2, project: project)
+            create(:ci_empty_pipeline, trigger: trigger3, project: project)
+            create(:ci_empty_pipeline, trigger: trigger3, project: project)
+
+            expect { get api("/projects/#{project.id}/triggers", user) }.not_to exceed_query_limit(control)
+          end
         end
       end
     end

@@ -154,8 +154,8 @@ export default {
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues ||
-          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
+        this.glFeatures.workItemsViewPreference &&
+        gon.current_user_use_work_items_view
       );
     },
     childItemUniqueId() {
@@ -277,6 +277,7 @@ export default {
       </div>
       <work-item-link-child-metadata
         :reference="displayReference"
+        :iid="childItem.iid"
         :is-child-item-open="isChildItemOpen"
         :metadata-widgets="metadataWidgets"
         :show-weight="showWeight"

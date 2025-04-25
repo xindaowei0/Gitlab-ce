@@ -9,7 +9,7 @@ describe('ProjectsList', () => {
   let wrapper;
 
   const defaultPropsData = {
-    items: convertObjectPropsToCamelCase(projects, { deep: true }),
+    projects: convertObjectPropsToCamelCase(projects, { deep: true }),
     listItemClass: 'gl-px-5',
   };
 
@@ -28,7 +28,7 @@ describe('ProjectsList', () => {
     );
 
     expect(expectedProps).toEqual(
-      defaultPropsData.items.map((project) => ({
+      defaultPropsData.projects.map((project) => ({
         project,
         showProjectIcon: false,
         listItemClass: defaultPropsData.listItemClass,
@@ -37,21 +37,15 @@ describe('ProjectsList', () => {
     );
   });
 
-  describe.each`
-    eventName             | payload
-    ${'refetch'}          | ${undefined}
-    ${'hover-visibility'} | ${'private'}
-    ${'hover-stat'}       | ${'Stars'}
-    ${'click-stat'}       | ${'Stars'}
-  `('when `ProjectListItem` emits $eventName event', ({ eventName, payload }) => {
+  describe('when `ProjectListItem` emits `refetch` event', () => {
     beforeEach(() => {
       createComponent();
 
-      wrapper.findComponent(ProjectsListItem).vm.$emit(eventName, payload);
+      wrapper.findComponent(ProjectsListItem).vm.$emit('refetch');
     });
 
-    it(`emits ${eventName}`, () => {
-      expect(wrapper.emitted(eventName)).toEqual([[payload]]);
+    it('emits `refetch` event', () => {
+      expect(wrapper.emitted('refetch')).toEqual([[]]);
     });
   });
 });

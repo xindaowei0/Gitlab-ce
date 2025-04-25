@@ -129,36 +129,6 @@ module API
         end
       end
 
-      desc 'Revoke support PIN for a user. Available only for admins.' do
-        detail 'This feature allows administrators to revoke the support PIN for a specified user before its natural expiration'
-        success code: 204
-        is_array false
-      end
-      params do
-        requires :id, type: Integer, desc: 'The ID of the user'
-      end
-      post ":id/support_pin/revoke", feature_category: :user_management do
-        authenticated_as_admin!
-
-        user = User.find_by_id(params[:id])
-        not_found!('User') unless user
-
-        begin
-          result = ::Users::SupportPin::RevokeService.new(user).execute
-        rescue StandardError
-          error!("Error revoking Support PIN for user.", :unprocessable_entity)
-        end
-
-        case result[:status]
-        when :success
-          status :accepted
-        when :not_found
-          not_found!(result[:message])
-        else
-          error!(result[:message] || "Failed to revoke Support PIN", :bad_request)
-        end
-      end
-
       desc 'Get the list of users' do
         success Entities::UserBasic
       end
@@ -1122,7 +1092,7 @@ module API
           end
           post feature_category: :system_access do
             response = ::PersonalAccessTokens::CreateService.new(
-              current_user: current_user, target_user: target_user, organization_id: Current.organization&.id, params: declared_params(include_missing: false)
+              current_user: current_user, target_user: target_user, organization_id: Current.organization_id, params: declared_params(include_missing: false)
             ).execute
 
             if response.success?
@@ -1488,16 +1458,7 @@ module API
 
       desc 'Get a list of user activities'
       params do
-        optional(
-          :from,
-          type: DateTime,
-          default: 6.months.ago,
-          desc: 'Date string in the format YEAR-MONTH-DAY',
-          documentation: {
-            default: 'As default, the current time - 6 month will be calculated',
-            example: '2024-08-14T17:26:19.883Z'
-          }
-        )
+        optional :from, type: DateTime, default: 6.months.ago, desc: 'Date string in the format YEAR-MONTH-DAY'
         use :pagination
       end
       # rubocop: disable CodeReuse/ActiveRecord
@@ -1583,7 +1544,7 @@ module API
         end
         post feature_category: :system_access do
           response = ::PersonalAccessTokens::CreateService.new(
-            current_user: current_user, target_user: current_user, params: declared_params(include_missing: false), organization_id: Current.organization&.id
+            current_user: current_user, target_user: current_user, params: declared_params(include_missing: false), organization_id: Current.organization_id
           ).execute
 
           if response.success?

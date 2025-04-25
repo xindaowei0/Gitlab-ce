@@ -3,14 +3,10 @@ stage: AI-Powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Documentation for the REST API for Duo Chat.
-title: GitLab Duo Chat completions API
+title: GitLab Duo Chat Completions API
 ---
 
-This API is used to generate responses for [GitLab Duo Chat](../user/gitlab_duo_chat/_index.md). This API is for internal use only.
-
-Prerequisites:
-
-- You must be a [GitLab team member](https://gitlab.com/groups/gitlab-com/-/group_members).
+The GitLab Duo Chat Completions API generates Chat responses. This API is for internal use only.
 
 ## Generate Chat responses
 
@@ -18,8 +14,6 @@ Prerequisites:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/133015) in GitLab 16.7 [with a flag](../administration/feature_flags.md) named `access_rest_chat`. Disabled by default. This feature is internal-only.
 - [Added additional_context parameter](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162650) in GitLab 17.4 [with a flag](../administration/feature_flags.md) named `duo_additional_context`. Disabled by default. This feature is internal-only.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181305) in GitLab 17.9 [with a flag](../administration/feature_flags.md) named `duo_additional_context`.
-  - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/514559) in GitLab 18.0. Feature flag `duo_additional_context` removed in GitLab 18.0.
 
 {{< /history >}}
 
@@ -45,7 +39,7 @@ Supported attributes:
 | `client_subscription_id` | string          | No       | Client Subscription ID.                                                 |
 | `with_clean_history`     | boolean         | No       | Indicates if we need to reset the history before and after the request. |
 | `project_id`             | integer         | No       | Project ID. Required if `resource_type` is a commit.                    |
-| `additional_context`     | array           | No       | An array of additional context items for this chat request. See [Context attributes](#context-attributes) for a list of parameters this attribute accepts. |
+| `additional_context`     | hash            | No       | Additional context for this chat request. See [Context attributes](#context-attributes) for a list of parameters this attribute accepts. |
 
 ### Context attributes
 
@@ -63,14 +57,7 @@ curl --request POST \
   --header "Authorization: Bearer <YOUR_ACCESS_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
-      "content": "how to define class in ruby",
-      "additional_context": [
-        {
-          "category": "file",
-          "id": "main.rb",
-          "content": "class Foo\nend"
-        }
-      ]
+      "content": "how to define class in ruby"
     }' \
   --url "https://gitlab.example.com/api/v4/chat/completions"
 ```

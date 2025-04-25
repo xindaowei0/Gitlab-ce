@@ -1,8 +1,6 @@
 <script>
 import { GlLoadingIcon, GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
-import { logError } from '~/lib/logger';
-import { captureException } from '~/sentry/sentry_browser_wrapper';
 import BlobContent from '~/blob/components/blob_content.vue';
 import BlobHeader from '~/blob/components/blob_header.vue';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
@@ -16,8 +14,7 @@ import CodeIntelligence from '~/code_navigation/components/app.vue';
 import LineHighlighter from '~/blob/line_highlighter';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
-import eventHub from '~/notes/event_hub';
+import projectInfoQuery from '../queries/project_info.query.graphql';
 import getRefMixin from '../mixins/get_ref';
 import { getRefType } from '../utils/ref_type';
 import {
@@ -58,13 +55,7 @@ export default {
           projectPath: this.projectPath,
         };
       },
-      error(error) {
-        logError(`Unexpected error while fetching projectInfo query`, error);
-        captureException(error, {
-          tags: {
-            vue_component: 'BlobContentViewer',
-          },
-        });
+      error() {
         this.displayError();
       },
       update({ project }) {
@@ -99,13 +90,7 @@ export default {
         this.initHighlightWorker(this.blobInfo, this.isUsingLfs);
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER); // By default, if present, use the rich viewer to render
       },
-      error(error) {
-        logError(`Unexpected error while fetching blobInfo query`, error);
-        captureException(error, {
-          tags: {
-            vue_component: 'BlobContentViewer',
-          },
-        });
+      error() {
         this.displayError();
       },
     },
@@ -272,7 +257,7 @@ export default {
       this.loadLegacyViewer();
     },
     loadLegacyViewer() {
-      if (this.legacyViewerLoaded || this.isLoadingLegacyViewer) {
+      if (this.legacyViewerLoaded) {
         return;
       }
 
@@ -295,6 +280,7 @@ export default {
           }
 
           this.isBinary = binary;
+          this.isLoadingLegacyViewer = false;
 
           window.requestIdleCallback(() => {
             this.isRenderingLegacyTextViewer = false;
@@ -306,12 +292,8 @@ export default {
 
           await this.$nextTick();
           handleLocationHash(); // Ensures that we scroll to the hash when async content is loaded
-          eventHub.$emit('showBlobInteractionZones', this.blobInfo.path);
         })
-        .catch(() => this.displayError())
-        .finally(() => {
-          this.isLoadingLegacyViewer = false;
-        });
+        .catch(() => this.displayError());
     },
     displayError() {
       createAlert({ message: __('An error occurred while loading the file. Please try again.') });

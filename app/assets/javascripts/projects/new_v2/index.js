@@ -15,7 +15,6 @@ export function initNewProjectForm() {
     namespaceFullPath,
     namespaceId,
     userNamespaceId,
-    userNamespaceFullPath,
     newProjectGuidelines,
     pushToCreateProjectCommand,
     rootPath,
@@ -48,14 +47,12 @@ export function initNewProjectForm() {
     importGitEnabled,
     importManifestEnabled,
     importManifestImportPath,
-    importByUrlValidatePath,
   } = el.dataset;
 
   const provide = {
     namespaceFullPath,
     namespaceId,
     userNamespaceId,
-    userNamespaceFullPath,
     newProjectGuidelines,
     pushToCreateProjectCommand,
     rootPath,
@@ -69,7 +66,7 @@ export function initNewProjectForm() {
     canImportProjects: parseBoolean(canImportProjects),
     canSelectNamespace: parseBoolean(canSelectNamespace),
     canCreateProject: parseBoolean(canCreateProject),
-    userProjectLimit: parseInt(userProjectLimit, 10),
+    userProjectLimit,
     importHistoryPath,
     importGitlabEnabled: parseBoolean(importGitlabEnabled),
     importGitlabImportPath,
@@ -88,7 +85,6 @@ export function initNewProjectForm() {
     importGitEnabled: parseBoolean(importGitEnabled),
     importManifestEnabled: parseBoolean(importManifestEnabled),
     importManifestImportPath,
-    importByUrlValidatePath,
   };
 
   return new Vue({

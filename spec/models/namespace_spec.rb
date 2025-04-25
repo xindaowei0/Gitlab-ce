@@ -644,7 +644,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:archived).to(:namespace_settings).allow_nil }
     it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
     it { is_expected.to delegate_method(:deleted_at).to(:namespace_details) }
     it { is_expected.to delegate_method(:deleted_at=).to(:namespace_details).with_arguments(:args) }
@@ -784,56 +783,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
 
-  describe 'archive and unarchive' do
-    let_it_be(:namespace) { create(:group) }
-
-    describe '#archive' do
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'archives the namespace' do
-          expect(namespace.archive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(true)
-        end
-      end
-
-      context 'when namespace is already archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
-
-        it 'returns false' do
-          expect(namespace.archive).to be false
-        end
-      end
-    end
-
-    describe '#unarchive' do
-      context 'when namespace is archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
-
-        it 'unarchives the namespace' do
-          expect(namespace.unarchive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(false)
-        end
-      end
-
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'returns false' do
-          expect(namespace.unarchive).to be false
-        end
-      end
-    end
-  end
-
   describe '#traversal_ids' do
     let(:namespace) { build(:group) }
 
@@ -906,15 +855,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(group.traversal_ids).to be_empty
         end
       end
-    end
-  end
-
-  describe '#traversal_ids_as_sql' do
-    let!(:parent_namespace) { create(:group) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    it 'returns concatenated list of traversal IDs' do
-      expect(namespace.traversal_ids_as_sql).to eq("#{parent_namespace.id},#{namespace.id}")
     end
   end
 
@@ -2677,71 +2617,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
   describe '#uploads_sharding_key' do
     it 'returns organization_id' do
-      namespace = build_stubbed(:namespace)
+      organization = build_stubbed(:organization)
+      namespace = build_stubbed(:namespace, organization: organization)
 
-      expect(namespace.uploads_sharding_key).to eq(namespace_id: namespace.id)
-    end
-  end
-
-  describe '#pages_access_control_trie' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:child_namespace) { create(:group, parent: namespace) }
-    let!(:unrelated_namespace) { create(:group) }
-
-    it 'returns a TrieNode containing the descendants' do
-      expect(namespace.pages_access_control_trie.covered?(child_namespace.traversal_ids)).to be(true)
-      expect(namespace.pages_access_control_trie.covered?(unrelated_namespace.traversal_ids)).to be(false)
-    end
-  end
-
-  describe '#pages_access_control_forced_by_self_or_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_self_or_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(true) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
-    end
-  end
-
-  describe '#pages_access_control_forced_by_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(false) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
+      expect(namespace.uploads_sharding_key).to eq(organization_id: organization.id)
     end
   end
 end

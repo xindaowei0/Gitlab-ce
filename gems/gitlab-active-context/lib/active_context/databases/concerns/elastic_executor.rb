@@ -33,8 +33,7 @@ module ActiveContext
         def create_partition(name, fields)
           body = {
             mappings: {
-              dynamic: 'strict',
-              properties: mappings(fields)
+              properties: build_field_mappings(fields)
             },
             settings: settings(fields)
           }
@@ -52,22 +51,13 @@ module ActiveContext
           raw_client.indices.update_aliases(body: { actions: actions })
         end
 
-        def mappings(fields)
-          build_field_mappings(fields).merge(
-            ref_id: { type: 'keyword' },
-            ref_version: { type: 'long' }
-          )
-        end
-
         def build_field_mappings(fields)
           fields.each_with_object({}) do |field, mappings|
             mappings[field.name] = case field
                                    when Field::Bigint
                                      { type: 'long' }
-                                   when Field::Keyword
+                                   when Field::Prefix
                                      { type: 'keyword' }
-                                   when Field::Text
-                                     { type: 'text' }
                                    when Field::Vector
                                      vector_field_mapping(field)
                                    else

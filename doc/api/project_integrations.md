@@ -14,7 +14,7 @@ title: Project integrations API
 
 Use this API to work with external services that integrate with GitLab.
 
-This API requires an access token with at least the Maintainer role.
+This API requires an access token with the Maintainer or Owner role.
 
 ## List all active integrations
 
@@ -1206,8 +1206,8 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `workload_identity_federation_project_id` | string | yes | Google Cloud project ID for the Workload Identity Federation. |
 | `workload_identity_federation_project_number` | integer | yes | Google Cloud project number for the Workload Identity Federation. |
-| `workload_identity_pool_id` | string | yes | ID of the workload identity pool. |
-| `workload_identity_pool_provider_id` | string | yes | ID of the workload identity pool provider. |
+| `workload_identity_pool_id` | string | yes | ID of the Workload Identity Pool. |
+| `workload_identity_pool_provider_id` | string | yes | ID of the Workload Identity Pool provider. |
 | `use_inherited_settings` | boolean | no | Indicates whether to inherit the default settings. Defaults to `false`. |
 
 ### Disable Google Cloud Identity and Access Management

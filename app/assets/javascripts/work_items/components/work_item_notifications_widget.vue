@@ -28,16 +28,31 @@ export default {
   },
   isLoggedIn: isLoggedIn(),
   props: {
+    fullPath: {
+      type: String,
+      required: true,
+    },
     workItemId: {
       type: String,
       required: false,
       default: null,
+    },
+    canUpdate: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
     subscribedToNotifications: {
       type: Boolean,
       required: false,
       default: false,
     },
+  },
+  data() {
+    return {
+      isLockDiscussionUpdating: false,
+      emailsDisabled: false,
+    };
   },
   computed: {
     notificationTooltip() {
@@ -93,7 +108,7 @@ export default {
     <gl-icon
       :name="notificationIcon"
       :size="16"
-      :class="{ '!gl-text-status-info': subscribedToNotifications }"
+      :class="{ '!gl-fill-blue-500': subscribedToNotifications }"
     />
   </gl-button>
 </template>

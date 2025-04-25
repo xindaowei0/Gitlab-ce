@@ -83,7 +83,6 @@ export const UNITS = {
   DAYS: 'DAYS',
   PER_DAY: 'PER_DAY',
   PERCENT: 'PERCENT',
-  TIME_INTERVAL: 'TIME_INTERVAL',
 };
 
 export const NUMBER_OF_DAYS_SELECTED = (numDays) => {
@@ -292,9 +291,10 @@ export const VALUE_STREAM_METRIC_METADATA = {
     docsLink: helpPagePath('user/group/issues_analytics/_index'),
   },
   [CONTRIBUTOR_METRICS.COUNT]: {
-    description: s__('ValueStreamAnalytics|Number of monthly unique users with contributions.'),
+    description: s__(
+      'ValueStreamAnalytics|Number of monthly unique users with contributions in the group.',
+    ),
     groupLink: '-/contribution_analytics',
-    projectLink: '-/graphs/master?ref_type=heads',
     docsLink: helpPagePath('user/profile/contributions_calendar.html', {
       anchor: 'user-contribution-events',
     }),

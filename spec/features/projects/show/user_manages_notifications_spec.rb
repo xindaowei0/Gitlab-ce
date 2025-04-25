@@ -6,6 +6,7 @@ RSpec.describe 'Projects > Show > User manages notifications', :js, feature_cate
   let(:project) { create(:project, :public, :repository) }
 
   before do
+    stub_feature_flags(vscode_web_ide: false)
     sign_in(project.first_owner)
   end
 
@@ -13,21 +14,17 @@ RSpec.describe 'Projects > Show > User manages notifications', :js, feature_cate
     first('[data-testid="notification-dropdown"]').click
   end
 
-  def click_notification_item(value)
-    first("[data-testid='listbox-item-#{value}']").click
-  end
-
   it 'changes the notification setting' do
     visit project_path(project)
     click_notifications_button
-    click_notification_item(:mention)
+    click_button 'On mention'
 
     wait_for_requests
 
     click_notifications_button
 
     page.within first('[data-testid="notification-dropdown"]') do
-      expect(page.find('.gl-new-dropdown-item[aria-selected]')).to have_content('On mention')
+      expect(page.find('.gl-dropdown-item.is-active')).to have_content('On mention')
       expect(page).to have_css('[data-testid="notifications-icon"]')
     end
   end
@@ -35,7 +32,7 @@ RSpec.describe 'Projects > Show > User manages notifications', :js, feature_cate
   it 'changes the notification setting to disabled' do
     visit project_path(project)
     click_notifications_button
-    click_notification_item(:disabled)
+    click_button 'Disabled'
 
     page.within first('[data-testid="notification-dropdown"]') do
       expect(page).to have_css('[data-testid="notifications-off-icon"]')
@@ -67,7 +64,7 @@ RSpec.describe 'Projects > Show > User manages notifications', :js, feature_cate
     it 'shows notification settings checkbox' do
       visit project_path(project)
       click_notifications_button
-      click_notification_item(:custom)
+      click_button 'Custom'
 
       wait_for_requests
 

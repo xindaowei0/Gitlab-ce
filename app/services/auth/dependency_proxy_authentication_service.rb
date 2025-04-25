@@ -29,7 +29,7 @@ module Auth
         strong_memoize(:secret) do
           OpenSSL::HMAC.hexdigest(
             'sha256',
-            ::Gitlab::Encryption::KeyProvider[:db_key_base].encryption_key.secret,
+            ::Settings.attr_encrypted_db_key_base,
             HMAC_KEY
           )
         end

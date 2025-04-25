@@ -65,7 +65,7 @@ export default {
 </script>
 
 <template>
-  <list-item>
+  <list-item :disabled="isErrorStatus">
     <template #left-primary>
       <span :class="disabledRowStyle">{{ name }}</span>
       <clipboard-button

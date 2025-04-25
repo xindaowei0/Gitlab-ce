@@ -875,7 +875,7 @@ Starting with GitLab 13.0, Puma is the default web server.
   - [Source](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab.yml.example)
   - [GDK](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab.yml.example)
 - Layer: Core Service (Processor)
-- GitLab.com: [Mail configuration](../user/gitlab_com/_index.md#email)
+- GitLab.com: [Mail configuration](../user/gitlab_com/_index.md#mail-configuration)
 
 #### Inbound Email
 
@@ -885,7 +885,7 @@ Starting with GitLab 13.0, Puma is the default web server.
   - [Source](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab.yml.example)
   - [GDK](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab.yml.example)
 - Layer: Core Service (Processor)
-- GitLab.com: [Mail configuration](../user/gitlab_com/_index.md#email)
+- GitLab.com: [Mail configuration](../user/gitlab_com/_index.md#mail-configuration)
 
 ## GitLab by request type
 
@@ -1182,4 +1182,4 @@ millions of users.
 
 ### AI architecture
 
-A [SaaS model gateway](ai_architecture.md) is available to enable AI-native features.
+A [SaaS model gateway](ai_architecture.md) is available to enable AI-powered features.

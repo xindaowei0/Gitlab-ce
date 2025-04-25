@@ -10,12 +10,11 @@ describe('WorkItemSidebarWidget component', () => {
   const findApplyButton = () => wrapper.findByTestId('apply-button');
   const findEditButton = () => wrapper.findByTestId('edit-button');
 
-  const createComponent = ({ canUpdate = false, isUpdating = false, tooltipText } = {}) => {
+  const createComponent = ({ canUpdate = false, isUpdating = false } = {}) => {
     wrapper = shallowMountExtended(WorkItemSidebarWidget, {
       propsData: {
         canUpdate,
         isUpdating,
-        tooltipText,
       },
       slots: {
         title: 'Title',
@@ -52,7 +51,7 @@ describe('WorkItemSidebarWidget component', () => {
   describe('when can edit', () => {
     describe('when not editing', () => {
       beforeEach(() => {
-        createComponent({ canUpdate: true, tooltipText: 'I am a tooltip' });
+        createComponent({ canUpdate: true });
       });
 
       it('renders Edit button', () => {
@@ -69,16 +68,6 @@ describe('WorkItemSidebarWidget component', () => {
 
       it('does not render editing content', () => {
         expect(wrapper.text()).not.toContain('Editing');
-      });
-
-      it('emits "startEditing" event when edit button is clicked', () => {
-        findEditButton().vm.$emit('click');
-
-        expect(wrapper.emitted('startEditing')).toEqual([[]]);
-      });
-
-      it('renders tooltip', () => {
-        expect(findEditButton().attributes('title')).toBe('I am a tooltip');
       });
     });
 
@@ -134,25 +123,6 @@ describe('WorkItemSidebarWidget component', () => {
       it('shows loading icon', () => {
         expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
       });
-    });
-  });
-
-  describe('"isEditing" watcher', () => {
-    it('updates component as it changes', async () => {
-      createComponent({ canUpdate: true });
-
-      expect(findEditButton().exists()).toBe(true);
-      expect(wrapper.text()).toContain('Content');
-
-      await wrapper.setProps({ isEditing: true });
-
-      expect(findApplyButton().exists()).toBe(true);
-      expect(wrapper.text()).toContain('Editing');
-
-      await wrapper.setProps({ isEditing: false });
-
-      expect(findEditButton().exists()).toBe(true);
-      expect(wrapper.text()).toContain('Content');
     });
   });
 

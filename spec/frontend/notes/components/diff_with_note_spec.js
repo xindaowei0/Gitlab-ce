@@ -1,21 +1,13 @@
-import Vue from 'vue';
 import { shallowMount } from '@vue/test-utils';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
 import discussionFixture from 'test_fixtures/merge_requests/diff_discussion.json';
 import imageDiscussionFixture from 'test_fixtures/merge_requests/image_diff_discussion.json';
 import { createStore } from '~/mr_notes/stores';
 import DiffWithNote from '~/notes/components/diff_with_note.vue';
 import DiffViewer from '~/vue_shared/components/diff_viewer/diff_viewer.vue';
 import DiffFileHeader from '~/diffs/components/diff_file_header.vue';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-
-Vue.use(PiniaVuePlugin);
 
 describe('diff_with_note', () => {
   let store;
-  let pinia;
   let wrapper;
 
   const selectors = {
@@ -33,17 +25,7 @@ describe('diff_with_note', () => {
   const findDiffViewer = () => wrapper.findComponent(DiffViewer);
   const findDiffFileHeader = () => wrapper.findComponent(DiffFileHeader);
 
-  const createComponent = (propsData) => {
-    wrapper = shallowMount(DiffWithNote, {
-      propsData,
-      store,
-      pinia,
-    });
-  };
-
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
     store = createStore();
     store.replaceState({
       ...store.state,
@@ -57,7 +39,14 @@ describe('diff_with_note', () => {
 
   describe('text diff', () => {
     beforeEach(() => {
-      createComponent({ discussion: discussionFixture[0] });
+      const diffDiscussion = discussionFixture[0];
+
+      wrapper = shallowMount(DiffWithNote, {
+        propsData: {
+          discussion: diffDiscussion,
+        },
+        store,
+      });
     });
 
     it('removes trailing "+" char', () => {
@@ -92,7 +81,10 @@ describe('diff_with_note', () => {
     describe('when discussion has a diff_file', () => {
       beforeEach(() => {
         const imageDiscussion = imageDiscussionFixture[0];
-        createComponent({ discussion: imageDiscussion, diffFile: {} });
+        wrapper = shallowMount(DiffWithNote, {
+          propsData: { discussion: imageDiscussion, diffFile: {} },
+          store,
+        });
       });
 
       it('shows image diff', () => {
@@ -107,7 +99,10 @@ describe('diff_with_note', () => {
         const imageDiscussion = JSON.parse(JSON.stringify(imageDiscussionFixture[0]));
         delete imageDiscussion.diff_file;
 
-        createComponent({ discussion: imageDiscussion, diffFile: {} });
+        wrapper = shallowMount(DiffWithNote, {
+          propsData: { discussion: imageDiscussion, diffFile: {} },
+          store,
+        });
       });
 
       it('does not show image diff', () => {
@@ -125,7 +120,10 @@ describe('diff_with_note', () => {
         fileDiscussion.position.position_type = 'file';
         fileDiscussion.original_position.position_type = 'file';
 
-        createComponent({ discussion: fileDiscussion, diffFile: {} });
+        wrapper = shallowMount(DiffWithNote, {
+          propsData: { discussion: fileDiscussion, diffFile: {} },
+          store,
+        });
       });
 
       it('shows file header', () => {
@@ -141,7 +139,10 @@ describe('diff_with_note', () => {
         fileDiscussion.position.position_type = 'file';
         fileDiscussion.original_position.position_type = 'file';
 
-        createComponent({ discussion: fileDiscussion, diffFile: {} });
+        wrapper = shallowMount(DiffWithNote, {
+          propsData: { discussion: fileDiscussion, diffFile: {} },
+          store,
+        });
       });
 
       it('shows file header', () => {
@@ -167,7 +168,12 @@ describe('diff_with_note', () => {
         },
       };
 
-      createComponent({ discussion: diffDiscussion });
+      wrapper = shallowMount(DiffWithNote, {
+        propsData: {
+          discussion: diffDiscussion,
+        },
+        store,
+      });
     });
 
     it('shows file diff', () => {

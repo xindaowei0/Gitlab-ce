@@ -7,8 +7,7 @@ title: 'GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with 
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Pro or Enterprise
+- Tier: Ultimate with GitLab Duo Pro or Enterprise
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
@@ -317,7 +316,7 @@ Enabling Duo for just the root user is sufficient for initial setup and testing.
 
 ![Mapping model and duo feature](img/self_hosted_model/self-hosted-model-mapping_v17_10.png)
 
-These settings establish the connection between your GitLab instance and the self-hosted Ollama model through the AI Gateway, enabling AI-native features within GitLab.
+These settings establish the connection between your GitLab instance and the self-hosted Ollama model through the AI Gateway, enabling AI-powered features within GitLab.
 
 ## Verification
 

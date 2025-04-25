@@ -27,20 +27,20 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
 
     visit_container_registry
 
-    expect(page).to have_link('Learn more', href: help_page_href)
+    expect(page).to have_link('next-generation container registry', href: help_page_href)
   end
 
   it 'has a page title set' do
     visit_container_registry
 
-    expect(page).to have_title _('Container registry')
+    expect(page).to have_title _('Container Registry')
   end
 
   it 'sidebar menu is open' do
     visit_container_registry
 
     expect(page).to have_active_navigation('Deploy')
-    expect(page).to have_active_sub_navigation('Container registry')
+    expect(page).to have_active_sub_navigation('Container Registry')
   end
 
   context 'when there are no image repositories' do
