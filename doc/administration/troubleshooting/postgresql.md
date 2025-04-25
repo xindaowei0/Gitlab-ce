@@ -47,7 +47,7 @@ On a single-node instance, or a web or Sidekiq node you can also use the Rails d
 it takes longer to initialize:
 
 ```shell
-sudo gitlab-rails dbconsole --database main
+sudo gitlab-rails db-console --database main
 ```
 
 {{< /tab >}}
@@ -115,7 +115,7 @@ This section is for links to information elsewhere in the GitLab documentation.
   - Including [troubleshooting](../postgresql/replication_and_failover_troubleshooting.md)
     `gitlab-ctl patroni check-leader` and PgBouncer errors.
 
-- [Developer database documentation](../../development/database/_index.md),
+- [Developer database documentation](../../development/feature_development.md#database-guides),
   some of which is absolutely not for production use. Including:
   - Understanding EXPLAIN plans.
 

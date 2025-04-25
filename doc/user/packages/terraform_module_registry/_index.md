@@ -254,7 +254,7 @@ To reference a Terraform module using a project-level source, use the [fetching 
 
 You can provide authentication tokens (job tokens, personal access tokens, or deploy tokens) for `terraform` in your `~/.netrc` file:
 
-```plaintext
+```netrc
 machine gitlab.com
 login <USERNAME>
 password <TOKEN>
@@ -319,7 +319,7 @@ The package is permanently deleted.
 
 The Terraform Module Registry is automatically enabled.
 
-For GitLab Self-Managed instances, a GitLab administrator can
+For self-managed instances, a GitLab administrator can
 [disable](../../../administration/packages/_index.md) **Packages and registries**,
 which removes this menu item from the sidebar.
 

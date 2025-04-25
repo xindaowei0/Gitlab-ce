@@ -12,14 +12,7 @@ title: Manage issues
 
 {{< /details >}}
 
-GitLab issues help you track work and collaborate with your team.
-You can manage issues to:
-
-- Edit details like title, description, assignees, and metadata.
-- Move issues between projects while maintaining their context and history.
-- Close completed issues and reopen them if needed.
-- Use bulk editing to update multiple issues efficiently.
-- Track issue health status to monitor progress and identify risks.
+After you create an issue, you can start working with it.
 
 ## Edit an issue
 
@@ -39,7 +32,7 @@ To edit an issue:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan > Issues**, then select the title of your issue to view it.
-1. To the right of the title, select **Edit** ({{< icon name="pencil" >}}).
+1. To the right of the title, select **Edit title and description** ({{< icon name="pencil" >}}).
 1. Edit the available fields.
 1. Select **Save changes**.
 
@@ -47,11 +40,11 @@ To edit an issue:
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab.com
 - Status: Experiment
-- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM: Anthropic [Claude 3 Haiku](https://docs.anthropic.com/en/docs/about-claude/models#claude-3-a-new-generation-of-ai)
+
 {{< /details >}}
 
 {{< history >}}
@@ -422,10 +415,10 @@ To automatically close an issue, use the following keywords followed by the issu
 
 Available keywords:
 
-- `Close`, `Closes`, `Closed`, `Closing`, `close`, `closes`, `closed`, `closing`
-- `Fix`, `Fixes`, `Fixed`, `Fixing`, `fix`, `fixes`, `fixed`, `fixing`
-- `Resolve`, `Resolves`, `Resolved`, `Resolving`, `resolve`, `resolves`, `resolved`, `resolving`
-- `Implement`, `Implements`, `Implemented`, `Implementing`, `implement`, `implements`, `implemented`, `implementing`
+- Close, Closes, Closed, Closing, close, closes, closed, closing
+- Fix, Fixes, Fixed, Fixing, fix, fixes, fixed, fixing
+- Resolve, Resolves, Resolved, Resolving, resolve, resolves, resolved, resolving
+- Implement, Implements, Implemented, Implementing, implement, implements, implemented, implementing
 
 Available issue reference formats:
 
@@ -504,58 +497,6 @@ Prerequisites:
 
 Learn how to change the default [issue closing pattern](../../../administration/issue_closing_pattern.md)
 of your installation.
-
-## Prevent truncating descriptions with "Read more"
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181184) in GitLab 17.10.
-
-{{< /history >}}
-
-<!-- When issues as work items are GA and feature flag `work_items_view_preference` is removed, remove the prerequisite below. -->
-
-If an issue description is long, GitLab displays only part of it.
-To see the whole description, you must select **Read more**.
-This truncation makes it easier to find other elements on the page without scrolling through lengthy text.
-
-Prerequisites:
-
-- [The new look for issues](issue_work_items.md) must be enabled.
-
-To change whether descriptions are truncated:
-
-1. On an issue, in the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}).
-1. Toggle **Truncate descriptions** according to your preference.
-
-This setting is remembered and affects all issues, tasks, epics, objectives, and key results.
-
-## Hide the right sidebar
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181184) in GitLab 17.10.
-
-{{< /history >}}
-
-<!-- When issues as work items are GA and feature flag `work_items_view_preference` is removed, remove the prerequisite below. -->
-
-Issue attributes are shown in a sidebar to the right of the description when space allows.
-
-Prerequisites:
-
-- [The new look for issues](issue_work_items.md) must be enabled.
-
-To hide the sidebar and increase space for the description:
-
-1. On an issue, in the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}).
-1. Select **Hide sidebar**.
-
-This setting is remembered and affects all issues, tasks, epics, objectives, and key results.
-
-To show the sidebar again:
-
-- Repeat the previous steps and select **Show sidebar**.
 
 ## Change the issue type
 
@@ -809,7 +750,6 @@ You can use the OR operator (**is one of: `||`**) when you [filter the list of i
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `issues_list_drawer`. Disabled by default.
-- In GitLab 17.11, if [the new look for issues](issue_work_items.md) is enabled, this feature is also enabled.
 
 {{< /history >}}
 
@@ -817,6 +757,7 @@ You can use the OR operator (**is one of: `||`**) when you [filter the list of i
 
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 

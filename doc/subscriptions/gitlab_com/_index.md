@@ -315,7 +315,7 @@ To export seat usage history as a CSV file:
 The generated list contains all seats being used,
 and is not affected by the current search.
 
-## Buy seats for a subscription
+## Add seats to subscription
 
 Your subscription cost is based on the maximum number of seats you use during the billing period.
 
@@ -324,12 +324,12 @@ Your subscription cost is based on the maximum number of seats you use during th
 - If restricted access is turned off, when there are no seats left in your subscription groups can continue to add billable
   users. GitLab [bills you for the overage](../quarterly_reconciliation.md).
 
-You cannot buy seats for your subscription if either:
+You cannot add seats to your subscription if either:
 
 - You purchased your subscription through an [authorized reseller](../customers_portal.md#customers-that-purchased-through-a-reseller) (including GCP and AWS marketplaces). Contact the reseller to add more seats.
 - You have a multi-year subscription. Contact the [sales team](https://customers.gitlab.com/contact_us) to add more seats.
 
-To buy seats for a subscription:
+To add seats to a subscription:
 
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/).
 1. Go to the **Subscriptions & purchases** page.
@@ -416,17 +416,7 @@ To purchase additional Enterprise Agile Planning seats, contact your
 
 ## Purchase more storage
 
-{{< details >}}
-
-- Tier: Free
-
-{{< /details >}}
-
-{{< alert type="note" >}}
-
-To exceed the free tier 10 GiB limit on your Free GitLab.com namespace, you can purchase more storage for your personal or group namespace.
-
-{{< /alert >}}
+To exceed the free 10 GiB storage quota, you can purchase more storage for your personal or group namespace.
 
 Prerequisites:
 

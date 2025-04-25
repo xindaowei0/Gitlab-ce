@@ -13,23 +13,21 @@ title: Protected branches
 
 {{< /details >}}
 
-Protected branches enforce specific [permissions](../../../permissions.md) on branches in GitLab
-to ensure code stability and quality. Protected branches:
+In GitLab, [permissions](../../../permissions.md) are fundamentally defined around the
+idea of having read or write permission to the repository and branches. To impose
+further restrictions on certain branches, they can be protected.
 
-- Control which users can merge and push code changes.
-- Prevent accidental deletion of critical branches.
-- Enforce code review and approval processes.
-- Manage [Code Owner](#require-code-owner-approval-on-a-protected-branch) approval
-  and `CODEOWNERS` file restrictions.
-- Regulate force push permissions to maintain commit history.
-- Control access through both the UI and the
-  [Protected branches API](../../../../api/protected_branches.md).
+A protected branch controls:
 
-{{< alert type="note" >}}
+- Which users can merge into the branch.
+- Which users can push to the branch.
+- If users can force push to the branch.
+- If changes to files listed in the CODEOWNERS file can be pushed directly to the branch.
+- Which users, groups, or access levels can unprotect the branch using the
+  [Protected branches API](../../../../api/protected_branches.md#update-a-protected-branch).
+- Which users can modify the branch with the [Commits API](../../../../api/commits.md).
 
 The [default branch](default.md) for your repository is protected by default.
-
-{{< /alert >}}
 
 ## Who can modify a protected branch
 
@@ -52,6 +50,9 @@ When a branch is protected, the default behavior enforces these restrictions on 
    initially push to the [default branch](default.md).
 1. No one can delete a protected branch using Git commands, however, users with at least Maintainer
    role can [delete a protected branch from the UI or API](#delete-a-protected-branch).
+
+You can implement a [merge request approval policy](../../../application_security/policies/merge_request_approval_policies.md#approval_settings)
+to prevent protected branches being unprotected or deleted.
 
 ### When a branch matches multiple rules
 
@@ -117,7 +118,7 @@ To protect a branch:
 
    {{< alert type="note" >}}
 
-   In GitLab Premium and Ultimate, you can also add groups or individual users
+In GitLab Premium and Ultimate, you can also add groups or individual users
    to **Allowed to merge** and **Allowed to push and merge**.
 
    {{< /alert >}}
@@ -487,17 +488,11 @@ Protected branches can only be deleted by using GitLab either from the UI or API
 This prevents accidentally deleting a branch through local Git commands or
 third-party Git clients.
 
-## Merge request approval policies
-
-For security and compliance, you may implement a [merge request approval policy](../../../application_security/policies/merge_request_approval_policies.md#approval_settings) which affects settings otherwise defined in your instance, group, or projects. Policies may affect users ability to unprotect or delete branches, push or force push.
-
 ## Related topics
 
 - [Protected branches API](../../../../api/protected_branches.md)
 - [Branches](_index.md)
 - [Branches API](../../../../api/branches.md)
-- [Commits API](../../../../api/commits.md)
-- [Code Owners](../../codeowners/_index.md#code-owners-and-protected-branches)
 
 ## Troubleshooting
 

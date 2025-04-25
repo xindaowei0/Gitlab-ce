@@ -22,11 +22,11 @@ class Namespace < ApplicationRecord
   include SafelyChangeColumnDefault
   include Todoable
 
-  ignore_column :unlock_membership_to_ldap, remove_with: '18.1', remove_after: '2025-05-20'
+  ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
-  ignore_column :emails_disabled, remove_with: '18.1', remove_after: '2025-05-20'
+  ignore_column :emails_disabled, remove_with: '17.0', remove_after: '2024-04-24'
 
   columns_changing_default :organization_id
 
@@ -181,14 +181,13 @@ class Namespace < ApplicationRecord
     :npm_package_requests_forwarding,
     to: :package_settings
   delegate :default_branch_protection_defaults, to: :namespace_settings, allow_nil: true
-  delegate :archived, :archived=, to: :namespace_settings, allow_nil: true
   delegate :math_rendering_limits_enabled,
     :lock_math_rendering_limits_enabled,
     to: :namespace_settings, allow_nil: true
   delegate :math_rendering_limits_enabled?,
     :lock_math_rendering_limits_enabled?,
     to: :namespace_settings
-  delegate :add_creator, :deleted_at, :deleted_at=,
+  delegate :add_creator, :pending_delete, :pending_delete=, :deleted_at, :deleted_at=,
     to: :namespace_details
   delegate :resource_access_token_notify_inherited,
     :resource_access_token_notify_inherited=,
@@ -198,9 +197,6 @@ class Namespace < ApplicationRecord
     :resource_access_token_notify_inherited_locked?,
     :resource_access_token_notify_inherited_locked_by_ancestor?,
     :resource_access_token_notify_inherited_locked_by_application_setting?,
-    to: :namespace_settings
-  delegate :jwt_ci_cd_job_token_enabled?,
-    :job_token_policies_enabled?,
     to: :namespace_settings
 
   before_create :sync_share_with_group_lock_with_parent
@@ -234,10 +230,6 @@ class Namespace < ApplicationRecord
   scope :by_name, ->(name) { where('name LIKE ?', "#{sanitize_sql_like(name)}%") }
   scope :ordered_by_name, -> { order(:name) }
   scope :top_level, -> { by_parent(nil) }
-  scope :with_project_statistics, -> { includes(projects: :statistics) }
-
-  scope :archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: true }) }
-  scope :non_archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: false }) }
 
   scope :with_statistics, -> do
     namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
@@ -386,18 +378,6 @@ class Namespace < ApplicationRecord
     def username_reserved?(username)
       without_project_namespaces.top_level.find_by_path_or_name(username).present?
     end
-  end
-
-  def archive
-    return false if namespace_settings.archived?
-
-    namespace_settings.update(archived: true)
-  end
-
-  def unarchive
-    return false unless namespace_settings.archived?
-
-    namespace_settings.update(archived: false)
   end
 
   def to_reference_base(from = nil, full: false, absolute_path: false)
@@ -589,7 +569,7 @@ class Namespace < ApplicationRecord
       path_before_last_save
     else
       previous_parent = Group.find_by(id: parent_id_before_last_save)
-      "#{previous_parent.full_path}/#{path_before_last_save}"
+      previous_parent.full_path + '/' + path_before_last_save
     end
   end
 
@@ -751,30 +731,12 @@ class Namespace < ApplicationRecord
     !!namespace_settings&.allow_runner_registration_token?
   end
 
-  def pages_access_control_trie(namespaces = self_and_descendants)
-    strong_memoize_with(:pages_access_control_trie, namespaces) do
-      traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
-
-      Namespaces::Traversal::TrieNode.build(traversal_ids)
-    end
-  end
-
-  def pages_access_control_forced_by_self_or_ancestor?
-    pages_access_control_trie(self_and_ancestors)&.covered?(traversal_ids)
-  end
-
-  def pages_access_control_forced_by_ancestor?
-    pages_access_control_trie(ancestors)&.covered?(traversal_ids)
-  end
-
   def all_projects_with_pages
     all_projects.with_pages_deployed.includes(
       :route,
       :project_setting,
       :project_feature,
-      :active_pages_deployments,
-      :namespace
-    )
+      :active_pages_deployments)
   end
 
   def web_url(only_path: nil)
@@ -786,7 +748,7 @@ class Namespace < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { namespace_id: id }
+    { organization_id: organization_id }
   end
 
   def pipeline_variables_default_role
@@ -795,10 +757,6 @@ class Namespace < ApplicationRecord
     # We could have old namespaces that don't have an associated `namespace_settings` record.
     # To avoid returning `nil` we return the database-level default.
     NamespaceSetting.column_defaults['pipeline_variables_default_role']
-  end
-
-  def traversal_ids_as_sql
-    traversal_ids.join(',')
   end
 
   private

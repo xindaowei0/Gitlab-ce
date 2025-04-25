@@ -2,7 +2,7 @@
 import { GlBreadcrumb } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { ROUTES, WORK_ITEM_TYPE_NAME_EPIC } from '../constants';
+import { ROUTES, WORK_ITEM_TYPE_ENUM_EPIC } from '../constants';
 
 const BREADCRUMB_LABELS = {
   workItemList: s__('WorkItem|Work items'),
@@ -26,17 +26,10 @@ export default {
     },
   },
   computed: {
-    isWorkItemOnly() {
-      return this.glFeatures.workItemPlanningView;
-    },
     isEpicsList() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC;
     },
     listName() {
-      if (this.isWorkItemOnly) {
-        return s__('WorkItem|Work items');
-      }
-
       if (this.isEpicsList) {
         return __('Epics');
       }
@@ -46,8 +39,8 @@ export default {
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues ||
-          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view)) &&
+        this.glFeatures.workItemsViewPreference &&
+        gon.current_user_use_work_items_view &&
         this.glFeatures.workItemsAlpha
       );
     },
@@ -56,7 +49,7 @@ export default {
         text: this.listName,
       };
 
-      if (this.isWorkItemOnly || this.glFeatures.workItemEpicsList || this.issueAsWorkItem) {
+      if (this.glFeatures.workItemEpicsList || this.issueAsWorkItem) {
         indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
       } else {
         indexCrumb.href = this.listPath;

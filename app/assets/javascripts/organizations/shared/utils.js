@@ -31,8 +31,6 @@ export const formatGroups = (groups) =>
       maxAccessLevel: accessLevel,
       userPermissions,
       organizationEditPath: editPath,
-      descendantGroupsCount,
-      children,
       ...group
     }) => ({
       ...group,
@@ -44,10 +42,9 @@ export const formatGroups = (groups) =>
       accessLevel,
       editPath,
       availableActions: availableGroupActions(userPermissions),
-      descendantGroupsCount,
-      children: children?.length ? formatGroups(children) : [],
-      childrenLoading: false,
-      hasChildren: Boolean(descendantGroupsCount),
+      actionLoadingStates: {
+        [ACTION_DELETE]: false,
+      },
     }),
   );
 

@@ -6,9 +6,7 @@ description: Use Code Owners to define experts for your code base, and set revie
 title: Advanced `CODEOWNERS` configuration
 ---
 
-The `CODEOWNERS` file helps you define who is responsible for specific files and directories.
-You can use pattern matching, sections, and inheritance rules to assign reviewers to merge requests
-and require their approval before merging.
+This page describes advanced configuration options for Code Owners in GitLab.
 
 ## Pattern matching
 

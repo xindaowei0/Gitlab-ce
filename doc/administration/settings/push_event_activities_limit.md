@@ -14,24 +14,26 @@ title: Push event activities limit and bulk push events
 {{< /details >}}
 
 Set the number of branches or tags to limit the number of single push events
-allowed at once. If the number of events is greater than this value, GitLab creates a
+allowed at once. If the number of events is greater than this, GitLab creates
 bulk push event instead.
 
-For example, if the limit is three push events, but you push to four branches simultaneously,
-the activity feed displays a single {{< icon name="commit">}} `Pushed to 4 branches at (project name)`
-event instead of four separate push events. The single push event helps maintain good
-system performance, and prevents spam on the activity feed.
+For example, if 4 branches are pushed and the limit is set to 3,
+the activity feed displays:
 
-To modify this setting from its default value of `3`, either:
+![The activity feed, showing a push to 4 branches with a single event.](img/bulk_push_event_v12_4.png)
 
-- In the [Application settings API](../../api/settings.md#available-settings), set the
-  `push_event_activities_limit`.
+With this feature, a single push changing 1,000 branches creates one bulk push event
+instead of 1,000 push events. This helps maintain good system performance and prevents spam on
+the activity feed.
 
-- In the GitLab UI:
+To modify this setting:
+
+- In the **Admin** area:
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. On the left sidebar, select **Settings > Network**.
+  1. Select **Settings > Network**.
   1. Expand **Performance optimization**.
   1. Edit the **Push event activities limit** setting.
-  1. Select **Save changes**.
+- Through the [Application settings API](../../api/settings.md#available-settings)
+  as `push_event_activities_limit`.
 
-The value can be greater than or equal to `0`. Setting this value to `0` does not disable throttling.
+The default value is `3`, but the value can be greater than or equal to `0`. Setting this value to `0` does not disable throttling.

@@ -2,7 +2,7 @@ import { GlModal, GlFormSelect } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -12,11 +12,7 @@ import WorkItemChangeTypeModal from '~/work_items/components/work_item_change_ty
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.mutation.graphql';
 import getWorkItemDesignListQuery from '~/work_items/components/design_management/graphql/design_collection.query.graphql';
-import {
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TASK,
-} from '~/work_items/constants';
+import { WORK_ITEM_TYPE_VALUE_TASK, WORK_ITEM_TYPE_VALUE_ISSUE } from '~/work_items/constants';
 
 import {
   convertWorkItemMutationResponse,
@@ -32,20 +28,16 @@ describe('WorkItemChangeTypeModal component', () => {
 
   const typesQuerySuccessHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
   const issueTypeId = namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    (type) => type.name === WORK_ITEM_TYPE_NAME_ISSUE,
+    (type) => type.name === WORK_ITEM_TYPE_VALUE_ISSUE,
   ).id;
   const taskTypeId = namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    (type) => type.name === WORK_ITEM_TYPE_NAME_TASK,
+    (type) => type.name === WORK_ITEM_TYPE_VALUE_TASK,
   ).id;
-  const epicTypeId = namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    (item) => item.name === WORK_ITEM_TYPE_NAME_EPIC,
-  ).id;
-
   namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes
-    .find((item) => item.name === WORK_ITEM_TYPE_NAME_TASK)
+    .find((item) => item.name === WORK_ITEM_TYPE_VALUE_TASK)
     .widgetDefinitions.splice(
       namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes
-        .find((item) => item.name === WORK_ITEM_TYPE_NAME_TASK)
+        .find((item) => item.name === WORK_ITEM_TYPE_VALUE_TASK)
         .widgetDefinitions.findIndex((item) => item.type === 'CRM_CONTACTS'),
       1,
     );
@@ -72,12 +64,10 @@ describe('WorkItemChangeTypeModal component', () => {
   const createComponent = ({
     hasParent = false,
     hasChildren = false,
-    workItemsAlpha = false,
     widgets = [],
-    workItemType = WORK_ITEM_TYPE_NAME_TASK,
+    workItemType = WORK_ITEM_TYPE_VALUE_TASK,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     designQueryHandler = noDesignQueryHandler,
-    allowedConversionTypesEE = [],
   } = {}) => {
     wrapper = mountExtended(WorkItemChangeTypeModal, {
       apolloProvider: createMockApollo([
@@ -93,13 +83,8 @@ describe('WorkItemChangeTypeModal component', () => {
         hasChildren,
         widgets,
         workItemType,
-        allowedChildTypes: [{ name: WORK_ITEM_TYPE_NAME_TASK }],
-        allowedConversionTypesEE,
-      },
-      provide: {
-        glFeatures: {
-          workItemsAlpha,
-        },
+        allowedChildTypes: [{ name: WORK_ITEM_TYPE_VALUE_TASK }],
+        allowedWorkItemTypesEE: [],
       },
       stubs: {
         GlModal: stubComponent(GlModal, {
@@ -113,8 +98,6 @@ describe('WorkItemChangeTypeModal component', () => {
   const findChangeTypeModal = () => wrapper.findComponent(GlModal);
   const findGlFormSelect = () => wrapper.findComponent(GlFormSelect);
   const findWarningAlert = () => wrapper.findByTestId('change-type-warning-message');
-  const findNoValuePresentAlert = () =>
-    wrapper.findByTestId('change-type-no-value-present-message');
 
   beforeEach(async () => {
     createComponent();
@@ -158,7 +141,7 @@ describe('WorkItemChangeTypeModal component', () => {
   });
 
   it('does not allow to change type and disables `Change type` button when the work item has child items', async () => {
-    createComponent({ workItemType: WORK_ITEM_TYPE_NAME_ISSUE, hasChildren: true });
+    createComponent({ workItemType: WORK_ITEM_TYPE_VALUE_ISSUE, hasChildren: true });
 
     await waitForPromises();
 
@@ -175,7 +158,7 @@ describe('WorkItemChangeTypeModal component', () => {
   describe('when widget data has difference', () => {
     it('shows warning message in case of designs', async () => {
       createComponent({
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
         designQueryHandler: oneDesignQueryHandler,
       });
 
@@ -191,7 +174,7 @@ describe('WorkItemChangeTypeModal component', () => {
 
     it('shows warning message in case of Contacts widget', async () => {
       createComponent({
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
         widgets: [workItemChangeTypeWidgets.CRM_CONTACTS],
       });
 
@@ -203,29 +186,6 @@ describe('WorkItemChangeTypeModal component', () => {
 
       expect(findWarningAlert().text()).toContain('Contacts');
       expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(false);
-    });
-
-    it('shows no value present message if value of the widget is not present on conversion', async () => {
-      const allowedConversionTypesEE = [
-        {
-          id: epicTypeId,
-          name: WORK_ITEM_TYPE_NAME_EPIC,
-        },
-      ];
-      createComponent({
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-        widgets: [workItemChangeTypeWidgets.MILESTONE],
-        workItemsAlpha: true,
-        allowedConversionTypesEE,
-      });
-
-      await waitForPromises();
-
-      findGlFormSelect().vm.$emit('change', epicTypeId);
-
-      await nextTick();
-
-      expect(findNoValuePresentAlert().text()).toContain('Milestone: v4.0');
     });
   });
 

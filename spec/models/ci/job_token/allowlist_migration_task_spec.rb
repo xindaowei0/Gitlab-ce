@@ -79,7 +79,6 @@ RSpec.describe Ci::JobToken::AllowlistMigrationTask, :silence_stdout, feature_ca
         messages << "Migration complete."
 
         task.execute
-
         messages.each do |message|
           expect(output_stream.string).to include(message)
         end

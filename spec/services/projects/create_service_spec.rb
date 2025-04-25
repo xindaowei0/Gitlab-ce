@@ -223,19 +223,6 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
           root_namespace_id: group.parent_id
         )
     end
-
-    describe 'project authorizations refresh' do
-      let_it_be(:group) { create(:group, owners: user) }
-
-      subject(:create_proj) { create_project(user, opts.merge(namespace_id: group.id)) }
-
-      it 'enqueues a EnqueueGroupMembersRefreshAuthorizedProjectsWorker job' do
-        expect(AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker)
-          .to receive(:perform_async).with(group.id)
-
-        create_proj
-      end
-    end
   end
 
   context "admin creates project with other user's namespace_id" do

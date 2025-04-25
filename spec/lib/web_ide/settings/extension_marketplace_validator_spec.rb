@@ -7,12 +7,15 @@ RSpec.describe WebIde::Settings::ExtensionMarketplaceValidator, feature_category
 
   let(:service_url) { "https://open-vsx.org/vscode/gallery" }
   let(:item_url) { "https://open-vsx.org/vscode/item" }
-  let(:resource_url_template) { "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{versionRaw}/{path}" }
+  let(:resource_url_template) { "https://open-vsx.org/vscode/asset/{publisher}/{name}/{version}/Microsoft.VisualStudio.Code.WebResources/{path}" }
   let(:vscode_extension_marketplace) do
     {
       service_url: service_url,
       item_url: item_url,
-      resource_url_template: resource_url_template
+      resource_url_template: resource_url_template,
+      control_url: "",
+      nls_base_url: "",
+      publisher_url: ""
     }
   end
 

@@ -9,7 +9,6 @@ import * as autosave from '~/lib/utils/autosave';
 import { ESC_KEY, ENTER_KEY } from '~/lib/utils/keys';
 import { STATE_OPEN, i18n } from '~/work_items/constants';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import workItemEmailParticipantsByIidQuery from '~/work_items/graphql/notes/work_item_email_participants_by_iid.query.graphql';
 import * as confirmViaGlModal from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -18,10 +17,10 @@ import WorkItemCommentForm from '~/work_items/components/notes/work_item_comment
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import {
-  workItemByIidResponseFactory,
   workItemEmailParticipantsResponse,
   workItemEmailParticipantsEmptyResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+  workItemByIidResponseFactory,
+} from '../../mock_data';
 
 Vue.use(VueApollo);
 
@@ -37,7 +36,6 @@ jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal', () => ({
 }));
 
 const workItemId = 'gid://gitlab/WorkItem/1';
-const fullPath = 'test-path';
 
 describe('Work item comment form component', () => {
   let wrapper;
@@ -77,8 +75,6 @@ describe('Work item comment form component', () => {
     canUpdate = true,
     emailParticipantsResponseHandler = emailParticipantsSuccessHandler,
     parentId = null,
-    hideFullscreenMarkdownButton,
-    isGroupWorkItem = false,
   } = {}) => {
     workItemResponse = workItemByIidResponseFactory({
       canMarkNoteAsInternal,
@@ -93,7 +89,7 @@ describe('Work item comment form component', () => {
         [workItemByIidQuery, workItemResponseHandler],
       ]),
       propsData: {
-        fullPath,
+        fullPath: 'test-project-path',
         workItemIid: '1',
         workItemState,
         workItemId,
@@ -103,7 +99,6 @@ describe('Work item comment form component', () => {
         isSubmitting,
         initialValue,
         markdownPreviewPath: '/group/project/preview_markdown?target_type=WorkItem',
-        uploadsPath: 'http://127.0.0.1:3000/test-project-path/uploads',
         autocompleteDataSources: {},
         isNewDiscussion,
         isDiscussionResolvable,
@@ -111,8 +106,6 @@ describe('Work item comment form component', () => {
         hasReplies,
         hasEmailParticipantsWidget,
         parentId,
-        hideFullscreenMarkdownButton,
-        isGroupWorkItem,
       },
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
@@ -137,12 +130,6 @@ describe('Work item comment form component', () => {
       name: 'work-item-add-or-edit-comment',
       placeholder: 'Write a comment or drag your files here…',
     });
-  });
-
-  it('hides full screen button in markdown toolbar when hideFullscreenMarkdownButton is true', () => {
-    createComponent({ hideFullscreenMarkdownButton: true });
-
-    expect(findMarkdownEditor().props('restrictedToolBarItems')).toEqual(['full-screen']);
   });
 
   it('passes correct props to CommentFieldLayout component', () => {
@@ -298,19 +285,6 @@ describe('Work item comment form component', () => {
       expect(wrapper.emitted('cancelEditing')).toHaveLength(1);
       expect(autosave.clearDraft).toHaveBeenCalledWith(mockAutosaveKey);
     });
-  });
-
-  it('emits edit-current-user-last-note on `up` keypress', async () => {
-    await createComponent();
-
-    jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
-
-    findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-
-    expect(gfmEventHub.$emit).toHaveBeenCalledWith(
-      'edit-current-user-last-note',
-      expect.any(Object),
-    );
   });
 
   it('cancels editing on clicking cancel button', async () => {

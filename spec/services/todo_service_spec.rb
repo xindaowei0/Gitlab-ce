@@ -365,11 +365,13 @@ RSpec.describe TodoService, feature_category: :notifications do
         it 'updates when todos change' do
           create(:todo, :assigned, user: john_doe, project: project, target: issue, author: author)
 
+          expect(john_doe.todos_done_count).to eq(0)
           expect(john_doe.todos_pending_count).to eq(1)
           expect(john_doe).to receive(:update_todos_count_cache).and_call_original
 
           service.resolve_todos_for_target(issue, john_doe)
 
+          expect(john_doe.todos_done_count).to eq(1)
           expect(john_doe.todos_pending_count).to eq(0)
         end
       end
@@ -788,11 +790,13 @@ RSpec.describe TodoService, feature_category: :notifications do
         it 'updates when todos change' do
           create(:todo, :assigned, user: john_doe, project: project, target: work_item, author: author)
 
+          expect(john_doe.todos_done_count).to eq(0)
           expect(john_doe.todos_pending_count).to eq(1)
           expect(john_doe).to receive(:update_todos_count_cache).and_call_original
 
           service.resolve_todos_for_target(work_item, john_doe)
 
+          expect(john_doe.todos_done_count).to eq(1)
           expect(john_doe.todos_pending_count).to eq(0)
         end
       end
@@ -1226,7 +1230,8 @@ RSpec.describe TodoService, feature_category: :notifications do
         second_todo = create(:todo, :pending, :review_requested, user: john_doe, project: project, target: mentioned_mr, author: author)
         third_todo = create(:todo, :pending, :mentioned, user: john_doe, project: project, target: mentioned_mr, author: author)
 
-        service.new_review(mentioned_mr, john_doe)
+        review = Review.new(merge_request: mentioned_mr)
+        service.new_review(review, john_doe)
 
         expect(first_todo.reload).to be_done
         expect(second_todo.reload).to be_done
@@ -1417,11 +1422,13 @@ RSpec.describe TodoService, feature_category: :notifications do
 
     context 'cached counts' do
       it 'updates when todos change' do
+        expect(john_doe.todos_done_count).to eq(0)
         expect(john_doe.todos_pending_count).to eq(1)
         expect(john_doe).to receive(:update_todos_count_cache).and_call_original
 
         service.resolve_todo(todo, john_doe)
 
+        expect(john_doe.todos_done_count).to eq(1)
         expect(john_doe.todos_pending_count).to eq(0)
       end
     end
@@ -1501,11 +1508,13 @@ RSpec.describe TodoService, feature_category: :notifications do
 
     context 'cached counts' do
       it 'updates when todos change' do
+        expect(john_doe.todos_done_count).to eq(1)
         expect(john_doe.todos_pending_count).to eq(0)
         expect(john_doe).to receive(:update_todos_count_cache).and_call_original
 
         service.restore_todo(todo, john_doe)
 
+        expect(john_doe.todos_done_count).to eq(0)
         expect(john_doe.todos_pending_count).to eq(1)
       end
     end

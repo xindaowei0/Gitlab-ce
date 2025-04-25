@@ -314,7 +314,7 @@ use the information in the failure error logs or the database:
    ```
 
    When dealing with multiple arguments, such as `[["id"],["id_convert_to_bigint"]]`, escape the
-   comma between each argument with a backslash ` \ ` to prevent an invalid character error.
+   comma between each argument with a backslash <code>&#92;</code> to prevent an invalid character error.
    For example, to finish the migration from the previous step:
 
    ```shell
@@ -342,7 +342,7 @@ use the information in the failure error logs or the database:
      - `job_arguments`: `[["id"], ["id_convert_to_bigint"]]`
 
    When dealing with multiple arguments, such as `[["id"],["id_convert_to_bigint"]]`, escape the
-   comma between each argument with a backslash ` \ ` to prevent an invalid character error.
+   comma between each argument with a backslash <code>&#92;</code> to prevent an invalid character error.
    Every comma in the `job_arguments` parameter value must be escaped with a backslash.
 
    For example:
@@ -394,34 +394,6 @@ Gitlab::Database::SharedModel.using_connection(connection) do
   # mark all jobs completed
   migration.batched_jobs.update_all(status: Gitlab::Database::BackgroundMigration::BatchedJob.state_machine.states['succeeded'].value)
   migration.update_attribute(:status, Gitlab::Database::BackgroundMigration::BatchedMigration.state_machine.states[:finished].value)
-end
-```
-
-#### Run all background migrations synchronously
-
-There may be cases where you want to force background migrations to run in the foreground during a maintenance window.
-
-Note that this script may timeout/exit before all migrations are completed. You can run it again until all migrations are complete.
-
-```ruby
-# Start the rails console
-
-databases = ActiveRecord::Tasks::DatabaseTasks.setup_initial_database_yaml
-
-Gitlab::Database.database_base_models.each do |database_name, model|
-  Gitlab::Database::SharedModel.using_connection(model.connection) do
-    Gitlab::Database::BackgroundMigration::BatchedMigration.with_status([:paused, :active]).find_each(batch_size: 100) do |migration|
-      puts "#{database_name}: Finalizing migration #{migration.job_class_name} (ID: #{migration.id})... "
-      Gitlab::Database::BackgroundMigration::BatchedMigrationRunner.finalize(
-        migration.job_class_name,
-        migration.table_name,
-        migration.column_name,
-        Gitlab::Json.parse(migration.job_arguments),
-        connection: model.connection
-      )
-      puts("done!\n")
-    end
-  end
 end
 ```
 
@@ -504,9 +476,7 @@ sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::Database::Ba
 
 {{< /tabs >}}
 
-## Advanced search migrations
-
-### Check for pending migrations
+## Check for pending advanced search migrations
 
 {{< details >}}
 
@@ -541,15 +511,3 @@ sudo -u git -H bundle exec rake gitlab:elastic:list_pending_migrations
 {{< /tab >}}
 
 {{< /tabs >}}
-
-If you're on a long upgrade path and have many pending migrations, you might want to configure
-`Requeue indexing workers` and `Number of shards for non-code indexing` to speed up indexing.
-Another option is to ignore the pending migrations and [reindex the instance](../integration/advanced_search/elasticsearch.md#index-the-instance) after you upgrade GitLab to the target version.
-You can also disable advanced search during this process with the [`Search with Elasticsearch enabled`](../integration/advanced_search/elasticsearch.md#advanced-search-configuration) setting.
-
-{{< alert type="warning" >}}
-
-Indexing large instances comes with risks.
-For more information, see [index large instances efficiently](../integration/advanced_search/elasticsearch.md#index-large-instances-efficiently).
-
-{{< /alert >}}

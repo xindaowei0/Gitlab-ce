@@ -4,7 +4,6 @@ module Ci
   module JobToken
     class AllowlistMigrationTask
       include Gitlab::Utils::StrongMemoize
-      include Gitlab::InternalEventsTracking
 
       attr_reader :only_ids, :exclude_ids
 

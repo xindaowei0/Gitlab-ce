@@ -193,8 +193,8 @@ class TodoService
   #
   #   * Mark all outstanding todos on this MR for the current user as done
   #
-  def new_review(merge_request, current_user)
-    resolve_todos_for_target(merge_request, current_user)
+  def new_review(review, current_user)
+    resolve_todos_for_target(review.merge_request, current_user)
   end
 
   # When user marks a target as todo
@@ -323,6 +323,9 @@ class TodoService
     todos = bulk_insert_todos(users, attributes)
     users.each { |user| track_todo_creation(user, issue_type, namespace, project) }
 
+    # replicate `keep_around_commit` after_save callback
+    todos.select { |todo| todo.commit_id.present? }.each(&:keep_around_commit)
+
     Users::UpdateTodoCountCacheService.new(users.map(&:id)).execute
 
     todos
@@ -387,20 +390,20 @@ class TodoService
   end
 
   def create_assignment_todo(target, author, old_assignees = [])
-    return unless target.assignees.any?
+    if target.assignees.any?
+      project = target.project
+      assignees = target.assignees - old_assignees
+      attributes = attributes_for_todo(project, target, author, Todo::ASSIGNED)
 
-    project = target.project
-    assignees = target.assignees - old_assignees
-    attributes = attributes_for_todo(project, target, author, ::Todo::ASSIGNED)
-
-    create_todos(assignees, attributes, target_namespace(target), project)
+      create_todos(assignees, attributes, target_namespace(target), project)
+    end
   end
 
   def create_reviewer_todo(target, author, old_reviewers = [])
-    return unless target.reviewers.any?
-
-    reviewers = target.reviewers - old_reviewers
-    create_request_review_todo(target, author, reviewers)
+    if target.reviewers.any?
+      reviewers = target.reviewers - old_reviewers
+      create_request_review_todo(target, author, reviewers)
+    end
   end
 
   def create_mention_todos(parent, target, author, note = nil, skip_users = [])
