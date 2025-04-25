@@ -92,6 +92,6 @@ RSpec.describe 'GitLab metrics server', :aggregate_failures do
     end
   end
 
-  it_behaves_like 'spawns a server', 'puma'
+  it_behaves_like 'spawns a server', 'puma', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/455277'
   it_behaves_like 'spawns a server', 'sidekiq'
 end

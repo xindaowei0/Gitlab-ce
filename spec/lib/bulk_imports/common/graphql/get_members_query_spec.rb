@@ -9,7 +9,7 @@ RSpec.describe BulkImports::Common::Graphql::GetMembersQuery, feature_category: 
 
   subject(:query) { described_class.new(context: context) }
 
-  it_behaves_like 'a valid Direct Transfer GraphQL query'
+  it_behaves_like 'a valid Direct Transfer GraphQL query', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/461276'
 
   describe '#data_path' do
     it 'returns data path' do
