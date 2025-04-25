@@ -72,20 +72,6 @@ To enable [exact code search](../../user/search/exact_code_search.md) in GitLab:
 
 ## Check indexing status
 
-{{< history >}}
-
-- Stopping indexing when Zoekt node storage exceeds the critical watermark [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/504945) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `zoekt_critical_watermark_stop_indexing`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/505334) in GitLab 18.0.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
 Prerequisites:
 
 - You must have administrator access to the instance.
@@ -209,44 +195,6 @@ To set the number of concurrent indexing tasks:
    For example, if a Zoekt node has `4` CPU cores and the multiplier is `1.5`,
    the number of concurrent tasks for the node is `6`.
 
-1. Select **Save changes**.
-
-## Set the number of namespaces per indexing rollout
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-You can set the number of namespaces per `RolloutWorker` job for initial indexing.
-The default value is `32`.
-You can adjust this value based on the node's performance and workload.
-
-To set the number of namespaces per indexing rollout:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Exact code search configuration**.
-1. In the **Number of namespaces per indexing rollout** text box,
-   enter a number greater than zero.
-1. Select **Save changes**.
-
-## Define the retry interval for failed namespaces
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-You can define the retry interval for namespaces that previously failed.
-The default value is `1d` (one day).
-A value of `0` means failed namespaces never retry.
-
-To define the retry interval for failed namespaces:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Exact code search configuration**.
-1. In the **Retry interval for failed namespaces** text box, enter a value
-   (for example, `30m` (30 minutes), `2h` (two hours), or `1d` (one day)).
 1. Select **Save changes**.
 
 ## Run Zoekt on a separate server

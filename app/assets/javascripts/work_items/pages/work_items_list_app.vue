@@ -158,11 +158,6 @@ export default {
       required: false,
       default: 0,
     },
-    eeEpicListQuery: {
-      type: Object,
-      required: false,
-      default: null,
-    },
     withTabs: {
       type: Boolean,
       required: false,
@@ -204,9 +199,7 @@ export default {
   },
   apollo: {
     workItems: {
-      query() {
-        return this.isEpicsList && this.eeEpicListQuery ? this.eeEpicListQuery : getWorkItemsQuery;
-      },
+      query: getWorkItemsQuery,
       variables() {
         return this.queryVariables;
       },
