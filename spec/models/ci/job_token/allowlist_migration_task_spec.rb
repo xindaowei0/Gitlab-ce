@@ -53,6 +53,7 @@ RSpec.describe Ci::JobToken::AllowlistMigrationTask, :silence_stdout, feature_ca
         accessed_projects.each do |accessed_project|
           messages << "\nWould have migrated project id: #{accessed_project.id}."
         end
+        messages << "\n\nWould have enabled enforcement for 3 remaining projects"
         messages << "\n\nMigration complete in preview mode.\n\n\n"
 
         task.execute

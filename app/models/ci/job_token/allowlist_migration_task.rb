@@ -6,18 +6,22 @@ module Ci
       include Gitlab::Utils::StrongMemoize
       include Gitlab::InternalEventsTracking
 
-      attr_reader :only_ids, :exclude_ids
+      attr_reader :only_ids, :exclude_ids, :authorized_after
 
       INPUT_ID_LIMIT = 1000
 
-      def initialize(only_ids: nil, exclude_ids: nil, preview: nil, user: nil, output_stream: $stdout)
+      def initialize(
+        only_ids: nil, exclude_ids: nil, preview: nil, user: nil, output_stream: $stdout,
+        authorized_after: nil)
         @only_ids = parse_project_ids(only_ids)
         @exclude_ids = parse_project_ids(exclude_ids)
         @preview = !preview.blank?
         @user = user
         @success_count = 0
+        @enforcement_enabled_count = 0
         @failed_projects = []
         @output_stream = output_stream
+        @authorized_after = authorized_after
       end
 
       def execute
@@ -40,12 +44,51 @@ module Ci
         if @only_ids.present?
           migrate_batch(@only_ids)
         else
-          ProjectCiCdSetting.each_batch do |batch|
-            batch = batch.where(inbound_job_token_scope_enabled: false)
+          # First, get project_ids for all projects present in the authorization log
+          project_ids = authorization_log_project_ids
 
-            project_ids = batch.pluck(:project_id) - @exclude_ids # rubocop: disable Database/AvoidUsingPluckWithoutLimit -- pluck limited to batch size
-            migrate_batch(project_ids)
+          # Migrate in batches
+          project_ids.in_groups_of(1000, false) do |project_id_group|
+            migrate_batch(project_id_group)
           end
+
+          # Next, enable inbound_job_token_scope_enabled for all remaining
+          # projects that don't have the setting already enabled
+          enable_enforcement_for_remaining_projects
+        end
+      end
+
+      def authorization_log_project_ids
+        query = Ci::JobToken::Authorization
+          .select("accessed_project_id")
+          .group(:accessed_project_id)
+
+        query = query.where(last_authorized_at: @authorized_after..) unless @authorized_after.nil?
+
+        query.map(&:accessed_project_id) - @exclude_ids
+      end
+
+      def enable_enforcement_for_remaining_projects
+        total_count = ProjectCiCdSetting
+          .where(inbound_job_token_scope_enabled: false)
+          .where.not(project_id: @exclude_ids).count
+
+        if preview_mode?
+          @output_stream.puts "\nWould have enabled enforcement for #{total_count} remaining projects\n"
+        else
+          @output_stream.puts "\nEnabling enforcement for remaining projects\n"
+          @output_stream.puts progress_message(@enforcement_enabled_count, total_count)
+
+          ProjectCiCdSetting.where(inbound_job_token_scope_enabled: false)
+            .where.not(project_id: @exclude_ids)
+            .each_batch do |batch|
+              batch_count = batch.count
+              batch.update_all(inbound_job_token_scope_enabled: true)
+
+              @enforcement_enabled_count += batch_count
+
+              @output_stream.puts progress_message(@enforcement_enabled_count, total_count)
+            end
         end
       end
 
@@ -109,6 +152,10 @@ module Ci
         end
       end
 
+      def progress_message(processed_count, total_count)
+        "Processed #{processed_count} out of #{total_count} projects.\n"
+      end
+
       def summary_report
         return if preview_mode?
 
@@ -116,6 +163,7 @@ module Ci
         report_lines = []
         report_lines << "Summary: \n"
         report_lines << "  #{@success_count} project(s) successfully migrated, #{failure_count} error(s) reported.\n"
+        report_lines << "  Enforcement enabled for #{@enforcement_enabled_count} project(s).\n"
 
         if failure_count > 0
           report_lines << "  The following #{failure_count} project id(s) failed to migrate:\n"
