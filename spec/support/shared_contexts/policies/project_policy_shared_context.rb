@@ -83,7 +83,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       push_to_delete_protected_branch read_deploy_token update_snippet
       admin_upload destroy_upload admin_member_access_request read_member_access_request rename_project
       manage_merge_request_settings admin_integrations create_protected_branch admin_protected_branch
-      manage_protected_tags
+      manage_protected_tags create_container_registry_protection_tag_rule
     ]
   end
 

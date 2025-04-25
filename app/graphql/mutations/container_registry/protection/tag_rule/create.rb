@@ -11,7 +11,7 @@ module Mutations
 
           include FindsProject
 
-          authorize :admin_container_image
+          authorize :create_container_registry_protection_tag_rule
 
           argument :project_path,
             GraphQL::Types::ID,

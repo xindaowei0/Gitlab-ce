@@ -663,6 +663,7 @@ class ProjectPolicy < BasePolicy
     enable :create_protected_branch
     enable :admin_protected_branch
     enable :admin_protected_environments
+    enable :create_container_registry_protection_tag_rule
   end
 
   rule { can?(:manage_protected_tags) }.policy do
@@ -785,6 +786,7 @@ class ProjectPolicy < BasePolicy
     prevent(*create_read_update_admin_destroy(:container_image))
     prevent :destroy_container_image_tag
     prevent :destroy_container_registry_protection_tag_rule
+    prevent :create_container_registry_protection_tag_rule
   end
 
   rule { anonymous & ~public_project }.prevent_all
