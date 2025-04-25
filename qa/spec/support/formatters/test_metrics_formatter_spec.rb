@@ -114,7 +114,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
   before do
     allow(::Gitlab::QA::Runtime::Env).to receive(:retry_failed_specs?).and_return(retry_failed_specs)
     allow(InfluxDB2::Client).to receive(:new).with(url, token, **influx_client_args) { influx_client }
-    allow(Fog::Storage::Google).to receive(:new)
+    allow(Fog::Google::Storage).to receive(:new)
                                      .with(google_project: metrics_gcs_project_id,
                                        google_json_key_string: metrics_gcs_creds)
                                      .and_return(gcs_client)

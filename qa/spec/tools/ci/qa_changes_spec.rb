@@ -110,7 +110,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
         stub_env('QA_CODE_PATH_MAPPINGS_GCS_CREDENTIALS', gcs_creds)
 
         allow(QA::Tools::Ci::CodePathsMapping).to receive(:new).and_return(code_paths_mapping)
-        allow(Fog::Storage::Google).to receive(:new)
+        allow(Fog::Google::Storage).to receive(:new)
           .with(google_project: gcs_project_id, google_json_key_string: gcs_creds)
           .and_return(gcs_client)
       end

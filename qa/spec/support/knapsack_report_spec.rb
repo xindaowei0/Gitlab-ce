@@ -23,7 +23,7 @@ RSpec.describe QA::Support::KnapsackReport do
 
   before do
     allow(QA::Runtime::Env).to receive(:knapsack?).and_return(report_enabled)
-    allow(Fog::Storage::Google).to receive(:new)
+    allow(Fog::Google::Storage).to receive(:new)
       .with(google_project: "gitlab-qa-resources", google_json_key_string: json_key)
       .and_return(gcs_client)
 

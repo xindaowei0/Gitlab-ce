@@ -30,7 +30,7 @@ RSpec.describe QA::Tools::Ci::CodePathsMapping do
   end
 
   before do
-    allow(Fog::Storage::Google).to receive(:new)
+    allow(Fog::Google::Storage).to receive(:new)
                                      .with(google_project: gcs_project,
                                        google_json_key_string: gcs_credentials)
                                      .and_return(gcs_client)

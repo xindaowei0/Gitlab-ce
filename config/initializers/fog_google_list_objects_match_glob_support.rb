@@ -2,14 +2,14 @@
 
 # We force require this to trigger the autoload and so that our monkeypatch will
 # be applied in correct order, which is only after the class is loaded.
-require 'fog/storage/google_json/requests/list_objects'
+require 'fog/google/storage/storage_json/requests/list_objects'
 
 #
 # Monkey patching the list_objects to support match_glob parameter
 # See https://github.com/fog/fog-google/issues/614
 #
 module Fog
-  module Storage
+  module Google
     class GoogleJSON
       class Real
         # This an identical copy of

@@ -65,7 +65,7 @@ module QA
         #
         # @return [Fog::Storage::GoogleJSON]
         def client
-          @client ||= Fog::Storage::Google.new(google_project: PROJECT, **gcs_credentials)
+          @client ||= Fog::Google::Storage.new(google_project: PROJECT, **gcs_credentials)
         end
 
         # GCS credentials json
