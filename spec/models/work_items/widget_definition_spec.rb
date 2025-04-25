@@ -109,6 +109,36 @@ RSpec.describe WorkItems::WidgetDefinition, feature_category: :team_planning do
     end
   end
 
+  describe 'callbacks' do
+    let_it_be(:test_type) { create(:work_item_type, :non_default, name: 'Test Type') }
+
+    subject(:widget_definition) { build(:widget_definition, name: 'widget') }
+
+    describe 'when a widget definition is destroyed' do
+      it 'calls #clear_reactive_cache! on work item type' do
+        expect(widget_definition.work_item_type).to receive(:clear_reactive_cache!).once
+
+        widget_definition.destroy!
+      end
+    end
+
+    context 'when a widget definition is saved' do
+      it 'calls #clear_reactive_cache! on work item type' do
+        expect(widget_definition.work_item_type).to receive(:clear_reactive_cache!).once
+
+        widget_definition.save!
+      end
+    end
+
+    context 'when a widget definition is updated' do
+      it 'calls #clear_reactive_cache! on work item type' do
+        expect(widget_definition.work_item_type).to receive(:clear_reactive_cache!).once
+
+        widget_definition.update!(name: 'foo')
+      end
+    end
+  end
+
   context 'with some widgets disabled' do
     before do
       described_class.where(widget_type: :notes).update_all(disabled: true)

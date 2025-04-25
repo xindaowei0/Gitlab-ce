@@ -140,7 +140,7 @@ module WorkItems
 
     # resource_parent is used in EE
     def widgets(_resource_parent)
-      enabled_widget_definitions.filter(&:widget_class)
+      get_enabled_widget_definitions(cache: true).filter(&:widget_class)
     end
 
     def widget_classes(resource_parent)
@@ -162,7 +162,8 @@ module WorkItems
     def calculate_reactive_cache
       {
         allowed_child_types_by_name: allowed_child_types_by_name,
-        allowed_parent_types_by_name: allowed_parent_types_by_name
+        allowed_parent_types_by_name: allowed_parent_types_by_name,
+        enabled_widget_definitions: enabled_widget_definitions
       }
     end
 
@@ -209,6 +210,12 @@ module WorkItems
       descendant_types
     end
     strong_memoize_attr :descendant_types
+
+    def get_enabled_widget_definitions(cache: false)
+      cached_data = cache ? with_reactive_cache { |query_data| query_data[:enabled_widget_definitions] } : nil
+
+      cached_data || enabled_widget_definitions
+    end
 
     private
 

@@ -6,6 +6,8 @@ module WorkItems
 
     belongs_to :work_item_type, class_name: 'WorkItems::Type', inverse_of: :widget_definitions
 
+    after_destroy :clear_work_item_type_cache!
+
     validates :name, presence: true
     validates :name, custom_uniqueness: { unique_sql: 'TRIM(BOTH FROM lower(?))', scope: :work_item_type_id }
     validates :name, length: { maximum: 255 }
@@ -74,6 +76,12 @@ module WorkItems
 
     def build_widget(work_item)
       widget_class.new(work_item, widget_definition: self)
+    end
+
+    private
+
+    def clear_work_item_type_cache!
+      work_item_type.clear_reactive_cache!
     end
   end
 end

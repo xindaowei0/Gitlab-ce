@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe WorkItems::Type, feature_category: :team_planning do
+  include ReactiveCachingHelpers
+
   describe 'modules' do
     it { is_expected.to include_module(CacheMarkdownField) }
   end
@@ -422,6 +424,42 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
     it 'returns all possible descendant types' do
       is_expected.to contain_exactly(epic_type, issue_type, task_type)
+    end
+  end
+
+  describe '#get_enabled_widget_definitions' do
+    let_it_be(:work_item_type) { create(:work_item_type, :non_default) }
+
+    let_it_be(:enabled_widget_definition) do
+      create(:widget_definition, work_item_type: work_item_type, name: 'enabled')
+    end
+
+    let_it_be(:disabled_widget_definition) do
+      create(:widget_definition, work_item_type: work_item_type, disabled: true, name: 'disabled')
+    end
+
+    subject { work_item_type.get_enabled_widget_definitions(cache: cached) }
+
+    context 'when `cache` is true' do
+      let(:cached) { true }
+
+      before do
+        synchronous_reactive_cache(work_item_type)
+      end
+
+      it 'returns the cached data' do
+        expect(work_item_type).to receive(:with_reactive_cache)
+        is_expected.to eq([enabled_widget_definition])
+      end
+    end
+
+    context 'when `cache` is false' do
+      let(:cached) { false }
+
+      it 'returns queried data' do
+        expect(work_item_type).not_to receive(:with_reactive_cache)
+        is_expected.to eq([enabled_widget_definition])
+      end
     end
   end
 
