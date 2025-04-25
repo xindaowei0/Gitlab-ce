@@ -24,7 +24,7 @@ module Types
             description: 'Time spent displayed in seconds.'
 
           field :user, ::Types::UserType,
-            null: false,
+            null: true,
             description: 'User that logged the time.'
 
           field :note, ::Types::Notes::NoteType,

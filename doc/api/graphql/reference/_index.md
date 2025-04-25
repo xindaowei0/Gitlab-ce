@@ -41225,7 +41225,7 @@ Represents status.
 | <a id="workitemtimelogspentat"></a>`spentAt` | [`Time`](#time) | Timestamp of when the time tracked was spent at. |
 | <a id="workitemtimelogsummary"></a>`summary` | [`String`](#string) | Summary of how the time was spent. |
 | <a id="workitemtimelogtimespent"></a>`timeSpent` | [`Int!`](#int) | Time spent displayed in seconds. |
-| <a id="workitemtimeloguser"></a>`user` | [`UserCore!`](#usercore) | User that logged the time. |
+| <a id="workitemtimeloguser"></a>`user` | [`UserCore`](#usercore) | User that logged the time. |
 | <a id="workitemtimeloguserpermissions"></a>`userPermissions` | [`TimelogPermissions!`](#timelogpermissions) | Permissions for the current user on the resource. |
 
 ### `WorkItemType`
