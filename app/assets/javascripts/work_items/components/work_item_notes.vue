@@ -8,11 +8,7 @@ import {
   TYPENAME_NOTE,
   TYPENAME_GROUP,
 } from '~/graphql_shared/constants';
-import { Mousetrap } from '~/lib/mousetrap';
-import { ISSUABLE_COMMENT_OR_REPLY, keysFor } from '~/behaviors/shortcuts/keybindings';
-import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
 import SystemNote from '~/work_items/components/notes/system_note.vue';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import WorkItemNotesLoading from '~/work_items/components/notes/work_item_notes_loading.vue';
 import WorkItemNotesActivityHeader from '~/work_items/components/notes/work_item_notes_activity_header.vue';
 import {
@@ -96,11 +92,6 @@ export default {
       required: false,
       default: false,
     },
-    canCreateNote: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     isDiscussionLocked: {
       type: Boolean,
       required: false,
@@ -135,10 +126,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    uploadsPath: {
-      type: String,
-      required: true,
     },
   },
   data() {
@@ -276,14 +263,6 @@ export default {
     if (this.shouldLoadPreviewNote) {
       this.cleanupScrollListener = scrollToTargetOnResize();
     }
-    if (this.canCreateNote) {
-      Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), (e) => this.quoteReply(e));
-    }
-  },
-  beforeDestroy() {
-    if (this.canCreateNote) {
-      Mousetrap.unbind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
-    }
   },
   apollo: {
     previewNote: {
@@ -385,39 +364,6 @@ export default {
     },
   },
   methods: {
-    getDiscussionIdFromSelection() {
-      const selection = window.getSelection();
-      if (selection.rangeCount <= 0) return null;
-
-      // Return early if selection is from description, we need to use the top-level comment field.
-      if (selection.anchorNode?.parentElement?.closest('.js-work-item-description')) return null;
-
-      const el = selection.getRangeAt(0).startContainer;
-      const node = el.nodeType === Node.TEXT_NODE ? el.parentNode : el;
-      return node.closest('.js-timeline-entry').getAttribute('discussion-id');
-    },
-    async quoteReply(e) {
-      const discussionId = this.getDiscussionIdFromSelection();
-      const text = await CopyAsGFM.selectionToGfm();
-
-      // Check if selection is coming from an existing discussion
-      if (discussionId) {
-        gfmEventHub.$emit('quote-reply', {
-          discussionId,
-          text,
-          event: e,
-        });
-      } else {
-        // Selection is from description, append it to top-level comment form,
-        this.appendText(text);
-      }
-    },
-    appendText(text) {
-      // Based on selected sort order of discussion timeline,
-      // we have to choose correct <work-item-add-note/> reference.
-      // We're using `append` method from ~/vue_shared/components/markdown/markdown_editor.vue
-      this.$refs[this.formAtTop ? 'addNoteTop' : 'addNoteBottom'].appendText(text);
-    },
     getDiscussionKey(discussion) {
       // discussion key is important like this since after first comment changes
       const discussionId = discussion.notes.nodes[0].id;
@@ -524,11 +470,9 @@ export default {
       <div v-if="formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
           <work-item-add-note
-            ref="addNoteTop"
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
             :is-group-work-item="isGroupWorkItem"
-            :uploads-path="uploadsPath"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"
@@ -546,7 +490,6 @@ export default {
           <template v-else>
             <work-item-discussion
               :key="getDiscussionKey(discussion)"
-              ref="workItemDiscussion"
               :discussion="discussion.notes.nodes"
               :full-path="fullPath"
               :work-item-id="workItemId"
@@ -562,7 +505,7 @@ export default {
               :is-work-item-confidential="isWorkItemConfidential"
               :is-expanded-on-load="isDiscussionExpandedOnLoad(discussion)"
               :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-              :uploads-path="uploadsPath"
+              :is-group-work-item="isGroupWorkItem"
               @deleteNote="showDeleteNoteModal($event, discussion)"
               @reportAbuse="reportAbuse(true, $event)"
               @error="$emit('error', $event)"
@@ -578,11 +521,9 @@ export default {
       <div v-if="!formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
           <work-item-add-note
-            ref="addNoteBottom"
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
             :is-group-work-item="isGroupWorkItem"
-            :uploads-path="uploadsPath"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"

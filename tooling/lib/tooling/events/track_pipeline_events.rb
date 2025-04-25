@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-require 'json'
-require 'net/http'
-require 'uri'
-
 module Tooling
   module Events
     class TrackPipelineEvents
@@ -28,7 +24,7 @@ module Tooling
 
       def send_event
         unless api_token
-          warn "Error: Cannot send event '#{event_name}'. Missing project access token."
+          puts "ERROR: Cannot send event '#{event_name}'. Missing project access token."
           return
         end
 

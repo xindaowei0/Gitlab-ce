@@ -39,7 +39,11 @@ module Ci
     end
 
     def last_used
-      pipelines.last&.created_at
+      if ::Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
+        pipelines.last&.created_at
+      else
+        trigger_requests.last&.created_at
+      end
     end
 
     def short_token

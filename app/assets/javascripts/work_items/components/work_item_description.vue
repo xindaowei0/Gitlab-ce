@@ -110,11 +110,6 @@ export default {
       required: false,
       default: true,
     },
-    uploadsPath: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -157,7 +152,6 @@ export default {
     hasConflicts() {
       return Boolean(this.conflictedDescription);
     },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -242,6 +236,11 @@ export default {
         return ['full-screen'];
       }
       return [];
+    },
+    uploadsPath() {
+      return this.isGroupWorkItem
+        ? `/groups/${this.fullPath}/-/uploads`
+        : `/${this.fullPath}/uploads`;
     },
     enableTruncation() {
       /* truncationEnabled uses the local storage based setting,
