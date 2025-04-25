@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, feature_category: :fleet_visibility do
+RSpec.describe API::Ci::Runners, :aggregate_failures, :with_license, factory_default: :keep, feature_category: :fleet_visibility do
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:organization) { create_default(:organization) }
@@ -273,225 +273,228 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     it_behaves_like 'GET request permissions for admin mode'
 
     context 'authorized user' do
-      context 'with admin privileges', :enable_admin_mode do
-        let(:current_user) { admin }
+      %w[admin auditor].each do |user_role|
+        context 'with admin privileges', :enable_admin_mode do
+          let_it_be(:auditor) { create(:user, :auditor) } # only needed in this block - move back if expanding tests for this user_role
+          let(:current_user) { send(user_role) }
 
-        it 'returns response status and headers' do
-          perform_request
+          it 'returns response status and headers' do
+            perform_request
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response).to include_pagination_headers
-        end
-
-        it 'returns all runners' do
-          perform_request
-
-          expect(json_response).to match_array [
-            a_hash_including('description' => 'Project runner', 'is_shared' => false, 'active' => true, 'paused' => false, 'runner_type' => 'project_type'),
-            a_hash_including('description' => 'Two projects runner', 'is_shared' => false, 'runner_type' => 'project_type'),
-            a_hash_including('description' => 'Group runner A', 'is_shared' => false, 'runner_type' => 'group_type'),
-            a_hash_including('description' => 'Group runner B', 'is_shared' => false, 'runner_type' => 'group_type'),
-            a_hash_including('description' => 'Shared runner', 'is_shared' => true, 'runner_type' => 'instance_type')
-          ]
-        end
-
-        context 'with request authorized with access token' do
-          include_context 'access token setup' do
-            let(:pat_user) { admin }
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(response).to include_pagination_headers
           end
 
-          it_behaves_like 'when scope is forbidden', forbidden_scopes: %i[create_runner manage_runner]
-        end
+          it 'returns all runners' do
+            perform_request
 
-        context 'when filtering runners by scope' do
-          let(:query) { { scope: scope } }
+            expect(json_response).to match_array [
+              a_hash_including('description' => 'Project runner', 'is_shared' => false, 'active' => true, 'paused' => false, 'runner_type' => 'project_type'),
+              a_hash_including('description' => 'Two projects runner', 'is_shared' => false, 'runner_type' => 'project_type'),
+              a_hash_including('description' => 'Group runner A', 'is_shared' => false, 'runner_type' => 'group_type'),
+              a_hash_including('description' => 'Group runner B', 'is_shared' => false, 'runner_type' => 'group_type'),
+              a_hash_including('description' => 'Shared runner', 'is_shared' => true, 'runner_type' => 'instance_type')
+            ]
+          end
 
-          context 'with shared scope' do
-            let(:scope) { :shared }
+          context 'with request authorized with access token' do
+            include_context 'access token setup' do
+              let(:pat_user) { send(user_role) }
+            end
 
-            it 'filters runners by scope' do
+            it_behaves_like 'when scope is forbidden', forbidden_scopes: %i[create_runner manage_runner]
+          end
+
+          context 'when filtering runners by scope' do
+            let(:query) { { scope: scope } }
+
+            context 'with shared scope' do
+              let(:scope) { :shared }
+
+              it 'filters runners by scope' do
+                perform_request
+
+                expect(response).to have_gitlab_http_status(:ok)
+                expect(response).to include_pagination_headers
+                expect(json_response).to contain_exactly(
+                  a_hash_including('description' => 'Shared runner', 'is_shared' => true)
+                )
+              end
+            end
+
+            context 'with specific scope' do
+              let(:scope) { :specific }
+
+              it 'filters runners by scope' do
+                perform_request
+
+                expect(response).to have_gitlab_http_status(:ok)
+                expect(response).to include_pagination_headers
+
+                expect(json_response).to match_array [
+                  a_hash_including('description' => 'Project runner'),
+                  a_hash_including('description' => 'Two projects runner'),
+                  a_hash_including('description' => 'Group runner A'),
+                  a_hash_including('description' => 'Group runner B')
+                ]
+              end
+            end
+
+            context 'with invalid scope' do
+              let(:scope) { :unknown }
+
+              it 'avoids filtering' do
+                perform_request
+
+                expect(response).to have_gitlab_http_status(:bad_request)
+              end
+            end
+          end
+
+          context 'when filtering runners by type' do
+            let(:query) { { type: type } }
+
+            context 'with project_type type' do
+              let(:type) { :project_type }
+
+              it 'filters runners by project type' do
+                perform_request
+
+                expect(json_response).to match_array [
+                  a_hash_including('description' => 'Project runner'),
+                  a_hash_including('description' => 'Two projects runner')
+                ]
+              end
+            end
+
+            context 'with group_type type' do
+              let(:type) { :group_type }
+
+              it 'filters runners by group type' do
+                perform_request
+
+                expect(json_response).to match_array [
+                  a_hash_including('description' => 'Group runner A'),
+                  a_hash_including('description' => 'Group runner B')
+                ]
+              end
+            end
+
+            context 'with invalid type' do
+              let(:type) { :bogus }
+
+              it 'does not filter by invalid type' do
+                perform_request
+
+                expect(response).to have_gitlab_http_status(:bad_request)
+              end
+            end
+          end
+
+          context 'with an paused runner' do
+            let_it_be(:runner) { create(:ci_runner, :project, :paused, description: 'Paused project runner', projects: [project]) }
+
+            context 'when filtering runners by paused status' do
+              let(:query) { { paused: true } }
+
+              it 'filters runners by status' do
+                perform_request
+
+                expect(json_response).to contain_exactly(a_hash_including('description' => 'Paused project runner'))
+              end
+            end
+
+            context 'when filtering runners by status' do
+              let(:query) { { status: :paused } }
+
+              it 'filters runners by status' do
+                perform_request
+
+                expect(json_response).to contain_exactly(a_hash_including('description' => 'Paused project runner'))
+              end
+
+              context 'and status is invalid' do
+                let(:query) { { status: :bogus } }
+
+                it 'does not filter by invalid status' do
+                  perform_request
+
+                  expect(response).to have_gitlab_http_status(:bad_request)
+                end
+              end
+            end
+          end
+
+          context 'when filtering by tag_list' do
+            let(:query) { { tag_list: 'tag1,tag2' } }
+
+            before_all do
+              create(:ci_runner, :project, description: 'Runner tagged with tag1 and tag2', projects: [project], tag_list: %w[tag1 tag2])
+              create(:ci_runner, :project, description: 'Runner tagged with tag2', projects: [project], tag_list: %w[tag2])
+            end
+
+            it 'filters runners by tag_list' do
               perform_request
 
-              expect(response).to have_gitlab_http_status(:ok)
-              expect(response).to include_pagination_headers
               expect(json_response).to contain_exactly(
-                a_hash_including('description' => 'Shared runner', 'is_shared' => true)
+                a_hash_including('description' => 'Runner tagged with tag1 and tag2')
               )
             end
           end
 
-          context 'with specific scope' do
-            let(:scope) { :specific }
-
-            it 'filters runners by scope' do
-              perform_request
-
-              expect(response).to have_gitlab_http_status(:ok)
-              expect(response).to include_pagination_headers
-
-              expect(json_response).to match_array [
-                a_hash_including('description' => 'Project runner'),
-                a_hash_including('description' => 'Two projects runner'),
-                a_hash_including('description' => 'Group runner A'),
-                a_hash_including('description' => 'Group runner B')
-              ]
-            end
-          end
-
-          context 'with invalid scope' do
-            let(:scope) { :unknown }
-
-            it 'avoids filtering' do
-              perform_request
-
-              expect(response).to have_gitlab_http_status(:bad_request)
-            end
-          end
-        end
-
-        context 'when filtering runners by type' do
-          let(:query) { { type: type } }
-
-          context 'with project_type type' do
-            let(:type) { :project_type }
-
-            it 'filters runners by project type' do
-              perform_request
-
-              expect(json_response).to match_array [
-                a_hash_including('description' => 'Project runner'),
-                a_hash_including('description' => 'Two projects runner')
-              ]
-            end
-          end
-
-          context 'with group_type type' do
-            let(:type) { :group_type }
-
-            it 'filters runners by group type' do
-              perform_request
-
-              expect(json_response).to match_array [
-                a_hash_including('description' => 'Group runner A'),
-                a_hash_including('description' => 'Group runner B')
-              ]
-            end
-          end
-
-          context 'with invalid type' do
-            let(:type) { :bogus }
-
-            it 'does not filter by invalid type' do
-              perform_request
-
-              expect(response).to have_gitlab_http_status(:bad_request)
-            end
-          end
-        end
-
-        context 'with an paused runner' do
-          let_it_be(:runner) { create(:ci_runner, :project, :paused, description: 'Paused project runner', projects: [project]) }
-
-          context 'when filtering runners by paused status' do
-            let(:query) { { paused: true } }
-
-            it 'filters runners by status' do
-              perform_request
-
-              expect(json_response).to contain_exactly(a_hash_including('description' => 'Paused project runner'))
-            end
-          end
-
-          context 'when filtering runners by status' do
-            let(:query) { { status: :paused } }
-
-            it 'filters runners by status' do
-              perform_request
-
-              expect(json_response).to contain_exactly(a_hash_including('description' => 'Paused project runner'))
+          describe 'with ci_runner_machines' do
+            before_all do
+              version_ci_runner = create(:ci_runner, description: 'Runner with machine')
+              version_16_ci_runner = create(:ci_runner, description: 'Runner with machine version 16')
+              create(:ci_runner_machine, runner: version_ci_runner, version: '15.0.3')
+              create(:ci_runner_machine, runner: version_16_ci_runner, version: '16.0.1')
             end
 
-            context 'and status is invalid' do
-              let(:query) { { status: :bogus } }
+            context 'when filtering by version_prefix' do
+              let(:query) { { version_prefix: version_prefix } }
 
-              it 'does not filter by invalid status' do
-                perform_request
+              context 'with version_prefix set to "15.0"' do
+                let(:version_prefix) { '15.0' }
 
-                expect(response).to have_gitlab_http_status(:bad_request)
+                it 'filters runners by version_prefix' do
+                  perform_request
+
+                  expect(json_response).to contain_exactly(
+                    a_hash_including('description' => 'Runner with machine', 'active' => true, 'paused' => false)
+                  )
+                end
               end
-            end
-          end
-        end
 
-        context 'when filtering by tag_list' do
-          let(:query) { { tag_list: 'tag1,tag2' } }
+              context 'with version_prefix set to "16"' do
+                let(:version_prefix) { '16' }
 
-          before_all do
-            create(:ci_runner, :project, description: 'Runner tagged with tag1 and tag2', projects: [project], tag_list: %w[tag1 tag2])
-            create(:ci_runner, :project, description: 'Runner tagged with tag2', projects: [project], tag_list: %w[tag2])
-          end
+                it 'filters runners by version_prefix' do
+                  perform_request
 
-          it 'filters runners by tag_list' do
-            perform_request
-
-            expect(json_response).to contain_exactly(
-              a_hash_including('description' => 'Runner tagged with tag1 and tag2')
-            )
-          end
-        end
-
-        describe 'with ci_runner_machines' do
-          before_all do
-            version_ci_runner = create(:ci_runner, description: 'Runner with machine')
-            version_16_ci_runner = create(:ci_runner, description: 'Runner with machine version 16')
-            create(:ci_runner_machine, runner: version_ci_runner, version: '15.0.3')
-            create(:ci_runner_machine, runner: version_16_ci_runner, version: '16.0.1')
-          end
-
-          context 'when filtering by version_prefix' do
-            let(:query) { { version_prefix: version_prefix } }
-
-            context 'with version_prefix set to "15.0"' do
-              let(:version_prefix) { '15.0' }
-
-              it 'filters runners by version_prefix' do
-                perform_request
-
-                expect(json_response).to contain_exactly(
-                  a_hash_including('description' => 'Runner with machine', 'active' => true, 'paused' => false)
-                )
+                  expect(json_response).to contain_exactly(
+                    a_hash_including('description' => 'Runner with machine version 16', 'active' => true, 'paused' => false)
+                  )
+                end
               end
-            end
 
-            context 'with version_prefix set to "16"' do
-              let(:version_prefix) { '16' }
+              context 'with version_prefix set to "25"' do
+                let(:version_prefix) { '25' }
 
-              it 'filters runners by version_prefix' do
-                perform_request
+                it 'filters runners by version_prefix' do
+                  perform_request
 
-                expect(json_response).to contain_exactly(
-                  a_hash_including('description' => 'Runner with machine version 16', 'active' => true, 'paused' => false)
-                )
+                  expect(json_response).to be_empty
+                end
               end
-            end
 
-            context 'with version_prefix set to "25"' do
-              let(:version_prefix) { '25' }
+              context 'with version_prefix set to invalid prefix "V15"' do
+                let(:version_prefix) { 'V15' }
 
-              it 'filters runners by version_prefix' do
-                perform_request
+                it 'does not filter runners by version_prefix' do
+                  perform_request
 
-                expect(json_response).to be_empty
-              end
-            end
-
-            context 'with version_prefix set to invalid prefix "V15"' do
-              let(:version_prefix) { 'V15' }
-
-              it 'does not filter runners by version_prefix' do
-                perform_request
-
-                expect(response).to have_gitlab_http_status(:bad_request)
+                  expect(response).to have_gitlab_http_status(:bad_request)
+                end
               end
             end
           end
