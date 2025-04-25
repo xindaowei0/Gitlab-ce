@@ -6,6 +6,7 @@ module ActiveContext
     extend Concerns::Preprocessor
     include Preprocessors::Chunking
     include Preprocessors::Embeddings
+    include Preprocessors::ContentFetcher
     include Preprocessors::Preload
 
     DELIMITER = '|'
@@ -107,6 +108,14 @@ module ActiveContext
 
     def unique_identifiers
       [identifier]
+    end
+
+    def embedding_versions
+      collection_class&.current_indexing_embedding_versions || []
+    end
+
+    def collection_class
+      collection.collection_class&.safe_constantize
     end
 
     def partition_name
