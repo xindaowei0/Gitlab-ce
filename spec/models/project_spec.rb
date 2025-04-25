@@ -9496,6 +9496,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'cascading settings', :only_allow_merge_if_pipeline_succeeds
     it_behaves_like 'cascading settings', :allow_merge_on_skipped_pipeline
     it_behaves_like 'cascading settings', :only_allow_merge_if_all_discussions_are_resolved
+    it_behaves_like 'cascading settings', :web_based_commit_signing_enabled
   end
 
   describe '#archived' do
