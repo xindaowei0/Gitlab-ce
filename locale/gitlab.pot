@@ -46471,9 +46471,6 @@ msgstr ""
 msgid "Profiles|Achievements"
 msgstr ""
 
-msgid "Profiles|Active"
-msgstr ""
-
 msgid "Profiles|Add email address"
 msgstr ""
 
@@ -46552,10 +46549,13 @@ msgstr ""
 msgid "Profiles|Deleting an account has the following effects:"
 msgstr ""
 
-msgid "Profiles|Disconnect"
+msgid "Profiles|Disconnect %{provider}"
 msgstr ""
 
-msgid "Profiles|Disconnect %{provider}"
+msgid "Profiles|Disconnect SAML for %{group_name}"
+msgstr ""
+
+msgid "Profiles|Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are your sure?"
 msgstr ""
 
 msgid "Profiles|Discord ID is too long (maximum is %{max_length} characters)."
@@ -46733,6 +46733,9 @@ msgid "Profiles|Remove avatar"
 msgstr ""
 
 msgid "Profiles|Resend confirmation email"
+msgstr ""
+
+msgid "Profiles|SAML for %{group_name} Active"
 msgstr ""
 
 msgid "Profiles|SSH Key: %{title}"
@@ -51547,6 +51550,9 @@ msgstr ""
 msgid "Runners|Add notes such as the runner owner or what it should be used for."
 msgstr ""
 
+msgid "Runners|Add notes such as the runner owner or what should be used for"
+msgstr ""
+
 msgid "Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr ""
 
@@ -51918,6 +51924,9 @@ msgstr ""
 msgid "Runners|Manually verify that the runner is available to pick up jobs."
 msgstr ""
 
+msgid "Runners|Maximum amount of time the runner can run before it terminates, If a project has a shorter job timeout period, the timeout period of the instance wunner is used instead."
+msgstr ""
+
 msgid "Runners|Maximum amount of time the runner can run before it terminates. If a project has a shorter job timeout period, the job timeout period of the instance runner is used instead."
 msgstr ""
 
@@ -52038,10 +52047,16 @@ msgstr ""
 msgid "Runners|Online"
 msgstr ""
 
+msgid "Runners|Only administrator can view this."
+msgstr ""
+
 msgid "Runners|Only administrators can view this."
 msgstr ""
 
 msgid "Runners|Operating systems"
+msgstr ""
+
+msgid "Runners|Optional configuration details"
 msgstr ""
 
 msgid "Runners|Other projects"
@@ -52318,6 +52333,9 @@ msgstr ""
 msgid "Runners|Still using registration tokens?"
 msgstr ""
 
+msgid "Runners|Stop the runner from accepting new jobs"
+msgstr ""
+
 msgid "Runners|Stop the runner from accepting new jobs."
 msgstr ""
 
@@ -52481,6 +52499,9 @@ msgstr ""
 msgid "Runners|Use the runner for the currently assigned projects only. Only administrators can change the assigned projects."
 msgstr ""
 
+msgid "Runners|Use the runner on pipelines for protected branches only"
+msgstr ""
+
 msgid "Runners|Use the runner on pipelines for protected branches only."
 msgstr ""
 
@@ -52586,9 +52607,6 @@ msgid "SAML SSO"
 msgstr ""
 
 msgid "SAML discovery tokens"
-msgstr ""
-
-msgid "SAML for %{group_name}"
 msgstr ""
 
 msgid "SAML group membership settings"
@@ -59974,6 +59992,15 @@ msgid "TargetedMessages|Upload a csv file for targeted namespaces"
 msgstr ""
 
 msgid "TargetedMessages|the following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
+msgstr ""
+
+msgid "TargettedMessages|Get access to both GitLab Premium and Duo Pro for %{strike}$48%{end_strike} $19 a month for a year!"
+msgstr ""
+
+msgid "TargettedMessages|Get in Touch"
+msgstr ""
+
+msgid "TargettedMessages|With GitLab Premium and Duo Pro, you’ll be able to stay ahead of the competition by shortening cycle times and increasing developer productivity. To take advantage of the offer, get in touch with our team today!"
 msgstr ""
 
 msgid "Task"
