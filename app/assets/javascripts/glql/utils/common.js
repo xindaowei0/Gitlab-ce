@@ -8,7 +8,10 @@ export const extractGroupOrProject = (url = window.location.href) => {
 
   const isGroup = fullPath.startsWith('/groups');
   fullPath = fullPath.replace(/^\/groups\//, '').replace(/^\//g, '');
-  return isGroup ? { group: fullPath } : { project: fullPath };
+  return {
+    group: isGroup ? fullPath : undefined,
+    project: !isGroup ? fullPath : undefined,
+  };
 };
 
 export const toSentenceCase = (str) => {

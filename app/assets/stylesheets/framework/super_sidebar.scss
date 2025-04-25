@@ -539,10 +539,9 @@ $command-palette-spacing: px-to-rem(14px);
   }
 
 
-  .show-focus-layover {
-    &:focus,
-    &:focus-within {
-      .show-focus-layover-hint {
+  .show-hover-layover {
+    &:hover {
+      .show-hover-layover-hint {
         @apply gl-opacity-10;
       }
     }
