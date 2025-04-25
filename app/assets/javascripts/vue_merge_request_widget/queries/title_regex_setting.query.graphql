@@ -1,0 +1,6 @@
+query getTitleRegexSetting($projectPath: ID!) {
+  project(fullPath: $projectPath) {
+    id
+    mergeRequestTitleRegex
+  }
+}
