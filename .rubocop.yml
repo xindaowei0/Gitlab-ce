@@ -1004,6 +1004,13 @@ Migration/AsyncPostMigrateOnly:
     - db/**/*.rb
   EnforcedSince: 20240115115029
 
+Migration/PreventEnablingLockRetriesForTransactionalMigrations:
+  Enabled: true
+  Include:
+    - db/**/*.rb
+    - db/geo/**/*.rb
+  EnforcedSince: 20250422125014
+
 Gitlab/RailsLogger:
   Exclude:
     - 'spec/**/*.rb'
