@@ -4,6 +4,16 @@
 
 Migrations are similiar to database migrations: they create collections, update schemas, run backfills, etc.
 
+### Data types
+
+ActiveContext supports several field types for defining collection schemas:
+
+- `bigint`: For large numeric values, with optional indexing (index: true/false)
+- `boolean`: For boolean values, indexed by default
+- `keyword`: For exact-match searchable string fields, always indexed
+- `text`: For full-text searchable content, not indexed by default
+- `vector`: For embedding vectors, requires dimensions specification, indexed by default
+
 ### Migration to create a collection
 
 Create a file in `ActiveContext::Config.migrations_path`, e.g. `ee/db/active_context/migrate/20250311135734_create_merge_requests.rb`:
@@ -18,14 +28,16 @@ class CreateMergeRequests < ActiveContext::Migration[1.0]
     create_collection :merge_requests, number_of_partitions: 3 do |c|
       c.bigint :issue_id, index: true
       c.bigint :namespace_id, index: true
+      c.boolean :is_draft
       c.keyword :traversal_ids
+      c.text :description
       c.vector :embeddings, dimensions: 768
     end
   end
 end
 ```
 
-A migration worker will apply migrations for the active connection. See [Migrations](how_it_works.md#migrations).
+A migration worker applies migrations for the active connection. See [Migrations](how_it_works.md#migrations).
 
 If you want to run the worker manually, execute:
 
