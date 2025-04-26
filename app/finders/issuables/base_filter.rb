@@ -2,13 +2,15 @@
 
 module Issuables
   class BaseFilter
-    attr_reader :params
+    attr_reader :params, :parent, :current_user
 
     FILTER_NONE = 'none'
     FILTER_ANY = 'any'
 
-    def initialize(params:)
+    def initialize(params:, parent: nil, current_user: nil)
       @params = params
+      @parent = parent
+      @current_user = current_user
     end
 
     def filter
