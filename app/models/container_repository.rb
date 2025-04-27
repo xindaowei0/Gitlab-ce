@@ -309,14 +309,10 @@ class ContainerRepository < ApplicationRecord
     self.find_by(project: path.repository_project, name: path.repository_name)
   end
 
-  def has_protected_tag_rules_for_delete?(user)
+  def protected_from_delete_by_tag_rules?(user)
     return true if user.nil?
-    return false if user.can_admin_all_resources?
 
-    return false unless project.has_container_registry_protected_tag_rules?(
-      action: 'delete',
-      access_level: project.team.max_member_access(user.id)
-    )
+    return false unless has_tag_rules_for_delete?(user)
 
     # This is an API call so we put it last
     return false unless has_tags?
@@ -325,6 +321,19 @@ class ContainerRepository < ApplicationRecord
   end
 
   private
+
+  def has_tag_rules_for_delete?(user)
+    if Feature.enabled?(:container_registry_immutable_tags, project) && project.container_registry_protection_tag_rules.immutable.present?
+      return true
+    end
+
+    return false if user.can_admin_all_resources?
+
+    project.has_container_registry_protected_tag_rules?(
+      action: 'delete',
+      access_level: project.team.max_member_access(user.id)
+    )
+  end
 
   def transform_tags_page(tags_response_body)
     return [] unless tags_response_body
