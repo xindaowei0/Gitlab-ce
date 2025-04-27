@@ -81,6 +81,8 @@ Details of each dependency are listed, sorted by decreasing severity of vulnerab
 | License (for projects only) | Links to dependency's software licenses. A warning badge that includes the number of vulnerabilities detected in the dependency. |
 | Projects (for groups only) | Links to the project with the dependency. If multiple projects have the same dependency, the total number of these projects is shown. To go to a project with this dependency, select the **Projects** number, then search for and select its name. The project search feature is supported only on groups that have up to 600 occurrences in their group hierarchy. |
 
+![Dependency list](img/dependency_list_v16_3.png)
+
 ## Filter dependency list
 
 {{< history >}}
@@ -155,6 +157,8 @@ The dependency path is only displayed for dependencies that have vulnerabilities
 
 {{< /alert >}}
 
+![Dependency path](img/yarn_dependency_path_v13_6.png)
+
 Dependency paths are supported for the following package managers:
 
 - [Conan](https://conan.io)
@@ -189,9 +193,13 @@ To download the dependency list:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Secure > Dependency list**.
-1. Select **Export** and then select the file format.
+1. Select **Export**.
 
-When the exported details are available, you'll receive an email. To download the exported details, select the link in the email.
+{{< alert type="note" >}}
+
+CycloneDX export is available on the project dependency list.
+
+{{< /alert >}}
 
 ## Troubleshooting
 
