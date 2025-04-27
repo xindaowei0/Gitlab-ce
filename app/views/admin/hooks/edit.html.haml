@@ -1,6 +1,7 @@
 - add_to_breadcrumbs @hook.pluralized_name, admin_hooks_path
 - page_title s_('Webhooks|Edit system hook')
 
+-# Nothing
 = render 'shared/web_hooks/hook_errors', hook: @hook
 
 = render ::Layouts::SettingsSectionComponent.new(page_title) do |c|
