@@ -2224,6 +2224,9 @@ msgstr ""
 msgid "A project’s repository name defines its URL (the one you use to access the project via a browser) and its place on the file disk where GitLab is installed. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
+msgid "A project’s repository name defines its URL (the one you use to access the project via a browser). %{link_start}Learn more.%{link_end}"
+msgstr ""
+
 msgid "A quarterly reconciliation is due on %{date}"
 msgstr ""
 
@@ -11051,6 +11054,9 @@ msgstr ""
 msgid "BroadcastMessages|Green"
 msgstr ""
 
+msgid "BroadcastMessages|I understand and confirm"
+msgstr ""
+
 msgid "BroadcastMessages|Indigo"
 msgstr ""
 
@@ -11090,7 +11096,13 @@ msgstr ""
 msgid "BroadcastMessages|Paths can contain wildcards, like */welcome."
 msgstr ""
 
+msgid "BroadcastMessages|Please note: All broadcast messages are publicly accessible through the REST API, regardless of path or role scoping. These messages are not private and should not contain sensitive information. Broadcasting should not be used as a method to share confidential content with specific groups or projects only."
+msgstr ""
+
 msgid "BroadcastMessages|Red"
+msgstr ""
+
+msgid "BroadcastMessages|Security Notice"
 msgstr ""
 
 msgid "BroadcastMessages|Select at least one role."
@@ -47785,7 +47797,7 @@ msgstr ""
 msgid "ProjectSettings|GitLab Duo"
 msgstr ""
 
-msgid "ProjectSettings|GitLab Duo reviews new merge requests immediately, and when a draft is marked ready."
+msgid "ProjectSettings|GitLab Duo reviews new merge requests immediately, unless they are drafts or contain no changes."
 msgstr ""
 
 msgid "ProjectSettings|Global"
