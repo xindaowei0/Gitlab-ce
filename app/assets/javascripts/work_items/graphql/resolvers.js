@@ -5,12 +5,7 @@ import { findWidget } from '~/issues/list/utils';
 import { newDate, toISODateFormat } from '~/lib/utils/datetime_utility';
 import { updateDraft } from '~/lib/utils/autosave';
 import { getParameterByName } from '~/lib/utils/url_utility';
-import {
-  findCustomFieldsWidget,
-  findStartAndDueDateWidget,
-  getNewWorkItemAutoSaveKey,
-  newWorkItemFullPath,
-} from '../utils';
+import { getNewWorkItemAutoSaveKey, newWorkItemFullPath } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
@@ -20,6 +15,7 @@ import {
   WIDGET_TYPE_CRM_CONTACTS,
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_WEIGHT,
+  WIDGET_TYPE_START_AND_DUE_DATE,
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_HIERARCHY,
@@ -48,7 +44,7 @@ const updateDatesWidget = (draftData, dates) => {
   const dueDate = dates.dueDate ? toISODateFormat(newDate(dates.dueDate)) : null;
   const startDate = dates.startDate ? toISODateFormat(newDate(dates.startDate)) : null;
 
-  const widget = findStartAndDueDateWidget(draftData.workspace.workItem);
+  const widget = findWidget(WIDGET_TYPE_START_AND_DUE_DATE, draftData.workspace.workItem);
   Object.assign(widget, {
     dueDate,
     startDate,
@@ -61,7 +57,7 @@ const updateDatesWidget = (draftData, dates) => {
 const updateCustomFieldsWidget = (sourceData, draftData, customField) => {
   if (!customField) return;
 
-  const widget = findCustomFieldsWidget(draftData.workspace.workItem);
+  const widget = findWidget(WIDGET_TYPE_CUSTOM_FIELDS, draftData.workspace.workItem);
 
   if (!widget) return;
 
