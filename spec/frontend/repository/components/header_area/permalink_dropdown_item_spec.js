@@ -4,7 +4,7 @@ import PermalinkDropdownItem from '~/repository/components/header_area/permalink
 import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
-import { lineState } from '~/blob/state';
+import { lineState, initializeLineNumberFromUrl } from '~/blob/state';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
@@ -92,6 +92,11 @@ describe('PermalinkDropdownItem', () => {
 
       wrapper.destroy();
       expect(unbindSpy).toHaveBeenCalledWith(keysFor(PROJECT_FILES_GO_TO_PERMALINK));
+    });
+
+    it('initializes line number from URL', () => {
+      wrapper = createComponent();
+      expect(initializeLineNumberFromUrl).toHaveBeenCalled();
     });
   });
 

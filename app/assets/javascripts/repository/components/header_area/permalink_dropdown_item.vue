@@ -6,7 +6,7 @@ import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/ke
 import { Mousetrap } from '~/lib/mousetrap';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { getBaseURL, relativePathToAbsolute } from '~/lib/utils/url_utility';
-import { lineState } from '~/blob/state';
+import { lineState, initializeLineNumberFromUrl } from '~/blob/state';
 import { getPageParamValue, getPageSearchString } from '~/blob/utils';
 
 Vue.use(GlToast);
@@ -40,6 +40,7 @@ export default {
   },
   mounted() {
     Mousetrap.bind(keysFor(PROJECT_FILES_GO_TO_PERMALINK), this.triggerCopyPermalink);
+    initializeLineNumberFromUrl();
   },
   beforeDestroy() {
     Mousetrap.unbind(keysFor(PROJECT_FILES_GO_TO_PERMALINK));
