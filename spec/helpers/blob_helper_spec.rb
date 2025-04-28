@@ -393,6 +393,37 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#show_duo_workflow_action?' do
+    let_it_be(:user) { build_stubbed(:user) }
+    let_it_be(:project) { create(:project) }
+
+    before do
+      allow(helper).to receive(:current_user).and_return(user)
+      allow(::Ai::DuoWorkflow).to receive(:enabled?).and_return(true)
+    end
+
+    context 'when blob name is Jenkinsfile' do
+      let(:blob) { fake_blob(path: 'Jenkinsfile') }
+
+      it 'returns true when user is present' do
+        expect(helper.show_duo_workflow_action?(blob)).to be true
+      end
+
+      it 'returns false when user is not present' do
+        allow(helper).to receive(:current_user).and_return(nil)
+        expect(helper.show_duo_workflow_action?(blob)).to be false
+      end
+    end
+
+    context 'when blob name is not Jenkinsfile' do
+      let(:blob) { fake_blob(path: 'not_jenkinsfile.rb') }
+
+      it 'returns false even when user is present' do
+        expect(helper.show_duo_workflow_action?(blob)).to be false
+      end
+    end
+  end
+
   describe '#vue_blob_app_data' do
     let(:blob) { fake_blob(path: 'file.md', size: 2.megabytes) }
     let(:project) { create(:project) }
@@ -413,7 +444,9 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         user_id: user.to_global_id,
         target_branch: ref,
         original_branch: ref,
-        can_download_code: 'false'
+        can_download_code: 'false',
+        show_duo_workflow_action: false,
+        duo_workflow_trigger_path: 'http://localhost/api/v4/ai/duo_workflows/workflows'
       })
     end
 
@@ -428,6 +461,20 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
       it 'returns true for `can_download_code` value' do
         expect(helper.vue_blob_app_data(project, blob, ref)).to include(
           can_download_code: 'true'
+        )
+      end
+    end
+
+    context 'when the blob is a Jenkinsfile' do
+      let(:blob) { fake_blob(path: 'Jenkinsfile') }
+
+      it 'includes duo workflow action data' do
+        allow(helper).to receive(:show_duo_workflow_action?).with(blob).and_return(true)
+        allow(helper).to receive(:duo_workflow_trigger_path).and_return('http://localhost/api/v4/ai/duo_workflows/workflows')
+
+        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
+          show_duo_workflow_action: true,
+          duo_workflow_trigger_path: 'http://localhost/api/v4/ai/duo_workflows/workflows'
         )
       end
     end

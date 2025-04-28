@@ -287,6 +287,10 @@ module BlobHelper
     end
   end
 
+  def show_duo_workflow_action?(blob)
+    blob.name == 'Jenkinsfile' && current_user.present? && ::Ai::DuoWorkflow.enabled?
+  end
+
   def vue_blob_app_data(project, blob, ref)
     {
       blob_path: blob.path,
@@ -295,7 +299,9 @@ module BlobHelper
       user_id: current_user.present? ? current_user.to_global_id : '',
       target_branch: selected_branch,
       original_branch: ref,
-      can_download_code: can?(current_user, :download_code, project).to_s
+      can_download_code: can?(current_user, :download_code, project).to_s,
+      show_duo_workflow_action: show_duo_workflow_action?(blob),
+      duo_workflow_trigger_path: expose_url(api_v4_ai_duo_workflows_workflows_path)
     }
   end
 
