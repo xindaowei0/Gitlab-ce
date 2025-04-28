@@ -40,6 +40,8 @@ module Gitlab
 
           automatic_reindexing
         end
+
+        TruncateTaggings.new.execute
       rescue StandardError => e
         Gitlab::AppLogger.error(e)
         raise
