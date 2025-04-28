@@ -63,10 +63,8 @@
 - Security::ScanExecutionPoliciesFinder
 - Security::ScanResultPoliciesFinder
 - Security::PipelineExecutionPoliciesFinder
-- Security::PipelineExecutionSchedulePoliciesFinder
 - Security::VulnerabilityManagementPoliciesFinder
 - Security::SecurityPoliciesFinder
-- Security::SecurityProjectGroupFinder
 - SentryIssueFinder
 - ServerlessDomainFinder
 - TagsFinder
@@ -75,5 +73,3 @@
 - UserGroupNotificationSettingsFinder
 - UserGroupsCounter
 - Ai::FeatureSettings::FeatureSettingFinder
-- Autocomplete::VulnerabilitiesAutocompleteFinder
-- Sbom::DependencyPathsFinder

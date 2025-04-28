@@ -2,55 +2,47 @@
 import {
   GlAlert,
   GlButton,
-  GlDrawer,
   GlTable,
   GlLoadingIcon,
   GlKeysetPagination,
   GlModal,
   GlModalDirective,
   GlTooltipDirective,
+  GlFormSelect,
   GlSprintf,
 } from '@gitlab/ui';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import packagesProtectionRuleQuery from '~/packages_and_registries/settings/project/graphql/queries/get_packages_protection_rules.query.graphql';
 import { getPackageTypeLabel } from '~/packages_and_registries/package_registry/utils';
 import deletePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_packages_protection_rule.mutation.graphql';
+import updatePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_packages_protection_rule.mutation.graphql';
 import PackagesProtectionRuleForm from '~/packages_and_registries/settings/project/components/packages_protection_rule_form.vue';
-import { getAccessLevelLabel } from '~/packages_and_registries/settings/project/utils';
-import {
-  PackagesMinimumAccessForPushLevelText,
-  PackagesMinimumAccessForDeleteLevelText,
-} from '~/packages_and_registries/settings/project/constants';
 import { s__, __ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 const PAGINATION_DEFAULT_PER_PAGE = 10;
 
 const I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH = s__('PackageRegistry|Minimum access level for push');
-const I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE = s__('PackageRegistry|Minimum access level for delete');
 
 export default {
   components: {
     CrudComponent,
     GlButton,
     GlAlert,
-    GlDrawer,
     GlTable,
     GlLoadingIcon,
     PackagesProtectionRuleForm,
     GlKeysetPagination,
     GlModal,
+    GlFormSelect,
     GlSprintf,
   },
   directives: {
     GlModal: GlModalDirective,
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath'],
   i18n: {
     delete: __('Delete'),
-    editIconButton: __('Edit'),
     settingBlockTitle: s__('PackageRegistry|Protected packages'),
     settingBlockDescription: s__(
       'PackageRegistry|When a package is protected, only certain user roles can push, update, and delete the protected package, which helps to avoid tampering with the package.',
@@ -66,7 +58,6 @@ export default {
       ),
     },
     minimumAccessLevelForPush: I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH,
-    minimumAccessLevelForDelete: I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE,
   },
   data() {
     return {
@@ -76,31 +67,19 @@ export default {
       protectionRuleMutationInProgress: false,
       protectionRuleMutationItem: null,
       alertErrorMessage: '',
-      showDrawer: false,
     };
   },
   computed: {
     containsTableItems() {
       return this.packageProtectionRulesQueryResult.length > 0;
     },
-    drawerTitle() {
-      return this.protectionRuleMutationItem
-        ? s__('PackageRegistry|Edit protection rule')
-        : s__('PackageRegistry|Add protection rule');
-    },
-    fields() {
-      return this.glFeatures.packagesProtectedPackagesDelete
-        ? this.$options.fields
-        : this.$options.fields.filter((field) => field.key !== 'minimumAccessLevelForDelete');
-    },
     tableItems() {
       return this.packageProtectionRulesQueryResult.map((packagesProtectionRule) => {
         return {
           id: packagesProtectionRule.id,
-          minimumAccessLevelForDelete: packagesProtectionRule.minimumAccessLevelForDelete,
           minimumAccessLevelForPush: packagesProtectionRule.minimumAccessLevelForPush,
-          packageNamePattern: packagesProtectionRule.packageNamePattern,
-          packageType: packagesProtectionRule.packageType,
+          col_1_package_name_pattern: packagesProtectionRule.packageNamePattern,
+          col_2_package_type: getPackageTypeLabel(packagesProtectionRule.packageType),
         };
       });
     },
@@ -115,11 +94,6 @@ export default {
     },
     showTopLevelLoadingIcon() {
       return this.isLoadingPackageProtectionRules && !this.containsTableItems;
-    },
-    toastMessage() {
-      return this.protectionRuleMutationItem
-        ? s__('PackageRegistry|Package protection rule updated.')
-        : s__('PackageRegistry|Package protection rule created.');
     },
   },
   apollo: {
@@ -143,11 +117,15 @@ export default {
     },
   },
   methods: {
-    closeDrawer() {
-      this.showDrawer = false;
+    showProtectionRuleForm() {
+      this.$refs.packagesCrud.showForm();
+    },
+    hideProtectionRuleForm() {
+      this.$refs.packagesCrud.hideForm();
     },
     refetchProtectionRules() {
       this.$apollo.queries.packageProtectionRulesQueryPayload.refetch();
+      this.hideProtectionRuleForm();
     },
     onNextPage() {
       this.packageProtectionRulesQueryPaginationParams = {
@@ -160,19 +138,6 @@ export default {
         before: this.packageProtectionRulesQueryPageInfo.startCursor,
         last: PAGINATION_DEFAULT_PER_PAGE,
       };
-    },
-    handleSubmit() {
-      this.$toast.show(this.toastMessage);
-      this.closeDrawer();
-      this.refetchProtectionRules();
-    },
-    openEditFormDrawer(item) {
-      this.protectionRuleMutationItem = item;
-      this.showDrawer = true;
-    },
-    openNewFormDrawer() {
-      this.protectionRuleMutationItem = null;
-      this.showDrawer = true;
     },
     showProtectionRuleDeletionConfirmModal(protectionRule) {
       this.protectionRuleMutationItem = protectionRule;
@@ -203,12 +168,46 @@ export default {
           this.resetProtectionRuleMutation();
         });
     },
+    updatePackageProtectionRule(packageProtectionRule) {
+      this.clearAlertMessage();
+
+      this.protectionRuleMutationItem = packageProtectionRule;
+      this.protectionRuleMutationInProgress = true;
+
+      return this.$apollo
+        .mutate({
+          mutation: updatePackagesProtectionRuleMutation,
+          variables: {
+            input: {
+              id: packageProtectionRule.id,
+              minimumAccessLevelForPush: packageProtectionRule.minimumAccessLevelForPush,
+            },
+          },
+        })
+        .then(({ data }) => {
+          const [errorMessage] = data?.updatePackagesProtectionRule?.errors ?? [];
+          if (errorMessage) {
+            this.alertErrorMessage = errorMessage;
+          }
+
+          this.$toast.show(s__('PackageRegistry|Package protection rule updated.'));
+        })
+        .catch((error) => {
+          this.alertErrorMessage = error.message;
+        })
+        .finally(() => {
+          this.resetProtectionRuleMutation();
+        });
+    },
     clearAlertMessage() {
       this.alertErrorMessage = '';
     },
     resetProtectionRuleMutation() {
       this.protectionRuleMutationItem = null;
       this.protectionRuleMutationInProgress = false;
+    },
+    isProtectionRuleMinimumAccessLevelFormSelectDisabled(item) {
+      return this.isProtectionRuleMutationInProgress(item);
     },
     isProtectionRuleDeleteButtonDisabled(item) {
       return this.isProtectionRuleMutationInProgress(item);
@@ -219,36 +218,32 @@ export default {
   },
   fields: [
     {
-      key: 'packageNamePattern',
+      key: 'col_1_package_name_pattern',
       label: s__('PackageRegistry|Name pattern'),
       tdClass: '!gl-align-middle',
     },
     {
-      key: 'packageType',
+      key: 'col_2_package_type',
       label: s__('PackageRegistry|Type'),
       tdClass: '!gl-align-middle',
     },
     {
-      key: 'minimumAccessLevelForPush',
+      key: 'col_3_minimum_access_level_for_push',
       label: I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH,
       tdClass: '!gl-align-middle',
     },
     {
-      key: 'minimumAccessLevelForDelete',
-      label: I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE,
-      tdClass: '!gl-align-middle',
-    },
-    {
-      key: 'rowActions',
+      key: 'col_4_actions',
       label: __('Actions'),
       thAlignRight: true,
       tdClass: '!gl-align-middle gl-text-right',
     },
   ],
-  getAccessLevelLabel,
-  getPackageTypeLabel,
-  minimumAccessForPushLevelText: PackagesMinimumAccessForPushLevelText,
-  minimumAccessForDeleteLevelText: PackagesMinimumAccessForDeleteLevelText,
+  minimumAccessLevelOptions: [
+    { value: 'MAINTAINER', text: __('Maintainer') },
+    { value: 'OWNER', text: __('Owner') },
+    { value: 'ADMIN', text: s__('AdminUsers|Administrator') },
+  ],
   modal: { id: 'delete-package-protection-rule-confirmation-modal' },
   modalActionPrimary: {
     text: s__('PackageRegistry|Delete package protection rule'),
@@ -267,11 +262,24 @@ export default {
     <crud-component
       ref="packagesCrud"
       :title="$options.i18n.settingBlockTitle"
-      :description="$options.i18n.settingBlockDescription"
       :toggle-text="$options.i18n.createProtectionRuleText"
-      @showForm="openNewFormDrawer"
     >
+      <template #form>
+        <packages-protection-rule-form
+          @cancel="hideProtectionRuleForm"
+          @submit="refetchProtectionRules"
+        />
+      </template>
+
       <template #default>
+        <p
+          class="gl-pb-0 gl-text-subtle"
+          :class="{ 'gl-px-5 gl-pt-4': containsTableItems }"
+          data-testid="description"
+        >
+          {{ $options.i18n.settingBlockDescription }}
+        </p>
+
         <gl-alert
           v-if="alertErrorMessage"
           class="gl-mb-5"
@@ -286,7 +294,7 @@ export default {
           v-else-if="containsTableItems"
           class="gl-border-t-1 gl-border-t-gray-100 gl-border-t-solid"
           :items="tableItems"
-          :fields="fields"
+          :fields="$options.fields"
           stacked="md"
           :aria-label="$options.i18n.settingBlockTitle"
           :busy="isLoadingPackageProtectionRules"
@@ -295,68 +303,36 @@ export default {
             <gl-loading-icon size="sm" class="gl-my-5" />
           </template>
 
-          <template #cell(packageType)="{ item }">
-            <span data-testid="package-type">
-              {{ $options.getPackageTypeLabel(item.packageType) }}
-            </span>
+          <template #cell(col_3_minimum_access_level_for_push)="{ item }">
+            <gl-form-select
+              v-model="item.minimumAccessLevelForPush"
+              class="gl-max-w-34"
+              required
+              :aria-label="$options.i18n.minimumAccessLevelForPush"
+              :options="$options.minimumAccessLevelOptions"
+              :disabled="isProtectionRuleMinimumAccessLevelFormSelectDisabled(item)"
+              data-testid="push-access-select"
+              @change="updatePackageProtectionRule(item)"
+            />
           </template>
 
-          <template #cell(minimumAccessLevelForPush)="{ item }">
-            <span data-testid="minimum-access-level-push-value">
-              {{ $options.minimumAccessForPushLevelText[item.minimumAccessLevelForPush] }}
-            </span>
-          </template>
-
-          <template
-            v-if="glFeatures.packagesProtectedPackagesDelete"
-            #cell(minimumAccessLevelForDelete)="{ item }"
-          >
-            <span data-testid="minimum-access-level-delete-value">
-              {{ $options.minimumAccessForDeleteLevelText[item.minimumAccessLevelForDelete] }}
-            </span>
-          </template>
-
-          <template #cell(rowActions)="{ item }">
-            <div class="gl-flex gl-justify-end">
-              <gl-button
-                v-gl-tooltip
-                category="tertiary"
-                icon="pencil"
-                :title="$options.i18n.editIconButton"
-                :aria-label="$options.i18n.editIconButton"
-                @click="openEditFormDrawer(item)"
-              />
-              <gl-button
-                v-gl-tooltip
-                v-gl-modal="$options.modal.id"
-                category="tertiary"
-                icon="remove"
-                :title="$options.i18n.delete"
-                :aria-label="$options.i18n.delete"
-                data-testid="delete-rule-btn"
-                :disabled="isProtectionRuleDeleteButtonDisabled(item)"
-                @click="showProtectionRuleDeletionConfirmModal(item)"
-              />
-            </div>
+          <template #cell(col_4_actions)="{ item }">
+            <gl-button
+              v-gl-tooltip
+              v-gl-modal="$options.modal.id"
+              category="tertiary"
+              icon="remove"
+              :title="$options.i18n.delete"
+              :aria-label="$options.i18n.delete"
+              data-testid="delete-rule-btn"
+              :disabled="isProtectionRuleDeleteButtonDisabled(item)"
+              @click="showProtectionRuleDeletionConfirmModal(item)"
+            />
           </template>
         </gl-table>
         <p v-else class="gl-text-subtle">
           {{ s__('PackageRegistry|No packages are protected.') }}
         </p>
-        <gl-drawer :z-index="1039" :open="showDrawer" @close="closeDrawer">
-          <template #title>
-            <h2 class="gl-my-0 gl-text-size-h2 gl-leading-24">
-              {{ drawerTitle }}
-            </h2>
-          </template>
-          <template #default>
-            <packages-protection-rule-form
-              :rule="protectionRuleMutationItem"
-              @cancel="closeDrawer"
-              @submit="handleSubmit"
-            />
-          </template>
-        </gl-drawer>
       </template>
 
       <template #pagination>
@@ -380,7 +356,7 @@ export default {
       <p>
         <gl-sprintf :message="$options.i18n.protectionRuleDeletionConfirmModal.descriptionWarning">
           <template #packageNamePattern>
-            <strong>{{ protectionRuleMutationItem.packageNamePattern }}</strong>
+            <strong>{{ protectionRuleMutationItem.col_1_package_name_pattern }}</strong>
           </template>
         </gl-sprintf>
       </p>

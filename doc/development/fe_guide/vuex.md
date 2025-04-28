@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Vuex
 ---
+
+# Vuex
 
 ## DEPRECATED
 
@@ -148,7 +149,7 @@ See the Vuex documentation for examples of [committing mutations from components
 
 When a request is made we often want to show a loading state to the user.
 
-Instead of creating a mutation to toggle the loading state, we should:
+Instead of creating an mutation to toggle the loading state, we should:
 
 1. A mutation with type `REQUEST_SOMETHING`, to toggle the loading state
 1. A mutation with type `RECEIVE_SOMETHING_SUCCESS`, to handle the success callback

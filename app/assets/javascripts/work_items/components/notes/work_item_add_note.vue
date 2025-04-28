@@ -1,19 +1,17 @@
 <script>
 import { GlAlert } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
-import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
+import { ASC } from '~/notes/constants';
 import { __ } from '~/locale';
 import { clearDraft } from '~/lib/utils/autosave';
+import { findWidget } from '~/issues/list/utils';
 import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import ResolveDiscussionButton from '~/notes/components/discussion_resolve_button.vue';
-import { updateCacheAfterCreatingNote } from '../../graphql/cache_utils';
 import createNoteMutation from '../../graphql/notes/create_work_item_note.mutation.graphql';
-import workItemNotesByIidQuery from '../../graphql/notes/work_item_notes_by_iid.query.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
-import { TRACKING_CATEGORY_SHOW, i18n } from '../../constants';
-import { findEmailParticipantsWidget } from '../../utils';
+import { TRACKING_CATEGORY_SHOW, WIDGET_TYPE_EMAIL_PARTICIPANTS, i18n } from '../../constants';
 import WorkItemNoteSignedOut from './work_item_note_signed_out.vue';
 import WorkItemCommentLocked from './work_item_comment_locked.vue';
 import WorkItemCommentForm from './work_item_comment_form.vue';
@@ -63,14 +61,14 @@ export default {
       type: String,
       required: true,
     },
+    sortOrder: {
+      type: String,
+      required: false,
+      default: ASC,
+    },
     markdownPreviewPath: {
       type: String,
       required: true,
-    },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
     autocompleteDataSources: {
       type: Object,
@@ -122,15 +120,6 @@ export default {
       required: false,
       default: null,
     },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    uploadsPath: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
@@ -140,6 +129,7 @@ export default {
       workItem: {},
       isEditing: this.isNewDiscussion,
       isSubmitting: false,
+      isSubmittingWithKeydown: false,
     };
   },
   apollo: {
@@ -173,7 +163,6 @@ export default {
       // eslint-disable-next-line @gitlab/require-i18n-strings
       return this.discussionId ? `${this.discussionId}-comment` : `${this.workItemId}-comment`;
     },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -223,7 +212,7 @@ export default {
       return this.isDiscussionResolved ? __('Unresolve thread') : __('Resolve thread');
     },
     hasEmailParticipantsWidget() {
-      return Boolean(findEmailParticipantsWidget(this.workItem));
+      return Boolean(findWidget(WIDGET_TYPE_EMAIL_PARTICIPANTS, this.workItem));
     },
   },
   watch: {
@@ -240,12 +229,6 @@ export default {
     generateUniqueId() {
       // used to rerender work-item-comment-form so the text in the textarea is cleared
       return uniqueId(`work-item-add-note-${this.workItemId}-`);
-    },
-    // This method is called from parent components so we need
-    // ignore linter here.
-    // eslint-disable-next-line vue/no-unused-properties
-    appendText(text) {
-      this.$refs.commentForm.$refs.markdownEditor.append(text);
     },
     async updateWorkItem({ commentText, isNoteInternal = false }) {
       this.isSubmitting = true;
@@ -272,25 +255,11 @@ export default {
         this.$emit('replied');
         clearDraft(this.autosaveKey);
         this.cancelEditing();
-        this.doFullPageReloadIfUnsupportedTypeChange(commentText);
       } catch (error) {
         this.$emit('error', error.message);
         Sentry.captureException(error);
       } finally {
         this.isSubmitting = false;
-      }
-    },
-    // Until incidents and Service Desk issues are fully migrated to work items
-    // we need to browse to the detail page again
-    // so the legacy detail view is rendered.
-    // https://gitlab.com/gitlab-org/gitlab/-/issues/502823
-    doFullPageReloadIfUnsupportedTypeChange(commentText) {
-      // Matches quick actions /promote_to incident /promote_to_incident /type incident and /convert_to_ticket case insensitive
-      const unsupportedTypeChangeRegex =
-        /\/(promote_to(?:_incident|\s{1,3}incident)|type\s{1,3}incident|convert_to_ticket)(?!\S)/im;
-
-      if (unsupportedTypeChangeRegex.test(commentText)) {
-        visitUrl(this.workItem.webUrl);
       }
     },
     cancelEditing() {
@@ -302,27 +271,11 @@ export default {
       this.isEditing = true;
       this.$emit('startReplying');
     },
-    addDiscussionToCache(cache, newNote) {
-      const queryArgs = {
-        query: workItemNotesByIidQuery,
-        variables: { fullPath: this.fullPath, iid: this.workItemIid },
-      };
-      const sourceData = cache.readQuery(queryArgs);
-      if (!sourceData) {
-        return;
-      }
-      cache.writeQuery({
-        ...queryArgs,
-        data: updateCacheAfterCreatingNote(sourceData, newNote),
-      });
-    },
-    onNoteUpdate(cache, { data }) {
-      this.addDiscussionToCache(cache, data.createNote.note);
-
-      const numErrors = data?.createNote?.errors?.length;
+    onNoteUpdate(store, createNoteData) {
+      const numErrors = createNoteData.data?.createNote?.errors?.length;
 
       if (numErrors) {
-        const { errors } = data.createNote;
+        const { errors } = createNoteData.data.createNote;
 
         // TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/503600
         // Refetching widgets as a temporary solution for dynamic updates
@@ -346,7 +299,7 @@ export default {
           return;
         }
 
-        throw new Error(data?.createNote?.errors[0]);
+        throw new Error(createNoteData.data?.createNote?.errors[0]);
       }
     },
   },
@@ -384,7 +337,6 @@ export default {
           <work-item-comment-form
             v-if="isEditing"
             :key="addNoteKey"
-            ref="commentForm"
             :work-item-type="workItemType"
             :aria-label="__('Add a reply')"
             :is-submitting="isSubmitting"
@@ -392,7 +344,6 @@ export default {
             :is-new-discussion="isNewDiscussion"
             :autocomplete-data-sources="autocompleteDataSources"
             :markdown-preview-path="markdownPreviewPath"
-            :new-comment-template-paths="newCommentTemplatePaths"
             :work-item-state="workItemState"
             :work-item-id="workItemId"
             :autofocus="autofocus"
@@ -407,8 +358,6 @@ export default {
             :work-item-iid="workItemIid"
             :has-email-participants-widget="hasEmailParticipantsWidget"
             :parent-id="parentId"
-            :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :uploads-path="uploadsPath"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateWorkItem"
             @cancelEditing="cancelEditing"

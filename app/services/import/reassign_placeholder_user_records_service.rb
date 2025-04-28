@@ -2,13 +2,11 @@
 
 module Import
   class ReassignPlaceholderUserRecordsService
-    include Gitlab::InternalEventsTracking
-
     MEMBER_SELECT_BATCH_SIZE = 100
     MEMBER_DELETE_BATCH_SIZE = 1_000
     GROUP_FINDER_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
     PROJECT_FINDER_MEMBER_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze
-    RELATION_BATCH_SLEEP = 5
+    RELATION_BATCH_SLEEP = 5 # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
     DATABASE_TABLE_HEALTH_INDICATORS = [Gitlab::Database::HealthStatus::Indicators::AutovacuumActiveOnTable].freeze
     GLOBAL_DATABASE_HEALTH_INDICATORS = [
       Gitlab::Database::HealthStatus::Indicators::WriteAheadLog,
@@ -21,7 +19,6 @@ module Import
     def initialize(import_source_user)
       @import_source_user = import_source_user
       @reassigned_by_user = import_source_user.reassigned_by_user
-      @unavailable_tables = []
       @project_membership_created = false
     end
 
@@ -36,10 +33,11 @@ module Import
         reassign_placeholder_references
 
         if placeholder_memberships.any?
+          db_table_health_check!(Member) if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+
           create_memberships
           delete_placeholder_memberships
         end
-
       rescue DatabaseHealthError => error
         log_warn("#{error.message}. Rescheduling reassignment")
 
@@ -50,8 +48,6 @@ module Import
 
       import_source_user.complete!
 
-      track_reassignment_complete
-
       ServiceResponse.success(
         message: s_('Import|Placeholder user record reassignment complete'),
         payload: import_source_user
@@ -60,7 +56,7 @@ module Import
 
     private
 
-    attr_accessor :import_source_user, :reassigned_by_user, :unavailable_tables
+    attr_accessor :import_source_user, :reassigned_by_user
 
     def warn_about_any_risky_reassignments
       warn_about_reassign_to_admin if import_source_user.reassign_to_user.admin? # rubocop:disable Cop/UserAdmin -- Not authentication related
@@ -102,32 +98,15 @@ module Import
           alias_version: reference_group.alias_version
         ) do |model_relation, placeholder_references|
           if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
-            # The `#db_table_unavailable?` check is behind a feature flag that we intend not to roll out.
-            # The flag is a conservative measure to allow us to enable it IF it's determined that we should
-            # be delaying reassignments when tables are being autovacuumed.
-            # See https://gitlab.com/gitlab-org/gitlab/-/issues/525566#note_2418809939.
-            #
-            # TODO Remove the following block of code, and all related code (`unavailable_tables`,
-            # `#db_table_unavailable?`, and `DATABASE_TABLE_HEALTH_INDICATORS`) as part of
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/534613
-            #
-            # If table health check fails, skip processing this relation
-            # and move on to the next one. We later raise a `DatabaseHealthError` to
-            # reschedule the reassignment where the skipped relations can be tried again.
-            if Feature.enabled?(:reassignment_throttling_table_check, reassigned_by_user) &&
-                db_table_unavailable?(model_relation)
-              unavailable_tables << model_relation.table_name
-              next
-            end
-
+            db_table_health_check!(model_relation)
             db_health_check!
           end
 
           reassign_placeholder_records_batch(model_relation, placeholder_references)
 
-          Kernel.sleep RELATION_BATCH_SLEEP
+          # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
+          Kernel.sleep RELATION_BATCH_SLEEP unless Feature.enabled?(:reassignment_throttling, reassigned_by_user)
         end
-
       rescue Import::PlaceholderReferences::AliasResolver::MissingAlias => e
         ::Import::Framework::Logger.error(
           message: "#{reference_group.model} is not a model, " \
@@ -136,8 +115,6 @@ module Import
           source_user_id: import_source_user.id
         )
       end
-
-      raise DatabaseHealthError if unavailable_tables.any?
     end
 
     def reassign_placeholder_records_batch(model_relation, placeholder_references)
@@ -254,14 +231,17 @@ module Import
       @project_membership_created == true
     end
 
-    def db_table_unavailable?(model)
+    def db_table_health_check!(model)
       health_context = Gitlab::Database::HealthStatus::Context.new(
         DatabaseHealthStatusChecker.new(import_source_user.id, self.class.name),
         nil,
         [model.table_name]
       )
 
-      Gitlab::Database::HealthStatus.evaluate(health_context, DATABASE_TABLE_HEALTH_INDICATORS).any?(&:stop?)
+      stop_signal = Gitlab::Database::HealthStatus
+        .evaluate(health_context, DATABASE_TABLE_HEALTH_INDICATORS).any?(&:stop?)
+
+      raise DatabaseHealthError, "#{model.table_name} table unhealthy" if stop_signal
     end
 
     def db_health_check!
@@ -297,18 +277,6 @@ module Import
         existing_membership: existing_membership.attributes.slice(
           'id', 'access_level', 'source_id', 'source_type', 'user_id'
         )
-      )
-    end
-
-    def track_reassignment_complete
-      track_internal_event(
-        'complete_placeholder_user_reassignment',
-        namespace: import_source_user.namespace,
-        additional_properties: {
-          label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
-          property: Gitlab::GlobalAnonymousId.user_id(import_source_user.reassign_to_user),
-          import_type: import_source_user.import_type
-        }
       )
     end
 

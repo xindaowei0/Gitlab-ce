@@ -42,8 +42,7 @@ module CreatesCommit
         format.json { render json: { message: _("success"), filePath: success_path } }
       end
     else
-      flash[:alert] = flash_message(result, @project, @branch_name, @commit_params)
-
+      flash[:alert] = format_flash_notice(result[:message])
       failure_path = failure_path.call if failure_path.respond_to?(:call)
 
       respond_to do |format|
@@ -54,12 +53,7 @@ module CreatesCommit
             redirect_to failure_path
           end
         end
-        format.json do
-          render json: {
-            error: result[:message],
-            filePath: failure_path
-          }, status: :unprocessable_entity
-        end
+        format.json { render json: { message: _("failed"), filePath: failure_path } }
       end
     end
   end
@@ -77,21 +71,6 @@ module CreatesCommit
   end
 
   private
-
-  def flash_message(result, project, branch_name, commit_params)
-    if result[:status] == :error && commit_params[:revert]
-      {
-        message: format_flash_notice(result[:message]),
-        button_text: _('Create merge request'),
-        button_path: project_new_merge_request_path(
-          project,
-          merge_request: { source_branch: branch_name }
-        )
-      }
-    else
-      format_flash_notice(result[:message])
-    end
-  end
 
   def update_flash_notice(success_notice, success_path)
     changes_link = ActionController::Base.helpers.link_to _('changes'), success_path, class: 'gl-link'

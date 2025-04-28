@@ -19,7 +19,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     allow(redis).to receive(:ttl).and_return(123456)
     allow(Gitlab::Redis::SharedState).to receive(:with).and_yield(redis)
     allow(Gitlab::Tracking).to receive(:tracker).and_return(fake_snowplow)
-    allow(Gitlab::Tracking::EventDefinition).to receive_messages(find: event_definition, internal_event_exists?: true)
+    allow(Gitlab::Tracking::EventDefinition).to receive(:find).and_return(event_definition)
     allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
       allow(instance).to receive(:validate!)
     end
@@ -91,7 +91,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
   def validate_standard_context(standard_context, expected_namespace, extra)
     namespace = expected_namespace || project&.namespace
     expect(standard_context).not_to eq(nil)
-    expect(standard_context[:data][:user_id]).to eq(Gitlab::CryptoHelper.sha256(user&.id)) if user
+    expect(standard_context[:data][:user_id]).to eq(user&.id)
     expect(standard_context[:data][:namespace_id]).to eq(namespace&.id)
     expect(standard_context[:data][:project_id]).to eq(project&.id)
     expect(standard_context[:data][:extra]).to eq(extra)
@@ -120,7 +120,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
   end
 
   let(:fake_snowplow) { instance_double(Gitlab::Tracking::Destinations::Snowplow) }
-  let(:event_name) { 'an_event' }
+  let(:event_name) { 'i_search_total' }
   let(:category) { 'InternalEventTracking' }
   let(:unique_value) { user.id }
   let(:property_name) { :user }
@@ -549,21 +549,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     end
   end
 
-  context 'when event is not defined' do
-    let(:event_name) { 'an_event_that_does_not_exist' }
-
-    before do
-      allow(Gitlab::Tracking::EventDefinition).to receive(:internal_event_exists?).with(event_name).and_return(false)
-    end
-
-    it 'logs a warning' do
-      expect(Gitlab::AppJsonLogger).to receive(:warn)
-        .with("InternalEvents.track_event called with undefined event: an_event_that_does_not_exist")
-
-      described_class.track_event(event_name)
-    end
-  end
-
   describe 'Product Analytics tracking' do
     let(:app_id) { 'foobar' }
     let(:url) { 'http://localhost:4000' }
@@ -768,20 +753,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     context 'when custom classes are defined' do
       before do
         allow(event_definition).to receive(:extra_tracking_classes).and_return([custom_tracking_class])
-      end
-
-      context 'when event is not defined' do
-        let(:event_name) { 'an_event_that_does_not_exist' }
-
-        before do
-          allow(Gitlab::Tracking::EventDefinition).to receive(:find).with(event_name).and_return(nil)
-        end
-
-        it 'does not call custom classes' do
-          expect(custom_tracking_class).not_to receive(:track_event)
-
-          described_class.track_event(event_name, user: user, project: project)
-        end
       end
 
       it 'calls the custom classes' do

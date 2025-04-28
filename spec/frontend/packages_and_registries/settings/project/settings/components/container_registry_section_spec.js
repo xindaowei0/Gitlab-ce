@@ -18,7 +18,9 @@ describe('Container registry project settings section', () => {
   const findContainerProtectionTagRules = () => wrapper.findComponent(ContainerProtectionTagRules);
 
   const defaultProvide = {
-    isContainerRegistryMetadataDatabaseEnabled: true,
+    glFeatures: {
+      containerRegistryProtectedTags: true,
+    },
   };
 
   const mountComponent = ({ provide = defaultProvide, props = {} } = {}) => {
@@ -46,13 +48,13 @@ describe('Container registry project settings section', () => {
 
     it('renders with description', () => {
       expect(findSettingsBlock().text()).toBe(
-        'The GitLab container registry is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
+        'The GitLab Container Registry is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
       );
     });
 
     it('renders the help page link with correct href', () => {
       const link = findLink();
-      const docsPath = helpPagePath('/user/packages/container_registry/_index.md');
+      const docsPath = helpPagePath('/user/packages/container_registry/index.md');
 
       expect(link.attributes('href')).toBe(docsPath);
     });
@@ -74,12 +76,12 @@ describe('Container registry project settings section', () => {
     });
   });
 
-  describe('when "isContainerRegistryMetadataDatabaseEnabled" is set to false', () => {
+  describe('when feature flag "containerRegistryProtectedTags" is disabled', () => {
     it('container protection tag rules settings is hidden', () => {
       mountComponent({
         provide: {
           ...defaultProvide,
-          isContainerRegistryMetadataDatabaseEnabled: false,
+          glFeatures: { containerRegistryProtectedTags: false },
         },
       });
 

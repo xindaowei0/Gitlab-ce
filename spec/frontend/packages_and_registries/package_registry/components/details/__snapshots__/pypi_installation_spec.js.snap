@@ -5,11 +5,11 @@ exports[`PypiInstallation renders all the messages 1`] = `
   <div
     class="gl-flex gl-items-center gl-justify-between"
   >
-    <h2
-      class="gl-heading-2"
+    <h3
+      class="gl-text-lg"
     >
       Installation
-    </h2>
+    </h3>
     <div>
       <div
         class="gl-new-dropdown"
@@ -49,9 +49,6 @@ exports[`PypiInstallation renders all the messages 1`] = `
           data-testid="base-dropdown-menu"
           id="reference-1"
         >
-          <div
-            class="gl-new-dropdown-arrow"
-          />
           <div
             class="gl-new-dropdown-inner"
           >
@@ -225,8 +222,8 @@ exports[`PypiInstallation renders all the messages 1`] = `
   <a
     class="gl-link"
     data-testid="pypi-docs-link"
-    href="/help/user/packages/pypi_repository/_index"
-    rel="noopener noreferrer"
+    href="/help/user/packages/pypi_repository/index"
+    rel="noopener"
     target="_blank"
   >
     see the documentation

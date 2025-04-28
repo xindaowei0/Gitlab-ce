@@ -7,9 +7,8 @@ import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_DESCRIPTION,
-  WIDGET_TYPE_HIERARCHY,
 } from '~/work_items/constants';
-import { createWorkItemQueryResponse } from 'ee_else_ce_jest/work_items/mock_data';
+import { createWorkItemQueryResponse } from '../mock_data';
 
 describe('work items graphql resolvers', () => {
   describe('updateNewWorkItemCache', () => {
@@ -55,7 +54,7 @@ describe('work items graphql resolvers', () => {
       mockApollo.clients.defaultClient.cache.writeQuery({
         query: workItemByIidQuery,
         variables: { fullPath: fullPathWithId, iid },
-        data: createWorkItemQueryResponse().data,
+        data: createWorkItemQueryResponse.data,
       });
       mockApolloClient = mockApollo.clients.defaultClient;
     });
@@ -141,62 +140,6 @@ describe('work items graphql resolvers', () => {
 
         const queryResult = await query();
         expect(queryResult).toMatchObject({ title: 'Title' });
-      });
-    });
-
-    describe('with parent input', () => {
-      it('updates parent if set', async () => {
-        await mutate({
-          parent: {
-            confidential: false,
-            id: 'gid://gitlab/WorkItem/1259',
-            iid: '56',
-            title: 'PARENT',
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
-            webUrl: 'http://127.0.0.1:3000/groups/flightjs/-/epics/56',
-            workItemType: {
-              id: 'gid://gitlab/WorkItems::Type/8',
-              name: 'Epic',
-              iconName: 'issue-type-epic',
-              __typename: 'WorkItemType',
-            },
-            __typename: 'WorkItem',
-          },
-        });
-
-        const queryResult = await query(WIDGET_TYPE_HIERARCHY);
-        expect(queryResult).toMatchObject({
-          parent: {
-            confidential: false,
-            id: 'gid://gitlab/WorkItem/1259',
-            iid: '56',
-            title: 'PARENT',
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
-            webUrl: 'http://127.0.0.1:3000/groups/flightjs/-/epics/56',
-            workItemType: {
-              id: 'gid://gitlab/WorkItems::Type/8',
-              name: 'Epic',
-              iconName: 'issue-type-epic',
-              __typename: 'WorkItemType',
-            },
-            __typename: 'WorkItem',
-          },
-        });
-      });
-
-      it('updates parent if cleared', async () => {
-        await mutate({ parent: null });
-
-        const queryResult = await query(WIDGET_TYPE_HIERARCHY);
-        expect(queryResult).toMatchObject({ parent: null });
       });
     });
 

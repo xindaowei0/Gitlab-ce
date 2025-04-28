@@ -17,7 +17,7 @@ module QA
           logger.debug("Fetching example data for tags '#{tags}' and specs '#{specs}'")
 
           Tempfile.open("test-metadata.json") do |file|
-            tags = tags.presence || Specs::Runner::DEFAULT_SKIPPED_TAGS
+            tags = tags.presence || Specs::Runner::DEFAULT_SKIPPED_TAGS.map { |tag| "~#{tag}" }
             args = [
               "--dry-run",
               "--no-color",

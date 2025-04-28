@@ -1,6 +1,7 @@
 import Vue from 'vue';
+import { shallowMount, mount } from '@vue/test-utils';
 import VueApollo from 'vue-apollo';
-import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import BlobHeader from '~/blob/components/blob_header.vue';
 import DefaultActions from '~/blob/components/blob_header_default_actions.vue';
 import BlobFilepath from '~/blob/components/blob_header_filepath.vue';
@@ -21,22 +22,23 @@ describe('Blob Header Default Actions', () => {
 
   const defaultProvide = {
     blobHash: 'foo-bar',
-    glFeatures: { blobOverflowMenu: true },
   };
 
   const findDefaultActions = () => wrapper.findComponent(DefaultActions);
   const findTableContents = () => wrapper.findComponent(TableContents);
   const findViewSwitcher = () => wrapper.findComponent(ViewerSwitcher);
   const findBlobFilePath = () => wrapper.findComponent(BlobFilepath);
-  const findRichTextEditorBtn = () => wrapper.findByTestId('rich-blob-viewer-button');
-  const findSimpleTextEditorBtn = () => wrapper.findByTestId('simple-blob-viewer-button');
+  const findRichTextEditorBtn = () =>
+    wrapper.findComponent('[data-testid="rich-blob-viewer-button"]');
+  const findSimpleTextEditorBtn = () =>
+    wrapper.findComponent('[data-testid="simple-blob-viewer-button"]');
   const findWebIdeLink = () => wrapper.findComponent(WebIdeLink);
 
   async function createComponent({
     blobProps = {},
     options = {},
     propsData = {},
-    mountFn = shallowMountExtended,
+    mountFn = shallowMount,
   } = {}) {
     const userInfoMockResolver = jest.fn().mockResolvedValue({
       data: { ...userInfoMock },
@@ -70,107 +72,57 @@ describe('Blob Header Default Actions', () => {
   }
 
   describe('rendering', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     describe('WebIdeLink component', () => {
-      it('does not render WebIdeLink component', () => {
-        expect(findWebIdeLink().exists()).toBe(false);
+      it('renders the WebIdeLink component with the correct props', async () => {
+        const { ideEditPath, editBlobPath, gitpodBlobUrl, pipelineEditorPath } = Blob;
+        const showForkSuggestion = false;
+        const showWebIdeForkSuggestion = false;
+        await createComponent({ propsData: { showForkSuggestion, showWebIdeForkSuggestion } });
+
+        expect(findWebIdeLink().props()).toMatchObject({
+          showEditButton: true,
+          buttonVariant: 'confirm',
+          editUrl: editBlobPath,
+          webIdeUrl: ideEditPath,
+          needsToFork: showForkSuggestion,
+          needsToForkWithWebIde: showWebIdeForkSuggestion,
+          showPipelineEditorButton: Boolean(pipelineEditorPath),
+          pipelineEditorUrl: pipelineEditorPath,
+          gitpodUrl: gitpodBlobUrl,
+          showGitpodButton: applicationInfoMock.gitpodEnabled,
+          gitpodEnabled: userInfoMock.currentUser.gitpodEnabled,
+        });
       });
 
-      describe('when blob_overflow_menu feature flag is false', () => {
-        it('renders the WebIdeLink component with the correct props', async () => {
-          const { ideEditPath, editBlobPath, gitpodBlobUrl, pipelineEditorPath } = Blob;
-          const showForkSuggestion = false;
-          const showWebIdeForkSuggestion = false;
-          await createComponent({
-            options: {
-              provide: {
-                glFeatures: { blobOverflowMenu: false },
-              },
-            },
-            propsData: { showForkSuggestion, showWebIdeForkSuggestion },
-          });
+      it('passes the edit button variant down to the WebIdeLink', () => {
+        const editButtonVariant = 'danger';
 
-          expect(findWebIdeLink().props()).toMatchObject({
-            showEditButton: true,
-            buttonVariant: 'confirm',
-            editUrl: editBlobPath,
-            webIdeUrl: ideEditPath,
-            needsToFork: showForkSuggestion,
-            needsToForkWithWebIde: showWebIdeForkSuggestion,
-            showPipelineEditorButton: Boolean(pipelineEditorPath),
-            pipelineEditorUrl: pipelineEditorPath,
-            gitpodUrl: gitpodBlobUrl,
-            isGitpodEnabledForInstance: applicationInfoMock.gitpodEnabled,
-            isGitpodEnabledForUser: userInfoMock.currentUser.gitpodEnabled,
-          });
-        });
+        createComponent({ propsData: { editButtonVariant } });
 
-        it('passes the edit button variant down to the WebIdeLink', () => {
-          const editButtonVariant = 'danger';
-
-          createComponent({
-            options: {
-              provide: {
-                glFeatures: { blobOverflowMenu: false },
-              },
-            },
-            propsData: { editButtonVariant },
-          });
-
-          expect(findWebIdeLink().props('buttonVariant')).toBe(editButtonVariant);
-        });
-
-        it.each([[{ archived: true }], [{ editBlobPath: null }]])(
-          'does not render the WebIdeLink component when blob is archived or does not have an edit path',
-          (blobProps) => {
-            createComponent({
-              blobProps,
-              options: {
-                provide: {
-                  glFeatures: { blobOverflowMenu: false },
-                },
-              },
-            });
-
-            expect(findWebIdeLink().exists()).toBe(false);
-          },
-        );
+        expect(findWebIdeLink().props('buttonVariant')).toBe(editButtonVariant);
       });
+
+      it.each([[{ archived: true }], [{ editBlobPath: null }]])(
+        'does not render the WebIdeLink component when blob is archived or does not have an edit path',
+        (blobProps) => {
+          createComponent({ blobProps });
+
+          expect(findWebIdeLink().exists()).toBe(false);
+        },
+      );
     });
 
     describe('default render', () => {
       it.each`
-        findComponent        | componentName
-        ${findTableContents} | ${'TableContents'}
-        ${findViewSwitcher}  | ${'ViewSwitcher'}
-        ${findBlobFilePath}  | ${'BlobFilePath'}
+        findComponent         | componentName
+        ${findTableContents}  | ${'TableContents'}
+        ${findViewSwitcher}   | ${'ViewSwitcher'}
+        ${findDefaultActions} | ${'DefaultActions'}
+        ${findBlobFilePath}   | ${'BlobFilePath'}
       `('renders $componentName component by default', ({ findComponent }) => {
+        createComponent();
+
         expect(findComponent().exists()).toBe(true);
-      });
-    });
-
-    describe('DefaultActions component', () => {
-      it('renders DefaultActions', () => {
-        expect(findDefaultActions().exists()).toBe(true);
-      });
-
-      it('passes information about render error down to default actions', () => {
-        createComponent({
-          propsData: {
-            hasRenderError: true,
-          },
-        });
-
-        expect(findDefaultActions().props('hasRenderError')).toBe(true);
-      });
-
-      it('passes the correct isBinary value to default actions when viewing a binary file', () => {
-        createComponent({ propsData: { isBinary: true } });
-
-        expect(findDefaultActions().props('isBinary')).toBe(true);
       });
     });
 
@@ -201,6 +153,15 @@ describe('Blob Header Default Actions', () => {
       expect(findViewSwitcher().exists()).toBe(false);
     });
 
+    it('does not render default actions is corresponding prop is passed', () => {
+      createComponent({
+        propsData: {
+          hideDefaultActions: true,
+        },
+      });
+      expect(findDefaultActions().exists()).toBe(false);
+    });
+
     it.each`
       slotContent      | key
       ${'Foo Prepend'} | ${'prepend'}
@@ -212,9 +173,24 @@ describe('Blob Header Default Actions', () => {
             [key]: `<span>${slotContent}</span>`,
           },
         },
-        mountFn: mountExtended,
+        mountFn: mount,
       });
       expect(wrapper.text()).toContain(slotContent);
+    });
+
+    it('passes information about render error down to default actions', () => {
+      createComponent({
+        propsData: {
+          hasRenderError: true,
+        },
+      });
+      expect(findDefaultActions().props('hasRenderError')).toBe(true);
+    });
+
+    it('passes the correct isBinary value to default actions when viewing a binary file', () => {
+      createComponent({ propsData: { isBinary: true } });
+
+      expect(findDefaultActions().props('isBinary')).toBe(true);
     });
 
     it('passes the `showBlobSize` prop to `blobFilepath`', () => {

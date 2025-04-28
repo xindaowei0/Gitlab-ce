@@ -4,16 +4,6 @@ module Namespaces
   class ProjectNamespace < Namespace
     self.allow_legacy_sti_class = true
 
-    SYNCED_ATTRIBUTES = %w[
-      name
-      path
-      namespace_id
-      namespace
-      visibility_level
-      shared_runners_enabled
-      organization_id
-    ].freeze
-
     # These aliases are added to make it easier to sync parent/parent_id attribute with
     # project.namespace/project.namespace_id attribute.
     #
@@ -25,8 +15,7 @@ module Namespaces
 
     delegate :execute_hooks, :execute_integrations, :group, to: :project, allow_nil: true
     delegate :external_references_supported?, :default_issues_tracker?, :pending_delete?, to: :project
-
-    delegate :crm_group, :hashed_storage?, :disk_path, to: :project
+    delegate :service_desk_alias_address, :crm_group, :hashed_storage?, :disk_path, to: :project
 
     def self.sti_name
       'Project'
@@ -47,9 +36,11 @@ module Namespaces
     end
 
     def sync_attributes_from_project(project)
+      attribute_list = %w[name path namespace_id namespace visibility_level shared_runners_enabled organization_id]
+
       attributes_to_sync = project
                              .changes
-                             .slice(*SYNCED_ATTRIBUTES)
+                             .slice(*attribute_list)
                              .transform_values { |val| val[1] }
 
       # if visibility_level is not set explicitly for project, it defaults to 0,
@@ -69,10 +60,6 @@ module Namespaces
       end
 
       assign_attributes(attributes_to_sync)
-    end
-
-    def work_item_move_and_clone_flag_enabled?
-      project.work_item_move_and_clone_flag_enabled?
     end
 
     # It's always 1 project but it has to be an AR relation

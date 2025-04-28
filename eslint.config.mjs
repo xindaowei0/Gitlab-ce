@@ -5,7 +5,6 @@ import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
 import * as graphqlEslint from '@graphql-eslint/eslint-plugin';
-import * as todoLists from './.eslint_todo/index.mjs';
 
 const { dirname } = import.meta;
 const compat = new FlatCompat({
@@ -69,27 +68,6 @@ const jestConfig = {
   },
 };
 
-/** An object to make it easier to reuse restricted imports */
-const restrictedImports = {
-  axios: {
-    name: 'axios',
-    message: 'Import axios from ~/lib/utils/axios_utils instead.',
-  },
-  mousetrap: {
-    name: 'mousetrap',
-    message: 'Import { Mousetrap } from ~/lib/mousetrap instead.',
-  },
-  sentry: {
-    name: '@sentry/browser',
-    message: 'Use "import * as Sentry from \'~/sentry/sentry_browser_wrapper\';" instead',
-  },
-  vuex: {
-    name: 'vuex',
-    message:
-      'See our documentation on "Migrating from VueX" for tips on how to avoid adding new VueX stores.',
-  },
-};
-
 export default [
   {
     ignores: [
@@ -148,9 +126,6 @@ export default [
     rules: {
       'import/no-commonjs': 'error',
       'import/no-default-export': 'off',
-      // Use dependency-cruiser to get an accurate analysis on circular dependencies
-      // and for better performance
-      'import/no-cycle': 'off',
 
       'no-underscore-dangle': [
         'error',
@@ -362,10 +337,19 @@ export default [
         'error',
         {
           paths: [
-            restrictedImports.axios,
-            restrictedImports.mousetrap,
-            restrictedImports.sentry,
-            restrictedImports.vuex,
+            {
+              name: 'mousetrap',
+              message: 'Import { Mousetrap } from ~/lib/mousetrap instead.',
+            },
+            {
+              name: 'vuex',
+              message:
+                'See our documentation on "Migrating from VueX" for tips on how to avoid adding new VueX stores.',
+            },
+            {
+              name: '@sentry/browser',
+              message: 'Use "import * as Sentry from \'~/sentry/sentry_browser_wrapper\';" instead',
+            },
           ],
 
           patterns: [
@@ -409,17 +393,6 @@ export default [
 
       'local-rules/require-valid-help-page-path': 'error',
       'local-rules/vue-require-valid-help-page-link-component': 'error',
-    },
-  },
-  {
-    files: ['**/*.vue'],
-    rules: {
-      'vue/no-unused-properties': [
-        'error',
-        {
-          groups: ['props', 'data', 'computed', 'methods'],
-        },
-      ],
     },
   },
   {
@@ -534,10 +507,19 @@ export default [
         'error',
         {
           paths: [
-            restrictedImports.axios,
-            restrictedImports.mousetrap,
-            restrictedImports.sentry,
-            restrictedImports.vuex,
+            {
+              name: 'mousetrap',
+              message: 'Import { Mousetrap } from ~/lib/mousetrap instead.',
+            },
+            {
+              name: 'vuex',
+              message:
+                'See our documentation on "Migrating from VueX" for tips on how to avoid adding new VueX stores.',
+            },
+            {
+              name: '@sentry/browser',
+              message: 'Use "import * as Sentry from \'~/sentry/sentry_browser_wrapper\';" instead',
+            },
             {
               name: '~/locale',
               importNames: ['__', 's__'],
@@ -668,11 +650,29 @@ export default [
     },
   },
 
+  // Circular dependencies overrides
+  {
+    files: [
+      // https://gitlab.com/gitlab-org/gitlab/issues/37987
+      'ee/app/assets/javascripts/vue_shared/**/*.{js,vue}',
+      // https://gitlab.com/gitlab-org/gitlab/issues/28716
+      '{,ee/}app/assets/javascripts/filtered_search/**/*.js',
+      // https://gitlab.com/gitlab-org/gitlab/issues/28719
+      'app/assets/javascripts/image_diff/**/*.js',
+    ],
+
+    rules: {
+      'import/no-cycle': 'off',
+    },
+  },
+
   // Web IDE config
   {
     files: ['app/assets/javascripts/ide/**/*.{js,vue}'],
 
     rules: {
+      // https://gitlab.com/gitlab-org/gitlab/issues/28717
+      'import/no-cycle': 'off',
       // https://gitlab.com/gitlab-org/gitlab/issues/33024
       'promise/no-nesting': 'off',
     },
@@ -706,17 +706,7 @@ export default [
     },
   },
 
-  /*
-  contracts specs are a little different, as they are not "normal" jest specs.
-
-  They are actually executing `jest` and e.g. do proper non-mocked calls with axios in order
-  to check API contracts.
-
-  They also do not directly execute library code, so some of our usual linting rules for app code
-  like no-restricted-imports or i18n rules make no sense here and we can disable them.
-
-  For reference: https://docs.gitlab.com/development/testing_guide/contract/
-  */
+  // Consumer specs config
   {
     files: ['{,ee/}spec/contracts/consumer/**/*.js'],
 
@@ -726,9 +716,7 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      'no-restricted-imports': 'off',
     },
   },
   ...jhConfigs,
-  ...Object.values(todoLists),
 ];

@@ -4,7 +4,6 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { mockTracking } from 'helpers/tracking_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { visitUrl } from '~/lib/utils/url_utility';
 import { clearDraft } from '~/lib/utils/autosave';
 import WorkItemAddNote from '~/work_items/components/notes/work_item_add_note.vue';
 import WorkItemCommentLocked from '~/work_items/components/notes/work_item_comment_locked.vue';
@@ -18,18 +17,10 @@ import {
   createWorkItemNoteResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../../mock_data';
 
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/autosave');
-
-jest.mock('~/lib/utils/url_utility', () => {
-  const actual = jest.requireActual('~/lib/utils/url_utility');
-  return {
-    ...actual,
-    visitUrl: jest.fn(),
-  };
-});
 
 const workItemId = workItemQueryResponse.data.workItem.id;
 
@@ -63,7 +54,6 @@ describe('Work item add note', () => {
     isResolving = false,
     isWorkItemConfidential = false,
     parentId = null,
-    hideFullscreenMarkdownButton = false,
   } = {}) => {
     const workItemResponse = workItemByIidResponseFactory({
       canCreateNote,
@@ -87,7 +77,6 @@ describe('Work item add note', () => {
         workItemIid,
         workItemType: 'Task',
         markdownPreviewPath: '/group/project/preview_markdown?target_type=WorkItem',
-        uploadsPath: 'http://127.0.0.1:3000/test-project-path/uploads',
         autocompleteDataSources: {},
         isInternalThread,
         isNewDiscussion,
@@ -96,7 +85,6 @@ describe('Work item add note', () => {
         isResolving,
         isWorkItemConfidential,
         parentId,
-        hideFullscreenMarkdownButton,
       },
     });
 
@@ -297,46 +285,6 @@ describe('Work item add note', () => {
         expect(findCommentForm().props('isWorkItemConfidential')).toBe(true);
       });
     });
-
-    describe('when the work item type is changed to incident', () => {
-      it.each`
-        command                                  | shouldPerformReload
-        ${'/promote_to_incident'}                | ${true}
-        ${'/type Incident'}                      | ${true}
-        ${'/type incident'}                      | ${true}
-        ${'/promote_to Incident'}                | ${true}
-        ${'/promote_to incident'}                | ${true}
-        ${'/convert_to_ticket user@example.com'} | ${true}
-        ${'/promote_to Epic'}                    | ${false}
-        ${'/type Issue'}                         | ${false}
-        ${'/type Task'}                          | ${false}
-        ${'No quick action'}                     | ${false}
-      `(
-        'calls visitUrl $shouldPerformReload when note was added with command: $command',
-        async ({ command, shouldPerformReload }) => {
-          await createComponent({
-            isEditing: true,
-            mutationHandler: jest.fn().mockResolvedValue(
-              createWorkItemNoteResponse({
-                messages: ['Message does not matter because its localized'],
-              }),
-            ),
-          });
-
-          findCommentForm().vm.$emit('submitForm', {
-            commentText: command,
-          });
-
-          await waitForPromises();
-
-          if (shouldPerformReload) {
-            expect(visitUrl).toHaveBeenCalled();
-          } else {
-            expect(visitUrl).not.toHaveBeenCalled();
-          }
-        },
-      );
-    });
   });
 
   it('calls the work item query', async () => {
@@ -432,11 +380,5 @@ describe('Work item add note', () => {
     await createComponent({ parentId: 'example-id' });
 
     expect(findCommentForm().props('parentId')).toBe('example-id');
-  });
-
-  it('passes hideFullscreenMarkdownButton to comment form', async () => {
-    await createComponent({ hideFullscreenMarkdownButton: true });
-
-    expect(findCommentForm().props('hideFullscreenMarkdownButton')).toBe(true);
   });
 });

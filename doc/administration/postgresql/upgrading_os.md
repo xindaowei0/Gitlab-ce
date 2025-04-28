@@ -2,14 +2,12 @@
 stage: Data Access
 group: Database Operations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Upgrading operating systems for PostgreSQL
 ---
 
-{{< alert type="warning" >}}
+# Upgrading operating systems for PostgreSQL
 
-[Geo](../geo/_index.md) cannot be used to migrate a PostgreSQL database from one operating system to another. If you attempt to do so, the secondary site may appear to be 100% replicated when in fact some data is not replicated, leading to data loss. This is because Geo depends on PostgreSQL streaming replication, which suffers from the limitations described in this document. Also see [Geo Troubleshooting - Check OS locale data compatibility](../geo/replication/troubleshooting/common.md#check-os-locale-data-compatibility).
-
-{{< /alert >}}
+WARNING:
+[Geo](../geo/index.md) cannot be used to migrate a PostgreSQL database from one operating system to another. If you attempt to do so, the secondary site may appear to be 100% replicated when in fact some data is not replicated, leading to data loss. This is because Geo depends on PostgreSQL streaming replication, which suffers from the limitations described in this document. Also see [Geo Troubleshooting - Check OS locale data compatibility](../geo/replication/troubleshooting/common.md#check-os-locale-data-compatibility).
 
 If you upgrade the operating system on which PostgreSQL runs, any
 [changes to locale data might corrupt your database indexes](https://wiki.postgresql.org/wiki/Locale_data_changes).
@@ -348,18 +346,15 @@ primary site and the other secondary site:
 
 To provide users with read-only access to GitLab during the OS upgrade (partial downtime):
 
-1. Enable [Maintenance Mode](../maintenance_mode/_index.md) on the primary site instead of stopping
+1. Enable [Maintenance Mode](../maintenance_mode/index.md) on the primary site instead of stopping
    it.
 1. Promote the secondary site but do not route users to it yet.
 1. Perform the OS upgrade on the promoted site.
 1. Route users to the promoted site instead of the old primary site.
 1. Set up the old primary site as a new secondary site.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Even though the secondary site already has a read-replica of the database, you cannot upgrade
 its operating system prior to promotion. If you were to attempt that, then the secondary site may
 miss replication of some Git repositories or files, due to the corrupted indexes.
 See [Streaming replication](#streaming-replication).
-
-{{< /alert >}}

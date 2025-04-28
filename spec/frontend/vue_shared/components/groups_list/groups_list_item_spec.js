@@ -1,13 +1,8 @@
-import { nextTick } from 'vue';
-import MockAdapter from 'axios-mock-adapter';
 import { GlAvatarLabeled, GlIcon, GlBadge } from '@gitlab/ui';
-import axios from '~/lib/utils/axios_utils';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import GroupsListItem from '~/vue_shared/components/groups_list/groups_list_item.vue';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import waitForPromises from 'helpers/wait_for_promises';
-import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
-import GroupListItemInactiveBadge from '~/vue_shared/components/groups_list/group_list_item_inactive_badge.vue';
+import GroupListItemDeleteModal from 'ee_else_ce/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import {
   VISIBILITY_TYPE_ICON,
@@ -22,24 +17,10 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import { renderDeleteSuccessToast } from '~/vue_shared/components/groups_list/utils';
-import { createAlert } from '~/alert';
 import { groups } from './mock_data';
-
-const MOCK_DELETE_PARAMS = {
-  testParam: true,
-};
-
-jest.mock('~/vue_shared/components/groups_list/utils', () => ({
-  ...jest.requireActual('~/vue_shared/components/groups_list/utils'),
-  renderDeleteSuccessToast: jest.fn(),
-  deleteParams: jest.fn(() => MOCK_DELETE_PARAMS),
-}));
-jest.mock('~/alert');
 
 describe('GroupsListItem', () => {
   let wrapper;
-  let axiosMock;
 
   const [group] = groups;
 
@@ -51,10 +32,6 @@ describe('GroupsListItem', () => {
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
       },
-      scopedSlots: {
-        'children-toggle': '<div data-testid="children-toggle"></div>',
-        children: '<div data-testid="children"></div>',
-      },
     });
   };
 
@@ -64,24 +41,9 @@ describe('GroupsListItem', () => {
   const findListActions = () => wrapper.findComponent(ListActions);
   const findConfirmationModal = () => wrapper.findComponent(GroupListItemDeleteModal);
   const findPreventDeleteModal = () => wrapper.findComponent(GroupListItemPreventDeleteModal);
-  const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
+  const findAccessLevelBadge = () => wrapper.findByTestId('access-level-badge');
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
   const fireDeleteAction = () => findListActions().props('actions')[ACTION_DELETE].action();
-  const findInactiveBadge = () => wrapper.findComponent(GroupListItemInactiveBadge);
-  const deleteModalFireConfirmEvent = async () => {
-    findConfirmationModal().vm.$emit('confirm', {
-      preventDefault: jest.fn(),
-    });
-    await nextTick();
-  };
-
-  beforeEach(() => {
-    axiosMock = new MockAdapter(axios);
-  });
-
-  afterEach(() => {
-    axiosMock.restore();
-  });
 
   it('renders group avatar', () => {
     createComponent();
@@ -302,6 +264,7 @@ describe('GroupsListItem', () => {
         it('displays prevent delete modal', () => {
           expect(findPreventDeleteModal().props()).toMatchObject({
             visible: true,
+            group: groupLinkedToSubscription,
           });
         });
 
@@ -335,43 +298,15 @@ describe('GroupsListItem', () => {
         });
 
         describe('when deletion is confirmed', () => {
-          describe('when API call is successful', () => {
-            it('calls deleteProject, properly sets loading state, and emits refetch event', async () => {
-              axiosMock.onDelete(`/${groupWithDeleteAction.fullPath}`).reply(200);
-
-              await deleteModalFireConfirmEvent();
-              expect(findConfirmationModal().props('confirmLoading')).toBe(true);
-
-              await waitForPromises();
-
-              expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-              expect(findConfirmationModal().props('confirmLoading')).toBe(false);
-              expect(wrapper.emitted('refetch')).toEqual([[]]);
-              expect(renderDeleteSuccessToast).toHaveBeenCalledWith(groupWithDeleteAction);
-              expect(createAlert).not.toHaveBeenCalled();
+          beforeEach(() => {
+            findConfirmationModal().vm.$emit('confirm', {
+              preventDefault: jest.fn(),
             });
+            fireDeleteAction();
           });
 
-          describe('when API call is not successful', () => {
-            it('calls deleteProject, properly sets loading state, and shows error alert', async () => {
-              axiosMock.onDelete(`/${groupWithDeleteAction.fullPath}`).networkError();
-
-              await deleteModalFireConfirmEvent();
-              expect(findConfirmationModal().props('confirmLoading')).toBe(true);
-
-              await waitForPromises();
-
-              expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-              expect(findConfirmationModal().props('confirmLoading')).toBe(false);
-              expect(wrapper.emitted('refetch')).toBeUndefined();
-              expect(createAlert).toHaveBeenCalledWith({
-                message:
-                  'An error occurred deleting the group. Please refresh the page to try again.',
-                error: new Error('Network Error'),
-                captureError: true,
-              });
-              expect(renderDeleteSuccessToast).not.toHaveBeenCalled();
-            });
+          it('emits `delete` event', () => {
+            expect(wrapper.emitted('delete')).toMatchObject([[groupWithDeleteAction]]);
           });
         });
 
@@ -445,29 +380,5 @@ describe('GroupsListItem', () => {
     it('does not render timestamp', () => {
       expect(findTimeAgoTooltip().exists()).toBe(false);
     });
-  });
-
-  it('renders listItemClass prop on first div in li element', () => {
-    createComponent({ propsData: { listItemClass: 'foo' } });
-
-    expect(wrapper.element.firstChild.classList).toContain('foo');
-  });
-
-  it('renders children-toggle slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children-toggle').exists()).toBe(true);
-  });
-
-  it('renders children slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children').exists()).toBe(true);
-  });
-
-  it('renders inactive badge', () => {
-    createComponent();
-
-    expect(findInactiveBadge().exists()).toBe(true);
   });
 });

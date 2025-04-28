@@ -3,10 +3,8 @@ query workItemDescriptionTemplatesList($fullPath: ID!) {
     id
     workItemDescriptionTemplates {
       __typename
-      nodes {
+      nodes @client {
         name
-        projectId
-        category
       }
     }
   }

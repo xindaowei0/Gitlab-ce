@@ -8,7 +8,13 @@ import AjaxCache from '~/lib/utils/ajax_cache';
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import FilterDropdown from '~/search/sidebar/components/shared/filter_dropdown.vue';
 
-import { AUTHOR_ENDPOINT_PATH, AUTHOR_PARAM, NOT_AUTHOR_PARAM } from '../../constants';
+import {
+  SEARCH_ICON,
+  USER_ICON,
+  AUTHOR_ENDPOINT_PATH,
+  AUTHOR_PARAM,
+  NOT_AUTHOR_PARAM,
+} from '../../constants';
 
 export default {
   name: 'AuthorFilter',
@@ -41,14 +47,13 @@ export default {
     showDropdownPlaceholderText() {
       return this.selectedAuthorName ? this.selectedAuthorName : this.$options.i18n.search;
     },
+    showDropdownPlaceholderIcon() {
+      return this.selectedAuthorName ? USER_ICON : SEARCH_ICON;
+    },
   },
   watch: {
     authors(newAuthors) {
-      if (
-        newAuthors.length > 0 &&
-        this.selectedAuthorValue &&
-        this.authorExist(this.selectedAuthorValue)
-      ) {
+      if (newAuthors.length > 0 && this.selectedAuthorValue) {
         this.selectedAuthorName = this.convertValueToName(this.selectedAuthorValue);
       }
       this.handleSelected(this.selectedAuthorValue);
@@ -76,7 +81,6 @@ export default {
     },
     convertToListboxItems(data) {
       return data.map((item) => ({
-        ...item,
         text: item.name,
         value: item.username,
       }));
@@ -113,10 +117,8 @@ export default {
       this.setQuery({ key: AUTHOR_PARAM, value: '' });
     },
     convertValueToName(selectedAuthorValue) {
-      return this.authors.find((item) => item.value === selectedAuthorValue)?.text;
-    },
-    authorExist(selectedAuthorValue) {
-      return this.authors.some((item) => item.value === selectedAuthorValue);
+      const authorObj = this.authors.find((item) => item.value === selectedAuthorValue);
+      return authorObj?.text || selectedAuthorValue;
     },
     changeCheckboxInput(state) {
       this.toggleState = state;
@@ -147,6 +149,7 @@ export default {
       :header-text="$options.i18n.author"
       :search-text="showDropdownPlaceholderText"
       :selected-item="selectedAuthorValue"
+      :icon="showDropdownPlaceholderIcon"
       :is-loading="isLoading"
       :has-api-search="true"
       @search="handleSearch"

@@ -23,14 +23,9 @@ module ContainerRegistry
       end
 
       def execute
-        return service_response_error(message: _('Operation not allowed')) if container_protection_tag_rule.immutable?
-
         unless can?(current_user, :admin_container_image, container_protection_tag_rule.project)
-          return service_response_error(message: _('Unauthorized to update a protection rule for container image tags'))
-        end
-
-        unless ::ContainerRegistry::GitlabApiClient.supports_gitlab_api?
-          return service_response_error(message: _('GitLab container registry API not supported'))
+          error_message = _('Unauthorized to update a protection rule for container image tags')
+          return service_response_error(message: error_message)
         end
 
         unless container_protection_tag_rule.update(params.slice(*ALLOWED_ATTRIBUTES))

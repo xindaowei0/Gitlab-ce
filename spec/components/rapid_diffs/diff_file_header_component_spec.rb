@@ -11,25 +11,13 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     expect(header).to have_text(diff_file.file_path)
   end
 
-  it "renders copy path button" do
-    clipboard_text = '{"text":"files/ruby/popen.rb","gfm":"`files/ruby/popen.rb`"}'
-    button_selector = '[data-testid="rd-diff-file-header"] [data-testid="rd-diff-file-copy-clipboard"]'
-    icon_selector = "#{button_selector} svg use"
-
-    render_component
-
-    expect(page.find(button_selector)['data-clipboard-text']).to eq(clipboard_text)
-    expect(page.find(button_selector)['title']).to eq(_('Copy file path'))
-    expect(page.find(icon_selector)['href']).to include('copy-to-clipboard')
-  end
-
   it "renders submodule info", quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/489868' do
     allow(diff_file).to receive(:submodule?).and_return(true)
     allow_next_instance_of(SubmoduleHelper) do |instance|
       allow(instance).to receive(:submodule_links).and_return(nil)
     end
     render_component
-    expect(page.find('[data-testid="rd-diff-file-header-submodule"] svg use')['href']).to include('folder-git')
+    expect(page.find('svg use')['href']).to include('folder-git')
     expect(page).to have_text(diff_file.blob.name)
     expect(page).to have_text(diff_file.blob.id[0..7])
   end
@@ -68,53 +56,7 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     expect(page.find('[data-testid="js-file-deletion-line"]')).to have_text(diff_file.removed_lines)
   end
 
-  describe 'menu items' do
-    let(:content_sha) { 'abc123' }
-
-    before do
-      allow(diff_file).to receive(:content_sha).and_return(content_sha)
-    end
-
-    it 'renders default menu items' do
-      render_component
-
-      options_menu_items = Gitlab::Json.parse(page.find('script', visible: false).text)
-
-      expect(options_menu_items.length).to eq(1)
-      expect(options_menu_items[0]['text']).to eq("View file @ #{content_sha}")
-      expect(options_menu_items[0]).not_to have_key('position')
-    end
-
-    it 'renders additional menu items with respective order' do
-      menu_items = [
-        {
-          text: 'First item',
-          href: '/first',
-          position: -1
-        },
-        {
-          text: 'Last item',
-          href: '/last',
-          position: 2
-        }
-      ]
-
-      render_component(additional_menu_items: menu_items)
-
-      options_menu_items = Gitlab::Json.parse(page.find('script', visible: false).text)
-
-      expect(options_menu_items.length).to eq(3)
-      expect(options_menu_items[0]['text']).to eq('First item')
-      expect(options_menu_items[1]['text']).to eq("View file @ #{content_sha}")
-      expect(options_menu_items[2]['text']).to eq('Last item')
-
-      options_menu_items.each do |item|
-        expect(item).not_to have_key('position')
-      end
-    end
-  end
-
-  def render_component(**args)
-    render_inline(described_class.new(diff_file:, **args))
+  def render_component
+    render_inline(described_class.new(diff_file: diff_file))
   end
 end

@@ -1,32 +1,27 @@
 ---
 stage: AI-powered
 group: AI Framework
+description: AI-powered features and functionality.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: AI-native features and functionality.
-title: Get started with GitLab Duo
 ---
 
-GitLab Duo is your AI-native assistant. It can help you write, review, and edit code,
+# Get started with GitLab Duo
+
+GitLab Duo is your AI-powered assistant. It can help you write, review, and edit code,
 along with a variety of other tasks throughout your GitLab workflow.
 It can help you troubleshoot your pipeline, write tests, address vulnerabilities, and more.
 
 ## Step 1: Ensure you have a subscription
 
-Your organization has purchased a GitLab Duo add-on subscription: either GitLab Duo Pro or Duo Enterprise.
-Each subscription includes a set of AI-native features to help improve your workflow.
+Your organization has purchased a GitLab Duo add-on subscription: either Duo Pro or Duo Enterprise.
+Each subscription includes a set of AI-powered features to help improve your workflow.
 
 After your organization purchases a subscription, an administrator must assign seats to users.
 You likely received an email that notified you of your seat.
 
-The AI-native features you have access to use language models to help streamline
-your workflow:
-
-- If you're on GitLab.com, you use default GitLab AI vendor models.
-- If you're on GitLab Self-Managed, your administrator can either:
-  - [Use default GitLab AI vendor models](../gitlab_duo/setup.md).
-  - Self-host the AI gateway and language models with
-    [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)
-    and choose from among supported models.
+The AI-powered features you have access to use language models to help streamline
+your workflow. If you're on GitLab Self-Managed, your administrator can choose to use
+GitLab models, or self-host their own models.
 
 If you have issues accessing GitLab Duo features, ask your administrator.
 They can check the health of the installation.
@@ -35,9 +30,8 @@ For more information, see:
 
 - [Assign seats to users](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 - [Features included in Duo Pro and Duo Enterprise](https://about.gitlab.com/gitlab-duo/#pricing).
-- [List of GitLab Duo features and their language models](../gitlab_duo/_index.md).
-- [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
-- [GitLab Duo features supported by GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md#supported-gitlab-duo-features).
+- [List of GitLab Duo features and their language models](../gitlab_duo/index.md).
+- [Self-hosted models](../../administration/self_hosted_models/index.md).
 - [Health check details](../gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo).
 
 ## Step 2: Try GitLab Duo Chat in the UI
@@ -50,7 +44,7 @@ Try asking Chat a question or type `/` to see a list of slash commands.
 
 For more information, see:
 
-- [GitLab Duo Chat](../gitlab_duo_chat/_index.md).
+- [GitLab Duo Chat](../gitlab_duo_chat/index.md).
 
 ## Step 3: Try other GitLab Duo features
 
@@ -66,7 +60,7 @@ GitLab Duo summarizes the contents of the issue.
 
 For more information, see:
 
-- [The complete list of GitLab Duo features](../gitlab_duo/_index.md).
+- [The complete list of GitLab Duo features](../gitlab_duo/index.md).
 - [Turn on GitLab Duo features that are still in development](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
 
 ## Step 4: Prepare to use GitLab Duo in your IDE
@@ -86,7 +80,7 @@ For more information, see:
 - [Set up the extension for JetBrains](../../editor_extensions/jetbrains_ide/setup.md).
 - [Set up the extension for Visual Studio](../../editor_extensions/visual_studio/setup.md).
 - [Set up the extension for Neovim](../../editor_extensions/neovim/setup.md).
-- [Use the Web IDE](../project/web_ide/_index.md).
+- [Use the WebIDE](../project/web_ide/index.md).
 
 ## Step 5: Confirm that Code Suggestions is on in your IDE
 

@@ -2,15 +2,13 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: System hooks
 ---
 
-{{< details >}}
+# System hooks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 System hooks (not to be confused with [server hooks](server_hooks.md) or [file hooks](file_hooks.md)) perform HTTP POST
 requests and are triggered on the following events:
@@ -41,16 +39,6 @@ requests and are triggered on the following events:
 - `user_update_for_group`
 - `user_update_for_team`
 
-{{< alert type="note" >}}
-
-Some events follow a newer schema-based format. Instead of `event_name`, these events use `object_kind`, `action`, 
-and `object_attributes`:
-
-- `gitlab_subscription_member_approval` (`action`: `enqueue`)
-- `gitlab_subscription_member_approvals` (`action`: `approve`, `deny`)
-
-{{< /alert >}}
-
 The triggers for most of these are self-explanatory, but `project_update` and `project_rename` require clarification:
 
 - `project_update` triggers when an attribute of a project is changed (including name, description, and tags)
@@ -65,19 +53,12 @@ As an example, use system hooks for logging or changing information in an LDAP s
 You can also enable triggers for other events, such as push events, and disable the `repository_update` event
 when you create a system hook.
 
-{{< alert type="note" >}}
-
+NOTE:
 For push and tag events, the same structure and deprecations are followed as [project and group webhooks](../user/project/integrations/webhooks.md). However, commits are never displayed.
-
-{{< /alert >}}
 
 ## Create a system hook
 
-{{< history >}}
-
-- **Name** and **Description** [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141977) in GitLab 16.9.
-
-{{< /history >}}
+> - **Name** and **Description** [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141977) in GitLab 16.9.
 
 To create a system hook:
 
@@ -96,7 +77,7 @@ To create a system hook:
 1. In the **Trigger** section, select the checkbox for each GitLab
    [event](../user/project/integrations/webhook_events.md) you want to trigger the webhook.
 1. Optional. Clear the **Enable SSL verification** checkbox
-   to disable [SSL verification](../user/project/integrations/_index.md#ssl-verification).
+   to disable [SSL verification](../user/project/integrations/index.md#ssl-verification).
 1. Select **Add system hook**.
 
 ## Hooks request example
@@ -867,66 +848,6 @@ X-Gitlab-Event: System Hook
     }
   ],
   "refs":["refs/heads/master"]
-}
-```
-
-## Events for member approval in subscription
-
-These events are triggered if [administrator approval for role promotions](settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on.
-
-**Request header**:
-
-```plaintext
-X-Gitlab-Event: System Hook
-```
-
-**Member queued for promotion management:**
-
-```json
-{
-  "object_kind": "gitlab_subscription_member_approval",
-  "action": "enqueue",
-  "object_attributes": {
-    "new_access_level": 30,
-    "old_access_level": 10,
-    "existing_member_id": 123
-  },
-  "user_id": 42,
-  "requested_by_user_id": 99,
-  "promotion_namespace_id": 789,
-  "created_at": "2025-04-10T14:00:00Z",
-  "updated_at": "2025-04-10T14:05:00Z"
-}
-```
-
-**User approved on a billable role by instance admin:**
-
-```json
-{
-  "object_kind": "gitlab_subscription_member_approvals",
-  "action": "approve",
-  "object_attributes": {
-    "promotion_request_ids_that_failed_to_apply": [],
-    "status": "success"
-  },
-  "reviewed_by_user_id": 101,
-  "user_id": 42,
-  "updated_at": "2025-04-10T14:10:00Z"
-}
-```
-
-**User denied on a billable role by instance admin:**
-
-```json
-{
-"object_kind": "gitlab_subscription_member_approvals",
-"action": "deny",
-"object_attributes": {
-"status": "success"
-},
-"reviewed_by_user_id": 101,
-"user_id": 42,
-"updated_at": "2025-04-10T14:12:00Z"
 }
 ```
 

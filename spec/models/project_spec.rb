@@ -30,7 +30,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to belong_to(:project_namespace).class_name('Namespaces::ProjectNamespace').with_foreign_key('project_namespace_id').inverse_of(:project) }
     it { is_expected.to belong_to(:creator).class_name('User') }
     it { is_expected.to belong_to(:pool_repository) }
-    it { is_expected.to belong_to(:deleting_user) }
     it { is_expected.to have_many(:users) }
     it { is_expected.to have_many(:maintainers).through(:project_members).source(:user).conditions(members: { access_level: Gitlab::Access::MAINTAINER }) }
     it { is_expected.to have_many(:owners_and_maintainers).through(:project_members).source(:user).conditions(members: { access_level: Gitlab::Access::MAINTAINER }) }
@@ -139,7 +138,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:releases) }
     it { is_expected.to have_many(:lfs_objects_projects) }
     it { is_expected.to have_many(:project_group_links) }
-    it { is_expected.to have_many(:invited_groups).through(:project_group_links).source(:group) }
     it { is_expected.to have_many(:notification_settings).dependent(:delete_all) }
     it { is_expected.to have_many(:forked_to_members).class_name('ForkNetworkMember') }
     it { is_expected.to have_many(:forks).through(:forked_to_members) }
@@ -363,21 +361,25 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       context 'with project namespaces' do
-        it 'automatically creates a project namespace' do
-          project = build(:project, path: 'hopefully-valid-path1')
-          project.save!
+        shared_examples 'creates project namespace' do
+          it 'automatically creates a project namespace' do
+            project = build(:project, path: 'hopefully-valid-path1')
+            project.save!
 
-          expect(project).to be_persisted
-          expect(project.project_namespace).to be_persisted
-          expect(project.project_namespace).to be_in_sync_with_project(project)
-          expect(project.reload.project_namespace.traversal_ids).to match_array([project.namespace.traversal_ids, project.project_namespace.id].flatten.compact)
+            expect(project).to be_persisted
+            expect(project.project_namespace).to be_persisted
+            expect(project.project_namespace).to be_in_sync_with_project(project)
+            expect(project.reload.project_namespace.traversal_ids).to eq([project.namespace.traversal_ids, project.project_namespace.id].flatten.compact)
+          end
         end
+
+        it_behaves_like 'creates project namespace'
       end
     end
 
     context 'updating a project' do
       let_it_be(:project_namespace) { create(:project_namespace) }
-      let_it_be(:project, reload: true) { project_namespace.project }
+      let_it_be(:project) { project_namespace.project }
 
       context 'when project has an associated project namespace' do
         # when FF is disabled creating a project does not create a project_namespace, so we create one
@@ -394,42 +396,28 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           expect(project.reload.project_namespace).to be_in_sync_with_project(project)
         end
 
-        it 'syncs changed attributes' do
-          project.update!(name: "New project name", path: "new_project_path")
+        context 'when same project is being updated in 2 instances' do
+          it 'syncs only changed attributes' do
+            project1 = described_class.last
+            project2 = described_class.last
 
-          expect(project.reload.project_namespace).to be_in_sync_with_project(project)
-        end
+            project_name = project1.name
+            project_path = project1.path
 
-        # Regression test for edge-case introduced by 0a71dc3f33e809198d522d3cf2a28781aeac5809
-        it 'syncs organization_id even when it is the only change' do
-          new_org = create(:organization)
+            project1.update!(name: project_name + "-1")
+            project2.update!(path: project_path + "-1")
 
-          project.parent.update_column(:organization_id, new_org.id)
-          project.update!(organization_id: new_org.id)
-
-          expect(project.reload.project_namespace).to be_in_sync_with_project(project)
+            expect(project.reload.project_namespace).to be_in_sync_with_project(project)
+          end
         end
       end
     end
 
-    context 'updating ci_cd_settings' do
+    context 'updating cd_cd_settings' do
       it 'does not raise an error' do
         project = create(:project)
 
         expect { project.update!(ci_cd_settings: nil) }.not_to raise_exception
-      end
-    end
-
-    describe '.project_namespace_for' do
-      it 'returns the project namespace for the given id' do
-        project = create(:project)
-        expect(described_class.project_namespace_for(id: project.id)).to eq(project.project_namespace)
-      end
-
-      context 'when project is not found' do
-        it 'returns nil' do
-          expect(described_class.project_namespace_for(id: non_existing_record_id)).to be_nil
-        end
       end
     end
 
@@ -653,20 +641,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           expect(index_of_has_many_notes_association).to be < index_of_issuable_included_association
         end
       end
-    end
-
-    describe '#invited_groups.with_developer_access' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:guest_group) { create(:project_group_link, :guest, project: project).group }
-      let_it_be(:planner_group) { create(:project_group_link, :planner, project: project).group }
-      let_it_be(:reporter_group) { create(:project_group_link, :reporter, project: project).group }
-      let_it_be(:maintainer_group) { create(:project_group_link, :maintainer, project: project).group }
-      let_it_be(:developer_group) { create(:project_group_link, project: project).group }
-      let_it_be(:owner_group) { create(:project_group_link, :owner, project: project).group }
-
-      subject { project.invited_groups.with_developer_access }
-
-      it { is_expected.to contain_exactly(developer_group, maintainer_group, owner_group) }
     end
   end
 
@@ -1302,7 +1276,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         warn_about_potentially_unwanted_characters?
         enforce_auth_checks_on_uploads
         enforce_auth_checks_on_uploads?
-        merge_request_title_regex
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).allow_nil }
       end
@@ -1313,7 +1286,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         show_default_award_emojis=
         warn_about_potentially_unwanted_characters=
         enforce_auth_checks_on_uploads=
-        merge_request_title_regex=
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).with_arguments(:args).allow_nil }
       end
@@ -2315,7 +2287,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#builds_enabled' do
-    let_it_be_with_reload(:project) { create(:project) }
+    let(:project) { create(:project) }
 
     subject { project.builds_enabled }
 
@@ -2326,6 +2298,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:project1) { create(:project, star_count: 2, last_activity_at: 1.minute.ago) }
     let_it_be(:project2) { create(:project, star_count: 1) }
     let_it_be(:project3) { create(:project, last_activity_at: 2.minutes.ago) }
+
+    before_all do
+      create(:project_statistics, project: project1, repository_size: 1)
+      create(:project_statistics, project: project2, repository_size: 3)
+      create(:project_statistics, project: project3, repository_size: 2)
+    end
 
     it 'reorders the input relation by start count desc' do
       projects = described_class.sort_by_attribute(:stars_desc)
@@ -2357,66 +2335,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(projects).to eq([project1, project2, project3].sort_by(&:path).reverse)
     end
 
-    it 'reorders the input relation by full path asc' do
-      projects = described_class.sort_by_attribute(:full_path_asc)
+    it 'reorders the input relation by storage size asc' do
+      projects = described_class.sort_by_attribute(:storage_size_asc)
 
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path))
+      expect(projects).to eq([project1, project3, project2])
     end
 
-    it 'reorders the input relation by full path desc' do
-      projects = described_class.sort_by_attribute(:full_path_desc)
+    it 'reorders the input relation by storage size desc' do
+      projects = described_class.sort_by_attribute(:storage_size_desc)
 
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path).reverse)
-    end
-
-    context 'with project_statistics' do
-      describe '.sort_by_attribute with project_statistics' do
-        def create_project_statistics_with_size(project, size)
-          create(:project_statistics,
-            project: project,
-            repository_size: size,
-            snippets_size: size,
-            build_artifacts_size: size,
-            lfs_objects_size: size,
-            packages_size: size,
-            wiki_size: size,
-            container_registry_size: size).project
-        end
-
-        let_it_be(:project4) { create(:project) }
-
-        before_all do
-          create_project_statistics_with_size(project1, 1)
-          create_project_statistics_with_size(project2, 3)
-          create_project_statistics_with_size(project3, 2)
-          create_project_statistics_with_size(project4, 2)
-        end
-
-        where(:ascending, :descending) do
-          :storage_size_asc | :storage_size_desc
-          :repository_size_asc | :repository_size_desc
-          :snippets_size_asc | :snippets_size_desc
-          :build_artifacts_size_asc | :build_artifacts_size_desc
-          :lfs_objects_size_asc | :lfs_objects_size_desc
-          :packages_size_asc | :packages_size_desc
-          :wiki_size_asc | :wiki_size_desc
-          :container_registry_size_asc | :container_registry_size_desc
-        end
-
-        with_them do
-          context 'ascending' do
-            it 'sorts by attribute ascending first and id descending second' do
-              expect(described_class.sort_by_attribute(ascending)).to eq([project1, project4, project3, project2])
-            end
-          end
-
-          context 'descending' do
-            it 'sorts by attribute descending first and id descending second' do
-              expect(described_class.sort_by_attribute(descending)).to eq([project2, project4, project3, project1])
-            end
-          end
-        end
-      end
+      expect(projects).to eq([project2, project3, project1])
     end
   end
 
@@ -2444,32 +2372,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'descending' do
       it { expect(described_class.sorted_by_storage_size_desc).to eq([project_2, project_3, project_1]) }
-    end
-  end
-
-  describe '.not_aimed_for_deletion' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:delayed_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
-
-    it do
-      expect(described_class.not_aimed_for_deletion).to contain_exactly(project)
-    end
-  end
-
-  describe '.by_marked_for_deletion_on' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:marked_for_deletion_project) { create(:project, marked_for_deletion_at: Date.parse('2024-01-01')) }
-
-    context 'when marked_for_deletion_on is present' do
-      it 'return projects marked for deletion' do
-        expect(described_class.by_marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(marked_for_deletion_project)
-      end
-    end
-
-    context 'when marked_for_deletion_on is not present' do
-      it 'return projects not marked for deletion' do
-        expect(described_class.by_marked_for_deletion_on(nil)).to contain_exactly(project)
-      end
     end
   end
 
@@ -2753,6 +2655,104 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       expect(described_class.service_desk_enabled).to include(project_with_service_desk_enabled)
       expect(described_class.service_desk_enabled).not_to include(project_with_service_desk_disabled)
+    end
+  end
+
+  describe '#service_desk_enabled?' do
+    let_it_be(:namespace) { create(:namespace) }
+
+    subject(:project) { build(:project, :private, :service_desk_enabled, namespace: namespace) }
+
+    before do
+      allow(Gitlab::Email::IncomingEmail).to receive(:enabled?).and_return(true)
+      allow(Gitlab::Email::IncomingEmail).to receive(:supports_wildcard?).and_return(true)
+    end
+
+    it 'is enabled' do
+      expect(project.service_desk_enabled?).to be_truthy
+      expect(project.service_desk_enabled).to be_truthy
+    end
+  end
+
+  describe '#default_service_desk_subaddress_part', feature_category: :service_desk do
+    let_it_be(:project) { create(:project, :service_desk_enabled) }
+
+    subject { project.default_service_desk_subaddress_part }
+
+    it 'contains the full path slug, project id and default suffix' do
+      is_expected.to eq("#{project.full_path_slug}-#{project.id}-issue-")
+    end
+  end
+
+  describe '#service_desk_address', feature_category: :service_desk do
+    let_it_be(:project, reload: true) { create(:project, :service_desk_enabled) }
+
+    subject { project.service_desk_address }
+
+    shared_examples 'with incoming email address' do
+      context 'when incoming email is enabled' do
+        before do
+          config = double(enabled: true, address: 'test+%{key}@mail.com')
+          allow(::Gitlab.config).to receive(:incoming_email).and_return(config)
+        end
+
+        it 'uses project full path as service desk address key' do
+          expect(project.service_desk_address).to eq("test+#{project.full_path_slug}-#{project.project_id}-issue-@mail.com")
+        end
+      end
+
+      context 'when incoming email is disabled' do
+        before do
+          config = double(enabled: false)
+          allow(::Gitlab.config).to receive(:incoming_email).and_return(config)
+        end
+
+        it 'uses project full path as service desk address key' do
+          expect(project.service_desk_address).to be_nil
+        end
+      end
+    end
+
+    context 'when service_desk_email is disabled' do
+      before do
+        allow(::Gitlab::Email::ServiceDeskEmail).to receive(:enabled?).and_return(false)
+      end
+
+      it_behaves_like 'with incoming email address'
+    end
+
+    context 'when service_desk_email is enabled' do
+      before do
+        config = double(enabled: true, address: 'foo+%{key}@bar.com')
+        allow(::Gitlab::Email::ServiceDeskEmail).to receive(:config).and_return(config)
+      end
+
+      context 'when project_key is set' do
+        it 'returns Service Desk alias address including the project_key' do
+          create(:service_desk_setting, project: project, project_key: 'key1')
+
+          expect(subject).to eq("foo+#{project.full_path_slug}-key1@bar.com")
+        end
+      end
+
+      context 'when project_key is not set' do
+        it 'returns Service Desk alias address including the project full path' do
+          expect(subject).to eq("foo+#{project.full_path_slug}-#{project.project_id}-issue-@bar.com")
+        end
+      end
+    end
+
+    context 'when custom email is enabled' do
+      let(:custom_email) { 'support@example.com' }
+
+      before do
+        setting = ServiceDeskSetting.new(project: project, custom_email: custom_email, custom_email_enabled: true)
+        allow(project).to receive(:service_desk_setting).and_return(setting)
+      end
+
+      it 'returns custom email address' do
+        expect(subject).to eq(custom_email)
+      end
     end
   end
 
@@ -4261,22 +4261,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it { is_expected.to be_truthy }
     end
 
-    context 'when a relation import is in progress but it is stale' do
-      before do
-        create(:relation_import_tracker, :started, :stale, project: project)
-      end
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when a relation import has finished' do
-      before do
-        create(:relation_import_tracker, :finished, :stale, project: project)
-      end
-
-      it { is_expected.to be_falsey }
-    end
-
     context 'when direct transfer is in progress' do
       before do
         create(:bulk_import_entity, :project_entity, :started, project: project)
@@ -4492,14 +4476,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it "is the opposite of emails_disabled" do
       expect(project.emails_disabled?).to be_falsey
-    end
-  end
-
-  describe '#extended_prat_expiry_webhooks_execute?' do
-    let(:project) { build(:project, extended_prat_expiry_webhooks_execute: true) }
-
-    it "is the value of extended_prat_expiry_webhooks_execute" do
-      expect(project.extended_prat_expiry_webhooks_execute?).to eq(true)
     end
   end
 
@@ -5853,9 +5829,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#predefined_project_variables' do
-    let(:project_with_pre_defined_var) { create(:project, :repository) }
+    let_it_be(:project) { create(:project, :repository) }
 
-    subject { project_with_pre_defined_var.predefined_project_variables.to_runner_variables }
+    subject { project.predefined_project_variables.to_runner_variables }
 
     specify do
       expect(subject).to include(
@@ -5865,7 +5841,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when ci config path is overridden' do
       before do
-        project_with_pre_defined_var.update!(ci_config_path: 'random.yml')
+        project.update!(ci_config_path: 'random.yml')
       end
 
       it do
@@ -6453,23 +6429,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#execute_hooks' do
     let(:data) { { ref: 'refs/heads/master', data: 'data' } }
-    let(:hook_scope) { :push_hooks }
-    let(:hook) { create(:project_hook, merge_requests_events: false, push_events: true) }
-    let_it_be_with_reload(:project) { create(:project) }
 
-    shared_examples 'webhook is added to execution list' do
-      it 'executes webhook succesfully' do
-        expect(ProjectHook).to receive(:select_active)
-        .with(hook_scope, data)
+    it 'executes active projects hooks with the specified scope' do
+      hook = create(:project_hook, merge_requests_events: false, push_events: true)
+      expect(ProjectHook).to receive(:select_active)
+        .with(:push_hooks, data)
         .and_return([hook])
+      project = create(:project, hooks: [hook])
 
-        expect_any_instance_of(ProjectHook).to receive(:async_execute).once
+      expect_any_instance_of(ProjectHook).to receive(:async_execute).once
 
-        project.execute_hooks(data, hook_scope)
-      end
+      project.execute_hooks(data, :push_hooks)
     end
-
-    it_behaves_like 'webhook is added to execution list'
 
     it 'does not execute project hooks that dont match the specified scope' do
       hook = create(:project_hook, merge_requests_events: true, push_events: false)
@@ -6495,7 +6466,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it 'executes hooks which were backed off and are no longer backed off' do
       project = create(:project)
       hook = create(:project_hook, project: project, push_events: true)
-      WebHooks::AutoDisabling::TEMPORARILY_DISABLED_FAILURE_THRESHOLD.succ.times { hook.backoff! }
+      WebHooks::AutoDisabling::FAILURE_THRESHOLD.succ.times { hook.backoff! }
 
       expect_any_instance_of(ProjectHook).to receive(:async_execute).once
 
@@ -6526,62 +6497,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           project.execute_hooks(data, :merge_request_hooks)
         end
       end.not_to raise_error # Sidekiq::Worker::EnqueueFromTransactionError
-    end
-
-    context 'when resource access token hooks for expiry notification' do
-      let_it_be_with_reload(:project) { create(:project) }
-      let!(:hook) { create(:project_hook, project: project, resource_access_token_events: true) }
-      let!(:hook_scope) { :resource_access_token_hooks }
-
-      context 'when interval is seven days' do
-        let(:data) { { interval: :seven_days } }
-
-        it_behaves_like 'webhook is added to execution list'
-      end
-
-      context 'when setting extended_prat_expiry_webhooks_execute is disabled' do
-        before do
-          project.update!(extended_prat_expiry_webhooks_execute: false)
-        end
-
-        context 'when interval is thirty days' do
-          let(:data) { { interval: :thirty_days } }
-
-          it 'does not execute the hook' do
-            expect_any_instance_of(ProjectHook).not_to receive(:async_execute).once
-
-            project.execute_hooks(data, :resource_access_token_hooks)
-          end
-        end
-
-        context 'when interval is sixty days' do
-          let(:data) { { interval: :sixty_days } }
-
-          it 'does not execute the hook' do
-            expect_any_instance_of(ProjectHook).not_to receive(:async_execute).once
-
-            project.execute_hooks(data, :resource_access_token_hooks)
-          end
-        end
-      end
-
-      context 'when setting extended_prat_expiry_webhooks_execute is enabled' do
-        before do
-          project.update!(extended_prat_expiry_webhooks_execute: true)
-        end
-
-        context 'when interval is thirty days' do
-          let(:data) { { interval: :thirty_days } }
-
-          it_behaves_like 'webhook is added to execution list'
-        end
-
-        context 'when interval is sixty days' do
-          let(:data) { { interval: :sixty_days } }
-
-          it_behaves_like 'webhook is added to execution list'
-        end
-      end
     end
   end
 
@@ -7102,11 +7017,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     subject(:pages_url) { project.pages_url(pages_url_config) }
 
     it "lets URL builder handle the URL resolution" do
-      expect(::Gitlab::Pages::UrlBuilder)
-        .to receive(:new)
-        .with(project, pages_url_config)
-        .and_return(url_builder)
-
+      expect(::Gitlab::Pages::UrlBuilder).to receive(:new).with(project, pages_url_config).and_return(url_builder)
       expect(url_builder).to receive(:pages_url).and_return('http://namespace1.example.com/project-1/foo')
       expect(pages_url).to eq('http://namespace1.example.com/project-1/foo')
     end
@@ -7115,11 +7026,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:pages_url_config) { { path_prefix: 'foo' } }
 
       it "lets URL builder handle the URL resolution" do
-        expect(::Gitlab::Pages::UrlBuilder)
-          .to receive(:new)
-          .with(project, pages_url_config)
-          .and_return(url_builder)
-
+        expect(::Gitlab::Pages::UrlBuilder).to receive(:new).with(project, pages_url_config).and_return(url_builder)
         expect(url_builder).to receive(:pages_url).and_return('http://namespace1.example.com/project-1/foo')
         expect(pages_url).to eq('http://namespace1.example.com/project-1/foo')
       end
@@ -7902,6 +7809,46 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  # this describe block tests the legacy behavior, it is to be removed with the
+  # fix_pages_ci_variables Feature flag.
+  describe '#pages_variables' do
+    let(:group) { build(:group, path: 'group') }
+    let(:project) { build(:project, path: 'project', namespace: group) }
+
+    it 'returns the pages variables' do
+      expect(project.pages_variables.to_hash).to eq({
+        'CI_PAGES_DOMAIN' => 'example.com'
+      })
+    end
+
+    context 'with fix_pages_ci_variables disabled' do
+      before do
+        stub_feature_flags(fix_pages_ci_variables: false)
+      end
+
+      it 'returns the pages variables' do
+        expect(project.pages_variables.to_hash).to eq({
+          'CI_PAGES_DOMAIN' => 'example.com',
+          'CI_PAGES_URL' => 'http://group.example.com/project'
+        })
+      end
+
+      it 'returns the pages variables' do
+        build(
+          :project_setting,
+          project: project,
+          pages_unique_domain_enabled: true,
+          pages_unique_domain: 'unique-domain'
+        )
+
+        expect(project.pages_variables.to_hash).to eq({
+          'CI_PAGES_DOMAIN' => 'example.com',
+          'CI_PAGES_URL' => 'http://unique-domain.example.com'
+        })
+      end
+    end
+  end
+
   describe '#closest_setting' do
     shared_examples_for 'fetching closest setting' do
       let!(:namespace) { create(:namespace) }
@@ -8280,7 +8227,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:import_export_upload) { create(:import_export_upload, project: project) }
 
       it 'returns nil' do
-        expect(project.import_export_upload_by_user(user)).to be_nil
+        expect(project.import_export_upload_by_user(user)).to be nil
       end
     end
   end
@@ -8314,7 +8261,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when no jira imports' do
       it 'returns nil' do
-        expect(project.latest_jira_import).to be_nil
+        expect(project.latest_jira_import).to be nil
       end
     end
 
@@ -9200,22 +9147,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#glql_load_on_click_feature_flag_enabled?' do
+  describe '#wiki_comments_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
     it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
-      let(:feature_flag) { :glql_load_on_click }
-      let(:subject_project) { group_project }
-    end
-  end
-
-  describe '#continue_indented_text_feature_flag_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
-      let(:feature_flag) { :continue_indented_text }
+      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
+      let(:feature_flag) { :wiki_comments }
       let(:subject_project) { group_project }
     end
   end
@@ -9237,14 +9174,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
       let(:feature_flag) { :work_items_alpha }
       let(:subject_project) { group_project }
-    end
-  end
-
-  describe '#work_item_status_feature_available?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it "return false" do
-      expect(group_project.work_item_status_feature_available?).to be false
     end
   end
 
@@ -9498,18 +9427,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'cascading settings', :only_allow_merge_if_all_discussions_are_resolved
   end
 
-  describe '#archived & #archived?' do
+  describe '#archived' do
     it { expect(subject.archived).to be_falsey }
-    it { expect(subject.archived?).to be_falsey }
     it { expect(described_class.new(archived: true).archived).to be_truthy }
-    it { expect(described_class.new(archived: true).archived?).to be_truthy }
-
-    context 'when project is marked for deletion' do
-      subject(:project) { described_class.new(archived: true, marked_for_deletion_at: Time.current) }
-
-      it { expect(project.archived).to be_falsey }
-      it { expect(project.archived?).to be_falsey }
-    end
   end
 
   describe '#resolve_outdated_diff_discussions' do
@@ -9549,6 +9469,73 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       create(:project, :import_finished, import_type: 'github')
 
       expect(described_class.is_importing).to match_array([project_1, project_2])
+    end
+  end
+
+  describe '.without_created_and_owned_by_banned_user' do
+    let_it_be(:other_project) { create(:project) }
+
+    subject(:results) { described_class.without_created_and_owned_by_banned_user }
+
+    context 'when project creator is not banned' do
+      let_it_be(:project_of_active_user) { create(:project, creator: create(:user)) }
+
+      it 'includes the project' do
+        expect(results).to match_array([other_project, project_of_active_user])
+      end
+    end
+
+    context 'when project creator is banned' do
+      let_it_be(:banned_user) { create(:user, :banned) }
+      let_it_be(:project_of_banned_user) { create(:project, creator: banned_user) }
+
+      context 'when project creator is also an owner' do
+        let_it_be(:project_auth) do
+          project = project_of_banned_user
+          create(:project_authorization, :owner, user: project.creator, project: project)
+        end
+
+        it 'excludes the project' do
+          expect(results).to match_array([other_project])
+        end
+      end
+
+      context 'when project creator is not an owner' do
+        it 'includes the project' do
+          expect(results).to match_array([other_project, project_of_banned_user])
+        end
+      end
+    end
+  end
+
+  describe '#created_and_owned_by_banned_user?' do
+    subject { project.created_and_owned_by_banned_user? }
+
+    context 'when creator is banned' do
+      let_it_be(:creator) { create(:user, :banned) }
+      let_it_be(:project) { create(:project, creator: creator) }
+
+      it { is_expected.to eq false }
+
+      context 'when creator is an owner' do
+        let_it_be(:project_auth) do
+          create(:project_authorization, :owner, user: project.creator, project: project)
+        end
+
+        it { is_expected.to eq true }
+      end
+    end
+
+    context 'when creator is not banned' do
+      let_it_be(:project) { create(:project) }
+
+      it { is_expected.to eq false }
+    end
+
+    context 'when there is no creator' do
+      let_it_be(:project) { build_stubbed(:project, creator: nil) }
+
+      it { is_expected.to eq false }
     end
   end
 
@@ -9720,23 +9707,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   context 'with loose foreign key on projects.creator_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :marked_for_deletion_by_user_id }
       let_it_be(:parent) { create(:user) }
       let_it_be(:model) { create(:project, creator: parent) }
-    end
-
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :creator_id }
-      let_it_be(:parent) { create(:user) }
-      let_it_be(:model) { create(:project, creator: parent) }
-    end
-  end
-
-  context 'with loose foreign key on projects.marked_for_deletion_by_user_id' do
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :marked_for_deletion_by_user_id }
-      let_it_be(:parent) { create(:user) }
-      let_it_be(:model) { create(:project, deleting_user: parent) }
     end
   end
 
@@ -9885,9 +9857,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#uploads_sharding_key' do
     it 'returns namespace_id' do
-      project = build_stubbed(:project)
+      namespace = build_stubbed(:namespace)
+      project = build_stubbed(:project, namespace: namespace)
 
-      expect(project.uploads_sharding_key).to eq(project_id: project.id)
+      expect(project.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
 
@@ -9916,84 +9889,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it 'returns false' do
         expect(project.pages_domain_present?('https://unknown.com')).to be(false)
       end
-    end
-  end
-
-  describe '#has_container_registry_protected_tag_rules?' do
-    let_it_be_with_refind(:project) { create(:project) }
-
-    subject { project.has_container_registry_protected_tag_rules?(action: 'delete', access_level: Gitlab::Access::OWNER) }
-
-    it 'returns false when there is no matching tag protection rule' do
-      create(:container_registry_protection_tag_rule,
-        project: project,
-        minimum_access_level_for_push: :admin,
-        minimum_access_level_for_delete: :maintainer
-      )
-
-      expect(subject).to eq(false)
-    end
-
-    it 'returns true when there exists a matching tag protection rule' do
-      create(
-        :container_registry_protection_tag_rule,
-        project: project,
-        minimum_access_level_for_push: :maintainer,
-        minimum_access_level_for_delete: :admin
-      )
-
-      expect(subject).to eq(true)
-    end
-
-    it 'memoizes the call' do
-      allow(project.container_registry_protection_tag_rules).to receive(:for_actions_and_access).and_call_original
-
-      2.times do
-        project.has_container_registry_protected_tag_rules?(action: 'push', access_level: :maintainer)
-      end
-
-      expect(project.container_registry_protection_tag_rules).to have_received(:for_actions_and_access).with(%w[push], :maintainer).once
-    end
-  end
-
-  describe '#job_token_policies_enabled?' do
-    let_it_be(:project) { build_stubbed(:project) }
-
-    subject { project.job_token_policies_enabled? }
-
-    where(:setting_enabled) { [true, false] }
-
-    before do
-      project.clear_memoization(:job_token_policies_enabled?)
-      allow(project).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings,
-        :job_token_policies_enabled?).and_return(setting_enabled)
-    end
-
-    with_them do
-      it { is_expected.to eq(setting_enabled) }
-    end
-  end
-
-  context 'with loose foreign key on projects.pool_repository_id' do
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let_it_be(:parent) { create(:pool_repository) }
-      let_it_be(:model) { create(:project, pool_repository: parent) }
-    end
-  end
-
-  describe '#valid_lfs_oids' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:lfs_object) { create(:lfs_object) }
-    let_it_be(:another_lfs_object) { create(:lfs_object) }
-
-    let(:oids) { [lfs_object.oid, another_lfs_object.oid] }
-
-    before do
-      create(:lfs_objects_project, lfs_object: lfs_object, project: project)
-    end
-
-    it 'returns only the OIDs of LFS objects owned by the project' do
-      expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
     end
   end
 end

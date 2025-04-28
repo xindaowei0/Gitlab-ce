@@ -1,28 +1,26 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Set up Geo for two single-node sites
 ---
 
-{{< details >}}
+# Set up Geo for two single-node sites
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 The following guide provides concise instructions on how to deploy GitLab Geo for a two single-node site installation using two Linux package instances with no external services set up.
 
 Prerequisites:
 
 - You have at least two independently working GitLab sites.
-  To create the sites, see the [GitLab reference architectures documentation](../../reference_architectures/_index.md).
+  To create the sites, see the [GitLab reference architectures documentation](../../reference_architectures/index.md).
   - One GitLab site serves as the **Geo primary site**. You can use different reference architecture sizes for each Geo site. If you already have a working GitLab instance, you can use it as the primary site.
   - The second GitLab site serves as the **Geo secondary site**. Geo supports multiple secondary sites.
 - The Geo primary site has at least a [GitLab Premium](https://about.gitlab.com/pricing/) license.
   You need only one license for all sites.
-- Confirm all sites meet the [requirements for running Geo](../_index.md#requirements-for-running-geo).
+- Confirm all sites meet the [requirements for running Geo](../index.md#requirements-for-running-geo).
 
 ## Set up Geo for Linux package (Omnibus)
 
@@ -38,8 +36,6 @@ Prerequisites:
    ```shell
    sudo -i
    ```
-
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. Add a unique Geo site name to `/etc/gitlab/gitlab.rb`:
 
@@ -67,13 +63,10 @@ Prerequisites:
 
 1. Create a password for the `gitlab` database user and update Rail to use the new password.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    The values configured for the `gitlab_rails['db_password']` and `postgresql['sql_user_password']` settings need to match.
    However, only the `postgresql['sql_user_password']` value should be the MD5 encrypted password.
    Changes to this are being discussed in [Rethink how we handle PostgreSQL passwords in cookbooks](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5713).
-
-   {{< /alert >}}
 
    1. Generate a MD5 hash of the desired password:
 
@@ -164,13 +157,10 @@ Prerequisites:
       private addresses (which correspond to "internal address" for Google Cloud Platform) for
       `postgresql['md5_auth_cidr_addresses']` and `postgresql['listen_address']`.
 
-      {{< alert type="note" >}}
-
+      NOTE:
       If you need to use `0.0.0.0` or `*` as the `listen_address`, you also must add
       `127.0.0.1/32` to the `postgresql['md5_auth_cidr_addresses']` setting, to allow
       Rails to connect through `127.0.0.1`. For more information, see [issue 5258](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5258).
-
-      {{< /alert >}}
 
       Depending on your network configuration, the suggested addresses might
       be incorrect. If your primary and secondary sites connect over a local
@@ -252,8 +242,6 @@ Prerequisites:
    ```shell
    sudo -i
    ```
-
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. To prevent any commands from running before the site is configured, stop the application server and Sidekiq:
 
@@ -367,13 +355,10 @@ The script uses the default Linux package directories.
 If you changed the defaults, replace the directory and path
 names in the script below with your own names.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Run the replication script on only the secondary site.
 The script removes all PostgreSQL data before it runs `pg_basebackup`,
 which can lead to data loss.
-
-{{< /alert >}}
 
 To replicate the database:
 
@@ -383,7 +368,7 @@ To replicate the database:
    sudo -i
    ```
 
-1. Choose a [database-friendly name](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION-SLOTS-MANIPULATION)  for your secondary site to
+1. Choose a database-friendly name for your secondary site to
    use as the replication slot name. For example, if your domain is
    `secondary.geo.example.com`, use `secondary_example` as the slot
    name. Replication slot names must only contain lowercase letters,
@@ -391,12 +376,9 @@ To replicate the database:
 
 1. Execute the following command to back up and restore the database, and begin the replication.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    Each Geo secondary site must have its own unique replication slot name.
    Using the same slot name between two secondaries breaks PostgreSQL replication.
-
-   {{< /alert >}}
 
    ```shell
    gitlab-ctl replicate-geo-database \
@@ -419,13 +401,10 @@ Follow the documentation to [configure fast lookup of authorized SSH keys](../..
 
 Fast lookup is [required for Geo](../../operations/fast_ssh_key_lookup.md#fast-lookup-is-required-for-geo).
 
-{{< alert type="note" >}}
-
+NOTE:
 Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
 Any change that requires access to the **Admin** area should be made in the primary site, because the
 secondary site is a read-only copy.
-
-{{< /alert >}}
 
 ### Manually replicate secret GitLab values
 
@@ -592,7 +571,7 @@ You must manually replicate the secret file across all of your secondary sites, 
    1. Select **Geo > Sites**.
    1. Select **Add site**.
 
-      ![Form to add a new site with three input fields: Name, External URL, and Internal URL (optional).](../replication/img/adding_a_secondary_v15_8.png)
+      ![Add secondary site](../replication/img/adding_a_secondary_v15_8.png)
 
    1. In **Name**, enter the value for `gitlab_rails['geo_node_name']` in
       `/etc/gitlab/gitlab.rb`. The values must match exactly.
@@ -615,7 +594,7 @@ You must manually replicate the secret file across all of your secondary sites, 
    gitlab-rake gitlab:geo:check
    ```
 
-   If any of the checks fail, see the [troubleshooting documentation](../replication/troubleshooting/_index.md).
+   If any of the checks fail, see the [troubleshooting documentation](../replication/troubleshooting/index.md).
 
 1. To verify that the secondary site is reachable, SSH into a Rails or Sidekiq server on your primary site and sign in as root:
 
@@ -623,7 +602,7 @@ You must manually replicate the secret file across all of your secondary sites, 
    gitlab-rake gitlab:geo:check
    ```
 
-   If any of the checks fail, check the [troubleshooting documentation](../replication/troubleshooting/_index.md).
+   If any of the checks fail, check the [troubleshooting documentation](../replication/troubleshooting/index.md).
 
 After the secondary site is added to the Geo administration page and restarted,
 the site automatically starts to replicate missing data from the primary site
@@ -667,8 +646,8 @@ The initial replication might take some time.
 You can monitor the synchronization process on each Geo site from the primary
 site **Geo Sites** dashboard in your browser.
 
-![The Geo Sites dashboard displaying the synchronization status.](../replication/img/geo_dashboard_v14_0.png)
+![Geo dashboard](../replication/img/geo_dashboard_v14_0.png)
 
 ## Related topics
 
-- [Troubleshooting Geo](../replication/troubleshooting/_index.md)
+- [Troubleshooting Geo](../replication/troubleshooting/index.md)

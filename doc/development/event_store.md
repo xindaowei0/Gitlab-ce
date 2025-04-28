@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: GitLab EventStore
 ---
+
+# GitLab EventStore
 
 ## Background
 
@@ -301,12 +302,9 @@ end
 To subscribe the worker to a specific event in `lib/gitlab/event_store.rb`,
 add a line like this to the `Gitlab::EventStore.configure!` method:
 
-{{< alert type="warning" >}}
-
-New workers are recommended to be introduced with a feature flag in order to
+NOTE:
+New workers should be introduced with a feature flag in order to
 [ensure compatibility with canary deployments](sidekiq/compatibility_across_updates.md#adding-new-workers).
-
-{{< /alert >}}
 
 ```ruby
 module Gitlab
@@ -348,12 +346,9 @@ the condition is met.
 This technique can avoid scheduling Sidekiq jobs if the subscriber is interested in a
 small subset of events.
 
-{{< alert type="warning" >}}
-
+WARNING:
 When using conditional dispatch it must contain only cheap conditions because they are
 executed synchronously every time the given event is published.
-
-{{< /alert >}}
 
 For complex conditions it's best to subscribe to all the events and then handle the logic
 in the `handle_event` method of the subscriber worker.
@@ -468,7 +463,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker do
     let(:event) { pipeline_created_event }
   end
 
-  # This shared example ensures that a published event is ignored. This might be useful for
+  # This shared example ensures that an published event is ignored. This might be useful for
   # conditional dispatch testing.
   it_behaves_like 'ignores the published event' do
     let(:event) { pipeline_created_event }

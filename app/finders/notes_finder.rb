@@ -80,9 +80,6 @@ class NotesFinder
               { iid: iid }
             end
 
-    # the reads finder needs to query by vulnerability_id
-    return noteables_for_type(type).find_by!(vulnerability_id: query[:id]) if type == 'vulnerability' # rubocop: disable CodeReuse/ActiveRecord
-
     noteables_for_type(type).find_by!(query) # rubocop: disable CodeReuse/ActiveRecord
   end
 
@@ -193,6 +190,7 @@ class NotesFinder
   end
 
   def without_hidden_notes?
+    return false unless Feature.enabled?(:hidden_notes)
     return false if @current_user&.can_admin_all_resources?
 
     true

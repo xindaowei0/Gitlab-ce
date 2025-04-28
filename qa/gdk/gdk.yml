@@ -1,15 +1,13 @@
 ---
-asdf:
-  opt_out: true
 hostname: gdk.test
 sshd:
   additional_config: 'AcceptEnv GIT_PROTOCOL'
 webpack:
-  enabled: false
   live_reload: false
   sourcemaps: false
   incremental: false
   static: true
+  enabled: true
 vite:
   enabled: false
   hot_module_reloading: false
@@ -21,15 +19,6 @@ gdk:
 gitlab:
   cache_classes: true
   lefthook_enabled: false
-  rails_background_jobs:
-    enabled: true
-    sidekiq_routing_rules:
-      - ["queue_namespace=cronjob", "cronjob"]
-      - ["tags=cronjob_child", "cronjob"]
-      - ["*", "default"]
-  sidekiq_cron:
-    enabled: true
-
   rails:
     bootsnap: false
     hostname: gdk.test
@@ -47,6 +36,4 @@ tracer:
     enabled: false
 # https://gitlab.com/gitlab-org/gitlab/-/issues/471172
 gitlab_http_router:
-  enabled: true
-mise:
-  enabled: true
+  enabled: false

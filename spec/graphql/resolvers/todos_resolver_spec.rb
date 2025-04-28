@@ -131,7 +131,19 @@ RSpec.describe Resolvers::TodosResolver, feature_category: :notifications do
         it 'only returns snoozed todos' do
           todos = resolve_todos(args: { is_snoozed: true, sort: 'CREATED_ASC' }, context: { current_user: new_user })
 
-          expect(todos.items).to eq([todo3, todo2])
+          expect(todos.items).to eq([todo2, todo3])
+        end
+
+        context 'when todos_snoozing feature flag is disabled' do
+          before do
+            stub_feature_flags(todos_snoozing: false)
+          end
+
+          it 'ignores the is_snoozed filter' do
+            todos = resolve_todos(args: { is_snoozed: true, sort: 'CREATED_ASC' }, context: { current_user: new_user })
+
+            expect(todos.items).to eq([todo1, todo2, todo3])
+          end
         end
       end
     end
@@ -181,35 +193,6 @@ RSpec.describe Resolvers::TodosResolver, feature_category: :notifications do
         todos = resolve(described_class, obj: target, args: {}, ctx: { current_user: current_user })
 
         expect(todos).to contain_exactly(issue_todo_pending)
-      end
-    end
-
-    context 'when user is a human' do
-      it 'does not trigger the tracking events' do
-        expect do
-          resolve_todos
-        end
-          .not_to trigger_internal_events('request_todos_by_bot_user')
-      end
-    end
-
-    context 'when user is a bot' do
-      let(:current_user) { create(:user, :service_account) }
-
-      it 'triggers the tracking events' do
-        expect do
-          resolve_todos
-        end
-          .to trigger_internal_events('request_todos_by_bot_user')
-                .with(
-                  user: current_user,
-                  additional_properties: {
-                    label: 'user_type', property: current_user.user_type
-                  }
-                ).exactly(:once)
-                .and increment_usage_metrics(
-                  'redis_hll_counters.count_distinct_user_id_from_request_todos_by_bot_user_weekly'
-                ).by(1)
       end
     end
   end

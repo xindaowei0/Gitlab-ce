@@ -49,7 +49,7 @@ module Gitlab
              *Documentation*
 
              For more information about GitLab chatops, refer to its
-             documentation: https://docs.gitlab.com/ee/ci/chatops/.
+             documentation: https://docs.gitlab.com/ee/ci/chatops/index.html.
           MESSAGE
 
           message

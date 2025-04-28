@@ -55,7 +55,7 @@ module Gitlab
         types Issue
         condition do
           current_user.can?(:"set_#{quick_action_target.to_ability_name}_metadata", quick_action_target) &&
-            quick_action_target.project&.boards&.count == 1
+            quick_action_target.project.boards.count == 1
         end
         command :board_move do |target_list_name|
           labels = find_labels(target_list_name)
@@ -79,38 +79,39 @@ module Gitlab
         end
 
         desc { _('Mark this issue as a duplicate of another issue') }
-        explanation do |canonical_item|
-          _, message = mark_as_duplicate(canonical_item, for_explain: true)
-
-          message
+        explanation do |duplicate_reference|
+          _("Closes this issue. Marks as related to, and a duplicate of, %{duplicate_reference}.") % { duplicate_reference: duplicate_reference }
         end
-        params '<#item | group/project#item | item URL>'
+        params '#issue'
         types Issue
         condition do
           quick_action_target.persisted? &&
             current_user.can?(:"set_#{quick_action_target.to_ability_name}_metadata", quick_action_target)
         end
-        parse_params do |duplicate_param|
-          extract_references(duplicate_param, :issue).first ||
-            extract_references(duplicate_param, :work_item).first ||
-            extract_references(duplicate_param, :epic).first&.sync_object
-        end
-        command :duplicate do |canonical_item|
-          can_duplicate_flag, message = mark_as_duplicate(canonical_item)
-          @updates[:canonical_issue_id] = canonical_item.id if can_duplicate_flag
+        command :duplicate do |duplicate_param|
+          canonical_issue = extract_references(duplicate_param, :issue).first
+
+          if canonical_issue.present?
+            @updates[:canonical_issue_id] = canonical_issue.id
+
+            message = _("Closed this issue. Marked as related to, and a duplicate of, %{duplicate_param}.") % { duplicate_param: duplicate_param }
+          else
+            message = _('Failed to mark this issue as a duplicate because referenced issue was not found.')
+          end
+
           @execution_message[:duplicate] = message
         end
 
-        desc { _('Clone this item') }
-        explanation do |target_container_path = quick_action_target.namespace.full_path|
-          _("Clones this item, without comments, to %{group_or_project}.") % { group_or_project: target_container_path }
+        desc { _('Clone this issue') }
+        explanation do |project = quick_action_target.project.full_path|
+          _("Clones this issue, without comments, to %{project}.") % { project: project }
         end
-        params 'path/to/group_or_project [--with_notes]'
-        types Issue, WorkItem
+        params 'path/to/project [--with_notes]'
+        types Issue
         condition do
-          quick_action_target.persisted? &&
-            current_user.can?(:"clone_#{quick_action_target.to_ability_name}", quick_action_target) &&
-            can_be_moved_or_cloned?
+          quick_action_target.try(:supports_move_and_clone?) &&
+            quick_action_target.persisted? &&
+            current_user.can?(:"admin_#{quick_action_target.to_ability_name}", project)
         end
         command :clone do |params = ''|
           params = params.split(' ')
@@ -118,50 +119,46 @@ module Gitlab
 
           # If we have more than 1 param, then the user supplied too many spaces, or mistyped `--with_notes`
           if params.size > 1
-            @execution_message[:clone] = _('Failed to clone this item: wrong parameters.')
+            @execution_message[:clone] = _('Failed to clone this issue: wrong parameters.')
             next
           end
 
-          target_container_path = params[0]
-          target_container = fetch_target_container(target_container_path)
+          target_project_path = params[0]
+          target_project = target_project_path.present? ? Project.find_by_full_path(target_project_path) : quick_action_target.project
 
-          message =
-            if target_container.nil?
-              _("Unable to clone. Target project or group doesn't exist or doesn't support this item type.")
-            elsif current_user.can?(:admin_issue, target_container)
-              @updates[:target_clone_container] = target_container
-              @updates[:clone_with_notes] = with_notes
-              _("Cloned this item to %{path_to_group_or_project}.") % { path_to_group_or_project: target_container_path || target_container.full_path }
-            else
-              _("Unable to clone. Insufficient permissions.")
-            end
+          if target_project.present?
+            @updates[:target_clone_project] = target_project
+            @updates[:clone_with_notes] = with_notes
+
+            message = _("Cloned this issue to %{path_to_project}.") % { path_to_project: target_project_path || quick_action_target.project.full_path }
+          else
+            message = _("Failed to clone this issue because target project doesn't exist.")
+          end
 
           @execution_message[:clone] = message
         end
 
-        desc { _('Move this item to another group or project') }
-        explanation do |path_to_container|
-          _("Moves this item to %{group_or_project}.") % { group_or_project: path_to_container }
+        desc { _('Move this issue to another project') }
+        explanation do |path_to_project|
+          _("Moves this issue to %{path_to_project}.") % { path_to_project: path_to_project }
         end
-        params 'path/to/group_or_project'
-        types Issue, WorkItem
+        params 'path/to/project'
+        types Issue
         condition do
-          quick_action_target.persisted? &&
-            current_user.can?(:"move_#{quick_action_target.to_ability_name}", quick_action_target) &&
-            can_be_moved_or_cloned?
+          quick_action_target.try(:supports_move_and_clone?) &&
+            quick_action_target.persisted? &&
+            current_user.can?(:"admin_#{quick_action_target.to_ability_name}", project)
         end
-        command :move do |target_container_path|
-          target_container = fetch_target_container(target_container_path)
+        command :move do |target_project_path|
+          target_project = Project.find_by_full_path(target_project_path)
 
-          message =
-            if target_container.nil?
-              _("Unable to move. Target project or group doesn't exist or doesn't support this item type.")
-            elsif current_user.can?(:admin_issue, target_container)
-              @updates[:target_container] = target_container
-              _("Moved this item to %{path_to_container}.") % { path_to_container: target_container_path }
-            else
-              _("Unable to move. Insufficient permissions.")
-            end
+          if target_project.present?
+            @updates[:target_project] = target_project
+
+            message = _("Moved this issue to %{path_to_project}.") % { path_to_project: target_project_path }
+          else
+            message = _("Failed to move this issue because target project doesn't exist.")
+          end
 
           @execution_message[:move] = message
         end
@@ -234,7 +231,7 @@ module Gitlab
           quick_action_target.persisted? &&
             Feature.enabled?(:issue_email_participants, parent) &&
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target) &&
-            quick_action_target.resource_parent.is_a?(Project)
+            issue_or_work_item_feature_flag_enabled?
         end
         command :add_email do |emails = ""|
           response = ::IssueEmailParticipants::CreateService.new(
@@ -272,7 +269,6 @@ module Gitlab
         types Issue
         condition do
           quick_action_target.persisted? &&
-            ServiceDesk.enabled?(quick_action_target.resource_parent) &&
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target) &&
             quick_action_target.respond_to?(:from_service_desk?) &&
             !quick_action_target.from_service_desk?
@@ -358,68 +354,6 @@ module Gitlab
 
       private
 
-      def mark_as_duplicate(canonical_item, for_explain: false)
-        return [false, item_not_found_message(for_explain)] if canonical_item.blank?
-        return [false, same_item_message(for_explain)] if canonical_item.id == quick_action_target.id
-        return [false, insufficient_permission_message(for_explain)] unless can_mark_as_duplicate?(canonical_item)
-
-        [true, mark_as_duplicate_message(canonical_item, for_explain)]
-      end
-
-      def mark_as_duplicate_message(canonical_item, for_explain)
-        canonical_item_url = Gitlab::UrlBuilder.build(canonical_item)
-        if for_explain
-          _("Closes this %{work_item_type}. Marks as related to, and a duplicate of, %{duplicate_param}.") % {
-            work_item_type: quick_action_target.work_item_type.name, duplicate_param: canonical_item_url
-          }
-        else
-          _("Closed this %{work_item_type}. Marked as related to, and a duplicate of, %{duplicate_param}.") % {
-            work_item_type: quick_action_target.work_item_type.name, duplicate_param: canonical_item_url
-          }
-        end
-      end
-
-      def can_mark_as_duplicate?(canonical_item)
-        current_user.can?("update_#{quick_action_target.to_ability_name}", quick_action_target) &&
-          current_user.can?(:create_note, canonical_item)
-      end
-
-      def insufficient_permission_message(for_explain)
-        if for_explain
-          _('Cannot mark this %{work_item_type} as duplicate due to insufficient permissions.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        else
-          _('Failed to mark this %{work_item_type} as duplicate due to insufficient permissions.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        end
-      end
-
-      def same_item_message(for_explain)
-        if for_explain
-          _('Cannot mark the %{work_item_type} as duplicate of itself.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        else
-          _('Failed to mark the %{work_item_type} as duplicate of itself.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        end
-      end
-
-      def item_not_found_message(for_explain)
-        if for_explain
-          _('Cannot mark this %{work_item_type} as a duplicate because referenced item was not found.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        else
-          _('Failed to mark this %{work_item_type} as a duplicate because referenced item was not found.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        end
-      end
-
       def zoom_link_service
         ::Issues::ZoomLinkService.new(container: quick_action_target.project, current_user: current_user, params: { issue: quick_action_target })
       end
@@ -440,20 +374,12 @@ module Gitlab
         ::IncidentManagement::TimelineEvents::CreateService.new(quick_action_target, current_user, { note: event_text, occurred_at: event_date_time, editable: true })
       end
 
-      def fetch_target_container(target_container_path)
-        return quick_action_target.namespace unless target_container_path
-
-        if quick_action_target.namespace.is_a?(Namespaces::ProjectNamespace)
-          Project.find_by_full_path(target_container_path)
-        else
-          Group.find_by_full_path(target_container_path)
-        end
-      end
-
-      def can_be_moved_or_cloned?
-        return true unless quick_action_target.is_a?(WorkItem) && quick_action_target.work_item_type.epic?
-
-        container.work_item_move_and_clone_flag_enabled?
+      def issue_or_work_item_feature_flag_enabled?
+        !quick_action_target.is_a?(WorkItem) ||
+          (
+            quick_action_target.resource_parent.is_a?(Project) &&
+            quick_action_target.resource_parent.work_items_alpha_feature_flag_enabled?
+          )
       end
     end
   end

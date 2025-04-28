@@ -2,29 +2,34 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Personal access tokens API
 ---
 
-{{< details >}}
+# Personal access tokens API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use this API to interact with personal access tokens. For more information, see [Personal access tokens](../user/profile/personal_access_tokens.md).
 
-## List all personal access tokens
+## List personal access tokens
 
-{{< history >}}
+> - `created_after`, `created_before`, `last_used_after`, `last_used_before`, `revoked`, `search` and `state` filters were [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362248) in GitLab 15.5.
 
-- `created_after`, `created_before`, `last_used_after`, `last_used_before`, `revoked`, `search` and `state` filters were [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362248) in GitLab 15.5.
+Get all personal access tokens the authenticated user has access to. By default, returns an unfiltered list of:
 
-{{< /history >}}
+- Only personal access tokens created by the current user to a non-administrator.
+- All personal access tokens to an administrator.
 
-Lists all personal access tokens accessible by the authenticating user. For administrators, returns
-a list of all personal access tokens in the instance. For non-administrators, returns a list of the
-personal access tokens for the current user.
+Administrators:
+
+- Can use the `user_id` parameter to filter by a user.
+- Can use other filters on all personal access tokens (GitLab 15.5 and later).
+
+Non-administrators:
+
+- Cannot use the `user_id` parameter to filter on any user except themselves, otherwise they receive a `401 Unauthorized` response.
+- Can only filter on their own personal access tokens (GitLab 15.5 and later).
 
 ```plaintext
 GET /personal_access_tokens
@@ -40,26 +45,48 @@ GET /personal_access_tokens?user_id=1
 
 Supported attributes:
 
-| Attribute          | Type                | Required | Description |
-| ------------------ | ------------------- | -------- | ----------- |
-| `created_after`    | datetime (ISO 8601) | No       | If defined, returns tokens created after the specified time. |
-| `created_before`   | datetime (ISO 8601) | No       | If defined, returns tokens created before the specified time. |
-| `expires_after`    | date (ISO 8601)     | No       | If defined, returns tokens that expire after the specified time. |
-| `expires_before`   | date (ISO 8601)     | No       | If defined, returns tokens that expire before the specified time. |
-| `last_used_after`  | datetime (ISO 8601) | No       | If defined, returns tokens last used after the specified time. |
-| `last_used_before` | datetime (ISO 8601) | No       | If defined, returns tokens last used before the specified time. |
-| `revoked`          | boolean             | No       | If `true`, only returns revoked tokens. |
-| `search`           | string              | No       | If defined, returns tokens that include the specified value in the name. |
-| `sort`             | string              | No       | If defined, sorts the results by the specified value. Possible values: `created_asc`, `created_desc`, `expires_asc`, `expires_desc`, `last_used_asc`, `last_used_desc`, `name_asc`, `name_desc`. |
-| `state`            | string              | No       | If defined, returns tokens with the specified state. Possible values: `active` and `inactive`. |
-| `user_id`          | integer or string   | No       | If defined, returns tokens owned by the specified user. Non-administrators can only filter their own tokens. |
+| Attribute           | Type           | Required | Description         |
+|---------------------|----------------|----------|---------------------|
+| `created_after`     | datetime (ISO 8601) | No | Limit results to PATs created after specified time. |
+| `created_before`    | datetime (ISO 8601) | No | Limit results to PATs created before specified time. |
+| `last_used_after`   | datetime (ISO 8601) | No | Limit results to PATs last used after specified time. |
+| `last_used_before`  | datetime (ISO 8601) | No | Limit results to PATs last used before specified time. |
+| `revoked`           | boolean             | No | Limit results to PATs with specified revoked state. Valid values are `true` and `false`. |
+| `search`            | string              | No | Limit results to PATs with name containing search string. |
+| `state`             | string              | No | Limit results to PATs with specified state. Valid values are `active` and `inactive`. |
+| `user_id`           | integer or string   | No | Limit results to PATs owned by specified user. |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens?user_id=3&created_before=2022-01-01"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens"
+```
+
+Example response:
+
+```json
+[
+    {
+        "id": 4,
+        "name": "Test Token",
+        "revoked": false,
+        "created_at": "2020-07-23T14:31:47.729Z",
+        "description": "Test Token description",
+        "scopes": [
+            "api"
+        ],
+        "user_id": 24,
+        "last_used_at": "2021-10-06T17:58:37.550Z",
+        "active": true,
+        "expires_at": null
+    }
+]
+```
+
+Example request:
+
+```shell
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens?user_id=3"
 ```
 
 Example response:
@@ -83,23 +110,52 @@ Example response:
 ]
 ```
 
-If successful, returns a list of tokens.
+Example request:
 
-Other possible response:
+```shell
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens?revoked=true"
+```
 
-- `401: Unauthorized` if a non-administrator uses the `user_id` attribute to filter for other users.
+Example response:
 
-## Get details on a personal access token
+```json
+[
+    {
+        "id": 41,
+        "name": "Revoked Test Token",
+        "revoked": true,
+        "created_at": "2022-01-01T14:31:47.729Z",
+        "description": "Test Token description",
+        "scopes": [
+            "api"
+        ],
+        "user_id": 8,
+        "last_used_at": "2022-05-18T17:58:37.550Z",
+        "active": false,
+        "expires_at": null
+    }
+]
+```
 
-{{< history >}}
+You can filter by merged attributes with:
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362239) in GitLab 15.1.
-- `404` HTTP status code [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93650) in GitLab 15.3.
+```plaintext
+GET /personal_access_tokens?revoked=true&created_before=2022-01-01
+```
 
-{{< /history >}}
+## Get single personal access token
 
-Gets details on a specified personal access token. Administrators can get details on any token.
-Non-administrators can only get details on own tokens.
+Get a personal access token by either:
+
+- Using the ID of the personal access token.
+- Passing it to the API in a header.
+
+### Using a personal access token ID
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362239) in GitLab 15.1.
+
+Get a single personal access token by its ID. Users can get their own tokens.
+Administrators can get any token.
 
 ```plaintext
 GET /personal_access_tokens/:id
@@ -107,66 +163,68 @@ GET /personal_access_tokens/:id
 
 | Attribute | Type    | Required | Description         |
 |-----------|---------|----------|---------------------|
-| `id` | integer or string | yes | ID of a personal access token or the keyword `self`. |
+| `id` | integer/string | yes | ID of personal access token |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens/<id>"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens/<id>"
 ```
 
-If successful, returns details on the token.
+#### Responses
 
-Other possible responses:
+> - `404` HTTP status code [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93650) in GitLab 15.3.
 
 - `401: Unauthorized` if either:
-  - The token does not exist.
-  - You do not have access to the specified token.
-- `404: Not Found` if the user is an administrator but the token does not exist.
+  - The user doesn't have access to the token with the specified ID.
+  - The token with the specified ID doesn't exist.
+- `404: Not Found` if the user is an administrator but the token with the specified ID doesn't exist.
 
-### Self-inform
+### Using a request header
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/373999) in GitLab 15.5
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/373999) in GitLab 15.5
+Get a single personal access token and information about that token by passing the token in a header.
 
-{{< /history >}}
-
-Instead of getting details on a specific personal access token, you can also return details on
-the personal access token you used to authenticate the request. To return these details, you must
-use the `self` keyword in the request URL.
-
-```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens/self"
+```plaintext
+GET /personal_access_tokens/self
 ```
 
-## Create a personal access token
+```shell
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens/self"
+```
 
-{{< details >}}
+Example response:
 
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-You can create personal access tokens with the user tokens API. For more information, see the following endpoints:
-
-- [Create a personal access token](user_tokens.md#create-a-personal-access-token)
-- [Create a personal access token for a user](user_tokens.md#create-a-personal-access-token-for-a-user)
+```json
+{
+    "id": 4,
+    "name": "Test Token",
+    "revoked": false,
+    "created_at": "2020-07-23T14:31:47.729Z",
+    "description": "Test Token description",
+    "scopes": [
+        "api"
+    ],
+    "user_id": 3,
+    "last_used_at": "2021-10-06T17:58:37.550Z",
+    "active": true,
+    "expires_at": null
+}
+```
 
 ## Rotate a personal access token
 
-{{< history >}}
+Rotate a personal access token. Revokes the previous token and creates a new token that expires in one week.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403042) in GitLab 16.0
-- `expires_at` attribute [added](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6.
+You can either:
 
-{{< /history >}}
+- Use the personal access token ID.
+- In GitLab 16.10 and later, pass the personal access token to the API in a request header.
 
-Rotates a specified personal access token. This revokes the previous token and creates a new token
-that expires after one week. Administrators can revoke tokens for any user. Non-administrators can
-only revoke their own tokens.
+### Use a personal access token ID
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403042) in GitLab 16.0
+
+In GitLab 16.6 and later, you can use the `expires_at` parameter to set a different expiry date. This non-default expiry date is subject to the [maximum allowable lifetime limits](../user/profile/personal_access_tokens.md#access-token-expiration).
 
 ```plaintext
 POST /personal_access_tokens/:id/rotate
@@ -174,13 +232,14 @@ POST /personal_access_tokens/:id/rotate
 
 | Attribute | Type      | Required | Description         |
 |-----------|-----------|----------|---------------------|
-| `id` | integer or string | yes      | ID of a personal access token or the keyword `self`. |
-| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). The date must be one year or less from the rotation date. If undefined, the token expires after one week. |
+| `id` | integer/string | yes      | ID of personal access token |
+| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6. If undefined, the token expires after one week. |
+
+NOTE:
+Non-administrators can rotate their own tokens. Administrators can rotate tokens of any user.
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens/<personal_access_token_id>/rotate"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens/<personal_access_token_id>/rotate"
 ```
 
 Example response:
@@ -201,63 +260,88 @@ Example response:
 }
 ```
 
-If successful, returns `200: OK`.
+#### Responses
 
-Other possible responses:
-
+- `200: OK` if the existing token is successfully revoked and the new token successfully created.
 - `400: Bad Request` if not rotated successfully.
-- `401: Unauthorized` if any of the following conditions are true:
-  - The token does not exist.
-  - The token has expired.
-  - The token was revoked.
-  - You do not have access to the specified token.
-- `403: Forbidden` if the token is not allowed to rotate itself.
-- `404: Not Found` if the user is an administrator but the token does not exist.
-- `405: Method Not Allowed` if the token is not a personal access token.
+- `401: Unauthorized` if either the:
+  - User does not have access to the token with the specified ID.
+  - Token with the specified ID does not exist.
+- `404: Not Found` if the user is an administrator but the token with the specified ID does not exist.
 
-### Self-rotate
+### Use a request header
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/426779) in GitLab 16.10
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/426779) in GitLab 16.10
+Requires:
 
-{{< /history >}}
+- `api` scope.
 
-Instead of rotating a specific personal access token, you can also rotate the same personal access
-token you used to authenticate the request. To self-rotate a personal access token, you must:
+In GitLab 16.6 and later, you can use the `expires_at` parameter to set a different expiry date. This non-default expiry date is subject to the [maximum allowable lifetime limits](../user/profile/personal_access_tokens.md#access-token-expiration).
 
-- Rotate a personal access token with the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes).
-- Use the `self` keyword in the request URL.
+```plaintext
+POST /personal_access_tokens/self/rotate
+```
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens/self/rotate"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens/self/rotate"
 ```
+
+Example response:
+
+```json
+{
+    "id": 42,
+    "name": "Rotated Token",
+    "revoked": false,
+    "created_at": "2023-08-01T15:00:00.000Z",
+    "description": "Test Token description",
+    "scopes": ["api"],
+    "user_id": 1337,
+    "last_used_at": null,
+    "active": true,
+    "expires_at": "2023-08-15",
+    "token": "s3cr3t"
+}
+```
+
+#### Responses
+
+- `200: OK` if the existing token is successfully revoked and the new token successfully created.
+- `400: Bad Request` if not rotated successfully.
+- `401: Unauthorized` if either:
+  - The token does not exist.
+  - The token has expired.
+  - The token has been revoked.
+- `403: Forbidden` if the token is not allowed to rotate itself.
+- `405: Method Not Allowed` if the token is not a personal access token.
 
 ### Automatic reuse detection
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395352) in GitLab 16.3
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395352) in GitLab 16.3
+For each rotated token, the previous and now revoked token is referenced. This
+chain of references defines a token family. In a token family, only the latest
+token is active, and all other tokens in that family are revoked.
 
-{{< /history >}}
+When a revoked token from a token family is used in an authentication attempt
+for the token rotation endpoint, that attempt fails and the active token from
+the token family gets revoked.
+This mechanism helps to prevent compromise when a personal access token is
+leaked.
 
-When you rotate or revoke a token, GitLab automatically tracks the relationship between the old and
-new tokens. Each time a new token is generated, a connection is made to the previous token. These
-connected tokens form a token family.
-
-If you attempt to use the API to rotate an access token that was already revoked, any active tokens from the same
-token family are revoked.
-
-This feature helps secure GitLab if an old token is ever leaked or stolen. By tracking token
-relationships and automatically revoking access when old tokens are used, attackers cannot exploit
-compromised tokens.
+Automatic reuse detection is enabled for token rotation API requests.
 
 ## Revoke a personal access token
 
-Revokes a specified personal access token. Administrators can revoke tokens for any user.
-Non-administrators can only revoke their own tokens.
+Revoke a personal access token by either:
+
+- Using the ID of the personal access token.
+- Passing it to the API in a header.
+
+### Using a personal access token ID
+
+Revoke a personal access token using its ID.
 
 ```plaintext
 DELETE /personal_access_tokens/:id
@@ -265,50 +349,51 @@ DELETE /personal_access_tokens/:id
 
 | Attribute | Type    | Required | Description         |
 |-----------|---------|----------|---------------------|
-| `id` | integer or string | yes | ID of a personal access token or the keyword `self`. |
+| `id` | integer/string | yes | ID of personal access token |
+
+NOTE:
+Non-administrators can revoke their own tokens. Administrators can revoke tokens of any user.
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens/<personal_access_token_id>"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens/<personal_access_token_id>"
 ```
 
-If successful, returns `204: No Content`.
+#### Responses
 
-Other possible responses:
-
+- `204: No Content` if successfully revoked.
 - `400: Bad Request` if not revoked successfully.
-- `401: Unauthorized` if the request is not authorized.
-- `403: Forbidden` if the request is not allowed.
+- `401: Unauthorized` if the access token is invalid.
+- `403: Forbidden` if the access token does not have the required permissions.
 
-### Self-revoke
+### Using a request header
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350240) in GitLab 15.0. Limited to tokens with `api` scope.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369103) in GitLab 15.4, any token can use this endpoint.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350240) in GitLab 15.0. Limited to tokens with `api` scope.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369103) in GitLab 15.4, any token can use this endpoint.
+Revokes a personal access token that is passed in using a request header. Requires:
 
-{{< /history >}}
+- `api` scope in GitLab 15.0 to GitLab 15.3.
+- Any scope in GitLab 15.4 and later.
 
-Instead of revoking a specific personal access token, you can also revoke the same personal access
-token you used to authenticate the request. To self-revoke a personal access token, you must use
-the `self` keyword in the request URL.
-
-```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens/self"
+```plaintext
+DELETE /personal_access_tokens/self
 ```
 
-## List all token associations
+```shell
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens/self"
+```
 
-{{< history >}}
+#### Responses
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466046) in GitLab 17.4.
+- `204: No Content` if successfully revoked.
+- `400: Bad Request` if not revoked successfully.
+- `401: Unauthorized` if the access token is invalid.
 
-{{< /history >}}
+## List token associations
 
-Lists all groups and projects accessible by the personal access token used to authenticate the request. Generally, this includes any groups or projects that the user is a member of.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466046) in GitLab 17.4.
+
+Returns an unfiltered list of all groups, subgroups, and projects the current authenticated user can access.
 
 ```plaintext
 GET /personal_access_tokens/self/associations
@@ -327,9 +412,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/personal_access_tokens/self/associations"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/personal_access_tokens/self/associations"
 ```
 
 Example response:
@@ -386,6 +469,20 @@ Example response:
 }
 ```
 
-## Related topics
+## Create a personal access token (administrator only)
 
-- [Token troubleshooting](../security/tokens/token_troubleshooting.md)
+See the [User tokens API](user_tokens.md#create-a-personal-access-token) for information on creating a personal access
+token.
+
+## Create a personal access token with limited scopes for the currently authenticated user
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
+
+See the [User tokens API](user_tokens.md#create-a-personal-access-token) for
+information on creating a personal access token for the currently authenticated user.
+
+## Troubleshooting access tokens
+
+To troubleshoot access token issues, see the [token troubleshooting guide](../security/tokens/token_troubleshooting.md).

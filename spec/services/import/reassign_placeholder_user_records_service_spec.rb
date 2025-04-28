@@ -121,23 +121,12 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
   describe '#execute', :aggregate_failures do
     before do
-      allow(service).to receive_messages(db_health_check!: nil, db_table_unavailable?: false)
-      # Decrease the sleep in this test, so the test suite runs faster.
-      stub_const("#{described_class}::RELATION_BATCH_SLEEP", 0.01)
+      allow(service).to receive_messages(db_health_check!: nil, db_table_health_check!: nil, check_db_health?: true)
     end
 
     shared_examples 'a successful reassignment' do
       it 'completes the reassignment' do
-        expect { service.execute }
-          .to trigger_internal_events('complete_placeholder_user_reassignment')
-          .with(
-            namespace: namespace,
-            additional_properties: {
-              label: Gitlab::GlobalAnonymousId.user_id(source_user.placeholder_user),
-              property: Gitlab::GlobalAnonymousId.user_id(source_user.reassign_to_user),
-              import_type: source_user.import_type
-            }
-          )
+        service.execute
 
         expect(source_user.reload).to be_completed
       end
@@ -160,10 +149,19 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
     context 'when a user can be reassigned without error' do
       it_behaves_like 'a successful reassignment'
 
-      it 'sleeps between processing each model relation batch' do
-        expect(Kernel).to receive(:sleep).with(0.01).exactly(8).times
+      context 'when reassignment throttling is disabled' do
+        before do
+          stub_feature_flags(reassignment_throttling: false)
+          # Decrease the sleep in this test, so the test suite runs faster.
+          # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
+          stub_const("#{described_class}::RELATION_BATCH_SLEEP", 0.01)
+        end
 
-        service.execute
+        it 'sleeps between processing each model relation batch' do
+          expect(Kernel).to receive(:sleep).with(0.01).exactly(8).times
+
+          service.execute
+        end
       end
 
       it 'updates actual records from the source user\'s placeholder reference records' do
@@ -201,6 +199,35 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
             expires_at: today + 1.day
           )
         )
+      end
+
+      context 'when the membership table is unhealthy' do
+        let(:db_members_table_health_failure) do
+          described_class::DatabaseHealthError.new("#{Member.table_name} table unhealthy")
+        end
+
+        it 'returns a reschedule response' do
+          allow(service).to receive(:db_table_health_check!).with(Member).and_raise(db_members_table_health_failure)
+
+          result = service.execute
+
+          expect(result.status).to eq(:ok)
+          expect(result.reason).to eq(:db_health_check_failed)
+          expect(result.message).to eq('Rescheduling placeholder user records reassignment: database health')
+        end
+
+        it 'logs a warning' do
+          allow(service).to receive(:db_table_health_check!).with(Member).and_raise(db_members_table_health_failure)
+
+          expect(::Import::Framework::Logger).to receive(:warn).with(
+            hash_including(
+              message: "members table unhealthy. Rescheduling reassignment",
+              source_user_id: source_user.id
+            )
+          )
+
+          service.execute
+        end
       end
 
       it 'calls UserProjectAccessChangedService' do
@@ -660,12 +687,12 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
   context 'when database is healthy' do
     before do
-      allow(service).to receive_messages(db_health_check!: nil, db_table_unhealthy: false)
+      allow(service).to receive_messages(db_health_check!: nil, db_table_health_check!: nil, check_db_health?: true)
     end
 
     it 'checks all tables and individual tables' do
       expect(service).to receive(:db_health_check!).at_least(:once)
-      expect(service).to receive(:db_table_unavailable?).at_least(:once)
+      expect(service).to receive(:db_table_health_check!).at_least(:once)
 
       service.execute
     end
@@ -675,22 +702,9 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
         stub_feature_flags(reassignment_throttling: false)
       end
 
-      it 'does not check database or table health' do
+      it 'does not check database health' do
         expect(service).not_to receive(:db_health_check!)
-        expect(service).not_to receive(:db_table_unavailable?)
-
-        service.execute
-      end
-    end
-
-    context 'when reassignment throttling table check is disabled' do
-      before do
-        stub_feature_flags(reassignment_throttling_table_check: false)
-      end
-
-      it 'checks the database health, but not the table health' do
-        expect(service).to receive(:db_health_check!)
-        expect(service).not_to receive(:db_table_unavailable?)
+        expect(service).not_to receive(:db_table_health_check!)
 
         service.execute
       end
@@ -698,7 +712,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
   end
 
   context 'when database is unhealthy' do
-    let(:db_table_health_failure) { described_class::DatabaseHealthError.new("#{User.table_name} table unavailable") }
+    let(:db_table_health_failure) { described_class::DatabaseHealthError.new("#{User.table_name} table unhealthy") }
     let(:db_health_failure) { described_class::DatabaseHealthError.new("Database unhealthy") }
 
     it 'returns a reschedule response when checking global tables' do
@@ -725,7 +739,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
     end
 
     it 'returns a reschedule response when checking a single table' do
-      allow(service).to receive(:db_table_unavailable?).and_return true
+      allow(service).to receive(:db_table_health_check!).and_raise(db_table_health_failure)
 
       result = service.execute
 
@@ -735,11 +749,11 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
     end
 
     it 'logs a warning when checking a single table' do
-      allow(service).to receive(:reassign_placeholder_references).and_raise(db_table_health_failure)
+      allow(service).to receive(:db_table_health_check!).and_raise(db_table_health_failure)
 
       expect(::Import::Framework::Logger).to receive(:warn).with(
         hash_including(
-          message: "users table unavailable. Rescheduling reassignment",
+          message: "users table unhealthy. Rescheduling reassignment",
           source_user_id: source_user.id
         )
       )
@@ -748,7 +762,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
     end
   end
 
-  describe '#db_table_unavailable?' do
+  describe '#db_table_health_check!' do
     let(:health_status) { Gitlab::Database::HealthStatus }
     let(:table_health_indicator_class) { health_status::Indicators::AutovacuumActiveOnTable }
     let(:table_health_indicator) { instance_double(table_health_indicator_class) }
@@ -769,17 +783,17 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
       allow(table_health_indicator).to receive(:evaluate).and_return(stop_signal)
     end
 
-    context 'when a table is unavailable' do
-      it 'returns true' do
-        expect(service.send(:db_table_unavailable?, User)).to be true
+    context 'when the table is unhealthy' do
+      it 'raises an error' do
+        expect { service.send(:db_table_health_check!, User) }.to raise_error(described_class::DatabaseHealthError)
       end
     end
 
-    context 'when the table is available' do
+    context 'when the table is healthy' do
       let(:stop) { false }
 
-      it 'returns false' do
-        expect(service.send(:db_table_unavailable?, User)).to be false
+      it 'returns nil' do
+        expect(service.send(:db_table_health_check!, User)).to be_nil
       end
     end
   end

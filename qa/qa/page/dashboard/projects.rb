@@ -35,7 +35,6 @@ module QA
           filter_input.click
           filter_input.set(name)
           click_element 'search-button'
-          wait_for_requests
         end
 
         def go_to_project(name)
@@ -48,18 +47,12 @@ module QA
           click_element('new-project-button', Page::Project::New)
         end
 
-        def click_member_tab
-          click_link('Member')
-          wait_for_requests
-        end
-
         def self.path
           '/'
         end
 
         def clear_project_filter
           click_element 'filtered-search-clear-button'
-          wait_for_requests
         end
 
         private

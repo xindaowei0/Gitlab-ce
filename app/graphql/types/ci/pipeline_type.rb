@@ -5,8 +5,6 @@ module Types
     class PipelineType < BaseObject
       graphql_name 'Pipeline'
 
-      implements PipelineInterface
-
       connection_type_class Types::CountableConnectionType
 
       authorize :read_pipeline
@@ -194,8 +192,6 @@ module Types
 
       field :source, GraphQL::Types::String, null: true, description: "Source of the pipeline."
 
-      field :type, GraphQL::Types::String, null: false, description: "Type of the pipeline."
-
       field :child, GraphQL::Types::Boolean, null: false, method: :child?, description: "If the pipeline is a child or not."
 
       field :latest, GraphQL::Types::Boolean, null: false, method: :latest?, calls_gitaly: true, description: "If the pipeline is the latest one or not."
@@ -239,6 +235,10 @@ module Types
 
       def commit_path
         ::Gitlab::Routing.url_helpers.project_commit_path(object.project, object.sha)
+      end
+
+      def path
+        ::Gitlab::Routing.url_helpers.project_pipeline_path(object.project, object)
       end
 
       def warning_messages

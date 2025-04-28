@@ -15,15 +15,10 @@ RSpec.describe Ci::DestroyOldPipelinesWorker, :clean_gitlab_redis_shared_state, 
   end
 
   describe '#perform' do
-    let(:worker) { described_class.new }
-
-    subject(:perform) { worker.perform_work }
+    subject(:perform) { described_class.new.perform_work }
 
     it 'destroys the configured amount of pipelines' do
       stub_const("#{described_class.name}::LIMIT", 1)
-
-      expect(worker).to receive(:log_extra_metadata_on_done).with(:removed_count, 1)
-      expect(worker).to receive(:log_extra_metadata_on_done).with(:project, project.full_path)
 
       expect { perform }.to change { project.all_pipelines.count }.by(-1)
       expect(new_pipeline.reload).to be_present
@@ -41,17 +36,6 @@ RSpec.describe Ci::DestroyOldPipelinesWorker, :clean_gitlab_redis_shared_state, 
 
       it 'executes the service' do
         expect { perform }.not_to raise_error
-      end
-    end
-
-    context 'when protected pipelines are configured' do
-      let_it_be(:old_protected_pipeline) do
-        create(:ci_pipeline, project: project, created_at: 1.month.ago, protected: true)
-      end
-
-      it 'keeps protected pipelines' do
-        expect { perform }.to change { project.all_pipelines.count }.by(-2)
-        expect(old_protected_pipeline.reload).to be_present
       end
     end
   end

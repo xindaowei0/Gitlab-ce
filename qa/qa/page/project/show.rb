@@ -57,7 +57,7 @@ module QA
           element 'spinner-placeholder'
         end
 
-        view 'app/assets/javascripts/repository/components/header_area.vue' do
+        view 'app/views/projects/tree/_tree_header.html.haml' do
           element 'ref-dropdown-container'
         end
 
@@ -85,7 +85,7 @@ module QA
         end
 
         def forked_from?(parent_project_name)
-          has_element?('forked-from-link', text: parent_project_name, wait: 60)
+          has_element?('forked-from-link', text: parent_project_name)
         end
 
         def click_file(filename)

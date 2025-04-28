@@ -16,16 +16,11 @@ import getContainerPotectionRepositoryRulesQuery from '~/packages_and_registries
 import ContainerProtectionRepositoryRuleForm from '~/packages_and_registries/settings/project/components/container_protection_repository_rule_form.vue';
 import deleteContainerProtectionRepositoryRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_repository_rule.mutation.graphql';
 import updateContainerRegistryProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_container_protection_repository_rule.mutation.graphql';
-import { ContainerRepositoryMinimumAccessLevelOptions } from '~/packages_and_registries/settings/project/constants';
 import { s__, __ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 const PAGINATION_DEFAULT_PER_PAGE = 10;
 
 const I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH = s__('ContainerRegistry|Minimum access level for push');
-const I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE = s__(
-  'ContainerRegistry|Minimum access level for delete',
-);
 
 export default {
   components: {
@@ -44,12 +39,11 @@ export default {
     GlModal: GlModalDirective,
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath'],
   i18n: {
     settingBlockTitle: s__('ContainerRegistry|Protected container repositories'),
     settingBlockDescription: s__(
-      'ContainerRegistry|When a container repository is protected, only users with specific roles can push and delete container images. This helps prevent unauthorized modifications.',
+      'ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image.',
     ),
     protectionRuleDeletionConfirmModal: {
       title: s__('ContainerRegistry|Delete container repository protection rule?'),
@@ -61,7 +55,6 @@ export default {
       ),
     },
     minimumAccessLevelForPush: I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH,
-    minimumAccessLevelForDelete: I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE,
   },
   apollo: {
     protectionRulesQueryPayload: {
@@ -94,12 +87,6 @@ export default {
     };
   },
   computed: {
-    fields() {
-      if (this.glFeatures.containerRegistryProtectedContainersDelete) {
-        return this.$options.fields;
-      }
-      return this.$options.fields.filter((field) => field.key !== 'minimumAccessLevelForDelete');
-    },
     containsTableItems() {
       return this.protectionRulesQueryResult.length > 0;
     },
@@ -107,8 +94,7 @@ export default {
       return this.protectionRulesQueryResult.map((protectionRule) => {
         return {
           id: protectionRule.id,
-          minimumAccessLevelForDelete: protectionRule.minimumAccessLevelForDelete || '',
-          minimumAccessLevelForPush: protectionRule.minimumAccessLevelForPush || '',
+          minimumAccessLevelForPush: protectionRule.minimumAccessLevelForPush,
           repositoryPathPattern: protectionRule.repositoryPathPattern,
         };
       });
@@ -128,15 +114,8 @@ export default {
         this.protectionRulesQueryPageInfo.hasNextPage
       );
     },
-    showTopLevelLoading() {
+    showTopLevelLoadingIcon() {
       return this.isLoadingprotectionRules && !this.containsTableItems;
-    },
-    containerRepositoryMinimumAccessLevelOptions() {
-      return this.glFeatures.containerRegistryProtectedContainersDelete
-        ? this.$options.containerRepositoryMinimumAccessLevelOptions
-        : this.$options.containerRepositoryMinimumAccessLevelOptions.filter((option) =>
-            Boolean(option.value),
-          );
     },
   },
   methods: {
@@ -209,12 +188,7 @@ export default {
     },
     updateProtectionRuleMinimumAccessLevelForPush(protectionRule) {
       this.updateProtectionRule(protectionRule, {
-        minimumAccessLevelForPush: protectionRule.minimumAccessLevelForPush || null,
-      });
-    },
-    updateProtectionRuleMinimumAccessLevelForDelete(protectionRule) {
-      this.updateProtectionRule(protectionRule, {
-        minimumAccessLevelForDelete: protectionRule.minimumAccessLevelForDelete || null,
+        minimumAccessLevelForPush: protectionRule.minimumAccessLevelForPush,
       });
     },
     updateProtectionRule(protectionRule, updateData) {
@@ -262,18 +236,17 @@ export default {
       tdClass: '!gl-align-middle',
     },
     {
-      key: 'minimumAccessLevelForDelete',
-      label: I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE,
-      tdClass: '!gl-align-middle',
-    },
-    {
       key: 'rowActions',
       label: __('Actions'),
       thAlignRight: true,
       tdClass: '!gl-align-middle gl-text-right',
     },
   ],
-  containerRepositoryMinimumAccessLevelOptions: ContainerRepositoryMinimumAccessLevelOptions,
+  minimumAccessLevelOptions: [
+    { value: 'MAINTAINER', text: __('Maintainer') },
+    { value: 'OWNER', text: __('Owner') },
+    { value: 'ADMIN', text: __('Admin') },
+  ],
   modal: { id: 'delete-protection-rule-confirmation-modal' },
   modalActionPrimary: {
     text: s__('ContainerRegistry|Delete container protection rule'),
@@ -292,8 +265,6 @@ export default {
     <crud-component
       ref="containerProtectionCrud"
       :title="$options.i18n.settingBlockTitle"
-      :description="$options.i18n.settingBlockDescription"
-      :is-loading="showTopLevelLoading"
       :toggle-text="s__('ContainerRegistry|Add protection rule')"
     >
       <template #form>
@@ -304,6 +275,14 @@ export default {
       </template>
 
       <template #default>
+        <p
+          class="gl-pb-0 gl-text-subtle"
+          :class="{ 'gl-px-5 gl-pt-4': containsTableItems }"
+          data-testid="description"
+        >
+          {{ $options.i18n.settingBlockDescription }}
+        </p>
+
         <gl-alert
           v-if="alertErrorMessage"
           class="gl-mb-5"
@@ -313,11 +292,12 @@ export default {
           {{ alertErrorMessage }}
         </gl-alert>
 
+        <gl-loading-icon v-if="showTopLevelLoadingIcon" size="sm" class="gl-my-5" />
         <gl-table
-          v-if="containsTableItems"
+          v-else-if="containsTableItems"
           class="gl-border-t-1 gl-border-t-gray-100 gl-border-t-solid"
           :items="tableItems"
-          :fields="fields"
+          :fields="$options.fields"
           show-empty
           stacked="md"
           :aria-label="$options.i18n.settingBlockTitle"
@@ -333,23 +313,10 @@ export default {
               class="gl-max-w-34"
               required
               :aria-label="$options.i18n.minimumAccessLevelForPush"
-              :options="containerRepositoryMinimumAccessLevelOptions"
+              :options="$options.minimumAccessLevelOptions"
               :disabled="isProtectionRuleMinimumAccessLevelForPushFormSelectDisabled(item)"
-              data-testid="minimum-access-level-for-push-select"
+              data-testid="push-access-select"
               @change="updateProtectionRuleMinimumAccessLevelForPush(item)"
-            />
-          </template>
-
-          <template #cell(minimumAccessLevelForDelete)="{ item }">
-            <gl-form-select
-              v-model="item.minimumAccessLevelForDelete"
-              class="gl-max-w-34"
-              required
-              :aria-label="$options.i18n.minimumAccessLevelForDelete"
-              :options="containerRepositoryMinimumAccessLevelOptions"
-              data-testid="minimum-access-level-for-delete-select"
-              :disabled="isProtectionRuleMinimumAccessLevelForPushFormSelectDisabled(item)"
-              @change="updateProtectionRuleMinimumAccessLevelForDelete(item)"
             />
           </template>
 
@@ -367,7 +334,7 @@ export default {
             />
           </template>
         </gl-table>
-        <p v-else class="gl-mb-0 gl-text-subtle">
+        <p v-else class="gl-text-subtle">
           {{ s__('ContainerRegistry|No container repositories are protected.') }}
         </p>
       </template>

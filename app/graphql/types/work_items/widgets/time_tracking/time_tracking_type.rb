@@ -7,13 +7,9 @@ module Types
         # rubocop:disable Graphql/AuthorizeTypes -- we already authorize the work item itself
         class TimeTrackingType < BaseObject
           graphql_name 'WorkItemWidgetTimeTracking'
-          description 'Represents the time tracking widget on the work item'
+          description 'Represents a time tracking widget'
 
-          implements ::Types::WorkItems::WidgetInterface
-
-          field :human_readable_attributes, ::Types::WorkItems::Widgets::TimeTracking::HumanReadableAttributesType,
-            null: true, resolver_method: :object,
-            description: 'Human-readable attributes of the work item.'
+          implements Types::WorkItems::WidgetInterface
 
           field :time_estimate, GraphQL::Types::Int,
             null: true,
@@ -22,7 +18,7 @@ module Types
             null: true,
             description: 'Total time (in seconds) reported as spent on the work item.'
 
-          field :timelogs, ::Types::WorkItems::Widgets::TimeTracking::TimelogType.connection_type,
+          field :timelogs, Types::WorkItems::Widgets::TimeTracking::TimelogType.connection_type,
             null: true,
             description: 'Timelogs on the work item.'
         end

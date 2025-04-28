@@ -4,11 +4,10 @@ import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import VueDraggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { findDesignsWidget, canRouterNav } from '~/work_items/utils';
+import { findDesignWidget } from '~/work_items/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import {
@@ -43,7 +42,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath'],
   props: {
     workItemId: {
@@ -71,28 +69,6 @@ export default {
       required: false,
       default: ALERT_VARIANTS.danger,
     },
-    canReorderDesign: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    workItemFullPath: {
-      type: String,
-      required: true,
-    },
-    workItemWebUrl: {
-      type: String,
-      required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: true,
-    },
-    isBoard: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   apollo: {
     designCollection: {
@@ -104,7 +80,7 @@ export default {
         };
       },
       update(data) {
-        const designWidget = findDesignsWidget(data.workItem);
+        const designWidget = findDesignWidget(data.workItem.widgets);
         if (designWidget.designCollection === null) {
           return null;
         }
@@ -179,7 +155,6 @@ export default {
       return (
         !this.$options.isLoggedIn ||
         !this.isLatestVersion ||
-        !this.canReorderDesign ||
         this.isReorderingInProgress ||
         this.isMobile
       );
@@ -208,23 +183,6 @@ export default {
       return this.hasSelectedDesigns
         ? s__('DesignManagement|Deselect all')
         : s__('DesignManagement|Select all');
-    },
-    issueAsWorkItem() {
-      return Boolean(
-        !this.isGroup &&
-          (this.glFeatures.workItemViewForIssues ||
-            (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view)),
-      );
-    },
-    canUseRouter() {
-      return (
-        canRouterNav({
-          fullPath: this.fullPath,
-          webUrl: this.workItemWebUrl,
-          isGroup: this.isGroup,
-          issueAsWorkItem: this.issueAsWorkItem,
-        }) && !this.isBoard
-      );
     },
   },
   methods: {
@@ -267,7 +225,7 @@ export default {
           mutation: archiveDesignMutation,
           variables: {
             filenames: this.selectedDesigns,
-            projectPath: this.workItemFullPath,
+            projectPath: this.fullPath,
             iid: this.workItemIid,
           },
           update: this.afterArchiveDesign,
@@ -374,10 +332,6 @@ export default {
   dragOptions: {
     animation: 200,
     ghostClass: 'gl-invisible',
-    forceFallback: true,
-    tag: 'ol',
-    filter: '.no-drag',
-    draggable: '.js-design-tile',
   },
   i18n: {
     designLoadingError: s__(
@@ -392,7 +346,7 @@ export default {
 </script>
 
 <template>
-  <div class="work-item-design-widget-container">
+  <div>
     <slot v-if="!hasDesignsAndVersions" name="empty-state"></slot>
     <crud-component
       v-if="hasDesignsAndVersions"
@@ -425,7 +379,7 @@ export default {
         <archive-design-button
           v-if="isLatestVersion"
           data-testid="archive-button"
-          button-class="work-item-design-hidden-xs work-item-design-show-sm"
+          button-class="gl-hidden sm:gl-block"
           :has-selected-designs="hasSelectedDesigns"
           :loading="isArchiving"
           @archive-selected-designs="onArchiveDesign"
@@ -436,7 +390,7 @@ export default {
           v-if="isLatestVersion"
           v-gl-tooltip.bottom
           data-testid="archive-button"
-          button-class="work-item-design-hidden-sm"
+          button-class="sm:gl-hidden gl-block"
           button-icon="archive"
           :title="$options.i18n.archiveDesignText"
           :aria-label="$options.i18n.archiveDesignText"
@@ -461,7 +415,6 @@ export default {
           multiple
           @change="onDesignUploadChange"
         />
-        <router-view :key="$route.fullPath" :all-designs="designs" :all-versions="allVersions" />
       </template>
 
       <template #default>
@@ -488,7 +441,11 @@ export default {
             :value="designs"
             :disabled="isDraggingDisabled"
             v-bind="$options.dragOptions"
-            class="list-unstyled row work-item-design-grid -gl-my-1 gl-gap-y-5"
+            :force-fallback="true"
+            tag="ol"
+            draggable=".js-design-tile"
+            filter=".no-drag"
+            class="list-unstyled row -gl-my-1 gl-flex gl-gap-y-5"
             :class="{ 'gl-px-3 gl-py-2': hasDesigns, 'gl-hidden': !hasDesigns }"
             @end="onDragEnd"
             @change="onDesignsReorder"
@@ -498,17 +455,16 @@ export default {
             <li
               v-for="design in designs"
               :key="design.id"
-              class="js-design-tile gl-relative gl-bg-transparent gl-px-3 gl-shadow-none"
+              class="col-md-6 col-lg-3 js-design-tile gl-bg-transparent gl-px-3 gl-shadow-none"
               @mousedown="onMouseDown"
               @pointerup="onPointerUp"
             >
               <design
                 v-bind="design"
+                class="gl-bg-default"
                 :is-uploading="false"
                 :is-dragging="isDraggingDesign"
                 :work-item-iid="workItemIid"
-                :work-item-web-url="workItemWebUrl"
-                :use-router="canUseRouter"
                 data-testid="design-item"
                 @pointerup="onPointerUp"
               />
@@ -516,17 +472,16 @@ export default {
               <gl-form-checkbox
                 v-if="isLatestVersion"
                 :id="`design-checkbox-${design.id}`"
-                :name="design.filename"
                 :checked="isDesignSelected(design.filename)"
                 class="no-drag gl-absolute gl-left-5 gl-top-4 gl-ml-2"
                 data-testid="design-checkbox"
-                :data-qa-design="design.filename"
                 :aria-label="checkboxAriaLabel(design.filename)"
                 @change="changeSelectedDesigns(design.filename)"
               />
             </li>
           </vue-draggable>
         </design-dropzone>
+        <router-view :key="$route.fullPath" :all-designs="designs" :all-versions="allVersions" />
       </template>
     </crud-component>
   </div>

@@ -29,7 +29,7 @@ describe('CRUD Component', () => {
   const findFormToggle = () => wrapper.findByTestId('crud-form-toggle');
   const findActions = () => wrapper.findByTestId('crud-actions');
   const findForm = () => wrapper.findByTestId('crud-form');
-  const findSkeletonLoader = () => wrapper.findByTestId('crud-loading');
+  const findLoadingIcon = () => wrapper.findByTestId('crud-loading');
   const findEmpty = () => wrapper.findByTestId('crud-empty');
   const findBody = () => wrapper.findByTestId('crud-body');
   const findFooter = () => wrapper.findByTestId('crud-footer');
@@ -44,11 +44,6 @@ describe('CRUD Component', () => {
     createComponent();
 
     expect(findTitle().text()).toBe('CRUD Component title');
-  });
-
-  it('renders the element specified by the containerTag prop', () => {
-    createComponent({ containerTag: 'span' });
-    expect(wrapper.element.tagName).toBe('SPAN');
   });
 
   it('renders `title` slot', () => {
@@ -111,23 +106,21 @@ describe('CRUD Component', () => {
   it("doesn't render content while loading", () => {
     createComponent({ isLoading: true }, { default: '<p>Body slot</p>' });
 
-    expect(findSkeletonLoader().exists()).toBe(true);
-    expect(findCount().exists()).toBe(false);
-    expect(findIcon().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(true);
     expect(findBody().text()).toBe('');
   });
 
   it('renders `empty` slot', () => {
     createComponent({}, { empty: '<span>Empty message</span>' });
 
-    expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(false);
     expect(findEmpty().text()).toBe('Empty message');
   });
 
   it('renders `body` slot', () => {
     createComponent({}, { default: '<p>Body slot</p>' });
 
-    expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(false);
     expect(findBody().text()).toBe('Body slot');
   });
 
@@ -244,17 +237,6 @@ describe('CRUD Component', () => {
       createComponent({}, { default: defaultSlot });
 
       expect(defaultSlot).toHaveBeenCalledWith(
-        expect.objectContaining({ showForm: wrapper.vm.showForm }),
-      );
-    });
-  });
-
-  describe('actions slot', () => {
-    it('passes the showForm function to the actions slot', () => {
-      const actionsSlot = jest.fn();
-      createComponent({}, { actions: actionsSlot });
-
-      expect(actionsSlot).toHaveBeenCalledWith(
         expect.objectContaining({ showForm: wrapper.vm.showForm }),
       );
     });

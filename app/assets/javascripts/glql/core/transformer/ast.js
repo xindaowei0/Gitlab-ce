@@ -4,7 +4,6 @@ import { toSentenceCase } from '../../utils/common';
 import * as ast from '../parser/ast';
 import { getFieldAlias } from './field_aliases';
 import { getFunction } from './functions';
-import { derivedFields } from './derived_fields';
 
 const getValue = (astNode) => {
   if (astNode.type === ast.Types.COLLECTION) return astNode.value.map(getValue);
@@ -22,13 +21,7 @@ export const transformAstToDisplayFields = (astNode) => {
   if (astNode.type === ast.Types.COLLECTION) return astNode.value.map(transformAstToDisplayFields);
   if (astNode.type === ast.Types.FIELD_NAME) {
     const fieldName = getValue(astNode);
-    const displayField = {
-      key: fieldName,
-      label: astNode.alias?.value || toSentenceCase(astNode.value),
-      name: fieldName,
-    };
-    if (derivedFields[fieldName]) displayField.transform = derivedFields[fieldName];
-    return displayField;
+    return { key: fieldName, label: toSentenceCase(astNode.value), name: fieldName };
   }
   if (astNode.type === ast.Types.FUNCTION_CALL) {
     const args = getValue(astNode.args);
@@ -36,7 +29,7 @@ export const transformAstToDisplayFields = (astNode) => {
     const fn = getFunction(astNode.name);
     return {
       key,
-      label: astNode.alias?.value || fn.getFieldLabel(...args),
+      label: fn.getFieldLabel(...args),
       name: getValue(astNode),
       transform: fn.getTransformer(key, ...args),
     };

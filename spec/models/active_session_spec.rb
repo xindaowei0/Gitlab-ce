@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe ActiveSession, :clean_gitlab_redis_sessions, feature_category: :system_access do
-  include SessionHelpers
-
   let(:lookup_key) { described_class.lookup_key_name(user.id) }
   let(:user) do
     create(:user).tap do |user|
@@ -183,35 +181,13 @@ RSpec.describe ActiveSession, :clean_gitlab_redis_sessions, feature_category: :s
   end
 
   describe '.sessions_from_ids' do
-    context 'with new session format from Gitlab::Sessions::CacheStore' do
-      before do
-        store = ActiveSupport::Cache::RedisCacheStore.new(
-          namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE,
-          redis: Gitlab::Redis::Sessions
-        )
-        # ActiveSupport::Cache::RedisCacheStore wraps the data in ActiveSupport::Cache::Entry
-        # https://github.com/rails/rails/blob/v7.0.8.6/activesupport/lib/active_support/cache.rb#L506
-        store.write(rack_session.private_id, { _csrf_token: 'abcd' })
+    it 'uses the ActiveSession lookup to return original sessions' do
+      Gitlab::Redis::Sessions.with do |redis|
+        # Emulate redis-rack: https://github.com/redis-store/redis-rack/blob/c75f7f1a6016ee224e2615017fbfee964f23a837/lib/rack/session/redis.rb#L88
+        redis.set("session:gitlab:#{rack_session.private_id}", Marshal.dump({ _csrf_token: 'abcd' }))
       end
 
-      it 'uses the ActiveSession lookup to return original sessions' do
-        expect(described_class.sessions_from_ids([rack_session.private_id])).to eq [{ _csrf_token: 'abcd' }]
-      end
-    end
-
-    # Historically, sessions were written by Gitlab::Sessions::RedisStore in a different format
-    # than the current Gitlab::Sessions::CacheStore.
-    # The RedisStore is removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181637,
-    # but we'll keep this specs to ensure backwards compatibility.
-    context 'with old session format from Gitlab::Sessions::RedisStore' do
-      it 'uses the ActiveSession lookup to return original sessions' do
-        Gitlab::Redis::Sessions.with do |redis|
-          # Emulate redis-rack: https://github.com/redis-store/redis-rack/blob/c75f7f1a6016ee224e2615017fbfee964f23a837/lib/rack/session/redis.rb#L88
-          redis.set("session:gitlab:#{rack_session.private_id}", Marshal.dump({ _csrf_token: 'abcd' }))
-        end
-
-        expect(described_class.sessions_from_ids([rack_session.private_id])).to eq [{ _csrf_token: 'abcd' }]
-      end
+      expect(described_class.sessions_from_ids([rack_session.private_id])).to eq [{ _csrf_token: 'abcd' }]
     end
 
     it 'avoids a redis lookup for an empty array' do
@@ -285,83 +261,6 @@ RSpec.describe ActiveSession, :clean_gitlab_redis_sessions, feature_category: :s
           created_at: eq(created_at),
           updated_at: eq(updated_at)
         )
-      end
-    end
-
-    context 'when session_expire_from_init is set' do
-      before do
-        stub_application_setting(session_expire_from_init: true, session_expire_delay: 10080)
-      end
-
-      it 'sets a new redis entry with the same ttl' do
-        described_class.set(user, request)
-        key = described_class.key_name(user.id, rack_session.private_id)
-
-        # Sanity check for default ttl
-        expect(get_ttl(key)).to be_within(10).of(Settings.gitlab['session_expire_delay'] * 60)
-
-        # Mock passage of time
-        expire(key, 4.days.to_i)
-
-        # passage of time with no additional session access should have no effect
-        expect(get_ttl(key)).to be_within(20).of(4.days.to_i)
-
-        described_class.set(user, request)
-
-        # ensure active session reset did not modify ttl
-        expect(get_ttl(key)).to be_within(20).of(4.days.to_i)
-      end
-
-      context 'and session_expire_from_init FF is disabled' do
-        before do
-          stub_feature_flags(session_expire_from_init: false)
-        end
-
-        it 'updates ttl using session max lifetime' do
-          described_class.set(user, request)
-          key = described_class.key_name(user.id, rack_session.private_id)
-
-          # Sanity check for default ttl
-          expect(get_ttl(key)).to be_within(10).of(Settings.gitlab['session_expire_delay'] * 60)
-
-          # Mock passage of time
-          expire(key, 4.days.to_i)
-
-          # Manual expiration setting should be respected by redis
-          expect(get_ttl(key)).to be_within(10).of(4.days.to_i)
-
-          # recreate session, should reset ttl to setting_expire_session_delay * 60
-          described_class.set(user, request)
-
-          # ensure active session reset did not modify ttl
-          expect(get_ttl(key)).to be_within(10).of(Settings.gitlab['session_expire_delay'] * 60)
-        end
-      end
-    end
-
-    context 'when session expire from init is disabled' do
-      before do
-        stub_application_setting(session_expire_from_init: false, session_expire_delay: 10080)
-      end
-
-      it 'restarts session duration' do
-        described_class.set(user, request)
-        key = described_class.key_name(user.id, rack_session.private_id)
-
-        # Sanity check for default ttl
-        expect(get_ttl(key)).to be_within(10).of(Settings.gitlab['session_expire_delay'] * 60)
-
-        # Mock passage of time
-        expire(key, 4.days.to_i)
-
-        # Manual expiration setting should be respected by redis
-        expect(get_ttl(key)).to be_within(10).of(4.days.to_i)
-
-        # recreate session, should reset ttl to setting_expire_session_delay * 60
-        described_class.set(user, request)
-
-        # ensure active session reset did not modify ttl
-        expect(get_ttl(key)).to be_within(10).of(Settings.gitlab['session_expire_delay'] * 60)
       end
     end
   end

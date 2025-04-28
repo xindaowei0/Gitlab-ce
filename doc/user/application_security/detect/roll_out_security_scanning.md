@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Roll out security scanning
 ---
+
+# Roll out security scanning
 
 You can roll out security scanning to individual projects, subgroups, and groups. You should start
 with individual projects, then increase the scope in increments. An incremental roll out allows you
@@ -28,7 +29,7 @@ For instructions on how to enable individual security scanners, see their docume
 ## Enable security scanning by using Auto DevOps
 
 To enable the following security scanning tools, with default settings, enable
-[Auto DevOps](../../../topics/autodevops/_index.md):
+[Auto DevOps](../../../topics/autodevops/index.md):
 
 - [Auto SAST](../../../topics/autodevops/stages.md#auto-sast)
 - [Auto Secret Detection](../../../topics/autodevops/stages.md#auto-secret-detection)
@@ -44,13 +45,10 @@ The behavior of each security scanner can be customized by using the
 [predefined CD/CD variables](../../../ci/variables/predefined_variables.md) and each scanner's own
 CI/CD variables. See each scanner's documentation for details of the CI/CD variables available.
 
-{{< alert type="warning" >}}
-
+WARNING:
 All customization of security scanning tools should be tested in a merge request before merging
 these changes to the default branch. Failure to do so can give unexpected results, including a large
 number of false positives.
-
-{{< /alert >}}
 
 ### Template editions
 
@@ -64,12 +62,9 @@ Most of the GitLab application security tools have two template editions:
   include breaking changes that are planned for the next major release. This template allows you to
   try new features and updates before they become part of the stable release.
 
-{{< alert type="note" >}}
-
+NOTE:
 Mixing different security template editions can cause both merge request and branch pipelines to
 run. You should use **either** the stable or latest edition templates in a project.
-
-{{< /alert >}}
 
 ### Override the default registry base address
 
@@ -77,28 +72,23 @@ By default, GitLab security scanners use `registry.gitlab.com/security-products`
 base address for Docker images. You can override this for most scanners by setting the CI/CD variable
 `SECURE_ANALYZERS_PREFIX` to another location. This affects all scanners at once.
 
-The [Container Scanning](../container_scanning/_index.md) analyzer is an exception, and it
+The [Container Scanning](../container_scanning/index.md) analyzer is an exception, and it
 does not use the `SECURE_ANALYZERS_PREFIX` variable. To override its Docker image, see
 the instructions for
-[Running container scanning in an offline environment](../container_scanning/_index.md#running-container-scanning-in-an-offline-environment).
+[Running container scanning in an offline environment](../container_scanning/index.md#running-container-scanning-in-an-offline-environment).
 
 ### Use security scanning tools with merge request pipelines
 
 By default, the application security jobs are configured to run for branch pipelines only.
 To use them with [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md),
-you must set the CI/CD variable `AST_ENABLE_MR_PIPELINES` to `"true"` (introduced in 17.11).
+you must reference their [`latest` edition template](#template-editions).
 
-Alternatively, you can use the [`latest` edition template](#template-editions) which enables merge request pipelines by default.
-
-For example, to run both SAST and Dependency Scanning with merge request pipelines enabled, the following configuration is used:
+For example, to run both SAST and Dependency Scanning, the following template is used:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-
-variables:
-  AST_ENABLE_MR_PIPELINES: "true"
+  - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
+  - template: Jobs/SAST.latest.gitlab-ci.yml
 ```
 
 ### Use a custom scanning stage
@@ -182,10 +172,10 @@ To fix this issue, you can either:
 
 For more information about overriding security jobs, see:
 
-- [Overriding SAST jobs](../sast/_index.md#overriding-sast-jobs).
-- [Overriding Dependency Scanning jobs](../dependency_scanning/_index.md#overriding-dependency-scanning-jobs).
-- [Overriding Container Scanning jobs](../container_scanning/_index.md#overriding-the-container-scanning-template).
-- [Overriding Secret Detection jobs](../secret_detection/pipeline/configure.md).
-- [Overriding DAST jobs](../dast/browser/_index.md).
+- [Overriding SAST jobs](../sast/index.md#overriding-sast-jobs).
+- [Overriding Dependency Scanning jobs](../dependency_scanning/index.md#overriding-dependency-scanning-jobs).
+- [Overriding Container Scanning jobs](../container_scanning/index.md#overriding-the-container-scanning-template).
+- [Overriding Secret Detection jobs](../secret_detection/pipeline/index.md#configuration).
+- [Overriding DAST jobs](../dast/browser/index.md).
 
 All the security scanning tools define their stage, so this error can occur with all of them.

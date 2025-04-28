@@ -231,7 +231,7 @@ export default {
     </gl-alert>
     <div
       v-if="isLoading"
-      class="gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-bg-default gl-py-6"
+      class="gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-bg-white gl-py-6"
     >
       <gl-skeleton-loader :width="350" :height="44">
         <rect width="200" height="8" x="10" y="0" rx="4" />
@@ -241,7 +241,7 @@ export default {
     </div>
     <ul v-else class="gl-m-0 gl-list-none gl-p-0">
       <li v-for="provider in securityTrainingProviders" :key="provider.id" class="gl-mb-6">
-        <gl-card :body-class="{ 'gl-bg-subtle': !securityTrainingEnabled }">
+        <gl-card :body-class="{ 'gl-bg-gray-10': !securityTrainingEnabled }">
           <div class="gl-flex">
             <gl-toggle
               :value="provider.isEnabled"

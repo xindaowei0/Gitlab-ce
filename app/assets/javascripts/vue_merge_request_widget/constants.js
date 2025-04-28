@@ -12,13 +12,21 @@ export const SUCCESS = 'success';
 export const WARNING = 'warning';
 export const INFO = 'info';
 
+export const MWPS_MERGE_STRATEGY = 'merge_when_pipeline_succeeds';
 export const MWCP_MERGE_STRATEGY = 'merge_when_checks_pass';
+export const MTWPS_MERGE_STRATEGY = 'add_to_merge_train_when_pipeline_succeeds';
 export const MTWCP_MERGE_STRATEGY = 'add_to_merge_train_when_checks_pass';
 export const MT_MERGE_STRATEGY = 'merge_train';
 
 export const PIPELINE_FAILED_STATE = 'failed';
 
-export const AUTO_MERGE_STRATEGIES = [MTWCP_MERGE_STRATEGY, MT_MERGE_STRATEGY, MWCP_MERGE_STRATEGY];
+export const AUTO_MERGE_STRATEGIES = [
+  MWPS_MERGE_STRATEGY,
+  MTWPS_MERGE_STRATEGY,
+  MTWCP_MERGE_STRATEGY,
+  MT_MERGE_STRATEGY,
+  MWCP_MERGE_STRATEGY,
+];
 
 // SP - "Suggest Pipelines"
 export const SP_TRACK_LABEL = 'no_pipeline_noticed';
@@ -221,7 +229,7 @@ export const CLICK_FULL_REPORT_ON_MERGE_REQUEST_WIDGET =
 export { STATE_MACHINE };
 
 export const INVALID_RULES_DOCS_PATH = helpPagePath(
-  'user/project/merge_requests/approvals/_index.md',
+  'user/project/merge_requests/approvals/index.md',
   {
     anchor: 'invalid-rules',
   },
@@ -237,7 +245,6 @@ export const DETAILED_MERGE_STATUS = {
   DRAFT_STATUS: 'DRAFT_STATUS',
   BLOCKED_STATUS: 'BLOCKED_STATUS',
   CI_MUST_PASS: 'CI_MUST_PASS',
-  TITLE_REGEX: 'TITLE_REGEX',
   CI_STILL_RUNNING: 'CI_STILL_RUNNING',
   EXTERNAL_STATUS_CHECKS: 'EXTERNAL_STATUS_CHECKS',
 };

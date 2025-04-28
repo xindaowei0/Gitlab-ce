@@ -10,7 +10,7 @@ RSpec.describe WorkItems::DataSync::Handlers::CopyDataHandler, feature_category:
   let_it_be(:target_work_item_type) { create(:work_item_type) }
   let_it_be(:current_user) { create(:user) }
 
-  let(:params) { { operation: :move, data_sync_params: { some_param: "some data" } } }
+  let(:params) { { operation: 'move', data_sync_params: { some_param: "some data" } } }
   let(:overwritten_params) { { overwritten: 'params' } }
 
   subject(:copy_data_handler) do
@@ -98,10 +98,7 @@ RSpec.describe WorkItems::DataSync::Handlers::CopyDataHandler, feature_category:
 
   describe '#service_desk_reply_to' do
     it 'returns the target_namespace service_desk_alias_address' do
-      allow_next_instance_of ::ServiceDesk::Emails do |emails|
-        allow(emails).to receive(:alias_address).and_return('service_desk@example.com')
-      end
-
+      allow(target_namespace).to receive(:service_desk_alias_address).and_return('service_desk@example.com')
       expect(copy_data_handler.send(:service_desk_reply_to)).to eq('service_desk@example.com')
     end
   end

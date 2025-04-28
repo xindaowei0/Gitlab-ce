@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: Any user with at least the Maintainer role can merge updates to this content.
-title: Large tables limitations
 ---
+
+# Large tables limitations
 
 GitLab enforces some limitations on large database tables schema changes to improve manageability for both GitLab and its customers. The list of tables subject to these limitations is defined in [`rubocop/rubocop-migrations.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/rubocop/rubocop-migrations.yml).
 
@@ -122,4 +123,3 @@ Disadvantages
 - [Database size limits](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/database_size_limits/#solutions)
 - [Adding database indexes](adding_database_indexes.md)
 - [Database layout and access patterns](layout_and_access_patterns.md#data-model-trade-offs)
-- [Data retention guidelines for feature development](../data_retention_policies.md)

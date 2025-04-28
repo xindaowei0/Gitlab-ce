@@ -2,7 +2,6 @@
 import { GlBadge, GlIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { s__ } from '~/locale';
-import LinkCell from '~/ci/runner/components/cells/link_cell.vue';
 import { SUCCESS_STATUS } from '../../../constants';
 
 export default {
@@ -17,7 +16,6 @@ export default {
     GlBadge,
     GlIcon,
     GlLink,
-    LinkCell,
   },
   props: {
     job: {
@@ -35,15 +33,6 @@ export default {
     },
     jobRef() {
       return this.job?.refName;
-    },
-    jobCommit() {
-      return this.job.shortSha;
-    },
-    jobCommitPath() {
-      return this.job.commitPath;
-    },
-    jobRefPath() {
-      return this.job.refPath;
     },
     jobTags() {
       return this.job.tags;
@@ -78,7 +67,7 @@ export default {
 
 <template>
   <div>
-    <div class="-gl-mx-3 -gl-mb-2 -gl-mt-3 gl-truncate gl-p-3 gl-font-normal">
+    <div class="-gl-mx-3 -gl-mb-2 -gl-mt-3 gl-truncate gl-p-3">
       <gl-icon
         v-if="jobStuck"
         v-gl-tooltip="$options.i18n.stuckText"
@@ -98,39 +87,30 @@ export default {
     </div>
 
     <div class="gl-mt-1 gl-flex gl-items-center gl-justify-end gl-text-subtle lg:gl-justify-start">
-      <div v-if="jobRef" class="gl-max-w-26 gl-truncate gl-rounded-base gl-bg-strong gl-px-2">
+      <div v-if="jobRef" class="gl-max-w-26 gl-truncate gl-rounded-base gl-bg-gray-50 gl-px-2">
         <gl-icon
           v-if="createdByTag"
-          variant="subtle"
           name="label"
           :size="$options.iconSize"
           data-testid="label-icon"
         />
-        <gl-icon
-          v-else
-          name="fork"
-          :size="$options.iconSize"
-          variant="subtle"
-          data-testid="fork-icon"
-        />
-        <link-cell
-          :href="jobRefPath"
+        <gl-icon v-else name="fork" :size="$options.iconSize" data-testid="fork-icon" />
+        <gl-link
           class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
+          :href="job.refPath"
           data-testid="job-ref"
+          >{{ job.refName }}</gl-link
         >
-          {{ jobRef }}
-        </link-cell>
       </div>
       <span v-else>{{ __('none') }}</span>
-      <div class="gl-ml-2 gl-flex gl-items-center gl-rounded-base gl-bg-strong gl-px-2">
-        <gl-icon class="gl-mx-2" name="commit" :size="$options.iconSize" variant="subtle" />
-        <link-cell
-          :href="jobCommitPath"
+      <div class="gl-ml-2 gl-flex gl-items-center gl-rounded-base gl-bg-gray-50 gl-px-2">
+        <gl-icon class="gl-mx-2" name="commit" :size="$options.iconSize" />
+        <gl-link
           class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
+          :href="job.commitPath"
           data-testid="job-sha"
+          >{{ job.shortSha }}</gl-link
         >
-          {{ jobCommit }}
-        </link-cell>
       </div>
     </div>
 

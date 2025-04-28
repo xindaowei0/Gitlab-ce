@@ -6,14 +6,14 @@ import {
   GlButton,
   GlSearchBoxByType,
 } from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import micromatch from 'micromatch';
 import { getModifierKey } from '~/constants';
 import { s__, sprintf } from '~/locale';
 import { RecycleScroller } from 'vendor/vue-virtual-scroller';
-import { isElementClipped } from '~/lib/utils/common_utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import DiffFileRow from './diff_file_row.vue';
+import TreeListHeight from './tree_list_height.vue';
 
 const MODIFIER_KEY = getModifierKey();
 
@@ -25,6 +25,7 @@ export default {
     GlBadge,
     GlButtonGroup,
     GlButton,
+    TreeListHeight,
     DiffFileRow,
     RecycleScroller,
     GlSearchBoxByType,
@@ -34,25 +35,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    loadedFiles: {
-      type: Object,
-      required: false,
-      default: null,
-    },
-    totalFilesCount: {
-      type: [Number, String],
-      default: undefined,
-      required: false,
-    },
-    rowHeight: {
-      type: Number,
-      required: true,
-    },
-    groupBlobsListItems: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   data() {
     return {
@@ -60,38 +42,19 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, [
+    ...mapState('diffs', [
+      'tree',
       'renderTreeList',
       'currentDiffFileId',
       'viewedDiffFileIds',
-      'fileTree',
-      'allBlobs',
-      'linkedFile',
-      'flatBlobsList',
+      'realSize',
     ]),
-    flatUngroupedList() {
-      return this.flatBlobsList.reduce((acc, blob, index) => {
-        const loading = this.isLoading(blob.fileHash);
-        const lastIndex = acc.length;
-        const previous = acc[lastIndex - 1];
-        const adjacentNonHeader = previous?.isHeader ? acc[lastIndex - 2] : previous;
-        const isSibling = adjacentNonHeader?.parentPath === blob.parentPath;
-        if (isSibling) return [...acc, { ...blob, loading, level: 1 }];
-        const header = {
-          key: `header-${index}`,
-          path: blob.parentPath,
-          isHeader: true,
-          tree: [],
-          level: 0,
-        };
-        return [...acc, header, { ...blob, loading, level: 1 }];
-      }, []);
-    },
+    ...mapGetters('diffs', ['allBlobs', 'linkedFile']),
     filteredTreeList() {
       let search = this.search.toLowerCase().trim();
 
       if (search === '') {
-        return this.renderTreeList ? this.fileTree : this.allBlobs;
+        return this.renderTreeList ? this.tree : this.allBlobs;
       }
 
       const searchSplit = search.split(',').filter((t) => t);
@@ -124,16 +87,13 @@ export default {
     flatFilteredTreeList() {
       const result = [];
       const createFlatten = (level, hidden) => (item) => {
-        const isTree = item.type === 'tree';
-        const loading = !isTree && !item.isHeader && this.isLoading(item.fileHash);
         result.push({
           ...item,
           hidden,
           level: item.isHeader ? 0 : level,
           key: item.key || item.path,
-          loading,
         });
-        const isHidden = hidden || (isTree && !item.opened);
+        const isHidden = hidden || (item.type === 'tree' && !item.opened);
         item.tree.forEach(createFlatten(level + 1, isHidden));
       };
 
@@ -175,8 +135,6 @@ export default {
       ];
     },
     treeList() {
-      if (!this.renderTreeList && !this.groupBlobsListItems && !this.search)
-        return this.flatUngroupedList;
       const list = this.linkedFile ? this.flatListWithLinkedFile : this.flatFilteredTreeList;
       if (this.search) return list;
       return list.filter((item) => !item.hidden);
@@ -185,27 +143,18 @@ export default {
   watch: {
     currentDiffFileId(hash) {
       if (hash) {
+        this.scrollVirtualScrollerToFileHash(hash);
         this.openFileTree(hash);
-        this.preventClippingSelectedFile(hash);
       }
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, ['setRenderTreeList', 'setTreeOpen']),
-    preventClippingSelectedFile(hash) {
-      // let the layout stabilize, we need to wait for:
-      // scroll to file, sticky elements update, file browser height update
-      // file browser height might be shrunk, so we need to scroll to the selected file
-      setTimeout(() => {
-        this.scrollVirtualScrollerToFileHash(hash);
-      }, 20);
-    },
+    ...mapActions('diffs', ['toggleTreeOpen', 'goToFile', 'setRenderTreeList', 'setTreeOpen']),
+
     scrollVirtualScrollerToFileHash(hash) {
-      const item = document.querySelector(`[data-file-row="${hash}"]`);
-      if (item && !isElementClipped(item, this.$refs.scroller.$el)) return;
       const index = this.treeList.findIndex((f) => f.fileHash === hash);
       if (index !== -1) {
-        this.$refs.scroller?.scrollToItem?.(index);
+        this.$refs.scroller.scrollToItem?.(index);
       }
     },
     openFileTree(hash) {
@@ -219,9 +168,6 @@ export default {
           .forEach((path) => this.setTreeOpen({ path, opened: true }));
       }
     },
-    isLoading(fileHash) {
-      return this.loadedFiles && !this.loadedFiles[fileHash];
-    },
   },
   searchPlaceholder: sprintf(s__('MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)'), {
     MODIFIER_KEY,
@@ -230,12 +176,10 @@ export default {
 </script>
 
 <template>
-  <div class="tree-list-holder gl-flex gl-flex-col" data-testid="file-tree-container">
+  <div class="tree-list-holder flex-column gl-flex" data-testid="file-tree-container">
     <div class="gl-mb-3 gl-flex gl-items-center">
       <h5 class="gl-my-0 gl-inline-block">{{ __('Files') }}</h5>
-      <gl-badge v-if="totalFilesCount != null" class="gl-ml-2" data-testid="file-count">{{
-        totalFilesCount
-      }}</gl-badge>
+      <gl-badge class="gl-ml-2" data-testid="file-count">{{ realSize }}</gl-badge>
       <gl-button-group class="gl-ml-auto">
         <gl-button
           v-gl-tooltip.hover
@@ -267,39 +211,42 @@ export default {
       :clear-button-title="__('Clear search')"
       class="gl-mb-3"
     />
-    <div :class="{ 'tree-list-blobs': !renderTreeList || search }" class="mr-tree-list">
-      <recycle-scroller
-        v-if="treeList.length"
-        ref="scroller"
-        :items="treeList"
-        :item-size="rowHeight"
-        :buffer="100"
-        key-field="key"
-      >
-        <template #default="{ item }">
-          <diff-file-row
-            :file="item"
-            :level="item.level"
-            :viewed-files="viewedDiffFileIds"
-            :hide-file-stats="hideFileStats"
-            :current-diff-file-id="currentDiffFileId"
-            :style="{ '--level': item.level }"
-            :class="{ 'tree-list-parent': item.level > 0 }"
-            :tabindex="item.loading ? -1 : 0"
-            class="gl-relative !gl-m-1"
-            :data-file-row="item.fileHash"
-            @toggleTreeOpen="$emit('toggleFolder', $event)"
-            @clickFile="!item.loading && $emit('clickFile', $event)"
-          />
-        </template>
-        <template #after>
-          <div class="tree-list-gutter"></div>
-        </template>
-      </recycle-scroller>
-      <p v-else class="prepend-top-20 append-bottom-20 text-center">
-        {{ s__('MergeRequest|No files found') }}
-      </p>
-    </div>
+    <tree-list-height class="gl-min-h-0 gl-grow" :items-count="treeList.length">
+      <template #default="{ scrollerHeight, rowHeight }">
+        <div :class="{ 'tree-list-blobs': !renderTreeList || search }" class="mr-tree-list">
+          <recycle-scroller
+            v-if="treeList.length"
+            ref="scroller"
+            :style="{ height: `${scrollerHeight}px` }"
+            :items="treeList"
+            :item-size="rowHeight"
+            :buffer="100"
+            key-field="key"
+          >
+            <template #default="{ item }">
+              <diff-file-row
+                :file="item"
+                :level="item.level"
+                :viewed-files="viewedDiffFileIds"
+                :hide-file-stats="hideFileStats"
+                :current-diff-file-id="currentDiffFileId"
+                :style="{ '--level': item.level }"
+                :class="{ 'tree-list-parent': item.level > 0 }"
+                class="gl-relative"
+                @toggleTreeOpen="toggleTreeOpen"
+                @clickFile="(path) => goToFile({ path })"
+              />
+            </template>
+            <template #after>
+              <div class="tree-list-gutter"></div>
+            </template>
+          </recycle-scroller>
+          <p v-else class="prepend-top-20 append-bottom-20 text-center">
+            {{ s__('MergeRequest|No files found') }}
+          </p>
+        </div>
+      </template>
+    </tree-list-height>
   </div>
 </template>
 

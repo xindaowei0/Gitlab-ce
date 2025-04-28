@@ -177,7 +177,7 @@ export const mockPipelineJob = {
 };
 
 // for `pipeline_stage_spec.js`
-export const createMockPipelineStageJobs = () => ({
+export const mockPipelineStageJobs = {
   data: {
     ciPipelineStage: {
       __typename: 'CiStage',
@@ -224,10 +224,10 @@ export const createMockPipelineStageJobs = () => ({
                 title: 'Retry',
               },
               detailsPath: '/flightjs/Flight/-/pipelines/1176',
-              group: 'failed',
+              group: 'success',
               hasDetails: true,
-              icon: 'status_failed',
-              tooltip: 'failed',
+              icon: 'status_success',
+              tooltip: 'passed',
             },
             name: 'test_job_2',
             scheduled: false,
@@ -237,26 +237,21 @@ export const createMockPipelineStageJobs = () => ({
       },
     },
   },
-});
-
-export const mockPipelineStageJobs = createMockPipelineStageJobs();
+};
 
 export const singlePipeline = {
   id: 'gid://gitlab/Ci::Pipeline/610',
-  iid: 234,
+  project: {
+    id: 'gid://gitlab/Project/21',
+    name: 'trigger-downstream',
+    __typename: 'Project',
+  },
   detailedStatus: {
     id: 'success-610-610',
     detailsPath: '/root/trigger-downstream/-/pipelines/610',
     icon: 'status_success',
     label: 'passed',
     __typename: 'DetailedStatus',
-  },
-  path: '/path/to/pipeline',
-  project: {
-    id: 'gid://gitlab/Project/21',
-    name: 'trigger-downstream',
-    fullPath: 'full/path',
-    __typename: 'Project',
   },
   __typename: 'Pipeline',
 };

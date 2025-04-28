@@ -12,9 +12,9 @@ module WorkItems
 
     def preloads
       {
-        work_item_type: :work_item_type,
+        work_item_type: ::Gitlab::Issues::TypeAssociationGetter.call,
         web_url: { namespace: :route, project: [:project_namespace, { namespace: :route }] },
-        widgets: { work_item_type: :enabled_widget_definitions },
+        widgets: { ::Gitlab::Issues::TypeAssociationGetter.call => :enabled_widget_definitions },
         archived: :project
       }
     end
@@ -38,6 +38,7 @@ module WorkItems
         participants: WorkItem.participant_includes,
         parent: :work_item_parent,
         children: { work_item_children_by_relative_position: [:author, { project: :project_feature }] },
+        labels: :labels,
         milestone: { milestone: [:project, :group] },
         subscribed: [:assignees, :award_emoji, { notes: [:author, :award_emoji] }],
         award_emoji: { award_emoji: :awardable },
@@ -53,7 +54,7 @@ module WorkItems
           project: [:project_feature, :group]
         },
         :author,
-        :work_item_type,
+        ::Gitlab::Issues::TypeAssociationGetter.call,
         *super
       ]
     end

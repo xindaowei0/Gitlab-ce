@@ -96,36 +96,21 @@ function sassSmartImporter(url, prev) {
   return null;
 }
 
-/**
- * Custom function to check if file exists in assets path.
- * @param {sass.types.String} url - The value of the Sass variable.
- * @returns {sass.types.String} - The path to the asset.
- */
-function checkAssetUrl(url) {
-  const urlString = url.getValue();
-  const filePath = path.resolve(__dirname, '../../app/assets/images', urlString);
-
-  // Return as is if it's a data URL.
-  if (urlString.startsWith('data:')) {
-    return new sass.types.String(`url('${urlString}')`);
-  }
-
-  // If the file exists, return the absolute file path.
-  if (existsSync(filePath)) {
-    return new sass.types.String(`url('/assets/images/${urlString}')`);
-  }
-
-  // Otherwise, return the placeholder.
-  return new sass.types.String(TRANSPARENT_1X1_PNG);
-}
-
 const sassLoaderOptions = {
   sassOptions: {
     functions: {
-      'image-url($url)': checkAssetUrl,
-      'asset_path($url)': checkAssetUrl,
-      'asset_url($url)': checkAssetUrl,
-      'url($url)': checkAssetUrl,
+      'image-url($url)': function sassImageUrlStub() {
+        return new sass.types.String(TRANSPARENT_1X1_PNG);
+      },
+      'asset_path($url)': function sassAssetPathStub() {
+        return new sass.types.String(TRANSPARENT_1X1_PNG);
+      },
+      'asset_url($url)': function sassAssetUrlStub() {
+        return new sass.types.String(TRANSPARENT_1X1_PNG);
+      },
+      'url($url)': function sassUrlStub() {
+        return new sass.types.String(TRANSPARENT_1X1_PNG);
+      },
     },
     includePaths: SASS_INCLUDE_PATHS,
     importer: sassSmartImporter,
@@ -155,17 +140,15 @@ module.exports = function storybookWebpackConfig({ config }) {
     ...config.resolve.alias,
     gridstack: require.resolve('gridstack/dist/es5/gridstack.js'),
     '@cubejs-client/core': require.resolve('@cubejs-client/core/dist/cubejs-client-core.js'),
-    uuid: require.resolve('uuid'),
-    '/assets': path.resolve(__dirname, '../../app/assets'),
   };
 
   // Replace any Storybook-defined CSS loaders with our custom one.
   config.module.rules = [
-    ...config.module.rules.filter((r) => !r.test?.test('.css')),
+    ...config.module.rules.filter((r) => !r.test.test('.css')),
     {
       test: /\.s?css$/,
       exclude: /typescale\/\w+_demo\.scss$/, // skip typescale demo stylesheets
-      use: [
+      loaders: [
         'style-loader',
         'css-loader',
         'postcss-loader',
@@ -195,9 +178,6 @@ module.exports = function storybookWebpackConfig({ config }) {
       test: /\.mjs$/,
       include: /node_modules/,
       type: 'javascript/auto',
-      resolve: {
-        fullySpecified: false,
-      },
     },
     {
       test: /\.(js|cjs)$/,
@@ -210,12 +190,7 @@ module.exports = function storybookWebpackConfig({ config }) {
   ];
 
   // Silence webpack warnings about moment/pikaday not being able to resolve.
-  config.plugins.push(
-    new webpack.IgnorePlugin({
-      resourceRegExp: /moment/,
-      contextRegExp: /pikaday/,
-    }),
-  );
+  config.plugins.push(new webpack.IgnorePlugin(/moment/, /pikaday/));
 
   config.plugins.push(
     new MonacoWebpackPlugin({

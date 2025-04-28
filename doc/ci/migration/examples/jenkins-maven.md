@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate a Maven build from Jenkins to GitLab CI/CD
 ---
 
-{{< details >}}
+# Migrate a Maven build from Jenkins to GitLab CI/CD
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If you have a Maven build in Jenkins, you can use a [Java Spring](https://gitlab.com/gitlab-org/project-templates/spring)
 project template to migrate to GitLab. The template uses Maven for its underlying dependency management.
@@ -41,7 +39,7 @@ using the [shell executor](https://docs.gitlab.com/runner/executors/shell.html).
 If using Jenkins' built-in shell execution option to directly call `mvn` commands
 from the shell on the agent, the configuration might look like:
 
-![Jenkins UI that shows build steps with Maven commands defined as shell commands.](img/maven-freestyle-shell_v16_4.png)
+![freestyle shell](img/maven-freestyle-shell_v16_4.png)
 
 ### Freestyle with Maven task plugin
 
@@ -49,7 +47,7 @@ If using the Maven plugin in Jenkins to declare and execute any specific goals
 in the [Maven build lifecycle](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html),
 the configuration might look like:
 
-![Jenkins UI that shows build steps with Maven commands defined using the Maven plugin.](img/maven-freestyle-plugin_v16_4.png)
+![freestyle plugin](img/maven-freestyle-plugin_v16_4.png)
 
 This plugin requires Maven to be installed on the Jenkins agent, and uses a script wrapper
 for calling Maven commands.
@@ -139,7 +137,7 @@ In this example:
 
 - `stages` defines three stages that run in order. Like the Jenkins examples above,
   the test job runs first, followed by the build job, and finally the install job.
-- `variables` defines [CI/CD variables](../../variables/_index.md) that can be used by all jobs:
+- `variables` defines [CI/CD variables](../../variables/index.md) that can be used by all jobs:
   - `MAVEN_OPTS` are Maven environment variables needed whenever Maven is executed:
     - `-Dhttps.protocols=TLSv1.2` sets the TLS protocol to version 1.2 for any HTTP requests in the pipeline.
     - `-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository` sets the location of the
@@ -220,7 +218,7 @@ In this example:
       Any job that runs for the same commit ref reuses the same cache.
     - `paths` are the directories or files to include in the cache. In this example,
       we cache the `.m2/` directory to avoid re-installing dependencies between job runs.
-- `variables` defines [CI/CD variables](../../variables/_index.md) that can be used by all jobs:
+- `variables` defines [CI/CD variables](../../variables/index.md) that can be used by all jobs:
   - `MAVEN_OPTS` are Maven environment variables needed whenever Maven is executed:
     - `-Dhttps.protocols=TLSv1.2` sets the TLS protocol to version 1.2 for any HTTP requests in the pipeline.
     - `-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository` sets the location of the

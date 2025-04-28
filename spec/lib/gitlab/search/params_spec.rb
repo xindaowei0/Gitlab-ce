@@ -39,38 +39,6 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
     end
   end
 
-  describe '#slice' do
-    let(:controller_params) { ActionController::Parameters.new(group_id: 123, search: search, exclude_forks: true) }
-    let(:params) { described_class.new(controller_params) }
-
-    it 'returns a new params object with only the specified keys' do
-      sliced = params.slice(:exclude_forks, :group_id, :project_id)
-
-      expect(sliced).to be_a(Hash)
-      expect(sliced[:exclude_forks]).to be(true)
-      expect(sliced[:group_id]).to eq(123)
-      expect(sliced[:project_id]).to be_nil
-    end
-
-    it 'works with string keys' do
-      sliced = params.slice('exclude_forks', 'group_id', 'project_id')
-
-      expect(sliced).to be_a(Hash)
-      expect(sliced['exclude_forks']).to be(true)
-      expect(sliced['group_id']).to eq(123)
-      expect(sliced['project_id']).to be_nil
-    end
-
-    it 'handles mixed string and symbol keys' do
-      sliced = params.slice(:exclude_forks, 'group_id')
-
-      expect(sliced).to be_a(Hash)
-      expect(sliced[:exclude_forks]).to be(true)
-      expect(sliced[:group_id]).to eq(123)
-      expect(sliced[:project_id]).to be_nil
-    end
-  end
-
   describe '#query_string' do
     let(:term) { 'term' }
 
@@ -139,52 +107,41 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
     end
   end
 
-  describe '#abusive?' do
+  describe 'abuse detection' do
     let(:abuse_detection) { instance_double(Gitlab::Search::AbuseDetection) }
 
-    context 'when detect_abuse is false' do
-      let(:detect_abuse) { false }
+    before do
+      allow(search_params).to receive(:abuse_detection).and_return abuse_detection
+      allow(abuse_detection).to receive(:errors).and_return abuse_errors
+    end
 
-      it 'is not considered as abusive' do
-        expect(abuse_detection).not_to receive(:errors)
-        expect(search_params).not_to be_abusive
+    context 'when there are abuse validation errors' do
+      let(:abuse_errors) { { foo: ['bar'] } }
+
+      it 'is considered abusive' do
+        expect(search_params).to be_abusive
       end
     end
 
-    context 'when detect_abuse is true' do
-      before do
-        allow(search_params).to receive(:abuse_detection).and_return abuse_detection
-        allow(abuse_detection).to receive(:errors).and_return abuse_errors
-      end
+    context 'when there are NOT any abuse validation errors' do
+      let(:abuse_errors) { {} }
 
-      context 'when there are abuse validation errors' do
-        let(:abuse_errors) { { foo: ['bar'] } }
+      context 'and there are other validation errors' do
+        it 'is NOT considered abusive' do
+          allow(search_params).to receive(:valid?) do
+            search_params.errors.add :project_id, 'validation error unrelated to abuse'
+            false
+          end
 
-        it 'is considered abusive' do
-          expect(search_params).to be_abusive
+          expect(search_params).not_to be_abusive
         end
       end
 
-      context 'when there are NOT any abuse validation errors' do
-        let(:abuse_errors) { {} }
+      context 'and there are NO other validation errors' do
+        it 'is NOT considered abusive' do
+          allow(search_params).to receive(:valid?).and_return(true)
 
-        context 'and there are other validation errors' do
-          it 'is NOT considered abusive' do
-            allow(search_params).to receive(:valid?) do
-              search_params.errors.add :project_id, 'validation error unrelated to abuse'
-              false
-            end
-
-            expect(search_params).not_to be_abusive
-          end
-        end
-
-        context 'and there are NO other validation errors' do
-          it 'is NOT considered abusive' do
-            allow(search_params).to receive(:valid?).and_return(true)
-
-            expect(search_params).not_to be_abusive
-          end
+          expect(search_params).not_to be_abusive
         end
       end
     end
@@ -246,18 +203,6 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
       with_them do
         it 'transforms param' do
           expect(search_params[:include_forked]).to eq(expected)
-        end
-      end
-    end
-
-    describe 'for exclude_forks' do
-      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, exclude_forks: input) }
-
-      include_context 'with inputs'
-
-      with_them do
-        it 'transforms param' do
-          expect(search_params[:exclude_forks]).to eq(expected)
         end
       end
     end

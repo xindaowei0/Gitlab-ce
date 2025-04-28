@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Frontend testing standards and style guidelines
 ---
+
+# Frontend testing standards and style guidelines
 
 There are two types of test suites encountered while developing frontend code
 at GitLab. We use Jest for JavaScript unit and integration testing,
@@ -15,14 +16,14 @@ Most of the time, you should use [RSpec](https://github.com/rspec/rspec-rails#fe
 Regression tests should be written for bug fixes to prevent them from recurring
 in the future.
 
-See the [Testing Standards and Style Guidelines](_index.md) page for more
+See the [Testing Standards and Style Guidelines](index.md) page for more
 information on general testing practices at GitLab.
 
 ## Vue.js testing
 
 If you are looking for a guide on Vue component testing, you can jump right away to this [section](../fe_guide/vue.md#testing-vue-components).
 
-Information on testing Vue 3 is contained in [this page](testing_vue3.md).
+Information on testing Vue 3 is contained in [this page](../testing_guide/testing_vue3.md).
 
 ## Jest
 
@@ -42,7 +43,7 @@ See also the issue for [support running Jest tests in browsers](https://gitlab.c
 
 ### Debugging Jest tests
 
-Running `yarn jest-debug` runs Jest in debug mode, allowing you to debug/inspect as described in the [Jest documentation](https://jestjs.io/docs/troubleshooting#tests-are-failing-and-you-don-t-know-why).
+Running `yarn jest-debug` runs Jest in debug mode, allowing you to debug/inspect as described in the [Jest docs](https://jestjs.io/docs/troubleshooting#tests-are-failing-and-you-don-t-know-why).
 
 ### Timeout error
 
@@ -240,7 +241,7 @@ it('exists', () => {
   wrapper.findComponent(FooComponent);
   wrapper.find('input[name=foo]');
   wrapper.find('[data-testid="my-foo-id"]');
-  wrapper.findByTestId('my-foo-id'); // with shallowMountExtended or mountExtended, check below
+  wrapper.findByTestId('my-foo-id'); // with shallowMountExtended or mountExtended – check below
 
   // Bad
   wrapper.find({ ref: 'foo'});
@@ -405,12 +406,9 @@ it('does something', () => {
 
 ### Mocking the current location in Jest
 
-{{< alert type="note" >}}
-
+NOTE:
 The value of `window.location.href` is reset before every test to avoid earlier
 tests affecting later ones.
-
-{{< /alert >}}
 
 If your tests require `window.location.href` to take a particular value, use
 the `setWindowLocation` helper:
@@ -909,13 +907,9 @@ The more challenging part are mocks, which can be used for functions or even dep
 Manual mocks are used to mock modules across the entire Jest environment. This is a very powerful testing tool that helps simplify
 unit testing by mocking out modules that cannot be easily consumed in our test environment.
 
-{{< alert type="warning" >}}
-
-Do not use manual mocks if a mock should not be consistently applied in every spec (that is, it's only needed by a few specs).
-Instead, consider using [`jest.mock(..)`](https://jestjs.io/docs/jest-object#jestmockmodulename-factory-options)
-(or a similar mocking function) in the relevant spec file.
-
-{{< /alert >}}
+> **WARNING:** Do not use manual mocks if a mock should not be consistently applied in every spec (that is, it's only needed by a few specs).
+> Instead, consider using [`jest.mock(..)`](https://jestjs.io/docs/jest-object#jestmockmodulename-factory-options)
+> (or a similar mocking function) in the relevant spec file.
 
 #### Where should you put manual mocks?
 
@@ -1120,11 +1114,8 @@ it.each([
 );
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Only use template literal block if pretty print is not needed for spec output. For example, empty strings, nested objects etc.
-
-{{< /alert >}}
 
 For example, when testing the difference between an empty search string and a non-empty search string, the use of the array block syntax with the pretty print option would be preferred. That way the differences between an empty string (`''`) and a non-empty string (`'search string'`) would be visible in the spec output. Whereas with a template literal block, the empty string would be shown as a space, which could lead to a confusing developer experience.
 
@@ -1233,13 +1224,10 @@ import Subject from '~/feature/the_subject.vue';
 import _Thing from '~/feature/path/to/thing.vue';
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Do not disregard test timeouts. This could be a sign that there's
 actually a production problem. Use this opportunity to analyze the production webpack bundles and
 chunks and confirm that there is not a production issue with the asynchronous imports.
-
-{{< /alert >}}
 
 ## Overview of Frontend Testing Levels
 
@@ -1558,7 +1546,7 @@ it('makes the name look pretty', () => {
 
 When this test runs the first time a fresh `.snap` file will be created. It will look something like this:
 
-```plaintext
+```txt
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`makes the name look pretty`] = `
@@ -1903,12 +1891,9 @@ RSpec.describe 'Pipeline', :js do
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `expect_page_to_have_no_console_errors` will not work on `WEBDRIVER=firefox`. Logs are only captured when
 using the Chrome driver.
-
-{{< /alert >}}
 
 Sometimes, there are known console errors that we want to ignore. To ignore a set of messages, such that the test
 **will not** fail if the message is observed, you can pass an `allow:` parameter to
@@ -1953,4 +1938,4 @@ You are no longer required to manually keeping chromedriver in sync.
 
 ---
 
-[Return to Testing documentation](_index.md)
+[Return to Testing documentation](index.md)

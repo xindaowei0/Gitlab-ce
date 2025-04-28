@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Type hinting overview
 ---
+
+# Type hinting overview
 
 The Frontend codebase of the GitLab project currently does not require nor enforces types. Adding
 type annotations is optional, and we don't currently enforce any type safety in the JavaScript
@@ -89,8 +90,9 @@ Consult [JSDoc official website](https://jsdoc.app/) for more syntax details.
 
 #### Use lower-case names for basic types
 
-Both uppercase and lowercase are acceptable, but in most cases use lower case
-for a primitive or an object: `boolean`, `number`, `string`, `symbol`, or `object`.
+While both uppercase `Boolean` and lowercase `boolean` are acceptable, in most cases when we need a
+primitive or an object — lower case versions are the right choice: `boolean`, `number`, `string`,
+`symbol`, `object`.
 
 ```javascript
 /**
@@ -139,13 +141,10 @@ let wrapper;
 wrapper = shallowMount(/* ... */);
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `import()` is [not a native JSDoc construct](https://github.com/jsdoc/jsdoc/issues/1645), but it is
 recognized by many IDEs and tools. In this case we're aiming for better clarity in the code and
 improved Developer Experience with an IDE.
-
-{{< /alert >}}
 
 #### JSDoc is limited
 
@@ -190,12 +189,12 @@ memory the TS server is allowed to use. To do this, add the following to your `s
 ### Aliases
 
 Our codebase uses many aliases for imports. For example, `import Api from '~/api';` would import a
-`app/assets/javascripts/api.js` file. But IDEs might not know that alias and so might not know the
-type of the `Api`. To fix that for most IDEs, we need to create a
+`app/assets/javascripts/api.js` file. But IDEs might not know that alias and thus might not know the
+type of the `Api`. To fix that for most IDEs — we need to create a
 [`jsconfig.json`](https://code.visualstudio.com/docs/languages/jsconfig) file.
 
 There is a script in the GitLab project that can generate a `jsconfig.json` file based on webpack
-configuration and current environment variables. To generate or update the `jsconfig.json` file,
+configuration and current environment variables. To generate or update the `jsconfig.json` file —
 run from the GitLab project root:
 
 ```shell
@@ -222,7 +221,7 @@ list. But for ATA to work, a globally installed `npm` might be required. IDEs ca
 configuration options to set location of the `npm` executables. Consult your IDE documentation for
 details.
 
-ATA is not guaranteed to work and Lodash is a backbone for many of our utility functions,
-so we have [DefinitelyTyped definitions for Lodash](https://www.npmjs.com/package/@types/lodash)
+Because ATA is not guaranteed to work and Lodash is a backbone for many of our utility functions
+— we have [DefinitelyTyped definitions for Lodash](https://www.npmjs.com/package/@types/lodash)
 explicitly added to our `devDependencies` in the `package.json`. This ensures that everyone gets
 type hints for `lodash`-based functions out of the box.

@@ -25,7 +25,6 @@
 
     > code {
       font-weight: inherit;
-      @apply gl-break-all gl-whitespace-break-spaces;
     }
   }
 
@@ -83,7 +82,7 @@
   // to make room for the summary toggle
   details summary {
     @apply gl-font-bold;
-
+    
     h1, h2, h3, h4, h5, h6 {
       a.anchor {
         @apply -gl-ml-7;
@@ -119,7 +118,7 @@
     @apply gl-heading-1-fixed gl-mt-7 gl-pb-2 gl-border-b;
   }
 
-  h2:not(:where(.crud-header) h2) {
+  h2 {
     @apply gl-heading-2-fixed gl-mt-6 gl-pb-2 gl-border-b;
   }
 
@@ -176,55 +175,6 @@
     margin: 10px 0;
   }
 
-  @keyframes gl-table-shadow {
-    0% {
-      box-shadow:
-        inset -16px 0 14px -14px var(--gl-shadow-color-default),
-        inset 0 0 0 0 var(--gl-shadow-color-default);
-    }
-
-    5% {
-      box-shadow:
-        inset -16px 0 14px -14px var(--gl-shadow-color-default),
-        inset 16px 0 14px -14px var(--gl-shadow-color-default);
-    }
-
-    95% {
-      box-shadow:
-        inset -16px 0 14px -14px var(--gl-shadow-color-default),
-        inset 16px 0 14px -14px var(--gl-shadow-color-default);
-    }
-
-    100% {
-      box-shadow:
-          inset 0 0 0 0 var(--gl-shadow-color-default),
-          inset 16px 0 14px -14px var(--gl-shadow-color-default);
-    }
-  }
-
-  .gl-table-shadow {
-    overflow-x: auto;
-    overflow-y: hidden;
-    animation: gl-table-shadow $gl-easing-out-cubic;
-    animation-timeline: scroll(self inline);
-    // Needs to stay white because we use mix-blend-mode
-    // to make it work in both light and darkmode.
-    background-color: var(--gl-color-neutral-0);
-
-    > table:not(.code) {
-      display: table;
-      overflow-x: initial;
-      mix-blend-mode: multiply;
-      // strech is not available yet, so we have to rely
-      // on the vendor prefixed ones below
-      min-width: strech;
-      /* stylelint-disable-next-line value-no-vendor-prefix */
-      min-width: -webkit-fill-available;
-      /* stylelint-disable-next-line value-no-vendor-prefix */
-      min-width: -moz-available;
-    }
-  }
-
   table:not(.code) {
     margin: 16px 0;
     @apply gl-text-default;
@@ -234,17 +184,18 @@
     overflow-x: auto;
 
     tbody {
-      @apply gl-bg-default;
+      background-color: $white;
+
     }
 
     td,
     th {
-      @apply gl-border;
+      border: 1px solid $border-color;
     }
 
     tr {
       th {
-        @apply gl-border-b;
+        border-bottom: solid 2px $gray-200;
       }
     }
 
@@ -571,14 +522,11 @@
   h4,
   h5,
   h6 {
-    $anchor-offset: 20px;
-
     a.anchor {
-      margin-left: calc(-1 * $anchor-offset);
+      float: left;
+      margin-left: -20px;
       text-decoration: none;
       outline: none;
-      position: absolute;
-      width: $anchor-offset;
 
       &::after {
         @include gl-dark-invert-keep-hue;
@@ -667,8 +615,7 @@
   }
 
   .exampleblock > div:nth-of-type(1) {
-    @apply gl-border;
-    border-width: $gl-border-size-3;
+    border: $gl-border-size-3 solid $border-color;
     border-radius: $gl-border-radius-base;
     padding: $gl-padding-12 $gl-padding-24;
 
@@ -784,7 +731,9 @@ pre {
   font-size: $gl-font-size;
   word-break: break-all;
   word-wrap: break-word;
-  @apply gl-text-default gl-bg-subtle gl-border;
+  @apply gl-text-default;
+  background-color: $gray-10;
+  border: 1px solid $gray-100;
   border-radius: $border-radius-small;
 
   // Select only code elements that will have the copy code button
@@ -844,11 +793,11 @@ h4 {
 }
 
 .idiff.deletion {
-  background: var(--code-old-inline-diff-background-color, $line-removed-dark);
+  background: $line-removed-dark;
 }
 
 .idiff.addition {
-  background: var(--code-new-inline-diff-background-color, $line-added-dark);
+  background: $line-added-dark;
 }
 
 /**
@@ -883,7 +832,7 @@ wbr {
     content: '';
     width: 16rem;
     max-width: 100%;
-    @apply gl-border-t;
+    border-top: 1px solid $border-color;
     position: absolute;
     top: 0;
     left: 0;

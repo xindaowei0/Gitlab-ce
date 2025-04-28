@@ -2,21 +2,16 @@
 stage: Fulfillment
 group: Utilization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: License API
 ---
 
-{{< details >}}
+# License
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-{{< /details >}}
-
-Use this API to interact with license endpoints. For more information, see [activate GitLab EE with a license file or key](../administration/license_file.md).
-
-Prerequisites:
-
-- You must have administrator access to the instance.
+To interact with license endpoints, you need to authenticate yourself as an
+administrator.
 
 ## Retrieve information about the current license
 
@@ -275,7 +270,7 @@ curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
 
 Example response:
 
-```plaintext
+```csv
 License Key,"eyJkYXRhIjoib1EwRWZXU3RobDY2Yl=
 "
 Email,user@example.com

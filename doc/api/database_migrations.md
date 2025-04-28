@@ -2,27 +2,19 @@
 stage: Data Access
 group: Database Frameworks
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Database migrations API
 ---
 
-{{< details >}}
+# Database migrations API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123408) in GitLab 16.2.
 
-{{< history >}}
+This API is for managing database migrations used in the development of GitLab.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123408) in GitLab 16.2.
-
-{{< /history >}}
-
-Use this API to manage GitLab database migrations.
-
-Prerequisites:
-
-- You must have administrator access to the instance.
+All methods require administrator authorization.
 
 ## Mark a migration as successful
 

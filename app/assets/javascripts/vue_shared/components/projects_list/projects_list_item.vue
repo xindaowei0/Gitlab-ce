@@ -1,23 +1,23 @@
 <script>
-import { GlIcon, GlBadge, GlTooltip } from '@gitlab/ui';
+import { GlIcon, GlBadge, GlTooltipDirective } from '@gitlab/ui';
 
 import {
   renderDeleteSuccessToast,
   deleteParams,
-} from 'ee_else_ce/vue_shared/components/projects_list/utils';
-import ProjectListItemDescription from '~/vue_shared/components/projects_list/project_list_item_description.vue';
+} from 'ee_else_ce/vue_shared/components/resource_lists/utils';
+import ProjectListItemDescription from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_description.vue';
 import ProjectListItemActions from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_actions.vue';
-import ProjectListItemInactiveBadge from '~/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
+import ProjectListItemInactiveBadge from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
 import { VISIBILITY_TYPE_ICON, PROJECT_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { FEATURABLE_ENABLED } from '~/featurable/constants';
-import { __, s__, n__, sprintf } from '~/locale';
+import { __, s__ } from '~/locale';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import {
-  TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
+  TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import { deleteProject } from '~/rest_api';
 import { createAlert } from '~/alert';
@@ -44,7 +44,6 @@ export default {
   components: {
     GlIcon,
     GlBadge,
-    GlTooltip,
     ListItem,
     ListItemStat,
     DeleteModal,
@@ -57,6 +56,9 @@ export default {
       import(
         'ee_component/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue'
       ),
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   props: {
     /**
@@ -93,17 +95,12 @@ export default {
       required: false,
       default: false,
     },
-    listItemClass: {
-      type: [String, Array, Object],
-      required: false,
-      default: '',
-    },
     timestampType: {
       type: String,
       required: false,
       default: TIMESTAMP_TYPE_CREATED_AT,
       validator(value) {
-        return TIMESTAMP_TYPES.includes(value);
+        return [TIMESTAMP_TYPE_CREATED_AT, TIMESTAMP_TYPE_UPDATED_AT].includes(value);
       },
     },
   },
@@ -122,9 +119,6 @@ export default {
     },
     visibilityTooltip() {
       return PROJECT_VISIBILITY_TYPE[this.visibility];
-    },
-    visibilityTooltipTarget() {
-      return this.$refs?.visibilityIcon?.$el;
     },
     accessLevel() {
       return this.project.accessLevel?.integerValue;
@@ -201,49 +195,6 @@ export default {
     pipelineStatus() {
       return this.project.pipeline?.detailedStatus;
     },
-    dataTestid() {
-      return `projects-list-item-${this.project.id}`;
-    },
-    starA11yText() {
-      return sprintf(
-        n__(
-          '%{project} has %{number} star',
-          '%{project} has %{number} stars',
-          this.project.starCount,
-        ),
-        { project: this.project.avatarLabel, number: this.starCount },
-      );
-    },
-    forkA11yText() {
-      return sprintf(
-        n__(
-          '%{project} has %{number} fork',
-          '%{project} has %{number} forks',
-          this.project.forksCount,
-        ),
-        { project: this.project.avatarLabel, number: this.forksCount },
-      );
-    },
-    mrA11yText() {
-      return sprintf(
-        n__(
-          '%{project} has %{number} open merge request',
-          '%{project} has %{number} open merge requests',
-          this.project.openMergeRequestsCount,
-        ),
-        { project: this.project.avatarLabel, number: this.openMergeRequestsCount },
-      );
-    },
-    openIssueA11yText() {
-      return sprintf(
-        n__(
-          '%{project} has %{number} open issue',
-          '%{project} has %{number} open issues',
-          this.project.openIssuesCount,
-        ),
-        { project: this.project.avatarLabel, number: this.openIssuesCount },
-      );
-    },
   },
   methods: {
     onActionDelete() {
@@ -262,9 +213,6 @@ export default {
         this.isDeleteLoading = false;
       }
     },
-    onVisibilityTooltipShown() {
-      this.$emit('hover-visibility', this.visibility);
-    },
   },
 };
 </script>
@@ -274,18 +222,15 @@ export default {
     :resource="project"
     :show-icon="showProjectIcon"
     icon-name="project"
-    :list-item-class="listItemClass"
     :timestamp-type="timestampType"
-    :data-testid="dataTestid"
-    content-testid="project-content"
   >
     <template #avatar-meta>
-      <template v-if="visibility">
-        <gl-icon ref="visibilityIcon" :name="visibilityIcon" variant="subtle" />
-        <gl-tooltip :target="() => visibilityTooltipTarget" @shown="onVisibilityTooltipShown">{{
-          visibilityTooltip
-        }}</gl-tooltip>
-      </template>
+      <gl-icon
+        v-if="visibility"
+        v-gl-tooltip="visibilityTooltip"
+        :name="visibilityIcon"
+        variant="subtle"
+      />
       <gl-badge
         v-if="project.isCatalogResource"
         icon="catalog-checkmark"
@@ -294,19 +239,14 @@ export default {
         :href="project.exploreCatalogPath"
         >{{ $options.i18n.ciCatalogBadge }}</gl-badge
       >
-      <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="user-access-role">{{
+      <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="access-level-badge">{{
         accessLevelLabel
       }}</gl-badge>
     </template>
 
     <template #avatar-default>
       <project-list-item-description :project="project" />
-      <topic-badges
-        v-if="hasTopics"
-        :topics="project.topics"
-        class="gl-mt-3"
-        data-testid="project-topics"
-      />
+      <topic-badges v-if="hasTopics" :topics="project.topics" class="gl-mt-3" />
     </template>
 
     <template #stats>
@@ -315,45 +255,33 @@ export default {
       <list-item-stat
         :href="starsHref"
         :tooltip-text="$options.i18n.stars"
-        :a11y-text="starA11yText"
         icon-name="star-o"
         :stat="starCount"
         data-testid="stars-btn"
-        @hover="$emit('hover-stat', 'stars-count')"
-        @click="$emit('click-stat', 'stars-count')"
       />
       <list-item-stat
         v-if="isForkingEnabled"
         :href="forksHref"
         :tooltip-text="$options.i18n.forks"
-        :a11y-text="forkA11yText"
         icon-name="fork"
         :stat="forksCount"
         data-testid="forks-btn"
-        @hover="$emit('hover-stat', 'forks-count')"
-        @click="$emit('click-stat', 'forks-count')"
       />
       <list-item-stat
         v-if="isMergeRequestsEnabled"
         :href="mergeRequestsHref"
         :tooltip-text="$options.i18n.mergeRequests"
-        :a11y-text="mrA11yText"
         icon-name="merge-request"
         :stat="openMergeRequestsCount"
         data-testid="mrs-btn"
-        @hover="$emit('hover-stat', 'mrs-count')"
-        @click="$emit('click-stat', 'mrs-count')"
       />
       <list-item-stat
         v-if="isIssuesEnabled"
         :href="issuesHref"
         :tooltip-text="$options.i18n.issues"
-        :a11y-text="openIssueA11yText"
         icon-name="issues"
         :stat="openIssuesCount"
         data-testid="issues-btn"
-        @hover="$emit('hover-stat', 'issues-count')"
-        @click="$emit('click-stat', 'issues-count')"
       />
     </template>
 
@@ -369,8 +297,7 @@ export default {
       <delete-modal
         v-if="hasActionDelete"
         v-model="isDeleteModalVisible"
-        :confirm-phrase="project.fullPath"
-        :name-with-namespace="project.nameWithNamespace"
+        :confirm-phrase="project.name"
         :is-fork="project.isForked"
         :confirm-loading="isDeleteLoading"
         :merge-requests-count="openMergeRequestsCount"

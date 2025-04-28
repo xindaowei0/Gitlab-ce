@@ -174,12 +174,6 @@ module API
         optional :format, type: String, desc: 'The archive format', documentation: { example: 'tar.gz' }
         optional :path, type: String,
           desc: 'Subfolder of the repository to be downloaded', documentation: { example: 'files/archives' }
-        optional :include_lfs_blobs, type: Boolean, default: true,
-          desc: 'Used to exclude LFS objects from archive'
-        optional :exclude_paths, type: Array[String],
-          coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce,
-          default: [],
-          desc: 'Comma-separated list of paths to exclude from the archive'
       end
       get ':id/repository/archive', requirements: { format: Gitlab::PathRegex.archive_formats_regex } do
         check_archive_rate_limit!(current_user, user_project) do
@@ -188,7 +182,7 @@ module API
 
         not_acceptable! if Gitlab::HotlinkingDetector.intercept_hotlinking?(request)
 
-        send_git_archive user_project.repository, ref: params[:sha], format: params[:format], append_sha: true, path: params[:path], include_lfs_blobs: params[:include_lfs_blobs], exclude_paths: params[:exclude_paths]
+        send_git_archive user_project.repository, ref: params[:sha], format: params[:format], append_sha: true, path: params[:path]
       rescue StandardError
         not_found!('File')
       end
@@ -229,35 +223,6 @@ module API
             not_found!("Ref")
           end
         end
-      end
-
-      desc 'Get repository health' do
-        success Entities::RepositoryHealth
-      end
-      params do
-        optional :generate, type: Boolean, default: false, desc: 'Triggers a new health report to be generated'
-      end
-      get ':id/repository/health', urgency: :low do
-        unless Feature.enabled?(:project_repositories_health, user_project)
-          not_found!
-        end
-
-        authorize! :admin_project, user_project
-
-        generate = params[:generate] || false
-        if generate
-          check_rate_limit!(:project_repositories_health, scope: [user_project]) do
-            render_api_error!({ error: 'Repository health has been requested too many times. Try again later.' }, 429)
-          end
-        end
-
-        health = user_project.repository.health(generate)
-
-        if health.nil?
-          not_found!
-        end
-
-        present health, with: Entities::RepositoryHealth
       end
 
       desc 'Get repository contributors' do
@@ -322,8 +287,6 @@ module API
           desc: "The file path to the configuration file as stored in the project's Git repository. Defaults to '.gitlab/changelog_config.yml'"
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_releases,
-        allow_public_access_for_enabled_project_features: :repository
       get ':id/repository/changelog' do
         check_rate_limit!(:project_repositories_changelog, scope: [current_user, user_project]) do
           render_api_error!({ error: 'This changelog has been requested too many times. Try again later.' }, 429)

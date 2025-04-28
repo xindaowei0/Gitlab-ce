@@ -76,7 +76,6 @@ export default {
         {
           key: 'name',
           label: __('Kubernetes cluster'),
-          isRowHeader: true,
           tdClass,
         },
         {
@@ -253,7 +252,7 @@ export default {
             class="gl-flex gl-h-6 gl-w-6 gl-items-center"
           />
 
-          <gl-link :href="item.path" class="gl-px-3 gl-font-normal">
+          <gl-link :href="item.path" class="gl-px-3">
             {{ item.name }}
           </gl-link>
 

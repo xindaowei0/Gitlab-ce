@@ -35,7 +35,6 @@ query getIssues(
   $createdBefore: Time
   $closedAfter: Time
   $closedBefore: Time
-  $subscribed: SubscriptionStatus
 ) {
   group(fullPath: $fullPath) @skip(if: $isProject) @persist {
     id
@@ -68,7 +67,6 @@ query getIssues(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       __persist
       pageInfo {
@@ -113,7 +111,6 @@ query getIssues(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       __persist
       pageInfo {

@@ -1,22 +1,16 @@
 import { shallowMount } from '@vue/test-utils';
-import Vue, { nextTick } from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+import { nextTick } from 'vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import { sprintf } from '~/locale';
 import { createAlert } from '~/alert';
 import DiffLineNoteForm from '~/diffs/components/diff_line_note_form.vue';
+import store from '~/mr_notes/stores';
 import NoteForm from '~/notes/components/note_form.vue';
 import MultilineCommentForm from '~/notes/components/multiline_comment_form.vue';
 import { clearDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { noteableDataMock } from 'jest/notes/mock_data';
 import { SOMETHING_WENT_WRONG, SAVING_THE_COMMENT_FAILED } from '~/diffs/i18n';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useBatchComments } from '~/batch_comments/store';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
 import { getDiffFileMock } from '../mock_data/diff_file';
 
 jest.mock('~/lib/utils/autosave');
@@ -24,15 +18,26 @@ jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/mr_notes/stores', () => jest.requireActual('helpers/mocks/mr_notes/stores'));
 jest.mock('~/alert');
 
-Vue.use(PiniaVuePlugin);
-
 describe('DiffLineNoteForm', () => {
   let wrapper;
-  let pinia;
   let diffFile;
   let diffLines;
 
+  beforeEach(() => {
+    store.reset();
+
+    diffFile = getDiffFileMock();
+    diffLines = diffFile.highlighted_diff_lines;
+
+    store.state.notes.noteableData = noteableDataMock;
+
+    store.getters.isLoggedIn = jest.fn().mockReturnValue(true);
+    store.getters['diffs/getDiffFileByHash'] = jest.fn().mockReturnValue(diffFile);
+  });
+
   const createComponent = ({ props } = {}) => {
+    wrapper?.destroy();
+
     const propsData = {
       diffFileHash: diffFile.file_hash,
       diffLines,
@@ -43,8 +48,10 @@ describe('DiffLineNoteForm', () => {
     };
 
     wrapper = shallowMount(DiffLineNoteForm, {
+      mocks: {
+        $store: store,
+      },
       propsData,
-      pinia,
     });
   };
 
@@ -52,16 +59,6 @@ describe('DiffLineNoteForm', () => {
   const findCommentForm = () => wrapper.findComponent(MultilineCommentForm);
 
   beforeEach(() => {
-    diffFile = getDiffFileMock();
-    diffLines = diffFile.highlighted_diff_lines;
-
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs().diffFiles = [diffFile];
-    useLegacyDiffs().saveDiffDiscussion.mockResolvedValue();
-    useNotes().userData = { id: 1 };
-    useNotes().noteableData = noteableDataMock;
-    useBatchComments().saveDraft.mockResolvedValue();
-    useMrNotes();
     createComponent();
   });
 
@@ -116,7 +113,7 @@ describe('DiffLineNoteForm', () => {
         expect(confirmAction).toHaveBeenCalled();
         await nextTick();
 
-        expect(useLegacyDiffs().cancelCommentForm).toHaveBeenCalledWith({
+        expect(store.dispatch).toHaveBeenCalledWith('diffs/cancelCommentForm', {
           lineCode: diffLines[1].line_code,
           fileHash: diffFile.file_hash,
         });
@@ -159,7 +156,7 @@ describe('DiffLineNoteForm', () => {
 
   describe('saving note', () => {
     beforeEach(() => {
-      useNotes().noteableData.merge_params = {};
+      store.getters.noteableType = 'merge-request';
     });
 
     it('should save original line', async () => {
@@ -181,19 +178,19 @@ describe('DiffLineNoteForm', () => {
       const noteBody = 'note body';
       await findNoteForm().vm.$emit('handleFormUpdate', noteBody);
 
-      expect(useLegacyDiffs().saveDiffDiscussion).toHaveBeenCalledWith({
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/saveDiffDiscussion', {
         note: noteBody,
         formData: {
           noteableData: noteableDataMock,
-          noteableType: useNotes().noteableType,
+          noteableType: store.getters.noteableType,
           noteTargetLine: diffLines[1],
-          diffViewType: useLegacyDiffs().diffViewType,
+          diffViewType: store.state.diffs.diffViewType,
           diffFile,
           linePosition: '',
           lineRange,
         },
       });
-      expect(useLegacyDiffs().cancelCommentForm).toHaveBeenCalledWith({
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/cancelCommentForm', {
         lineCode: diffLines[1].line_code,
         fileHash: diffFile.file_hash,
       });
@@ -201,19 +198,19 @@ describe('DiffLineNoteForm', () => {
 
     it('should save selected line from the store', async () => {
       const lineCode = 'test';
-      useNotes().selectedCommentPosition = { start: { line_code: lineCode } };
+      store.state.notes.selectedCommentPosition = { start: { line_code: lineCode } };
       createComponent();
       const noteBody = 'note body';
 
       await findNoteForm().vm.$emit('handleFormUpdate', noteBody);
 
-      expect(useLegacyDiffs().saveDiffDiscussion).toHaveBeenCalledWith({
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/saveDiffDiscussion', {
         note: noteBody,
         formData: {
           noteableData: noteableDataMock,
-          noteableType: useNotes().noteableType,
+          noteableType: store.getters.noteableType,
           noteTargetLine: diffLines[1],
-          diffViewType: useLegacyDiffs().diffViewType,
+          diffViewType: store.state.diffs.diffViewType,
           diffFile,
           linePosition: '',
           lineRange: {
@@ -232,7 +229,7 @@ describe('DiffLineNoteForm', () => {
           },
         },
       });
-      expect(useLegacyDiffs().cancelCommentForm).toHaveBeenCalledWith({
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/cancelCommentForm', {
         lineCode: diffLines[1].line_code,
         fileHash: diffFile.file_hash,
       });
@@ -249,7 +246,7 @@ describe('DiffLineNoteForm', () => {
         ${'without server error'} | ${null}                          | ${SOMETHING_WENT_WRONG}
       `('$scenario', ({ serverError, message }) => {
         beforeEach(async () => {
-          useLegacyDiffs().saveDiffDiscussion.mockRejectedValue({ response: serverError });
+          store.dispatch.mockRejectedValue({ response: serverError });
 
           createComponent();
 

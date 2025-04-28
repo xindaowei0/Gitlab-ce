@@ -10,17 +10,9 @@ module Gitlab
 
         SNOWPLOW_NAMESPACE = 'gl'
 
-        def initialize
-          @event_eligibility_checker = Gitlab::Tracking::EventEligibilityChecker.new
-
-          return if batching_disabled?
-
-          Kernel.at_exit { tracker.flush(async: false) }
-        end
-
         override :event
         def event(category, action, label: nil, property: nil, value: nil, context: nil)
-          return unless @event_eligibility_checker.eligible?(action)
+          return unless enabled?
 
           tracker.track_struct_event(
             category: category,
@@ -34,24 +26,16 @@ module Gitlab
           increment_total_events_counter
         end
 
-        def emit_event_payload(payload)
-          # Using #input as the tracker doesn't have an option to track using a json object
-          # https://snowplow.github.io/snowplow-ruby-tracker/SnowplowTracker/Emitter.html#input-instance_method
-          emitter.input(payload)
-        end
-
-        def frontend_client_options(group)
+        def options(group)
           additional_features = Feature.enabled?(:additional_snowplow_tracking, group, type: :ops)
-
-          # Using camel case as these keys will be used only in JavaScript
           {
             namespace: SNOWPLOW_NAMESPACE,
             hostname: hostname,
-            cookieDomain: cookie_domain,
-            appId: app_id,
-            formTracking: additional_features,
-            linkClickTracking: additional_features
-          }
+            cookie_domain: cookie_domain,
+            app_id: app_id,
+            form_tracking: additional_features,
+            link_click_tracking: additional_features
+          }.transform_keys! { |key| key.to_s.camelize(:lower).to_sym }
         end
 
         def enabled?
@@ -86,25 +70,14 @@ module Gitlab
         end
 
         def emitter
-          @emitter ||= SnowplowTracker::AsyncEmitter.new(
+          SnowplowTracker::AsyncEmitter.new(
             endpoint: hostname,
-            options: emitter_options
+            options: {
+              protocol: protocol,
+              on_success: method(:increment_successful_events_emissions),
+              on_failure: method(:failure_callback)
+            }
           )
-        end
-
-        def emitter_options
-          {
-            protocol: protocol,
-            on_success: method(:increment_successful_events_emissions),
-            on_failure: method(:failure_callback),
-            method: 'post',
-            buffer_size: batching_disabled? ? 1 : 10
-          }
-        end
-
-        def batching_disabled?
-          # disable batching to make local development and testing easier
-          Rails.env.development? || Rails.env.test?
         end
 
         def failure_callback(success_count, failures)

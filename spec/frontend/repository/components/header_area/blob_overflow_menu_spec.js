@@ -1,227 +1,184 @@
-import Vue, { nextTick } from 'vue';
-import VueApollo from 'vue-apollo';
-import { GlDisclosureDropdown } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import createMockApollo from 'helpers/mock_apollo_helper';
-import waitForPromises from 'helpers/wait_for_promises';
-import { isLoggedIn } from '~/lib/utils/common_utils';
-import { createAlert } from '~/alert';
-import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
+import { GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/ui';
 import BlobOverflowMenu from '~/repository/components/header_area/blob_overflow_menu.vue';
-import BlobDefaultActionsGroup from '~/repository/components/header_area/blob_default_actions_group.vue';
-import BlobRepositoryActionsGroup from '~/repository/components/header_area/blob_repository_actions_group.vue';
-import BlobButtonGroup from 'ee_else_ce/repository/components/header_area/blob_button_group.vue';
-import BlobDeleteFileGroup from '~/repository/components/header_area/blob_delete_file_group.vue';
-import createRouter from '~/repository/router';
-import { projectMock, blobControlsDataMock, refMock } from 'ee_else_ce_jest/repository/mock_data';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
-Vue.use(VueApollo);
-jest.mock('~/alert');
-jest.mock('~/lib/utils/common_utils', () => ({
-  isLoggedIn: jest.fn().mockReturnValue(true),
-}));
+const Blob = {
+  binary: false,
+  name: 'dummy.md',
+  path: 'foo/bar/dummy.md',
+  rawPath: 'https://testing.com/flightjs/flight/snippets/51/raw',
+  size: 75,
+  simpleViewer: {
+    collapsed: false,
+    loadingPartialName: 'loading',
+    renderError: null,
+    tooLarge: false,
+    type: 'simple',
+    fileType: 'text',
+  },
+  richViewer: {
+    collapsed: false,
+    loadingPartialName: 'loading',
+    renderError: null,
+    tooLarge: false,
+    type: 'rich',
+    fileType: 'markdown',
+  },
+  ideEditPath: 'ide/edit',
+  editBlobPath: 'edit/blob',
+  gitpodBlobUrl: 'gitpod/blob/url',
+  pipelineEditorPath: 'pipeline/editor/path',
+};
+
+const mockEnvironmentName = 'my.testing.environment';
+const mockEnvironmentPath = 'https://my.testing.environment';
 
 describe('Blob Overflow Menu', () => {
-  let router;
   let wrapper;
-  let fakeApollo;
 
-  const projectPath = '/some/project';
+  const blobHash = 'foo-bar';
 
-  const projectInfoQuerySuccessResolver = jest
-    .fn()
-    .mockResolvedValue({ data: { project: projectMock } });
-  const projectInfoQueryErrorResolver = jest.fn().mockRejectedValue(new Error('Request failed'));
-
-  const createComponent = async ({
-    propsData = {},
-    projectInfoResolver = projectInfoQuerySuccessResolver,
-    provide = {},
-    routerOverride = {},
-  } = {}) => {
-    fakeApollo = createMockApollo([[projectInfoQuery, projectInfoResolver]]);
-    router = createRouter(projectPath, refMock);
-
-    await router.push({
-      name: 'blobPathDecoded',
-      params: { path: '/some/file.js' },
-      ...routerOverride,
-    });
-
+  function createComponent(propsData = {}, provided = {}) {
     wrapper = shallowMountExtended(BlobOverflowMenu, {
-      router,
-      apolloProvider: fakeApollo,
       provide: {
-        blobInfo: blobControlsDataMock.repository.blobs.nodes[0],
-        currentRef: refMock,
-        rootRef: 'main',
-        ...provide,
+        blobHash,
+        ...provided,
       },
       propsData: {
-        projectPath,
-        userPermissions: blobControlsDataMock.userPermissions,
+        rawPath: Blob.rawPath,
         ...propsData,
       },
       stub: {
         GlDisclosureDropdown,
+        GlDisclosureDropdownItem,
       },
     });
-    await waitForPromises();
-  };
+  }
 
-  const findBlobActionsDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
-  const findBlobDefaultActionsGroup = () => wrapper.findComponent(BlobDefaultActionsGroup);
-  const findBlobButtonGroup = () => wrapper.findComponent(BlobButtonGroup);
-  const findBlobRepositoryActionsGroup = () => wrapper.findComponent(BlobRepositoryActionsGroup);
-  const findBlobDeleteFileGroup = () => wrapper.findComponent(BlobDeleteFileGroup);
-
-  beforeEach(async () => {
-    createAlert.mockClear();
-    await createComponent();
-  });
-
-  afterEach(() => {
-    fakeApollo = null;
-  });
-
-  it('renders blob actions dropdown', () => {
-    expect(findBlobActionsDropdown().exists()).toBe(true);
-    expect(findBlobActionsDropdown().props('toggleText')).toBe('File actions');
-  });
-
-  it('creates an alert with the correct message, when projectInfo query fails', async () => {
-    await createComponent({ projectInfoResolver: projectInfoQueryErrorResolver });
-
-    expect(createAlert).toHaveBeenCalledWith({
-      message: 'An error occurred while fetching lock information, please try again.',
+  const findDefaultBlobActions = () => wrapper.findByTestId('default-actions-container');
+  const findDropdownItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
+  const findDropdownItemWithText = (text) =>
+    findDropdownItems().wrappers.find((x) => {
+      return x.props('item').text === text;
     });
-  });
+  const findCopyFileContentItem = () => findDropdownItems().at(0);
+  const findViewRawItem = () => findDropdownItems().at(1);
+  const findDownloadItem = () => findDropdownItems().at(2);
+  const findEnvironmentItem = () => findDropdownItems().at(3);
 
-  describe('active viewer based on plain attribute and blob.richViewer', () => {
-    const { richViewer } = blobControlsDataMock.repository.blobs.nodes[0];
-
-    it.each`
-      plain  | richViewerValue | activeViewerType
-      ${'0'} | ${richViewer}   | ${RICH_BLOB_VIEWER}
-      ${'1'} | ${richViewer}   | ${SIMPLE_BLOB_VIEWER}
-      ${'0'} | ${null}         | ${SIMPLE_BLOB_VIEWER}
-      ${'1'} | ${null}         | ${SIMPLE_BLOB_VIEWER}
-    `(
-      'activeViewerType is `$activeViewerType` when plain is $plain and richViewer is $richViewerValue',
-      async ({ plain, richViewerValue, activeViewerType }) => {
-        await createComponent({
-          provide: {
-            blobInfo: {
-              ...blobControlsDataMock.repository.blobs.nodes[0],
-              richViewer: richViewerValue,
-            },
-          },
-        });
-
-        await router.replace({ query: { plain } });
-        await nextTick();
-
-        expect(findBlobDefaultActionsGroup().props('activeViewerType')).toBe(activeViewerType);
-      },
-    );
+  beforeEach(() => {
+    createComponent();
   });
 
   describe('Default blob actions', () => {
-    it('renders BlobDefaultActionsGroup component', () => {
-      expect(findBlobDefaultActionsGroup().exists()).toBe(true);
+    it('renders component', () => {
+      expect(findDefaultBlobActions().exists()).toBe(true);
+    });
+
+    describe('Copy file contents', () => {
+      it('renders "Copy file contents" button as enabled if the viewer is Simple', () => {
+        expect(findCopyFileContentItem().props('item')).toMatchObject({
+          extraAttrs: { disabled: false },
+        });
+      });
+
+      it('renders "Copy file contents" button as disabled if the viewer is Rich', () => {
+        createComponent({
+          activeViewer: 'rich',
+        });
+
+        expect(findCopyFileContentItem().props('item')).toMatchObject({
+          extraAttrs: { disabled: true },
+        });
+      });
+
+      it('does not render the copy button if a rendering error is set', () => {
+        createComponent({
+          hasRenderError: true,
+        });
+
+        expect(findDropdownItemWithText('Copy file contents')).toBeUndefined();
+      });
+    });
+
+    describe('Open raw', () => {
+      it('renders with correct props', () => {
+        expect(findViewRawItem().props('item')).toMatchObject({
+          href: Blob.rawPath,
+        });
+      });
+    });
+
+    describe('Download', () => {
+      it('renders with correct props', () => {
+        expect(findDownloadItem().props('item')).toMatchObject({
+          href: `${Blob.rawPath}?inline=false`,
+        });
+      });
+    });
+
+    it('does not render the copy and view raw button if isBinary is set to true', () => {
+      createComponent({ isBinary: true });
+
+      expect(findDropdownItemWithText('Copy file contents')).toBeUndefined();
+      expect(findDropdownItemWithText('Open raw')).toBeUndefined();
+    });
+
+    it('does not render the download button if canDownloadCode is set to false', () => {
+      createComponent({}, { canDownloadCode: false });
+
+      expect(findDropdownItemWithText('Download')).toBeUndefined();
+    });
+
+    describe('View on environment', () => {
+      describe.each`
+        environmentName        | environmentPath        | isVisible
+        ${null}                | ${null}                | ${undefined}
+        ${null}                | ${mockEnvironmentPath} | ${undefined}
+        ${mockEnvironmentName} | ${null}                | ${undefined}
+        ${mockEnvironmentName} | ${mockEnvironmentPath} | ${expect.any(Object)}
+      `(
+        'when environmentName is $environmentName and environmentPath is $environmentPath',
+        ({ environmentName, environmentPath, isVisible }) => {
+          it(`${isVisible ? 'renders' : 'does not render'} the button`, () => {
+            createComponent({ environmentName, environmentPath });
+
+            expect(findDropdownItemWithText(`View on ${environmentName}`)).toEqual(isVisible);
+          });
+        },
+      );
+
+      it('renders the correct props', () => {
+        createComponent({
+          environmentName: mockEnvironmentName,
+          environmentPath: mockEnvironmentPath,
+        });
+
+        expect(findEnvironmentItem().props('item')).toMatchObject({
+          text: `View on ${mockEnvironmentName}`,
+          href: mockEnvironmentPath,
+        });
+      });
     });
 
     describe('events', () => {
-      it('proxy copy event when overrideCopy is true', async () => {
-        await createComponent({
-          propsData: {
-            overrideCopy: true,
-          },
+      it('emits copy event when overrideCopy is true', () => {
+        createComponent({
+          overrideCopy: true,
         });
 
-        findBlobDefaultActionsGroup().vm.$emit('copy');
+        findCopyFileContentItem().vm.$emit('action');
         expect(wrapper.emitted('copy')).toHaveLength(1);
       });
 
-      it('does not proxy copy event when overrideCopy is false', () => {
+      it('does not emit copy event when overrideCopy is false', () => {
         createComponent({
-          propsData: {
-            overrideCopy: false,
-          },
+          overrideCopy: false,
         });
 
-        findBlobDefaultActionsGroup().vm.$emit('copy');
+        findCopyFileContentItem().vm.$emit('action');
         expect(wrapper.emitted('copy')).toBeUndefined();
       });
-
-      it('proxy showForkSuggestion event from BlobButtonGRoup', () => {
-        findBlobButtonGroup().vm.$emit('showForkSuggestion');
-        expect(wrapper.emitted('showForkSuggestion')).toHaveLength(1);
-      });
-
-      it('proxy showForkSuggestion event from BlobDeleteFileGRoup', () => {
-        findBlobDeleteFileGroup().vm.$emit('showForkSuggestion');
-        expect(wrapper.emitted('showForkSuggestion')).toHaveLength(1);
-      });
-    });
-  });
-
-  describe('Blob Button Group', () => {
-    it('renders component', () => {
-      expect(findBlobButtonGroup().exists()).toBe(true);
-    });
-
-    it('does not render when blob is archived', async () => {
-      await createComponent({
-        provide: {
-          blobInfo: {
-            ...blobControlsDataMock.repository.blobs.nodes[0],
-            archived: true,
-          },
-        },
-      });
-
-      expect(findBlobButtonGroup().exists()).toBe(false);
-    });
-
-    it('does not render when user is not logged in', async () => {
-      isLoggedIn.mockImplementationOnce(() => false);
-      await createComponent();
-
-      expect(findBlobButtonGroup().exists()).toBe(false);
-    });
-  });
-
-  describe('Blob Delete File Group', () => {
-    it('renders when blob is not archived, and user is logged in', () => {
-      expect(findBlobDeleteFileGroup().exists()).toBe(true);
-    });
-
-    it('does not render when blob is archived', async () => {
-      await createComponent({
-        provide: {
-          blobInfo: {
-            ...blobControlsDataMock.repository.blobs.nodes[0],
-            archived: true,
-          },
-        },
-      });
-
-      expect(findBlobDeleteFileGroup().exists()).toBe(false);
-    });
-
-    it('does not render when user is not logged in', async () => {
-      isLoggedIn.mockImplementationOnce(() => false);
-      await createComponent();
-
-      expect(findBlobDeleteFileGroup().exists()).toBe(false);
-    });
-  });
-
-  describe('Blob Repository Actions Group', () => {
-    it('renders component', () => {
-      expect(findBlobRepositoryActionsGroup().exists()).toBe(true);
     });
   });
 });

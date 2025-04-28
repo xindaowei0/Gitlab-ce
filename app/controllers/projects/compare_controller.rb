@@ -7,7 +7,6 @@ class Projects::CompareController < Projects::ApplicationController
   include DiffHelper
   include RendersCommits
   include CompareHelper
-  include RapidDiffs::Resource
 
   # Authorize
   before_action :require_non_empty_project
@@ -35,11 +34,7 @@ class Projects::CompareController < Projects::ApplicationController
   def show
     apply_diff_view_cookie!
 
-    respond_to do |format|
-      format.html do
-        render locals: { pagination_params: params.permit(:page) }
-      end
-    end
+    render locals: { pagination_params: params.permit(:page) }
   end
 
   def diff_for_path
@@ -78,14 +73,7 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   def rapid_diffs
-    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :wip)
-
-    @show_whitespace_default = current_user.nil? || current_user.show_whitespace_in_diffs
-    @reload_stream_url = diffs_stream_namespace_project_compare_index_path(**compare_params)
-    @diff_files_endpoint = diff_files_metadata_namespace_project_compare_index_path(**compare_params)
-    @diffs_stats_endpoint = diffs_stats_namespace_project_compare_index_path(**compare_params)
-    @update_current_user_path = expose_path(api_v4_user_preferences_path)
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
     show
   end
@@ -93,11 +81,16 @@ class Projects::CompareController < Projects::ApplicationController
   private
 
   def build_from_to_vars
-    {
+    from_to_vars = {
       from: compare_params[:from].presence,
-      to: compare_params[:to].presence,
-      from_project_id: compare_params[:from_project_id].presence
+      to: compare_params[:to].presence
     }
+
+    if compare_params[:from_project_id] != compare_params[:to_project_id]
+      from_to_vars[:from_project_id] = compare_params[:from_project_id].presence
+    end
+
+    from_to_vars
   end
 
   def validate_refs!
@@ -202,9 +195,5 @@ class Projects::CompareController < Projects::ApplicationController
 
   def compare_params
     @compare_params ||= params.permit(:from, :to, :from_project_id, :straight, :to_project_id)
-  end
-
-  def diffs_resource
-    compare&.diffs(diff_options)
   end
 end

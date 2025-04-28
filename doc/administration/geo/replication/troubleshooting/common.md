@@ -1,16 +1,14 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting common Geo errors
 ---
 
-{{< details >}}
+# Troubleshooting common Geo errors
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 ## Basic troubleshooting
 
@@ -34,15 +32,15 @@ to help identify if something is wrong:
 - Is the secondary site's tracking database configured?
 - Is the secondary site's tracking database connected?
 - Is the secondary site's tracking database up-to-date?
-- Is the secondary site's status less than 1 hour old?
+- Is the secondary site's status less than 10 minutes old?
 
-A site shows as "Unhealthy" if the site's status is more than 1 hour old. In that case, try running the following in the [Rails console](../../../operations/rails_console.md) on the affected secondary site:
+A site shows as "Unhealthy" if the site's status is more than 10 minutes old. In that case, try running the following in the [Rails console](../../../operations/rails_console.md) on the affected secondary site:
 
 ```ruby
 Geo::MetricsUpdateWorker.new.perform
 ```
 
-If it raises an error, then the error is probably also preventing the jobs from completing. If it takes longer than 1 hour, then the status might flap or persist as "Unhealthy", even if the status does occasionally get updated. This might be due to growth in usage, growth in data over time, or performance bugs such as a missing database index.
+If it raises an error, then the error is probably also preventing the jobs from completing. If it takes longer than 10 minutes, then the status might flap or persist as "Unhealthy", even if the status does occasionally get updated. This might be due to growth in usage, growth in data over time, or performance bugs such as a missing database index.
 
 You can monitor system CPU load with a utility like `top` or `htop`. If PostgreSQL is using a significant amount of CPU, it might indicate that there's a problem, or that the system is underprovisioned. System memory should also be monitored.
 
@@ -66,11 +64,7 @@ health check manually to get this information and a few more details.
 
 #### Health check Rake task
 
-{{< history >}}
-
-- The use of a custom NTP server was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105514) in GitLab 15.7.
-
-{{< /history >}}
+> - The use of a custom NTP server was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105514) in GitLab 15.7.
 
 This Rake task can be run on a **Rails** node in the **primary** or **secondary**
 Geo sites:
@@ -225,12 +219,12 @@ Example:
 ```
 
 All objects are replicated and verified, which are defined in the [Geo glossary](../../glossary.md). Read more about the
-methods we use for replicating and verifying each data type in [supported Geo data types](../datatypes.md#data-types).
+methods we use for replicating and verifying each data type in [supported Geo data types](../../replication/datatypes.md#data-types).
 
 To find more details about failed items, check
 [the `gitlab-rails/geo.log` file](../../../logs/log_parsing.md#find-most-common-geo-sync-errors)
 
-If you notice replication or verification failures, you can try to [resolve them](synchronization_verification.md).
+If you notice replication or verification failures, you can try to [resolve them](replication.md).
 
 ##### Fixing errors found when running the Geo check Rake task
 
@@ -416,23 +410,9 @@ The PostgreSQL read-replica database would be producing these errors:
 2023-01-17_17:44:54.64271 STATEMENT:  /*application:web,db_config_name:main*/ INSERT INTO "shards" ("name") VALUES ('storage1') RETURNING "id"
 ```
 
-This situation can occur:
+This situation can occur during initial configuration when a secondary site is not yet aware that it is a secondary site.
 
-- During initial configuration when a secondary site is not yet aware that it is a secondary site. To resolve the error, follow [Step 3. Add the secondary site](../configuration.md#step-3-add-the-secondary-site).
-- During the upgrade of a Geo secondary site. It's possible that `gitlab_rails['auto_migrate']` is set to `true`, causing GitLab to attempt database migrations on the replica database, which is not required. To resolve the error:
-
-  1. SSH as root to the GitLab Rails node of the secondary site.
-  1. Edit `/etc/gitlab/gitlab.rb`, and comment out this setting or set it to false:
-
-     ```ruby
-     gitlab_rails['auto_migrate'] = false
-     ```
-
-  1. Reconfigure GitLab:
-
-     ```shell
-     sudo gitlab-ctl reconfigure
-     ```
+To resolve the error, follow [Step 3. Add the secondary site](../configuration.md#step-3-add-the-secondary-site).
 
 ### Check if PostgreSQL replication is working
 
@@ -441,7 +421,7 @@ To check if PostgreSQL replication is working, check if:
 - [Sites are pointing to the correct database node](#are-sites-pointing-to-the-correct-database-node).
 - [Geo can detect the current site correctly](#can-geo-detect-the-current-site-correctly).
 
-If you're still having problems, see the [advanced replication troubleshooting](synchronization_verification.md).
+If you're still having problems, see the [advanced replication troubleshooting](replication.md).
 
 #### Are sites pointing to the correct database node?
 
@@ -458,7 +438,7 @@ Geo finds the current Puma or Sidekiq node's Geo [site](../../glossary.md) name 
 1. Get the "Geo node name" (there is
    [an issue to rename the settings to "Geo site name"](https://gitlab.com/gitlab-org/gitlab/-/issues/335944)):
    - Linux package: get the `gitlab_rails['geo_node_name']` setting.
-   - GitLab Helm charts: get the `global.geo.nodeName` setting (see [Charts with GitLab Geo](https://docs.gitlab.com/charts/advanced/geo/)).
+   - GitLab Helm charts: get the `global.geo.nodeName` setting (see [Charts with GitLab Geo](https://docs.gitlab.com/charts/advanced/geo/index.html)).
 1. If that is not defined, then get the `external_url` setting.
 
 This name is used to look up the Geo site with the same **Name** in the **Geo Sites**
@@ -484,15 +464,15 @@ This machine's Geo node name matches a database record ... no
   You could add or update a Geo node database record, setting the name to "https://example.com/".
   Or you could set this machine's Geo node name to match the name of an existing database record: "London", "Shanghai"
   For more information see:
-  doc/administration/geo/replication/troubleshooting/_index.md#can-geo-detect-the-current-node-correctly
+  doc/administration/geo/replication/troubleshooting/index.md#can-geo-detect-the-current-node-correctly
 ```
 
 For more information about recommended site names in the description of the Name field, see
-[Geo **Admin** area Common Settings](../../../geo_sites.md#common-settings).
+[Geo **Admin** area Common Settings](../../../../administration/geo_sites.md#common-settings).
 
 ### Check OS locale data compatibility
 
-If at all possible, all Geo nodes across all sites should be deployed with the same method and operating system, as defined in the [requirements for running Geo](../../_index.md#requirements-for-running-geo).
+If at all possible, all Geo nodes across all sites should be deployed with the same method and operating system, as defined in the [requirements for running Geo](../../index.md#requirements-for-running-geo).
 
 If different operating systems or different operating system versions are deployed across Geo sites, you **must** perform a locale data compatibility check before setting up Geo. You must also check `glibc` when using a mixture of GitLab deployment methods. The locale might be different between a Linux package install, a GitLab Docker container, a Helm chart deployment, or external database services. See the [documentation on upgrading operating systems for PostgreSQL](../../../postgresql/upgrading_os.md), including how to check `glibc` version compatibility.
 
@@ -505,6 +485,16 @@ See the [PostgreSQL wiki for more details](https://wiki.postgresql.org/wiki/Loca
 
 This section documents common error messages reported in the **Admin** area on the web interface, and how to fix them.
 
+### Geo database configuration file is missing
+
+GitLab cannot find or doesn't have permission to access the `database_geo.yml` configuration file.
+
+In a Linux package installation, the file should be in `/var/opt/gitlab/gitlab-rails/etc`.
+If it doesn't exist or inadvertent changes have been made to it, run `sudo gitlab-ctl reconfigure` to restore it to its correct state.
+
+If this path is mounted on a remote volume, ensure your volume configuration
+has the correct permissions.
+
 ### An existing tracking database cannot be reused
 
 Geo cannot reuse an existing tracking database.
@@ -512,7 +502,7 @@ Geo cannot reuse an existing tracking database.
 It is safest to use a fresh secondary, or reset the whole secondary by following
 [Resetting Geo secondary site replication](synchronization_verification.md#resetting-geo-secondary-site-replication).
 
-It is risky to reuse a secondary site without resetting it because the secondary site may have missed some Geo events. For example, missed deletion events lead to the secondary site permanently having data that should be deleted. Similarly, losing an event which physically moves the location of data leads to data permanently orphaned in one location, and missing in the other location until it is re-verified. This is why GitLab switched to hashed storage, which makes moving data unnecessary. There may be other unknown problems due to lost events.
+It is risky to reuse a secondary site without resetting it because the secondary site may have missed some Geo events. For example, missed deletion events lead to the secondary site permanently having data that should be deleted. Similarly, losing an event which physically moves the location of data leads to data permanently orphaned in one location, and missing in the other location until it is re-verified. This is why GitLab switched to hashed storage, since it makes moving data unnecessary. There may be other unknown problems due to lost events.
 
 If these kinds of risks do not apply, for example in a test environment, or if you know that the main Postgres database still contains all Geo events since the Geo site was added, then you can bypass this health check:
 
@@ -563,16 +553,16 @@ This error message indicates that the replica database in the **secondary** site
 To restore the database and resume replication, you can do one of the following:
 
 - [Reset the Geo secondary site replication](synchronization_verification.md#resetting-geo-secondary-site-replication).
-- [Set up a new Geo secondary using the Linux package](../../setup/_index.md#using-linux-package-installations).
+- [Set up a new Geo secondary using the Linux package](../../setup/index.md#using-linux-package-installations).
 
-If you set up a new secondary from scratch, you must also [remove the old site from the Geo cluster](../remove_geo_site.md).
+If you set up a new secondary from scratch, you must also [remove the old site from the Geo cluster](../remove_geo_site.md#removing-secondary-geo-sites).
 
 ### Geo site does not appear to be replicating the database from the primary site
 
 The most common problems that prevent the database from replicating correctly are:
 
 - **Secondary** sites cannot reach the **primary** site. Check credentials and
-  [firewall rules](../../_index.md#firewall-rules).
+  [firewall rules](../../index.md#firewall-rules).
 - SSL certificate problems. Make sure you copied `/etc/gitlab/gitlab-secrets.json` from the **primary** site.
 - Database storage disk is full.
 - Database replication slot is misconfigured.
@@ -660,45 +650,6 @@ consume slightly more resources until it finishes. Afterward, CPU usage might
 remain high while verification continues, but queries should complete
 significantly faster, and secondary site status should update correctly.
 
-### Verification failed with: `Verification timed out after (...)`
-
-From GitLab 16.11, Geo may create duplicate `JobArtifactRegistry` entries for the same `artifact_id`, which can lead to synchronization
-failures between primary and secondary sites. This issue may also impact `UploadRegistry` and `PackageFileRegistry` entries.
-
-To determine if you might be experiencing this issue and remove the duplicate entries:
-
-1. Open a [Rails console](../../../operations/rails_console.md) in the secondary site.
-1. Get the number of model record IDs that have duplicates:
-
-   ```ruby
-   artifact_ids = Geo::JobArtifactRegistry.group(:artifact_id).having('COUNT(*) > 1').pluck(:artifact_id); artifact_ids.size
-   upload_ids = Geo::UploadRegistry.group(:file_id).having('COUNT(*) > 1').pluck(:file_id); upload_ids.size
-   package_file_ids = Geo::PackageFileRegistry.group(:package_file_id).having('COUNT(*) > 1').pluck(:package_file_id); package_file_ids.size
-   ```
-
-1. Output the IDs:
-
-   ```ruby
-   puts 'BEGIN Artifact IDs', artifact_ids, 'END Artifact IDs'
-   puts 'BEGIN Upload IDs', upload_ids, 'END Upload IDs'
-   puts 'BEGIN Package File IDs', package_file_ids, 'END Package File IDs'
-   ```
-
-   If the output is empty, you are not affected. Otherwise, save
-   the terminal output in a text file in case you lose connection later.
-
-1. Delete all duplicates:
-
-   ```ruby
-   Geo::JobArtifactRegistry.where(artifact_id: artifact_ids).delete_all
-   Geo::UploadRegistry.where(file_id: upload_ids).delete_all
-   Geo::PackageFileRegistry.where(package_file_id: package_file_ids).delete_all
-   ```
-
-1. Wait for the background jobs to create the registry rows again and resync.
-
-Follow [issue 479852](https://gitlab.com/gitlab-org/gitlab/-/issues/479852) to get feedback on the fix.
-
 ### Error `end of file reached` when running Geo Rake check task on secondary
 
 You may face the following error when running the [health check Rake task](common.md#health-check-rake-task) on the secondary site:
@@ -729,9 +680,9 @@ Increasing the interval means that your Geo metrics are updated less frequently.
 
 The following example sets the job to run every 30 minutes. Adjust the cron schedule based on your needs.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Add or modify the following setting in `/etc/gitlab/gitlab.rb`:
 
@@ -745,9 +696,7 @@ The following example sets the job to run every 30 minutes. Adjust the cron sche
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -768,6 +717,4 @@ The following example sets the job to run every 30 minutes. Adjust the cron sche
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

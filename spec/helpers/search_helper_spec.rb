@@ -6,13 +6,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   include MarkupHelper
   include BadgesHelper
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   # Override simple_sanitize for our testing purposes
   def simple_sanitize(str)
     str
@@ -70,10 +63,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       shared_examples 'for users' do
         let_it_be(:another_user) { create(:user, name: 'Jane Doe') }
         let(:term) { 'jane' }
-        let_it_be(:project) { create(:project, developers: user) }
 
         it 'returns users matching the term' do
-          project.add_developer(another_user)
           result = search_autocomplete_opts(term)
           expect(result.size).to eq(1)
           expect(result.first[:id]).to eq(another_user.id)
@@ -106,29 +97,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'includes users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).to include(banned_user.id)
             end
 
             it 'includes users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).to include(private_email_user.id)
             end
 
             it 'includes users matching on secondary email' do
               secondary_email
-              project.add_developer(user_with_other_email)
-
               expect(ids).to include(secondary_email.user_id)
             end
           end
@@ -140,29 +123,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'does not include users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).not_to include(banned_user.id)
             end
 
             it 'does not include users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).not_to include(private_email_user.id)
             end
 
             it 'does not include users matching on secondary email' do
               secondary_email
-              project.add_developer(secondary_email)
-
               expect(ids).not_to include(secondary_email.user_id)
             end
           end
@@ -170,12 +145,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         context 'with limiting' do
           let_it_be(:users) { create_list(:user, 6, name: 'Jane Doe') }
-
-          before do
-            users.each do |user|
-              project.add_developer(user)
-            end
-          end
 
           it 'only returns the first 5 users' do
             result = search_autocomplete_opts(term)
@@ -504,9 +473,9 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       end
     end
 
-    context 'when global_search_users_enabled setting is disabled' do
+    context 'when global_search_users_tab feature flag is disabled' do
       before do
-        stub_application_setting(global_search_users_enabled: false)
+        stub_feature_flags(global_search_users_tab: false)
       end
 
       it 'does not return results' do
@@ -555,9 +524,9 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       end
     end
 
-    context 'when global_search_users_enabled setting is disabled' do
+    context 'when global_search_users_tab feature flag is disabled' do
       before do
-        stub_application_setting(global_search_users_enabled: false)
+        stub_feature_flags(global_search_users_tab: false)
       end
 
       it 'does not return results' do
@@ -605,8 +574,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
   describe 'projects_autocomplete' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:project_1) { create(:project, name: 'test 1', star_count: 5) }
-    let_it_be(:project_2) { create(:project, name: 'test 2', star_count: 2) }
+    let_it_be(:project_1) { create(:project, name: 'test 1') }
+    let_it_be(:project_2) { create(:project, name: 'test 2') }
     let(:search_term) { 'test' }
 
     before do
@@ -628,17 +597,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
       end
 
-      it 'orders by star_count descending' do
-        project_1.add_developer(user)
-
-        expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_1.id, project_2.id])
-
-        project_1.update!(star_count: 2)
-        project_2.update!(star_count: 5)
-
-        expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id, project_1.id])
-      end
-
       context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
         let(:search_term) { 'te' }
 
@@ -657,6 +615,37 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         it 'returns all projects matching the term' do
           expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
+        end
+      end
+
+      context 'with feature flag autocomplete_projects_use_search_service disabled' do
+        before do
+          stub_feature_flags(autocomplete_projects_use_search_service: false)
+        end
+
+        it 'returns the project' do
+          expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
+        end
+
+        context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
+          let(:search_term) { 'te' }
+
+          it 'returns the project' do
+            expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
+          end
+        end
+
+        context 'when a project namespace matches the search term but the project does not' do
+          let_it_be(:group) { create(:group, name: 'test group') }
+          let_it_be(:project_3) { create(:project, name: 'nothing', namespace: group) }
+
+          before do
+            group.add_owner(user)
+          end
+
+          it 'returns all projects matching the term' do
+            expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
+          end
         end
       end
     end
@@ -926,31 +915,22 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
 
     context 'when description present' do
-      it 'calls simple_search_highlight_and_truncate' do
-        expect(self).to receive(:simple_search_highlight_and_truncate).with(description, 'test')
+      using RSpec::Parameterized::TableSyntax
 
-        highlight_and_truncate
+      where(:description, :expected) do
+        'test'                                                                 | '<mark>test</mark>'
+        '<span style="color: blue;">this test should not be blue</span>'       | 'this <mark>test</mark> should not be blue'
+        '<a href="#" onclick="alert(\'XSS\')">Click Me test</a>'               | '<a href="#">Click Me <mark>test</mark></a>'
+        '<script type="text/javascript">alert(\'Another XSS\');</script> test' | ' <mark>test</mark>'
+        'Lorem test ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec.' | 'Lorem <mark>test</mark> ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Don...'
+        '<img src="https://random.foo.com/test.png" width="128" height="128" />some image' | 'some image'
+        '<h2 data-sourcepos="11:1-11:26" dir="auto"><a id="user-content-additional-information" class="anchor" href="#additional-information" aria-hidden="true"></a>Additional information test:</h2><textarea data-update-url="/freepascal.org/fpc/source/-/issues/6163.json" dir="auto" data-testid="textarea" class="hidden js-task-list-field"></textarea>' | '<a class="anchor" href="#additional-information"></a>Additional information <mark>test</mark>:'
       end
-    end
-  end
 
-  describe '#simple_search_highlight_and_truncate' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:text, :expected) do
-      'test' | '<mark>test</mark>'
-      'charset ëòä test' | 'charset ëòä <mark>test</mark>'
-      '<span style="color: blue;">this test should not be blue</span>' | 'this <mark>test</mark> should not be blue'
-      '<a href="#" onclick="alert(\'XSS\')">Click Me test</a>' | '<a href="#">Click Me <mark>test</mark></a>'
-      '<script type="text/javascript">alert(\'Another XSS\');</script> test' | ' <mark>test</mark>'
-      'Lorem test ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec.' | 'Lorem <mark>test</mark> ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Don...'
-      '<img src="https://random.foo.com/test.png" width="128" height="128" />some image' | 'some image'
-      '<h2 data-sourcepos="11:1-11:26" dir="auto"><a id="user-content-additional-information" class="anchor" href="#additional-information" aria-hidden="true"></a>Additional information test:</h2><textarea data-update-url="/freepascal.org/fpc/source/-/issues/6163.json" dir="auto" data-testid="textarea" class="hidden js-task-list-field"></textarea>' | '<a class="anchor" href="#additional-information"></a>Additional information <mark>test</mark>:'
-    end
-
-    with_them do
-      it 'sanitizes, truncates, and highlights the search term' do
-        expect(simple_search_highlight_and_truncate(text, 'test')).to eq(expected)
+      with_them do
+        it 'sanitizes, truncates, and highlights the search term' do
+          expect(highlight_and_truncate).to eq(expected)
+        end
       end
     end
   end
@@ -1221,7 +1201,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         allow(self).to receive(:current_user).and_return(build(:user))
         allow(search_service).to receive(:show_snippets?).and_return(true)
         allow_next_instance_of(Search::Navigation) do |search_nav|
-          allow(search_nav).to receive_messages(tab_enabled_for_project?: true)
+          allow(search_nav).to receive_messages(tab_enabled_for_project?: true, feature_flag_tab_enabled?: true)
         end
 
         @project = nil

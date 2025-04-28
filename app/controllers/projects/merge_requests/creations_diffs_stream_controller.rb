@@ -3,7 +3,7 @@
 module Projects
   module MergeRequests
     class CreationsDiffsStreamController < Projects::MergeRequests::ApplicationController
-      include RapidDiffs::StreamingResource
+      include StreamDiffs
 
       skip_before_action :merge_request
       before_action :authorize_create_merge_request_from!

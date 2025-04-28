@@ -10,6 +10,12 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "distributions": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
     "description": {
       "type": "string"
     },
@@ -155,15 +161,6 @@
         "null"
       ],
       "pattern": "^<?[0-9]+\\.[0-9]+$"
-    },
-    "classification": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "enum": [
-        "duo"
-      ]
     },
     "tiers": {
       "type": "array",

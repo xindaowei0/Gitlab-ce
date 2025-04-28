@@ -4,12 +4,12 @@ import {
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
 } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import { stubComponent } from 'helpers/stub_component';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
-import CodeDropdownCloneItem from '~/repository/components/code_dropdown/code_dropdown_clone_item.vue';
+import CodeDropdownItem from '~/vue_shared/components/code_dropdown/code_dropdown_item.vue';
 
-describe('Code Dropdown component', () => {
+describe('Clone Dropdown Button', () => {
   let wrapper;
   const sshUrl = 'ssh://foo.bar';
   const httpUrl = 'http://foo.bar';
@@ -32,15 +32,15 @@ describe('Code Dropdown component', () => {
   const encodedSshUrl = encodeURIComponent(sshUrl);
   const encodedHttpUrl = encodeURIComponent(httpUrl);
 
-  const findCodeDropdownCloneItems = () => wrapper.findAllComponents(CodeDropdownCloneItem);
-  const findCodeDropdownCloneItemAtIndex = (index) => findCodeDropdownCloneItems().at(index);
+  const findCodeDropdownItems = () => wrapper.findAllComponents(CodeDropdownItem);
+  const findCodeDropdownItemAtIndex = (index) => findCodeDropdownItems().at(index);
   const findDropdownItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
   const findDropdownItemAtIndex = (index) => findDropdownItems().at(index);
 
   const closeDropdown = jest.fn();
 
   const createComponent = (propsData = defaultPropsData) => {
-    wrapper = shallowMountExtended(CodeDropdown, {
+    wrapper = shallowMount(CodeDropdown, {
       propsData,
       stubs: {
         GlFormInputGroup,
@@ -63,7 +63,7 @@ describe('Code Dropdown component', () => {
       `('renders correct link and a copy-button for $name', ({ index, link }) => {
         createComponent();
 
-        const item = findCodeDropdownCloneItemAtIndex(index);
+        const item = findCodeDropdownItemAtIndex(index);
         expect(item.props('link')).toBe(link);
       });
 
@@ -74,7 +74,7 @@ describe('Code Dropdown component', () => {
       `('does not fail if only $name is set', ({ name, value }) => {
         createComponent({ [name]: value });
 
-        expect(findCodeDropdownCloneItemAtIndex(0).props('link')).toBe(value);
+        expect(findCodeDropdownItemAtIndex(0).props('link')).toBe(value);
       });
     });
 
@@ -86,13 +86,13 @@ describe('Code Dropdown component', () => {
       `('allows null values for the props', ({ name, value }) => {
         createComponent({ ...defaultPropsData, [name]: value });
 
-        expect(findCodeDropdownCloneItems()).toHaveLength(1);
+        expect(findCodeDropdownItems().length).toBe(1);
       });
 
       it('correctly calculates httpLabel for HTTPS protocol', () => {
         createComponent({ httpUrl: httpsUrl });
 
-        expect(findCodeDropdownCloneItemAtIndex(0).attributes('label')).toContain('HTTPS');
+        expect(findCodeDropdownItemAtIndex(0).attributes('label')).toContain('HTTPS');
       });
 
       it.each`
@@ -102,7 +102,7 @@ describe('Code Dropdown component', () => {
       `('does not close dropdown on $name item click', ({ index }) => {
         createComponent();
 
-        findCodeDropdownCloneItemAtIndex(index).vm.$emit('action');
+        findCodeDropdownItemAtIndex(index).vm.$emit('action');
 
         expect(closeDropdown).not.toHaveBeenCalled();
       });
@@ -168,7 +168,7 @@ describe('Code Dropdown component', () => {
     it('renders directory download links if currentPath is set', () => {
       createComponent({ ...defaultPropsData, currentPath: '/subdir' });
 
-      expect(findDropdownItems()).toHaveLength(13);
+      expect(findDropdownItems().length).toEqual(13);
     });
 
     describe.each(

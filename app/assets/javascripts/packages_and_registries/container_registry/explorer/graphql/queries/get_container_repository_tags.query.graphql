@@ -39,11 +39,6 @@ query getContainerRepositoryTags(
         userPermissions {
           destroyContainerRepositoryTag
         }
-        protection {
-          minimumAccessLevelForPush
-          minimumAccessLevelForDelete
-          immutable
-        }
         referrers {
           artifactType
           digest

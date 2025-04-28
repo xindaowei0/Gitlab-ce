@@ -13,18 +13,26 @@ resource :dashboard, controller: 'dashboard', only: [] do
     resources :milestones, only: [:index]
     resources :labels, only: [:index]
 
-    resources :groups, only: [:index] do
-      collection do
-        get :member, :inactive, to: 'groups#index'
-      end
-    end
+    resources :groups, only: [:index]
     resources :snippets, only: [:index]
 
-    resources :todos, only: [:index, :destroy]
+    resources :todos, only: [:index, :destroy] do
+      collection do
+        get :vue
+        delete :destroy_all
+        patch :bulk_restore
+      end
+      member do
+        patch :restore
+      end
+    end
 
     resources :projects, only: [:index] do
       collection do
-        get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
+        ## TODO: Migrate `starred` route to 'projects#index' when removing `:your_work_projects_vue` FF
+        ## https://gitlab.com/gitlab-org/gitlab/-/issues/465889
+        get :starred
+        get :contributed, :personal, :member, :inactive, to: 'projects#index'
       end
     end
   end

@@ -2,23 +2,17 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Set a merge request dependency to control the merge order of merge requests with related or dependent content.
-title: Merge request dependencies
+description: "Set a merge request dependency to control the merge order of merge requests with related or dependent content."
 ---
 
-{{< details >}}
+# Merge request dependencies
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< history >}}
-
-- Support for complex merge dependencies [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11393) in GitLab 16.6 [with a flag](../../../administration/feature_flags.md) named `remove_mr_blocking_constraints`. Disabled by default.
-- Support for complex merge dependencies [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136775) in GitLab 16.7. Feature flag `remove_mr_blocking_constraints` removed.
-
-{{< /history >}}
+> - Support for complex merge dependencies [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11393) in GitLab 16.6 [with a flag](../../../administration/feature_flags.md) named `remove_mr_blocking_constraints`. Disabled by default.
+> - Support for complex merge dependencies [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136775) in GitLab 16.7. Feature flag `remove_mr_blocking_constraints` removed.
 
 A single feature can span several merge requests, spread out across multiple projects,
 and the order in which the work merges can be significant. Use merge request dependencies
@@ -60,11 +54,11 @@ if your merge request relies on several others in different projects. Instead, y
 - Track the readiness of an individual merge request with **Draft** or **Ready** status.
 - Enforce the order merge requests merge with a merge request dependency.
 
-Merge request dependencies are a feature in GitLab Premium, but GitLab enforces this restriction
-only for the dependent merge request:
+Merge request dependencies are a **PREMIUM** feature, but GitLab enforces this restriction
+only for the *dependent* merge request:
 
-- A GitLab Premium project's merge request can depend on any other merge request, even in a GitLab Free project.
-- A GitLab Free project's merge request cannot depend on other merge requests.
+- A **PREMIUM** project's merge request can depend on any other merge request, even in a **FREE** project.
+- A **FREE** project's merge request cannot depend on other merge requests.
 
 ## Nested dependencies
 
@@ -85,11 +79,8 @@ graph LR;
 Nested dependencies do not display in the GitLab UI, but UI support is
 proposed in [epic 5308](https://gitlab.com/groups/gitlab-org/-/epics/5308).
 
-{{< alert type="note" >}}
-
+NOTE:
 A merge request cannot depend on itself (self-referential), but it's possible to create circular dependencies.
-
-{{< /alert >}}
 
 ## View dependencies for a merge request
 
@@ -104,7 +95,7 @@ To view dependency information on a merge request:
 1. Select **Code > Merge requests** and identify your merge request.
 1. Scroll to the merge request reports area. Dependent merge requests display information
    about the total number of dependencies set, such as
-   **Depends on 1 merge request being merged**.
+   **(status-warning)** **Depends on 1 merge request being merged**.
 1. Select **Expand** to view the title, milestone, assignee, and pipeline status
    of each dependency.
 
@@ -166,13 +157,9 @@ Prerequisites:
 1. Scroll to **Merge request dependencies** and select **Remove** next to the reference
    for each dependency you want to remove.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Merge request dependencies you do not have permission to view are shown as
    **1 inaccessible merge request**. You can still remove the dependency.
-
-   {{< /alert >}}
-
 1. Select **Save changes**.
 
 ## Troubleshooting

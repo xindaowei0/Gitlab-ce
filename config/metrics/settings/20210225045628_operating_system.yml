@@ -2,7 +2,7 @@
 data_category: optional
 key_path: settings.operating_system
 description: Information about the operating system running GitLab
-product_group: self_managed
+product_group: distribution_deploy
 product_categories:
 - build
 value_type: string
@@ -12,6 +12,9 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54778
 time_frame: none
 data_source: system
 instrumentation_class: OperatingSystemMetric
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

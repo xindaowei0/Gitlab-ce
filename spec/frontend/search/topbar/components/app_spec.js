@@ -8,7 +8,7 @@ import { stubComponent } from 'helpers/stub_component';
 import GlobalSearchTopbar from '~/search/topbar/components/app.vue';
 import MarkdownDrawer from '~/vue_shared/components/markdown_drawer/markdown_drawer.vue';
 import SearchTypeIndicator from '~/search/topbar/components/search_type_indicator.vue';
-import GlobalSearchInput from '~/search/topbar/components/global_search_input.vue';
+import GlSearchBoxByType from '~/search/topbar/components/search_box_by_type.vue';
 import { ENTER_KEY } from '~/lib/utils/keys';
 import {
   SYNTAX_OPTIONS_ADVANCED_DOCUMENT,
@@ -35,7 +35,12 @@ describe('GlobalSearchTopbar', () => {
     currentScope: jest.fn(),
   };
 
-  const createComponent = ({ initialState = {}, stubs = {}, featureFlag = {} } = {}) => {
+  const createComponent = ({
+    initialState = {},
+    defaultBranchName = '',
+    stubs = {},
+    featureFlag = {},
+  } = {}) => {
     const store = new Vuex.Store({
       state: {
         query: MOCK_QUERY,
@@ -47,6 +52,7 @@ describe('GlobalSearchTopbar', () => {
 
     wrapper = shallowMount(GlobalSearchTopbar, {
       store,
+      propsData: { defaultBranchName },
       stubs,
       provide: {
         glFeatures: featureFlag,
@@ -54,7 +60,7 @@ describe('GlobalSearchTopbar', () => {
     });
   };
 
-  const findGlSearchBox = () => wrapper.findComponent(GlobalSearchInput);
+  const findGlSearchBox = () => wrapper.findComponent(GlSearchBoxByType);
   const findSyntaxOptionButton = () => wrapper.findComponent(GlButton);
   const findSyntaxOptionDrawer = () => wrapper.findComponent(MarkdownDrawer);
   const findSearchTypeIndicator = () => wrapper.findComponent(SearchTypeIndicator);
@@ -147,32 +153,36 @@ describe('GlobalSearchTopbar', () => {
     });
 
     describe.each`
-      state                                                                                                                                                  | hasSyntaxOptions
-      ${{ query: { repository_ref: '' }, searchType: 'basic', searchLevel: 'project', defaultBranchName: 'master' }}                                         | ${false}
-      ${{ query: { repository_ref: 'v0.1' }, searchType: 'basic', searchLevel: 'project', defaultBranchName: '' }}                                           | ${false}
-      ${{ query: { repository_ref: 'master' }, searchType: 'basic', searchLevel: 'project', defaultBranchName: 'master' }}                                   | ${false}
-      ${{ query: { repository_ref: 'test' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: '', projectInitialJson: { id: 1 } }}         | ${false}
-      ${{ query: { repository_ref: '' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: 'master', projectInitialJson: { id: 1 } }}       | ${true}
-      ${{ query: { repository_ref: 'v0.1' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: '', projectInitialJson: { id: 1 } }}         | ${false}
-      ${{ query: { repository_ref: 'master' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: 'master', projectInitialJson: { id: 1 } }} | ${true}
-      ${{ query: { repository_ref: 'master' }, searchType: 'zoekt', searchLevel: 'project', defaultBranchName: 'master', projectInitialJson: { id: 1 } }}    | ${true}
-    `(`the syntax option based on component state`, ({ state, hasSyntaxOptions }) => {
-      beforeEach(() => {
-        createComponent({
-          initialState: { ...state },
-        });
-      });
-
-      describe(`repository: ${state.query.repository_ref}, searchType: ${state.searchType}, defaultBranchName: ${state.defaultBranchName}`, () => {
-        it(`renders correctly button`, () => {
-          expect(findSyntaxOptionButton().exists()).toBe(hasSyntaxOptions);
+      state                                                                                                                   | hasSyntaxOptions
+      ${{ query: { repository_ref: '' }, searchType: 'basic', searchLevel: 'project', defaultBranchName: 'master' }}          | ${false}
+      ${{ query: { repository_ref: 'v0.1' }, searchType: 'basic', searchLevel: 'project', defaultBranchName: '' }}            | ${false}
+      ${{ query: { repository_ref: 'master' }, searchType: 'basic', searchLevel: 'project', defaultBranchName: 'master' }}    | ${false}
+      ${{ query: { repository_ref: 'master' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: '' }}       | ${false}
+      ${{ query: { repository_ref: '' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: 'master' }}       | ${true}
+      ${{ query: { repository_ref: 'v0.1' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: '' }}         | ${false}
+      ${{ query: { repository_ref: 'master' }, searchType: 'advanced', searchLevel: 'project', defaultBranchName: 'master' }} | ${true}
+      ${{ query: { repository_ref: 'master' }, searchType: 'zoekt', searchLevel: 'project', defaultBranchName: 'master' }}    | ${true}
+    `(
+      `the syntax option based on component state`,
+      ({ state, defaultBranchName, hasSyntaxOptions }) => {
+        beforeEach(() => {
+          createComponent({
+            initialState: { ...state },
+            defaultBranchName,
+          });
         });
 
-        it(`renders correctly drawer when branch name is ${state.query.repository_ref}`, () => {
-          expect(findSyntaxOptionDrawer().exists()).toBe(hasSyntaxOptions);
+        describe(`repository: ${state.query.repository_ref}, searchType: ${state.searchType}`, () => {
+          it(`renders correctly button`, () => {
+            expect(findSyntaxOptionButton().exists()).toBe(hasSyntaxOptions);
+          });
+
+          it(`renders correctly drawer when branch name is ${state.query.repository_ref}`, () => {
+            expect(findSyntaxOptionDrawer().exists()).toBe(hasSyntaxOptions);
+          });
         });
-      });
-    });
+      },
+    );
   });
 
   describe('actions', () => {
@@ -195,7 +205,7 @@ describe('GlobalSearchTopbar', () => {
 
       it(`calls applyQuery ${called ? '' : 'NOT '}`, async () => {
         await nextTick();
-        findGlSearchBox().vm.$emit('keydown', new KeyboardEvent('keydown', { key: ENTER_KEY }));
+        findGlSearchBox().vm.$emit('keydown', new KeyboardEvent({ key: ENTER_KEY }));
         expect(actionSpies.applyQuery).toHaveBeenCalledTimes(called ? 1 : 0);
       });
     });
@@ -208,7 +218,7 @@ describe('GlobalSearchTopbar', () => {
       beforeEach(() => {
         createComponent({
           initialState: { query: { search }, searchType: 'zoekt' },
-          stubs: { GlobalSearchInput },
+          stubs: { GlSearchBoxByType },
         });
       });
 
@@ -228,49 +238,5 @@ describe('GlobalSearchTopbar', () => {
         expect(actionSpies.preloadStoredFrequentItems).toHaveBeenCalled();
       });
     });
-  });
-
-  describe('search computed property setter', () => {
-    describe.each`
-      FF                                    | scope       | searchType    | debounced
-      ${{ zoektMultimatchFrontend: true }}  | ${'blobs'}  | ${'zoekt'}    | ${true}
-      ${{ zoektMultimatchFrontend: false }} | ${'blobs'}  | ${'zoekt'}    | ${false}
-      ${{ zoektMultimatchFrontend: true }}  | ${'issues'} | ${'zoekt'}    | ${false}
-      ${{ zoektMultimatchFrontend: true }}  | ${'blobs'}  | ${'advanced'} | ${false}
-    `(
-      'when isMultiMatch is $debounced (FF: $FF, scope: $scope, searchType: $searchType)',
-      ({ FF, scope, searchType, debounced }) => {
-        beforeEach(() => {
-          getterSpies.currentScope = jest.fn(() => scope);
-          actionSpies.setQuery.mockClear();
-
-          createComponent({
-            featureFlag: FF,
-            initialState: { searchType },
-          });
-
-          wrapper.vm.debouncedSetQuery = jest.fn();
-        });
-
-        it(`${debounced ? 'calls debouncedSetQuery' : 'calls setQuery directly'}`, () => {
-          findGlSearchBox().vm.$emit('input', 'new search value');
-
-          if (debounced) {
-            expect(actionSpies.setQuery).not.toHaveBeenCalled();
-          } else {
-            expect(actionSpies.setQuery).toHaveBeenCalled();
-
-            const lastCallArgs = actionSpies.setQuery.mock.calls[0];
-            const payload = lastCallArgs[lastCallArgs.length - 1];
-            expect(payload).toEqual(
-              expect.objectContaining({
-                key: 'search',
-                value: 'new search value',
-              }),
-            );
-          }
-        });
-      },
-    );
   });
 });

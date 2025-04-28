@@ -8,26 +8,26 @@ import {
   GlTab,
   GlTabs,
   GlTooltipDirective,
-  GlFormCheckbox,
 } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
 import Tracking from '~/tracking';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_PAGE_SIZE,
-  INSTRUMENT_TAB_LABELS,
+  getInstrumentTabLabels,
   INSTRUMENT_TODO_FILTER_CHANGE,
-  STATUS_BY_TAB,
+  getStatusByTab,
   TODO_WAIT_BEFORE_RELOAD,
-  TABS_INDICES,
+  getTabsIndices,
 } from '~/todos/constants';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
 import TodoItem from './todo_item.vue';
 import TodosEmptyState from './todos_empty_state.vue';
 import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
-import TodosBulkBar from './todos_bulk_bar.vue';
+import TodosMarkAllDoneButton from './todos_mark_all_done_button.vue';
 import TodosPagination from './todos_pagination.vue';
 
 export default {
@@ -38,17 +38,16 @@ export default {
     GlBadge,
     GlTabs,
     GlTab,
-    GlFormCheckbox,
     TodosEmptyState,
     TodosFilterBar,
     TodoItem,
-    TodosBulkBar,
+    TodosMarkAllDoneButton,
     TodosPagination,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   provide() {
     return {
       currentTab: computed(() => this.currentTab),
@@ -68,7 +67,7 @@ export default {
       currentUserId: null,
       pageInfo: {},
       todos: [],
-      currentTab: TABS_INDICES.pending,
+      currentTab: getTabsIndices().pending,
       pendingTodosCount: '-',
       queryFilterValues: {
         groupId: [],
@@ -82,8 +81,6 @@ export default {
       showSpinnerWhileLoading: true,
       currentTime: new Date(),
       currentTimeInterval: null,
-      multiselectState: {},
-      selectAllChecked: false,
     };
   },
   apollo: {
@@ -125,13 +122,10 @@ export default {
   },
   computed: {
     statusByTab() {
-      return STATUS_BY_TAB[this.currentTab];
+      return getStatusByTab()[this.currentTab];
     },
     isLoading() {
       return this.$apollo.queries.todos.loading;
-    },
-    isLoadingWithSpinner() {
-      return this.isLoading && this.showSpinnerWhileLoading;
     },
     isFiltered() {
       // Ignore sort value. It is always present and not really a filter.
@@ -139,55 +133,13 @@ export default {
       return Object.values(filters).some((value) => value.length > 0);
     },
     isOnSnoozedTab() {
-      return this.currentTab === TABS_INDICES.snoozed;
-    },
-    isOnAllTab() {
-      return this.currentTab === TABS_INDICES.all;
-    },
-    isOnFirstPage() {
-      return !this.pageInfo.hasPreviousPage;
+      return this.glFeatures.todosSnoozing && this.currentTab === getTabsIndices().snoozed;
     },
     showEmptyState() {
-      return this.isOnFirstPage && !this.isLoading && this.todos.length === 0;
+      return !this.isLoading && this.todos.length === 0;
     },
-    showSelectAll() {
-      if (this.isOnAllTab) return false;
-
-      return !(this.showEmptyState || this.isLoadingWithSpinner);
-    },
-    selectedIds() {
-      return this.todos.filter((todo) => this.multiselectState[todo.id]).map((todo) => todo.id);
-    },
-    hasIndeterminateSelectAll() {
-      return this.selectedIds.length > 0 && this.selectedIds.length < this.todos.length;
-    },
-  },
-  watch: {
-    selectedIds(ids) {
-      if (!ids.length) this.selectAllChecked = false;
-      else if (ids.length === this.todos.length) this.selectAllChecked = true;
-    },
-    todos(todos) {
-      const pageSize = this.cursor.first || this.cursor.last;
-      // If we are on the last page, and have 0 todos, we want to load the previous page
-      if (!this.isOnFirstPage && todos.length === 0) {
-        this.updateCursor({
-          last: pageSize,
-          after: null,
-          first: null,
-          before: null,
-        });
-      }
-      // If we are on the first page, have less than a page full of todos, but more todos available,
-      // we load the full first page
-      else if (this.isOnFirstPage && todos.length < pageSize && this.pageInfo.hasNextPage) {
-        this.updateCursor({
-          last: null,
-          after: null,
-          first: pageSize,
-          before: null,
-        });
-      }
+    showMarkAllAsDone() {
+      return this.currentTab === getTabsIndices().pending && !this.showEmptyState;
     },
   },
   created() {
@@ -195,13 +147,13 @@ export default {
     const stateFromUrl = searchParams.get('state');
     switch (stateFromUrl) {
       case 'snoozed':
-        this.currentTab = TABS_INDICES.snoozed;
+        this.currentTab = getTabsIndices().snoozed;
         break;
       case 'done':
-        this.currentTab = TABS_INDICES.done;
+        this.currentTab = getTabsIndices().done;
         break;
       case 'all':
-        this.currentTab = TABS_INDICES.all;
+        this.currentTab = getTabsIndices().all;
         break;
       default:
         break;
@@ -221,38 +173,35 @@ export default {
     updateCursor(cursor) {
       this.cursor = cursor;
     },
-    resetPagination() {
+    tabChanged(tabIndex) {
+      if (tabIndex === this.currentTab) {
+        return;
+      }
+
+      this.track(INSTRUMENT_TODO_FILTER_CHANGE, {
+        label: getInstrumentTabLabels()[tabIndex],
+      });
+      this.currentTab = tabIndex;
+
+      // Use the previous page size, but fetch the first N of the new tab
       this.cursor = {
         first: this.cursor.first || this.cursor.last,
         after: null,
         last: null,
         before: null,
       };
-    },
-    tabChanged(tabIndex) {
-      if (tabIndex === this.currentTab) {
-        return;
-      }
-
-      this.unselectAll();
-
-      this.track(INSTRUMENT_TODO_FILTER_CHANGE, {
-        label: INSTRUMENT_TAB_LABELS[tabIndex],
-      });
-      this.currentTab = tabIndex;
-
-      this.resetPagination();
-
       this.syncActiveTabToUrl();
     },
     syncActiveTabToUrl() {
       const tabIndexToUrlStateParam = {
-        [TABS_INDICES.snoozed]: 'snoozed',
-        [TABS_INDICES.done]: 'done',
-        [TABS_INDICES.all]: 'all',
+        [getTabsIndices().done]: 'done',
+        [getTabsIndices().all]: 'all',
       };
+      if (this.glFeatures.todosSnoozing) {
+        tabIndexToUrlStateParam[getTabsIndices().snoozed] = 'snoozed';
+      }
       const searchParams = new URLSearchParams(window.location.search);
-      if (this.currentTab === TABS_INDICES.pending) {
+      if (this.currentTab === getTabsIndices().pending) {
         searchParams.delete('state');
       } else {
         searchParams.set('state', tabIndexToUrlStateParam[this.currentTab]);
@@ -262,7 +211,6 @@ export default {
     },
     handleFiltersChanged(data) {
       this.alert?.dismiss();
-      this.resetPagination();
       this.queryFilterValues = { ...data };
     },
     handleVisibilityChanged() {
@@ -274,16 +222,6 @@ export default {
       this.needsRefresh = true;
 
       await this.updateCounts();
-    },
-    handleSelectionChanged(id, isSelected) {
-      this.multiselectState = {
-        ...this.multiselectState,
-        [id]: isSelected,
-      };
-    },
-    handleBulkAction() {
-      this.unselectAll();
-      this.updateAllQueries(false);
     },
     updateCounts() {
       return this.$apollo.queries.pendingTodosCount.refetch();
@@ -319,17 +257,6 @@ export default {
         this.updateTimeoutId = null;
       }, TODO_WAIT_BEFORE_RELOAD);
     },
-    selectAll() {
-      this.multiselectState = Object.fromEntries(this.todos.map((todo) => [todo.id, true]));
-    },
-    unselectAll() {
-      this.multiselectState = {};
-      this.selectAllChecked = false;
-    },
-    handleSelectAllChange(checked) {
-      if (checked) this.selectAll();
-      else this.unselectAll();
-    },
   },
 };
 </script>
@@ -353,7 +280,7 @@ export default {
             </gl-badge>
           </template>
         </gl-tab>
-        <gl-tab>
+        <gl-tab v-if="glFeatures.todosSnoozing">
           <template #title>
             <span>{{ s__('Todos|Snoozed') }}</span>
           </template>
@@ -363,9 +290,20 @@ export default {
             <span>{{ s__('Todos|Done') }}</span>
           </template>
         </gl-tab>
+        <gl-tab>
+          <template #title>
+            <span>{{ s__('Todos|All') }}</span>
+          </template>
+        </gl-tab>
       </gl-tabs>
 
       <div class="gl-my-3 gl-mr-5 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-3">
+        <todos-mark-all-done-button
+          v-show="showMarkAllAsDone"
+          :filters="queryFilterValues"
+          @change="updateAllQueries"
+        />
+
         <gl-button
           id="todo-refresh-btn"
           v-gl-tooltip.hover
@@ -383,55 +321,24 @@ export default {
 
     <div>
       <div class="gl-flex gl-flex-col">
-        <div
-          v-show="showSelectAll"
-          data-testid="todos-bulk-bar-container"
-          class="todos-bulk-bar gl-border-b gl-z-2 gl-flex gl-items-baseline gl-gap-2 gl-bg-default gl-px-5 gl-py-3"
-          :class="{ 'is-sticky': selectedIds.length }"
-        >
-          <gl-form-checkbox
-            v-model="selectAllChecked"
-            data-testid="todos-select-all"
-            class="gl-mb-2 gl-mt-3"
-            :indeterminate="hasIndeterminateSelectAll"
-            @change="handleSelectAllChange"
-            >{{
-              selectAllChecked ? s__('Todos|Clear all') : s__('Todos|Select all')
-            }}</gl-form-checkbox
-          >
-          <span v-show="selectedIds.length">|</span>
-          <todos-bulk-bar
-            v-show="selectedIds.length"
-            :ids="selectedIds"
-            :tab="currentTab"
-            @change="handleBulkAction"
-          />
-        </div>
-
         <gl-loading-icon v-if="isLoading && showSpinnerWhileLoading" size="lg" class="gl-mt-5" />
-        <div
+        <ul
           v-else
           data-testid="todo-item-list-container"
+          class="gl-m-0 gl-border-collapse gl-list-none gl-p-0"
           @mouseenter="startedInteracting"
           @mouseleave="stoppedInteracting"
         >
-          <transition-group
-            name="todos"
-            tag="ol"
-            data-testid="todo-item-list"
-            class="gl-m-0 gl-list-none gl-p-0"
-          >
+          <transition-group name="todos">
             <todo-item
               v-for="todo in todos"
               :key="todo.id"
               :todo="todo"
               :current-user-id="currentUserId"
-              :selected="selectedIds.includes(todo.id)"
               @change="handleItemChanged"
-              @select-change="handleSelectionChanged"
             />
           </transition-group>
-        </div>
+        </ul>
 
         <todos-empty-state v-if="showEmptyState" :is-filtered="isFiltered" />
 
