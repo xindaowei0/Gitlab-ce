@@ -84,7 +84,6 @@ Style/SuperArguments:
     - 'ee/app/serializers/ee/merge_request_serializer.rb'
     - 'ee/app/serializers/ee/user_serializer.rb'
     - 'ee/app/serializers/vulnerabilities/finding_serializer.rb'
-    - 'ee/app/services/boards/epics/create_service.rb'
     - 'ee/app/services/ci/compare_license_scanning_reports_service.rb'
     - 'ee/app/services/ee/audit_event_service.rb'
     - 'ee/app/services/ee/auth/container_registry_authentication_service.rb'
