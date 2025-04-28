@@ -74,9 +74,9 @@ Some group items are excluded from migration because they:
   - Deploy tokens
   - Webhooks
 - Are not supported:
+  - Push rules
   - Iteration cadence settings
   - Pending member invitations
-  - Push rules
 
 ## Migrated project items
 
@@ -220,8 +220,8 @@ Setting-related project items that are migrated to the destination GitLab instan
 Some project items are excluded from migration because they:
 
 - Might contain sensitive information:
-  - CI/CD job logs
   - CI/CD variables
+  - CI/CD job logs
   - Container registry images
   - Deploy keys
   - Deploy tokens
@@ -232,11 +232,6 @@ Some project items are excluded from migration because they:
   - Webhooks
 - Are not supported:
   - Agents
-  - Container registry
-  - Environments
-  - Feature flags
-  - Infrastructure registry
-  - Linked issues
   - Merge request approval rules
 
     {{< alert type="note" >}}
@@ -245,8 +240,11 @@ Some project items are excluded from migration because they:
 
     {{< /alert >}}
 
-  - Merge request dependencies
+  - Container registry
+  - Environments
+  - Feature flags
+  - Infrastructure registry
   - Package registry
   - Pages domains
-  - Pending member invitations
   - Remote mirrors
+  - Pending member invitations

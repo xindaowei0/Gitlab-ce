@@ -25,8 +25,6 @@ import {
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   SORT_DIRECTION_DESC,
   SORT_DIRECTION_ASC,
-  PAGINATION_TYPE_KEYSET,
-  PAGINATION_TYPE_OFFSET,
 } from '~/groups_projects/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import {
@@ -92,7 +90,6 @@ const defaultPropsData = {
   },
   tabCountsQuery: projectCountsQuery,
   tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
-  paginationType: PAGINATION_TYPE_KEYSET,
 };
 
 const { bindInternalEventDocument } = useMockInternalEventsTracking();
@@ -462,7 +459,7 @@ describe('TabsWithList', () => {
       expect(findTabView().props('tab')).toMatchObject(expectedTab);
     });
 
-    it('passes sorting, filtering, pagination, and event tracking props', () => {
+    it('passes sorting, filtering, and pagination props', () => {
       expect(findTabView().props()).toMatchObject({
         sort: query.sort,
         filters: {
@@ -473,7 +470,6 @@ describe('TabsWithList', () => {
         filteredSearchTermKey: defaultPropsData.filteredSearchTermKey,
         endCursor: mockEndCursor,
         startCursor: mockStartCursor,
-        eventTracking: defaultPropsData.eventTracking,
       });
     });
   });
@@ -600,7 +596,7 @@ describe('TabsWithList', () => {
     });
   });
 
-  describe('when keyset page is changed', () => {
+  describe('when page is changed', () => {
     let trackEventSpy;
 
     describe('when going to next page', () => {
@@ -613,7 +609,7 @@ describe('TabsWithList', () => {
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
-        findTabView().vm.$emit('keyset-page-change', {
+        findTabView().vm.$emit('page-change', {
           endCursor: mockEndCursor,
           startCursor: null,
           hasPreviousPage: true,
@@ -653,7 +649,7 @@ describe('TabsWithList', () => {
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
-        findTabView().vm.$emit('keyset-page-change', {
+        findTabView().vm.$emit('page-change', {
           endCursor: null,
           startCursor: mockStartCursor,
           hasPreviousPage: true,
@@ -673,31 +669,6 @@ describe('TabsWithList', () => {
           undefined,
         );
       });
-    });
-  });
-
-  describe('when offset page is changed', () => {
-    beforeEach(async () => {
-      await createComponent({
-        route: defaultRoute,
-        propsData: {
-          paginationType: PAGINATION_TYPE_OFFSET,
-        },
-      });
-
-      findTabView().vm.$emit('offset-page-change', 2);
-
-      await waitForPromises();
-    });
-
-    it('sets `page` query string', () => {
-      expect(router.currentRoute.query).toMatchObject({
-        page: '2',
-      });
-    });
-
-    it('passes page prop to TabView component', () => {
-      expect(findTabView().props('page')).toBe(2);
     });
   });
 
@@ -725,20 +696,6 @@ describe('TabsWithList', () => {
 
     it('correctly passes timestampType prop to TabView component', () => {
       expect(findTabView().props('timestampType')).toBe(expectedTimestampType);
-    });
-  });
-
-  describe('when refetch event is fired', () => {
-    beforeEach(async () => {
-      await createComponent();
-      await waitForPromises();
-      await mockApollo.defaultClient.clearStore();
-      findTabView().vm.$emit('refetch');
-      await waitForPromises();
-    });
-
-    it('refetches tab counts', () => {
-      expect(successHandler).toHaveBeenCalledTimes(2);
     });
   });
 });

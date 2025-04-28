@@ -288,7 +288,7 @@ export default class ActivityCalendar {
 
       $(this.activitiesContainer)
         .empty()
-        .append(loadingIconForLegacyJS({ size: 'md', classes: 'gl-my-8' }));
+        .append(loadingIconForLegacyJS({ size: 'lg' }));
 
       $(this.recentActivitiesContainer).hide();
 

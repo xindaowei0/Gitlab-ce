@@ -359,6 +359,8 @@
   - 1
 - - elastic_association_indexer
   - 1
+- - elastic_commit_indexer
+  - 1
 - - elastic_delete_project
   - 1
 - - elastic_full_index
@@ -868,6 +870,8 @@
 - - search_zoekt_update_index_used_storage_bytes_event
   - 1
 - - secrets_management_provision_project_secrets_manager
+  - 1
+- - security_analyzers_status_process_archived_events
   - 1
 - - security_configuration_set_group_secret_push_protection
   - 1

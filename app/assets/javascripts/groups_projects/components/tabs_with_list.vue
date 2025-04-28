@@ -16,9 +16,6 @@ import {
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   SORT_DIRECTION_ASC,
   SORT_DIRECTION_DESC,
-  PAGINATION_TYPE_KEYSET,
-  PAGINATION_TYPE_OFFSET,
-  QUERY_PARAM_PAGE,
 } from '../constants';
 import userPreferencesUpdateMutation from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import TabView from './tab_view.vue';
@@ -109,13 +106,6 @@ export default {
       required: false,
       default: __('An error occurred loading the tab counts.'),
     },
-    paginationType: {
-      type: String,
-      required: true,
-      validator(value) {
-        return [PAGINATION_TYPE_KEYSET, PAGINATION_TYPE_OFFSET].includes(value);
-      },
-    },
   },
   data() {
     return {
@@ -197,14 +187,10 @@ export default {
     endCursor() {
       return this.$route.query[QUERY_PARAM_END_CURSOR];
     },
-    page() {
-      return parseInt(this.$route.query[QUERY_PARAM_PAGE], 10) || 1;
-    },
     routeQueryWithoutPagination() {
       const {
         [QUERY_PARAM_START_CURSOR]: startCursor,
         [QUERY_PARAM_END_CURSOR]: endCursor,
-        [QUERY_PARAM_PAGE]: page,
         ...routeQuery
       } = this.$route.query;
 
@@ -230,7 +216,28 @@ export default {
     },
   },
   async created() {
-    this.getTabCounts();
+    if (!Object.keys(this.tabCountsQuery).length) {
+      return;
+    }
+
+    try {
+      const { data } = await this.$apollo.query({ query: this.tabCountsQuery });
+
+      this.tabCounts = this.tabs.reduce((accumulator, tab) => {
+        const { count } = get(data, tab.countsQueryPath);
+
+        return {
+          ...accumulator,
+          [tab.value]: count,
+        };
+      }, {});
+    } catch (error) {
+      createAlert({
+        message: this.tabCountsQueryErrorMessage,
+        error,
+        captureError: true,
+      });
+    }
   },
   methods: {
     numberToMetricPrefix,
@@ -321,7 +328,7 @@ export default {
         });
       });
     },
-    onKeysetPageChange(pagination) {
+    onPageChange(pagination) {
       this.pushQuery(
         calculateGraphQLPaginationQueryParams({ ...pagination, routeQuery: this.$route.query }),
       );
@@ -334,12 +341,6 @@ export default {
         label: this.activeTab.value,
         property: pagination.startCursor === null ? 'next' : 'previous',
       });
-    },
-    onOffsetPageChange(page) {
-      this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: page });
-    },
-    onRefetch() {
-      this.getTabCounts();
     },
     async userPreferencesUpdateMutate(sort) {
       try {
@@ -354,30 +355,6 @@ export default {
       } catch (error) {
         // Silently fail but capture exception in Sentry
         Sentry.captureException(error);
-      }
-    },
-    async getTabCounts() {
-      if (!Object.keys(this.tabCountsQuery).length) {
-        return;
-      }
-
-      try {
-        const { data } = await this.$apollo.query({ query: this.tabCountsQuery });
-
-        this.tabCounts = this.tabs.reduce((accumulator, tab) => {
-          const { count } = get(data, tab.countsQueryPath);
-
-          return {
-            ...accumulator,
-            [tab.value]: count,
-          };
-        }, {});
-      } catch (error) {
-        createAlert({
-          message: this.tabCountsQueryErrorMessage,
-          error,
-          captureError: true,
-        });
       }
     },
   },
@@ -405,17 +382,12 @@ export default {
         :tab="tab"
         :start-cursor="startCursor"
         :end-cursor="endCursor"
-        :page="page"
         :sort="sort"
         :filters="filters"
         :timestamp-type="timestampType"
         :programming-languages="programmingLanguages"
         :filtered-search-term-key="filteredSearchTermKey"
-        :event-tracking="eventTracking"
-        :pagination-type="paginationType"
-        @keyset-page-change="onKeysetPageChange"
-        @offset-page-change="onOffsetPageChange"
-        @refetch="onRefetch"
+        @page-change="onPageChange"
       />
       <template v-else>{{ tab.text }}</template>
     </gl-tab>
