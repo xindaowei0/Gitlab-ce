@@ -49,7 +49,7 @@ Jira Cloud, Jira Data Center, or Jira Server. With this integration, you can:
 
 ### Jira development panel
 
-You can use the [Jira development panel](development_panel.md) to
+You can use the Jira development panel to
 [view GitLab activity for an issue](https://support.atlassian.com/jira-software-cloud/docs/view-development-information-for-an-issue/)
 including related branches, commits, and merge requests. To configure the Jira development panel:
 
@@ -81,7 +81,7 @@ data is shared with users who have access to your Jira project.
 
 The [Jira issues integration](configure.md) posts GitLab data as comments on Jira issues.
 The [GitLab for Jira Cloud app](connect-app.md) and the [Jira DVCS connector](dvcs/_index.md)
-share GitLab data through the [Jira development panel](development_panel.md).
+share GitLab data through the Jira development panel.
 With the Jira development panel, you can restrict access to certain user groups or roles.
 
 ## Related topics

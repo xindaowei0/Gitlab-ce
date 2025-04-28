@@ -18,7 +18,7 @@ This page contains user documentation for the GitLab for Jira Cloud app. For adm
 
 {{< /alert >}}
 
-With the [GitLab for Jira Cloud](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud) app, you can connect GitLab and Jira Cloud to sync development information in real time. You can view this information in the [Jira development panel](development_panel.md).
+With the [GitLab for Jira Cloud](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud) app, you can connect GitLab and Jira Cloud to sync development information in real time. You can view this information in the Jira development panel.
 
 You can use the GitLab for Jira Cloud app to link top-level groups or subgroups. It's not possible to directly link projects or personal namespaces.
 
@@ -32,7 +32,7 @@ For Jira Data Center or Jira Server, use the [Jira DVCS connector](dvcs/_index.m
 
 ## GitLab data synced to Jira
 
-After you link a group, the following GitLab data is synced to Jira for all projects in that group when you [mention a Jira issue ID](development_panel.md#information-displayed-in-the-development-panel):
+After you link a group, the following GitLab data is synced to Jira for all projects in that group when you mention a Jira issue ID:
 
 - Existing project data (before you linked the group):
   - The last 400 merge requests
@@ -314,7 +314,7 @@ For GitLab Self-Managed instances that use the GitLab for Jira Cloud app from th
 ### Data stored by Jira
 
 [Data sent to Jira](#data-sent-from-gitlab-to-jira) is stored by Jira
-and displayed in the [Jira development panel](development_panel.md).
+and displayed in the Jira development panel.
 
 When the GitLab for Jira Cloud app is uninstalled, Jira permanently deletes this data.
 This process happens asynchronously and might take up to several hours.
