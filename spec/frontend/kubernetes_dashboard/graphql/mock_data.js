@@ -35,7 +35,19 @@ const succeededPod = {
   __typename: 'LocalWorkloadItem',
 };
 const failedPod = {
-  status: { phase: 'Failed' },
+  status: {
+    phase: 'Failed',
+    message: 'Failed details',
+    containerStatuses: [
+      {
+        state: {
+          waiting: {
+            reason: 'Error',
+          },
+        },
+      },
+    ],
+  },
   metadata: {
     name: 'pod-4',
     namespace: 'default',
@@ -73,6 +85,7 @@ export const mockPodsTableItems = [
     name: 'pod-1',
     namespace: 'default',
     status: 'Running',
+    statusText: 'Running',
     age: '114d',
     labels: { key: 'value' },
     annotations: { annotation: 'text', another: 'text' },
@@ -115,6 +128,8 @@ export const mockPodsTableItems = [
     name: 'pod-4',
     namespace: 'default',
     status: 'Failed',
+    statusText: 'Error',
+    statusTooltip: 'Failed details',
     age: '1d',
     labels: {},
     annotations: {},
