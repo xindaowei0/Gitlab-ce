@@ -1,8 +1,8 @@
 ---
 redirect_to: ../../user/project/import/github.md
 remove_date: "2025-01-25"
-stage: Systems
-group: Distribution
+stage: GitLab Delivery
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitHub import Rake task (removed)
 ---
