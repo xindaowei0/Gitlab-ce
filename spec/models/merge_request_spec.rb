@@ -252,9 +252,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     describe '.review_states' do
       let(:states) { MergeRequestReviewer.states[:requested_changes] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.review_states(states) }
 
       it 'returns MRs that have a reviewer with the passed state' do
         expect(merge_requests).to eq([merge_request1])
@@ -265,32 +264,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
         it { expect(merge_requests).to match_array([merge_request1, merge_request2]) }
       end
-
-      context 'when ignoring a reviewer' do
-        let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-        let(:ignored_reviewer) { user1 }
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.no_review_states' do
       let(:states) { [MergeRequestReviewer.states[:requested_changes]] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.no_review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.no_review_states(states) }
 
       it { expect(merge_requests).to contain_exactly(merge_request2) }
-
-      context 'when ignoring a reviewer' do
-        let(:ignored_reviewer) { user2 }
-
-        before_all do
-          merge_request2.merge_request_reviewers.find_by(user_id: user2.id).update!(state: :requested_changes)
-        end
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.assignee_or_reviewer' do
@@ -1403,7 +1384,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       create(:note, :internal, noteable: merge_request, note: issue_referenced_in_internal_mr_note.to_reference)
     end
 
-    context 'feature flag: commits_from_gitaly' do
+    context 'feature flag: more_commits_from_gitaly' do
       let_it_be(:user) { create(:user, guest_of: project) }
 
       it 'loads commits from Gitaly' do
@@ -1412,9 +1393,9 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         related_issues
       end
 
-      context 'when "commits_from_gitaly" is disabled' do
+      context 'when "more_commits_from_gitaly" is disabled' do
         before do
-          stub_feature_flags(commits_from_gitaly: false)
+          stub_feature_flags(more_commits_from_gitaly: false)
         end
 
         it 'loads commits from DB' do

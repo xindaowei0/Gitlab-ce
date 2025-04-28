@@ -1608,6 +1608,8 @@ PUT /groups/:id
 | `duo_features_enabled`                               | boolean           | no       | Indicates whether GitLab Duo features are enabled for this group. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144931) in GitLab 16.10. GitLab Self-Managed, Premium and Ultimate only. |
 | `lock_duo_features_enabled`                          | boolean           | no       | Indicates whether the GitLab Duo features enabled setting is enforced for all subgroups. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144931) in GitLab 16.10. GitLab Self-Managed, Premium and Ultimate only. |
 | `max_artifacts_size`                                 | integer           | No       | The maximum file size in megabytes for individual job artifacts. |
+| `allow_bypass_placeholder_confirmation`              | boolean           | no       | Indicates if user confirmation can be skipped while reassigning contributions from placeholder users. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188810) in GitLab 18.0. GitLab Premium and Ultimate only. |
+| `allow_bypass_placeholder_confirmation_expires_at`   | string            | no       | Optional expiry date after which `allow_bypass_placeholder_confirmation` if `true` becomes `false`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188810) in GitLab 18.0. GitLab Premium and Ultimate only. |
 
 {{< alert type="note" >}}
 
