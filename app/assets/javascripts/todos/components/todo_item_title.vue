@@ -14,6 +14,7 @@ import {
   TODO_TARGET_TYPE_SSH_KEY,
   TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED,
   TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED,
+  TODO_ACTION_TYPE_DUO_CORE_ACCESS_GRANTED,
 } from '../constants';
 
 export default {
@@ -46,7 +47,8 @@ export default {
     isDuoActionType() {
       return (
         this.todo.action === TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED ||
-        this.todo.action === TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
+        this.todo.action === TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED ||
+        this.todo.action === TODO_ACTION_TYPE_DUO_CORE_ACCESS_GRANTED
       );
     },
     issuableType() {
