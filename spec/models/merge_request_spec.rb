@@ -252,9 +252,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     describe '.review_states' do
       let(:states) { MergeRequestReviewer.states[:requested_changes] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.review_states(states) }
 
       it 'returns MRs that have a reviewer with the passed state' do
         expect(merge_requests).to eq([merge_request1])
@@ -265,32 +264,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
         it { expect(merge_requests).to match_array([merge_request1, merge_request2]) }
       end
-
-      context 'when ignoring a reviewer' do
-        let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-        let(:ignored_reviewer) { user1 }
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.no_review_states' do
       let(:states) { [MergeRequestReviewer.states[:requested_changes]] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.no_review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.no_review_states(states) }
 
       it { expect(merge_requests).to contain_exactly(merge_request2) }
-
-      context 'when ignoring a reviewer' do
-        let(:ignored_reviewer) { user2 }
-
-        before_all do
-          merge_request2.merge_request_reviewers.find_by(user_id: user2.id).update!(state: :requested_changes)
-        end
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.assignee_or_reviewer' do
@@ -377,6 +358,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it 'only returns public issuables' do
         expect(described_class.without_hidden).not_to include(hidden_merge_request)
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it 'returns public and hidden issuables' do
+          expect(described_class.without_hidden).to include(hidden_merge_request)
+        end
       end
     end
 
@@ -6587,6 +6578,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let_it_be(:author) { create(:user, :banned) }
 
       it { is_expected.to eq(true) }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
   end
 
