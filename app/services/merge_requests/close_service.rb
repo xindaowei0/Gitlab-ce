@@ -5,7 +5,12 @@ module MergeRequests
     include RemovesRefs
 
     def execute(merge_request, commit = nil)
-      return merge_request unless can?(current_user, :update_merge_request, merge_request)
+      if FF is on && !merge_request.target_project&.archived? && !can?(current_user, :update_merge_request,
+        merge_request)
+        return merge_request
+      end
+
+      return merge_request if FF is off && !can?(current_user, :update_merge_request, merge_request)
 
       # If we close MergeRequest we want to ignore validation
       # so we can close broken one (Ex. fork project removed)

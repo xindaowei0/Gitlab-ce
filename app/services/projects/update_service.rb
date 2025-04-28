@@ -36,6 +36,7 @@ module Projects
 
       if project.update(params.except(*non_assignable_project_params))
         after_update
+        UnlinkForkService.new(project, current_user).execute if a feature flag is on
 
         success
       else
