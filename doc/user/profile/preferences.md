@@ -251,7 +251,7 @@ Then, to move between files on the **Changes** tab, below each file, select the 
 
 ### Auto-enclose characters
 
-Automatically add the corresponding closing character to text when you type the opening character. For example, you can automatically insert a closing bracket when you type an opening bracket. This setting works only in description and comment boxes and for the following characters: `**"`, `'`, ```, `(`, `[`, `{`, `<`, `*`, `_**`.
+Automatically add the corresponding closing character to text when you type the opening character. For example, you can automatically insert a closing bracket when you type an opening bracket. This setting works only in description and comment boxes and for the following characters: `**"`, `'`, ```, `(`, ``, `{`, `<`, `*`, `_**`.
 
 To auto-enclose characters in description and comment boxes:
 
@@ -294,7 +294,7 @@ Change localization settings such as your language, calendar start day, and time
 
 ### Change your display language on the GitLab UI
 
-GitLab supports multiple languages on the UI. To help improve translations or request support for an unlisted language, view [Translating GitLab](../../development/i18n/translation.md).
+GitLab supports multiple languages on the UI. To help improve translations or request support for an unlisted language, view [Translating GitLab.
 
 To choose a language for the GitLab UI:
 
