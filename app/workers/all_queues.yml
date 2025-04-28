@@ -718,7 +718,7 @@
   :queue_namespace: :cronjob
 - :name: cronjob:loose_foreign_keys_cleanup
   :worker_name: LooseForeignKeys::CleanupWorker
-  :feature_category: :database
+  :feature_category: :cell
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4277,6 +4277,16 @@
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
+- :name: namespaces_cascade_web_based_commit_signing_enabled
+  :worker_name: Namespaces::CascadeWebBasedCommitSigningEnabledWorker
+  :feature_category: :source_code_management
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :memory
   :weight: 1
   :idempotent: true
   :tags: []

@@ -592,6 +592,7 @@ class Project < ApplicationRecord
     delegate :previous_default_branch, :previous_default_branch=
     delegate :squash_option, :squash_option=
     delegate :extended_prat_expiry_webhooks_execute, :extended_prat_expiry_webhooks_execute=
+    delegate :web_based_commit_signing_enabled, :web_based_commit_signing_enabled?, :web_based_commit_signing_enabled=
 
     with_options allow_nil: true do
       delegate :merge_commit_template, :merge_commit_template=
@@ -1018,6 +1019,7 @@ class Project < ApplicationRecord
   cascading_with_parent_namespace :allow_merge_on_skipped_pipeline
   cascading_with_parent_namespace :only_allow_merge_if_all_discussions_are_resolved
   cascading_with_parent_namespace :allow_merge_without_pipeline
+  cascading_with_parent_namespace :web_based_commit_signing_enabled
 
   def self.with_feature_available_for_user(feature, user)
     with_project_feature.merge(ProjectFeature.with_feature_available_for_user(feature, user))
@@ -1955,6 +1957,8 @@ class Project < ApplicationRecord
   # Returns a list of integration names that should be disabled at the project-level.
   # Globally disabled integrations should go in Integration.disabled_integration_names.
   def disabled_integrations
+    return [] if Rails.env.development?
+
     %w[zentao]
   end
 
