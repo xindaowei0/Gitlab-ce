@@ -1,5 +1,5 @@
 - if one_trust_enabled?
-  - one_trust_id = sanitize(extra_config.one_trust_id, scrubber: Rails::Html::TextOnlyScrubber.new)
+  - one_trust_id = '7f944245-c5cd-4eed-a90e-dd955adfdd08-test' || sanitize(extra_config.one_trust_id, scrubber: Rails::Html::TextOnlyScrubber.new)
 
   <!-- OneTrust -->
   = javascript_include_tag "https://cdn.cookielaw.org/consent/#{one_trust_id}/OtAutoBlock.js"
