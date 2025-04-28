@@ -21,6 +21,7 @@ import {
   TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON,
   TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED,
   TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED,
+  TODO_ACTION_TYPE_DUO_CORE_ACCESS_GRANTED,
 } from '../constants';
 
 export default {
@@ -62,13 +63,15 @@ export default {
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRED &&
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON &&
         this.todo.action !== TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED &&
-        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
+        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED &&
+        this.todo.action !== TODO_ACTION_TYPE_DUO_CORE_ACCESS_GRANTED
       );
     },
     showAvatarOnNote() {
       return (
         this.todo.action !== TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED &&
-        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
+        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED &&
+        this.todo.action !== TODO_ACTION_TYPE_DUO_CORE_ACCESS_GRANTED
       );
     },
     author() {
@@ -169,6 +172,12 @@ export default {
       }
 
       if (this.todo.action === TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED) {
+        name = s__(
+          'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
+        );
+      }
+
+      if (this.todo.action === TODO_ACTION_TYPE_DUO_CORE_ACCESS_GRANTED) {
         name = s__(
           'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
         );
