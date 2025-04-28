@@ -259,6 +259,7 @@ upload-graphql-schema-dump:
     - .default-retry
     - .yarn-cache
     - .with-ci-node-image
+    - .failure_category_after_script
   variables:
     # Disable warnings in browserslist which can break on backports
     # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384

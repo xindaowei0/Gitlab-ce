@@ -98,6 +98,8 @@ stages:
     - source $CI_PROJECT_DIR/scripts/rspec_helpers.sh
     - echo "SUITE_RAN=true" > "${QA_SUITE_STATUS_ENV_FILE}"
     - run_e2e_specs "${QA_GITLAB_URL}" "${QA_TESTS}" "${QA_RSPEC_TAGS}"
+  after_script:
+    - !reference [.failure_category_after_script, after_script]
 
 .upload-test-runtime-data:
   extends:

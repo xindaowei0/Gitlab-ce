@@ -59,6 +59,7 @@ rails-production-server-boot-puma-cng:
 ruby_syntax:
   extends:
     - .preflight-job-base
+    - .failure_category_after_script
     - .preflight:rules:ruby_syntax
   before_script:
     - source scripts/utils.sh

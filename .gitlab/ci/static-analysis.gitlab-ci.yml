@@ -28,6 +28,7 @@ static-analysis:
   extends:
     - .static-analysis-base
     - .static-analysis-cache
+    - .failure_category_after_script
     - .static-analysis:rules:static-analysis
   parallel: 2
   script:
