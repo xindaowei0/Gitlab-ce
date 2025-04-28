@@ -20,12 +20,12 @@ class GroupsController < Groups::ApplicationController
   before_action :group, except: [:index, :new, :create]
 
   # Authorize
-  before_action :authorize_admin_group!, only: [:update, :transfer, :export, :download_export]
+  before_action :authorize_admin_group!, only: [:update, :projects, :transfer, :export, :download_export]
   before_action :authorize_view_edit_page!, only: :edit
   before_action :authorize_remove_group!, only: [:destroy, :restore]
   before_action :authorize_create_group!, only: [:new]
 
-  before_action :group_projects, only: [:activity, :issues, :merge_requests]
+  before_action :group_projects, only: [:projects, :activity, :issues, :merge_requests]
   before_action :event_filter, only: [:activity]
 
   before_action :user_actions, only: [:show]
@@ -39,7 +39,6 @@ class GroupsController < Groups::ApplicationController
     push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:issues_list_drawer, group)
-    push_frontend_feature_flag(:work_item_status_feature_flag, group&.root_ancestor)
     push_force_frontend_feature_flag(:namespace_level_work_items, group.namespace_work_items_enabled?)
   end
 
@@ -47,7 +46,7 @@ class GroupsController < Groups::ApplicationController
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
   end
 
-  skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy
+  skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy, :projects
   # When loading show as an atom feed, we render events that could leak cross
   # project information
   skip_cross_project_access_check :show, if: -> { request.format.html? }
@@ -82,7 +81,7 @@ class GroupsController < Groups::ApplicationController
   def create
     response = Groups::CreateService.new(
       current_user,
-      group_params.merge(organization_id: Current.organization.id)
+      group_params.merge(organization_id: Current.organization&.id)
     ).execute
     @group = response[:group]
 
@@ -151,6 +150,10 @@ class GroupsController < Groups::ApplicationController
   end
 
   def merge_requests; end
+
+  def projects
+    @projects = @group.projects.with_statistics.page(params[:page])
+  end
 
   def update
     if Groups::UpdateService.new(@group, current_user, group_params).execute
@@ -325,7 +328,7 @@ class GroupsController < Groups::ApplicationController
   def determine_layout
     if [:new, :create].include?(action_name.to_sym)
       'dashboard'
-    elsif [:edit, :update].include?(action_name.to_sym)
+    elsif [:edit, :update, :projects].include?(action_name.to_sym)
       'group_settings'
     else
       'group'

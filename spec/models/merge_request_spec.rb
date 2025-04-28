@@ -218,16 +218,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it { expect(merge_requests).to match_array([merge_request2]) }
     end
 
-    describe '.with_review_states_or_no_reviewer' do
-      let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-
-      let_it_be(:merge_request5) { create(:merge_request, :prepared, :unique_branches, reviewers: [user1]) }
-
-      subject(:merge_requests) { described_class.with_review_states_or_no_reviewer(states) }
-
-      it { expect(merge_requests).to match_array([merge_request1, merge_request2, merge_request3, merge_request4]) }
-    end
-
     describe '.no_review_requested_or_only_user' do
       subject(:merge_requests) { described_class.no_review_requested_or_only_user(user1) }
 
@@ -358,6 +348,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it 'only returns public issuables' do
         expect(described_class.without_hidden).not_to include(hidden_merge_request)
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it 'returns public and hidden issuables' do
+          expect(described_class.without_hidden).to include(hidden_merge_request)
+        end
       end
     end
 
@@ -4041,41 +4041,18 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         )
       end
 
-      context 'when rebase_on_merge_automatic is true' do
-        where(:should_be_rebased, :skip_rebase_check) do
-          false | false
-          false | true
-          true  | false
-          true  | true
-        end
-
-        with_them do
-          it 'does not take into account the mergeability check and always returns true' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(true)
-          end
-        end
+      where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
+        false | false | true
+        false | true  | true
+        true  | false | false
+        true  | true  | true
       end
 
-      context 'when rebase_on_merge_automatic is false' do
-        before do
-          stub_feature_flags(rebase_on_merge_automatic: false)
-        end
+      with_them do
+        it 'overrides should_be_rebased?' do
+          allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
 
-        where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
-          false | false | true
-          false | true  | true
-          true  | false | false
-          true  | true  | true
-        end
-
-        with_them do
-          it 'overrides should_be_rebased?' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
-          end
+          expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
         end
       end
     end
@@ -6031,8 +6008,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'deletes all refs from the target project' do
         expect(merge_request.target_project.repository)
           .to receive(:delete_refs)
-          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path,
-            merge_request.rebase_on_merge_path)
+          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path)
 
         subject
       end
@@ -6045,18 +6021,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         expect(merge_request.target_project.repository)
           .to receive(:delete_refs)
           .with(merge_request.train_ref_path)
-
-        subject
-      end
-    end
-
-    context 'when removing only rebase_on_merge_path ref' do
-      let(:only) { :rebase_on_merge_path }
-
-      it 'deletes train ref from the target project' do
-        expect(merge_request.target_project.repository)
-          .to receive(:delete_refs)
-          .with(merge_request.rebase_on_merge_path)
 
         subject
       end
@@ -6568,6 +6532,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let_it_be(:author) { create(:user, :banned) }
 
       it { is_expected.to eq(true) }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
   end
 

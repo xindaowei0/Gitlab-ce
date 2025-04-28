@@ -102,7 +102,7 @@ export default {
           },
         });
 
-        window.location.reload();
+        window.navigation.reload();
       } catch (error) {
         this.savingPreferences = false;
 

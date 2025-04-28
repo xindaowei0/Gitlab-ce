@@ -13,7 +13,7 @@ title: GitLab Duo add-ons
 
 {{< /details >}}
 
-GitLab Duo add-ons extend your Premium or Ultimate subscription with AI-native features.
+GitLab Duo add-ons extend your Premium or Ultimate subscription with AI-powered features.
 Use GitLab Duo to help accelerate development workflows, reduce repetitive coding tasks,
 and gain deeper insights across your projects.
 
@@ -158,7 +158,7 @@ Prerequisites:
    - To remove users from seats, select **Remove seat**, then **Remove seats** to confirm.
 1. To the right of the user, turn on the toggle to assign a GitLab Duo seat.
 
-Administrators of GitLab Self-Managed instances can also use a [Rake task](../administration/raketasks/user_management.md#bulk-assign-users-to-gitlab-duo) to assign or remove seats in bulk.
+Administrators of GitLab Self-Managed instances can also use a [Rake task](../administration/raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro) to assign or remove seats in bulk.
 
 #### Managing GitLab Duo seats with LDAP configuration
 
@@ -174,27 +174,14 @@ For more information, see [GitLab Duo add-on seat management with LDAP](../admin
 
 ## View assigned GitLab Duo users
 
-{{< history >}}
-
-- Last GitLab Duo activity field [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455761) in GitLab 18.0.
-
-{{< /history >}}
-
 Prerequisites:
 
 - You must purchase a GitLab Duo add-on, or have an active GitLab Duo trial.
 
-After you purchase GitLab Duo, you can assign seats to users to grant access to the add-on. Then you can view details of assigned GitLab Duo users.
+After you purchase GitLab Duo, you can assign seats to users to grant access to the add-on.
 
-The GitLab Duo seat utilization page shows the following information for each user:
-
-- User's full name and username
-- Seat assignment status
-- Public email address: The user's email displayed on their public profile.
-- Last GitLab activity: The date the user last performed any action in GitLab.
-- Last GitLab Duo activity: The date the user last used GitLab Duo features. Refreshes on any GitLab Duo activity.
-
-These fields use data from the `AddOnUser` type in the [GraphQL API](../api/graphql/reference/_index.md#addonuser).
+To retrieve the **Last Duo activity** date for assigned GitLab Duo users,
+you can also use the [GraphQL API](../api/graphql/reference/_index.md#addonuser) with the `AddOnUser` type.
 
 ### For GitLab.com
 

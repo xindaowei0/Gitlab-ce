@@ -88,11 +88,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    isBoard: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   apollo: {
     designCollection: {
@@ -217,14 +212,12 @@ export default {
       );
     },
     canUseRouter() {
-      return (
-        canRouterNav({
-          fullPath: this.fullPath,
-          webUrl: this.workItemWebUrl,
-          isGroup: this.isGroup,
-          issueAsWorkItem: this.issueAsWorkItem,
-        }) && !this.isBoard
-      );
+      return canRouterNav({
+        fullPath: this.fullPath,
+        webUrl: this.workItemWebUrl,
+        isGroup: this.isGroup,
+        issueAsWorkItem: this.issueAsWorkItem,
+      });
     },
   },
   methods: {
@@ -461,7 +454,6 @@ export default {
           multiple
           @change="onDesignUploadChange"
         />
-        <router-view :key="$route.fullPath" :all-designs="designs" :all-versions="allVersions" />
       </template>
 
       <template #default>
@@ -527,6 +519,7 @@ export default {
             </li>
           </vue-draggable>
         </design-dropzone>
+        <router-view :key="$route.fullPath" :all-designs="designs" :all-versions="allVersions" />
       </template>
     </crud-component>
   </div>

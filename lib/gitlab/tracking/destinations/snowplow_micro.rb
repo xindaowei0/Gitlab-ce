@@ -11,13 +11,13 @@ module Gitlab
 
         DEFAULT_URI = 'http://localhost:9090'
 
-        override :frontend_client_options
-        def frontend_client_options(group)
-          super.merge(
+        override :options
+        def options(group)
+          super.update(
             protocol: uri.scheme,
             port: uri.port,
-            forceSecureTracker: false # Using camel case as this key will be used only in JavaScript
-          )
+            force_secure_tracker: false
+          ).transform_keys! { |key| key.to_s.camelize(:lower).to_sym }
         end
 
         override :enabled?
