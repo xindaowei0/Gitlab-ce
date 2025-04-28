@@ -180,10 +180,6 @@
   cursor: help;
 }
 
-.issue-boards-content:not(.breadcrumbs) {
-  isolation: isolate;
-}
-
 .issue-boards-content.is-focused {
   $focus-mode-z-index: 9000;
 
