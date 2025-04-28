@@ -250,6 +250,78 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
     end
   end
 
+  describe '.tag_name_patterns_for_delete' do
+    let_it_be(:current_user) { create(:user) }
+    let_it_be(:project) { create(:project) }
+
+    subject(:tag_name_patterns) { described_class.tag_name_patterns_for_delete(project:, current_user:) }
+
+    context 'when the project has no tag protection rules' do
+      it { is_expected.to be_nil }
+    end
+
+    context 'when the project has tag protection rules' do
+      let_it_be(:rule1) do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          tag_name_pattern: 'owner_pattern',
+          minimum_access_level_for_delete: :owner
+        )
+      end
+
+      let_it_be(:rule2) do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          tag_name_pattern: 'admin_pattern',
+          minimum_access_level_for_delete: :admin
+        )
+      end
+
+      let_it_be(:rule3) do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          tag_name_pattern: 'maintainer_pattern',
+          minimum_access_level_for_delete: :maintainer
+        )
+      end
+
+      context 'when current user is nil' do
+        let_it_be(:current_user) { nil }
+
+        it 'returns all tag rules' do
+          expect(tag_name_patterns).to eq(
+            [rule1, rule2, rule3].map { |rule| ::Gitlab::UntrustedRegexp.new(rule.tag_name_pattern) }
+          )
+        end
+      end
+
+      context 'when current user is supplied' do
+        context 'when current user is an admin', :enable_admin_mode do
+          let(:current_user) { build_stubbed(:admin) }
+
+          it { is_expected.to be_nil }
+        end
+
+        where(:user_role, :expected_patterns) do
+          :developer   | %w[admin_pattern maintainer_pattern owner_pattern]
+          :maintainer  | %w[admin_pattern owner_pattern]
+          :owner       | %w[admin_pattern]
+        end
+
+        with_them do
+          before do
+            project.send(:"add_#{user_role}", current_user)
+          end
+
+          it { is_expected.to eq(expected_patterns.map { |pattern| ::Gitlab::UntrustedRegexp.new(pattern) }) }
+        end
+      end
+    end
+  end
+
   describe '#push_restricted?' do
     let_it_be(:rule) do
       build(
