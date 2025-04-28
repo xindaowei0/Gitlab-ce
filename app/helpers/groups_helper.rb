@@ -295,6 +295,15 @@ module GroupsHelper
     MergeRequestsFinder.new(current_user, group_id: group.id, include_subgroups: true, non_archived: true).execute
   end
 
+  def group_observability_path(group, path = nil)
+    path_suffix = path ? "/#{path}" : ''
+    group_observability_url(group, path_suffix)
+  end
+
+  def group_observability_url(group, path_suffix = '')
+    "#{group_path(group)}/-/observability#{path_suffix}"
+  end
+
   private
 
   def group_title_link(group, hidable: false, show_avatar: false)
@@ -367,7 +376,7 @@ module GroupsHelper
       basics: _('I want to learn the basics of Git'),
       move_repository: _('I want to move my repository to GitLab from somewhere else'),
       code_storage: _('I want to store my code'),
-      exploring: _('I want to explore GitLab to see if it’s worth switching to'),
+      exploring: _('I want to explore GitLab to see if it's worth switching to'),
       ci: _('I want to use GitLab CI with my existing repository'),
       other: _('A different reason')
     }.with_indifferent_access.freeze
