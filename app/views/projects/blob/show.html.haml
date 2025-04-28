@@ -10,8 +10,14 @@
 
 = render 'projects/last_push'
 
-#tree-holder.tree-holder.gl-pt-4
-  = render 'blob', blob: @blob
+- if Feature.enabled?(:repository_file_tree_browser, @project)
+  .gl-flex
+    #js-file-browser
+    #tree-holder.tree-holder.gl-pt-4
+      = render 'blob', blob: @blob
+-else
+  #tree-holder.tree-holder.gl-pt-4
+    = render 'blob', blob: @blob
 
 = render 'shared/web_ide_path'
 
