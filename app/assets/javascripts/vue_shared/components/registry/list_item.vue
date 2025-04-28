@@ -60,10 +60,10 @@ export default {
     class="gl-flex gl-flex-col gl-border-b-1 gl-border-t-1 gl-border-b-solid gl-border-t-solid"
     :class="optionalClasses"
   >
-    <div class="gl-flex gl-items-center gl-py-3">
+    <div class="gl-flex gl-py-3">
       <div
         v-if="$slots['left-action'] /* eslint-disable-line @gitlab/vue-prefer-dollar-scopedslots */"
-        class="gl-flex gl-w-7 gl-justify-start gl-pl-2"
+        class="gl-p-t2 gl-flex gl-w-7 gl-justify-start gl-pt-2"
       >
         <slot name="left-action"></slot>
       </div>
@@ -130,7 +130,7 @@ export default {
         v-if="
           $slots['right-action'] /* eslint-disable-line @gitlab/vue-prefer-dollar-scopedslots */
         "
-        class="gl-flex gl-w-9 gl-justify-end gl-pr-1"
+        class="gl-pl-3"
       >
         <slot name="right-action"></slot>
       </div>
