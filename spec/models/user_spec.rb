@@ -135,6 +135,9 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:bio).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:bio=).to(:user_detail).with_arguments(:args).allow_nil }
 
+    it { is_expected.to delegate_method(:registration_objective).to(:user_detail).allow_nil }
+    it { is_expected.to delegate_method(:registration_objective=).to(:user_detail).with_arguments(:args).allow_nil }
+
     it { is_expected.to delegate_method(:discord).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:discord=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -4198,32 +4201,6 @@ RSpec.describe User, feature_category: :user_profile do
           end
         end
       end
-    end
-  end
-
-  describe '#can_leave_group?' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-
-    subject { user.can_leave_group?(group) }
-
-    context 'when user is member' do
-      context 'when user has permission to leave the group' do
-        let_it_be(:group_owner) { create(:group_member, :owner, group: group, user: create(:user)) }
-        let_it_be(:group_member) { create(:group_member, group: group, user: user) }
-
-        it { is_expected.to be(true) }
-      end
-
-      context 'when user has no permission to leave the group' do
-        let_it_be(:group_owner) { create(:group_member, :owner, user: user) }
-
-        it { is_expected.to be(false) }
-      end
-    end
-
-    context 'when user is not a member' do
-      it { is_expected.to be(false) }
     end
   end
 

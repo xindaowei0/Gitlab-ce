@@ -520,7 +520,7 @@ export default {
         Boolean(this.workItemDueDateIsFixed) ||
         Boolean(this.workItemStartDateIsFixed) ||
         Boolean(this.workItemIterationId) ||
-        isCustomFieldsFilled
+        (this.glFeatures.customFieldsFeature && isCustomFieldsFilled)
       );
     },
     shouldDatesRollup() {
@@ -528,6 +528,9 @@ export default {
     },
     workItemCustomFields() {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
+    },
+    showWorkItemCustomFields() {
+      return this.glFeatures.customFieldsFeature && this.workItemCustomFields;
     },
   },
   watch: {
@@ -1046,11 +1049,12 @@ export default {
               @error="$emit('error', $event)"
             />
             <work-item-custom-fields
-              v-if="workItemCustomFields"
+              v-if="showWorkItemCustomFields"
               :work-item-id="workItemId"
               :work-item-type="selectedWorkItemTypeName"
               :custom-fields="workItemCustomFields"
               :full-path="selectedProjectFullPath"
+              :is-group="isGroup"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />

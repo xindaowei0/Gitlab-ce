@@ -473,6 +473,7 @@ class User < ApplicationRecord
   delegate :webauthn_xid, :webauthn_xid=, to: :user_detail, allow_nil: true
   delegate :pronouns, :pronouns=, to: :user_detail, allow_nil: true
   delegate :pronunciation, :pronunciation=, to: :user_detail, allow_nil: true
+  delegate :registration_objective, :registration_objective=, to: :user_detail, allow_nil: true
   delegate :bluesky, :bluesky=, to: :user_detail, allow_nil: true
   delegate :mastodon, :mastodon=, to: :user_detail, allow_nil: true
   delegate :linkedin, :linkedin=, to: :user_detail, allow_nil: true
@@ -1566,10 +1567,6 @@ class User < ApplicationRecord
 
   def can_create_group?
     can?(:create_group)
-  end
-
-  def can_leave_group?(group)
-    can?(:destroy_group_member, group.member(self))
   end
 
   def can_select_namespace?
