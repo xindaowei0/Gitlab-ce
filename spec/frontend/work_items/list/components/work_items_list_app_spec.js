@@ -1049,7 +1049,7 @@ describeSkipVue3(skipReason, () => {
 
       findBulkEditStartButton().vm.$emit('click');
       await waitForPromises();
-      findBulkEditSidebar().vm.$emit('bulk-update', { ids, addLabelIds, removeLabelIds });
+      findBulkEditSidebar().vm.$emit('bulk-edit', { ids, addLabelIds, removeLabelIds });
 
       expect(workItemBulkUpdateHandler).toHaveBeenCalledWith({
         input: {

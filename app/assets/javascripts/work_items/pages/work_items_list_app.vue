@@ -1020,8 +1020,9 @@ export default {
           <work-item-bulk-edit-sidebar
             :checked-items="checkedIssuables"
             :full-path="fullPath"
+            :is-epics-list="isEpicsList"
             :is-group="isGroup"
-            @bulk-update="handleWorkItemBulkEdit"
+            @bulk-edit="handleWorkItemBulkEdit"
           />
         </template>
 
