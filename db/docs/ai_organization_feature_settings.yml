@@ -1,0 +1,10 @@
+---
+table_name: ai_organization_feature_settings
+classes:
+- Ai::OrganizationFeatureSetting
+feature_categories:
+- self-hosted_models
+description: The table links an AI feature and organization for model switching and Duo Self-Hosted
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188573
+milestone: '18.0'
+gitlab_schema: gitlab_main_cell
