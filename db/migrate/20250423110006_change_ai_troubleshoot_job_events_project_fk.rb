@@ -7,12 +7,13 @@ class ChangeAiTroubleshootJobEventsProjectFk < Gitlab::Database::Migration[2.2]
   milestone '18.0'
 
   def up
-    # NOP due to https://gitlab.com/gitlab-com/gl-infra/production/-/issues/19723
-    # This already ran on staging.
+    remove_foreign_key :ai_troubleshoot_job_events, column: :project_id
+    add_concurrent_partitioned_foreign_key :ai_troubleshoot_job_events, :projects, column: :project_id,
+      on_delete: :cascade
   end
 
   def down
-    # NOP due to https://gitlab.com/gitlab-com/gl-infra/production/-/issues/19723
-    # This already ran on staging.
+    remove_foreign_key :ai_troubleshoot_job_events, column: :project_id
+    add_concurrent_partitioned_foreign_key :ai_troubleshoot_job_events, :projects, column: :project_id, on_delete: nil
   end
 end

@@ -300,38 +300,17 @@ describe('Work item comment form component', () => {
     });
   });
 
-  describe('keydown with `Up` arrow key', () => {
-    const triggerKeydown = async (commentText) => {
-      findMarkdownEditor().vm.$emit('input', commentText);
+  it('emits edit-current-user-last-note on `up` keypress', async () => {
+    await createComponent();
 
-      await nextTick();
+    jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
 
-      findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-    };
+    findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
 
-    beforeEach(async () => {
-      await createComponent();
-
-      jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
-    });
-
-    it('emits edit-current-user-last-note on `up` keypress when comment body is empty', async () => {
-      await triggerKeydown('');
-
-      expect(gfmEventHub.$emit).toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
-
-    it('does not emit edit-current-user-last-note on `up` keypress when comment body not empty', async () => {
-      await triggerKeydown('comment text');
-
-      expect(gfmEventHub.$emit).not.toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
+    expect(gfmEventHub.$emit).toHaveBeenCalledWith(
+      'edit-current-user-last-note',
+      expect.any(Object),
+    );
   });
 
   it('cancels editing on clicking cancel button', async () => {
