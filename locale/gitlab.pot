@@ -25298,6 +25298,9 @@ msgstr ""
 msgid "Everything you need to create a GitLab Pages site using Middleman"
 msgstr ""
 
+msgid "Everything you need to create a GitLab Pages site using Next.js"
+msgstr ""
+
 msgid "Everything you need to create a GitLab Pages site using Nuxt"
 msgstr ""
 
@@ -36466,9 +36469,6 @@ msgid "Managing users"
 msgstr ""
 
 msgid "Manifest"
-msgstr ""
-
-msgid "Manifest file"
 msgstr ""
 
 msgid "Manifest file import"
@@ -48281,6 +48281,9 @@ msgid "ProjectTemplates|Pages/Jekyll"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Middleman"
+msgstr ""
+
+msgid "ProjectTemplates|Pages/Next.js"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Nuxt"
@@ -64909,6 +64912,9 @@ msgid "UsageQuota|Compute usage since %{usageSince}"
 msgstr ""
 
 msgid "UsageQuota|Container registry"
+msgstr ""
+
+msgid "UsageQuota|Deleted Namespace #%{id}"
 msgstr ""
 
 msgid "UsageQuota|Dependency proxy"
