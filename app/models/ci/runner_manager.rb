@@ -136,6 +136,10 @@ module Ci
         .transform_values { |s| Ci::RunnerVersion.statuses.key(s).to_sym }
     end
 
+    def self.ip_address_exists?(ip_address)
+      where(ip_address:).exists?
+    end
+
     def uncached_contacted_at
       read_attribute(:contacted_at)
     end
