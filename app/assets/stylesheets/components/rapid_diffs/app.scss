@@ -40,22 +40,12 @@
 }
 
 .rd-app-diffs-list {
-  position: relative;
-}
-
-.rd-app-diffs-list-loading-overlay {
-  position: absolute;
-  inset: 0;
   transition: opacity 0.2s;
-  pointer-events: none;
-  background: light-dark($white, $black);
-  opacity: 0;
-  z-index: 100;
 }
 
-.rd-app-diffs-list-loading-overlay[data-loading] {
+.rd-app-diffs-list[data-loading] {
   opacity: 0.5;
-  pointer-events: all;
+  pointer-events: none;
 }
 
 .rd-app-sidebar {
