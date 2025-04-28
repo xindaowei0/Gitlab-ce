@@ -77,8 +77,7 @@ export default {
   },
   computed: {
     formattedTime() {
-      const { createdAt } = this.workItem;
-      return createdAt ? this.timeFormatted(createdAt) : '';
+      return this.timeFormatted(this.workItem.createdAt);
     },
     isIssueClosed() {
       return this.workItem.state === STATUS_CLOSED;
