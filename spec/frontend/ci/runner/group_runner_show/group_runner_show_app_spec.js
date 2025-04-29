@@ -11,7 +11,7 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import RunnerHeader from '~/ci/runner/components/runner_header.vue';
 import RunnerHeaderActions from '~/ci/runner/components/runner_header_actions.vue';
 import RunnerDetails from '~/ci/runner/components/runner_details.vue';
-import RunnerDetailsTabs from '~/ci/runner/components/runner_details_tabs.vue';
+import RunnerShow from '~/ci/runner/components/runner_show.vue';
 import RunnersJobs from '~/ci/runner/components/runner_jobs.vue';
 
 import runnerQuery from '~/ci/runner/graphql/show/runner.query.graphql';
