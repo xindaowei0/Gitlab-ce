@@ -56,3 +56,17 @@ trigger-include-remote-inputs:
       - remote: 'https://gitlab.com/example-project/-/raw/main/.child.yml'
         inputs:
           example: 'a'
+
+# Job: trigger with reference to all child pipeline artifacts
+trigger_job_with_delegate_all_artifacts:
+  trigger:
+    project: "group/project"
+    strategy: depend
+    delegate_artifacts: true
+
+# Job: trigger with reference to all specific pipeline artifacts
+trigger_job_with_delegate_specific_jobs:
+  trigger:
+    project: "group/project"
+    strategy: depend
+    delegate_artifacts: ["job-1", "job-2"]

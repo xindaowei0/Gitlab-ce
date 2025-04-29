@@ -1452,6 +1452,13 @@
       "markdownDescription": "Used in conjunction with 'when: delayed' to set how long to delay before starting a job. e.g. '5', 5 seconds, 30 minutes, 1 week, etc. [Learn More](https://docs.gitlab.com/ee/ci/jobs/job_control.html#run-a-job-after-a-delay).",
       "minLength": 1
     },
+    "jobList": {
+      "markdownDescription": "Used to reference a list of jobs in a pipeline",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "rulesNeeds": {
       "markdownDescription": "Use needs in rules to update job needs for specific conditions. When a condition matches a rule, the job's needs configuration is completely replaced with the needs in the rule. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#rulesneeds).",
       "type": "array",
@@ -2389,6 +2396,17 @@
                   "type": "string",
                   "enum": [
                     "depend"
+                  ]
+                },
+                "delegate_artifacts": {
+                  "description": "You can inherit the artifacts from all the downstream jobs or from the jobs you choose",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "$ref": "#/definitions/jobList"
+                    }
                   ]
                 },
                 "inputs": {

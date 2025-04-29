@@ -87,7 +87,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Trigger, feature_category: :pipeline_c
       describe '#value' do
         it 'returns a trigger configuration hash' do
           expect(subject.value)
-            .to eq(project: 'some/project', branch: 'feature')
+            .to eq(project: 'some/project', branch: 'feature', delegate_artifacts: false)
         end
       end
     end
@@ -102,7 +102,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Trigger, feature_category: :pipeline_c
       describe '#value' do
         it 'returns a trigger configuration hash' do
           expect(subject.value)
-            .to eq(project: 'some/project', inputs: { security_scan: false })
+            .to eq(project: 'some/project', inputs: { security_scan: false }, delegate_artifacts: false)
         end
       end
 
@@ -133,7 +133,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Trigger, feature_category: :pipeline_c
         describe '#value' do
           it 'returns a trigger configuration hash' do
             expect(subject.value)
-              .to eq(project: 'some/project', strategy: 'depend')
+              .to eq(project: 'some/project', strategy: 'depend', delegate_artifacts: false)
           end
         end
       end
@@ -180,8 +180,32 @@ RSpec.describe Gitlab::Ci::Config::Entry::Trigger, feature_category: :pipeline_c
 
       it 'returns a trigger configuration hash' do
         expect(subject.value).to eq(
-          project: 'some/project', forward: { pipeline_variables: true }
+          project: 'some/project',
+          forward: { pipeline_variables: true },
+          delegate_artifacts: false
         )
+      end
+    end
+
+    context 'with delegate artifacts' do
+      let(:config) { { project: 'some/project', strategy: 'depend', delegate_artifacts: true } }
+
+      before do
+        subject.compose!
+      end
+
+      it { is_expected.to be_valid }
+
+      it 'returns a trigger configuration hash' do
+        expect(subject.value).to eq(
+                                   project: 'some/project', strategy: 'depend', delegate_artifacts: true
+                                 )
+      end
+
+      context 'when strategy depend is not provided' do
+        let(:config) { { project: 'some/project', delegate_artifacts: true } }
+
+        it { is_expected.not_to be_valid }
       end
     end
   end
@@ -193,7 +217,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Trigger, feature_category: :pipeline_c
       it { is_expected.to be_valid }
 
       it 'returns a trigger configuration hash' do
-        expect(subject.value).to eq(include: 'path/to/config.yml')
+        expect(subject.value).to eq({ include: 'path/to/config.yml', delegate_artifacts: false })
       end
     end
 
@@ -230,8 +254,32 @@ RSpec.describe Gitlab::Ci::Config::Entry::Trigger, feature_category: :pipeline_c
 
       it 'returns a trigger configuration hash' do
         expect(subject.value).to eq(
-          include: 'path/to/config.yml', forward: { yaml_variables: false }
+          include: 'path/to/config.yml',
+          forward: { yaml_variables: false },
+          delegate_artifacts: false
         )
+      end
+    end
+
+    context 'with delegate artifacts' do
+      let(:config) { { project: 'some/project', strategy: 'depend', delegate_artifacts: true } }
+
+      before do
+        subject.compose!
+      end
+
+      it { is_expected.to be_valid }
+
+      it 'returns a trigger configuration hash' do
+        expect(subject.value).to eq(
+                                   project: 'some/project', strategy: 'depend', delegate_artifacts: true
+                                 )
+      end
+
+      context 'when strategy depend is not provided' do
+        let(:config) { { project: 'some/project', delegate_artifacts: true } }
+
+        it { is_expected.not_to be_valid }
       end
     end
   end

@@ -73,3 +73,21 @@ trigger-inputs-and-include-inputs:
         project: 'group/project'
         inputs:
           example: 'a'
+
+trigger-strategy-not-depend:
+  trigger:
+    project: 'group/project'
+    strategy: incorrect-strategy
+
+
+trigger-delegate-artifacts-strategy-not-depend:
+  trigger:
+    project: 'group/project'
+    strategy: incorrect-strategy
+    delegate-artifacts: true
+
+trigger-delegate-artifacts-wrong-value:
+  trigger:
+    project: 'group/project'
+    strategy: incorrect-strategy
+    delegate-artifacts: hello

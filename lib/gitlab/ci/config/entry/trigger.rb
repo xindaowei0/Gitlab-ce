@@ -34,8 +34,8 @@ module Gitlab
               include ::Gitlab::Config::Entry::Attributable
               include ::Gitlab::Config::Entry::Configurable
 
-              ALLOWED_KEYS = %i[project branch strategy forward inputs].freeze
-              attributes :project, :branch, :strategy, :inputs
+              ALLOWED_KEYS = %i[project branch strategy forward inputs delegate_artifacts].freeze
+              attributes :project, :branch, :strategy, :inputs, :delegate_artifacts
 
               validations do
                 validates :config, presence: true
@@ -44,17 +44,27 @@ module Gitlab
                 validates :project, type: String, presence: true
                 validates :branch, type: String, allow_nil: true
                 validates :strategy, type: String, inclusion: { in: %w[depend], message: 'should be depend' }, allow_nil: true
+                validates :strategy, presence: true,
+                          inclusion: { in: %w[depend], message: 'should be depend' },
+                          if: ->(trigger) do
+                            trigger.delegate_artifacts_defined?
+                          end
               end
 
               entry :forward, ::Gitlab::Ci::Config::Entry::Trigger::Forward,
                 description: 'List what to forward to downstream pipelines'
+
+              entry :delegate_artifacts, ::Gitlab::Ci::Config::Entry::Trigger::DelegateArtifacts,
+                    description: "List of artifacts to delegate to the child pipeline"
 
               def value
                 { project: project,
                   branch: branch,
                   strategy: strategy,
                   forward: forward_value,
-                  inputs: inputs }.compact
+                  inputs: inputs,
+                  delegate_artifacts: has_delegate_artifacts_value? ? delegate_artifacts_value : false
+                }.compact
               end
             end
 
@@ -65,13 +75,18 @@ module Gitlab
               include ::Gitlab::Config::Entry::Configurable
 
               INCLUDE_MAX_SIZE = 3
-              ALLOWED_KEYS = %i[strategy include forward].freeze
-              attributes :strategy
+              ALLOWED_KEYS = %i[strategy include forward delegate_artifacts].freeze
+              attributes :strategy, :delegate_artifacts
 
               validations do
                 validates :config, presence: true
                 validates :config, allowed_keys: ALLOWED_KEYS
                 validates :strategy, type: String, inclusion: { in: %w[depend], message: 'should be depend' }, allow_nil: true
+                validates :strategy, presence: true,
+                          inclusion: { in: %w[depend], message: 'should be depend' },
+                          if: ->(trigger) do
+                            trigger.delegate_artifacts_defined?
+                          end
               end
 
               entry :include, ::Gitlab::Ci::Config::Entry::Includes,
@@ -82,10 +97,15 @@ module Gitlab
               entry :forward, ::Gitlab::Ci::Config::Entry::Trigger::Forward,
                 description: 'List what to forward to downstream pipelines'
 
+              entry :delegate_artifacts, ::Gitlab::Ci::Config::Entry::Trigger::DelegateArtifacts,
+                    description: "List of artifacts to delegate to the child pipeline"
+
               def value
                 { include: @config[:include],
                   strategy: strategy,
-                  forward: forward_value }.compact
+                  forward: forward_value,
+                  delegate_artifacts: has_delegate_artifacts_value? ? delegate_artifacts_value : false
+                }.compact
               end
             end
 
