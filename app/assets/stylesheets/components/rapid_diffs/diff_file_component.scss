@@ -60,6 +60,15 @@
   inset: 0;
 }
 
+// fixes file title overlapping collapse button
+.rd-diff-file-toggle-button::after {
+  content: '';
+  position: absolute;
+  min-width: inherit;
+  min-height: inherit;
+  z-index: 2;
+}
+
 .rd-diff-file-info {
   position: relative;
   display: flex;
