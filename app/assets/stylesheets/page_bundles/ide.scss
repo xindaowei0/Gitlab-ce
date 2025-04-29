@@ -162,7 +162,7 @@ $ide-commit-header-height: 48px;
   margin-left: $grid-size;
   background: none;
   border: 0;
-  border-radius: $gl-border-radius-base;
+  @apply gl-rounded-base;
   color: var(--ide-text-color, $gray-900);
 
   svg {
@@ -355,7 +355,7 @@ $ide-commit-header-height: 48px;
   margin-left: -$grid-size;
   margin-right: -$grid-size;
   padding: $grid-size / 2 $grid-size;
-  border-radius: $gl-border-radius-base;
+  @apply gl-rounded-base;
   text-align: left;
   cursor: pointer;
   height: $ide-commit-row-height;
