@@ -5,6 +5,40 @@ require 'spec_helper'
 RSpec.describe Gitlab::Tracking::EventEligibilityChecker, feature_category: :service_ping do
   using RSpec::Parameterized::TableSyntax
 
+  describe '.internal_duo_events' do
+    it 'returns the set of internal duo events' do
+      event_definition = instance_double(
+        Gitlab::Tracking::EventDefinition,
+        action: 'perform_completion_worker',
+        duo_event?: true
+      )
+
+      event_definition2 = instance_double(
+        Gitlab::Tracking::EventDefinition,
+        action: 'another_duo_event',
+        duo_event?: true
+      )
+
+      non_duo_event = instance_double(
+        Gitlab::Tracking::EventDefinition,
+        action: 'regular_event',
+        duo_event?: false
+      )
+
+      allow(Gitlab::Tracking::EventDefinition).to receive(:definitions)
+        .and_return([event_definition, event_definition2, non_duo_event])
+
+      expect(described_class.internal_duo_events).to be_a(Set)
+      expect(described_class.internal_duo_events).to include('perform_completion_worker')
+      expect(described_class.internal_duo_events).to include('another_duo_event')
+      expect(described_class.internal_duo_events).not_to include('regular_event')
+    end
+
+    it 'returns a frozen collection' do
+      expect(described_class.internal_duo_events).to be_frozen
+    end
+  end
+
   describe '#eligible?' do
     let(:checker) { described_class.new }
 

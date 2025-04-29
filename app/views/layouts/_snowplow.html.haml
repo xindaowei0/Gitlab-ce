@@ -18,3 +18,6 @@
     gl.snowplowPseudonymizedPageUrl = #{masked_page_url(group: namespace, project: @project).to_json};
     gl.maskedDefaultReferrerUrl = #{masked_referrer_url(request.referer).to_json};
     gl.ga4MeasurementId = 'G-ENFH3X7M5Y';
+    gl.duoEvents = #{Gitlab::Tracking::EventEligibilityChecker.internal_duo_events.to_json};
+    gl.productUsageDataEnabled = #{Gitlab::CurrentSettings.gitlab_product_usage_data_enabled?};
+    gl.snowplowEnabled = #{Gitlab::CurrentSettings.snowplow_enabled?};

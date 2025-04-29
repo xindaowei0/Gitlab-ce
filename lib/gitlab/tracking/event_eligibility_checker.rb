@@ -29,6 +29,10 @@ module Gitlab
         end.to_set
       end.freeze
 
+      def self.internal_duo_events
+        INTERNAL_DUO_EVENTS
+      end
+
       def eligible?(event, app_id = nil)
         if ::Feature.enabled?('collect_product_usage_events', :instance)
           snowplow_enabled? || send_usage_data? || duo_event?(event, app_id)
