@@ -312,6 +312,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
         context 'when work_item_planning_view is disabled' do
           before do
             stub_feature_flags(work_item_planning_view: false)
+            stub_feature_flags(project_work_items_list: true)
           end
 
           it 'shows new issue menu item' do
@@ -426,6 +427,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
       context 'when work_item_planning_view is disabled' do
         before do
           stub_feature_flags(work_item_planning_view: false)
+          stub_feature_flags(project_work_items_list: true)
         end
 
         it 'gives precedence to project over group' do

@@ -12,6 +12,7 @@ RSpec.describe 'Issues > User resets their incoming email token', feature_catego
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(project_work_items_list: false)
 
     stub_incoming_email_setting(enabled: true, address: "p+%{key}@gl.ab")
     project.add_maintainer(user)

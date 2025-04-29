@@ -46,6 +46,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         context 'when work_item_planning_view: false' do
           before do
             stub_feature_flags(work_item_planning_view: false)
+            stub_feature_flags(project_work_items_list: false)
           end
 
           it 'renders the "index" template' do
@@ -98,6 +99,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       context 'when work_item_planning_view: false' do
         before do
           stub_feature_flags(work_item_planning_view: false)
+          stub_feature_flags(project_work_items_list: false)
         end
 
         it "returns index" do

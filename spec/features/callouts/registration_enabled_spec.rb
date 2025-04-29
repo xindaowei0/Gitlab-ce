@@ -38,6 +38,7 @@ RSpec.describe 'Registration enabled callout', feature_category: :system_access 
         # we won't need the tests for the issues listing page, since we'll be using
         # the work items listing page.
         stub_feature_flags(work_item_planning_view: false)
+        stub_feature_flags(project_work_items_list: false)
         visit project_issues_path(project)
 
         expect(page).not_to have_content callout_title

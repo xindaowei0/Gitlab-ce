@@ -12,6 +12,7 @@ RSpec.describe 'Redirect from issues', :js, feature_category: :team_planning do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(project_work_items_list: false)
   end
 
   context 'for signed in user' do
@@ -22,6 +23,7 @@ RSpec.describe 'Redirect from issues', :js, feature_category: :team_planning do
     context 'when work_item_planning_view feature flag if disabled' do
       before do
         stub_feature_flags(work_item_planning_view: false)
+        stub_feature_flags(project_work_items_list: false)
       end
 
       it 'do not redirect to work items', :aggregate_failures do
@@ -34,6 +36,7 @@ RSpec.describe 'Redirect from issues', :js, feature_category: :team_planning do
     context 'when work_item_planning_view feature flag if enabled' do
       before do
         stub_feature_flags(work_item_planning_view: true)
+        stub_feature_flags(project_work_items_list: true)
       end
 
       it 'redirects to work items', :aggregate_failures do

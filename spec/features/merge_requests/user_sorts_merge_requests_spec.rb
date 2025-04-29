@@ -21,6 +21,7 @@ RSpec.describe 'User sorts merge requests', :js, feature_category: :code_review_
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(project_work_items_list: false)
 
     sign_in(user)
 

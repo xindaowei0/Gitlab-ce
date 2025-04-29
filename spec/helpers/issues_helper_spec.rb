@@ -15,6 +15,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(project_work_items_list: true)
   end
 
   describe '#award_user_list' do

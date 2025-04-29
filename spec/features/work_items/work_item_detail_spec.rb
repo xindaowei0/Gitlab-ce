@@ -28,6 +28,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(project_work_items_list: true)
   end
 
   shared_examples 'change type action is not displayed' do
@@ -47,7 +48,8 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     end
 
     before do
-      stub_feature_flags(notifications_todos_buttons: false, work_item_planning_view: false)
+      stub_feature_flags(notifications_todos_buttons: false, work_item_planning_view: false,
+        project_work_items_list: false)
       stub_const("AutocompleteSources::ExpiresIn::AUTOCOMPLETE_EXPIRES_IN", 0)
       sign_in(user)
       visit work_items_path

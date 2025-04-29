@@ -143,7 +143,7 @@ module SidebarsHelper
         can_admin_label: can?(current_user, :admin_label, project).to_s,
         has_issue_weights_feature: project.licensed_feature_available?(:issue_weights).to_s,
         has_iterations_feature: project.licensed_feature_available?(:iterations).to_s,
-        work_item_planning_view_enabled: ::Feature.enabled?(:work_item_planning_view, project.group).to_s
+        work_item_planning_view_enabled: ::Feature.enabled?(:project_work_items_list, project.group).to_s
       }
     end
 

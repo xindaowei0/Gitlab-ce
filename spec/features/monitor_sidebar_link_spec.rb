@@ -13,6 +13,7 @@ RSpec.describe 'Monitor dropdown sidebar', :js, feature_category: :shared do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(project_work_items_list: false)
 
     project.add_role(user, role) if role
     sign_in(user)

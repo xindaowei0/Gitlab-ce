@@ -89,7 +89,7 @@ module Nav
       merge_project = merge_request_source_project_for_project(project)
 
       if show_new_issue_link?(project)
-        if ::Feature.enabled?(:work_item_planning_view, project.group)
+        if ::Feature.enabled?(:project_work_items_list, project.group)
           menu_items.push(
             ::Gitlab::Nav::TopNavMenuItem.build(
               id: 'new_work_item',
