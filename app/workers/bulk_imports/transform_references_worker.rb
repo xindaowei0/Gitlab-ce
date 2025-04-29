@@ -91,6 +91,7 @@ module BulkImports
         next unless parsed_url.path&.start_with?("/#{source_full_path}")
 
         array << [url, new_url(object, parsed_url)]
+      rescue URI::InvalidURIError
       end
     end
 

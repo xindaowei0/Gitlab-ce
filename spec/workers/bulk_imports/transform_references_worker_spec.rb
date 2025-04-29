@@ -284,4 +284,35 @@ RSpec.describe BulkImports::TransformReferencesWorker, feature_category: :import
       expect(body).to eq(expected_body)
     end
   end
+
+  context 'when a non-URI string that URI.extract considers a URI is returned' do
+    let_it_be(:note_with_bad_uri) do
+      create(
+        :note,
+        noteable: issue,
+        project: project,
+        note: 'Invalid: http://[127.0.0.1] Valid: https://my.gitlab.com/source/full/path/-/issues/1'
+      )
+    end
+
+    let(:expected_body) { "Invalid: http://[127.0.0.1] Valid: http://localhost:80/#{object.namespace.full_path}/-/issues/1" }
+
+    let(:object) { note_with_bad_uri }
+    let(:body) { object.reload.note }
+
+    it 'does not log an error' do
+      # If this does not raise an exception, the spec is invalid and we can remove it and the rescue in matching_urls
+      # This is likely to happen if URI is updated to prevent .extract from matching on http://[127.0.0.1]
+      expect do
+        URI.extract(object.note, %w[http https]) do |url|
+          URI.parse(url)
+        end
+      end.to raise_exception(URI::InvalidURIError),
+        "If URI has been updated, this spec and the rescue in matching_urls may no longer be needed."
+
+      expect(Gitlab::ErrorTracking).not_to receive(:track_exception)
+      perform
+      expect(body).to eq(expected_body)
+    end
+  end
 end
