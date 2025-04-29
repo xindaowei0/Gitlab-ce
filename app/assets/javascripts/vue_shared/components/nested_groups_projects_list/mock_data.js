@@ -34,6 +34,7 @@ const makeGroup = ({ name, fullName, childrenToLoad = [] }) => {
     children: [],
     childrenToLoad: childrenToLoad.map((child) => ({ ...child, parent: { id } })),
     hasChildren: childrenToLoad.length,
+    childrenCount: childrenToLoad.length,
     childrenLoading: false,
   };
 };

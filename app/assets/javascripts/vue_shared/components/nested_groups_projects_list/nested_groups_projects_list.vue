@@ -51,5 +51,6 @@ export default {
       :initial-expanded="initialExpanded"
       @load-children="$emit('load-children', $event)"
     />
+    <slot></slot>
   </ul>
 </template>
