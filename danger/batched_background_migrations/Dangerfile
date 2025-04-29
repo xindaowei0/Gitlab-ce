@@ -1,0 +1,3 @@
+# frozen_string_literal: true
+
+database.find_batched_background_migrations(git.modified_files)
