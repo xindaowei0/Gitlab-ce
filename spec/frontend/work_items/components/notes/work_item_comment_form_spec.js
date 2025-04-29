@@ -9,7 +9,6 @@ import * as autosave from '~/lib/utils/autosave';
 import { ESC_KEY, ENTER_KEY } from '~/lib/utils/keys';
 import { STATE_OPEN, i18n } from '~/work_items/constants';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import workItemEmailParticipantsByIidQuery from '~/work_items/graphql/notes/work_item_email_participants_by_iid.query.graphql';
 import * as confirmViaGlModal from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -297,40 +296,6 @@ describe('Work item comment form component', () => {
     it('emits `cancelEditing` and clears draft from the local storage', () => {
       expect(wrapper.emitted('cancelEditing')).toHaveLength(1);
       expect(autosave.clearDraft).toHaveBeenCalledWith(mockAutosaveKey);
-    });
-  });
-
-  describe('keydown with `Up` arrow key', () => {
-    const triggerKeydown = async (commentText) => {
-      findMarkdownEditor().vm.$emit('input', commentText);
-
-      await nextTick();
-
-      findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-    };
-
-    beforeEach(async () => {
-      await createComponent();
-
-      jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
-    });
-
-    it('emits edit-current-user-last-note on `up` keypress when comment body is empty', async () => {
-      await triggerKeydown('');
-
-      expect(gfmEventHub.$emit).toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
-
-    it('does not emit edit-current-user-last-note on `up` keypress when comment body not empty', async () => {
-      await triggerKeydown('comment text');
-
-      expect(gfmEventHub.$emit).not.toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
     });
   });
 

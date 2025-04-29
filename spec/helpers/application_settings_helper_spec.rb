@@ -89,7 +89,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
           group_invited_groups_api_limit
           project_invited_groups_api_limit
           create_organization_api_limit
-          top_level_group_creation_enabled
         ])
     end
 

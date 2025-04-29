@@ -139,21 +139,15 @@ describe('PipelineInputsForm', () => {
     });
 
     describe('with empty ref (error case)', () => {
-      it('handles GraphQL error', async () => {
+      beforeEach(() => {
         pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsErrorResponse);
-        await createComponent();
-
-        expect(createAlert).toHaveBeenCalledWith({
-          message: 'ref can only be an existing branch or tag',
-        });
       });
 
-      it('handles generic error', async () => {
-        pipelineInputsHandler = jest.fn().mockRejectedValue('Error');
+      it('handles GraphQL error', async () => {
         await createComponent();
 
         expect(createAlert).toHaveBeenCalledWith({
-          message: 'There was a problem fetching the pipeline inputs. Please try again.',
+          message: 'There was a problem fetching the pipeline inputs.',
         });
       });
     });

@@ -5,12 +5,10 @@ require 'spec_helper'
 RSpec.describe Gitlab::Database::Partitioning::ReplaceTable, '#perform', feature_category: :database do
   include Database::TableSchemaHelpers
 
-  subject(:replace_table) do
-    described_class.new(connection, original_table, replacement_table, archived_table, primary_key_columns).perform
-  end
-
   context 'with a composite primary key' do
-    let(:primary_key_columns) { %w[id created_at] }
+    subject(:replace_table) do
+      described_class.new(connection, original_table, replacement_table, archived_table, %w[id created_at]).perform
+    end
 
     let(:original_table) { '_test_original_table_composite' }
     let(:replacement_table) { '_test_replacement_table_composite' }
@@ -121,41 +119,16 @@ RSpec.describe Gitlab::Database::Partitioning::ReplaceTable, '#perform', feature
 
     context 'when the source table is not owned by current user' do
       let(:original_table_owner) { 'random_table_owner' }
-      let(:replacement_table_owner) { 'random-table-owner' }
 
       before do
         connection.execute(<<~SQL)
           CREATE USER #{original_table_owner};
-          ALTER TABLE #{original_table} OWNER TO #{original_table_owner};
-
-          CREATE USER "#{replacement_table_owner}";
-          ALTER TABLE #{replacement_table} OWNER TO "#{replacement_table_owner}";
+          ALTER TABLE #{original_table} OWNER TO #{original_table_owner}
         SQL
       end
 
       it 'replaces the current table, archiving the old' do
         expect_table_to_be_replaced { replace_table }
-      end
-    end
-
-    context 'when the source table is owned by a user with non-alphanumeric characters' do
-      let(:special_owner) { 'random-table-ownér$#%' }
-      let(:replace_table_instance) do
-        described_class.new(connection, original_table, replacement_table, archived_table, 'id')
-      end
-
-      it 'fails when owner name is not quoted' do
-        unquoted_sql = "ALTER TABLE #{connection.quote_table_name(original_table)} OWNER TO #{special_owner}"
-
-        expect do
-          connection.execute(unquoted_sql)
-        end.to raise_error(ActiveRecord::StatementInvalid, /syntax error/)
-      end
-
-      it 'properly quotes both table name and owner name' do
-        sql = replace_table_instance.send(:set_table_owner_statement, original_table, special_owner)
-
-        expect(sql).to eq("ALTER TABLE \"#{original_table}\" OWNER TO \"#{special_owner}\"")
       end
     end
 

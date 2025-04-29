@@ -205,10 +205,9 @@ export default {
     },
   },
   methods: {
-    async onRefetch() {
-      await this.apolloClient.clearStore();
+    onRefetch() {
+      this.apolloClient.resetStore();
       this.$apollo.queries.items.refetch();
-      this.$emit('refetch');
     },
     onKeysetNext(endCursor) {
       this.$emit('keyset-page-change', {

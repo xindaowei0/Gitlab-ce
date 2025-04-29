@@ -1955,6 +1955,8 @@ class Project < ApplicationRecord
   # Returns a list of integration names that should be disabled at the project-level.
   # Globally disabled integrations should go in Integration.disabled_integration_names.
   def disabled_integrations
+    return [] if Rails.env.development?
+
     %w[zentao]
   end
 
@@ -2886,10 +2888,6 @@ class Project < ApplicationRecord
     raise ArgumentError, _("Invalid feature") unless HASHED_STORAGE_FEATURES.include?(feature)
 
     self.storage_version && self.storage_version >= HASHED_STORAGE_FEATURES[feature]
-  end
-
-  def archived
-    super && !marked_for_deletion?
   end
 
   def renamed?

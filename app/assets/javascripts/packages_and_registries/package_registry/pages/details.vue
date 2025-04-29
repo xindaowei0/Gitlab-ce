@@ -2,8 +2,7 @@
 import {
   GlAlert,
   GlBadge,
-  GlDisclosureDropdown,
-  GlDisclosureDropdownItem,
+  GlButton,
   GlLink,
   GlModal,
   GlModalDirective,
@@ -58,8 +57,7 @@ export default {
   components: {
     GlAlert,
     GlBadge,
-    GlDisclosureDropdown,
-    GlDisclosureDropdownItem,
+    GlButton,
     GlEmptyState,
     GlModal,
     GlLink,
@@ -84,7 +82,7 @@ export default {
     GlModal: GlModalDirective,
   },
   mixins: [Tracking.mixin()],
-  inject: ['emptyListIllustration', 'projectListUrl', 'groupListUrl'],
+  inject: ['emptyListIllustration', 'projectListUrl', 'groupListUrl', 'breadCrumbState'],
   trackingActions: {
     DELETE_PACKAGE_TRACKING_ACTION,
     REQUEST_DELETE_PACKAGE_TRACKING_ACTION,
@@ -98,7 +96,6 @@ export default {
       versionsMutationLoading: false,
       packageEntity: {},
       groupSettings: {},
-      isDropdownVisible: false,
     };
   },
   apollo: {
@@ -116,6 +113,11 @@ export default {
           captureError: true,
           error,
         });
+      },
+      result() {
+        this.breadCrumbState.updateName(
+          `${this.packageEntity?.name} v${this.packageEntity?.version}`,
+        );
       },
     },
     groupSettings: {
@@ -217,9 +219,6 @@ export default {
         },
       ];
     },
-    moreActionsTooltip() {
-      return !this.isDropdownVisible ? __('Actions') : '';
-    },
   },
   methods: {
     formatSize(size) {
@@ -241,12 +240,6 @@ export default {
     },
     resetDeleteModalContent() {
       this.deletePackageModalContent = DELETE_MODAL_CONTENT;
-    },
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
     },
   },
   i18n: {
@@ -291,31 +284,15 @@ export default {
   <div v-else-if="projectName" class="packages-app">
     <package-title :package-entity="packageEntity">
       <template #delete-button>
-        <gl-disclosure-dropdown
+        <gl-button
           v-if="canDelete"
-          v-gl-tooltip
-          category="tertiary"
-          icon="ellipsis_v"
-          placement="bottom-end"
-          class="!-gl-my-3"
-          data-testid="package-options-dropdown"
-          :title="moreActionsTooltip"
-          :toggle-text="__('Actions')"
-          text-sr-only
-          no-caret
-          @shown="showDropdown"
-          @hidden="hideDropdown"
+          v-gl-modal="'delete-modal'"
+          variant="danger"
+          category="primary"
+          data-testid="delete-package"
         >
-          <gl-disclosure-dropdown-item
-            v-gl-modal="'delete-modal'"
-            variant="danger"
-            data-testid="delete-package"
-          >
-            <template #list-item>
-              {{ __('Delete') }}
-            </template>
-          </gl-disclosure-dropdown-item>
-        </gl-disclosure-dropdown>
+          {{ __('Delete') }}
+        </gl-button>
       </template>
     </package-title>
 

@@ -3,7 +3,6 @@
 import { mapState } from 'vuex';
 import { __, s__ } from '~/locale';
 import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql';
-import { ERROR_POLICY_NONE } from '~/lib/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { logError } from '~/lib/logger';
 import { DEFAULT_FETCH_CHUNKS } from '../constants';
@@ -39,7 +38,7 @@ export default {
       query() {
         return getBlobSearchQuery;
       },
-      errorPolicy: ERROR_POLICY_NONE,
+      errorPolicy: 'none',
       variables() {
         const variables = {
           search: this.query.search || '',
