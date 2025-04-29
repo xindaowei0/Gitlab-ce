@@ -10912,8 +10912,7 @@ CREATE TABLE ci_build_needs (
     build_id bigint NOT NULL,
     partition_id bigint NOT NULL,
     id bigint NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_4fab85ecdc CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE ci_build_needs_id_seq
@@ -14800,15 +14799,15 @@ CREATE TABLE geo_nodes (
     encrypted_secret_access_key_iv character varying,
     clone_url_prefix character varying,
     files_max_capacity integer DEFAULT 10 NOT NULL,
-    repos_max_capacity integer DEFAULT 10 NOT NULL,
+    repos_max_capacity integer DEFAULT 25 NOT NULL,
     url character varying NOT NULL,
     selective_sync_type character varying,
     selective_sync_shards text,
-    verification_max_capacity integer DEFAULT 10 NOT NULL,
-    minimum_reverification_interval integer DEFAULT 90 NOT NULL,
+    verification_max_capacity integer DEFAULT 100 NOT NULL,
+    minimum_reverification_interval integer DEFAULT 7 NOT NULL,
     internal_url character varying,
     name character varying NOT NULL,
-    container_repositories_max_capacity integer DEFAULT 2 NOT NULL,
+    container_repositories_max_capacity integer DEFAULT 10 NOT NULL,
     created_at timestamp with time zone,
     updated_at timestamp with time zone,
     sync_object_storage boolean DEFAULT false NOT NULL
@@ -23246,9 +23245,7 @@ CREATE TABLE ssh_signatures (
     verification_status smallint DEFAULT 0 NOT NULL,
     commit_sha bytea NOT NULL,
     user_id bigint,
-    key_fingerprint_sha256 bytea,
-    author_email text,
-    CONSTRAINT check_5ff707c7f9 CHECK ((char_length(author_email) <= 255))
+    key_fingerprint_sha256 bytea
 );
 
 CREATE SEQUENCE ssh_signatures_id_seq
@@ -29142,6 +29139,9 @@ ALTER TABLE security_scans
 
 ALTER TABLE vulnerability_scanners
     ADD CONSTRAINT check_37608c9db5 CHECK ((char_length(vendor) <= 255)) NOT VALID;
+
+ALTER TABLE ci_build_needs
+    ADD CONSTRAINT check_4fab85ecdc CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE ONLY instance_type_ci_runners
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);

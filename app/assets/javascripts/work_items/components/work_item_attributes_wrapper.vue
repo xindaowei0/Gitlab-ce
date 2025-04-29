@@ -330,6 +330,7 @@ export default {
       :custom-fields="customFields"
       :full-path="fullPath"
       :can-update="canUpdateMetadata"
+      :is-group="isGroup"
       @error="$emit('error', $event)"
     />
     <work-item-parent
