@@ -832,7 +832,7 @@ by the group or subgroups.
 
 This endpoint is an [experiment](../policy/development_stages_support.md) and might be changed or removed without notice.
 
-Requires Owner role for the group.
+Requires at least the Maintainer role in the group.
 
 ```plaintext
 GET /groups/:id/users
