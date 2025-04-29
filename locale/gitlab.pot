@@ -35270,6 +35270,12 @@ msgstr ""
 msgid "LDAP|No LDAP synchronizations"
 msgstr ""
 
+msgid "LDAP|Select server"
+msgstr ""
+
+msgid "LDAP|Server"
+msgstr ""
+
 msgid "LDAP|Sync method"
 msgstr ""
 
@@ -56269,9 +56275,6 @@ msgid "Select a project"
 msgstr ""
 
 msgid "Select a repository containing templates for common files."
-msgstr ""
-
-msgid "Select a role"
 msgstr ""
 
 msgid "Select a template repository"
