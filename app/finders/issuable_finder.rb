@@ -493,13 +493,13 @@ class IssuableFinder
   end
 
   def by_crm_contact(items)
-    return items unless can_filter_by_crm_contact?
+    return items unless original_params[:crm_contact_id].present? && can_filter_by_crm_contact?
 
     Issuables::CrmContactFilter.new(params: original_params).filter(items)
   end
 
   def by_crm_organization(items)
-    return items unless can_filter_by_crm_organization?
+    return items unless original_params[:crm_organization_id].present? && can_filter_by_crm_organization?
 
     Issuables::CrmOrganizationFilter.new(params: original_params).filter(items)
   end

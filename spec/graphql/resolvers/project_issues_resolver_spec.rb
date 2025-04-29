@@ -374,16 +374,40 @@ RSpec.describe Resolvers::ProjectIssuesResolver, feature_category: :team_plannin
           create(:issue_customer_relations_contact, issue: crm_issue3, contact: contact3)
         end
 
-        context 'when filtering by contact' do
-          it 'returns only the issues for the contact' do
-            expect(resolve_issues({ crm_contact_id: contact1.id })).to contain_exactly(crm_issue1)
+        shared_examples 'authorised param' do |policy_name|
+          it 'does not filter by param if unauthorized' do
+            allow(current_user).to receive(:can?).and_call_original
+            allow(current_user).to receive(:can?).with(policy_name, group).and_return(false)
+
+            expect(resolve_issues(params))
+              .to contain_exactly(issue1, issue2, crm_issue1, crm_issue2, crm_issue3)
+          end
+
+          it 'does not authorise when param is not present' do
+            expect(current_user).not_to receive(:can?).with(policy_name, group)
+
+            resolve_issues(sort: 'created_asc')
           end
         end
 
-        context 'when filtering by crm_organization' do
+        context 'when filtering by contact' do
+          let(:params) { { crm_contact_id: contact1.id } }
+
           it 'returns only the issues for the contact' do
-            expect(resolve_issues({ crm_organization_id: crm_organization.id })).to contain_exactly(crm_issue1, crm_issue2)
+            expect(resolve_issues(params)).to contain_exactly(crm_issue1)
           end
+
+          it_behaves_like 'authorised param', :read_crm_contact
+        end
+
+        context 'when filtering by crm_organization' do
+          let(:params) { { crm_organization_id: crm_organization.id } }
+
+          it 'returns only the issues for the contact' do
+            expect(resolve_issues(params)).to contain_exactly(crm_issue1, crm_issue2)
+          end
+
+          it_behaves_like 'authorised param', :read_crm_organization
         end
       end
 
