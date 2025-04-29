@@ -131,7 +131,7 @@ export default {
       return newWorkItemPath({
         fullPath: this.fullPath,
         isGroup: this.isGroup,
-        workItemType: this.selectedWorkItemTypeName,
+        workItemTypeName: NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName],
         query: this.newWorkItemPathQuery,
       });
     },
