@@ -2922,6 +2922,13 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         expect(described_class.newest_first(limit: 1).pluck(:status))
           .to eq(%w[skipped])
       end
+
+      context 'with source specified' do
+        it 'returns empty with a source without pipelines' do
+          expect(described_class.newest_first(source: "schedule").pluck(:status))
+            .to be_empty
+        end
+      end
     end
 
     describe '.latest_status' do
