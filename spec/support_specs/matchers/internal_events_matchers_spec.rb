@@ -33,7 +33,37 @@ RSpec.describe 'Internal Events matchers', :clean_gitlab_redis_shared_state, fea
     end
   end
 
+  shared_examples 'works correctly' do |matcher, *args|
+    specify do
+      expect { subject }.to send(matcher, *args)
+    end
+  end
+
+  shared_examples 'instrumentation and testing contexts' do |matcher, *args|
+    subject { track_event }
+
+    context 'when retries', retry: 2 do
+      subject do
+        track_event
+
+        raise 'Fail first attempt, causing a retry' if RSpec.current_example.attempts == 0
+      end
+
+      it_behaves_like "works correctly", matcher, args
+    end
+
+    context 'without clearing Redis state between examples', clean_gitlab_redis_shared_state: false do
+      it_behaves_like "works correctly", matcher, args
+    end
+
+    context 'with snowplow not stubbed by default', :do_not_stub_snowplow_by_default do
+      it_behaves_like "works correctly", matcher, args
+    end
+  end
+
   describe ':trigger_internal_events' do
+    it_behaves_like "instrumentation and testing contexts", :trigger_internal_events, 'g_edit_by_sfe'
+
     context 'when testing HTML with data attributes', type: :component do
       using RSpec::Parameterized::TableSyntax
 
