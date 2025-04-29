@@ -61,7 +61,7 @@ Data is encrypted at rest and in transit using the latest encryption standards.
 
 Optionally, you can use your own AWS Key Management Service (KMS) encryption key for data at rest. This option gives you full control over the data you store in GitLab.
 
-For more information, see [Encrypted data at rest (BYOK)](../../administration/dedicated/create_instance/_index.md#encrypted-data-at-rest-byok).
+For more information, see [Encrypted data at rest (BYOK)](../../administration/dedicated/create_instance.md#encrypted-data-at-rest-byok).
 
 #### Email service
 
@@ -111,7 +111,7 @@ You can use your own hostname to access your GitLab Dedicated instance. Instead 
 Add a custom hostname to:
 
 - Increase control over branding
-- Avoid having to migrate away from an existing domain already configured for a GitLab Self-Managed instance
+- Avoid having to migrate away from an existing domain already configured for a self-managed instance
 
 When you add a custom hostname:
 
@@ -218,7 +218,7 @@ The following GitLab application features are not available:
 - Service Desk
 - Some GitLab Duo AI capabilities
   - View the [list of supported AI features](../../user/ai_features.md)
-  - For more information, see the [Supporting AI Features on GitLab Dedicated](https://about.gitlab.com/direction/platforms/dedicated/#supporting-ai-features-on-gitlab-dedicated)
+  - For more information, see the [Supporting AI Features on GitLab Dedicated](https://about.gitlab.com/direction/saas-platforms/dedicated/#supporting-ai-features-on-gitlab-dedicated)
 - Features other than [available features](#available-features) that must be configured outside of the GitLab user interface
 - Any functionality or feature behind a feature flag that is turned `off` by default
 - [Sigstore for keyless signing and verification](../../ci/yaml/signing_examples.md)
@@ -256,7 +256,7 @@ Features behind flags that are disabled by default are not ready for production 
 
 When a feature becomes generally available and the flag is enabled or removed, the feature becomes available in
 GitLab Dedicated in the same GitLab version. GitLab Dedicated follows its own
-[release schedule](maintenance.md) for version deployments.
+[release schedule](../gitlab_dedicated/maintenance.md) for version deployments.
 
 ## Migrate to GitLab Dedicated
 
@@ -274,4 +274,4 @@ To migrate your data to GitLab Dedicated:
 
 For more information about GitLab Dedicated or to request a demo, see [GitLab Dedicated](https://about.gitlab.com/dedicated/).
 
-For more information on setting up your GitLab Dedicated instance, see [Create your GitLab Dedicated instance](../../administration/dedicated/create_instance/_index.md).
+For more information on setting up your GitLab Dedicated instance, see [Create your GitLab Dedicated instance](../../administration/dedicated/create_instance.md).

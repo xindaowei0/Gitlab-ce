@@ -243,7 +243,7 @@ module Clusters
     end
 
     def platform
-      platform_kubernetes if kubernetes?
+      return platform_kubernetes if kubernetes?
     end
 
     def first_project

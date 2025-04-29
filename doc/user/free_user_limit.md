@@ -38,7 +38,7 @@ User limits do not apply to users in the Free tier of:
     - GitLab for Open Source
     - GitLab for Education
     - GitLab for Startups
-- [GitLab Self-Managed subscriptions](../subscriptions/self_managed/_index.md)
+- [Self-managed subscriptions](../subscriptions/self_managed/_index.md)
 
 For more information, you can [talk to an expert](https://page.gitlab.com/usage_limits_help.html).
 
@@ -136,7 +136,7 @@ For example, your company has Group A and Group B:
 
 Users that are not part of the top-level namespace require additional seats to
 remain active. For more information, see
-[buy seats for your subscription](../subscriptions/gitlab_com/_index.md#buy-seats-for-a-subscription).
+[add seats to your subscription](../subscriptions/gitlab_com/_index.md#add-seats-to-subscription).
 
 ## Increase the five-user limit
 
@@ -157,8 +157,8 @@ for GitLab Ultimate.
 ## Manage members in personal projects outside a group namespace
 
 Personal projects are not located in top-level group namespaces. You can manage
-the users in each of your personal projects. You can have more than five
-users in your personal projects.
+the users in each of your personal projects, but you cannot have more than five
+users in all of your personal projects.
 
 You should [move your personal project to a group](../tutorials/move_personal_project_to_group/_index.md)
 so that you can:

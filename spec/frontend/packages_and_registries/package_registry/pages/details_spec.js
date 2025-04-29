@@ -85,9 +85,7 @@ describe('PackagesApp', () => {
       provide,
       stubs: {
         PackageTitle,
-        PackageFiles,
         DeletePackages,
-        PackageVersionsList,
         GlModal: stubComponent(GlModal, {
           methods: {
             show: showMock,
@@ -334,6 +332,15 @@ describe('PackagesApp', () => {
     expect(findInstallationCommands().props()).toMatchObject({
       packageEntity: expect.objectContaining(packageWithoutTypename),
     });
+  });
+
+  it('calls the appropriate function to set the breadcrumbState', async () => {
+    const { name, version } = packageData();
+    createComponent();
+
+    await waitForPromises();
+
+    expect(breadCrumbState.updateName).toHaveBeenCalledWith(`${name} v${version}`);
   });
 
   describe('delete package', () => {

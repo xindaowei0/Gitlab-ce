@@ -48,14 +48,13 @@ A running workspace remains accessible to the user even if user permissions are 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/125331) in GitLab 16.2.
-- Managing workspaces from the **Code** menu [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178492) in GitLab 17.11.
 
 {{< /history >}}
 
 To manage workspaces from a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. In the upper right, select **Code**.
+1. In the upper right, select **Edit**.
 1. From the dropdown list, under **Your workspaces**, you can:
    - Restart, stop, or terminate an existing workspace.
    - Create a new workspace.
@@ -126,9 +125,7 @@ Workspaces support both GitLab default devfile and custom devfiles.
 
 {{< history >}}
 
-- [Introduced with Go](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171230) in GitLab 17.8.
-- [Added support for Node, Ruby, and Rust](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185393) in GitLab 17.9.
-- [Added support for Python, PHP, Java, and GCC](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188199) in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171230) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -142,18 +139,8 @@ components:
     attributes:
       gl/inject-editor: true
     container:
-      image: "registry.gitlab.com/gitlab-org/gitlab-build-images/workspaces/ubuntu-24.04:[VERSION_TAG]"
+      image: "registry.gitlab.com/gitlab-org/gitlab-build-images/workspaces/ubuntu-24.04:20250303043223-golang-1.23-docker-27.5.1@sha256:98f36ddf5d7ac53d95a270f5791ab7f50132a4cc87676e22f4f632678d8e15e1"
 ```
-
-{{< alert type="note" >}}
-
-This container `image` is updated regularly. `[VERSION_TAG]` is a placeholder only. For the latest version, see the
-[default devfile](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/remote_development/settings/default_devfile.yaml) file.
-
-{{< /alert >}}
-
-The workspace default image includes development tools such as Ruby, Node.js, Rust, Go, Python,
-Java, PHP, GCC, and their corresponding package managers. These tools are updated regularly.
 
 A GitLab default devfile might not be suitable for all development environments configurations.
 In these cases, you can create a [custom devfile](#custom-devfile).
@@ -240,25 +227,13 @@ in the container that has a defined `gl/inject-editor` attribute in the devfile.
 The workspace container where the GitLab VS Code fork is injected
 must meet the following system requirements:
 
-- System architecture: AMD64
-- System libraries:
+- **System architecture:** AMD64
+- **System libraries:**
   - `glibc` 2.28 and later
   - `glibcxx` 3.4.25 and later
 
 These requirements have been tested on Debian 10.13 and Ubuntu 20.04.
 For more information, see the [VS Code documentation](https://code.visualstudio.com/docs/remote/linux).
-
-{{< alert type="note" >}}
-
-GitLab always pulls the workspace injector image (`gl-tools-injector`) and project cloner image
-(`gl-project-cloner`) from the GitLab registry (`registry.gitlab.com/gitlab-org/gitlab-web-ide-vscode-fork/web-ide-injector`).
-These images cannot be overridden.
-
-If you use a private container registry for your other images, GitLab still needs to fetch these
-specific images from the GitLab registry. This requirement may impact environments with strict network
-controls, such as offline environments.
-
-{{< /alert >}}
 
 ## Workspace add-ons
 
@@ -291,12 +266,11 @@ For more information, see [GitLab Workflow extension for VS Code](https://gitlab
 
 {{< /history >}}
 
-The VS Code Extension Marketplace provides you with access to extensions that enhance the
-functionality of your workspace.
+You can use the
+[extension marketplace](../project/web_ide/_index.md#extension-marketplace) in workspaces
+when it is [enabled](../profile/preferences.md#integrate-with-the-extension-marketplace).
 
-You can use the [extension marketplace](../project/web_ide/_index.md#manage-extensions) in your
-workspace Web IDE. The extension marketplace connects to the [Open VSX Registry](https://open-vsx.org/).
-For more information, see [Configure VS Code Extension Marketplace](../../administration/settings/vscode_extension_marketplace.md).
+The extension marketplace connects to the [Open VSX Registry](https://open-vsx.org/).
 
 ## Personal access token
 
@@ -368,7 +342,7 @@ The container runtime used by the Kubernetes cluster must ensure all containers 
 If you have a container image that does not support arbitrary user IDs,
 you cannot create, update, or delete files in a workspace.
 To create a container image that supports arbitrary user IDs,
-see [Create a custom workspace image that supports arbitrary user IDs](create_image.md).
+see [Create a custom workspace image that supports arbitrary user IDs](../workspace/create_image.md).
 
 For more information, see the
 [OpenShift documentation](https://docs.openshift.com/container-platform/4.12/openshift_images/create-images.html#use-uid_create-images).

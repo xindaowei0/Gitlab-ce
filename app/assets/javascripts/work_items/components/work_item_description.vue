@@ -1,6 +1,5 @@
 <script>
 import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
-import { generateDescriptionAction } from 'ee_else_ce/ai/editor_actions/generate_description';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
@@ -10,8 +9,8 @@ import { __, s__ } from '~/locale';
 import EditedAt from '~/issues/show/components/edited.vue';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
-  findDescriptionWidget,
   newWorkItemId,
   newWorkItemFullPath,
   autocompleteDataSources,
@@ -19,7 +18,13 @@ import {
 } from '~/work_items/utils';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '../graphql/work_item_description_template.query.graphql';
-import { i18n, NEW_WORK_ITEM_IID, TRACKING_CATEGORY_SHOW, ROUTES } from '../constants';
+import {
+  i18n,
+  NEW_WORK_ITEM_IID,
+  TRACKING_CATEGORY_SHOW,
+  WIDGET_TYPE_DESCRIPTION,
+  ROUTES,
+} from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
 
@@ -38,12 +43,7 @@ export default {
     WorkItemDescriptionRendered,
     WorkItemDescriptionTemplateListbox,
   },
-  mixins: [Tracking.mixin()],
-  provide: {
-    editorAiActions: window.gon?.licensed_features?.generateDescription
-      ? [generateDescriptionAction()]
-      : [],
-  },
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   inject: ['isGroup'],
   props: {
     description: {
@@ -110,11 +110,6 @@ export default {
       required: false,
       default: true,
     },
-    uploadsPath: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -157,7 +152,6 @@ export default {
     hasConflicts() {
       return Boolean(this.conflictedDescription);
     },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -166,7 +160,9 @@ export default {
       };
     },
     workItemDescription() {
-      const descriptionWidget = findDescriptionWidget(this.workItem);
+      const descriptionWidget = this.workItem?.widgets?.find(
+        (widget) => widget.type === WIDGET_TYPE_DESCRIPTION,
+      );
       return {
         ...descriptionWidget,
         description: descriptionWidget?.description || '',
@@ -242,6 +238,11 @@ export default {
         return ['full-screen'];
       }
       return [];
+    },
+    uploadsPath() {
+      return this.isGroupWorkItem
+        ? `/groups/${this.fullPath}/-/uploads`
+        : `/${this.fullPath}/uploads`;
     },
     enableTruncation() {
       /* truncationEnabled uses the local storage based setting,

@@ -1,13 +1,16 @@
 <script>
+import { GlCollapsibleListbox, GlFormGroup } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { getDateInPast } from '~/lib/utils/datetime_utility';
-import { DATE_RANGES_AS_DAYS, DATE_RANGE_DEFAULT, BRANCH_ANY } from '../constants';
-import { updateQueryHistory, paramsFromQuery } from '../url_utils';
+import {
+  DATE_RANGE_LAST_WEEK,
+  DATE_RANGE_LAST_30_DAYS,
+  DATE_RANGE_LAST_90_DAYS,
+  DATE_RANGE_LAST_180_DAYS,
+} from '../constants';
 import getPipelineAnalytics from '../graphql/queries/get_pipeline_analytics.query.graphql';
-
 import DashboardHeader from './dashboard_header.vue';
-import PipelinesDashboardClickhouseFilters from './pipelines_dashboard_clickhouse_filters.vue';
 import StatisticsList from './statistics_list.vue';
 import PipelineDurationChart from './pipeline_duration_chart.vue';
 import PipelineStatusChart from './pipeline_status_chart.vue';
@@ -15,36 +18,22 @@ import PipelineStatusChart from './pipeline_status_chart.vue';
 export default {
   name: 'PipelinesDashboardClickhouse',
   components: {
+    GlCollapsibleListbox,
+    GlFormGroup,
     DashboardHeader,
-    PipelinesDashboardClickhouseFilters,
     StatisticsList,
     PipelineDurationChart,
     PipelineStatusChart,
   },
   inject: {
-    defaultBranch: {
-      type: String,
-      default: null,
-    },
     projectPath: {
       type: String,
       default: '',
     },
-    projectBranchCount: {
-      type: Number,
-      default: 0,
-    },
   },
   data() {
-    const defaultParams = {
-      source: null,
-      branch: this.defaultBranch,
-      dateRange: DATE_RANGE_DEFAULT,
-    };
-
     return {
-      defaultParams,
-      params: paramsFromQuery(window.location.search, defaultParams),
+      dateRange: DATE_RANGE_LAST_WEEK,
       pipelineAnalytics: {
         aggregate: {
           count: null,
@@ -62,7 +51,14 @@ export default {
     pipelineAnalytics: {
       query: getPipelineAnalytics,
       variables() {
-        return this.variables;
+        // Use UTC time and take beginning of day
+        const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
+
+        return {
+          fullPath: this.projectPath,
+          fromTime: getDateInPast(today, this.dateRange),
+          toTime: today,
+        };
       },
       update(data) {
         return data?.project?.pipelineAnalytics;
@@ -80,18 +76,6 @@ export default {
     loading() {
       return this.$apollo.queries.pipelineAnalytics.loading;
     },
-    variables() {
-      // Use UTC time and take beginning of day
-      const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
-
-      return {
-        fullPath: this.projectPath,
-        source: this.params.source || null,
-        branch: (this.params.branch === BRANCH_ANY ? null : this.params.branch) || null,
-        fromTime: getDateInPast(today, DATE_RANGES_AS_DAYS[this.params.dateRange] || 7),
-        toTime: today,
-      };
-    },
     formattedCounts() {
       const { count, successCount, failedCount, durationStatistics } =
         this.pipelineAnalytics.aggregate;
@@ -103,22 +87,24 @@ export default {
       };
     },
   },
-  mounted() {
-    window.addEventListener('popstate', this.updateParamsFromQuery);
-  },
-  beforeDestroy() {
-    window.removeEventListener('popstate', this.updateParamsFromQuery);
-  },
-  methods: {
-    updateParamsFromQuery() {
-      this.params = paramsFromQuery(window.location.search, this.defaultParams);
+  dateRangeItems: [
+    {
+      text: s__('PipelineCharts|Last week'),
+      value: DATE_RANGE_LAST_WEEK,
     },
-    onFiltersInput(params) {
-      this.params = params;
-
-      updateQueryHistory(this.params, this.defaultParams);
+    {
+      text: s__('PipelineCharts|Last 30 days'),
+      value: DATE_RANGE_LAST_30_DAYS,
     },
-  },
+    {
+      text: s__('PipelineCharts|Last 90 days'),
+      value: DATE_RANGE_LAST_90_DAYS,
+    },
+    {
+      text: s__('PipelineCharts|Last 180 days'),
+      value: DATE_RANGE_LAST_180_DAYS,
+    },
+  ],
 };
 </script>
 <template>
@@ -126,13 +112,15 @@ export default {
     <dashboard-header>
       {{ s__('PipelineCharts|Pipelines') }}
     </dashboard-header>
-    <pipelines-dashboard-clickhouse-filters
-      :value="params"
-      :default-branch="defaultBranch"
-      :project-path="projectPath"
-      :project-branch-count="projectBranchCount"
-      @input="onFiltersInput($event)"
-    />
+    <div class="gl-mb-4 gl-bg-subtle gl-p-4 gl-pb-2">
+      <gl-form-group :label="__('Date range')" label-for="date-range">
+        <gl-collapsible-listbox
+          id="date-range"
+          v-model="dateRange"
+          :items="$options.dateRangeItems"
+        />
+      </gl-form-group>
+    </div>
     <div>
       <statistics-list :loading="loading" :counts="formattedCounts" />
       <pipeline-duration-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />

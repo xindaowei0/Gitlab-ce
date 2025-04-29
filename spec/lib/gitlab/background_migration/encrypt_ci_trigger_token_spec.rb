@@ -8,7 +8,7 @@ RSpec.describe Gitlab::BackgroundMigration::EncryptCiTriggerToken, feature_categ
       ci_trigger.send :attr_encrypted, :encrypted_token_tmp,
         attribute: :encrypted_token,
         mode: :per_attribute_iv,
-        key: Settings.db_key_base_keys_32_bytes.first,
+        key: ::Settings.attr_encrypted_db_key_base_32,
         algorithm: 'aes-256-gcm',
         encode: false
     end
@@ -36,15 +36,15 @@ RSpec.describe Gitlab::BackgroundMigration::EncryptCiTriggerToken, feature_categ
   it 'ensures all unencrypted tokens are encrypted' do
     expect(without_encryption.encrypted_token).to eq(nil)
     expect(without_encryption_2.encrypted_token).to eq(nil)
-    expect(with_encryption.encrypted_token).not_to be_nil
+    expect(with_encryption.encrypted_token).not_to be(nil)
 
     described_class.new(**migration_attrs).perform
 
     updated_triggers = [without_encryption, without_encryption_2]
     updated_triggers.each do |stale_trigger|
       db_trigger = Ci::Trigger.find(stale_trigger.id)
-      expect(db_trigger.encrypted_token).not_to be_nil
-      expect(db_trigger.encrypted_token_iv).not_to be_nil
+      expect(db_trigger.encrypted_token).not_to be(nil)
+      expect(db_trigger.encrypted_token_iv).not_to be(nil)
       expect(db_trigger.token).to eq(db_trigger.encrypted_token_tmp)
     end
 

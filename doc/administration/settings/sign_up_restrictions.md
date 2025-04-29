@@ -95,13 +95,13 @@ The following settings are available:
 
 - Tier: Premium, Ultimate
 - Offering: GitLab Self-Managed
+- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501717) in GitLab 17.8.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/523464) in GitLab 18.0.
 
 {{< /history >}}
 
@@ -282,6 +282,7 @@ See the [documentation on setting up an LDAP user filter](../auth/ldap/_index.md
 
 - Tier: Ultimate
 - Offering: GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -289,9 +290,14 @@ See the [documentation on setting up an LDAP user filter](../auth/ldap/_index.md
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
 - Feature flag `member_promotion_management` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167757/) from `wip` to `beta` and enabled by default in GitLab 17.5.
-- Feature flag `member_promotion_management` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187888) in GitLab 18.0.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+
+{{< /alert >}}
 
 To prevent existing users from being promoted into a billable role in a project or group,
 turn on administrator approval for role promotions. You can then approve or reject promotion requests
@@ -318,6 +324,12 @@ To turn on approvals for role promotions:
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. In the **Seat control** section, select **Approve role promotions**.
+
+### Known issues
+
+When a user [requests access to a group](../../user/group/_index.md), the initial role assigned is Developer.
+If this access is approved by a user with the Owner role for the group and the user becomes a member of the group, the billable count
+increases if this user did not have a billable role previously.
 
 <!-- ## Troubleshooting
 

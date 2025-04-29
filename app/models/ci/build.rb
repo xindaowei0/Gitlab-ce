@@ -47,6 +47,7 @@ module Ci
 
     DEGRADATION_THRESHOLD_VARIABLE_NAME = 'DEGRADATION_THRESHOLD'
     RUNNERS_STATUS_CACHE_EXPIRATION = 1.minute
+    CANCELABLE_STATUSES = (HasStatus::CANCELABLE_STATUSES + ['canceling']).freeze
     DEPLOYMENT_NAMES = %w[deploy release rollout].freeze
 
     TOKEN_PREFIX = 'glcbt-'
@@ -165,7 +166,7 @@ module Ci
       preload(
         :job_artifacts_archive, :ci_stage, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
         pipeline: :project,
-        user: [:user_preference, :user_detail, :followees, :followers]
+        user: [:user_preference, :user_detail, :followees]
       )
     end
 
@@ -178,6 +179,7 @@ module Ci
     scope :with_pipeline_locked_artifacts, -> { joins(:pipeline).where('pipeline.locked': Ci::Pipeline.lockeds[:artifacts_locked]) }
     scope :last_month, -> { where('created_at > ?', Date.today - 1.month) }
     scope :scheduled_actions, -> { where(when: :delayed, status: COMPLETED_STATUSES + %i[scheduled]) }
+    scope :ref_protected, -> { where(protected: true) }
     scope :with_live_trace, -> { where_exists(Ci::BuildTraceChunk.scoped_build) }
     scope :with_stale_live_trace, -> { with_live_trace.finished_before(12.hours.ago) }
     scope :finished_before, ->(date) { finished.where('finished_at < ?', date) }
@@ -245,7 +247,7 @@ module Ci
 
       def clone_accessors
         %i[pipeline project ref tag options name
-          allow_failure stage_idx
+          allow_failure stage_idx trigger_request
           yaml_variables when environment coverage_regex
           description tag_list protected needs_attributes
           job_variables_attributes resource_group scheduling_type
@@ -415,10 +417,6 @@ module Ci
     # but only a Ci::Build will transition to `canceling`` via `.cancel`
     def supports_canceling?
       cancel_gracefully?
-    end
-
-    def cancel_gracefully?
-      !!runner_manager&.supports_after_script_on_cancel?
     end
 
     def supports_force_cancel?
@@ -753,6 +751,15 @@ module Ci
 
     def needs_touch?
       Time.current - updated_at > 15.minutes.to_i
+    end
+
+    def valid_token?(token)
+      jwt = ::Ci::JobToken::Jwt.decode(token)
+      if jwt
+        jwt.job == self
+      else
+        self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
+      end
     end
 
     def remove_token!

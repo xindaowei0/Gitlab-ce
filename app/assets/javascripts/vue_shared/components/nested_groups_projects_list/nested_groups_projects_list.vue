@@ -3,21 +3,8 @@ import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import { COMPONENT_NAME } from './constants';
-
-/**
- * This component uses circular references.
- * https://v2.vuejs.org/v2/guide/components-edge-cases.html#Circular-References-Between-Components
- * To use this component you must globally register `NestedGroupsProjectsList` and `NestedGroupsProjectsListItem`.
- *
- * Example:
- *
- * Vue.component('NestedGroupsProjectsList', NestedGroupsProjectsList);
- * Vue.component('NestedGroupsProjectsListItem', NestedGroupsProjectsListItem);
- */
 
 export default {
-  name: COMPONENT_NAME,
   props: {
     items: {
       type: Array,
@@ -31,11 +18,12 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    initialExpanded: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
+  },
+  beforeCreate() {
+    // https://v2.vuejs.org/v2/guide/components-edge-cases.html?redirect=true#Circular-References-Between-Components
+    this.$options.components.NestedGroupsProjectsListItem =
+      // eslint-disable-next-line global-require
+      require('./nested_groups_projects_list_item.vue').default;
   },
 };
 </script>
@@ -48,7 +36,6 @@ export default {
       :key="`${item.type}-${item.id}`"
       :item="item"
       :timestamp-type="timestampType"
-      :initial-expanded="initialExpanded"
       @load-children="$emit('load-children', $event)"
     />
   </ul>

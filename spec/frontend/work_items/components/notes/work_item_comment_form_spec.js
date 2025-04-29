@@ -9,7 +9,6 @@ import * as autosave from '~/lib/utils/autosave';
 import { ESC_KEY, ENTER_KEY } from '~/lib/utils/keys';
 import { STATE_OPEN, i18n } from '~/work_items/constants';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import workItemEmailParticipantsByIidQuery from '~/work_items/graphql/notes/work_item_email_participants_by_iid.query.graphql';
 import * as confirmViaGlModal from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -18,10 +17,10 @@ import WorkItemCommentForm from '~/work_items/components/notes/work_item_comment
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import {
-  workItemByIidResponseFactory,
   workItemEmailParticipantsResponse,
   workItemEmailParticipantsEmptyResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+  workItemByIidResponseFactory,
+} from '../../mock_data';
 
 Vue.use(VueApollo);
 
@@ -103,7 +102,6 @@ describe('Work item comment form component', () => {
         isSubmitting,
         initialValue,
         markdownPreviewPath: '/group/project/preview_markdown?target_type=WorkItem',
-        uploadsPath: 'http://127.0.0.1:3000/test-project-path/uploads',
         autocompleteDataSources: {},
         isNewDiscussion,
         isDiscussionResolvable,
@@ -300,40 +298,6 @@ describe('Work item comment form component', () => {
     });
   });
 
-  describe('keydown with `Up` arrow key', () => {
-    const triggerKeydown = async (commentText) => {
-      findMarkdownEditor().vm.$emit('input', commentText);
-
-      await nextTick();
-
-      findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-    };
-
-    beforeEach(async () => {
-      await createComponent();
-
-      jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
-    });
-
-    it('emits edit-current-user-last-note on `up` keypress when comment body is empty', async () => {
-      await triggerKeydown('');
-
-      expect(gfmEventHub.$emit).toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
-
-    it('does not emit edit-current-user-last-note on `up` keypress when comment body not empty', async () => {
-      await triggerKeydown('comment text');
-
-      expect(gfmEventHub.$emit).not.toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
-  });
-
   it('cancels editing on clicking cancel button', async () => {
     createComponent();
     findCancelButton().vm.$emit('click');
@@ -516,4 +480,18 @@ describe('Work item comment form component', () => {
 
     expect(findWorkItemToggleStateButton().props('parentId')).toBe('example-id');
   });
+
+  it.each`
+    isGroupWorkItem | uploadsPath
+    ${true}         | ${`/groups/${fullPath}/-/uploads`}
+    ${false}        | ${`/${fullPath}/uploads`}
+  `(
+    'passes correct uploads path for markdown editor when isGroupWorkItem is $isGroupWorkItem',
+    async ({ isGroupWorkItem, uploadsPath }) => {
+      createComponent({ isGroupWorkItem });
+      await waitForPromises();
+
+      expect(findMarkdownEditor().props('uploadsPath')).toBe(uploadsPath);
+    },
+  );
 });

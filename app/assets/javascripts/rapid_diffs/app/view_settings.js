@@ -26,7 +26,7 @@ const initSettingsApp = (el, pinia) => {
         'viewType',
         'fileByFileMode',
         'singleFileMode',
-        'diffsStats',
+        'diffStats',
       ]),
     },
     methods: {
@@ -40,9 +40,9 @@ const initSettingsApp = (el, pinia) => {
           diffViewType: this.viewType,
           viewDiffsFileByFile: this.singleFileMode,
           isLoading: this.isLoading,
-          addedLines: this.diffsStats?.addedLines,
-          removedLines: this.diffsStats?.removedLines,
-          diffsCount: this.diffsStats?.diffsCount,
+          addedLines: this.diffStats?.addedLines,
+          removedLines: this.diffStats?.removedLines,
+          diffsCount: this.diffStats?.diffsCount,
         },
         on: {
           updateDiffViewType: this.updateViewType,

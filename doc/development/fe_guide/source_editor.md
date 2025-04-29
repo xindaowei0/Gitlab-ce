@@ -86,6 +86,8 @@ with additional functions on the instance level:
    property on the HTML element that should contain the editor. When bootstrapping,
    Source Editor shows the loader automatically.
 
+   ![Source Editor: loading state](img/editor_lite_loading_v13_6.png)
+
 1. Update syntax highlighting if the filename changes.
 
    ```javascript
@@ -135,7 +137,7 @@ with additional functions on the instance level:
 Source Editor provides a universal, extensible editing tool to the whole product,
 and doesn't depend on any particular group. Even though the Source Editor's core is owned by
 [Create::Editor FE Team](https://handbook.gitlab.com/handbook/engineering/development/dev/create/editor-extensions/),
-any group can own the extensions (the main functional elements). The goal of
+any group can own the extensions—the main functional elements. The goal of
 Source Editor extensions is to keep the editor's core slim and stable. Any
 needed features can be added as extensions to this core. Any group can
 build and own new editing features without worrying about changes to Source Editor
@@ -236,6 +238,8 @@ After that, we can use it any time we need it. In this case, we call it when som
 theoretical button has been clicked.
 
 This script would result in an alert containing the editor's content when `someButton` is clicked.
+
+![Source Editor new extension's result](img/editor_lite_create_ext_v13_6.png)
 
 ### Tips
 

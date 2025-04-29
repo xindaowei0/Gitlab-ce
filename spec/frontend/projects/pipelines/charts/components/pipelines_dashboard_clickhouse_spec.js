@@ -1,4 +1,4 @@
-import { GlTruncate } from '@gitlab/ui';
+import { GlCollapsibleListbox } from '@gitlab/ui';
 import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { shallowMount, mount } from '@vue/test-utils';
 import Vue from 'vue';
@@ -6,35 +6,18 @@ import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import PipelinesDashboardClickhouse from '~/projects/pipelines/charts/components/pipelines_dashboard_clickhouse.vue';
-import {
-  SOURCE_PUSH,
-  BRANCH_ANY,
-  DATE_RANGE_DEFAULT,
-  DATE_RANGE_30_DAYS,
-  DATE_RANGE_180_DAYS,
-} from '~/projects/pipelines/charts/constants';
-import PipelinesDashboardClickhouseFilters from '~/projects/pipelines/charts/components/pipelines_dashboard_clickhouse_filters.vue';
 import StatisticsList from '~/projects/pipelines/charts/components/statistics_list.vue';
 import PipelineDurationChart from '~/projects/pipelines/charts/components/pipeline_duration_chart.vue';
 import PipelineStatusChart from '~/projects/pipelines/charts/components/pipeline_status_chart.vue';
 import getPipelineAnalyticsQuery from '~/projects/pipelines/charts/graphql/queries/get_pipeline_analytics.query.graphql';
 import { createAlert } from '~/alert';
-import { updateHistory } from '~/lib/utils/url_utility';
 import { useFakeDate } from 'helpers/fake_date';
-import { pipelineAnalyticsEmptyData, pipelineAnalyticsData } from 'jest/analytics/ci_cd/mock_data';
-import setWindowLocation from 'helpers/set_window_location_helper';
+import { pipelineAnalyticsEmptyData, pipelineAnalyticsData } from '../mock_data';
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
 
-jest.mock('~/lib/utils/url_utility', () => ({
-  ...jest.requireActual('~/lib/utils/url_utility'),
-  updateHistory: jest.fn(),
-}));
-
 const projectPath = 'gitlab-org/gitlab';
-const defaultBranch = 'main';
-const projectBranchCount = 99;
 
 describe('PipelinesDashboardClickhouse', () => {
   useFakeDate('2022-02-15T08:30'); // a date with a time
@@ -42,25 +25,18 @@ describe('PipelinesDashboardClickhouse', () => {
   let wrapper;
   let getPipelineAnalyticsHandler;
 
-  const findPipelinesDashboardClickhouseFilters = () =>
-    wrapper.findComponent(PipelinesDashboardClickhouseFilters);
+  const findGlCollapsibleListbox = () => wrapper.findComponent(GlCollapsibleListbox);
   const findStatisticsList = () => wrapper.findComponent(StatisticsList);
   const findPipelineDurationChart = () => wrapper.findComponent(PipelineDurationChart);
   const findPipelineStatusChart = () => wrapper.findComponent(PipelineStatusChart);
   const findAllSingleStats = () => wrapper.findAllComponents(GlSingleStat);
 
-  const createComponent = ({ mountFn = shallowMount, ...options } = {}) => {
+  const createComponent = ({ mountFn = shallowMount } = {}) => {
     wrapper = mountFn(PipelinesDashboardClickhouse, {
       provide: {
-        defaultBranch,
         projectPath,
-        projectBranchCount,
-      },
-      stubs: {
-        GlTruncate,
       },
       apolloProvider: createMockApollo([[getPipelineAnalyticsQuery, getPipelineAnalyticsHandler]]),
-      ...options,
     });
   };
 
@@ -80,140 +56,34 @@ describe('PipelinesDashboardClickhouse', () => {
     });
   });
 
-  describe('filters', () => {
-    describe('default filters', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      it('sets default filters', () => {
-        expect(findPipelinesDashboardClickhouseFilters().props()).toEqual({
-          defaultBranch,
-          projectBranchCount: 99,
-          projectPath: 'gitlab-org/gitlab',
-          value: {
-            source: null,
-            branch: defaultBranch,
-            dateRange: DATE_RANGE_DEFAULT,
-          },
-        });
-      });
-
-      it('requests with default filters', async () => {
-        await waitForPromises();
-
-        expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(1);
-        expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
-          fullPath: projectPath,
-          source: null,
-          branch: defaultBranch,
-          fromTime: new Date('2022-02-08'),
-          toTime: new Date('2022-02-15'),
-        });
-      });
-    });
-
-    describe('filters can be bookmarked', () => {
-      const tests = [
-        {
-          name: 'only default branch',
-          input: {
-            source: null,
-            dateRange: DATE_RANGE_DEFAULT,
-            branch: defaultBranch,
-          },
-          variables: {
-            source: null,
-            fullPath: projectPath,
-            branch: defaultBranch,
-            fromTime: new Date('2022-02-08'),
-            toTime: new Date('2022-02-15'),
-          },
-          query: '',
-        },
-        {
-          name: 'the last 30 days',
-          input: {
-            source: null,
-            dateRange: DATE_RANGE_30_DAYS,
-            branch: BRANCH_ANY,
-          },
-          variables: {
-            source: null,
-            fullPath: projectPath,
-            branch: null,
-            fromTime: new Date('2022-01-16'),
-            toTime: new Date('2022-02-15'),
-          },
-          query: '?branch=~any&time=30d',
-        },
-        {
-          name: 'feature branch pushes in the last 180 days',
-          input: {
-            source: SOURCE_PUSH,
-            dateRange: DATE_RANGE_180_DAYS,
-            branch: 'feature-branch',
-          },
-          variables: {
-            source: SOURCE_PUSH,
-            fullPath: projectPath,
-            branch: 'feature-branch',
-            fromTime: new Date('2021-08-19'),
-            toTime: new Date('2022-02-15'),
-          },
-          query: '?branch=feature-branch&source=PUSH&time=180d',
-        },
-      ];
-
-      it.each(tests)(
-        'filters by "$name", updating query to "$query"',
-        async ({ input, variables, query }) => {
-          createComponent();
-          findPipelinesDashboardClickhouseFilters().vm.$emit('input', input);
-
-          await waitForPromises();
-
-          expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith(variables);
-
-          expect(updateHistory).toHaveBeenLastCalledWith({ url: `http://test.host/${query}` });
-        },
-      );
-
-      it.each(tests)(
-        'with query "$query", filters by "$name"',
-        async ({ input, variables, query }) => {
-          setWindowLocation(query);
-          createComponent();
-
-          await waitForPromises();
-
-          expect(findPipelinesDashboardClickhouseFilters().props('value')).toEqual(input);
-          expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith(variables);
-        },
-      );
-
-      it.each(tests)(
-        'responds to history back button for "$query" to filter by "$name"',
-        async ({ input, variables, query }) => {
-          createComponent();
-
-          setWindowLocation(query);
-          window.dispatchEvent(new Event('popstate'));
-          await waitForPromises();
-
-          expect(findPipelinesDashboardClickhouseFilters().props('value')).toEqual(input);
-          expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith(variables);
-        },
-      );
-    });
-
-    it('removes popstate event listener when destroyed', () => {
-      const spy = jest.spyOn(window, 'removeEventListener');
-
+  describe('date range', () => {
+    beforeEach(async () => {
       createComponent();
-      wrapper.destroy();
 
-      expect(spy).toHaveBeenCalledWith('popstate', wrapper.vm.updateParamsFromQuery);
+      await waitForPromises();
+    });
+
+    it('is "Last 7 days" by default', () => {
+      expect(findGlCollapsibleListbox().props('selected')).toBe(7);
+      expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(1);
+      expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
+        fullPath: projectPath,
+        fromTime: new Date('2022-02-08'),
+        toTime: new Date('2022-02-15'),
+      });
+    });
+
+    it('is set when an option is selected', async () => {
+      findGlCollapsibleListbox().vm.$emit('select', 90);
+
+      await waitForPromises();
+
+      expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(2);
+      expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
+        fullPath: projectPath,
+        fromTime: new Date('2021-11-17'),
+        toTime: new Date('2022-02-15'),
+      });
     });
   });
 
@@ -228,7 +98,6 @@ describe('PipelinesDashboardClickhouse', () => {
       getPipelineAnalyticsHandler.mockResolvedValue(pipelineAnalyticsEmptyData);
 
       createComponent({ mountFn: mount });
-
       await waitForPromises();
 
       expect(findStatisticsList().props('counts')).toEqual({

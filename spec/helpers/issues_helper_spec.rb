@@ -10,13 +10,6 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
   let_it_be(:project) { create(:project) }
   let_it_be_with_reload(:issue) { create(:issue, project: project) }
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   describe '#award_user_list' do
     it 'returns a comma-separated list of the first X users' do
       user = build_stubbed(:user, name: 'Joe')
@@ -247,8 +240,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         reset_path: new_issuable_address_project_path(project, issuable_type: 'issue'),
         rss_path: '#',
         show_new_issue_link: 'true',
-        sign_in_path: new_user_session_path,
-        time_tracking_limit_to_hours: "false"
+        sign_in_path: new_user_session_path
       }
 
       expect(helper.project_issues_list_data(project, current_user)).to include(expected)
@@ -306,8 +298,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         new_project_path: new_project_path(namespace_id: group.id),
         rss_path: '#',
         sign_in_path: new_user_session_path,
-        group_id: group.id,
-        time_tracking_limit_to_hours: "false"
+        group_id: group.id
       }
 
       expect(helper.group_issues_list_data(group, current_user)).to include(expected)

@@ -11,9 +11,7 @@ db:setup pg16:
     - .rails:rules:setup-test-env
   script:
     - source scripts/utils.sh
-    # We need bash -c, otherwise, the pg_dumpall.sql file would
-    # also contain the output from run_with_custom_exit_code.
-    - run_with_custom_exit_code bash -c "pg_dumpall -h postgres -U postgres > pg_dumpall.sql"
+    - run_with_custom_exit_code run_timed_command "pg_dumpall -h postgres -U postgres > pg_dumpall.sql"
   artifacts:
     paths:
       - pg_dumpall.sql
@@ -142,9 +140,8 @@ db:check-schema:
   script:
     - |
       function db_check_schema() {
-        bundle exec rake db:drop db:create db:migrate
-        scripts/validate_migration_timestamps
-        scripts/validate_migration_checksum
+        run_timed_command "bundle exec rake db:drop db:create db:migrate"
+        run_timed_command "scripts/validate_migration_timestamps"
       }
 
       run_with_custom_exit_code db_check_schema
@@ -158,7 +155,7 @@ db:check-schema-single-db:
 db:check-migrations:
   extends:
     - .db-job-base
-    - .use-pg16  # Should match the db same version used by GDK
+    - .use-pg14  # Should match the db same version used by GDK
     - .rails:rules:ee-and-foss-mr-with-migration
   script:
     - |
@@ -205,7 +202,7 @@ db:migrate-non-superuser:
 db:gitlabcom-database-testing:
   extends: .rails:rules:db:gitlabcom-database-testing
   stage: test
-  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-alpine
+  image: ruby:${RUBY_VERSION}-alpine
   needs: []
   allow_failure: true
   script:

@@ -12,17 +12,17 @@ export async function initHiddenFilesWarning() {
     el,
     pinia,
     computed: {
-      ...mapState(useDiffsView, ['overflow', 'totalFilesCount']),
+      ...mapState(useDiffsView, ['diffStats']),
     },
     render(h) {
-      if (!this.overflow) return null;
+      if (!this.diffStats?.renderOverflowWarning) return null;
 
       return h(HiddenFilesWarning, {
         props: {
-          total: this.totalFilesCount,
-          visible: this.overflow?.visibleCount,
-          plainDiffPath: this.overflow?.diffPath,
-          emailPatchPath: this.overflow?.emailPath,
+          total: this.diffStats?.realSize,
+          visible: this.diffStats?.size,
+          plainDiffPath: this.diffStats?.plainDiffPath,
+          emailPatchPath: this.diffStats?.emailPatchPath,
         },
       });
     },

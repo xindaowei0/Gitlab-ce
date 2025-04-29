@@ -1,7 +1,9 @@
+@use 'constants';
 @import 'framework/variables';
 
 .rd-diff-file-component {
-  scroll-margin-top: var(--rd-app-sticky-top-with-padding);
+  --rd-diff-file-sticky-top-offset: calc(var(--rd-diff-file-sticky-top-padding, 0) + #{constants.$diff-file-sticky-top-margin});
+  scroll-margin-top: var(--rd-diff-file-sticky-top-offset);
 }
 
 .rd-diff-file {
@@ -11,10 +13,9 @@
 }
 
 .rd-diff-file-header {
-  @apply gl-text-default;
   position: sticky;
   // 1px offset to hide top border
-  top: calc(var(--rd-app-sticky-top, 1px) - 1px);
+  top: calc(var(--rd-diff-file-sticky-top-padding, 1px) - 1px);
   display: flex;
   background-color: var(--gl-background-color-subtle);
   border: 1px solid var(--gl-border-color-default);
@@ -25,10 +26,6 @@
   z-index: 1;
 }
 
-.rd-diff-file-header:has([data-options-toggle] button[aria-expanded='true']) {
-  z-index: 10;
-}
-
 .rd-diff-file[data-collapsed] .rd-diff-file-header {
   border-radius: var(--rd-diff-file-border-radius);
 }
@@ -36,7 +33,6 @@
 .rd-diff-file-title {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   // extra spacing to avoid accidental file collapse clicks
   padding: $gl-spacing-scale-3;
@@ -63,8 +59,6 @@
 .rd-diff-file-info {
   position: relative;
   display: flex;
-  align-self: flex-start;
-  align-items: center;
   // extra spacing to avoid accidental file collapse clicks
   padding: $gl-spacing-scale-3;
   margin: -$gl-spacing-scale-3;
@@ -77,7 +71,6 @@
   display: flex;
   align-items: center;
   margin-left: auto;
-  white-space: nowrap;
 }
 
 .rd-lines-added {
