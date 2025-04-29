@@ -704,9 +704,6 @@ msgstr ""
 msgid "%{commit_author_link} authored %{commit_authored_timeago} and %{commit_committer_avatar} %{commit_committer_link} committed %{commit_committer_timeago}"
 msgstr ""
 
-msgid "%{completedCount} completed"
-msgstr ""
-
 msgid "%{completedCount} completed weight"
 msgstr ""
 
@@ -825,9 +822,6 @@ msgid "%{count} selected"
 msgstr ""
 
 msgid "%{count} tags"
-msgstr ""
-
-msgid "%{count} total"
 msgstr ""
 
 msgid "%{count} total weight"
@@ -1578,9 +1572,6 @@ msgstr ""
 msgid "%{total} remaining issue weight"
 msgstr ""
 
-msgid "%{total} remaining weight"
-msgstr ""
-
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr ""
 
@@ -1748,9 +1739,6 @@ msgstr ""
 msgid "(Unlimited compute minutes)"
 msgstr ""
 
-msgid "(closed)"
-msgstr ""
-
 msgid "(code expired)"
 msgstr ""
 
@@ -1770,9 +1758,6 @@ msgid "(leave blank if you don't want to change it)"
 msgstr ""
 
 msgid "(no user)"
-msgstr ""
-
-msgid "(open and unassigned)"
 msgstr ""
 
 msgid "(optional)"
@@ -11644,7 +11629,7 @@ msgstr ""
 msgid "CICD|Are you sure you want to remove %{namespace} from the job token allowlist? This action cannot be undone."
 msgstr ""
 
-msgid "CICD|Authentication events using the job token. %{linkStart}Learn more.%{linkEnd}"
+msgid "CICD|Authentication events from the last 30 days. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "CICD|Authentication log"
@@ -11743,7 +11728,7 @@ msgstr ""
 msgid "CICD|Maintainer"
 msgstr ""
 
-msgid "CICD|No authentication events to display."
+msgid "CICD|No authentication events in the last 30 days."
 msgstr ""
 
 msgid "CICD|No resources selected (minimal access only)"
@@ -11882,9 +11867,6 @@ msgid "CVS|Container Scanning for Registry is enabled"
 msgstr ""
 
 msgid "CVS|Only a project maintainer or owner can toggle this feature."
-msgstr ""
-
-msgid "Cache search results for %{label}"
 msgstr ""
 
 msgid "Cadence"
@@ -18280,9 +18262,6 @@ msgid "Couldn't re-order due to an internal error."
 msgstr ""
 
 msgid "Couldn't reorder child due to an internal error."
-msgstr ""
-
-msgid "Count"
 msgstr ""
 
 msgid "Counter exceeded max value"
@@ -25301,9 +25280,6 @@ msgstr ""
 msgid "Everything you need to create a GitLab Pages site using Middleman"
 msgstr ""
 
-msgid "Everything you need to create a GitLab Pages site using Next.js"
-msgstr ""
-
 msgid "Everything you need to create a GitLab Pages site using Nuxt"
 msgstr ""
 
@@ -28511,9 +28487,6 @@ msgstr ""
 msgid "GlobalSearch|Groups"
 msgstr ""
 
-msgid "GlobalSearch|Groups I'm a member of"
-msgstr ""
-
 msgid "GlobalSearch|Help"
 msgstr ""
 
@@ -28623,9 +28596,6 @@ msgid "GlobalSearch|Project"
 msgstr ""
 
 msgid "GlobalSearch|Projects"
-msgstr ""
-
-msgid "GlobalSearch|Projects I'm a member of"
 msgstr ""
 
 msgid "GlobalSearch|Projects not indexed"
@@ -32387,9 +32357,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Input host keys manually"
-msgstr ""
-
-msgid "Input must be an integer between 0 and 9"
 msgstr ""
 
 msgid "Input the remote repository URL"
@@ -37266,9 +37233,6 @@ msgstr ""
 msgid "MemberRole|Permission"
 msgstr ""
 
-msgid "MemberRole|Remove LDAP synchronization"
-msgstr ""
-
 msgid "MemberRole|Remove sync"
 msgstr ""
 
@@ -37360,9 +37324,6 @@ msgid "MemberRole|The Reporter role is suitable for team members who need to sta
 msgstr ""
 
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
-msgstr ""
-
-msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will keep their current role but future changes will require manual updates. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
 msgstr ""
 
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
@@ -38324,9 +38285,6 @@ msgstr ""
 msgid "MilestoneSidebar|Until"
 msgstr ""
 
-msgid "MilestoneSidebar|Work items"
-msgstr ""
-
 msgid "MilestoneSidebar|complete"
 msgstr ""
 
@@ -38337,9 +38295,6 @@ msgid "Milestones| You’re about to permanently delete the milestone %{mileston
 msgstr ""
 
 msgid "Milestones| You’re about to permanently delete the milestone %{milestoneTitle}. This milestone is not currently used in any issues or merge requests."
-msgstr ""
-
-msgid "Milestones|Completed"
 msgstr ""
 
 msgid "Milestones|Completed Issues (closed)"
@@ -38366,9 +38321,6 @@ msgstr ""
 msgid "Milestones|No labels found"
 msgstr ""
 
-msgid "Milestones|Ongoing"
-msgstr ""
-
 msgid "Milestones|Ongoing Issues (open and assigned)"
 msgstr ""
 
@@ -38391,9 +38343,6 @@ msgid "Milestones|There are no open milestones"
 msgstr ""
 
 msgid "Milestones|This action cannot be reversed."
-msgstr ""
-
-msgid "Milestones|Unstarted"
 msgstr ""
 
 msgid "Milestones|Unstarted Issues (open and unassigned)"
@@ -42266,9 +42215,6 @@ msgid "Open in Gitpod"
 msgstr ""
 
 msgid "Open in Web IDE"
-msgstr ""
-
-msgid "Open in Workspace"
 msgstr ""
 
 msgid "Open in file view"
@@ -48298,9 +48244,6 @@ msgstr ""
 msgid "ProjectTemplates|Pages/Middleman"
 msgstr ""
 
-msgid "ProjectTemplates|Pages/Next.js"
-msgstr ""
-
 msgid "ProjectTemplates|Pages/Nuxt"
 msgstr ""
 
@@ -53844,6 +53787,9 @@ msgstr ""
 msgid "Secrets|Delete secret"
 msgstr ""
 
+msgid "Secrets|Description must be 200 characters or less."
+msgstr ""
+
 msgid "Secrets|Edit %{id}"
 msgstr ""
 
@@ -53911,9 +53857,6 @@ msgid "Secrets|Stored secrets"
 msgstr ""
 
 msgid "Secrets|The name should be unique within this project."
-msgstr ""
-
-msgid "Secrets|This field is required and must be 200 characters or less."
 msgstr ""
 
 msgid "Secrets|To confirm, enter %{secretName}:"
@@ -57461,9 +57404,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Showing %{limit} of %{total_count} issues. "
-msgstr ""
-
-msgid "Showing %{limit} of %{total_count} items. "
 msgstr ""
 
 msgid "Showing %{pageSize} of %{total} %{issuableType}"
@@ -64929,9 +64869,6 @@ msgstr ""
 msgid "UsageQuota|Container registry"
 msgstr ""
 
-msgid "UsageQuota|Deleted Namespace #%{id}"
-msgstr ""
-
 msgid "UsageQuota|Dependency proxy"
 msgstr ""
 
@@ -69034,6 +68971,9 @@ msgstr ""
 msgid "WorkItem|Requirement"
 msgstr ""
 
+msgid "WorkItem|Requirements"
+msgstr ""
+
 msgid "WorkItem|Reset template"
 msgstr ""
 
@@ -69158,12 +69098,6 @@ msgid "WorkItem|Something went wrong while fetching items. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while fetching milestones. Please try again."
-msgstr ""
-
-msgid "WorkItem|Something went wrong while fetching more related vulnerabilities."
-msgstr ""
-
-msgid "WorkItem|Something went wrong while fetching related vulnerabilities."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while fetching the %{workItemType}. Please try again."

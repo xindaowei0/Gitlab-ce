@@ -32,7 +32,7 @@ export default {
       :key="rolledUpCount.workItemType.name"
       data-testid="rolled-up-type-info"
     >
-      <work-item-type-icon :work-item-type="rolledUpCount.workItemType.name" />
+      <work-item-type-icon :work-item-icon-name="rolledUpCount.workItemType.iconName" />
       <span class="gl-font-bold"
         >{{ rolledUpCount.countsByState.closed }}/{{ rolledUpCount.countsByState.all }}</span
       >

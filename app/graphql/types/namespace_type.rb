@@ -133,6 +133,13 @@ module Types
       calls_gitaly: true,
       description: 'Work item description templates available to the namespace.'
 
+    field :url_links,
+      Types::Namespaces::UrlLinks,
+      null: true,
+      description: 'Namespace elevant paths to create links on the UI.',
+      method: :itself,
+      experiment: { milestone: '18.1' }
+
     markdown_field :description_html, null: true
 
     def achievements_path

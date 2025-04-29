@@ -135,9 +135,10 @@
     "PendingProjectMember",
     "ProjectMember"
   ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
+  "NamespacesURLLinks": [
+    "GroupLinks",
+    "ProjectNamespaceLinks",
+    "UserNamespaceLinks"
   ],
   "NoteableInterface": [
     "AlertManagementAlert",
