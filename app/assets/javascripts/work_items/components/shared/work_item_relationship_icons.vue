@@ -1,7 +1,12 @@
 <script>
 import { GlIcon } from '@gitlab/ui';
 import { n__, sprintf } from '~/locale';
-import { LINKED_CATEGORIES_MAP, sprintfWorkItem, STATE_CLOSED } from '../../constants';
+import {
+  LINKED_CATEGORIES_MAP,
+  NAME_TO_TEXT_MAP,
+  sprintfWorkItem,
+  STATE_CLOSED,
+} from '../../constants';
 import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
 import { findLinkedItemsWidget } from '../../utils';
 import WorkItemRelationshipPopover from './work_item_relationship_popover.vue';
@@ -91,7 +96,7 @@ export default {
         ),
         { itemCount: this.itemsBlockedBy.length },
       );
-      return sprintfWorkItem(message, this.workItemType);
+      return sprintfWorkItem(message, NAME_TO_TEXT_MAP[this.workItemType]);
     },
     blocksLabel() {
       const message = sprintf(
@@ -102,7 +107,7 @@ export default {
         ),
         { itemCount: this.itemsBlocks.length },
       );
-      return sprintfWorkItem(message, this.workItemType);
+      return sprintfWorkItem(message, NAME_TO_TEXT_MAP[this.workItemType]);
     },
     isLoading() {
       return this.$apollo.queries.childItemLinkedItems.loading;

@@ -36,7 +36,7 @@ import {
   I18N_WORK_ITEM_ERROR_CREATING,
   sprintfWorkItem,
   i18n,
-  NAME_TO_LOWERCASE_TEXT_MAP,
+  NAME_TO_TEXT_LOWERCASE_MAP,
   NAME_TO_TEXT_MAP,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
@@ -208,6 +208,7 @@ export default {
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
       vulnerabilityId: getParameterByName('vulnerability_id'),
       numberOfDiscussionsResolved: '',
+      selectedParentMilestone: null,
     };
   },
   apollo: {
@@ -322,7 +323,7 @@ export default {
       return getDisplayReference(this.selectedProjectFullPath, this.relatedItem.reference);
     },
     relatedItemType() {
-      return NAME_TO_LOWERCASE_TEXT_MAP[this.relatedItem?.type];
+      return NAME_TO_TEXT_LOWERCASE_MAP[this.relatedItem?.type];
     },
     workItemAssignees() {
       return findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem);
@@ -443,7 +444,7 @@ export default {
       return weightWidget?.weight ?? null;
     },
     workItemMilestoneId() {
-      return this.workItemMilestone?.milestone?.id || null;
+      return this.workItemMilestone?.milestone?.id || this.selectedParentMilestone?.id || null;
     },
     workItemCrmContactIds() {
       return this.workItemCrmContacts?.contacts?.nodes?.map((item) => item.id) || [];
@@ -494,7 +495,7 @@ export default {
           ? this.$options.i18n.resolveOneThreadText
           : this.$options.i18n.resolveAllThreadsText;
       return sprintf(warning, {
-        workItemType: this.selectedWorkItemTypeName,
+        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
       });
     },
     isFormFilled() {
@@ -838,6 +839,9 @@ export default {
         this.selectedWorkItemTypeIconName,
       );
     },
+    onParentMilestone(parentMilestone) {
+      this.selectedParentMilestone = parentMilestone;
+    },
   },
   NEW_WORK_ITEM_IID,
   NEW_WORK_ITEM_GID,
@@ -999,10 +1003,11 @@ export default {
               :full-path="selectedProjectFullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
-              :work-item-milestone="workItemMilestone.milestone"
+              :work-item-milestone="workItemMilestone.milestone || selectedParentMilestone"
               :work-item-type="selectedWorkItemTypeName"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
+              @parentMilestone="onParentMilestone"
             />
             <work-item-weight
               v-if="workItemWeight"
@@ -1065,6 +1070,7 @@ export default {
               :parent="workItemParent"
               :is-group="isGroup"
               @error="$emit('error', $event)"
+              @parentMilestone="onParentMilestone"
             />
             <work-item-crm-contacts
               v-if="workItemCrmContacts"
