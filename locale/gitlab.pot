@@ -3426,6 +3426,9 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
+msgid "Active Secret"
+msgstr ""
+
 msgid "Active Sessions"
 msgstr ""
 
@@ -31944,6 +31947,9 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
+msgid "Inactive Secret"
+msgstr ""
+
 msgid "Inactive group access tokens"
 msgstr ""
 
@@ -45715,6 +45721,9 @@ msgstr ""
 msgid "Possible to override in each project."
 msgstr ""
 
+msgid "Possibly Active Secret"
+msgstr ""
+
 msgid "Postman collection"
 msgstr ""
 
@@ -53838,9 +53847,6 @@ msgstr ""
 msgid "Secrets|Delete secret"
 msgstr ""
 
-msgid "Secrets|Description must be 200 characters or less."
-msgstr ""
-
 msgid "Secrets|Edit %{id}"
 msgstr ""
 
@@ -53908,6 +53914,9 @@ msgid "Secrets|Stored secrets"
 msgstr ""
 
 msgid "Secrets|The name should be unique within this project."
+msgstr ""
+
+msgid "Secrets|This field is required and must be 200 characters or less."
 msgstr ""
 
 msgid "Secrets|To confirm, enter %{secretName}:"
@@ -69155,6 +69164,12 @@ msgid "WorkItem|Something went wrong while fetching items. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while fetching milestones. Please try again."
+msgstr ""
+
+msgid "WorkItem|Something went wrong while fetching more related vulnerabilities."
+msgstr ""
+
+msgid "WorkItem|Something went wrong while fetching related vulnerabilities."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while fetching the %{workItemType}. Please try again."
