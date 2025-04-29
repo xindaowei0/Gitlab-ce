@@ -66,7 +66,7 @@ describe('IDE Terminal', () => {
         factory({ status });
 
         expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
-        expect(wrapper.find('.top-bar').text()).toBe('Starting...');
+        expect(wrapper.find('.top-bar').text()).toBe('Starting…');
       });
     });
 
@@ -74,7 +74,7 @@ describe('IDE Terminal', () => {
       factory({ status: STOPPING });
 
       expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
-      expect(wrapper.find('.top-bar').text()).toBe('Stopping...');
+      expect(wrapper.find('.top-bar').text()).toBe('Stopping…');
     });
 
     [RUNNING, STOPPED].forEach((status) => {

@@ -11758,7 +11758,7 @@ msgstr ""
 msgid "CICD|Pipelines and jobs cannot be cancelled"
 msgstr ""
 
-msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in seconds, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Can be between 1 day to 1 year."
+msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in seconds, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Can be between 1 day to %{limit}."
 msgstr ""
 
 msgid "CICD|Pipelines triggered by composite identities, including AI agents, run automatically without review or manual interaction."
@@ -14649,7 +14649,7 @@ msgstr ""
 msgid "CodeSuggestions|Trial"
 msgstr ""
 
-msgid "CodeSuggestions|Updating..."
+msgid "CodeSuggestions|Updating…"
 msgstr ""
 
 msgid "CodeSuggestions|Welcome to GitLab Duo Pro!"
@@ -16984,6 +16984,9 @@ msgstr ""
 msgid "ContainerRegistry|Add rule"
 msgstr ""
 
+msgid "ContainerRegistry|Apply immutability rule to tags matching"
+msgstr ""
+
 msgid "ContainerRegistry|Are you sure you want to delete the protected container tags rule %{tagNamePattern}?"
 msgstr ""
 
@@ -17045,6 +17048,12 @@ msgid "ContainerRegistry|Container Scanning for Registry: Off"
 msgstr ""
 
 msgid "ContainerRegistry|Container Scanning for Registry: On"
+msgstr ""
+
+msgid "ContainerRegistry|Container image tags can be created, overwritten, or deleted by specific user roles."
+msgstr ""
+
+msgid "ContainerRegistry|Container image tags can never be overwritten or deleted."
 msgstr ""
 
 msgid "ContainerRegistry|Container protection rule created."
@@ -17170,6 +17179,9 @@ msgstr ""
 msgid "ContainerRegistry|Image tags"
 msgstr ""
 
+msgid "ContainerRegistry|Immutable"
+msgstr ""
+
 msgid "ContainerRegistry|Includes both tagged and untagged images"
 msgstr ""
 
@@ -17266,10 +17278,16 @@ msgstr ""
 msgid "ContainerRegistry|Protect container tags matching"
 msgstr ""
 
+msgid "ContainerRegistry|Protected"
+msgstr ""
+
 msgid "ContainerRegistry|Protected container image tags"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container repositories"
+msgstr ""
+
+msgid "ContainerRegistry|Protection type"
 msgstr ""
 
 msgid "ContainerRegistry|Published %{timeInfo}"
@@ -17320,6 +17338,9 @@ msgid "ContainerRegistry|Set cleanup rules"
 msgstr ""
 
 msgid "ContainerRegistry|Set up cleanup"
+msgstr ""
+
+msgid "ContainerRegistry|Set up rules to protect container image tags from unauthorized changes or make them permanently immutable. Protection rules are checked first, followed by immutable rules. You can add up to 5 protection rules per project."
 msgstr ""
 
 msgid "ContainerRegistry|Show full path"
@@ -17380,6 +17401,9 @@ msgid "ContainerRegistry|Tags that match %{strongStart}all%{strongEnd} these rul
 msgstr ""
 
 msgid "ContainerRegistry|Tags that match %{strongStart}any of%{strongEnd} these rules are %{strongStart}kept%{strongEnd}, even if they match %{strongStart}all%{strongEnd} removal rules below. The %{strongStart}latest%{strongEnd} tag is always kept."
+msgstr ""
+
+msgid "ContainerRegistry|Tags with names that match this regex pattern are immutable. Must be less than 100 characters. %{linkStart}What regex patterns are supported?%{linkEnd}"
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
@@ -17488,6 +17512,9 @@ msgid "ContainerRegistry|immutable"
 msgstr ""
 
 msgid "ContainerRegistry|index"
+msgstr ""
+
+msgid "ContainerRegistry|protected"
 msgstr ""
 
 msgid "Containers"
@@ -23065,7 +23092,7 @@ msgstr ""
 msgid "DuoChat|No results found"
 msgstr ""
 
-msgid "DuoChat|Search %{categoryLabel}..."
+msgid "DuoChat|Search %{categoryLabel}…"
 msgstr ""
 
 msgid "DuoChat|The issue, epic, merge request, or code you're viewing"
@@ -27055,7 +27082,7 @@ msgstr ""
 msgid "GPG keys allow you to verify signed commits."
 msgstr ""
 
-msgid "GPG signature (loading...)"
+msgid "GPG signature (loading…)"
 msgstr ""
 
 msgid "GcpDestinationValidator validates only gcp external audit event destinations."
@@ -28145,7 +28172,7 @@ msgstr ""
 msgid "GitLabPages|Unverified"
 msgstr ""
 
-msgid "GitLabPages|Updating your Pages configuration..."
+msgid "GitLabPages|Updating your Pages configuration…"
 msgstr ""
 
 msgid "GitLabPages|Use unique domain"
@@ -28154,7 +28181,7 @@ msgstr ""
 msgid "GitLabPages|Verified"
 msgstr ""
 
-msgid "GitLabPages|Waiting for the Pages Pipeline to complete..."
+msgid "GitLabPages|Waiting for the Pages Pipeline to complete…"
 msgstr ""
 
 msgid "GitLabPages|When enabled, a unique domain is generated to access pages."
@@ -28175,7 +28202,7 @@ msgstr ""
 msgid "GitLabPages|Your Pages site is not configured yet. See the %{docs_link_start}GitLab Pages documentation%{link_end} to learn how to upload your static site and have GitLab serve it. You can also take some inspiration from the %{samples_link_start}sample Pages projects%{link_end}."
 msgstr ""
 
-msgid "GitLabPages|Your project is configured for GitLab Pages and the pipeline is running..."
+msgid "GitLabPages|Your project is configured for GitLab Pages and the pipeline is running…"
 msgstr ""
 
 msgid "GitPod"
@@ -28655,19 +28682,19 @@ msgstr ""
 msgid "GlobalSearch|Search %{kbdStart}↵%{kbdEnd}"
 msgstr ""
 
-msgid "GlobalSearch|Search for `%{searchTerm}` files in..."
+msgid "GlobalSearch|Search for `%{searchTerm}` files in…"
 msgstr ""
 
-msgid "GlobalSearch|Search for `%{searchTerm}` in..."
+msgid "GlobalSearch|Search for `%{searchTerm}` in…"
 msgstr ""
 
-msgid "GlobalSearch|Search for `%{searchTerm}` pages in..."
+msgid "GlobalSearch|Search for `%{searchTerm}` pages in…"
 msgstr ""
 
-msgid "GlobalSearch|Search for `%{searchTerm}` projects in..."
+msgid "GlobalSearch|Search for `%{searchTerm}` projects in…"
 msgstr ""
 
-msgid "GlobalSearch|Search for `%{searchTerm}` users in..."
+msgid "GlobalSearch|Search for `%{searchTerm}` users in…"
 msgstr ""
 
 msgid "GlobalSearch|Search for projects, issues, etc."
@@ -28747,7 +28774,7 @@ msgstr ""
 msgid "GlobalSearch|Type to filter labels."
 msgstr ""
 
-msgid "GlobalSearch|Type to search..."
+msgid "GlobalSearch|Type to search…"
 msgstr ""
 
 msgid "GlobalSearch|Users"
@@ -31722,7 +31749,7 @@ msgstr[1] ""
 msgid "Importing GitLab projects? Migrating GitLab projects when migrating groups by direct transfer is in Beta. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "Importing..."
+msgid "Importing…"
 msgstr ""
 
 msgid "Import|An error occurred while fetching import details."
@@ -33218,7 +33245,7 @@ msgstr ""
 msgid "InviteReminderEmail|Hey there!"
 msgstr ""
 
-msgid "InviteReminderEmail|In case you missed it..."
+msgid "InviteReminderEmail|In case you missed it…"
 msgstr ""
 
 msgid "InviteReminderEmail|Invitation pending"
@@ -36159,7 +36186,7 @@ msgstr ""
 msgid "Loading files, directories, and submodules in the path %{path} for commit reference %{ref}"
 msgstr ""
 
-msgid "Loading full blame..."
+msgid "Loading full blame…"
 msgstr ""
 
 msgid "Loading more"
@@ -36172,9 +36199,6 @@ msgid "Loading snippet"
 msgstr ""
 
 msgid "Loading the Web IDE"
-msgstr ""
-
-msgid "Loading..."
 msgstr ""
 
 msgid "Loading…"
@@ -36456,7 +36480,7 @@ msgstr ""
 msgid "Manage security policy settings in your GitLab instance"
 msgstr ""
 
-msgid "Manage templates..."
+msgid "Manage templates…"
 msgstr ""
 
 msgid "Manage two-factor authentication"
@@ -41475,7 +41499,7 @@ msgstr ""
 msgid "ObservabilityLogs|Resource attributes"
 msgstr ""
 
-msgid "ObservabilityLogs|Search logs..."
+msgid "ObservabilityLogs|Search logs…"
 msgstr ""
 
 msgid "ObservabilityLogs|Service"
@@ -41535,7 +41559,7 @@ msgstr ""
 msgid "ObservabilityMetrics|Failed to load metrics."
 msgstr ""
 
-msgid "ObservabilityMetrics|Filter dimensions..."
+msgid "ObservabilityMetrics|Filter dimensions…"
 msgstr ""
 
 msgid "ObservabilityMetrics|Last ingested"
@@ -41571,7 +41595,7 @@ msgstr ""
 msgid "ObservabilityMetrics|Search"
 msgstr ""
 
-msgid "ObservabilityMetrics|Search metrics..."
+msgid "ObservabilityMetrics|Search metrics…"
 msgstr ""
 
 msgid "ObservabilityMetrics|Select dimensions"
@@ -45620,7 +45644,7 @@ msgstr ""
 msgid "Please select what should be included in each exported requirement."
 msgstr ""
 
-msgid "Please select..."
+msgid "Please select…"
 msgstr ""
 
 msgid "Please set the admin account password."
@@ -46225,7 +46249,7 @@ msgstr ""
 msgid "ProductAnalytics|Continue set up"
 msgstr ""
 
-msgid "ProductAnalytics|Creating your product analytics instance..."
+msgid "ProductAnalytics|Creating your product analytics instance…"
 msgstr ""
 
 msgid "ProductAnalytics|Cube API URL"
@@ -55831,7 +55855,7 @@ msgstr ""
 msgid "SecurityReports|Dismissed (all reasons)"
 msgstr ""
 
-msgid "SecurityReports|Dismissed as..."
+msgid "SecurityReports|Dismissed as…"
 msgstr ""
 
 msgid "SecurityReports|Does not have a solution"
@@ -58755,7 +58779,7 @@ msgstr ""
 msgid "Starting with GitLab 17.7, OpenSSL 3 will be used. All TLS connections require TLS 1.2 or higher. Weaker ciphers are no longer supported. Encryption must have at least of 112 bits of security. %{link_start}Learn more%{link_end}."
 msgstr ""
 
-msgid "Starting..."
+msgid "Starting…"
 msgstr ""
 
 msgid "Starts"
@@ -59022,7 +59046,7 @@ msgstr ""
 msgid "Step-up auth not successful"
 msgstr ""
 
-msgid "Still loading..."
+msgid "Still loading…"
 msgstr ""
 
 msgid "Stop Terminal"
@@ -59037,7 +59061,7 @@ msgstr ""
 msgid "Stopped"
 msgstr ""
 
-msgid "Stopping..."
+msgid "Stopping…"
 msgstr ""
 
 msgid "Storage"
@@ -64833,10 +64857,10 @@ msgstr ""
 msgid "Uploading changes to terminal"
 msgstr ""
 
-msgid "Uploading..."
+msgid "Uploading: %{progress}"
 msgstr ""
 
-msgid "Uploading: %{progress}"
+msgid "Uploading…"
 msgstr ""
 
 msgid "Upon successful validation, you're granted access to slash commands."
@@ -72737,7 +72761,7 @@ msgstr ""
 msgid "must be before %{expiry_date}"
 msgstr ""
 
-msgid "must be between 1 day and 1 year"
+msgid "must be between 1 day and %{limit}"
 msgstr ""
 
 msgid "must be enabled."

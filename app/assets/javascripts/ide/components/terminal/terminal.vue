@@ -36,10 +36,10 @@ export default {
     ...mapState(['panelResizing']),
     loadingText() {
       if (isStartingStatus(this.status)) {
-        return __('Starting...');
+        return __('Starting…');
       }
       if (this.status === STOPPING) {
-        return __('Stopping...');
+        return __('Stopping…');
       }
 
       return '';
