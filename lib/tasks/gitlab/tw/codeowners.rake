@@ -85,7 +85,7 @@ namespace :tw do
       # CodeOwnerRule.new('Subscription Management', ''),
       CodeOwnerRule.new('Switchboard', '@emily.sahlani'),
       CodeOwnerRule.new('Testing', '@eread'),
-      CodeOwnerRule.new('Tutorials', '@kpaizee'),
+      # CodeOwnerRule.new('Tutorials', ''),
       CodeOwnerRule.new('US Public Sector Services', '@emily.sahlani'),
       CodeOwnerRule.new('Utilization', '@lciutacu')
       # CodeOwnerRule.new('Vulnerability Research', '')
