@@ -1,5 +1,5 @@
 <script>
-import { isEqual, omit } from 'lodash';
+import { isEqual, omit, isEmpty } from 'lodash';
 import {
   GlAlert,
   GlButton,
@@ -344,6 +344,23 @@ export default {
       },
       deep: true,
     },
+    selectedVariable: {
+      handler(variable) {
+        if (!isEmpty(variable)) {
+          this.variable = { ...variable };
+
+          // translate masked and hidden flags to visibility options
+          let visibility = VISIBILITY_VISIBLE;
+          if (this.variable.hidden) visibility = VISIBILITY_HIDDEN;
+          else if (this.variable.masked) visibility = VISIBILITY_MASKED;
+
+          this.visibility = visibility;
+        } else {
+          this.resetForm();
+        }
+      },
+      immediate: true,
+    },
   },
   beforeMount() {
     // reset to default environments list every time we open the drawer
@@ -354,13 +371,6 @@ export default {
     if (this.isProtectedByDefault && !this.isEditing) {
       this.variable = { ...this.variable, protected: true };
     }
-
-    // translate masked and hidden flags to visibility options
-    let visibility = VISIBILITY_VISIBLE;
-    if (this.variable.hidden) visibility = VISIBILITY_HIDDEN;
-    else if (this.variable.masked) visibility = VISIBILITY_MASKED;
-
-    this.visibility = visibility;
   },
   methods: {
     close() {
@@ -388,7 +398,7 @@ export default {
       this.isMutationAlertVisible = false;
     },
     resetForm() {
-      this.variable = { ...defaultVariableState };
+      this.variable = { ...defaultVariableState, protected: this.isProtectedByDefault };
 
       this.visibility = VISIBILITY_VISIBLE;
     },
