@@ -43,7 +43,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
         group_api_limit: 400,
-        group_archive_unarchive_api_limit: 60,
         group_invited_groups_api_limit: 60,
         group_projects_api_limit: 600,
         group_shared_groups_api_limit: 60,
@@ -94,9 +93,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           'session_expire_from_init' => false
         },
         reindexing_minimum_index_size: 1.gigabyte,
-        reindexing_minimum_relative_bloat_size: 0.2,
-        top_level_group_creation_enabled: true,
-        ci_partitions_size_limit: 100.gigabytes
+        reindexing_minimum_relative_bloat_size: 0.2
       )
     end
   end
@@ -297,10 +294,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { is_expected.not_to allow_value(nil).for(:pypi_package_requests_forwarding) }
     it { is_expected.not_to allow_value(nil).for(:lock_pypi_package_requests_forwarding) }
 
-    context 'for validating the group_settings jsonb_column`s atrributes' do
-      it { is_expected.to allow_values([true, false]).for(:top_level_group_creation_enabled) }
-    end
-
     context 'for non-null integer attributes starting from 0' do
       where(:attribute) do
         %i[
@@ -385,7 +378,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           autocomplete_users_limit
           autocomplete_users_unauthenticated_limit
           bulk_import_concurrent_pipeline_batch_limit
-          ci_partitions_size_limit
           code_suggestions_api_rate_limit
           concurrent_bitbucket_import_jobs_limit
           concurrent_bitbucket_server_import_jobs_limit
