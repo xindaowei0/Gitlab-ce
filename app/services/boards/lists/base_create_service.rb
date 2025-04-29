@@ -8,6 +8,10 @@ module Boards
       include Gitlab::Utils::StrongMemoize
 
       def execute(board)
+        # Prevent list creation until board lists support statuses
+        # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/532474
+        return ServiceResponse.success(payload: { list: nil }) if type == :status
+
         list = case type
                when :backlog
                  create_backlog(board)
