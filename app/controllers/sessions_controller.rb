@@ -64,6 +64,14 @@ class SessionsController < Devise::SessionsController
     set_minimum_password_length
 
     super
+
+    Gitlab::AppLogger.info(
+      message: "RFH1848#2",
+      cookies: cookies.to_h,
+      session: session.to_h,
+      request: request.headers.env.select { |key| key.starts_with?("HTTP") },
+      response: response.headers.to_h
+    )
   end
 
   def create

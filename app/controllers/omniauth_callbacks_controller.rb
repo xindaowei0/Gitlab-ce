@@ -272,7 +272,21 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
         enqueue_after_sign_in_workers(@user, auth_user)
 
+        Gitlab::AppLogger.info(
+          message: "RFH1848#3",
+          cookies: cookies.to_h,
+          session: session.to_h,
+          request: request.headers.env.select { |key| key.starts_with?("HTTP") }
+        )
+
         sign_in_and_redirect_or_verify_identity(@user, auth_user, new_user)
+
+        Gitlab::AppLogger.info(
+          message: "RFH1848#5",
+          cookies: cookies.to_h,
+          session: session.to_h,
+          response: response.headers.to_h
+        )
       end
     else
       fail_login(@user)

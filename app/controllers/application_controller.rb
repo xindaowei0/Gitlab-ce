@@ -138,6 +138,14 @@ class ApplicationController < BaseActionController
       store_location_for(:user, request.fullpath) unless request.xhr?
 
       redirect_to new_user_session_path, alert: I18n.t('devise.failure.unauthenticated')
+
+      Gitlab::AppLogger.info(
+        message: "RFH1848#1",
+        cookies: cookies.to_h,
+        session: session.to_h,
+        request: request.headers.env.select { |key| key.starts_with?("HTTP") },
+        response: response.headers.to_h
+      )
     end
   end
 
@@ -200,6 +208,13 @@ class ApplicationController < BaseActionController
   end
 
   def after_sign_in_path_for(resource)
+    Gitlab::AppLogger.info(
+      message: "RFH1848#4",
+      cookies: cookies.to_h,
+      session: session.to_h,
+      resource: resource && resource.attributes
+    )
+
     redirect_location = stored_location_for(:redirect)
     redirect_location ||= stored_location_for(resource) if resource.present?
     redirect_location || root_path
