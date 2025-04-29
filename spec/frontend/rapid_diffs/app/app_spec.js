@@ -82,6 +82,13 @@ describe('Rapid Diffs App', () => {
     expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload');
   });
 
+  it('loads initial diff files', () => {
+    createApp();
+    app.init();
+    app.reloadDiffs(true);
+    expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload', true);
+  });
+
   it('reacts to files loading', () => {
     createApp();
     app.init();
