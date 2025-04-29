@@ -240,25 +240,13 @@ in the container that has a defined `gl/inject-editor` attribute in the devfile.
 The workspace container where the GitLab VS Code fork is injected
 must meet the following system requirements:
 
-- System architecture: AMD64
-- System libraries:
+- **System architecture:** AMD64
+- **System libraries:**
   - `glibc` 2.28 and later
   - `glibcxx` 3.4.25 and later
 
 These requirements have been tested on Debian 10.13 and Ubuntu 20.04.
 For more information, see the [VS Code documentation](https://code.visualstudio.com/docs/remote/linux).
-
-{{< alert type="note" >}}
-
-GitLab always pulls the workspace injector image (`gl-tools-injector`) and project cloner image
-(`gl-project-cloner`) from the GitLab registry (`registry.gitlab.com/gitlab-org/gitlab-web-ide-vscode-fork/web-ide-injector`).
-These images cannot be overridden.
-
-If you use a private container registry for your other images, GitLab still needs to fetch these
-specific images from the GitLab registry. This requirement may impact environments with strict network
-controls, such as offline environments.
-
-{{< /alert >}}
 
 ## Workspace add-ons
 

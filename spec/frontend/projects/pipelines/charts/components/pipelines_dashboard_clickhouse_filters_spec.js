@@ -29,28 +29,8 @@ describe('PipelinesDashboardClickhouseFilters', () => {
   };
 
   describe('input', () => {
-    beforeEach(() => {
-      createComponent({
-        props: { value: { source: 'PUSH', dateRange: '30d', branch: 'my-branch-0' } },
-      });
-    });
-
-    it('sets values, and does not emit @input', () => {
-      expect(findCollapsibleListbox('pipeline-source').props('selected')).toBe('PUSH');
-      expect(findBranchCollapsibleListbox().props('selected')).toBe('my-branch-0');
-      expect(findCollapsibleListbox('date-range').props('selected')).toBe('30d');
-
-      expect(wrapper.emitted('input')).toBeUndefined();
-    });
-
-    it('reacts to changes in value, and does not emit @input', async () => {
-      wrapper.setProps({ value: { source: 'SCHEDULE', dateRange: '180d', branch: 'my-branch-1' } });
-      await nextTick();
-
-      expect(findCollapsibleListbox('pipeline-source').props('selected')).toBe('SCHEDULE');
-      expect(findBranchCollapsibleListbox().props('selected')).toBe('my-branch-1');
-      expect(findCollapsibleListbox('date-range').props('selected')).toBe('180d');
-
+    it('does not emit immediately', () => {
+      createComponent();
       expect(wrapper.emitted('input')).toBeUndefined();
     });
   });
@@ -90,7 +70,7 @@ describe('PipelinesDashboardClickhouseFilters', () => {
     });
 
     it('is "Any" by default', () => {
-      expect(findCollapsibleListbox('pipeline-source').props('selected')).toBe(null);
+      expect(findCollapsibleListbox('pipeline-source').props('selected')).toBe('ANY');
     });
 
     it('sets selected value', () => {
@@ -114,7 +94,7 @@ describe('PipelinesDashboardClickhouseFilters', () => {
         },
       });
 
-      expect(findCollapsibleListbox('pipeline-source').props('selected')).toBe(null);
+      expect(findCollapsibleListbox('pipeline-source').props('selected')).toBe('ANY');
     });
 
     it('emits when an option is selected', async () => {
@@ -123,7 +103,7 @@ describe('PipelinesDashboardClickhouseFilters', () => {
       await nextTick();
 
       expect(wrapper.emitted('input')[0][0]).toEqual({
-        branch: null,
+        branch: defaultBranch,
         dateRange: '7d',
         source: 'PUSH',
       });
@@ -137,15 +117,15 @@ describe('PipelinesDashboardClickhouseFilters', () => {
 
     it('shows listbox with default branch as default value', () => {
       expect(findBranchCollapsibleListbox().props()).toMatchObject({
-        selected: null,
+        selected: defaultBranch,
         defaultBranch,
         projectPath,
         projectBranchCount,
       });
     });
 
-    it('is no branch by default', () => {
-      expect(findBranchCollapsibleListbox().props('selected')).toBe(null);
+    it('is the default branch by default', () => {
+      expect(findBranchCollapsibleListbox().props('selected')).toBe(defaultBranch);
     });
 
     it('sets selected value', () => {
@@ -168,7 +148,7 @@ describe('PipelinesDashboardClickhouseFilters', () => {
       expect(wrapper.emitted('input')[0][0]).toEqual({
         branch: 'my-branch-1',
         dateRange: '7d',
-        source: null,
+        source: 'ANY',
       });
     });
   });
@@ -209,8 +189,8 @@ describe('PipelinesDashboardClickhouseFilters', () => {
 
       expect(wrapper.emitted('input')[0][0]).toEqual({
         dateRange: '90d',
-        branch: null,
-        source: null,
+        branch: defaultBranch,
+        source: 'ANY',
       });
     });
   });

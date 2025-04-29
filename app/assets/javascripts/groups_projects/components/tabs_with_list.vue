@@ -126,7 +126,6 @@ export default {
           [tab.value]: undefined,
         };
       }, {}),
-      initialLoad: true,
     };
   },
   computed: {
@@ -231,7 +230,28 @@ export default {
     },
   },
   async created() {
-    this.getTabCounts();
+    if (!Object.keys(this.tabCountsQuery).length) {
+      return;
+    }
+
+    try {
+      const { data } = await this.$apollo.query({ query: this.tabCountsQuery });
+
+      this.tabCounts = this.tabs.reduce((accumulator, tab) => {
+        const { count } = get(data, tab.countsQueryPath);
+
+        return {
+          ...accumulator,
+          [tab.value]: count,
+        };
+      }, {});
+    } catch (error) {
+      createAlert({
+        message: this.tabCountsQueryErrorMessage,
+        error,
+        captureError: true,
+      });
+    }
   },
   methods: {
     numberToMetricPrefix,
@@ -339,9 +359,6 @@ export default {
     onOffsetPageChange(page) {
       this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: page });
     },
-    onRefetch() {
-      this.getTabCounts();
-    },
     async userPreferencesUpdateMutate(sort) {
       try {
         await this.$apollo.mutate({
@@ -356,43 +373,6 @@ export default {
         // Silently fail but capture exception in Sentry
         Sentry.captureException(error);
       }
-    },
-    async getTabCounts() {
-      if (!Object.keys(this.tabCountsQuery).length) {
-        return;
-      }
-
-      try {
-        const { data } = await this.$apollo.query({ query: this.tabCountsQuery });
-
-        this.tabCounts = this.tabs.reduce((accumulator, tab) => {
-          const { count } = get(data, tab.countsQueryPath);
-
-          return {
-            ...accumulator,
-            [tab.value]: count,
-          };
-        }, {});
-      } catch (error) {
-        createAlert({
-          message: this.tabCountsQueryErrorMessage,
-          error,
-          captureError: true,
-        });
-      }
-    },
-    onQueryComplete() {
-      if (!this.initialLoad) {
-        return;
-      }
-
-      this.initialLoad = false;
-
-      if (!this.eventTracking?.initialLoad) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.initialLoad, { label: this.activeTab.value });
     },
   },
 };
@@ -429,8 +409,6 @@ export default {
         :pagination-type="paginationType"
         @keyset-page-change="onKeysetPageChange"
         @offset-page-change="onOffsetPageChange"
-        @refetch="onRefetch"
-        @query-complete="onQueryComplete"
       />
       <template v-else>{{ tab.text }}</template>
     </gl-tab>
