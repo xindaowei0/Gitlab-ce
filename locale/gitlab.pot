@@ -4838,6 +4838,9 @@ msgstr ""
 msgid "AdminSettings|Size and domain settings for Pages static sites."
 msgstr ""
 
+msgid "AdminSettings|Skip confirmation when reassigning placeholder users %{link_start}%{icon}%{link_end}"
+msgstr ""
+
 msgid "AdminSettings|The URL of your Cube instance."
 msgstr ""
 
@@ -65913,13 +65916,19 @@ msgstr ""
 msgid "UserMapping|User ID"
 msgstr ""
 
-msgid "UserMapping|You can assign only active users with regular or auditor access. To assign users with administrator access, ask your GitLab administrator to enable the \"Allow contribution mapping to administrators\" setting."
+msgid "UserMapping|You can assign active or blocked users with regular or auditor access only."
+msgstr ""
+
+msgid "UserMapping|You can assign only active users with regular or auditor access."
+msgstr ""
+
+msgid "UserMapping|You can assign only active users with regular, auditor, or administrator access."
 msgstr ""
 
 msgid "UserMapping|You can assign only users with linked SAML and SCIM identities. Ensure the user has signed into GitLab through your SAML SSO provider and has an active SCIM identity for this group."
 msgstr ""
 
-msgid "UserMapping|You can assign users with regular, auditor, or administrator access only."
+msgid "UserMapping|You can assign users active or blocked with regular, auditor, or administrator access only."
 msgstr ""
 
 msgid "UserMapping|You cannot reassign user contributions of imports to a personal namespace."

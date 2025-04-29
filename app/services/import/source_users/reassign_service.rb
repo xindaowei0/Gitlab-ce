@@ -64,7 +64,7 @@ module Import
         return error_invalid_permissions unless current_user.can?(:admin_import_source_user, import_source_user)
         return error_namespace_type if root_namespace.user_namespace?
 
-        error_invalid_assignee unless valid_assignee?(assignee_user)
+        error_invalid_assignee unless valid_assignee?
       end
 
       def error_invalid_assignee
@@ -76,23 +76,31 @@ module Import
       end
 
       def invalid_assignee_message
-        if allow_mapping_to_admins?
-          s_('UserMapping|You can assign users with regular, auditor, or administrator access only.')
+        if allow_mapping_to_blocked_users? && allow_mapping_to_admins?
+          s_('UserMapping|You can assign users active or blocked with regular, auditor, or administrator access only.')
+        elsif allow_mapping_to_admins?
+          s_('UserMapping|You can assign only active users with regular, auditor, or administrator access.')
+        elsif allow_mapping_to_blocked_users?
+          s_('UserMapping|You can assign active or blocked users with regular or auditor access only.')
         else
-          s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-            'To assign users with administrator access, ask your GitLab administrator to ' \
-            'enable the "Allow contribution mapping to administrators" setting.')
+          s_('UserMapping|You can assign only active users with regular or auditor access.')
         end
       end
 
-      def valid_assignee?(user)
-        user.present? &&
-          user.human? &&
-          user.active? &&
+      def valid_assignee?
+        assignee_user.present? &&
+          assignee_user.human? &&
+          (allow_mapping_to_blocked_users? ? assignee_user.blocked? : assignee_user.active?) &&
           # rubocop:disable Cop/UserAdmin -- This should not be affected by admin mode.
           # We just want to know whether the user CAN have admin privileges or not.
-          (allow_mapping_to_admins? ? true : !user.admin?)
+          (allow_mapping_to_admins? ? true : !assignee_user.admin?)
         # rubocop:enable Cop/UserAdmin
+      end
+
+      def allow_mapping_to_blocked_users?
+        return false unless Feature.enabled?(:importer_user_mapping_allow_bypass_of_confirmation, current_user)
+
+        current_user.can?(:admin_all_resources) && ::Gitlab::CurrentSettings.allow_bypass_placeholder_confirmation?
       end
 
       def allow_mapping_to_admins?

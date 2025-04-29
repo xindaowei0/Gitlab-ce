@@ -56,6 +56,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
 
     context 'when import source user does not have an reassignable status' do
       before do
+        allow(current_user).to receive(:can?).and_call_original
         allow(current_user).to receive(:can?).with(:admin_import_source_user, import_source_user).and_return(true)
         allow(import_source_user).to receive(:reassignable_status?).and_return(false)
       end
@@ -68,36 +69,28 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       let(:assignee_user) { nil }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign only active users with regular or auditor access.')
     end
 
     context 'when assignee user is not a human' do
       let(:assignee_user) { create(:user, :bot) }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign only active users with regular or auditor access.')
     end
 
     context 'when assignee user is not active' do
-      let(:assignee_user) { create(:user, :deactivated) }
+      let(:assignee_user) { create(:user, :blocked) }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign only active users with regular or auditor access.')
     end
 
     context 'when assignee user is an admin' do
       let(:assignee_user) { create(:user, :admin) }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign only active users with regular or auditor access.')
     end
 
     context 'when allow_contribution_mapping_to_admins setting is enabled' do
@@ -109,7 +102,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
         let(:assignee_user) { create(:user, :deactivated) }
 
         it_behaves_like 'an error response', 'invalid assignee',
-          error: s_('UserMapping|You can assign users with regular, auditor, or administrator access only.')
+          error: s_('UserMapping|You can assign only active users with regular, auditor, or administrator access.')
       end
 
       context 'and the assignee user is an admin' do
@@ -131,6 +124,65 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
 
           expect(result).to be_success
         end
+      end
+    end
+
+    context 'when allow_bypass_placeholder_confirmation application setting is enabled' do
+      before do
+        stub_application_setting(allow_bypass_placeholder_confirmation: true)
+      end
+
+      context 'and the current user is an admin' do
+        before do
+          allow(current_user).to receive(:can?).and_call_original
+          allow(current_user).to receive(:can?).with(:admin_all_resources).and_return(true)
+        end
+
+        context 'and importer_user_mapping_allow_bypass_of_confirmation feature flag is disabled' do
+          let(:assignee_user) { create(:user, :blocked) }
+
+          before do
+            stub_feature_flags(importer_user_mapping_allow_bypass_of_confirmation: false)
+          end
+
+          it_behaves_like 'an error response', 'invalid assignee',
+            error: s_('UserMapping|You can assign only active users with regular or auditor access.')
+        end
+
+        context 'and the assignee user is invalid' do
+          let(:assignee_user) { create(:user, :deactivated) }
+
+          it_behaves_like 'an error response', 'invalid assignee',
+            error: s_('UserMapping|You can assign active or blocked users with regular or auditor access only.')
+        end
+
+        context 'and the assignee user is blocked' do
+          let(:assignee_user) { create(:user, :blocked) }
+
+          it 'assigns the user' do
+            expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
+            expect { result }
+            .to trigger_internal_events('propose_placeholder_user_reassignment')
+            .with(
+              namespace: import_source_user.namespace,
+              user: current_user,
+              additional_properties: {
+                label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
+                property: Gitlab::GlobalAnonymousId.user_id(assignee_user),
+                import_type: import_source_user.import_type
+              }
+            )
+
+            expect(result).to be_success
+          end
+        end
+      end
+
+      context 'and the current user is not an admin' do
+        let(:assignee_user) { create(:user, :blocked) }
+
+        it_behaves_like 'an error response', 'invalid assignee',
+          error: s_('UserMapping|You can assign only active users with regular or auditor access.')
       end
     end
 
