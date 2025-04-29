@@ -69,7 +69,6 @@ describe('TabView', () => {
       clickStat: 'click_stat_on_your_work_projects',
       hoverStat: 'hover_stat_on_your_work_projects',
       hoverVisibility: 'hover_visibility_icon_on_your_work_projects',
-      clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
     },
     paginationType: PAGINATION_TYPE_KEYSET,
   };
@@ -83,7 +82,7 @@ describe('TabView', () => {
     });
 
     apolloClient = mockApollo.defaultClient;
-    jest.spyOn(apolloClient, 'clearStore');
+    jest.spyOn(apolloClient, 'resetStore');
   };
 
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
@@ -142,10 +141,6 @@ describe('TabView', () => {
           });
         });
 
-        it('emits query-complete event', () => {
-          expect(wrapper.emitted('query-complete')).toEqual([[]]);
-        });
-
         it('passes items to `ProjectsList` component', () => {
           expect(findProjectsList().props('items')).toEqual(formatProjects(expectedProjects));
         });
@@ -159,15 +154,9 @@ describe('TabView', () => {
             findProjectsList().vm.$emit('refetch');
           });
 
-          it('clears store and refetches list', async () => {
-            expect(apolloClient.clearStore).toHaveBeenCalled();
-            await waitForPromises();
+          it('resets store and refetches list', () => {
+            expect(apolloClient.resetStore).toHaveBeenCalled();
             expect(handler[1]).toHaveBeenCalledTimes(2);
-          });
-
-          it('emits refetch event', async () => {
-            await waitForPromises();
-            expect(wrapper.emitted('refetch')).toEqual([[]]);
           });
         });
       });
@@ -585,27 +574,6 @@ describe('TabView', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           defaultPropsData.eventTracking.clickStat,
           { label: 'stars-count' },
-          undefined,
-        );
-      });
-    });
-
-    describe('when avatar is clicked', () => {
-      beforeEach(() => {
-        findProjectsList().vm.$emit('click-avatar');
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          defaultPropsData.eventTracking.clickItemAfterFilter,
-          {
-            label: PERSONAL_TAB.value,
-            property: JSON.stringify({
-              search: 'user provided value',
-              language: '8',
-              min_access_level: 50,
-            }),
-          },
           undefined,
         );
       });

@@ -206,30 +206,6 @@ adding new tools can expand the capabilities of the Chat feature.
 
 There are available short [videos](https://www.youtube.com/playlist?list=PL05JrBw4t0KoOK-bm_bwfHaOv-1cveh8i) covering this topic.
 
-### Working with multi-thread conversation
-
-If you're building features that interact with Duo Chat conversations, you need to understand how threads work.
-
-Duo Chat supports multiple conversations. Each conversation is represented by a thread, which contains multiple messages. The important attributes of a thread are:
-
-- `id`: The `id` is required when replying to a thread.
-- `conversation_type`: This allows for distinguishing between the different available Duo Chat conversation types. See the [thread conversation types list](../../api/graphql/reference/_index.md#aiconversationsthreadsconversationtype).
-  - If your feature needs its own conversation type, please contact the Duo Chat team.
-
-If your feature requires calling GraphQL API directly, the following queries and mutations are available, for which you **must** specify the `conversation_type`.
-
-- [Query.aiConversationThreads](../../api/graphql/reference/_index.md#queryaiconversationthreads): lists threads
-- [Query.aiMessages](../../api/graphql/reference/_index.md#queryaimessages): lists one thread's messages. **Must** specify `threadId`.
-- [Mutation.aiAction](../../api/graphql/reference/_index.md#mutationaiaction): creates one message. If `threadId` is specified the message is appended into that thread.
-
-All chat conversations have a retention period, controlled by the admin. The default retention period is 30 days after last reply.
-
-- [Configure Duo Chat Conversation Expiration](../../user/gitlab_duo_chat/_index.md#configure-chat-conversation-expiration)
-
-### Developer Resources
-
-- [Example GraphQL Queries](#duo-chat-conversation-threads-graphql-queries) - See examples below in this document
-
 ## Debugging
 
 To gather more insights about the full request, use the `Gitlab::Llm::Logger` file to debug logs.
@@ -456,68 +432,6 @@ If you can't fetch the response, check `graphql_json.log`,
 `sidekiq_json.log`, `llm.log` or `modelgateway_debug.log` if it contains error
 information.
 
-### Duo Chat Conversation Threads GraphQL queries
-
-#### Querying messages in a conversation thread
-
-To retrieve messages from a specific thread, use the `aiMessages` query with a thread ID:
-
-```graphql
-query {
-  aiMessages(threadId: "gid://gitlab/Ai::Conversation::Thread/1") {
-    nodes {
-      requestId
-      content
-      role
-      timestamp
-      chunkId
-      errors
-    }
-  }
-}
-```
-
-#### Starting a new conversation thread
-
-If you don't include a threadId in your aiAction mutation, a new thread will be created:
-
-```graphql
-mutation {
-  aiAction(input: {
-    chat: {
-      content: "This will create a new conversation thread"
-    },
-    conversationType: DUO_CHAT
-  })
-  {
-    requestId
-    errors
-    threadId  # This will contain the ID of the newly created thread
-  }
-}
-```
-
-#### Creating a new message in an existing conversation thread
-
-To add a message to an existing thread, include the threadId in your aiAction mutation:
-
-```graphql
-mutation {
-  aiAction(input: {
-    chat: {
-      content: "this is another message in the same thread"
-    },
-    conversationType: DUO_CHAT,
-    threadId: "gid://gitlab/Ai::Conversation::Thread/1",
-  })
-  {
-    requestId
-    errors
-    threadId
-  }
-}
-```
-
 ## Testing GitLab Duo Chat in production-like environments
 
 GitLab Duo Chat is enabled in the [Staging](https://staging.gitlab.com/users/sign_in) and
@@ -548,16 +462,15 @@ and the analysis is tracked as a Snowplow event.
 
 The analysis can contain any of the attributes defined in the latest [iglu schema](https://gitlab.com/gitlab-org/iglu/-/blob/master/public/schemas/com.gitlab/ai_question_category/jsonschema).
 
-- The categories and detailed categories have been predefined by the product manager and the product designer, as we are not allowed to look at the actual questions from users. If there is reason to believe that there are missing or confusing categories, they can be changed. To edit the definitions, update `categories.xml` in both [AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/ai_gateway/prompts/definitions/categorize_question/categories.xml) and [monolith](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/gitlab/llm/fixtures/categories.xml). 
-- The list of attributes captured can be found in [labesl.xml](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/ai_gateway/prompts/definitions/categorize_question/labels.xml).
-  - The following is yet to be implemented:
-    - `is_proper_sentence`
-  - The following are deprecated:
-    - `number_of_questions_in_history`
-    - `length_of_questions_in_history`
-    - `time_since_first_question`
+- All possible "category" and "detailed_category" are listed [here](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/gitlab/llm/fixtures/categories.xml).
+- The following is yet to be implemented:
+  - "is_proper_sentence"
+- The following are deprecated:
+  - "number_of_questions_in_history"
+  - "length_of_questions_in_history"
+  - "time_since_first_question"
 
-The request count and the user count for each question category and detail category can be reviewed in [this Tableau dashboard](https://10az.online.tableau.com/#/site/gitlab/views/DuoCategoriesofQuestions/DuoCategories) (GitLab team members only).
+[Dashboards](https://handbook.gitlab.com/handbook/engineering/development/data-science/duo-chat/#-dashboards-internal-only) can be created to visualize the collected data.
 
 ## How `access_duo_chat` policy works
 

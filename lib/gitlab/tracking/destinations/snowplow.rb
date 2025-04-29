@@ -9,7 +9,6 @@ module Gitlab
         extend ::Gitlab::Utils::Override
 
         SNOWPLOW_NAMESPACE = 'gl'
-        PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT = 'events.gitlab.net'
 
         def initialize
           @event_eligibility_checker = Gitlab::Tracking::EventEligibilityChecker.new
@@ -41,31 +40,24 @@ module Gitlab
           emitter.input(payload)
         end
 
-        def frontend_client_options(group)
+        def options(group)
           additional_features = Feature.enabled?(:additional_snowplow_tracking, group, type: :ops)
-
-          # Using camel case as these keys will be used only in JavaScript
           {
             namespace: SNOWPLOW_NAMESPACE,
             hostname: hostname,
-            cookieDomain: cookie_domain,
-            appId: app_id,
-            formTracking: additional_features,
-            linkClickTracking: additional_features
-          }
+            cookie_domain: cookie_domain,
+            app_id: app_id,
+            form_tracking: additional_features,
+            link_click_tracking: additional_features
+          }.transform_keys! { |key| key.to_s.camelize(:lower).to_sym }
         end
 
         def enabled?
-          Gitlab::CurrentSettings.snowplow_enabled? ||
-            ::Feature.enabled?(:collect_product_usage_events, :instance)
+          Gitlab::CurrentSettings.snowplow_enabled?
         end
 
         def hostname
-          if Gitlab::CurrentSettings.snowplow_enabled?
-            Gitlab::CurrentSettings.snowplow_collector_hostname
-          else
-            PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT
-          end
+          Gitlab::CurrentSettings.snowplow_collector_hostname
         end
 
         private

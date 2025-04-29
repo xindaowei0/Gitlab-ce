@@ -64,12 +64,8 @@ module ActiveContext
             mappings[field.name] = case field
                                    when Field::Bigint
                                      { type: 'long' }
-                                   when Field::Boolean
-                                     { type: 'boolean' }
                                    when Field::Keyword
                                      { type: 'keyword' }
-                                   when Field::Text
-                                     { type: 'text' }
                                    when Field::Vector
                                      vector_field_mapping(field)
                                    else

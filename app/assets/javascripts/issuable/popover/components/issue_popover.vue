@@ -56,7 +56,6 @@ export default {
   },
   data() {
     return {
-      shouldFetch: false,
       workItem: {},
     };
   },
@@ -70,15 +69,11 @@ export default {
         };
       },
       update: (data) => data.namespace?.workItem || {},
-      skip() {
-        return !this.shouldFetch;
-      },
     },
   },
   computed: {
     formattedTime() {
-      const { createdAt } = this.workItem;
-      return createdAt ? this.timeFormatted(createdAt) : '';
+      return this.timeFormatted(this.workItem.createdAt);
     },
     isIssueClosed() {
       return this.workItem.state === STATUS_CLOSED;
@@ -108,13 +103,7 @@ export default {
 </script>
 
 <template>
-  <gl-popover
-    :target="target"
-    boundary="viewport"
-    placement="top"
-    :show="show"
-    @show="shouldFetch = true"
-  >
+  <gl-popover :target="target" boundary="viewport" placement="top" :show="show">
     <gl-skeleton-loader v-if="$apollo.queries.workItem.loading" :width="150" />
     <template v-else>
       <div class="gl-flex gl-items-center gl-gap-2">

@@ -608,6 +608,22 @@ export const fetchUpdatedNotes = ({ commit, state, getters, dispatch }) => {
   return axios
     .get(endpoint, options)
     .then(({ data }) => {
+      const hasBotNote = data.notes.some(
+        (note) => note.author.user_type === 'duo_code_review_bot' && !note.system,
+      );
+
+      if (hasBotNote) {
+        for (const discussion of state.discussions) {
+          const systemNote = discussion.notes.find(
+            (note) => note.author.user_type === 'duo_code_review_bot' && note.system,
+          );
+          if (systemNote) {
+            commit(types.DELETE_NOTE, systemNote);
+            break;
+          }
+        }
+      }
+
       pollSuccessCallBack(data, commit, state, getters, dispatch);
     })
     .catch(() => {});

@@ -56,6 +56,7 @@ import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
   STATE_CLOSED,
   WORK_ITEM_TYPE_ENUM_EPIC,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
@@ -69,7 +70,6 @@ import {
   groupWorkItemStateCountsQueryResponse,
   workItemParentQueryResponse,
 } from '../../mock_data';
-import mockQuery from '../../graphql/mock_query.query.graphql';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
@@ -114,7 +114,6 @@ describeSkipVue3(skipReason, () => {
     workItemsViewPreference = false,
     workItemsToggleEnabled = true,
     props = {},
-    additionalHandlers = [],
   } = {}) => {
     window.gon = {
       ...window.gon,
@@ -132,7 +131,6 @@ describeSkipVue3(skipReason, () => {
         [workItemParentQuery, workItemParentQueryHandler],
         [setSortPreferenceMutation, sortPreferenceMutationResponse],
         [workItemBulkUpdateMutation, workItemBulkUpdateHandler],
-        ...additionalHandlers,
       ]),
       provide: {
         glFeatures: {
@@ -306,24 +304,6 @@ describeSkipVue3(skipReason, () => {
           excludeProjects: true,
         }),
       );
-    });
-
-    it('uses the eeEpicListQuery prop rather than the regular query', async () => {
-      const handler = jest.fn();
-      const mockEEQueryHandler = [mockQuery, handler];
-      mountComponent({
-        provide: {
-          workItemType: WORK_ITEM_TYPE_NAME_EPIC,
-        },
-        additionalHandlers: [mockEEQueryHandler],
-        props: {
-          eeEpicListQuery: mockQuery,
-        },
-      });
-
-      await waitForPromises();
-
-      expect(handler).toHaveBeenCalled();
     });
   });
 
@@ -977,8 +957,8 @@ describeSkipVue3(skipReason, () => {
     describe('preselectedWorkItemType', () => {
       it.each`
         workItemType                 | value
-        ${WORK_ITEM_TYPE_NAME_ISSUE} | ${WORK_ITEM_TYPE_NAME_ISSUE}
-        ${WORK_ITEM_TYPE_NAME_EPIC}  | ${WORK_ITEM_TYPE_NAME_EPIC}
+        ${WORK_ITEM_TYPE_NAME_ISSUE} | ${WORK_ITEM_TYPE_ENUM_ISSUE}
+        ${WORK_ITEM_TYPE_NAME_EPIC}  | ${WORK_ITEM_TYPE_ENUM_EPIC}
       `('renders=$value when workItemType=$workItemType', async ({ workItemType, value }) => {
         mountComponent({ provide: { workItemType } });
         await waitForPromises();

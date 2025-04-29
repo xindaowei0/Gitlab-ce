@@ -23,7 +23,7 @@ The following settings are available:
 - Job token permissions: Control job token access across projects.
 - Job logs: Configure job log settings like incremental logging.
 
-## Access continuous integration and deployment settings
+## Continuous integration and deployment
 
 Customize CI/CD settings, including Auto DevOps, instance runners, and job artifacts.
 
@@ -33,39 +33,43 @@ To access these settings:
 1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 
-### Configure Auto DevOps for all projects
+### Auto DevOps
 
-Configure [Auto DevOps](../../topics/autodevops/_index.md)
-to run for all projects that don't have a `.gitlab-ci.yml` file.
-This applies to both existing projects and any new projects.
+To enable (or disable) [Auto DevOps](../../topics/autodevops/_index.md)
+for all projects:
 
-To configure Auto DevOps for all projects in your instance:
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Check (or uncheck to disable) the box that says **Default to Auto DevOps pipeline for all projects**.
+1. Optionally, set up the [Auto DevOps base domain](../../topics/autodevops/requirements.md#auto-devops-base-domain)
+   which is used for Auto Deploy and Auto Review Apps.
+1. Select **Save changes** for the changes to take effect.
 
-1. Select the **Default to Auto DevOps pipeline for all projects** checkbox.
-1. Optional. To use Auto Deploy and Auto Review Apps,
-   specify the [Auto DevOps base domain](../../topics/autodevops/requirements.md#auto-devops-base-domain).
-1. Select **Save changes**.
+Every existing project and newly created ones that don't have a
+`.gitlab-ci.yml` use the Auto DevOps pipelines.
 
 ### Instance runners
 
 #### Enable instance runners for new projects
 
-Make instance runners available to all new projects by default.
+You can set all new projects to have instance runners available by default.
 
-To make instance runners available to new projects:
-
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Continuous Integration and Deployment**.
 1. Select the **Enable instance runners for new projects** checkbox.
-1. Select **Save changes**.
 
-#### Add details for instance runners
+Any time a new project is created, the instance runners are available.
 
-Add explanatory text about the instance runners.
-This text appears in all projects' runner settings.
+#### Add a message for instance runners
 
-To add instance runner details:
+To display details about the instance runners in all projects'
+runner settings:
 
-1. Enter text in the **Instance runner details** field. You can use Markdown formatting.
-1. Select **Save changes**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Continuous Integration and Deployment**.
+1. Enter text, including Markdown if you want, in the **Instance runner details** field.
 
 To view the rendered details:
 
@@ -75,15 +79,12 @@ To view the rendered details:
 
 ![A project's runner settings shows a message about instance runner guidelines.](img/continuous_integration_instance_runner_details_v17_6.png)
 
-#### Share project runners with multiple projects
+#### Enable a project runner for multiple projects
 
-Share a project runner with multiple projects.
+If you have already registered a [project runner](../../ci/runners/runners_scope.md#project-runners)
+you can assign that runner to other projects.
 
-Prerequisites:
-
-- You must have a registered [project runner](../../ci/runners/runners_scope.md#project-runners).
-
-To share a project runner with multiple projects:
+To enable a project runner for more than one project:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. From the left sidebar, select **CI/CD > Runners**.
@@ -95,15 +96,19 @@ To share a project runner with multiple projects:
 
 ### Job artifacts
 
-Control how [job artifacts](../cicd/job_artifacts.md) are stored and managed across your GitLab instance.
+#### Maximum artifacts size
 
-#### Set maximum artifacts size
+You can set the maximum size of distinct [job artifacts](../cicd/job_artifacts.md) for:
 
-Set size limits for job artifacts to control storage use.
-Each artifact file in a job has a default maximum size of 100 MB.
+- An instance
+- Projects
+- Groups
 
-Job artifacts defined with `artifacts:reports` can have [different limits](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact).
-When different limits apply, the smaller value is used.
+The default maximum size for each artifact file in a job is 100 MB.
+For GitLab.com, see [Artifacts maximum size](../../user/gitlab_com/_index.md#cicd).
+
+Job artifacts defined with `artifacts:reports` can have [different limits](../instance_limits.md#maximum-file-size-per-type-of-artifact).
+In this case, the smaller value is used.
 
 {{< alert type="note" >}}
 
@@ -111,117 +116,128 @@ This setting applies to the size of the final archive file, not individual files
 
 {{< /alert >}}
 
-You can configure artifact size limits for:
+To modify the maximum artifacts size:
 
-- An instance: The base setting that applies to all projects and groups.
-- A group: Overrides the instance setting for all projects in the group.
-- A project: Overrides both instance and group settings for a specific project.
+- For an instance:
 
-For GitLab.com limits, see [Artifacts maximum size](../../user/gitlab_com/_index.md#cicd).
+  1. On the left sidebar, at the bottom, select **Admin**.
+  1. Select **Settings > CI/CD**.
+  1. Expand **Continuous Integration and Deployment**.
+  1. Change the value of **Maximum artifacts size (MB)**.
+  1. Select **Save changes**.
 
-To change the maximum artifact size for an instance:
+- For a group or project:
 
-1. Enter a value in the **Maximum artifacts size (MB)** field.
-1. Select **Save changes**.
+  Group settings override instance settings. Project settings override both instance and group settings.
 
-To change the maximum artifact size for a group or project:
+  1. On the left sidebar, select **Search or go to** and find your project or group.
+  1. Select **Settings > CI/CD**.
+  1. Expand **General pipelines**
+  1. Change the value of **Maximum artifacts size** (in MB).
+  1. Select **Save changes**.
 
-1. On the left sidebar, select **Search or go to** and find your project or group.
+#### Default artifacts expiration
+
+The default expiration time of the [job artifacts](../cicd/job_artifacts.md)
+can be set in the **Admin** area of your GitLab instance. The syntax of duration is
+described in [`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in)
+and the default value is `30 days`.
+
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand **General pipelines**
-1. Change the value of **Maximum artifacts size** (in MB).
-1. Select **Save changes**.
+1. Change the value of default expiration time.
+1. Select **Save changes** for the changes to take effect.
 
-#### Set default artifacts expiration
-
-Set how long job artifacts are kept before being automatically deleted.
-The default expiration time is 30 days.
-
-The syntax for duration is described in [`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in).
-Individual job definitions can override this default value in the project's `.gitlab-ci.yml` file.
-
-Changes to this setting apply only to new artifacts. Existing artifacts keep their original expiration time.
-For information about manually expiring older artifacts,
-see the [troubleshooting documentation](../cicd/job_artifacts_troubleshooting.md#delete-old-builds-and-artifacts).
-
-To set the default expiration time for job artifacts:
-
-1. Enter a value in the **Default artifacts expiration** field.
-1. Select **Save changes**.
-
-#### Keep artifacts from latest successful pipelines
-
-Preserve artifacts from the most recent successful pipeline
-for each Git ref (branch or tag), regardless of their expiration time.
-
-By default, this setting is turned on.
-
-This setting takes precedence over [project settings](../../ci/jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs).
-If turned off for an instance, it cannot be turned on for individual projects.
-
-When this feature is turned off, existing preserved artifacts don't immediately expire.
-A new successful pipeline must run on a branch before its artifacts can expire.
+This setting is set per job and can be overridden in
+[`.gitlab-ci.yml`](../../ci/yaml/_index.md#artifactsexpire_in).
+To disable the expiration, set it to `0`. The default unit is in seconds.
 
 {{< alert type="note" >}}
 
-All application settings have a [customizable cache expiry interval](../application_settings_cache.md),
-which can delay the effect of settings changes.
+Any changes to this setting applies to new artifacts only. The expiration time is not
+be updated for artifacts created before this setting was changed.
+The administrator may need to manually search for and expire previously-created
+artifacts, as described in the [troubleshooting documentation](../cicd/job_artifacts_troubleshooting.md#delete-old-builds-and-artifacts).
 
 {{< /alert >}}
 
-To keep artifacts from the latest successful pipelines:
+#### Keep the latest artifacts for all jobs in the latest successful pipelines
 
-1. Select the **Keep the latest artifacts for all jobs in the latest successful pipelines** checkbox.
-1. Select **Save changes**.
+When enabled (default), the artifacts of the most recent pipeline for each Git ref
+([branches and tags](https://git-scm.com/book/en/v2/Git-Internals-Git-References))
+are locked against deletion and kept regardless of the expiry time.
 
-To allow artifacts to expire according to their expiration settings, clear the checkbox instead.
+When disabled, the latest artifacts for any **new** successful or fixed pipelines
+are allowed to expire.
 
-#### Display or hide the external redirect warning page
+This setting takes precedence over the [project setting](../../ci/jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs).
+If disabled for the entire instance, you cannot enable this in individual projects.
 
-Control whether to display a warning page when users view job artifacts through GitLab Pages.
-This warning alerts about potential security risks from user-generated content.
+To disable the setting:
 
-The external redirect warning page is displayed by default. To hide it:
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Continuous Integration and Deployment**.
+1. Clear the **Keep the latest artifacts for all jobs in the latest successful pipelines** checkbox.
+1. Select **Save changes**
 
-1. Clear the **Enable the external redirect page for job artifacts** checkbox.
-1. Select **Save changes**.
+When you disable the feature, the latest artifacts do not immediately expire.
+A new pipeline must run before the latest artifacts can expire and be deleted.
+
+{{< alert type="note" >}}
+
+All application settings have a [customizable cache expiry interval](../application_settings_cache.md) which can delay the settings affect.
+
+{{< /alert >}}
+
+#### Disable the external redirect page for job artifacts
+
+By default, GitLab Pages shows an external redirect page when a user tries to view
+a job artifact served by GitLab Pages. This page warns about the potential for
+malicious user-generated content, as described in
+[issue 352611](https://gitlab.com/gitlab-org/gitlab/-/issues/352611).
+
+GitLab Self-Managed administrators can disable the external redirect warning page,
+so you can view job artifact pages directly:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Continuous Integration and Deployment**.
+1. Clear **Enable the external redirect page for job artifacts**.
 
 ### Jobs
 
-#### Archive older jobs
+#### Archive jobs
 
-Archive older jobs automatically after a specified time period. Archived jobs:
+You can archive old jobs to prevent them from being re-run individually. Archived jobs
+display a lock icon ({{< icon name="lock" >}}) and **This job is archived** at the top of the job log.
 
-- Display a lock icon ({{< icon name="lock" >}}) and **This job is archived** at the top of the job log.
-- Cannot be re-run individually.
-- Are still visible in job logs.
-- Can still be retried.
-- Are no longer subject to expiration settings.
+To set the duration for which the jobs are considered as old and expired:
 
-The archive duration must be at least 1 day.
-Examples of valid durations include `15 days`, `1 month`, and `2 years`.
-Leave this field empty to never archive jobs automatically.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand the **Continuous Integration and Deployment** section.
+1. Set the value of **Archive jobs**.
+1. Select **Save changes** for the changes to take effect.
 
-For GitLab.com, see [Scheduled job archiving](../../user/gitlab_com/_index.md#cicd).
+After that time passes, the jobs are archived in the background and no longer able to be
+retried. Make it empty to never expire jobs. It has to be no less than 1 day,
+for example: <code>15 days</code>, <code>1 month</code>, <code>2 years</code>.
 
-To set up job archiving:
-
-1. Enter a value in the **Archive jobs** field.
-1. Select **Save changes**.
+For the value set for GitLab.com, see [Scheduled job archiving](../../user/gitlab_com/_index.md#cicd).
 
 ### Pipelines
 
 #### Protect CI/CD variables by default
 
-Set all new CI/CD variables in projects and groups to be protected by default.
-Protected variables are available only to pipelines that run on protected branches or protected tags.
+To set all new [CI/CD variables](../../ci/variables/_index.md) as
+[protected](../../ci/variables/_index.md#protect-a-cicd-variable) by default:
 
-To protect all new CI/CD variables by default:
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Select **Protect CI/CD variables by default**.
 
-1. Select the **Protect CI/CD variables by default** checkbox.
-1. Select **Save changes**.
-
-#### Set maximum includes
+#### Maximum includes
 
 {{< history >}}
 
@@ -229,18 +245,15 @@ To protect all new CI/CD variables by default:
 
 {{< /history >}}
 
-Limit how many external YAML files a pipeline can include using the [`include` keyword](../../ci/yaml/includes.md).
-This limit prevents performance issues when pipelines include too many files.
+The maximum number of [includes](../../ci/yaml/includes.md) per pipeline can be set for the entire instance.
+The default is `150`.
 
-By default, a pipeline can include up to 150 files.
-When a pipeline exceeds this limit, it fails with an error.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Change the value of **Maximum includes**.
+1. Select **Save changes** for the changes to take effect.
 
-To set the maximum number of included files per pipeline:
-
-1. Enter a value in the **Maximum includes** field.
-1. Select **Save changes**.
-
-#### Limit downstream pipeline trigger rate
+#### Maximum downstream pipeline trigger rate
 
 {{< history >}}
 
@@ -248,47 +261,42 @@ To set the maximum number of included files per pipeline:
 
 {{< /history >}}
 
-Restrict how many [downstream pipelines](../../ci/pipelines/downstream_pipelines.md)
-can be triggered per minute from a single source.
+The maximum number of [downstream pipelines](../../ci/pipelines/downstream_pipelines.md) that can be triggered per minute
+(for a given project, user, and commit) can be set for the entire instance.
+The default value is `0` (no restriction).
 
-The maximum downstream pipeline trigger rate limits how many downstream pipelines
-can be triggered per minute for a given combination of project, user, and commit.
-The default value is `0`, which means there is no restriction.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Change the value of **Maximum downstream pipeline trigger rate**.
+1. Select **Save changes** for the changes to take effect.
 
-To set the maximum downstream pipeline trigger rate:
+#### Default CI/CD configuration file
 
-1. Enter a value in the **Maximum downstream pipeline trigger rate** field.
-1. Select **Save changes**.
+The default CI/CD configuration file and path for new projects can be set in the **Admin** area
+of your GitLab instance (`.gitlab-ci.yml` if not set):
 
-#### Specify a default CI/CD configuration file
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Input the new file and path in the **Default CI/CD configuration file** field.
+1. Select **Save changes** for the changes to take effect.
 
-Set a custom path and filename to use as the default for CI/CD configuration files in all new projects.
-By default, GitLab uses the `.gitlab-ci.yml` file in the project's root directory.
+It is also possible to specify a [custom CI/CD configuration file for a specific project](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file).
 
-This setting applies only to new projects created after you change it.
-Existing projects continue to use their current CI/CD configuration file path.
+#### Disable the pipeline suggestion banner
 
-To set a custom default CI/CD configuration file path:
+By default, a banner displays in merge requests with no pipeline suggesting a
+walkthrough on how to add one.
 
-1. Enter a value in the **Default CI/CD configuration file** field.
-1. Select **Save changes**.
+![A banner displays guidance on how to get started with GitLab Pipelines.](img/suggest_pipeline_banner_v14_5.png)
 
-Individual projects can override this instance default by
-[specifying a custom CI/CD configuration file](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file).
+To disable the banner:
 
-#### Display or hide the pipeline suggestion banner
-
-Control whether to display a guidance banner in merge requests that have no pipelines.
-This banner provides a walkthrough on how to add a `.gitlab-ci.yml` file.
-
-![A banner displays guidance on how to get started with GitLab pipelines.](img/suggest_pipeline_banner_v14_5.png)
-
-The pipeline suggestion banner is displayed by default. To hide it:
-
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Clear the **Enable pipeline suggestion banner** checkbox.
 1. Select **Save changes**.
 
-#### Display or hide the Jenkins migration banner
+#### Disable the migrate from Jenkins banner
 
 {{< history >}}
 
@@ -296,15 +304,15 @@ The pipeline suggestion banner is displayed by default. To hide it:
 
 {{< /history >}}
 
-Control whether to display a banner encouraging migration from Jenkins to GitLab CI/CD.
-This banner appears in merge requests for projects that have the
-[Jenkins integration enabled](../../integration/jenkins.md).
+By default, a banner shows in merge requests in projects with the [Jenkins integration enabled](../../integration/jenkins.md) to prompt migration to GitLab CI/CD.
 
 ![A banner prompting migration from Jenkins to GitLab CI](img/suggest_migrate_from_jenkins_v17_7.png)
 
-The Jenkins migration banner is displayed by default. To hide it:
+To disable the banner:
 
-1. Select the **Show the migrate from Jenkins banner** checkbox.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Clear the **Show the migrate from Jenkins banner** checkbox.
 1. Select **Save changes**.
 
 ### Set CI/CD limits
@@ -319,30 +327,26 @@ The Jenkins migration banner is displayed by default. To hide it:
 
 {{< /history >}}
 
-Set CI/CD limits to control resource usage and help prevent performance issues.
-
-You can configure the following CI/CD limits:
+You can configure some [CI/CD limits](../instance_limits.md#cicd-limits)
+from the **Admin** area:
 
 <!-- vale gitlab_base.CurrentStatus = NO -->
-- Maximum number of instance-level CI/CD variables
-- Maximum size of a dotenv artifact in bytes
-- Maximum number of variables in a dotenv artifact
-- Maximum number of jobs in a single pipeline
-- Total number of jobs in currently active pipelines
-- Maximum number of pipeline subscriptions to and from a project
-- Maximum number of pipeline schedules
-- Maximum number of needs dependencies that a job can have
-- Maximum number of runners created or active in a group during the past seven days
-- Maximum number of runners created or active in a project during the past seven days
-- Maximum number of downstream pipelines in a pipeline's hierarchy tree
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Continuous Integration and Deployment**.
+1. In the **CI/CD limits** section, you can set the following limits:
+   - **Maximum number of instance-level CI/CD variables**
+   - **Maximum size of a dotenv artifact in bytes**
+   - **Maximum number of variables in a dotenv artifact**
+   - **Maximum number of jobs in a single pipeline**
+   - **Total number of jobs in currently active pipelines**
+   - **Maximum number of pipeline subscriptions to and from a project**
+   - **Maximum number of pipeline schedules**
+   - **Maximum number of needs dependencies that a job can have**
+   - **Maximum number of runners created or active in a group during the past seven days**
+   - **Maximum number of runners created or active in a project during the past seven days**
+   - **Maximum number of downstream pipelines in a pipeline's hierarchy tree**
 <!-- vale gitlab_base.CurrentStatus = YES -->
-
-For more information on what these limits control, see [CI/CD limits](../instance_limits.md#cicd-limits).
-
-To configure CI/CD limits:
-
-1. Under **CI/CD limits**, set values for the limits you want to configure.
-1. Select **Save changes**.
 
 ## Package registry configuration
 

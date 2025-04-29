@@ -26,7 +26,15 @@ export default () => {
 
   const isGroupPage = pageType === 'groups';
 
-  const router = createRouter(endpoint);
+  // This is a mini state to help the breadcrumb have the correct name in the details page
+  const breadCrumbState = Vue.observable({
+    name: '',
+    updateName(value) {
+      this.name = value;
+    },
+  });
+
+  const router = createRouter(endpoint, breadCrumbState);
 
   const attachMainComponent = () =>
     new Vue({
@@ -42,6 +50,7 @@ export default () => {
         npmGroupUrl,
         projectListUrl,
         groupListUrl,
+        breadCrumbState,
         settingsPath,
         canDeletePackages: parseBoolean(canDeletePackages),
       },

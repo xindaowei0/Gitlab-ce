@@ -15,9 +15,9 @@ Merge requests containing changes to Markdown (`.md`) files run these CI/CD jobs
 - `docs-lint markdown`: Runs several types of tests, including:
   - [Vale](vale.md): Checks documentation content.
   - [markdownlint](markdownlint.md): Checks Markdown structure.
-  - [`lint-docs.sh`](#tests-in-lint-docsh) script: Miscellaneous tests
+  - [`lint-docs.sh`](#tests-in-lint-docsh) script: Miscellaneous tests, including
+    [`mermaidlint`](#mermaid-chart-linting) to check for invalid Mermaid charts.
 - `docs-lint links`: Checks the validity of [relative links](links.md#run-the-relative-link-test-locally) in the documentation suite.
-- `docs-lint mermaid`: Runs [`mermaidlint`](#mermaid-chart-linting) to check for invalid Mermaid charts.
 - `rubocop-docs`: Checks links to documentation [from `.rb` files](links.md#run-rubocop-tests).
 - `eslint-docs`: Checks links to documentation [from `.js` and `.vue` files](links.md#run-eslint-tests).
 - `docs-lint redirects`: Checks for deleted or renamed documentation files without [redirects](../redirects.md).
@@ -64,7 +64,7 @@ The `docs-lint markdown` job fails if any of these `lint-doc.sh` tests fail:
 
 [Mermaid](https://mermaid.js.org/) builds charts and diagrams from code.
 
-The script (`scripts/lint/check_mermaid.mjs`) runs in the `docs-lint mermaid` job for
+The script (`scripts/lint/check_mermaid.mjs`) runs during `lint-doc.sh` checks on
 all merge requests that contain changes to Markdown files. The script returns an
 error if any Markdown files return a Mermaid syntax error.
 
@@ -333,4 +333,3 @@ We also run some documentation tests in these projects:
 - GitLab Extension for Visual Studio: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/blob/main/.gitlab-ci.yml>
 - AI gateway: <https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/.gitlab/ci/lint.gitlab-ci.yml>
 - Prompt Library: <https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/.gitlab-ci.yml>
-- GitLab Container Registry: <https://gitlab.com/gitlab-org/container-registry/-/blob/master/.gitlab/ci/validate.yml>
