@@ -28957,6 +28957,7 @@ Returns [`[String!]`](#string).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="groupvulnerabilityidentifiersearchname"></a>`name` | [`String!`](#string) | Search identifier by name. Substring or partial match search is supported and argument should be greater than 3 characters. |
+| <a id="groupvulnerabilityidentifiersearchqueryfromelasticsearch"></a>`queryFromElasticSearch` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.0. **Status**: Experiment. Query elasticsearch to fetch the identifier names. |
 
 ##### `Group.vulnerabilityManagementPolicies`
 
@@ -36971,6 +36972,7 @@ Returns [`[String!]`](#string).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="projectvulnerabilityidentifiersearchname"></a>`name` | [`String!`](#string) | Search identifier by name. Substring or partial match search is supported and argument should be greater than 3 characters. |
+| <a id="projectvulnerabilityidentifiersearchqueryfromelasticsearch"></a>`queryFromElasticSearch` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.0. **Status**: Experiment. Query elasticsearch to fetch the identifier names. |
 
 ##### `Project.vulnerabilityManagementPolicies`
 
