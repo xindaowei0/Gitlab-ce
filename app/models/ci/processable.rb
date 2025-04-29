@@ -49,7 +49,7 @@ module Ci
 
     state_machine :status do
       event :enqueue do
-        transition [:created, :skipped, :manual, :scheduled] => :waiting_for_resource, if: :with_resource_group?
+        transition QUEUEABLE_STATUSES.map(&:to_sym) => :waiting_for_resource, if: :with_resource_group?
       end
 
       event :enqueue_scheduled do

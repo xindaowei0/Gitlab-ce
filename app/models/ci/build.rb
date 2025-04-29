@@ -259,7 +259,7 @@ module Ci
 
     state_machine :status do
       event :enqueue do
-        transition [:created, :skipped, :manual, :scheduled] => :preparing, if: :any_unmet_prerequisites?
+        transition QUEUEABLE_STATUSES.map(&:to_sym) => :preparing, if: :any_unmet_prerequisites?
       end
 
       event :enqueue_scheduled do

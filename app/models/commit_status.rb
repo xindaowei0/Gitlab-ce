@@ -139,7 +139,7 @@ class CommitStatus < Ci::ApplicationRecord
       # A CommitStatus will never have prerequisites, but this event
       # is shared by Ci::Build, which cannot progress unless prerequisites
       # are satisfied.
-      transition [:created, :skipped, :manual, :scheduled] => :pending, if: :all_met_to_become_pending?
+      transition QUEUEABLE_STATUSES.map(&:to_sym) => :pending, if: :all_met_to_become_pending?
     end
 
     event :run do

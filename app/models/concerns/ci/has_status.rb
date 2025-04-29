@@ -23,6 +23,7 @@ module Ci
     ].freeze
     STARTED_STATUSES = %w[running success failed].freeze
     ACTIVE_STATUSES = %w[waiting_for_resource preparing waiting_for_callback pending running].freeze
+    QUEUEABLE_STATUSES = %w[created skipped manual scheduled failed canceled].freeze
     COMPLETED_STATUSES = %w[success failed canceled skipped].freeze
     COMPLETED_WITH_MANUAL_STATUSES = COMPLETED_STATUSES + %w[manual]
     STOPPED_STATUSES = COMPLETED_STATUSES + BLOCKED_STATUS
