@@ -12,7 +12,13 @@ module Gitlab
       end
 
       def self.frame_src
-        "https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html"
+        base_urls = "https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html"
+
+        if Rails.env.development?
+          "#{base_urls} http://localhost:8080 http://localhost:3301"
+        else
+          base_urls
+        end
       end
 
       def self.script_src
