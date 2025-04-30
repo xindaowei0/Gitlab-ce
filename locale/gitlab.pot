@@ -704,9 +704,6 @@ msgstr ""
 msgid "%{commit_author_link} authored %{commit_authored_timeago} and %{commit_committer_avatar} %{commit_committer_link} committed %{commit_committer_timeago}"
 msgstr ""
 
-msgid "%{completedCount} completed"
-msgstr ""
-
 msgid "%{completedCount} completed weight"
 msgstr ""
 
@@ -825,9 +822,6 @@ msgid "%{count} selected"
 msgstr ""
 
 msgid "%{count} tags"
-msgstr ""
-
-msgid "%{count} total"
 msgstr ""
 
 msgid "%{count} total weight"
@@ -1578,9 +1572,6 @@ msgstr ""
 msgid "%{total} remaining issue weight"
 msgstr ""
 
-msgid "%{total} remaining weight"
-msgstr ""
-
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr ""
 
@@ -1748,9 +1739,6 @@ msgstr ""
 msgid "(Unlimited compute minutes)"
 msgstr ""
 
-msgid "(closed)"
-msgstr ""
-
 msgid "(code expired)"
 msgstr ""
 
@@ -1770,9 +1758,6 @@ msgid "(leave blank if you don't want to change it)"
 msgstr ""
 
 msgid "(no user)"
-msgstr ""
-
-msgid "(open and unassigned)"
 msgstr ""
 
 msgid "(optional)"
@@ -4838,9 +4823,6 @@ msgstr ""
 msgid "AdminSettings|Size and domain settings for Pages static sites."
 msgstr ""
 
-msgid "AdminSettings|Skip confirmation when reassigning placeholder users %{link_start}%{icon}%{link_end}"
-msgstr ""
-
 msgid "AdminSettings|The URL of your Cube instance."
 msgstr ""
 
@@ -5795,6 +5777,12 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Core available to all users"
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Enterprise availability"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Pro availability"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Pro or Enterprise"
 msgstr ""
 
@@ -5856,6 +5844,12 @@ msgid "AiPowered|Start date: %{startDate}"
 msgstr ""
 
 msgid "AiPowered|Tanuki AI icon"
+msgstr ""
+
+msgid "AiPowered|This settings applies Namespace/Instance-wide, sub-group and project level controls are coming soon.%{br}By turning this on, you accept the %{linkStart}GitLab AI functionality terms%{linkEnd}."
+msgstr ""
+
+msgid "AiPowered|Turn on IDE features"
 msgstr ""
 
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
@@ -11647,7 +11641,7 @@ msgstr ""
 msgid "CICD|Are you sure you want to remove %{namespace} from the job token allowlist? This action cannot be undone."
 msgstr ""
 
-msgid "CICD|Authentication events using the job token. %{linkStart}Learn more.%{linkEnd}"
+msgid "CICD|Authentication events from the last 30 days. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "CICD|Authentication log"
@@ -11746,7 +11740,7 @@ msgstr ""
 msgid "CICD|Maintainer"
 msgstr ""
 
-msgid "CICD|No authentication events to display."
+msgid "CICD|No authentication events in the last 30 days."
 msgstr ""
 
 msgid "CICD|No resources selected (minimal access only)"
@@ -11761,7 +11755,7 @@ msgstr ""
 msgid "CICD|Pipelines and jobs cannot be cancelled"
 msgstr ""
 
-msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in seconds, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Can be between 1 day to %{limit}."
+msgid "CICD|Pipelines older than the configured time are deleted. Leave empty to never delete pipelines automatically. The default unit is in seconds, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}1 year%{code_close}. Can be between 1 day to 1 year."
 msgstr ""
 
 msgid "CICD|Pipelines triggered by composite identities, including AI agents, run automatically without review or manual interaction."
@@ -11885,9 +11879,6 @@ msgid "CVS|Container Scanning for Registry is enabled"
 msgstr ""
 
 msgid "CVS|Only a project maintainer or owner can toggle this feature."
-msgstr ""
-
-msgid "Cache search results for %{label}"
 msgstr ""
 
 msgid "Cadence"
@@ -16680,7 +16671,7 @@ msgstr ""
 msgid "Configure SAST in `.gitlab-ci.yml`, creating this file if it does not already exist"
 msgstr ""
 
-msgid "Configure Secret Detection in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure) to customize Secret Detection settings."
+msgid "Configure Secret Detection in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/ee/user/application_security/secret_detection/pipeline/#configuration) to customize Secret Detection settings."
 msgstr ""
 
 msgid "Configure Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist"
@@ -16987,9 +16978,6 @@ msgstr ""
 msgid "ContainerRegistry|Add rule"
 msgstr ""
 
-msgid "ContainerRegistry|Apply immutability rule to tags matching"
-msgstr ""
-
 msgid "ContainerRegistry|Are you sure you want to delete the protected container tags rule %{tagNamePattern}?"
 msgstr ""
 
@@ -17051,12 +17039,6 @@ msgid "ContainerRegistry|Container Scanning for Registry: Off"
 msgstr ""
 
 msgid "ContainerRegistry|Container Scanning for Registry: On"
-msgstr ""
-
-msgid "ContainerRegistry|Container image tags can be created, overwritten, or deleted by specific user roles."
-msgstr ""
-
-msgid "ContainerRegistry|Container image tags can never be overwritten or deleted."
 msgstr ""
 
 msgid "ContainerRegistry|Container protection rule created."
@@ -17182,9 +17164,6 @@ msgstr ""
 msgid "ContainerRegistry|Image tags"
 msgstr ""
 
-msgid "ContainerRegistry|Immutable"
-msgstr ""
-
 msgid "ContainerRegistry|Includes both tagged and untagged images"
 msgstr ""
 
@@ -17281,16 +17260,10 @@ msgstr ""
 msgid "ContainerRegistry|Protect container tags matching"
 msgstr ""
 
-msgid "ContainerRegistry|Protected"
-msgstr ""
-
 msgid "ContainerRegistry|Protected container image tags"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container repositories"
-msgstr ""
-
-msgid "ContainerRegistry|Protection type"
 msgstr ""
 
 msgid "ContainerRegistry|Published %{timeInfo}"
@@ -17341,9 +17314,6 @@ msgid "ContainerRegistry|Set cleanup rules"
 msgstr ""
 
 msgid "ContainerRegistry|Set up cleanup"
-msgstr ""
-
-msgid "ContainerRegistry|Set up rules to protect container image tags from unauthorized changes or make them permanently immutable. Protection rules are checked first, followed by immutable rules. You can add up to 5 protection rules per project."
 msgstr ""
 
 msgid "ContainerRegistry|Show full path"
@@ -17404,9 +17374,6 @@ msgid "ContainerRegistry|Tags that match %{strongStart}all%{strongEnd} these rul
 msgstr ""
 
 msgid "ContainerRegistry|Tags that match %{strongStart}any of%{strongEnd} these rules are %{strongStart}kept%{strongEnd}, even if they match %{strongStart}all%{strongEnd} removal rules below. The %{strongStart}latest%{strongEnd} tag is always kept."
-msgstr ""
-
-msgid "ContainerRegistry|Tags with names that match this regex pattern are immutable. Must be less than 100 characters. %{linkStart}What regex patterns are supported?%{linkEnd}"
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
@@ -17515,9 +17482,6 @@ msgid "ContainerRegistry|immutable"
 msgstr ""
 
 msgid "ContainerRegistry|index"
-msgstr ""
-
-msgid "ContainerRegistry|protected"
 msgstr ""
 
 msgid "Containers"
@@ -18310,9 +18274,6 @@ msgid "Couldn't re-order due to an internal error."
 msgstr ""
 
 msgid "Couldn't reorder child due to an internal error."
-msgstr ""
-
-msgid "Count"
 msgstr ""
 
 msgid "Counter exceeded max value"
@@ -25331,9 +25292,6 @@ msgstr ""
 msgid "Everything you need to create a GitLab Pages site using Middleman"
 msgstr ""
 
-msgid "Everything you need to create a GitLab Pages site using Next.js"
-msgstr ""
-
 msgid "Everything you need to create a GitLab Pages site using Nuxt"
 msgstr ""
 
@@ -28397,6 +28355,9 @@ msgstr ""
 msgid "GithubIntegration|This requires mirroring your GitHub repository to this project. %{docs_link}"
 msgstr ""
 
+msgid "Gitlab Duo Core"
+msgstr ""
+
 msgid "Gitpod"
 msgstr ""
 
@@ -28541,9 +28502,6 @@ msgstr ""
 msgid "GlobalSearch|Groups"
 msgstr ""
 
-msgid "GlobalSearch|Groups I'm a member of"
-msgstr ""
-
 msgid "GlobalSearch|Help"
 msgstr ""
 
@@ -28653,9 +28611,6 @@ msgid "GlobalSearch|Project"
 msgstr ""
 
 msgid "GlobalSearch|Projects"
-msgstr ""
-
-msgid "GlobalSearch|Projects I'm a member of"
 msgstr ""
 
 msgid "GlobalSearch|Projects not indexed"
@@ -32419,9 +32374,6 @@ msgstr[1] ""
 msgid "Input host keys manually"
 msgstr ""
 
-msgid "Input must be an integer between 0 and 9"
-msgstr ""
-
 msgid "Input the remote repository URL"
 msgstr ""
 
@@ -35989,9 +35941,6 @@ msgid_plural "Licenses|This package also includes %{count} licenses which were n
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Lifecycle can only have a maximum of %{limit} statuses."
-msgstr ""
-
 msgid "Limit display of time tracking units to hours."
 msgstr ""
 
@@ -37299,9 +37248,6 @@ msgstr ""
 msgid "MemberRole|Permission"
 msgstr ""
 
-msgid "MemberRole|Remove LDAP synchronization"
-msgstr ""
-
 msgid "MemberRole|Remove sync"
 msgstr ""
 
@@ -37393,9 +37339,6 @@ msgid "MemberRole|The Reporter role is suitable for team members who need to sta
 msgstr ""
 
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
-msgstr ""
-
-msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will keep their current role but future changes will require manual updates. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
 msgstr ""
 
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
@@ -38357,9 +38300,6 @@ msgstr ""
 msgid "MilestoneSidebar|Until"
 msgstr ""
 
-msgid "MilestoneSidebar|Work items"
-msgstr ""
-
 msgid "MilestoneSidebar|complete"
 msgstr ""
 
@@ -38370,9 +38310,6 @@ msgid "Milestones| You’re about to permanently delete the milestone %{mileston
 msgstr ""
 
 msgid "Milestones| You’re about to permanently delete the milestone %{milestoneTitle}. This milestone is not currently used in any issues or merge requests."
-msgstr ""
-
-msgid "Milestones|Completed"
 msgstr ""
 
 msgid "Milestones|Completed Issues (closed)"
@@ -38399,9 +38336,6 @@ msgstr ""
 msgid "Milestones|No labels found"
 msgstr ""
 
-msgid "Milestones|Ongoing"
-msgstr ""
-
 msgid "Milestones|Ongoing Issues (open and assigned)"
 msgstr ""
 
@@ -38424,9 +38358,6 @@ msgid "Milestones|There are no open milestones"
 msgstr ""
 
 msgid "Milestones|This action cannot be reversed."
-msgstr ""
-
-msgid "Milestones|Unstarted"
 msgstr ""
 
 msgid "Milestones|Unstarted Issues (open and unassigned)"
@@ -39586,6 +39517,9 @@ msgstr ""
 msgid "NamespaceStorageSize|If %{namespace_name} exceeds the %{storage_docs_link_start}storage quota%{link_end}, your ability to write new data to this namespace will be restricted. %{read_only_link_start}Which actions become restricted?%{link_end}"
 msgstr ""
 
+msgid "NamespaceStorageSize|If a project reaches 100%% of the %{storage_docs_link_start}storage quota%{link_end} (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
+msgstr ""
+
 msgid "NamespaceStorageSize|To manage your usage and prevent your projects from being placed in a read-only state, you should immediately %{manage_storage_link_start}reduce storage%{link_end}, or %{support_link_start}contact support%{link_end} to help you manage your usage."
 msgstr ""
 
@@ -39604,22 +39538,16 @@ msgstr ""
 msgid "NamespaceStorageSize|To remove the read-only state %{manage_storage_link_start}manage your storage usage%{link_end}, or contact a user with the %{group_member_link_start}owner role for this namespace%{link_end} and ask them to %{purchase_more_link_start}purchase more storage%{link_end}."
 msgstr ""
 
-msgid "NamespaceStorageSize|To remove the read-only state contact a user with the %{group_member_link_start}owner role for this namespace%{link_end} and ask them to %{purchase_more_link_start}purchase more storage%{link_end}."
+msgid "NamespaceStorageSize|To remove the read-only state, reduce git repository and git LFS storage, or %{purchase_more_link_start}purchase more storage%{link_end}."
 msgstr ""
 
-msgid "NamespaceStorageSize|To remove the read-only state, %{manage_storage_link_start}manage your storage usage%{link_end} or %{purchase_more_link_start}purchase more storage%{link_end}."
-msgstr ""
-
-msgid "NamespaceStorageSize|To remove the read-only state, %{manage_storage_link_start}manage your storage usage%{link_end} or %{support_link_start}contact support%{link_end}."
+msgid "NamespaceStorageSize|To remove the read-only state, reduce git repository and git LFS storage, or contact a user with the %{group_member_link_start}owner role for this namespace%{link_end} and ask them to %{purchase_more_link_start}purchase more storage%{link_end}."
 msgstr ""
 
 msgid "NamespaceStorageSize|We've noticed an unusually high storage usage on %{namespace_name}"
 msgstr ""
 
-msgid "NamespaceStorageSize|When a project reaches 100%% of the %{storage_docs_link_start}allocated storage%{link_end} (%{free_size_limit}) it will be placed in a read-only state. You won't be able to push and add large files to your repository."
-msgstr ""
-
-msgid "NamespaceStorageSize|You have consumed all available %{storage_docs_link_start}storage%{link_end} and can't push or add large files to projects over the included storage (%{free_size_limit})."
+msgid "NamespaceStorageSize|You have consumed all available %{storage_docs_link_start}storage%{link_end} and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
 msgstr ""
 
 msgid "NamespaceStorageSize|You have reached the free storage limit of %{free_size_limit} for %{namespace_name}"
@@ -42301,9 +42229,6 @@ msgstr ""
 msgid "Open in Web IDE"
 msgstr ""
 
-msgid "Open in Workspace"
-msgstr ""
-
 msgid "Open in file view"
 msgstr ""
 
@@ -44792,9 +44717,6 @@ msgstr ""
 msgid "Pipelines|By revoking a trigger token you will break any processes making use of it. Are you sure?"
 msgstr ""
 
-msgid "Pipelines|Can only run new pipelines for an existing branch or tag"
-msgstr ""
-
 msgid "Pipelines|Child pipeline (%{linkStart}parent%{linkEnd})"
 msgstr ""
 
@@ -44868,18 +44790,6 @@ msgid "Pipelines|If you are unsure, please ask a project maintainer to review it
 msgstr ""
 
 msgid "Pipelines|Inputs"
-msgstr ""
-
-msgid "Pipelines|Inputs not supported for this CI config source"
-msgstr ""
-
-msgid "Pipelines|Insufficient permissions to read inputs"
-msgstr ""
-
-msgid "Pipelines|Invalid YAML syntax"
-msgstr ""
-
-msgid "Pipelines|Invalid input specification: expected a hash-like object, got %{class_name}"
 msgstr ""
 
 msgid "Pipelines|It is recommended the code is reviewed thoroughly before running this pipeline with the parent project's CI resource."
@@ -45026,7 +44936,7 @@ msgstr ""
 msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
-msgid "Pipelines|There was a problem fetching the pipeline inputs. Please try again."
+msgid "Pipelines|There was a problem fetching the pipeline inputs."
 msgstr ""
 
 msgid "Pipelines|There was a problem fetching the pipeline stage jobs."
@@ -48329,9 +48239,6 @@ msgid "ProjectTemplates|Pages/Jekyll"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Middleman"
-msgstr ""
-
-msgid "ProjectTemplates|Pages/Next.js"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Nuxt"
@@ -53877,6 +53784,9 @@ msgstr ""
 msgid "Secrets|Delete secret"
 msgstr ""
 
+msgid "Secrets|Description must be 200 characters or less."
+msgstr ""
+
 msgid "Secrets|Edit %{id}"
 msgstr ""
 
@@ -53944,9 +53854,6 @@ msgid "Secrets|Stored secrets"
 msgstr ""
 
 msgid "Secrets|The name should be unique within this project."
-msgstr ""
-
-msgid "Secrets|This field is required and must be 200 characters or less."
 msgstr ""
 
 msgid "Secrets|To confirm, enter %{secretName}:"
@@ -54686,9 +54593,6 @@ msgstr ""
 msgid "SecurityOrchestration|Configure your conditions in the pipeline execution file. %{linkStart}What can pipeline execution do?%{linkEnd}"
 msgstr ""
 
-msgid "SecurityOrchestration|Create custom variable"
-msgstr ""
-
 msgid "SecurityOrchestration|Create more robust vulnerability rules and apply them to all your projects."
 msgstr ""
 
@@ -55048,9 +54952,6 @@ msgstr ""
 msgid "SecurityOrchestration|Please remove duplicated values"
 msgstr ""
 
-msgid "SecurityOrchestration|Please remove duplicates."
-msgstr ""
-
 msgid "SecurityOrchestration|Policies"
 msgstr ""
 
@@ -55376,9 +55277,6 @@ msgid "SecurityOrchestration|To widen your search, change filters above or selec
 msgstr ""
 
 msgid "SecurityOrchestration|Turn off default mode to edit scope."
-msgstr ""
-
-msgid "SecurityOrchestration|Type in custom variable"
 msgstr ""
 
 msgid "SecurityOrchestration|Unlink project"
@@ -57505,9 +57403,6 @@ msgstr[1] ""
 msgid "Showing %{limit} of %{total_count} issues. "
 msgstr ""
 
-msgid "Showing %{limit} of %{total_count} items. "
-msgstr ""
-
 msgid "Showing %{pageSize} of %{total} %{issuableType}"
 msgstr ""
 
@@ -58833,9 +58728,6 @@ msgstr ""
 msgid "Status checks must pass."
 msgstr ""
 
-msgid "Status lists not available with your current license"
-msgstr ""
-
 msgid "Status not supported"
 msgstr ""
 
@@ -59637,9 +59529,6 @@ msgstr ""
 msgid "SuperSonics|Cannot activate instance due to a connectivity issue"
 msgstr ""
 
-msgid "SuperSonics|Could not activate subscription"
-msgstr ""
-
 msgid "SuperSonics|Customers Portal"
 msgstr ""
 
@@ -59680,9 +59569,6 @@ msgid "SuperSonics|Select that you agree before activating the subscription."
 msgstr ""
 
 msgid "SuperSonics|Start free trial"
-msgstr ""
-
-msgid "SuperSonics|Subscription cannot be activated if %{silentModeDocsLinkStart}Silent Mode%{silentModeDocsLinkEnd} is enabled. Disable Silent Mode and try again."
 msgstr ""
 
 msgid "SuperSonics|Subscription detail synchronization has started and will complete soon."
@@ -61199,7 +61085,7 @@ msgstr ""
 msgid "The subdomain setting."
 msgstr ""
 
-msgid "The subject will be used as the title of the new %{name}, and the message will be the description. %{quickActionsLinkStart}Quick actions%{quickActionsLinkEnd} and styling with %{markdownLinkStart}Markdown%{markdownLinkEnd} are supported."
+msgid "The subject will be used as the title of the new issue, and the message will be the description. %{quickActionsLinkStart}Quick actions%{quickActionsLinkEnd} and styling with %{markdownLinkStart}Markdown%{markdownLinkEnd} are supported."
 msgstr ""
 
 msgid "The tag name can't be changed for an existing release."
@@ -64972,9 +64858,6 @@ msgid "UsageQuota|Compute usage since %{usageSince}"
 msgstr ""
 
 msgid "UsageQuota|Container registry"
-msgstr ""
-
-msgid "UsageQuota|Deleted Namespace #%{id}"
 msgstr ""
 
 msgid "UsageQuota|Dependency proxy"
@@ -69079,6 +68962,9 @@ msgstr ""
 msgid "WorkItem|Requirement"
 msgstr ""
 
+msgid "WorkItem|Requirements"
+msgstr ""
+
 msgid "WorkItem|Reset template"
 msgstr ""
 
@@ -69203,12 +69089,6 @@ msgid "WorkItem|Something went wrong while fetching items. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while fetching milestones. Please try again."
-msgstr ""
-
-msgid "WorkItem|Something went wrong while fetching more related vulnerabilities."
-msgstr ""
-
-msgid "WorkItem|Something went wrong while fetching related vulnerabilities."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while fetching the %{workItemType}. Please try again."
@@ -71264,12 +71144,6 @@ msgstr ""
 msgid "can only have a maximum of %{limit} custom fields."
 msgstr ""
 
-msgid "can only have a maximum of %{limit} lifecycles."
-msgstr ""
-
-msgid "can only have a maximum of %{limit} statuses."
-msgstr ""
-
 msgid "can only have one escalation policy"
 msgstr ""
 
@@ -72779,7 +72653,7 @@ msgstr ""
 msgid "must be before %{expiry_date}"
 msgstr ""
 
-msgid "must be between 1 day and %{limit}"
+msgid "must be between 1 day and 1 year"
 msgstr ""
 
 msgid "must be enabled."
@@ -73155,9 +73029,6 @@ msgid "reply should have same confidentiality as top-level note"
 msgstr ""
 
 msgid "repositories"
-msgstr ""
-
-msgid "repositories (Gitaly server-side)"
 msgstr ""
 
 msgid "repository"
