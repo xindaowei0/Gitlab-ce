@@ -60,10 +60,6 @@
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
   ],
-  "DependencyInterface": [
-    "Dependency",
-    "DependencyAggregation"
-  ],
   "DependencyLinkMetadata": [
     "NugetDependencyLinkMetadata"
   ],
@@ -138,10 +134,6 @@
     "PendingGroupMember",
     "PendingProjectMember",
     "ProjectMember"
-  ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
   ],
   "NoteableInterface": [
     "AlertManagementAlert",

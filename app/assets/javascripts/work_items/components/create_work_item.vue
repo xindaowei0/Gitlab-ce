@@ -208,7 +208,6 @@ export default {
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
       vulnerabilityId: getParameterByName('vulnerability_id'),
       numberOfDiscussionsResolved: '',
-      selectedParentMilestone: null,
     };
   },
   apollo: {
@@ -444,7 +443,7 @@ export default {
       return weightWidget?.weight ?? null;
     },
     workItemMilestoneId() {
-      return this.workItemMilestone?.milestone?.id || this.selectedParentMilestone?.id || null;
+      return this.workItemMilestone?.milestone?.id || null;
     },
     workItemCrmContactIds() {
       return this.workItemCrmContacts?.contacts?.nodes?.map((item) => item.id) || [];
@@ -839,9 +838,6 @@ export default {
         this.selectedWorkItemTypeIconName,
       );
     },
-    onParentMilestone(parentMilestone) {
-      this.selectedParentMilestone = parentMilestone;
-    },
   },
   NEW_WORK_ITEM_IID,
   NEW_WORK_ITEM_GID,
@@ -911,9 +907,9 @@ export default {
               :full-path="selectedProjectFullPath"
               :show-buttons-below-field="false"
               :hide-fullscreen-markdown-button="isModal"
-              :new-work-item-type="selectedWorkItemTypeName"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
+              :work-item-type-name="selectedWorkItemTypeName"
               @error="updateError = $event"
               @updateDraft="updateDraftData('description', $event)"
             />
@@ -1003,11 +999,10 @@ export default {
               :full-path="selectedProjectFullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
-              :work-item-milestone="workItemMilestone.milestone || selectedParentMilestone"
+              :work-item-milestone="workItemMilestone.milestone"
               :work-item-type="selectedWorkItemTypeName"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
-              @parentMilestone="onParentMilestone"
             />
             <work-item-weight
               v-if="workItemWeight"
@@ -1056,6 +1051,7 @@ export default {
               :work-item-type="selectedWorkItemTypeName"
               :custom-fields="workItemCustomFields"
               :full-path="selectedProjectFullPath"
+              :is-group="isGroup"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />
@@ -1070,7 +1066,6 @@ export default {
               :parent="workItemParent"
               :is-group="isGroup"
               @error="$emit('error', $event)"
-              @parentMilestone="onParentMilestone"
             />
             <work-item-crm-contacts
               v-if="workItemCrmContacts"
