@@ -192,6 +192,11 @@ module Banzai
                             reference_cache.full_project_path(namespace_ref, project_ref, matches)
                           end
 
+            # in the case of the project having the same path as the group, e.g. `project_ref = 'gitlab'`
+            # and `namespace_ref = 'gitlab'`, we get a `parent_path` back for the Project, even though the object
+            # is on the Group.
+            # Why do we even get a `project_ref` if it's a group-level work item?
+
             parent = from_ref_cached(parent_path)
 
             if parent
