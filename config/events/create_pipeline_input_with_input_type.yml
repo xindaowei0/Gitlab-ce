@@ -1,0 +1,24 @@
+---
+description: Input types when using with pipeline inputs
+internal_events: true
+action: create_pipeline_input_with_input_type
+identifiers:
+- project
+- namespace
+- user
+additional_properties:
+  label:
+    description: The source of the pipeline, e.g. push, merge_request, schedule, etc.
+  property:
+    description: Input type used in the inputs for the pipeline.
+  value:
+    description: Usage count of the given input type to show how many times the given type was used.
+product_group: pipeline_authoring
+product_categories:
+- pipeline_composition
+milestone: '18.0'
+introduced_by_url: TODO
+tiers:
+- free
+- premium
+- ultimate

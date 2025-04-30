@@ -11,6 +11,7 @@ module Gitlab
             increment_pipeline_created_counter
             create_snowplow_event_for_pipeline_name
             track_inputs_usage
+            track_input_types_usage
           end
 
           def break?
@@ -52,6 +53,56 @@ module Gitlab
                 value: command.inputs.size
               }
             )
+          end
+
+          def track_input_types_usage
+            return unless command.inputs.present?
+
+            input_types = determine_input_types(command.inputs)
+
+            input_types.each do |type, count|
+              next if count == 0
+
+              track_internal_event(
+                'create_pipeline_input_with_input_type',
+                project: @pipeline.project,
+                user: @pipeline.user,
+                additional_properties: {
+                  label: @pipeline.source,
+                  property: type,
+                  value: count
+                }
+              )
+            end
+          end
+
+          private
+
+          def determine_input_types(inputs)
+            type_counts = {
+              'string' => 0,
+              'array' => 0,
+              'number' => 0,
+              'boolean' => 0,
+              'nil' => 0
+            }
+
+            inputs.each_value do |value|
+              case value
+              when Array
+                type_counts['array'] += 1
+              when Numeric
+                type_counts['number'] += 1
+              when TrueClass, FalseClass
+                type_counts['boolean'] += 1
+              when NilClass
+                type_counts['nil'] += 1
+              when String
+                type_counts['string'] += 1
+              end
+            end
+
+            type_counts
           end
         end
       end
