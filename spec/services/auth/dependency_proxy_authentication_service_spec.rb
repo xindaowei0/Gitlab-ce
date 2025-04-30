@@ -73,15 +73,30 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
     end
 
     context 'with a deploy token' do
-      let_it_be(:deploy_token_with_dependency_proxy_scopes) { create(:deploy_token, :group, :dependency_proxy_scopes) }
+      let_it_be(:deploy_token_with_registry_scopes) do
+        create(:deploy_token, :group, write_registry: true)
+      end
+
+      let_it_be(:deploy_token_with_virtual_registry_scopes) do
+        create(:deploy_token, :group, :virtual_registry_scopes)
+      end
+
       let_it_be(:deploy_token_with_missing_scopes) { create(:deploy_token, :group, read_registry: false) }
 
       let(:user) { nil }
 
       context 'with sufficient scopes' do
-        let(:params) { { deploy_token: deploy_token_with_dependency_proxy_scopes } }
+        context 'with read_registry and write_registry scopes' do
+          let(:params) { { deploy_token: deploy_token_with_registry_scopes } }
 
-        it_behaves_like 'returning a token with an encoded field', 'deploy_token'
+          it_behaves_like 'returning a token with an encoded field', 'deploy_token'
+        end
+
+        context 'with read_virtual_registry and write_virtual_registry scopes' do
+          let(:params) { { deploy_token: deploy_token_with_virtual_registry_scopes } }
+
+          it_behaves_like 'returning a token with an encoded field', 'deploy_token'
+        end
       end
 
       context 'with insufficient scopes' do
@@ -140,7 +155,7 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       end
 
       context 'with sufficient authentication abilities' do
-        [described_class::REQUIRED_USER_ABILITIES,
+        [described_class::REQUIRED_USER_ABILITIES, described_class::REQUIRED_USER_VR_ABILITIES,
           described_class::REQUIRED_CI_ABILITIES].each do |abilities|
           context "with #{abilities}" do
             let(:authentication_abilities) { abilities }
@@ -193,7 +208,7 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       end
 
       context 'with sufficient authentication abilities' do
-        [described_class::REQUIRED_USER_ABILITIES,
+        [described_class::REQUIRED_USER_ABILITIES, described_class::REQUIRED_USER_VR_ABILITIES,
           described_class::REQUIRED_CI_ABILITIES].each do |abilities|
           context "with #{abilities}" do
             let(:authentication_abilities) { abilities }
