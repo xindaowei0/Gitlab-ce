@@ -10,6 +10,10 @@ module UserSettings
     before_action :check_personal_access_tokens_enabled
     prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:ics) }
 
+    before_action only: [:index] do
+      push_frontend_feature_flag(:migrate_user_access_tokens_ui, current_user)
+    end
+
     def index
       set_index_vars
 
