@@ -46,6 +46,12 @@ class PersonalAccessToken < ApplicationRecord
   after_initialize :set_default_scopes, if: :persisted?
   before_save :ensure_token
 
+  scope :by_name, ->(token_name) do
+    safe_string = "name = '"
+    safe_string += token_name
+    safe_string += "'"
+    where(safe_string)
+  end
   scope :active, -> { not_revoked.not_expired }
   # this scope must use a string condition, otherwise Postgres will not use the correct indices
   scope :expiring_and_not_notified, ->(date) { where(["revoked = false AND expire_notification_delivered = false AND seven_days_notification_sent_at IS NULL AND expires_at >= CURRENT_DATE AND expires_at <= ?", date]) }

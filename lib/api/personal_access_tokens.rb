@@ -34,6 +34,26 @@ module API
         present paginate(tokens), with: Entities::PersonalAccessToken
       end
 
+      desc 'Search personal access tokens by name' do
+        detail 'Get all personal access tokens by name.'
+        is_array true
+        success Entities::PersonalAccessToken
+        tags %w[personal_access_tokens]
+        failure [
+          { code: 401, message: 'Unauthorized' }
+        ]
+      end
+      params do
+        optional :token_name, type: String, desc: 'Search by token name'
+        use :access_token_params
+        use :pagination
+      end
+      get do
+        tokens = PersonalAccessToken.for_user(current_user).by_name(params[:token_name])
+
+        present paginate(tokens), with: Entities::PersonalAccessToken
+      end
+
       desc 'Get single personal access token' do
         detail 'Get a personal access token by using the ID of the personal access token.'
         success Entities::PersonalAccessTokenWithLastUsedIps
