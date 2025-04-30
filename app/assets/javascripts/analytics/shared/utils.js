@@ -1,5 +1,5 @@
 import dateFormat from '~/lib/dateformat';
-import { SECONDS_IN_DAY } from '~/lib/utils/datetime_utility';
+import { MILLISECONDS_IN_DAY, SECONDS_IN_DAY } from '~/lib/utils/datetime_utility';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { urlQueryToFilter } from '~/vue_shared/components/filtered_search_bar/filtered_search_utils';
@@ -99,10 +99,21 @@ export const formatAsPercentageWithoutSymbol = (decimalValue = 0, precision = 1)
  * @param {Number} seconds Time in seconds
  * @param {Number} precision Specifies the number of digits after the decimal
  *
- * @returns {Float} The number of days
+ * @returns {String} The number of days
  */
 export const secondsToDays = (seconds, precision = 1) =>
   (seconds / SECONDS_IN_DAY).toFixed(precision);
+
+/**
+ * Converts a time in milliseconds to number of days, with variable precision
+ *
+ * @param {Number} milliseconds Time in seconds
+ * @param {Number} precision Specifies the number of digits after the decimal
+ *
+ * @returns {String} The number of days
+ */
+export const millisecondsToDays = (milliseconds, precision = 1) =>
+  (milliseconds / MILLISECONDS_IN_DAY).toFixed(precision);
 
 export const scaledValueForDisplay = (value, units, precision = MAX_METRIC_PRECISION) => {
   switch (units) {
