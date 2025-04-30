@@ -2013,8 +2013,6 @@
 
 .qa:rules:e2e:test-on-gdk:
   rules:
-    - if: '$QA_RUN_TESTS_ON_GDK =~ /false|no|0/i'
-      when: never
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
     - <<: *if-default-branch-schedule-weekly  # already executed in the 2-hourly schedule
