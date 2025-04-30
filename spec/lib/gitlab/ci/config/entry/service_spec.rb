@@ -221,6 +221,74 @@ RSpec.describe Gitlab::Ci::Config::Entry::Service do
       end
     end
 
+    context 'when configuration has kubernetes options' do
+      context "with user option" do
+        let(:config) { { name: 'postgresql:9.5', kubernetes: { user: '1001' } } }
+
+        describe '#valid?' do
+          it 'is valid' do
+            expect(entry).to be_valid
+          end
+        end
+
+        describe '#value' do
+          it "returns value" do
+            expect(entry.value).to eq(
+              name: 'postgresql:9.5',
+              executor_opts: {
+                kubernetes: { user: '1001' }
+              }
+            )
+          end
+        end
+      end
+
+      context "with uid:gid set" do
+        let(:config) { { name: 'postgresql:9.5', kubernetes: { user: '1001:1001' } } }
+
+        describe '#valid?' do
+          it 'is valid' do
+            expect(entry).to be_valid
+          end
+        end
+
+        describe '#value' do
+          it "returns value" do
+            expect(entry.value).to eq(
+              name: 'postgresql:9.5',
+              executor_opts: {
+                kubernetes: { user: '1001:1001' }
+              }
+            )
+          end
+        end
+      end
+    end
+
+    context 'when kubernetes options have an invalid property' do
+      let(:config) { { name: 'postgresql:9.5', kubernetes: { invalid: 'option' } } }
+
+      describe '#valid?' do
+        it 'is not valid' do
+          expect(entry).not_to be_valid
+          expect(entry.errors.first)
+            .to match %r{service executor opts object property at `/kubernetes/invalid` is a disallowed additional property}
+        end
+      end
+    end
+
+    context 'when kubernetes options user is not string' do
+      let(:config) { { name: 'postgresql:9.5', kubernetes: { user: 123 } } }
+
+      describe '#valid?' do
+        it 'is not valid' do
+          expect(entry).not_to be_valid
+          expect(entry.errors.first)
+            .to match %r{service executor opts value at `/docker/user` is not a string}
+        end
+      end
+    end
+
     context 'when configuration has pull_policy' do
       let(:config) { { name: 'postgresql:9.5', pull_policy: 'if-not-present' } }
 
