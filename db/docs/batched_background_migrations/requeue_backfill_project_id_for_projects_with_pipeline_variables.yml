@@ -1,0 +1,8 @@
+---
+migration_job_name: RequeueBackfillProjectIdForProjectsWithPipelineVariables
+description: Backfills `projects_with_pipeline_variables` from `p_ci_pipeline_variables`
+feature_category: pipeline_variables
+introduced_by_url: # URL of the MR (or issue/commit) that introduced the migration
+milestone: '18.0'
+queued_migration_version: 20250430105440
+finalized_by: # version of the migration that finalized this BBM
