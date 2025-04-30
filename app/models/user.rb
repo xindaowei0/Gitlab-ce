@@ -892,6 +892,10 @@ class User < ApplicationRecord
         placeholder
       when "without_placeholders"
         without_placeholders
+      when "without_bots"
+        without_bots
+      when "bots"
+        bots
       else
         all_without_ghosts
       end
