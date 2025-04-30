@@ -231,43 +231,52 @@ export default {
 
 <template>
   <div class="tree-list-holder gl-flex gl-flex-col" data-testid="file-tree-container">
-    <div class="gl-mb-3 gl-flex gl-items-center">
-      <h5 class="gl-my-0 gl-inline-block">{{ __('Files') }}</h5>
-      <gl-badge v-if="totalFilesCount != null" class="gl-ml-2" data-testid="file-count">{{
-        totalFilesCount
-      }}</gl-badge>
-      <gl-button-group class="gl-ml-auto">
-        <gl-button
-          v-gl-tooltip.hover
-          icon="list-bulleted"
-          :selected="!renderTreeList"
-          :title="__('List view')"
-          :aria-label="__('List view')"
-          data-testid="list-view-toggle"
-          @click="setRenderTreeList({ renderTreeList: false })"
-        />
-        <gl-button
-          v-gl-tooltip.hover
-          icon="file-tree"
-          :selected="renderTreeList"
-          :title="__('Tree view')"
-          :aria-label="__('Tree view')"
-          data-testid="tree-view-toggle"
-          @click="setRenderTreeList({ renderTreeList: true })"
-        />
-      </gl-button-group>
-    </div>
-    <label for="diff-tree-search" class="sr-only">{{ $options.searchPlaceholder }}</label>
-    <gl-search-box-by-type
-      id="diff-tree-search"
-      v-model="search"
-      :placeholder="$options.searchPlaceholder"
-      name="diff-tree-search"
-      data-testid="diff-tree-search"
-      :clear-button-title="__('Clear search')"
-      class="gl-mb-3"
-    />
-    <div :class="{ 'tree-list-blobs': !renderTreeList || search }" class="mr-tree-list">
+    <header>
+      <div class="gl-mb-3 gl-flex gl-items-center">
+        <h2 class="gl-my-0 gl-inline-block gl-text-base">{{ __('Files') }}</h2>
+        <gl-badge
+          v-if="totalFilesCount != null"
+          class="gl-ml-2"
+          data-testid="file-count"
+          aria-hidden="true"
+          >{{ totalFilesCount }}</gl-badge
+        >
+        <gl-button-group class="gl-ml-auto">
+          <gl-button
+            v-gl-tooltip.hover
+            icon="list-bulleted"
+            :selected="!renderTreeList"
+            :title="__('List view')"
+            :aria-label="__('List view')"
+            data-testid="list-view-toggle"
+            @click="setRenderTreeList({ renderTreeList: false })"
+          />
+          <gl-button
+            v-gl-tooltip.hover
+            icon="file-tree"
+            :selected="renderTreeList"
+            :title="__('Tree view')"
+            :aria-label="__('Tree view')"
+            data-testid="tree-view-toggle"
+            @click="setRenderTreeList({ renderTreeList: true })"
+          />
+        </gl-button-group>
+      </div>
+      <gl-search-box-by-type
+        id="diff-tree-search"
+        v-model="search"
+        :placeholder="$options.searchPlaceholder"
+        name="diff-tree-search"
+        data-testid="diff-tree-search"
+        :clear-button-title="__('Clear search')"
+        class="gl-mb-3"
+      />
+    </header>
+    <section
+      :class="{ 'tree-list-blobs': !renderTreeList || search }"
+      class="mr-tree-list"
+      :aria-label="__('File tree navigation')"
+    >
       <recycle-scroller
         v-if="treeList.length"
         ref="scroller"
@@ -286,7 +295,7 @@ export default {
             :style="{ '--level': item.level }"
             :class="{ 'tree-list-parent': item.level > 0 }"
             :tabindex="item.loading ? -1 : 0"
-            class="gl-relative !gl-m-1"
+            class="gl-relative"
             :data-file-row="item.fileHash"
             @toggleTreeOpen="$emit('toggleFolder', $event)"
             @clickFile="!item.loading && $emit('clickFile', $event)"
@@ -299,7 +308,7 @@ export default {
       <p v-else class="prepend-top-20 append-bottom-20 text-center">
         {{ s__('MergeRequest|No files found') }}
       </p>
-    </div>
+    </section>
   </div>
 </template>
 

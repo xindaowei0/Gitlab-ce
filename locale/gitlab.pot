@@ -26486,6 +26486,9 @@ msgstr ""
 msgid "File too large. Secure files must be less than %{limit} MB."
 msgstr ""
 
+msgid "File tree navigation"
+msgstr ""
+
 msgid "File upload error."
 msgstr ""
 
