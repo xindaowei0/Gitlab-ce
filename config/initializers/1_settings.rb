@@ -1021,6 +1021,9 @@ Gitlab.ee do
   Settings.cron_jobs['ai_duo_workflows_fail_stuck_workflows_worker'] ||= {}
   Settings.cron_jobs['ai_duo_workflows_fail_stuck_workflows_worker']['cron'] ||= '*/30 * * * *'
   Settings.cron_jobs['ai_duo_workflows_fail_stuck_workflows_worker']['job_class'] ||= 'Ai::DuoWorkflows::FailStuckWorkflowsWorker'
+  Settings.cron_jobs['vulnerabilities_reads_backfill_has_resolution'] ||= {}
+  Settings.cron_jobs['vulnerabilities_reads_backfill_has_resolution']['cron'] ||= '0 0 * * 0'
+  Settings.cron_jobs['vulnerabilities_reads_backfill_has_resolution']['job_class'] = ' Vulnerabilities::Reads::BackfillHasResolutionWorker'
 
   Gitlab.com do
     Settings.cron_jobs['disable_legacy_open_source_license_for_inactive_projects'] ||= {}
