@@ -108,7 +108,7 @@ gitaly-transactions:
     QA_SUITE_CLASS_NAME: Test::Instance::Create # overrides default 'All' suite to only run 'Create' group specs
     QA_CAN_TEST_PRAEFECT: "true"
     QA_GITALY_TRANSACTIONS_ENABLED: "true"
-    QA_RUN_IN_PARALLEL: true
+    QA_RUN_IN_PARALLEL: false
   rules:
     - !reference [.rules:test:omnibus-base, rules]
     - if: $QA_SUITES =~ /Test::Instance::Create/
