@@ -523,15 +523,10 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :ci_cd_settings,
     ci_job_live_trace_enabled: [:boolean, { default: false }],
-    ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
-    ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }]
-
-  chronic_duration_attr :ci_delete_pipelines_in_seconds_limit_human_readable, :ci_delete_pipelines_in_seconds_limit
+    ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }]
 
   validate :validate_object_storage_for_live_trace_configuration, if: -> { ci_job_live_trace_enabled? }
   validates :ci_partitions_size_limit, presence: true, numericality: { only_integer: true, greater_than: 0 }
-  validates :ci_delete_pipelines_in_seconds_limit, presence: true,
-    numericality: { only_integer: true, greater_than_or_equal_to: 1.day }
 
   validates :default_ci_config_path,
     format: { without: %r{(\.{2}|\A/)}, message: N_('cannot include leading slash or directory traversal.') },
@@ -709,8 +704,7 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }],
-    allow_contribution_mapping_to_admins: [:boolean, { default: false }],
-    allow_bypass_placeholder_confirmation: [:boolean, { default: false }]
+    allow_contribution_mapping_to_admins: [:boolean, { default: false }]
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
@@ -1158,11 +1152,6 @@ class ApplicationSetting < ApplicationRecord
 
   def failed_login_attempts_unlock_period_in_minutes_column_exists?
     self.class.database.cached_column_exists?(:failed_login_attempts_unlock_period_in_minutes)
-  end
-
-  def ci_delete_pipelines_in_seconds_limit_human_readable_long
-    value = ci_delete_pipelines_in_seconds_limit
-    ChronicDuration.output(value, format: :long) if value
   end
 
   private

@@ -396,27 +396,44 @@ Settings related to the deletion of projects and groups.
 
 ### Delayed group deletion
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com
+
+{{< /details >}}
+
 {{< history >}}
 
 - Delayed group deletion enabled by default for GitLab Premium and GitLab Ultimate in GitLab 16.1.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
-Groups are permanently deleted after a seven-day delay.
+Groups in GitLab Premium and GitLab Ultimate have delayed deletion enabled
+by default. Groups are permanently deleted after a seven-day delay.
+
+If you are on GitLab Free, your groups are immediately deleted, and you cannot restore them.
 
 See how to [view and restore groups marked for deletion](../group/_index.md#restore-a-group).
 
 ### Delayed project deletion
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com
+
+{{< /details >}}
+
 {{< history >}}
 
 - Delayed project deletion enabled by default for GitLab Premium and GitLab Ultimate in GitLab 16.1.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
-Projects are permanently deleted after a seven-day delay.
+In GitLab Premium and GitLab Ultimate, projects are permanently deleted after a seven-day delay.
+
+If you are on GitLab Free, your projects are immediately deleted, and you cannot restore them.
 
 See how to [view and restore projects marked for deletion](../project/working_with_projects.md#restore-a-project).
 
@@ -688,15 +705,6 @@ The limit varies depending on your plan and the number of seats in your subscrip
 | GitLab Ultimate and open source, `999` seats or fewer  | `6,000`                |
 | GitLab Ultimate and open source, `1,000-4,999` seats   | `9,000`                |
 | GitLab Ultimate and open source, `5,000` seats or more | `13,000`               |
-
-### Security policy limits
-
-| Policy type                                                         | Default limit            |
-|:--------------------------------------------------------------------|:-----------------------|
-| Merge request approval policy                                       | 5 per security policy project |
-| Scan execution policy                                               | 5 per security policy project |
-| Pipeline execution policy                                           | 5 per security policy project |
-| Vulnerability management policy                                     | 5 per security policy project |
 
 ### Other limits
 
