@@ -1,4 +1,5 @@
 import { s__ } from '~/locale';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   ACCESS_LEVEL_NO_ACCESS_INTEGER,
   ACCESS_LEVEL_DEVELOPER_INTEGER,
@@ -9,7 +10,13 @@ import {
 export const I18N = {
   pageTitle: s__('BranchRules|Branch rule details'),
   deleteRule: s__('BranchRules|Delete rule'),
+  disabledDeleteTooltip: s__(
+    "SecurityOrchestration|You can't unprotect this branch because its protection is enforced by one or more security policies. %{linkStart}Learn more%{linkEnd}.",
+  ),
   manageProtectionsLinkTitle: s__('BranchRules|Manage in protected branches'),
+  policiesDocumentationLink() {
+    return helpPagePath('user/application_security/policies/merge_request_approval_policies.md');
+  },
   targetBranch: s__('BranchRules|Target branch'),
   ruleTarget: s__('BranchRules|Rule target'),
   branchNameOrPattern: s__('BranchRules|Branch name or pattern'),
