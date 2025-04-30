@@ -16,6 +16,10 @@ RSpec.shared_context 'sentry error tracking context feature' do
   let(:date_received) { 32.days.ago.utc }
 
   before do
+    allow_next_instance_of(ErrorTracking::ProjectErrorTrackingSetting) do |instance|
+      allow(instance).to receive(:ensure_issue_belongs_to_project!)
+          .and_return(true)
+    end
     request_headers = { 'Authorization' => 'Bearer access_token_123', 'Content-Type' => 'application/json' }
     response_headers = { 'Content-Type' => 'application/json' }
 
