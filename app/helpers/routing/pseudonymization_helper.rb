@@ -95,7 +95,13 @@ module Routing
     end
 
     def masked_page_url(group:, project:)
-      return unless Feature.enabled?(:mask_page_urls, type: :ops)
+      # Mask URLs if any of these conditions are true:
+      # 1. We're on GitLab.com (mask_page_urls is true)
+      # 2. Product usage data is enabled
+      # 3. Snowplow is disabled (for duo events)
+      return unless Feature.enabled?(:mask_page_urls, type: :ops) ||
+        Gitlab::CurrentSettings.gitlab_product_usage_data_enabled? ||
+        !Gitlab::CurrentSettings.snowplow_enabled?
 
       mask_helper = MaskHelper.new(request, group, project)
       mask_helper.mask_params
