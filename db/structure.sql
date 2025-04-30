@@ -44520,6 +44520,9 @@ ALTER TABLE ONLY merge_request_diff_files
 ALTER TABLE ONLY resource_iteration_events
     ADD CONSTRAINT fk_rails_501fa15d69 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY ci_pipelines
+    ADD CONSTRAINT fk_rails_5022a2df47 FOREIGN KEY (trigger_id) REFERENCES ci_triggers(id) ON UPDATE CASCADE ON DELETE SET NULL NOT VALID;
+
 ALTER TABLE ONLY status_page_settings
     ADD CONSTRAINT fk_rails_506e5ba391 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
