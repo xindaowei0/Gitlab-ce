@@ -30,6 +30,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it { is_expected.to belong_to(:trigger).class_name('Ci::Trigger').inverse_of(:pipelines) }
 
   it { is_expected.to have_many(:statuses) }
+  it { is_expected.to have_many(:trigger_requests).with_foreign_key(:commit_id).inverse_of(:pipeline) }
   it { is_expected.to have_many(:variables) }
   it { is_expected.to have_many(:builds) }
   it { is_expected.to have_many(:build_execution_configs).class_name('Ci::BuildExecutionConfig').inverse_of(:pipeline) }
@@ -729,18 +730,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       it 'returns nothing' do
         is_expected.to be_empty
       end
-    end
-  end
-
-  describe '.not_ref_protected' do
-    subject { described_class.not_ref_protected }
-
-    let_it_be(:protected_pipeline) { create(:ci_pipeline, protected: true) }
-    let_it_be(:unprotected_pipeline) { create(:ci_pipeline, protected: false) }
-    let_it_be(:protected_unspecified_pipeline) { create(:ci_pipeline, protected: nil) }
-
-    it 'contains all unprotected pipelines' do
-      is_expected.to contain_exactly(unprotected_pipeline, protected_unspecified_pipeline)
     end
   end
 
@@ -1575,6 +1564,15 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     it 'delegates method to project' do
       expect(pipeline).not_to be_protected_ref
+    end
+  end
+
+  describe '#legacy_trigger' do
+    let(:trigger_request) { build(:ci_trigger_request) }
+    let(:pipeline) { build(:ci_empty_pipeline, :created, trigger_requests: [trigger_request]) }
+
+    it 'returns first trigger request' do
+      expect(pipeline.legacy_trigger).to eq trigger_request
     end
   end
 
@@ -5523,7 +5521,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let(:current_user) { owner }
 
         context 'when the downstream has strategy: depend' do
-          it 'enqueues the source bridge and marks it as pending' do
+          it 'marks source bridge as pending' do
             expect { reset_bridge }
               .to change { bridge.reload.status }
               .to('pending')
@@ -5604,18 +5602,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
                 expect { reset_bridge }.to not_change { bridge.status }
                   .and not_change { upstream_bridge.status }
               end
-            end
-          end
-
-          context 'when the source bridge has a resource group' do
-            before do
-              bridge.update!(resource_group: create(:ci_resource_group, project: bridge.project))
-            end
-
-            it 'enqueues the source bridge and marks it as waiting_for_resource' do
-              expect { reset_bridge }
-                .to change { bridge.reload.status }
-                .to('waiting_for_resource')
             end
           end
         end

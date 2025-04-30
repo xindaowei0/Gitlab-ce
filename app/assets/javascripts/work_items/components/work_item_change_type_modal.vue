@@ -5,15 +5,17 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { __, s__, sprintf } from '~/locale';
 import { findDesignsWidget, getParentGroupName, isMilestoneWidget } from '~/work_items/utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
+
 import {
-  NAME_TO_TEXT_MAP,
-  ALLOWED_CONVERSION_TYPES,
-  sprintfWorkItem,
-  WIDGET_TYPE_DESIGNS,
   WIDGET_TYPE_HIERARCHY,
-  WIDGET_TYPE_MILESTONE,
+  ALLOWED_CONVERSION_TYPES,
+  WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_NAME_EPIC,
+  sprintfWorkItem,
   WORK_ITEM_WIDGETS_NAME_MAP,
+  WIDGET_TYPE_DESIGNS,
+  WIDGET_TYPE_MILESTONE,
 } from '../constants';
 
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -28,7 +30,6 @@ export default {
     GlAlert,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['hasSubepicsFeature'],
   actionCancel: {
     text: __('Cancel'),
   },
@@ -37,8 +38,6 @@ export default {
       type: String,
       required: true,
     },
-    // Used in EE component
-    // eslint-disable-next-line vue/no-unused-properties
     workItemIid: {
       type: String,
       required: false,
@@ -78,7 +77,7 @@ export default {
       required: false,
       default: '',
     },
-    allowedConversionTypesEE: {
+    allowedWorkItemTypesEE: {
       type: Array,
       required: false,
       default: () => [],
@@ -137,36 +136,38 @@ export default {
     },
   },
   computed: {
-    allowedConversionTypes() {
+    supportedConversionTypes() {
       return (
         this.workItemTypes
-          .find((type) => type.name === this.workItemType)
-          ?.supportedConversionTypes.filter(({ name }) => {
+          ?.find((type) => type.name === this.workItemType)
+          ?.supportedConversionTypes?.filter((item) => {
             // API is returning Incident, Requirement, Test Case, and Ticket in addition to required work items
             // As these types are not migrated, they are filtered out on the frontend
             // They will be added to the list as they are migrated
             // Discussion: https://gitlab.com/gitlab-org/gitlab/-/issues/498656#note_2263177119
-            return ALLOWED_CONVERSION_TYPES.includes(name);
+            return ALLOWED_CONVERSION_TYPES.includes(item.name);
           })
-          .concat(this.allowedConversionTypesEE) ?? []
+          ?.map((item) => ({
+            text: item.name,
+            value: item.id,
+          })) || []
       );
     },
-    selectOptions() {
-      const selectOptions = this.allowedConversionTypes.map((item) => ({
-        text: item.text || NAME_TO_TEXT_MAP[item.name],
-        value: item.id,
-      }));
-      selectOptions.unshift({
-        text: __('Select type'),
-        value: null,
-      });
-      return selectOptions;
+    allowedConversionWorkItemTypes() {
+      return [
+        {
+          text: __('Select type'),
+          value: null,
+        },
+        ...this.supportedConversionTypes,
+        ...this.allowedWorkItemTypesEE,
+      ];
     },
     workItemsAlphaEnabled() {
       return this.glFeatures.workItemsAlpha;
     },
     isSelectedWorkItemTypeEpic() {
-      return this.selectedWorkItemType?.name === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.selectedWorkItemType?.value === WORK_ITEM_TYPE_ENUM_EPIC;
     },
     milestoneWidget() {
       return this.widgets.find(isMilestoneWidget)?.milestone;
@@ -174,7 +175,7 @@ export default {
     selectedWorkItemTypeWidgetDefinitions() {
       return this.isSelectedWorkItemTypeEpic
         ? this.getEpicWidgetDefinitions({ workItemTypes: this.workItemTypes })
-        : this.getWidgetDefinitions(this.selectedWorkItemType?.name);
+        : this.getWidgetDefinitions(this.selectedWorkItemType?.text);
     },
     currentWorkItemTypeWidgetDefinitions() {
       return this.getWidgetDefinitions(this.workItemType);
@@ -274,10 +275,10 @@ export default {
       return this.parentWorkItem?.workItemType?.name;
     },
     workItemTypeId() {
-      return this.workItemTypes.find((type) => type.name === this.selectedWorkItemType?.name).id;
+      return this.workItemTypes.find((type) => type.name === this.selectedWorkItemType?.text).id;
     },
-    selectedWorkItemTypeId() {
-      return this.selectedWorkItemType?.id || null;
+    selectedWorkItemTypeValue() {
+      return this.selectedWorkItemType?.value || null;
     },
     actionPrimary() {
       return {
@@ -333,17 +334,19 @@ export default {
       }
       return this.workItemTypes.find((widget) => widget.name === type)?.widgetDefinitions;
     },
-    updateWorkItemType(id) {
+    updateWorkItemType(value) {
       this.typeFieldNote = '';
 
-      if (!id) {
+      if (!value) {
         this.resetModal();
         return;
       }
 
-      this.selectedWorkItemType = this.allowedConversionTypes.find((item) => item.id === id);
+      this.selectedWorkItemType = this.allowedConversionWorkItemTypes.find(
+        (item) => item.value === value,
+      );
 
-      if (this.selectedWorkItemType.name === WORK_ITEM_TYPE_NAME_EPIC) {
+      if (value === WORK_ITEM_TYPE_ENUM_EPIC) {
         this.typeFieldNote = this.epicFieldNote;
       }
       this.validateWorkItemType();
@@ -353,14 +356,14 @@ export default {
       this.warningMessage = '';
       this.valueNotPresentWarning = '';
 
-      const isEpicWithSubepicsFeature =
-        this.parentWorkItemType === WORK_ITEM_TYPE_NAME_EPIC && this.hasSubepicsFeature;
-      if (this.hasParent && !isEpicWithSubepicsFeature) {
+      if (this.hasParent) {
         this.warningMessage = sprintfWorkItem(
           s__(
             'WorkItem|Parent item type %{parentWorkItemType} is not supported on %{workItemType}. Remove the parent item to change type.',
           ),
-          this.selectedWorkItemType.name,
+          this.isSelectedWorkItemTypeEpic
+            ? WORK_ITEM_TYPE_NAME_EPIC
+            : this.selectedWorkItemType.text,
           this.parentWorkItemType,
         );
 
@@ -374,7 +377,11 @@ export default {
             'WorkItem|%{workItemType} does not support the %{childItemType} child item types. Remove child items to change type.',
           ),
           {
-            workItemType: NAME_TO_TEXT_MAP[this.selectedWorkItemType.name],
+            workItemType: capitalizeFirstCharacter(
+              this.isSelectedWorkItemTypeEpic
+                ? WORK_ITEM_TYPE_NAME_EPIC.toLocaleLowerCase()
+                : this.selectedWorkItemType.text.toLocaleLowerCase(),
+            ),
             childItemType: this.allowedChildTypes?.[0]?.name?.toLocaleLowerCase(),
           },
         );
@@ -398,15 +405,15 @@ export default {
           s__(
             'WorkItem|Some fields are not present in %{workItemType}. If you change type now, this information will be lost.',
           ),
-          this.selectedWorkItemType.name,
+          this.isSelectedWorkItemTypeEpic
+            ? WORK_ITEM_TYPE_NAME_EPIC
+            : this.selectedWorkItemType.text,
         );
       }
     },
     throwError(message) {
       this.$emit('error', message);
     },
-    // show() is invoked by parent component to show the modal
-    // eslint-disable-next-line vue/no-unused-properties
     show() {
       this.resetModal();
       this.$refs.modal.show();
@@ -446,9 +453,9 @@ export default {
         id="work-item-type-select"
         class="gl-mb-2"
         data-testid="work-item-change-type-select"
-        :value="selectedWorkItemTypeId"
+        :value="selectedWorkItemTypeValue"
         width="md"
-        :options="selectOptions"
+        :options="allowedConversionWorkItemTypes"
         @change="updateWorkItemType"
       />
       <p v-if="typeFieldNote" class="gl-text-subtle">{{ typeFieldNote }}</p>

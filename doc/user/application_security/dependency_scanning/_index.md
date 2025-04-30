@@ -51,10 +51,10 @@ table.no-vertical-table-lines tr {
 
 {{< alert type="warning" >}}
 
-The Dependency Scanning feature based on the Gemnasium analyzer is deprecated in GitLab 17.9 and is planned for removal in
-GitLab 19.0. It is being replaced with [Dependency Scanning using SBOM](dependency_scanning_sbom/_index.md)
+The Dependency Scanning feature based on the Gemnasium analyzer is deprecated in GitLab 17.9 and reaches
+end of support in GitLab 18.0. It is replaced with [Dependency Scanning using SBOM](dependency_scanning_sbom/_index.md)
 and the [new Dependency Scanning analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning).
-For more information, see [epic 15961](https://gitlab.com/groups/gitlab-org/-/epics/15961).
+For more information, see [issue 501038](https://gitlab.com/gitlab-org/gitlab/-/issues/501308).
 
 {{< /alert >}}
 
@@ -1160,7 +1160,6 @@ To run dependency scanning in an offline environment you must have:
 - A GitLab Runner with the `docker` or `kubernetes` executor
 - Local copies of the dependency scanning analyzer images
 - Access to the [GitLab Advisory Database](https://gitlab.com/gitlab-org/security-products/gemnasium-db)
-- Access to the [Package Metadata Database](../../../topics/offline/quick_start_guide.md#enabling-the-package-metadata-database)
 
 ### Local copies of analyzer images
 
@@ -1170,12 +1169,12 @@ To use dependency scanning with all [supported languages and frameworks](#suppor
    your [local Docker container registry](../../packages/container_registry/_index.md):
 
    ```plaintext
-   registry.gitlab.com/security-products/gemnasium:6
-   registry.gitlab.com/security-products/gemnasium:6-fips
-   registry.gitlab.com/security-products/gemnasium-maven:6
-   registry.gitlab.com/security-products/gemnasium-maven:6-fips
-   registry.gitlab.com/security-products/gemnasium-python:6
-   registry.gitlab.com/security-products/gemnasium-python:6-fips
+   registry.gitlab.com/security-products/gemnasium:5
+   registry.gitlab.com/security-products/gemnasium:5-fips
+   registry.gitlab.com/security-products/gemnasium-maven:5
+   registry.gitlab.com/security-products/gemnasium-maven:5-fips
+   registry.gitlab.com/security-products/gemnasium-python:5
+   registry.gitlab.com/security-products/gemnasium-python:5-fips
    ```
 
    The process for importing Docker images into a local offline Docker registry depends on

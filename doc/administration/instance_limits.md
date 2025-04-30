@@ -288,7 +288,7 @@ can trigger for every updated merge request.
 
 To remove the limit so that any number of pipelines can trigger for a single Git push event,
 administrators can enable the `git_push_create_all_pipelines` [feature flag](feature_flags.md).
-Enabling this feature flag is not recommended because it can cause excessive load on the GitLab
+Enabling this feature flag is not recommended, as it can cause excessive load on the GitLab
 instance if too many changes are pushed at once and a flood of pipelines are created accidentally.
 
 ## Retention of activity history
@@ -694,7 +694,7 @@ To update the `default` plan of one of these limits on a GitLab Self-Managed ins
 Job artifacts defined with [`artifacts:reports`](../ci/yaml/_index.md#artifactsreports)
 that are uploaded by the runner are rejected if the file size exceeds the maximum
 file size limit. The limit is determined by comparing the project's
-[maximum artifact size setting](settings/continuous_integration.md#set-maximum-artifacts-size)
+[maximum artifact size setting](settings/continuous_integration.md#maximum-artifacts-size)
 with the instance limit for the given artifact type, and choosing the smaller value.
 
 Limits are set in megabytes, so the smallest possible value that can be defined is `1 MB`.
@@ -969,43 +969,6 @@ To set this limit to 100 KB on a GitLab Self-Managed instance, run the following
 Plan.default.actual_limits.update!(ci_job_annotations_size: 100.kilobytes)
 ```
 
-### Maximum database partition size for CI/CD tables
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189131) in GitLab 18.0.
-
-{{< /history >}}
-
-The maximum amount of disk space, in bytes, that can be used by a partition of a partitioned table,
-before new partitions are automatically created. Defaults to 100 GB.
-
-You can change this limit by using the [GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session).
-To change the limit, update `ci_partitions_size_limit` with the new value. For example, to set it to 20 GB:
-
-```ruby
-ApplicationSetting.update(ci_partitions_size_limit: 20.gigabytes)
-```
-
-### Maximum config value for automatic pipeline cleanup
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189191) in GitLab 18.0.
-
-{{< /history >}}
-
-Configures the upper limit for [CI/CD pipeline expiry time](../ci/pipelines/settings.md#automatic-pipeline-cleanup).
-Defaults to 1 year.
-
-You can change this limit by using the [GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session).
-To change the limit, update `ci_delete_pipelines_in_seconds_limit_human_readable` with the new value.
-For example, to set it to 3 years:
-
-```ruby
-ApplicationSetting.update(ci_delete_pipelines_in_seconds_limit_human_readable: '3 years')
-```
-
 ## Instance monitoring and metrics
 
 ### Limit inbound incident management alerts
@@ -1129,9 +1092,9 @@ Setting a limit helps reduce the memory usage of the indexing processes and
 the overall index size. This value defaults to `1024 KiB` (1 MiB) as any
 text files larger than this likely aren't meant to be read by humans.
 
-You must set a limit because unlimited file sizes aren't supported. Setting this
+You must set a limit, as unlimited file sizes aren't supported. Setting this
 value to be greater than the amount of memory on GitLab Sidekiq nodes causes
-the GitLab Sidekiq nodes to run out of memory because this amount of memory
+the GitLab Sidekiq nodes to run out of memory, as this amount of memory
 is pre-allocated during indexing.
 
 ### Maximum field length
@@ -1308,7 +1271,7 @@ In addition to application-based limits, GitLab.com is configured to use Cloudfl
 
 ## Container Repository tag deletion limit
 
-Container repository tags are in the container registry, so each tag deletion triggers network requests to the container registry. Because of this, we limit the number of tags that a single API call can delete to 20.
+Container repository tags are in the container registry and, as such, each tag deletion triggers network requests to the container registry. Because of this, we limit the number of tags that a single API call can delete to 20.
 
 ## Project-level Secure Files API limits
 
