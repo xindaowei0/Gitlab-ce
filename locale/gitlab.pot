@@ -3088,6 +3088,9 @@ msgstr ""
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
 msgstr ""
 
+msgid "AccessTokens|Forces new personal access tokens for service accounts to require an expiration dates. Changes will not affect existing token expiration dates. %{link_start}How will this affect expiration dates?%{link_end}"
+msgstr ""
+
 msgid "AccessTokens|Grant access to download Service Ping payload via API when authenticated as an admin user."
 msgstr ""
 
@@ -3178,6 +3181,9 @@ msgid "AccessTokens|Personal / project / group access token expiration"
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
+msgstr ""
+
+msgid "AccessTokens|Require expiration date for service accounts"
 msgstr ""
 
 msgid "AccessTokens|Revoke"
@@ -23820,6 +23826,9 @@ msgstr ""
 msgid "Enable or disable version check and Service Ping."
 msgstr ""
 
+msgid "Enable project and group access tokens"
+msgstr ""
+
 msgid "Enable rate limiting for requests to the specified paths"
 msgstr ""
 
@@ -29778,7 +29787,7 @@ msgstr ""
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr ""
 
-msgid "GroupSettings|Disable personal access tokens"
+msgid "GroupSettings|Disable personal access tokens for enterprise users"
 msgstr ""
 
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
@@ -29914,9 +29923,6 @@ msgid "GroupSettings|Select the project containing your custom Insights file."
 msgstr ""
 
 msgid "GroupSettings|Service access tokens expiration enforced setting was not saved"
-msgstr ""
-
-msgid "GroupSettings|Service account token expiration"
 msgstr ""
 
 msgid "GroupSettings|Set a size limit for all content in each Pages site in this group. %{link_start}Learn more.%{link_end}"
@@ -56323,9 +56329,6 @@ msgid "Service Desk Ticket"
 msgstr ""
 
 msgid "Service Desk allows people to create issues in your GitLab instance without their own user account. It provides a unique email address for end users to create issues in a project. Replies can be sent either through the GitLab interface or by email. End users only see threads through email."
-msgstr ""
-
-msgid "Service access token expiration"
 msgstr ""
 
 msgid "Service account"
