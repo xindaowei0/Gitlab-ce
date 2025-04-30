@@ -31,7 +31,6 @@ module ApplicationSettingImplementation
   ].freeze
 
   DEFAULT_MINIMUM_PASSWORD_LENGTH = 8
-  DEFAULT_NUMBER_OF_DAYS_BEFORE_REMOVAL = 7
 
   class_methods do
     def defaults # rubocop:disable Metrics/AbcSize
@@ -71,7 +70,6 @@ module ApplicationSettingImplementation
         default_projects_limit: Settings.gitlab['default_projects_limit'],
         default_snippet_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_syntax_highlighting_theme: 1,
-        deletion_adjourned_period: DEFAULT_NUMBER_OF_DAYS_BEFORE_REMOVAL,
         deny_all_requests_except_allowed: false,
         diff_max_patch_bytes: Gitlab::Git::Diff::DEFAULT_MAX_PATCH_BYTES,
         diff_max_files: Commit::DEFAULT_MAX_DIFF_FILES_SETTING,
@@ -282,7 +280,6 @@ module ApplicationSettingImplementation
         bulk_import_max_download_file_size: 5120,
         silent_admin_exports_enabled: false,
         allow_contribution_mapping_to_admins: false,
-        allow_bypass_placeholder_confirmation: false,
         allow_runner_registration_token: true,
         user_defaults_to_private_profile: false,
         projects_api_rate_limit_unauthenticated: 400,

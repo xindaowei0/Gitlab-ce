@@ -180,7 +180,7 @@
   cursor: help;
 }
 
-.issue-boards-content {
+.issue-boards-content:not(.breadcrumbs) {
   isolation: isolate;
 }
 

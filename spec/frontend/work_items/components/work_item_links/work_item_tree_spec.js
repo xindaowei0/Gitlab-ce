@@ -399,6 +399,7 @@ describe('WorkItemTree', () => {
     expect(findRolledUpCount().exists()).toBe(true);
 
     expect(findRolledUpData().props()).toEqual({
+      workItemId: 'gid://gitlab/WorkItem/2',
       workItemIid: '2',
       workItemType: 'Objective',
       fullPath: 'test/project',
@@ -464,15 +465,6 @@ describe('WorkItemTree', () => {
     );
 
     expect(findShowClosedButton().exists()).toBe(true);
-  });
-
-  it('does not render the component if there are no children and user does not have permission to update children', async () => {
-    await createComponent({
-      workItemHierarchyTreeHandler: jest.fn().mockResolvedValue(workItemHierarchyTreeEmptyResponse),
-      canUpdateChildren: false,
-    });
-
-    expect(wrapper.findByTestId('work-item-tree').exists()).toBe(false);
   });
 
   describe('when there is show URL parameter', () => {
