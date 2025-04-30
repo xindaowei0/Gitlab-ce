@@ -387,7 +387,7 @@ class Snippet < ApplicationRecord
   end
 
   def hidden_due_to_author_ban?
-    author.banned?
+    Feature.enabled?(:hide_snippets_of_banned_users) && author.banned?
   end
 end
 

@@ -1,15 +1,19 @@
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { mount } from '@vue/test-utils';
 import PackagesListLoader from '~/packages_and_registries/shared/components/packages_list_loader.vue';
 
 describe('PackagesListLoader', () => {
   let wrapper;
 
-  const createComponent = () => {
-    wrapper = mountExtended(PackagesListLoader);
+  const createComponent = (props = {}) => {
+    wrapper = mount(PackagesListLoader, {
+      propsData: {
+        ...props,
+      },
+    });
   };
 
-  const findDesktopShapes = () => wrapper.findByTestId('desktop-loader');
-  const findMobileShapes = () => wrapper.findByTestId('mobile-loader');
+  const findDesktopShapes = () => wrapper.find('[data-testid="desktop-loader"]');
+  const findMobileShapes = () => wrapper.find('[data-testid="mobile-loader"]');
 
   beforeEach(createComponent);
 
