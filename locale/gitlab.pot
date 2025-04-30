@@ -66761,10 +66761,16 @@ msgstr ""
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
+msgid "VirtualRegistry|Create registry"
+msgstr ""
+
 msgid "VirtualRegistry|Maven"
 msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registries"
+msgstr ""
+
+msgid "VirtualRegistry|Maven virtual registry was created"
 msgstr ""
 
 msgid "VirtualRegistry|New maven virtual registry"
@@ -66777,6 +66783,9 @@ msgid "VirtualRegistry|Upstreams"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registries"
+msgstr ""
+
+msgid "VirtualRegistry|Virtual registry"
 msgstr ""
 
 msgid "Visibility"
