@@ -28055,6 +28055,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="groupdependenciespackagemanagers"></a>`packageManagers` | [`[PackageManager!]`](#packagemanager) | Filter dependencies by package managers. |
 | <a id="groupdependenciessort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
 | <a id="groupdependenciessourcetypes"></a>`sourceTypes` | [`[SbomSourceType!]`](#sbomsourcetype) | Filter dependencies by source type. |
+| <a id="groupdependenciesversionnumbers"></a>`versionNumbers` | [`[String!]`](#string) | Filter dependencies by version numbers. |
 
 ##### `Group.dependencyAggregations`
 
@@ -28082,6 +28083,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="groupdependencyaggregationsprojectcountmin"></a>`projectCountMin` | [`Int`](#int) | Filter dependencies by minimum project count. |
 | <a id="groupdependencyaggregationssort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
 | <a id="groupdependencyaggregationssourcetypes"></a>`sourceTypes` | [`[SbomSourceType!]`](#sbomsourcetype) | Filter dependencies by source type. |
+| <a id="groupdependencyaggregationsversionnumbers"></a>`versionNumbers` | [`[String!]`](#string) | Filter dependencies by version numbers. |
 
 ##### `Group.descendantGroups`
 
@@ -35664,6 +35666,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="projectdependenciespackagemanagers"></a>`packageManagers` | [`[PackageManager!]`](#packagemanager) | Filter dependencies by package managers. |
 | <a id="projectdependenciessort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
 | <a id="projectdependenciessourcetypes"></a>`sourceTypes` | [`[SbomSourceType!]`](#sbomsourcetype) | Filter dependencies by source type. |
+| <a id="projectdependenciesversionnumbers"></a>`versionNumbers` | [`[String!]`](#string) | Filter dependencies by version numbers. |
 
 ##### `Project.dependencyPaths`
 
