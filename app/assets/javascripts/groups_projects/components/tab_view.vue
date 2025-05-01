@@ -1,5 +1,5 @@
 <script>
-import { GlLoadingIcon, GlKeysetPagination, GlPagination } from '@gitlab/ui';
+import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
 import { get } from 'lodash';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { __ } from '~/locale';
@@ -11,15 +11,12 @@ import { InternalEvents } from '~/tracking';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-  PAGINATION_TYPE_KEYSET,
-  PAGINATION_TYPE_OFFSET,
 } from '../constants';
 
 const trackingMixin = InternalEvents.mixin();
 
+// Will be made more generic to work with groups and projects in future commits
 export default {
-  PAGINATION_TYPE_KEYSET,
-  PAGINATION_TYPE_OFFSET,
   name: 'TabView',
   i18n: {
     errorMessage: __(
@@ -29,7 +26,6 @@ export default {
   components: {
     GlLoadingIcon,
     GlKeysetPagination,
-    GlPagination,
   },
   mixins: [trackingMixin],
   props: {
@@ -46,11 +42,6 @@ export default {
       type: String,
       required: false,
       default: null,
-    },
-    page: {
-      type: Number,
-      required: false,
-      default: 1,
     },
     sort: {
       type: String,
@@ -83,13 +74,6 @@ export default {
         return {};
       },
     },
-    paginationType: {
-      type: String,
-      required: true,
-      validator(value) {
-        return [PAGINATION_TYPE_KEYSET, PAGINATION_TYPE_OFFSET].includes(value);
-      },
-    },
   },
   data() {
     return {
@@ -104,8 +88,7 @@ export default {
           const { transformVariables } = this.tab;
 
           const variables = {
-            ...(this.paginationType === PAGINATION_TYPE_KEYSET ? this.keysetPagination : {}),
-            ...(this.paginationType === PAGINATION_TYPE_OFFSET ? this.offsetPagination : {}),
+            ...this.pagination,
             ...this.tab.variables,
             sort: this.sort,
             programmingLanguageName: this.programmingLanguageName,
@@ -126,9 +109,6 @@ export default {
             pageInfo,
           };
         },
-        result() {
-          this.$emit('query-complete');
-        },
         error(error) {
           createAlert({ message: this.$options.i18n.errorMessage, error, captureError: true });
         },
@@ -142,7 +122,7 @@ export default {
     pageInfo() {
       return this.items.pageInfo || {};
     },
-    keysetPagination() {
+    pagination() {
       if (!this.startCursor && !this.endCursor) {
         return {
           first: DEFAULT_PER_PAGE,
@@ -158,9 +138,6 @@ export default {
         last: this.startCursor && DEFAULT_PER_PAGE,
         before: this.startCursor,
       };
-    },
-    offsetPagination() {
-      return { page: this.page };
     },
     isLoading() {
       return this.$apollo.queries.items.loading;
@@ -208,19 +185,18 @@ export default {
     },
   },
   methods: {
-    async onRefetch() {
-      await this.apolloClient.clearStore();
+    onRefetch() {
+      this.apolloClient.resetStore();
       this.$apollo.queries.items.refetch();
-      this.$emit('refetch');
     },
-    onKeysetNext(endCursor) {
-      this.$emit('keyset-page-change', {
+    onNext(endCursor) {
+      this.$emit('page-change', {
         endCursor,
         startCursor: null,
       });
     },
-    onKeysetPrev(startCursor) {
-      this.$emit('keyset-page-change', {
+    onPrev(startCursor) {
+      this.$emit('page-change', {
         endCursor: null,
         startCursor,
       });
@@ -295,38 +271,6 @@ export default {
 
       this.trackEvent(this.eventTracking.clickStat, { label: stat });
     },
-    onOffsetInput(page) {
-      this.$emit('offset-page-change', page);
-    },
-    onClickAvatar() {
-      if (!this.eventTracking?.clickItemAfterFilter) {
-        return;
-      }
-
-      const activeFilters = Object.entries(this.filters).reduce((accumulator, [key, value]) => {
-        // Exclude filters that have no value.
-        if (!value) {
-          return accumulator;
-        }
-
-        if (key === this.filteredSearchTermKey) {
-          // For privacy reasons, don't keep track of user provided values
-          // eslint-disable-next-line @gitlab/require-i18n-strings
-          return { ...accumulator, search: 'user provided value' };
-        }
-
-        return { ...accumulator, [key]: value };
-      }, {});
-
-      if (!Object.keys(activeFilters).length) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.clickItemAfterFilter, {
-        label: this.tab.value,
-        property: JSON.stringify(activeFilters),
-      });
-    },
   },
 };
 </script>
@@ -342,24 +286,10 @@ export default {
       @hover-visibility="onHoverVisibility"
       @hover-stat="onHoverStat"
       @click-stat="onClickStat"
-      @click-avatar="onClickAvatar"
     />
-    <template v-if="paginationType === $options.PAGINATION_TYPE_OFFSET">
-      <div v-if="pageInfo.nextPage || pageInfo.previousPage" class="gl-mt-5">
-        <gl-pagination
-          :value="page"
-          :per-page="pageInfo.perPage"
-          :total-items="pageInfo.total"
-          align="center"
-          @input="onOffsetInput"
-        />
-      </div>
-    </template>
-    <template v-else-if="paginationType === $options.PAGINATION_TYPE_KEYSET">
-      <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-mt-5 gl-text-center">
-        <gl-keyset-pagination v-bind="pageInfo" @prev="onKeysetPrev" @next="onKeysetNext" />
-      </div>
-    </template>
+    <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-mt-5 gl-text-center">
+      <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
+    </div>
   </div>
   <component :is="tab.emptyStateComponent" v-else v-bind="emptyStateComponentProps" />
 </template>

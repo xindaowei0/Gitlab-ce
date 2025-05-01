@@ -88,21 +88,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    isBoard: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canAddDesign: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canUpdateDesign: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   apollo: {
     designCollection: {
@@ -227,14 +212,12 @@ export default {
       );
     },
     canUseRouter() {
-      return (
-        canRouterNav({
-          fullPath: this.fullPath,
-          webUrl: this.workItemWebUrl,
-          isGroup: this.isGroup,
-          issueAsWorkItem: this.issueAsWorkItem,
-        }) && !this.isBoard
-      );
+      return canRouterNav({
+        fullPath: this.fullPath,
+        webUrl: this.workItemWebUrl,
+        isGroup: this.isGroup,
+        issueAsWorkItem: this.issueAsWorkItem,
+      });
     },
   },
   methods: {
@@ -421,7 +404,7 @@ export default {
 
       <template #actions>
         <gl-button
-          v-if="isLatestVersion && canUpdateDesign"
+          v-if="isLatestVersion"
           category="tertiary"
           size="small"
           variant="link"
@@ -433,7 +416,7 @@ export default {
           {{ selectAllButtonText }}
         </gl-button>
         <archive-design-button
-          v-if="isLatestVersion && canUpdateDesign"
+          v-if="isLatestVersion"
           data-testid="archive-button"
           button-class="work-item-design-hidden-xs work-item-design-show-sm"
           :has-selected-designs="hasSelectedDesigns"
@@ -443,7 +426,7 @@ export default {
           {{ $options.i18n.archiveDesignText }}
         </archive-design-button>
         <archive-design-button
-          v-if="isLatestVersion && canUpdateDesign"
+          v-if="isLatestVersion"
           v-gl-tooltip.bottom
           data-testid="archive-button"
           button-class="work-item-design-hidden-sm"
@@ -455,7 +438,6 @@ export default {
           @archive-selected-designs="onArchiveDesign"
         />
         <gl-button
-          v-if="canAddDesign"
           size="small"
           data-testid="add-design"
           :disabled="isSaving"
@@ -472,7 +454,6 @@ export default {
           multiple
           @change="onDesignUploadChange"
         />
-        <router-view :key="$route.fullPath" :all-designs="designs" :all-versions="allVersions" />
       </template>
 
       <template #default>
@@ -483,8 +464,7 @@ export default {
         >
           {{ error || uploadError }}
         </gl-alert>
-        <component
-          :is="canAddDesign ? 'design-dropzone' : 'div'"
+        <design-dropzone
           show-upload-design-overlay
           validate-design-upload-on-dragover
           :accept-design-formats="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
@@ -526,7 +506,7 @@ export default {
               />
 
               <gl-form-checkbox
-                v-if="isLatestVersion && canUpdateDesign"
+                v-if="isLatestVersion"
                 :id="`design-checkbox-${design.id}`"
                 :name="design.filename"
                 :checked="isDesignSelected(design.filename)"
@@ -538,8 +518,9 @@ export default {
               />
             </li>
           </vue-draggable>
-        </component>
+        </design-dropzone>
       </template>
     </crud-component>
+    <router-view :key="$route.fullPath" :all-designs="designs" :all-versions="allVersions" />
   </div>
 </template>

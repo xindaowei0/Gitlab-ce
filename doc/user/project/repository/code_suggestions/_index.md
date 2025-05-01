@@ -81,7 +81,7 @@ To use Code Suggestions:
 1. When you receive a suggestion, you can do any of the following:
    - To accept a suggestion, press <kbd>Tab</kbd>.
    - To accept a partial suggestion, press either <kbd>Control</kbd>+<kbd>Right arrow</kbd> or <kbd>Command</kbd>+<kbd>Right arrow</kbd>.
-   - To reject a suggestion, press <kbd>Esc</kbd>. In Neovim, press <kbd>Control</kbd>+<kbd>E</kbd> to exit the menu.
+   - To reject a suggestion, press <kbd>Esc</kbd>.
    - To ignore a suggestion, keep typing as you usually would.
 
 ## View multiple code suggestions
@@ -98,10 +98,12 @@ might be available. To view all available suggestions:
 1. Hover over the code completion suggestion.
 1. Scroll through the alternatives. Either:
    - Use keyboard shortcuts:
-     - On a Mac, press <kbd>Option</kbd> + <kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Option</kbd> + <kbd>]</kbd> to view the next suggestion.
-     - On Windows, press <kbd>Alt</kbd> + <kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Alt</kbd> + <kbd>]</kbd> to view the next suggestion.
+     - On a Mac, press <kbd>Option</kbd> + <kbd>]</kbd> to view the
+       next suggestion, and <kbd>Option</kbd> + <kbd>&#91;</kbd> to view the previous
+       suggestions.
+     - On Windows, press <kbd>Alt</kbd> + <kbd>]</kbd> to view the
+       next suggestion, and <kbd>Alt</kbd> + <kbd>&#91;</kbd> to view the previous
+       suggestions.
    - On the dialog that's displayed, select the right or left arrow to see next or previous options.
 1. Press <kbd>Tab</kbd> to apply the suggestion you prefer.
 
@@ -164,7 +166,7 @@ Code Suggestions is aware of the context you're working in.
 | [Open tab files](#using-open-files-as-context) | Files open in tabs in your IDE. These files give GitLab Duo more information about the standards and practices in your code project. | Optional, but on by default. |
 | [Imported files](#using-imported-files-as-context) | Files imported in the current opened file. These imported files give GitLab Duo more information about the classes and methods used in the current file. | Optional and off by default. |
 
-Footnotes:
+**Footnotes:**
 
 1. Code completion is aware of all [supported languages](supported_extensions.md#supported-languages-by-ide).
    Code generation is aware of files in these languages only:
@@ -315,16 +317,16 @@ However, Code Suggestions might generate suggestions that are:
 - Potentially insecure.
 - Offensive or insensitive.
 
-When using Code Suggestions, code review best practices still apply.
+When using Code Suggestions, [code review best practice](../../../../development/code_review.md) still applies.
 
 ## How the prompt is built
 
 To learn about the code that builds the prompt, see these files:
 
-- Code generation:
+- **Code generation**:
   [`ee/lib/api/code_suggestions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/api/code_suggestions.rb#L76)
   in the `gitlab` repository.
-- Code completion:
+- **Code completion**:
   [`ai_gateway/code_suggestions/processing/completions.py`](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/fcb3f485a8f047a86a8166aad81f93b6d82106a7/ai_gateway/code_suggestions/processing/completions.py#L273)
   in the `modelops` repository.
 
@@ -336,15 +338,13 @@ Code Suggestions is powered by a generative AI model.
 - For code generation, algorithms or large code blocks might take more than five seconds to generate.
 
 Your personal access token enables a secure API connection to GitLab.com or to your GitLab instance.
-This API connection securely transmits a context window from your IDE/editor to the [GitLab AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The gateway calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
+This API connection securely transmits a context window from your IDE/editor to the [GitLab AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The [gateway](../../../../development/ai_architecture.md) calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
 
 ### Streaming
 
 Streaming of Code Generation responses is supported in JetBrains and Visual Studio, leading to
 perceived faster response times.
 Other supported IDEs will return the generated code in a single block.
-
-Streaming is not enabled for code completion.
 
 ### Direct and indirect connections
 

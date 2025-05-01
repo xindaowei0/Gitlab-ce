@@ -1,0 +1,11 @@
+---
+table_name: knowledge_graph_tasks
+classes:
+- KnowledgeGraph::Task
+feature_categories:
+- code_suggestions
+description: Represents a knowledge graph task
+introduced_by_url: TODO
+milestone: '18.0'
+gitlab_schema: gitlab_main_cell_local
+table_size: large

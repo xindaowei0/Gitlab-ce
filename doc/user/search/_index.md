@@ -25,17 +25,6 @@ For code search, GitLab uses these types in this order:
   or when you search against a non-default branch.
   This type does not support group or global search.
 
-## Available scopes
-
-Scopes describe the type of data you're searching.
-The following scopes are available for basic search:
-
-| Search level | Code | Comments | Commits | Epics | Issues | Merge requests | Milestones | Projects | Users | Wikis | Notes                                              |
-|--------------|:----:|:--------:|:-------:|:-----:|:------:|:--------------:|:----------:|:--------:|:-----:|:-----:|----------------------------------------------------|
-| Global       |      |          |         |       |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |       | An administrator can [disable global search scopes](#disable-global-search-scopes). |
-| Group        |      |          |         |   ✓   |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |       |                                                    |
-| Project      |  ✓   |    ✓     |    ✓    |       |   ✓    |       ✓        |     ✓      |          |   ✓   |   ✓   |                                                    |
-
 ## Specify a search type
 
 {{< history >}}
@@ -86,7 +75,7 @@ To restrict global search to authenticated users only:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
 1. Expand **Global search**
-1. Select **Restrict global search to authenticated users**.
+1. Select **Enable blocking of anonymous global search requests**.
 1. Select **Save changes**.
 
 ## Disable global search scopes

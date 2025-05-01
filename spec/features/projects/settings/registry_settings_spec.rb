@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failures,
+RSpec.describe 'Project > Settings > Packages and registries',
   feature_category: :container_registry do
   let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) { create(:project, namespace: user.namespace) }
@@ -358,7 +358,7 @@ RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failur
 
       visit_method
 
-      expect(page).to have_link('Learn more', href: help_page_href)
+      expect(page).to have_link('next-generation container registry', href: help_page_href)
     end
   end
 

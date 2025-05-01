@@ -360,7 +360,7 @@ database: gitlabhq_production
 ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Run incomplete database migrations
 
@@ -383,21 +383,20 @@ status in the output of the `sudo gitlab-rake db:migrate:status` command.
    ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Rebuild database indexes
 
-{{< history >}}
+{{< details >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/42705) in GitLab 13.5 [with a flag](../../administration/feature_flags.md) named `database_reindexing`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/3989) in GitLab 13.9.
-- [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188548) in GitLab 18.0.
+- Status: Experiment
 
-{{< /history >}}
+{{< /details >}}
 
 {{< alert type="warning" >}}
 
-Use with caution when running in a production environment, and run during off-peak times.
+This feature is experimental, and isn't enabled by default. Use caution when
+running in a production environment, and run during off-peak times.
 
 {{< /alert >}}
 
@@ -411,6 +410,7 @@ Prerequisites:
 
 - This feature requires PostgreSQL 12 or later.
 - These index types are **not supported**: expression indexes and indexes used for constraint exclusion.
+- Not enabled by default. A feature flag must be set for this task to work: `Feature.enable("database_reindexing")`
 
 ### Run reindexing
 
@@ -436,10 +436,10 @@ Then customize the configuration:
 
 ```ruby
 # Lower minimum index size to 100 MB (default is 1GB)
-Gitlab::Database::Reindexing.minimum_index_size!(100.megabytes)
+ApplicationSetting.current.update!(database_reindexing: { reindexing_minimum_index_size: 100.megabytes })
 
 # Change minimum bloat threshold to 30% (default is 20%, there is no benefit from setting it lower)
-Gitlab::Database::Reindexing.minimum_relative_bloat_size!(0.3)
+ApplicationSetting.current.update!(database_reindexing: { reindexing_minimum_relative_bloat_size: 0.3 })
 ```
 
 ### Automated reindexing

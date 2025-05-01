@@ -81,6 +81,8 @@ Details of each dependency are listed, sorted by decreasing severity of vulnerab
 | License (for projects only) | Links to dependency's software licenses. A warning badge that includes the number of vulnerabilities detected in the dependency. |
 | Projects (for groups only) | Links to the project with the dependency. If multiple projects have the same dependency, the total number of these projects is shown. To go to a project with this dependency, select the **Projects** number, then search for and select its name. The project search feature is supported only on groups that have up to 600 occurrences in their group hierarchy. |
 
+![Dependency list](img/dependency_list_v16_3.png)
+
 ## Filter dependency list
 
 {{< history >}}
@@ -155,6 +157,8 @@ The dependency path is only displayed for dependencies that have vulnerabilities
 
 {{< /alert >}}
 
+![Dependency path](img/yarn_dependency_path_v13_6.png)
+
 Dependency paths are supported for the following package managers:
 
 - [Conan](https://conan.io)
@@ -177,21 +181,16 @@ Dependency paths are supported for the following package managers only when usin
 If the [Dependency Scanning](../dependency_scanning/_index.md) CI job is configured,
 [discovered licenses](../../compliance/license_scanning_of_cyclonedx_files/_index.md) are displayed on this page.
 
-## Export
+## Download the dependency list
 
-You can export the dependency list in:
-
-- JSON
-- CSV
-- CycloneDX format (for projects only)
+You can download the full list of dependencies and their details in JSON, CSV, or CycloneDX format.
+The dependency list shows only the results of the last successful pipeline that ran on the default branch.
 
 To download the dependency list:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Secure > Dependency list**.
-1. Select **Export** and then select the file format.
-
-When the exported details are available, you'll receive an email. To download the exported details, select the link in the email.
+1. Select **Export**.
 
 ## Troubleshooting
 

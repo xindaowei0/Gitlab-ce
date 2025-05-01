@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import MockAdapter from 'axios-mock-adapter';
-import { GlLoadingIcon, GlKeysetPagination, GlPagination } from '@gitlab/ui';
+import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import starredProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/starred_projects.query.graphql.json';
 import inactiveProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/inactive_projects.query.graphql.json';
@@ -29,8 +29,6 @@ import { MEMBER_TAB as MEMBER_TAB_GROUPS } from '~/groups/your_work/constants';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-  PAGINATION_TYPE_KEYSET,
-  PAGINATION_TYPE_OFFSET,
 } from '~/groups_projects/constants';
 import { FILTERED_SEARCH_TERM_KEY } from '~/projects/filtered_search_and_sort/constants';
 import { ACCESS_LEVEL_OWNER_INTEGER, ACCESS_LEVEL_OWNER_STRING } from '~/access_level/constants';
@@ -69,9 +67,7 @@ describe('TabView', () => {
       clickStat: 'click_stat_on_your_work_projects',
       hoverStat: 'hover_stat_on_your_work_projects',
       hoverVisibility: 'hover_visibility_icon_on_your_work_projects',
-      clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
     },
-    paginationType: PAGINATION_TYPE_KEYSET,
   };
 
   const createComponent = ({ handlers = [], propsData = {} } = {}) => {
@@ -83,12 +79,11 @@ describe('TabView', () => {
     });
 
     apolloClient = mockApollo.defaultClient;
-    jest.spyOn(apolloClient, 'clearStore');
+    jest.spyOn(apolloClient, 'resetStore');
   };
 
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
-  const findKeysetPagination = () => wrapper.findComponent(GlKeysetPagination);
-  const findOffsetPagination = () => wrapper.findComponent(GlPagination);
+  const findPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findEmptyState = () => wrapper.findComponent(ProjectsListEmptyState);
 
   beforeEach(() => {
@@ -142,10 +137,6 @@ describe('TabView', () => {
           });
         });
 
-        it('emits query-complete event', () => {
-          expect(wrapper.emitted('query-complete')).toEqual([[]]);
-        });
-
         it('passes items to `ProjectsList` component', () => {
           expect(findProjectsList().props('items')).toEqual(formatProjects(expectedProjects));
         });
@@ -159,15 +150,9 @@ describe('TabView', () => {
             findProjectsList().vm.$emit('refetch');
           });
 
-          it('clears store and refetches list', async () => {
-            expect(apolloClient.clearStore).toHaveBeenCalled();
-            await waitForPromises();
+          it('resets store and refetches list', () => {
+            expect(apolloClient.resetStore).toHaveBeenCalled();
             expect(handler[1]).toHaveBeenCalledTimes(2);
-          });
-
-          it('emits refetch event', async () => {
-            await waitForPromises();
-            expect(wrapper.emitted('refetch')).toEqual([[]]);
           });
         });
       });
@@ -295,7 +280,7 @@ describe('TabView', () => {
     });
   });
 
-  describe('keyset pagination', () => {
+  describe('pagination', () => {
     const propsData = { tab: PERSONAL_TAB };
 
     describe('when there is one page of projects', () => {
@@ -310,7 +295,7 @@ describe('TabView', () => {
       });
 
       it('does not render pagination', () => {
-        expect(findKeysetPagination().exists()).toBe(false);
+        expect(findPagination().exists()).toBe(false);
       });
     });
 
@@ -338,16 +323,16 @@ describe('TabView', () => {
       });
 
       it('renders pagination', () => {
-        expect(findKeysetPagination().exists()).toBe(true);
+        expect(findPagination().exists()).toBe(true);
       });
 
       describe('when next button is clicked', () => {
         beforeEach(() => {
-          findKeysetPagination().vm.$emit('next', mockEndCursor);
+          findPagination().vm.$emit('next', mockEndCursor);
         });
 
-        it('emits `keyset-page-change` event', () => {
-          expect(wrapper.emitted('keyset-page-change')[0]).toEqual([
+        it('emits `page-change` event', () => {
+          expect(wrapper.emitted('page-change')[0]).toEqual([
             {
               endCursor: mockEndCursor,
               startCursor: null,
@@ -381,11 +366,11 @@ describe('TabView', () => {
 
       describe('when previous button is clicked', () => {
         beforeEach(() => {
-          findKeysetPagination().vm.$emit('prev', mockStartCursor);
+          findPagination().vm.$emit('prev', mockStartCursor);
         });
 
-        it('emits `keyset-page-change` event', () => {
-          expect(wrapper.emitted('keyset-page-change')[0]).toEqual([
+        it('emits `page-change` event', () => {
+          expect(wrapper.emitted('page-change')[0]).toEqual([
             {
               endCursor: null,
               startCursor: mockStartCursor,
@@ -414,84 +399,6 @@ describe('TabView', () => {
             programmingLanguageName: 'CoffeeScript',
             minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
           });
-        });
-      });
-    });
-  });
-
-  describe('offset pagination', () => {
-    const propsData = { tab: MEMBER_TAB_GROUPS, paginationType: PAGINATION_TYPE_OFFSET };
-
-    describe('when there is one page', () => {
-      beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse, {
-          'x-per-page': 10,
-          'x-page': 1,
-          'x-total': 9,
-          'x-total-pages': 1,
-          'x-next-page': null,
-          'x-prev-page': null,
-        });
-        createComponent({
-          propsData,
-        });
-        await waitForPromises();
-      });
-
-      it('does not render pagination', () => {
-        expect(findOffsetPagination().exists()).toBe(false);
-      });
-    });
-
-    describe('when there are multiple pages', () => {
-      beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse, {
-          'x-per-page': 10,
-          'x-page': 2,
-          'x-total': 21,
-          'x-total-pages': 3,
-          'x-next-page': 3,
-          'x-prev-page': 1,
-        });
-
-        createComponent({
-          propsData,
-        });
-        await waitForPromises();
-      });
-
-      it('renders pagination', () => {
-        expect(findOffsetPagination().exists()).toBe(true);
-      });
-
-      describe('when next button is clicked', () => {
-        beforeEach(() => {
-          findOffsetPagination().vm.$emit('input', 3);
-        });
-
-        it('emits `offset-page-change` event', () => {
-          expect(wrapper.emitted('offset-page-change')[0]).toEqual([3]);
-        });
-      });
-
-      describe('when previous button is clicked', () => {
-        beforeEach(() => {
-          findOffsetPagination().vm.$emit('input', 1);
-        });
-
-        it('emits `offset-page-change` event', () => {
-          expect(wrapper.emitted('offset-page-change')[0]).toEqual([1]);
-        });
-      });
-
-      describe('when `page` prop is changed', () => {
-        beforeEach(async () => {
-          wrapper.setProps({ page: 3 });
-          await waitForPromises();
-        });
-
-        it('calls API with page argument', () => {
-          expect(mockAxios.history.get[1].params.page).toBe(3);
         });
       });
     });
@@ -585,27 +492,6 @@ describe('TabView', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           defaultPropsData.eventTracking.clickStat,
           { label: 'stars-count' },
-          undefined,
-        );
-      });
-    });
-
-    describe('when avatar is clicked', () => {
-      beforeEach(() => {
-        findProjectsList().vm.$emit('click-avatar');
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          defaultPropsData.eventTracking.clickItemAfterFilter,
-          {
-            label: PERSONAL_TAB.value,
-            property: JSON.stringify({
-              search: 'user provided value',
-              language: '8',
-              min_access_level: 50,
-            }),
-          },
           undefined,
         );
       });

@@ -992,7 +992,6 @@ Supported attributes:
 |:---------------------|:-------|:---------|:------------|
 | `emoji`              | string | no       | Name of the emoji to use as status. If omitted `speech_balloon` is used. Emoji name can be one of the specified names in the [Gemojione index](https://github.com/bonusly/gemojione/blob/master/config/index.json). |
 | `message`            | string | no       | Message to set as a status. It can also contain emoji codes. Cannot exceed 100 characters. |
-| `availability`       | string | no       | The availability of the user. Possible values: `busy` and `not_set`. |
 | `clear_status_after` | string | no       | Automatically clean up the status after a given time interval, allowed values: `30_minutes`, `3_hours`, `8_hours`, `1_day`, `3_days`, `7_days`, `30_days` |
 
 Difference between `PUT` and `PATCH`:
@@ -1004,7 +1003,7 @@ Example request:
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --data "clear_status_after=1_day" --data "emoji=coffee" \
-     --data "message=I crave coffee" --data "availability=busy" "https://gitlab.example.com/api/v4/user/status"
+     --data "message=I crave coffee" "https://gitlab.example.com/api/v4/user/status"
 ```
 
 Example response:
@@ -1012,7 +1011,6 @@ Example response:
 ```json
 {
   "emoji":"coffee",
-  "availability":"busy",
   "message":"I crave coffee",
   "message_html": "I crave coffee",
   "clear_status_at":"2021-02-15T10:49:01.311Z"
@@ -1586,48 +1584,3 @@ Supported attributes:
 | Attribute              | Type     | Required | Description |
 |:-----------------------|:---------|:---------|:------------|
 | `id`             | integer   | yes       | ID of user account |
-
-## Revoke a Support PIN for a user
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187657)
-in GitLab 17.11.
-
-{{< /history >}}
-
-Revokes a Support PIN for the specified user before its natural expiration.
-This immediately expires and removes the PIN.
-
-Prerequisites:
-
-- You must be an administrator.
-
-```plaintext
-POST /users/:id/support_pin/revoke
-```
-
-Example request:
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/1234/support_pin/revoke"
-```
-
-Example response:
-
-If successful, returns `202 Accepted`.
-
-Supported attributes:
-
-| Attribute    | Type      | Required | Description         |
-|:-------------|:----------|:---------|:--------------------|
-| `id`         | integer   | yes      | ID of a user  |

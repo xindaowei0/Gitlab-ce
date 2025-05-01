@@ -193,8 +193,8 @@ class TodoService
   #
   #   * Mark all outstanding todos on this MR for the current user as done
   #
-  def new_review(merge_request, current_user)
-    resolve_todos_for_target(merge_request, current_user)
+  def new_review(review, current_user)
+    resolve_todos_for_target(review.merge_request, current_user)
   end
 
   # When user marks a target as todo
@@ -338,13 +338,12 @@ class TodoService
     ).distinct_user_ids
   end
 
-  def bulk_insert_todos(users, attributes, &attribute_merger)
+  def bulk_insert_todos(users, attributes)
     todos_ids = []
-    attribute_merger ||= ->(user, attrs) { attrs.merge(user_id: user.id) }
 
     users.each_slice(BATCH_SIZE) do |users_batch|
       todos_attributes = users_batch.map do |user|
-        Todo.new(attribute_merger.call(user, attributes)).attributes.except('id', 'created_at', 'updated_at')
+        Todo.new(attributes.merge(user_id: user.id)).attributes.except('id', 'created_at', 'updated_at')
       end
 
       todos_ids += Todo.insert_all(todos_attributes, returning: :id).rows.flatten unless todos_attributes.blank?
