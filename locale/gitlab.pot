@@ -22505,6 +22505,12 @@ msgstr ""
 msgid "Disable group runners"
 msgstr ""
 
+msgid "Disable inviting new members to group"
+msgstr ""
+
+msgid "Disable inviting new members to group by group owners"
+msgstr ""
+
 msgid "Disable password authentication for users with an SSO identity"
 msgstr ""
 
