@@ -18,6 +18,7 @@ import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.
 import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_change_type_modal.vue';
 import MoveWorkItemModal from '~/work_items/components/move_work_item_modal.vue';
 import {
+  NAME_TO_TEXT_LOWERCASE_MAP,
   STATE_OPEN,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
@@ -551,13 +552,13 @@ describe('WorkItemActions component', () => {
   });
 
   describe('copy email address action', () => {
-    it.each(['key result', 'objective'])(
+    it.each([WORK_ITEM_TYPE_NAME_KEY_RESULT, WORK_ITEM_TYPE_NAME_OBJECTIVE])(
       'renders correct button name when work item is %s',
       (workItemType) => {
         createComponent({ workItemType });
 
         expect(findCopyCreateNoteEmailButton().text()).toEqual(
-          `Copy ${workItemType} email address`,
+          `Copy ${NAME_TO_TEXT_LOWERCASE_MAP[workItemType]} email address`,
         );
       },
     );
