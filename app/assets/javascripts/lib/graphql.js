@@ -15,6 +15,7 @@ import { getPersistLink } from './apollo/persist_link';
 import { persistenceMapper } from './apollo/persistence_mapper';
 import { sentryBreadcrumbLink } from './apollo/sentry_breadcrumb_link';
 import { correlationIdLink } from './apollo/correlation_id_link';
+import { createFragmentFilterLink } from './apollo/multiversion_link';
 
 export const ERROR_POLICY_ALL = 'all';
 export const ERROR_POLICY_NONE = 'none';
@@ -262,9 +263,12 @@ function createApolloClient(resolvers = {}, config = {}) {
 
   const persistLink = getPersistLink();
 
+  const isNewBackendAvailable = false; // TODO: Replace with actual logic to determine if the new backend is deployed
+  const multiversionLink = createFragmentFilterLink(isNewBackendAvailable);
+
   const appLink = ApolloLink.split(
     hasSubscriptionOperation,
-    new ActionCableLink(),
+    ApolloLink.from([multiversionLink, new ActionCableLink()]),
     ApolloLink.from(
       [
         getSuppressNetworkErrorsDuringNavigationLink(),
@@ -276,6 +280,7 @@ function createApolloClient(resolvers = {}, config = {}) {
         new StartupJSLink(),
         apolloCaptchaLink,
         persistLink,
+        multiversionLink,
         uploadsLink,
         requestLink,
       ].filter(Boolean),
