@@ -81,10 +81,10 @@ describe('PipelinesDashboardClickhouseFilters', () => {
         'Parent Pipeline',
         'On-Demand DAST Scan',
         'On-Demand DAST Validation',
-        'Scheduled Scan Execution Policy',
+        'Security Orchestration Policy',
         'Container Registry Push',
         'Duo Workflow',
-        'Scheduled Pipeline Execution Policy',
+        'Pipeline Execution Policy Schedule',
         'Unknown',
       ]);
     });

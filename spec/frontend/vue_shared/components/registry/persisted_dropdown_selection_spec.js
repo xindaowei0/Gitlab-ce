@@ -1,11 +1,10 @@
-import { GlFormRadioGroup, GlFormRadio } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlListboxItem } from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import component from '~/vue_shared/components/registry/persisted_radio_group.vue';
+import component from '~/vue_shared/components/registry/persisted_dropdown_selection.vue';
 
-describe('Persisted radio group', () => {
+describe('Persisted dropdown selection', () => {
   let wrapper;
 
   const defaultProps = {
@@ -14,11 +13,10 @@ describe('Persisted radio group', () => {
       { value: 'maven', label: 'Maven' },
       { value: 'gradle', label: 'Gradle' },
     ],
-    label: 'Installation method',
   };
 
   function createComponent({ props = {}, data = {} } = {}) {
-    wrapper = shallowMountExtended(component, {
+    wrapper = mount(component, {
       propsData: {
         ...defaultProps,
         ...props,
@@ -26,15 +24,14 @@ describe('Persisted radio group', () => {
       data() {
         return data;
       },
-      stubs: {
-        GlFormRadioGroup,
-      },
     });
   }
 
   const findLocalStorageSync = () => wrapper.findComponent(LocalStorageSync);
-  const findGlFormRadioGroup = () => wrapper.findComponent(GlFormRadioGroup);
-  const findGlFormRadios = () => wrapper.findAllComponents(GlFormRadio);
+  const findGlCollapsibleListbox = () => wrapper.findComponent(GlCollapsibleListbox);
+  const findGlListboxItems = () => wrapper.findAllComponents(GlListboxItem);
+  const findGlListboxToggleText = () =>
+    findGlCollapsibleListbox().find('.gl-new-dropdown-button-text');
 
   describe('local storage sync', () => {
     it('uses the local storage sync component with the correct props', () => {
@@ -64,31 +61,47 @@ describe('Persisted radio group', () => {
     });
   });
 
-  describe('radio group', () => {
-    it('has a radio group component', () => {
+  describe('dropdown', () => {
+    it('has a dropdown component', () => {
       createComponent();
 
-      expect(findGlFormRadioGroup().exists()).toBe(true);
+      expect(findGlCollapsibleListbox().exists()).toBe(true);
     });
 
-    describe('Options', () => {
+    describe('dropdown text', () => {
+      it('when no selection shows the first', () => {
+        createComponent();
+
+        expect(findGlListboxToggleText().text()).toBe('Maven');
+      });
+
+      it('when an option is selected, shows that option label', async () => {
+        createComponent();
+        findGlCollapsibleListbox().vm.$emit('select', defaultProps.options[1].value);
+        await nextTick();
+
+        expect(findGlListboxToggleText().text()).toBe('Gradle');
+      });
+    });
+
+    describe('dropdown items', () => {
       it('has one item for each option', () => {
         createComponent();
 
-        expect(findGlFormRadios().length).toEqual(defaultProps.options.length);
+        expect(findGlListboxItems()).toHaveLength(defaultProps.options.length);
       });
 
       it('on click updates the data and emits event', async () => {
         createComponent();
-
-        expect(findGlFormRadioGroup().attributes('checked')).toEqual('maven');
-
         const selectedItem = 'gradle';
-        findGlFormRadioGroup().vm.$emit('change', selectedItem);
+
+        expect(findGlCollapsibleListbox().props('selected')).toBe('maven');
+
+        findGlCollapsibleListbox().vm.$emit('select', selectedItem);
         await nextTick();
 
         expect(wrapper.emitted('change').at(-1)).toStrictEqual([selectedItem]);
-        expect(findGlFormRadioGroup().attributes('checked')).toEqual(selectedItem);
+        expect(findGlCollapsibleListbox().props('selected')).toBe(selectedItem);
       });
     });
   });

@@ -16,6 +16,7 @@ import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { fetchPolicies } from '~/lib/graphql';
 import { s__, sprintf } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
@@ -35,7 +36,7 @@ import {
   I18N_WORK_ITEM_ERROR_CREATING,
   sprintfWorkItem,
   i18n,
-  NAME_TO_TEXT_LOWERCASE_MAP,
+  NAME_TO_LOWERCASE_TEXT_MAP,
   NAME_TO_TEXT_MAP,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
@@ -192,9 +193,9 @@ export default {
   data() {
     return {
       isTitleValid: true,
+      workItemTitle: this.title || '',
       isConfidential: false,
       isRelatedToItem: true,
-      localTitle: this.title || '',
       error: null,
       workItemTypes: [],
       selectedProjectFullPath: this.initialSelectedProject(),
@@ -224,6 +225,11 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
+        const title = data?.workspace?.workItem?.title;
+
+        if (this.isTitleFilled(title)) {
+          this.updateTitle(title);
+        }
         return data?.workspace?.workItem ?? {};
       },
       result() {
@@ -236,6 +242,9 @@ export default {
     workItemTypes: {
       query() {
         return namespaceWorkItemTypesQuery;
+      },
+      fetchPolicy() {
+        return this.workItemTypeName ? fetchPolicies.CACHE_ONLY : fetchPolicies.CACHE_FIRST;
       },
       variables() {
         return {
@@ -314,7 +323,7 @@ export default {
       return getDisplayReference(this.selectedProjectFullPath, this.relatedItem.reference);
     },
     relatedItemType() {
-      return NAME_TO_TEXT_LOWERCASE_MAP[this.relatedItem?.type];
+      return NAME_TO_LOWERCASE_TEXT_MAP[this.relatedItem?.type];
     },
     workItemAssignees() {
       return findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem);
@@ -451,9 +460,6 @@ export default {
       const healthStatusWidget = findWidget(WIDGET_TYPE_HEALTH_STATUS, this.workItem);
       return healthStatusWidget?.healthStatus || null;
     },
-    workItemTitle() {
-      return this.localTitle || this.workItem?.title || this.title;
-    },
     workItemDescription() {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
       return descriptionWidget?.description || this.description;
@@ -489,7 +495,7 @@ export default {
           ? this.$options.i18n.resolveOneThreadText
           : this.$options.i18n.resolveAllThreadsText;
       return sprintf(warning, {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
+        workItemType: this.selectedWorkItemTypeName,
       });
     },
     isFormFilled() {
@@ -570,6 +576,13 @@ export default {
         this.createWorkItem();
       }
     },
+    isTitleFilled(newValue) {
+      const title = newValue ?? this.workItemTitle;
+      return Boolean(String(title).trim());
+    },
+    updateTitle(newValue) {
+      this.workItemTitle = newValue;
+    },
     validateAllowedParentTypes(selectedWorkItemType) {
       return (
         this.workItemTypes
@@ -583,8 +596,8 @@ export default {
         this.selectedWorkItemType?.widgetDefinitions?.flatMap((i) => i.type) || [];
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
-    validate() {
-      this.isTitleValid = Boolean(String(this.workItemTitle).trim());
+    validate(newValue) {
+      this.isTitleValid = this.isTitleFilled(newValue);
     },
     setNumberOfDiscussionsResolved() {
       if (this.discussionToResolve || this.mergeRequestToResolveDiscussionsOf) {
@@ -594,7 +607,7 @@ export default {
     },
     async updateDraftData(type, value) {
       if (type === 'title') {
-        this.localTitle = value;
+        this.workItemTitle = value;
       }
 
       try {
