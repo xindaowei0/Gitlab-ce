@@ -51,7 +51,10 @@ module Integrations
         attributes = data_fields_hash(:create)
 
         items_to_insert = integration_ids.map do |id|
-          attributes.merge(integration_fk_name => id)
+          attributes.merge(
+            integration_fk_name => id,
+            "#{association}_id" => Integration.find_by_id(id).public_send(:"#{association}_id") # rubocop:disable GitlabSecurity/PublicSend -- intentional meta programming
+          )
         end
 
         bulk_insert_new(model, items_to_insert)
