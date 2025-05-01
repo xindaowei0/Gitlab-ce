@@ -14,7 +14,7 @@ import {
   WIDGET_TYPE_HIERARCHY,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   DETAIL_VIEW_QUERY_PARAM_NAME,
-  NAME_TO_TEXT_LOWERCASE_MAP,
+  NAME_TO_LOWERCASE_TEXT_MAP,
   NAME_TO_TEXT_MAP,
 } from '../../constants';
 import {
@@ -282,9 +282,6 @@ export default {
         '!gl-px-3 gl-pb-3 gl-pt-2': !this.hasAllChildItemsHidden,
       };
     },
-    shouldShowTreeWidget() {
-      return this.children.length > 0 || this.canUpdateChildren;
-    },
   },
   watch: {
     'workItem.id': {
@@ -308,7 +305,7 @@ export default {
   },
   methods: {
     genericActionItems(workItemType) {
-      const workItemName = NAME_TO_TEXT_LOWERCASE_MAP[workItemType];
+      const workItemName = NAME_TO_LOWERCASE_TEXT_MAP[workItemType];
       return [
         {
           title: sprintf(s__('WorkItem|New %{workItemName}'), { workItemName }),
@@ -387,7 +384,6 @@ export default {
 
 <template>
   <crud-component
-    v-if="shouldShowTreeWidget"
     ref="workItemTree"
     :title="s__('WorkItem|Child items')"
     :anchor-id="widgetName"

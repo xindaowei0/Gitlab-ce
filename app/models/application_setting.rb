@@ -441,10 +441,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :allowed_key_types, presence: true
 
-  validates :deletion_adjourned_period,
-    presence: true,
-    numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 90 }
-
   validates_each :restricted_visibility_levels do |record, attr, value|
     value&.each do |level|
       unless Gitlab::VisibilityLevel.options.value?(level)
@@ -1167,18 +1163,6 @@ class ApplicationSetting < ApplicationRecord
   def ci_delete_pipelines_in_seconds_limit_human_readable_long
     value = ci_delete_pipelines_in_seconds_limit
     ChronicDuration.output(value, format: :long) if value
-  end
-
-  def allow_user_remember_me?
-    return false if session_expire_from_init_enabled?
-
-    remember_me_enabled?
-  end
-
-  # check the model first, as this will be false on most instances
-  # only check Redis / FF if setting is enabled
-  def session_expire_from_init_enabled?
-    session_expire_from_init? && Feature.enabled?(:session_expire_from_init, :instance)
   end
 
   private

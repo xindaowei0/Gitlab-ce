@@ -50,11 +50,6 @@ export default {
       required: false,
       default: false,
     },
-    fixed: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
     loading: {
       type: Boolean,
       required: false,
@@ -129,10 +124,10 @@ export default {
       :items="runners"
       :fields="fields"
       :tbody-tr-attr="runnerTrAttr"
-      :fixed="fixed"
       data-testid="runner-list"
       stacked="md"
       primary-key="id"
+      fixed
     >
       <template #head(checkbox)>
         <runner-bulk-delete-checkbox :runners="runners" />
