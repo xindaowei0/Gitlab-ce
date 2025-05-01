@@ -8,8 +8,7 @@ import {
   GlTooltipDirective,
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters, mapState as mapVuexState } from 'vuex';
-import { mapState } from 'pinia';
+import { mapGetters, mapState } from 'vuex';
 import { __ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -25,10 +24,8 @@ import DiscussionCounter from '~/notes/components/discussion_counter.vue';
 import TodoWidget from '~/sidebar/components/todo_toggle/sidebar_todo_widget.vue';
 import SubscriptionsWidget from '~/sidebar/components/subscriptions/sidebar_subscriptions_widget.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
-import { badgeState } from '~/merge_requests/badge_state';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
 import titleSubscription from '../queries/title.subscription.graphql';
+import { badgeState } from './merge_request_header.vue';
 
 export default {
   TYPE_MERGE_REQUEST,
@@ -56,7 +53,6 @@ export default {
     },
   },
   components: {
-    SubmitReviewButton,
     GlIntersectionObserver,
     GlLink,
     GlSprintf,
@@ -101,11 +97,11 @@ export default {
     };
   },
   computed: {
-    ...mapVuexGetters(['getNoteableData', 'discussionTabCounter']),
-    ...mapVuexState({
+    ...mapGetters(['getNoteableData', 'discussionTabCounter']),
+    ...mapState({
+      activeTab: (state) => state.page.activeTab,
       doneFetchingBatchDiscussions: (state) => state.notes.doneFetchingBatchDiscussions,
     }),
-    ...mapState(useMrNotes, ['activeTab']),
     badgeState() {
       return badgeState;
     },
@@ -275,7 +271,6 @@ export default {
                 issuable-type="merge_request"
               />
             </div>
-            <submit-review-button v-if="glFeatures.improvedReviewExperience" class="gl-ml-3" />
           </div>
         </div>
       </div>

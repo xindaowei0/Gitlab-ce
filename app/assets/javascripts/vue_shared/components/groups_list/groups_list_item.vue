@@ -2,47 +2,35 @@
 import { GlIcon, GlBadge, GlTooltipDirective } from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
 
-import { createAlert } from '~/alert';
-import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
-import axios from '~/lib/utils/axios_utils';
+import GroupListItemDeleteModal from 'ee_else_ce/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import { VISIBILITY_TYPE_ICON, GROUP_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { __ } from '~/locale';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
-import {
-  ACTION_EDIT,
-  ACTION_DELETE,
-  ACTION_LEAVE,
-} from '~/vue_shared/components/list_actions/constants';
+import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
 import ListItemStat from '~/vue_shared/components/resource_lists/list_item_stat.vue';
-import { renderDeleteSuccessToast, deleteParams } from '~/vue_shared/components/groups_list/utils';
-import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import GroupListItemPreventDeleteModal from './group_list_item_prevent_delete_modal.vue';
-import GroupListItemInactiveBadge from './group_list_item_inactive_badge.vue';
 
 export default {
   i18n: {
     subgroups: __('Subgroups'),
     projects: __('Projects'),
     directMembers: __('Direct members'),
-    deleteErrorMessage: __(
-      'An error occurred deleting the group. Please refresh the page to try again.',
-    ),
   },
   components: {
     ListItem,
     ListItemStat,
     GlIcon,
     GlBadge,
-    GroupListItemLeaveModal,
     GroupListItemPreventDeleteModal,
     GroupListItemDeleteModal,
-    GroupListItemInactiveBadge,
+    GroupListItemInactiveBadge: () =>
+      import('ee_component/vue_shared/components/groups_list/group_list_item_inactive_badge.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -74,8 +62,6 @@ export default {
   data() {
     return {
       isDeleteModalVisible: false,
-      isDeleteModalLoading: false,
-      isLeaveModalVisible: false,
       modalId: uniqueId('groups-list-item-modal-id-'),
     };
   },
@@ -118,48 +104,21 @@ export default {
         [ACTION_DELETE]: {
           action: this.onActionDelete,
         },
-        [ACTION_LEAVE]: {
-          action: this.onActionLeave,
-        },
       };
     },
     hasActionDelete() {
       return this.group.availableActions?.includes(ACTION_DELETE);
     },
-    hasActionLeave() {
-      return this.group.availableActions?.includes(ACTION_LEAVE);
-    },
-    hasFooterAction() {
-      return this.hasActionDelete || this.hasActionLeave;
+    isActionDeleteLoading() {
+      return this.group.actionLoadingStates?.[ACTION_DELETE];
     },
   },
   methods: {
     onActionDelete() {
       this.isDeleteModalVisible = true;
     },
-    onDeleteModalChange(isVisible) {
+    onModalChange(isVisible) {
       this.isDeleteModalVisible = isVisible;
-    },
-    async onDeleteModalConfirm() {
-      this.isDeleteModalLoading = true;
-
-      try {
-        await axios.delete(`/${this.group.fullPath}`, {
-          params: deleteParams(this.group),
-        });
-        this.refetch();
-        renderDeleteSuccessToast(this.group);
-      } catch (error) {
-        createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
-      } finally {
-        this.isDeleteModalLoading = false;
-      }
-    },
-    onActionLeave() {
-      this.isLeaveModalVisible = true;
-    },
-    refetch() {
-      this.$emit('refetch');
     },
   },
 };
@@ -211,34 +170,24 @@ export default {
       />
     </template>
 
-    <template v-if="hasFooterAction" #footer>
-      <template v-if="hasActionDelete">
-        <group-list-item-prevent-delete-modal
-          v-if="group.isLinkedToSubscription"
-          :visible="isDeleteModalVisible"
-          :modal-id="modalId"
-          @change="onDeleteModalChange"
-        />
-        <group-list-item-delete-modal
-          v-else
-          :visible="isDeleteModalVisible"
-          :modal-id="modalId"
-          :phrase="group.fullName"
-          :confirm-loading="isDeleteModalLoading"
-          :group="group"
-          @confirm.prevent="onDeleteModalConfirm"
-          @change="onDeleteModalChange"
-        />
-      </template>
-
-      <template v-if="hasActionLeave">
-        <group-list-item-leave-modal
-          v-model="isLeaveModalVisible"
-          :modal-id="modalId"
-          :group="group"
-          @success="refetch"
-        />
-      </template>
+    <template v-if="hasActionDelete" #footer>
+      <group-list-item-prevent-delete-modal
+        v-if="group.isLinkedToSubscription"
+        :visible="isDeleteModalVisible"
+        :modal-id="modalId"
+        :group="group"
+        @change="onModalChange"
+      />
+      <group-list-item-delete-modal
+        v-else
+        :visible="isDeleteModalVisible"
+        :modal-id="modalId"
+        :phrase="group.fullName"
+        :confirm-loading="isActionDeleteLoading"
+        :group="group"
+        @confirm.prevent="$emit('delete', group)"
+        @change="onModalChange"
+      />
     </template>
 
     <template #children>

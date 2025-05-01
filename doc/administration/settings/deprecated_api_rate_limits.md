@@ -23,7 +23,7 @@ switch to the alternatives.
 Not all deprecated API endpoints are included in this rate limit - just those
 that might have a performance impact:
 
-- [`GET /groups/:id`](../../api/groups.md#get-a-single-group) without the `with_projects=0` query parameter.
+- [`GET /groups/:id`](../../api/groups.md#get-a-single-group) **without** the `with_projects=0` query parameter.
 
 ## Define Deprecated API rate limits
 
@@ -54,4 +54,4 @@ To override the general user and IP rate limits for requests to deprecated API e
 ## Related topics
 
 - [Rate limits](../../security/rate_limits.md)
-- [User and IP rate limits](user_and_ip_rate_limits.md)
+- [User and IP rate limits](../settings/user_and_ip_rate_limits.md)

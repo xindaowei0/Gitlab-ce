@@ -119,7 +119,7 @@ export default {
       const { timeSpentTo } = this;
 
       if (timeSpentTo) {
-        timeSpentTo.setHours(23, 59, 59, 999);
+        timeSpentTo.setDate(timeSpentTo.getDate() + 1);
       }
 
       this.queryVariables = {

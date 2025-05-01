@@ -3,9 +3,9 @@ import { mount, shallowMount } from '@vue/test-utils';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import Vue, { nextTick } from 'vue';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import VueApollo from 'vue-apollo';
-import axios from '~/lib/utils/axios_utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
@@ -21,7 +21,7 @@ import SourceViewer from '~/vue_shared/components/source_viewer/source_viewer.vu
 import TooLargeViewer from '~/repository/components/blob_viewers/too_large_viewer.vue';
 import LfsViewer from '~/repository/components/blob_viewers/lfs_viewer.vue';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
+import projectInfoQuery from '~/repository/queries/project_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
 import getRefMixin from '~/repository/mixins/get_ref';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -36,14 +36,12 @@ import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constant
 import {
   simpleViewerMock,
   richViewerMock,
+  projectMock,
   userPermissionsMock,
   propsMock,
   axiosMockResponse,
   FILE_SIZE_3MB,
-  projectMock,
-  getProjectMockWithOverrides,
-} from 'ee_else_ce_jest/repository/mock_data';
-import { mockTracking } from 'helpers/tracking_helper';
+} from '../mock_data';
 
 jest.mock('~/repository/components/blob_viewers');
 jest.mock('~/lib/utils/url_utility');
@@ -54,7 +52,6 @@ jest.mock('~/alert');
 let wrapper;
 let blobInfoMockResolver;
 let projectInfoMockResolver;
-let trackingSpy;
 
 Vue.use(Vuex);
 
@@ -97,14 +94,15 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
     },
   };
 
-  const projectInfo = getProjectMockWithOverrides({
-    userPermissionsOverride: {
+  const projectInfo = {
+    ...projectMock,
+    userPermissions: {
       pushCode,
       forkProject,
       downloadCode,
       createMergeRequestIn,
     },
-  });
+  };
 
   projectInfoMockResolver = jest.fn().mockResolvedValue({
     data: { project: projectInfo },
@@ -137,7 +135,6 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
       },
     }),
   );
-  trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
 
   await waitForPromises();
 };
@@ -423,7 +420,7 @@ describe('Blob content viewer component', () => {
       language  | size             | tooLarge | renderError    | expectedTooLarge
       ${'ruby'} | ${100}           | ${false} | ${null}        | ${false}
       ${'ruby'} | ${FILE_SIZE_3MB} | ${false} | ${null}        | ${true}
-      ${'nyan'} | ${FILE_SIZE_3MB} | ${true}  | ${null}        | ${true}
+      ${'nyan'} | ${null}          | ${true}  | ${null}        | ${true}
       ${'nyan'} | ${null}          | ${false} | ${'collapsed'} | ${true}
     `(
       'correctly handles file size limits when language=$language, size=$size, tooLarge=$tooLarge, renderError=$renderError',
@@ -440,13 +437,6 @@ describe('Blob content viewer component', () => {
             },
           },
         });
-
-        if (tooLarge) {
-          expect(trackingSpy).toHaveBeenCalledWith(undefined, 'view_source', {
-            label: 'repository_file_size_limit_exceeded',
-            property: { label: language, property: size },
-          });
-        }
 
         await waitForPromises();
         expect(loadViewer).toHaveBeenCalledWith('text', false, expectedTooLarge);

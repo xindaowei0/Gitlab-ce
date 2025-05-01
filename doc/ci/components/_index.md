@@ -25,7 +25,7 @@ title: CI/CD components
 A CI/CD component is a reusable single pipeline configuration unit. Use components
 to create a small part of a larger pipeline, or even to compose a complete pipeline configuration.
 
-A component can be configured with [input parameters](../inputs/_index.md) for more
+A component can be configured with [input parameters](../yaml/inputs.md) for more
 dynamic behavior.
 
 CI/CD components are similar to the other kinds of [configuration added with the `include` keyword](../yaml/includes.md),
@@ -143,12 +143,6 @@ For example:
   - The `my-complex-component` component's configuration contains multiple files in a directory.
 
 ## Use a component
-
-Prerequisites:
-
-If you are a member of a parent group that contains the current group or project:
-
-- You must have the minimum role set by the visibility level of the project's parent group. For example, you must have at least the Reporter role if a parent project is set to **Private**.
 
 To add a component to a project's CI/CD configuration, use the [`include: component`](../yaml/_index.md#includecomponent)
 keyword. The component reference is formatted as `<fully-qualified-domain-name>/<project-path>/<component-name>@<specific-version>`,
@@ -474,7 +468,7 @@ stage is hardcoded, all pipelines using the component **must** either define
 the exact same stage, or [override](../yaml/includes.md#override-included-configuration-values)
 the configuration.
 
-The preferred method is to use the [`input` keyword](../inputs/_index.md) for dynamic
+The preferred method is to use the [`input` keyword](../yaml/inputs.md) for dynamic
 component configuration. The component user can specify the exact value they need.
 
 For example, to create a component with `stage` configuration that can be defined by users:
@@ -618,7 +612,7 @@ in your project, you can select **CI/CD Catalog**.
 Visibility of components in the CI/CD catalog follows the component source project's
 [visibility setting](../../user/public_access.md). Components with source projects set to:
 
-- Private are visible only to users assigned at least the Guest role for the source component project. To use a component, you must have at least the Reporter role.
+- Private are visible only to users assigned at least the Guest role for the source component project.
 - Internal are visible only to users logged into the GitLab instance.
 - Public are visible to anyone with access to the GitLab instance.
 

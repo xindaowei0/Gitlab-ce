@@ -212,28 +212,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    describe '.not_only_reviewer' do
-      subject(:merge_requests) { described_class.not_only_reviewer(user1) }
-
-      it { expect(merge_requests).to match_array([merge_request2]) }
-    end
-
-    describe '.with_review_states_or_no_reviewer' do
-      let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-
-      let_it_be(:merge_request5) { create(:merge_request, :prepared, :unique_branches, reviewers: [user1]) }
-
-      subject(:merge_requests) { described_class.with_review_states_or_no_reviewer(states) }
-
-      it { expect(merge_requests).to match_array([merge_request1, merge_request2, merge_request3, merge_request4]) }
-    end
-
-    describe '.no_review_requested_or_only_user' do
-      subject(:merge_requests) { described_class.no_review_requested_or_only_user(user1) }
-
-      it { expect(merge_requests).to match_array([merge_request1, merge_request3, merge_request4]) }
-    end
-
     describe '.by_blob_path' do
       let(:path) { 'bar/branch-test.txt' }
 
@@ -252,9 +230,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     describe '.review_states' do
       let(:states) { MergeRequestReviewer.states[:requested_changes] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.review_states(states) }
 
       it 'returns MRs that have a reviewer with the passed state' do
         expect(merge_requests).to eq([merge_request1])
@@ -265,32 +242,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
         it { expect(merge_requests).to match_array([merge_request1, merge_request2]) }
       end
-
-      context 'when ignoring a reviewer' do
-        let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-        let(:ignored_reviewer) { user1 }
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.no_review_states' do
       let(:states) { [MergeRequestReviewer.states[:requested_changes]] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.no_review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.no_review_states(states) }
 
       it { expect(merge_requests).to contain_exactly(merge_request2) }
-
-      context 'when ignoring a reviewer' do
-        let(:ignored_reviewer) { user2 }
-
-        before_all do
-          merge_request2.merge_request_reviewers.find_by(user_id: user2.id).update!(state: :requested_changes)
-        end
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.assignee_or_reviewer' do
@@ -334,23 +293,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    describe '.distinct_source_branches' do
-      let_it_be(:project) { create(:project, :repository) }
-      let_it_be(:mr1) { create(:merge_request, source_branch: 'feature-1', source_project: project) }
-      let_it_be(:mr2) { create(:merge_request, source_branch: 'feature-2', source_project: project) }
-      let_it_be(:mr3) { create(:merge_request, source_branch: 'feature-1', target_branch: 'another-branch', source_project: project) }
-      let_it_be(:mr4) { create(:merge_request, source_branch: 'feature-3', source_project: project) }
-
-      it 'returns an array of unique source branch names' do
-        expect(described_class.distinct_source_branches).to include('feature-1', 'feature-2', 'feature-3')
-      end
-
-      it 'returns only source branch names once even if used in multiple MRs' do
-        branches = described_class.distinct_source_branches
-        expect(branches.count('feature-1')).to eq(1)
-      end
-    end
-
     describe '.by_sorted_source_branches' do
       let(:fork_for_project) { fork_project(project) }
 
@@ -377,6 +319,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it 'only returns public issuables' do
         expect(described_class.without_hidden).not_to include(hidden_merge_request)
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it 'returns public and hidden issuables' do
+          expect(described_class.without_hidden).to include(hidden_merge_request)
+        end
       end
     end
 
@@ -732,32 +684,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           merge_request.save!
 
           expect(merge_request.merge_request_diff).not_to be_empty
-        end
-      end
-    end
-
-    describe '#reload_diff_if_branch_changed' do
-      subject(:update_mr) { merge_request.update!(update_params) }
-
-      let(:merge_request) { create(:merge_request, target_branch: 'fix', merge_status: :cannot_be_merged) }
-
-      context 'when the source branch changes' do
-        let(:update_params) { { source_branch: 'feature' } }
-
-        it 'calls reload diff service' do
-          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
-
-          update_mr
-        end
-      end
-
-      context 'when the target branch changes' do
-        let(:update_params) { { target_branch: 'feature' } }
-
-        it 'calls reload diff service' do
-          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
-
-          update_mr
         end
       end
     end
@@ -1401,28 +1327,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       create(:note, noteable: merge_request, note: "See #{issue_referenced_in_mr_note.to_reference}")
       create(:note, :internal, noteable: merge_request, note: issue_referenced_in_internal_mr_note.to_reference)
-    end
-
-    context 'feature flag: commits_from_gitaly' do
-      let_it_be(:user) { create(:user, guest_of: project) }
-
-      it 'loads commits from Gitaly' do
-        expect(merge_request).to receive(:commits).with(load_from_gitaly: true).and_call_original
-
-        related_issues
-      end
-
-      context 'when "commits_from_gitaly" is disabled' do
-        before do
-          stub_feature_flags(commits_from_gitaly: false)
-        end
-
-        it 'loads commits from DB' do
-          expect(merge_request).to receive(:commits).with(load_from_gitaly: false).and_call_original
-
-          related_issues
-        end
-      end
     end
 
     context 'for guest' do
@@ -3098,25 +3002,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         expect(merge_request.has_terraform_reports?).to be_truthy
       end
     end
-
-    context 'when child pipeline has terraform reports' do
-      let_it_be(:merge_request_with_pipeline) { create(:merge_request, :with_head_pipeline) }
-      let_it_be(:child_pipeline) { create(:ci_pipeline, :with_terraform_reports, child_of: merge_request_with_pipeline.head_pipeline) }
-
-      it 'returns true even if head pipeline does not have reports' do
-        expect(merge_request_with_pipeline.has_terraform_reports?).to be_truthy
-      end
-
-      context 'when FF show_child_reports_in_mr_page is disabled' do
-        before do
-          stub_feature_flags(show_child_reports_in_mr_page: false)
-        end
-
-        it 'does not take into account child pipeline reports' do
-          expect(merge_request_with_pipeline.has_terraform_reports?).to be_falsey
-        end
-      end
-    end
   end
 
   describe '#has_sast_reports?' do
@@ -4079,41 +3964,18 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         )
       end
 
-      context 'when rebase_on_merge_automatic is true' do
-        where(:should_be_rebased, :skip_rebase_check) do
-          false | false
-          false | true
-          true  | false
-          true  | true
-        end
-
-        with_them do
-          it 'does not take into account the mergeability check and always returns true' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(true)
-          end
-        end
+      where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
+        false | false | true
+        false | true  | true
+        true  | false | false
+        true  | true  | true
       end
 
-      context 'when rebase_on_merge_automatic is false' do
-        before do
-          stub_feature_flags(rebase_on_merge_automatic: false)
-        end
+      with_them do
+        it 'overrides should_be_rebased?' do
+          allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
 
-        where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
-          false | false | true
-          false | true  | true
-          true  | false | false
-          true  | true  | true
-        end
-
-        with_them do
-          it 'overrides should_be_rebased?' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
-          end
+          expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
         end
       end
     end
@@ -6069,8 +5931,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'deletes all refs from the target project' do
         expect(merge_request.target_project.repository)
           .to receive(:delete_refs)
-          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path,
-            merge_request.rebase_on_merge_path)
+          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path)
 
         subject
       end
@@ -6083,18 +5944,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         expect(merge_request.target_project.repository)
           .to receive(:delete_refs)
           .with(merge_request.train_ref_path)
-
-        subject
-      end
-    end
-
-    context 'when removing only rebase_on_merge_path ref' do
-      let(:only) { :rebase_on_merge_path }
-
-      it 'deletes train ref from the target project' do
-        expect(merge_request.target_project.repository)
-          .to receive(:delete_refs)
-          .with(merge_request.rebase_on_merge_path)
 
         subject
       end
@@ -6606,6 +6455,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let_it_be(:author) { create(:user, :banned) }
 
       it { is_expected.to eq(true) }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
   end
 
@@ -6646,6 +6503,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns true' do
         expect(merge_request.prepared?).to be_truthy
       end
+    end
+  end
+
+  describe 'prepare' do
+    it 'calls NewMergeRequestWorker' do
+      expect(NewMergeRequestWorker).to receive(:perform_async)
+        .with(subject.id, subject.author_id)
+
+      subject.prepare
     end
   end
 

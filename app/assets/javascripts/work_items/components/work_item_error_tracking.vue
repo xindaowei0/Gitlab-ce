@@ -1,18 +1,14 @@
 <script>
-import { GlAlert } from '@gitlab/ui';
+import { GlLoadingIcon } from '@gitlab/ui';
+import { createAlert } from '~/alert';
 import Stacktrace from '~/error_tracking/components/stacktrace.vue';
+import service from '~/error_tracking/services';
+import Poll from '~/lib/utils/poll';
 import { __ } from '~/locale';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import workItemErrorTrackingQuery from '../graphql/work_item_error_tracking.query.graphql';
-import { findErrorTrackingWidget } from '../utils';
-
-const POLL_INTERVAL = 2000;
 
 export default {
   components: {
-    CrudComponent,
-    GlAlert,
+    GlLoadingIcon,
     Stacktrace,
   },
   props: {
@@ -20,98 +16,70 @@ export default {
       type: String,
       required: true,
     },
-    iid: {
+    identifier: {
       type: String,
       required: true,
     },
   },
   data() {
     return {
-      errorMessage: '',
-      errorTracking: {},
       loading: false,
+      stackTraceData: {},
     };
   },
-  apollo: {
-    errorTracking: {
-      query: workItemErrorTrackingQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-          iid: this.iid,
-        };
-      },
-      update(data) {
-        return findErrorTrackingWidget(data.namespace.workItem) ?? {};
-      },
-      error(error) {
-        this.errorMessage = __('Failed to load stack trace.');
-        Sentry.captureException(error);
-      },
-    },
-  },
   computed: {
-    isLoading() {
-      return this.$apollo.queries.errorTracking.loading || this.loading;
+    stackTraceEntries() {
+      return this.stackTraceData.stack_trace_entries?.toReversed() ?? [];
     },
-    stackTrace() {
-      return this.errorTracking.stackTrace?.nodes.toReversed() ?? [];
-    },
-    status() {
-      return this.errorTracking.status;
+    stackTracePath() {
+      return `/${this.fullPath}/-/error_tracking/${this.identifier}/stack_trace.json`;
     },
   },
-  watch: {
-    // The backend fetches data in the background, so the data won't be available immediately.
-    // The backend returns 'RETRY' until it receives data so we need to keep polling until then.
-    status(status) {
-      switch (status) {
-        case 'RETRY':
-          this.$apollo.queries.errorTracking.startPolling(POLL_INTERVAL);
-          this.loading = true;
-          break;
-        case 'NOT_FOUND':
-          this.errorMessage = __('Sentry issue not found.');
-          this.stopPolling();
-          break;
-        case 'ERROR':
-          this.errorMessage = __('Error tracking service responded with an error.');
-          this.stopPolling();
-          break;
-        case 'SUCCESS':
-          this.stopPolling();
-          break;
-        default:
-          this.stopPolling();
-      }
-    },
+  mounted() {
+    this.startPolling(this.stackTracePath);
   },
   beforeDestroy() {
-    // Stop polling, for example when closing a work item drawer
-    this.stopPolling();
+    this.stackTracePoll?.stop();
   },
   methods: {
-    stopPolling() {
-      this.$apollo.queries.errorTracking.stopPolling();
-      this.loading = false;
+    startPolling(endpoint) {
+      this.loading = true;
+
+      this.stackTracePoll = new Poll({
+        resource: service,
+        method: 'getSentryData',
+        data: { endpoint },
+        successCallback: ({ data }) => {
+          if (!data) {
+            return;
+          }
+
+          this.stackTraceData = data.error;
+          this.stackTracePoll.stop();
+          this.loading = false;
+        },
+        errorCallback: () => {
+          createAlert({ message: __('Failed to load stacktrace.') });
+          this.loading = false;
+        },
+      });
+
+      this.stackTracePoll.makeRequest();
     },
   },
 };
 </script>
 
 <template>
-  <crud-component
-    anchor-id="stack-trace"
-    is-collapsible
-    :is-loading="isLoading"
-    persist-collapsed-state
-    :title="__('Stack trace')"
-  >
-    <template #default>
-      <gl-alert v-if="errorMessage" :dismissible="false" variant="danger">
-        {{ errorMessage }}
-      </gl-alert>
-      <stacktrace v-if="stackTrace.length" :entries="stackTrace" />
-    </template>
-  </crud-component>
+  <div>
+    <div :class="{ 'gl-border-b-0': loading }" class="card card-slim gl-mb-0 gl-mt-5">
+      <div class="card-header gl-border-b-0">
+        <h2 class="card-title gl-my-2 gl-text-base">{{ __('Stack trace') }}</h2>
+      </div>
+    </div>
+    <div v-if="loading" class="card gl-mb-0">
+      <gl-loading-icon class="gl-my-3" />
+    </div>
+    <stacktrace v-else :entries="stackTraceEntries" />
+  </div>
 </template>

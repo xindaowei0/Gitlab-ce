@@ -1,7 +1,8 @@
 <script>
 import { GlAlert, GlButton } from '@gitlab/ui';
-import { mapState } from 'pinia';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+// eslint-disable-next-line no-restricted-imports
+import { mapState } from 'vuex';
+
 import { EVT_EXPAND_ALL_FILES } from '../constants';
 import eventHub from '../event_hub';
 
@@ -23,7 +24,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['diffFiles']),
+    ...mapState('diffs', ['diffFiles']),
     shouldDisplay() {
       return !this.isDismissed && this.diffFiles.length > 1;
     },

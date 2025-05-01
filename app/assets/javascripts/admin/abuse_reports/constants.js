@@ -125,7 +125,7 @@ export const ABUSE_CATEGORIES = {
   },
   other: {
     backgroundColor: '#dcdcde',
-    textColor: 'gl-text-subtle',
+    textColor: 'gl-text-gray-700',
     title: s__('AbuseReport|Other'),
   },
 };

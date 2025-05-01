@@ -4,6 +4,7 @@ import RefSelector from '~/ref/components/ref_selector.vue';
 import HeaderArea from '~/repository/components/header_area.vue';
 import Breadcrumbs from '~/repository/components/header_area/breadcrumbs.vue';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
+import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import SourceCodeDownloadDropdown from '~/vue_shared/components/download_dropdown/download_dropdown.vue';
 import AddToTree from '~/repository/components/header_area/add_to_tree.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
@@ -13,7 +14,6 @@ import BlobControls from '~/repository/components/header_area/blob_controls.vue'
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { headerAppInjected } from 'ee_else_ce_jest/repository/mock_data';
-import CompactCodeDropdown from 'ee_else_ce/repository/components/code_dropdown/compact_code_dropdown.vue';
 
 const defaultMockRoute = {
   params: {
@@ -35,9 +35,9 @@ describe('HeaderArea', () => {
   const findFindFileButton = () => wrapper.findByTestId('tree-find-file-control');
   const findWebIdeButton = () => wrapper.findByTestId('js-tree-web-ide-link');
   const findCodeDropdown = () => wrapper.findComponent(CodeDropdown);
+  const findCompactCodeDropdown = () => wrapper.findComponent(CompactCodeDropdown);
   const findSourceCodeDownloadDropdown = () => wrapper.findComponent(SourceCodeDownloadDropdown);
   const findCloneCodeDropdown = () => wrapper.findComponent(CloneCodeDropdown);
-  const findCompactCodeDropdown = () => wrapper.findComponent(CompactCodeDropdown);
   const findAddToTreeDropdown = () => wrapper.findComponent(AddToTree);
   const findPageHeading = () => wrapper.findByTestId('repository-heading');
   const findFileIcon = () => wrapper.findComponent(FileIcon);
@@ -46,11 +46,7 @@ describe('HeaderArea', () => {
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  const createComponent = ({
-    props = {},
-    route = { name: 'blobPathDecoded' },
-    provided = {},
-  } = {}) => {
+  const createComponent = (props = {}, route = { name: 'blobPathDecoded' }, provided = {}) => {
     return shallowMountExtended(HeaderArea, {
       provide: {
         ...headerAppInjected,
@@ -61,12 +57,11 @@ describe('HeaderArea', () => {
         historyLink: '/history',
         refType: 'branch',
         projectId: '123',
-        currentRef: 'main',
+        refSelectorValue: 'refs/heads/main',
         ...props,
       },
       stubs: {
         RouterLink: RouterLinkStub,
-        CompactCodeDropdown,
       },
       mocks: {
         $route: {
@@ -99,9 +94,7 @@ describe('HeaderArea', () => {
 
   describe('when rendered for tree view', () => {
     beforeEach(() => {
-      wrapper = createComponent({
-        route: { name: 'treePathDecoded', params: { path: 'project' } },
-      });
+      wrapper = createComponent({}, { name: 'treePathDecoded', params: { path: 'project' } });
     });
 
     describe('PageHeading', () => {
@@ -109,7 +102,7 @@ describe('HeaderArea', () => {
         expect(findPageHeading().text()).toContain('project');
         expect(findFileIcon().props('fileName')).toBe('folder-open');
         expect(findFileIcon().props('folder')).toBe(true);
-        expect(findFileIcon().classes('gl-text-subtle')).toBe(true);
+        expect(findFileIcon().classes('gl-text-gray-700')).toBe(true);
       });
     });
 
@@ -175,15 +168,7 @@ describe('HeaderArea', () => {
 
   describe('when rendered for tree view and directory_code_dropdown_updates flag is true', () => {
     beforeEach(() => {
-      wrapper = createComponent({
-        route: { name: 'treePathDecoded' },
-        provided: {
-          glFeatures: {
-            directoryCodeDropdownUpdates: true,
-          },
-          newWorkspacePath: '/workspaces/new',
-        },
-      });
+      wrapper = createComponent({}, {}, { glFeatures: { directoryCodeDropdownUpdates: true } });
     });
 
     describe('Add to tree dropdown', () => {
@@ -202,41 +187,30 @@ describe('HeaderArea', () => {
         webIdeUrl: headerAppInjected.webIdeUrl,
         gitpodUrl: headerAppInjected.gitpodUrl,
         showWebIdeButton: headerAppInjected.showWebIdeButton,
-        showGitpodButton: headerAppInjected.isGitpodEnabledForInstance,
+        showGitpodButton: headerAppInjected.showGitpodButton,
         currentPath: defaultMockRoute.params.path,
         directoryDownloadLinks: headerAppInjected.downloadLinks,
       });
     });
 
     describe('RepositoryOverflowMenu', () => {
-      it('renders RepositoryOverflowMenu component with correct props when on default branch', () => {
-        wrapper = createComponent({
-          route: { name: 'treePathDecoded' },
-        });
-        expect(findRepositoryOverflowMenu().props()).toStrictEqual({
-          currentRef: 'main',
-          fullPath: 'test/project',
-          path: 'index.js',
-        });
+      it('does not render RepositoryOverflowMenu component on default ref', () => {
+        expect(findRepositoryOverflowMenu().exists()).toBe(false);
       });
 
-      it('renders RepositoryOverflowMenu component with correct props when on non-default branch', () => {
-        wrapper = createComponent({
-          route: { name: 'treePathDecoded' },
-          provided: { comparePath: 'test/project/compare' },
-        });
-        expect(findRepositoryOverflowMenu().props()).toStrictEqual({
-          currentRef: 'main',
-          fullPath: 'test/project',
-          path: 'index.js',
-        });
+      it('renders RepositoryOverflowMenu component with correct props when on ref different than default branch', () => {
+        wrapper = createComponent({}, 'treePathDecoded', { comparePath: 'test/project/compare' });
+        expect(findRepositoryOverflowMenu().exists()).toBe(true);
+        expect(findRepositoryOverflowMenu().props('comparePath')).toBe(
+          headerAppInjected.comparePath,
+        );
       });
     });
   });
 
   describe('when rendered for blob view', () => {
     it('renders BlobControls component with correct props', () => {
-      wrapper = createComponent({ props: { refType: 'branch' } });
+      wrapper = createComponent({ refType: 'branch' });
       expect(findBlobControls().exists()).toBe(true);
       expect(findBlobControls().props('projectPath')).toBe('test/project');
       expect(findBlobControls().props('refType')).toBe('');
@@ -255,85 +229,38 @@ describe('HeaderArea', () => {
       expect(findPageHeading().text()).toContain('index.js');
       expect(findFileIcon().props('fileName')).toBe('index.js');
       expect(findFileIcon().props('folder')).toBe(false);
-      expect(findFileIcon().classes('gl-text-subtle')).toBe(false);
+      expect(findFileIcon().classes('gl-text-gray-700')).toBe(false);
     });
   });
 
   describe('when rendered for readme project overview', () => {
-    describe('when directory_code_dropdown_updates flag is false', () => {
-      beforeEach(() => {
-        wrapper = createComponent({
-          route: { name: 'treePathDecoded' },
-          provided: { isReadmeView: true },
-        });
-      });
-
-      it('does not render directory name and icon', () => {
-        expect(findPageHeading().exists()).toBe(false);
-        expect(findFileIcon().exists()).toBe(false);
-      });
-
-      it('does not render RefSelector or Breadcrumbs', () => {
-        expect(findRefSelector().exists()).toBe(false);
-        expect(findBreadcrumbs().exists()).toBe(false);
-      });
-
-      it('does not render AddToTree component', () => {
-        expect(findAddToTreeDropdown().exists()).toBe(false);
-      });
-
-      it('does not render CodeDropdown and SourceCodeDownloadDropdown', () => {
-        expect(findCodeDropdown().exists()).toBe(false);
-        expect(findSourceCodeDownloadDropdown().exists()).toBe(false);
-      });
-
-      it('does not render CompactCodeDropdown', () => {
-        expect(findCompactCodeDropdown().exists()).toBe(false);
-      });
+    beforeEach(() => {
+      wrapper = createComponent({}, { name: 'treePathDecoded' }, { isReadmeView: true });
     });
 
-    describe('when directory_code_dropdown_updates flag is true', () => {
-      beforeEach(() => {
-        wrapper = createComponent({
-          route: { name: 'treePathDecoded' },
-          provided: {
-            glFeatures: {
-              directoryCodeDropdownUpdates: true,
-            },
-            newWorkspacePath: '/workspaces/new',
-            isReadmeView: true,
-          },
-        });
-      });
+    it('does not render directory name and icon', () => {
+      expect(findPageHeading().exists()).toBe(false);
+      expect(findFileIcon().exists()).toBe(false);
+    });
 
-      it('does render CompactCodeDropdown', () => {
-        expect(findCompactCodeDropdown().exists()).toBe(true);
-      });
+    it('does not render RefSelector or Breadcrumbs', () => {
+      expect(findRefSelector().exists()).toBe(false);
+      expect(findBreadcrumbs().exists()).toBe(false);
+    });
 
-      it('does not render directory name and icon', () => {
-        expect(findPageHeading().exists()).toBe(false);
-        expect(findFileIcon().exists()).toBe(false);
-      });
+    it('does not render AddToTree component', () => {
+      expect(findAddToTreeDropdown().exists()).toBe(false);
+    });
 
-      it('does not render RefSelector or Breadcrumbs', () => {
-        expect(findRefSelector().exists()).toBe(false);
-        expect(findBreadcrumbs().exists()).toBe(false);
-      });
-
-      it('does not render AddToTree component', () => {
-        expect(findAddToTreeDropdown().exists()).toBe(false);
-      });
-
-      it('does not render CodeDropdown and SourceCodeDownloadDropdown', () => {
-        expect(findCodeDropdown().exists()).toBe(false);
-        expect(findSourceCodeDownloadDropdown().exists()).toBe(false);
-      });
+    it('does not render CodeDropdown and SourceCodeDownloadDropdown', () => {
+      expect(findCodeDropdown().exists()).toBe(false);
+      expect(findSourceCodeDownloadDropdown().exists()).toBe(false);
     });
   });
 
   describe('when rendered for full project overview', () => {
     beforeEach(() => {
-      wrapper = createComponent({ route: { name: 'projectRoot' } });
+      wrapper = createComponent({}, { name: 'projectRoot' });
     });
 
     it('does not render directory name and icon', () => {
