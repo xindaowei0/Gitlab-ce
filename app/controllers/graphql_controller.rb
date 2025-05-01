@@ -250,7 +250,8 @@ class GraphqlController < ApplicationController
   def execute_query
     variables = build_variables(permitted_params[:variables])
     operation_name = permitted_params[:operationName]
-    GitlabSchema.execute(query, variables: variables, context: context, operation_name: operation_name)
+    GitlabSchema.execute(filter_future_nodes(query), variables: variables, context: context,
+      operation_name: operation_name)
   end
 
   def query
@@ -264,12 +265,16 @@ class GraphqlController < ApplicationController
   def multiplex_queries
     multiplex_param.map do |single_query_info|
       {
-        query: single_query_info[:query],
+        query: filter_future_nodes(single_query_info[:query]),
         variables: build_variables(single_query_info[:variables]),
         operation_name: single_query_info[:operationName],
         context: context
       }
     end
+  end
+
+  def filter_future_nodes(query)
+    Gitlab::Graphql::MilestoneFilter::FutureFieldFilter.filter(query)
   end
 
   # When modifying the context, also update GraphqlChannel#context if needed

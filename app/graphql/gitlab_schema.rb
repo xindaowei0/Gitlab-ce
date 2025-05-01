@@ -18,6 +18,8 @@ class GitlabSchema < GraphQL::Schema
   use Gitlab::Graphql::Pagination::Connections
   use Gitlab::Graphql::Timeout, max_seconds: Gitlab.config.gitlab.graphql_timeout
 
+  directive Gitlab::Graphql::MilestoneFilter::IntroducedDirective
+
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::LoggerAnalyzer
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::RecursionAnalyzer
 
