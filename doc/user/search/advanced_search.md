@@ -38,17 +38,6 @@ users, epics, code, comments, commits, and wikis.
 - For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
   [enable advanced search](../../integration/advanced_search/elasticsearch.md#enable-advanced-search).
 
-## Available scopes
-
-Scopes describe the type of data you're searching.
-The following scopes are available for advanced search:
-
-| Search level | Code | Comments | Commits | Epics | Issues | Merge requests | Milestones | Projects | Users | Wikis | Notes                                                                                                                                                                                                                                          |
-|--------------|:----:|:--------:|:-------:|:-----:|:------:|:--------------:|:----------:|:--------:|:-----:|:-----:|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Global       |  ✓   |    ✓     |    ✓    |   ✓   |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |   ✓   | An administrator can [disable global search scopes](_index.md#disable-global-search-scopes). On GitLab Self-Managed, global search is not available when limited indexing is enabled by default. An administrator can [enable global search for limited indexing](../../integration/advanced_search/elasticsearch.md#indexed-namespaces). |
-| Group        |  ✓   |    ✓     |    ✓    |   ✓   |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |   ✓   |                                                                                                                                                                                                                                                |
-| Project      |  ✓   |    ✓     |    ✓    |       |   ✓    |       ✓        |     ✓      |          |   ✓   |   ✓   |                                                                                                                                                                                                                                                |
-
 ## Syntax
 
 <!-- Remember to also update the tables in `doc/drawers/advanced_search_syntax.md` -->
@@ -102,11 +91,11 @@ You can refine user search with `simple_query_string`.
 
 ## Known issues
 
-- You can search only files smaller than 1 MB.
+- You can only search files smaller than 1 MB.
   For more information, see [issue 195764](https://gitlab.com/gitlab-org/gitlab/-/issues/195764).
   For GitLab Self-Managed, an administrator can
   [configure the **Maximum file size indexed** setting](../../integration/advanced_search/elasticsearch.md#advanced-search-configuration).
-- You can use advanced search only on the default branch of a project.
+- You can use advanced search on the default branch of a project only.
   For more information, see [issue 229966](https://gitlab.com/gitlab-org/gitlab/-/issues/229966).
 - The search query must not contain any of the following characters:
 

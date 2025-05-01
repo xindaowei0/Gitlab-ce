@@ -70,7 +70,8 @@ module Gitlab
             LabelFilter.new(
               stage: stage,
               params: params,
-              parent: root_ancestor
+              project: nil,
+              group: root_ancestor
             ).filter(query)
           end
 

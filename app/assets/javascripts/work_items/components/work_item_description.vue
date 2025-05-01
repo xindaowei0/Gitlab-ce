@@ -85,7 +85,7 @@ export default {
       required: false,
       default: true,
     },
-    newWorkItemType: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: '',
@@ -141,11 +141,11 @@ export default {
   },
   computed: {
     createFlow() {
-      return this.workItemId === newWorkItemId(this.newWorkItemType);
+      return this.workItemId === newWorkItemId(this.workItemTypeName);
     },
     workItemFullPath() {
       return this.createFlow
-        ? newWorkItemFullPath(this.fullPath, this.newWorkItemType)
+        ? newWorkItemFullPath(this.fullPath, this.workItemTypeName)
         : this.fullPath;
     },
     autosaveKey() {

@@ -75,9 +75,8 @@ describe('RunnerDeleteButton', () => {
   });
 
   it('Passes other attributes to the button', () => {
-    createComponent({ props: { category: 'secondary', size: 'small' } });
+    createComponent({ props: { category: 'secondary' } });
 
-    expect(findBtn().props('size')).toBe('small');
     expect(findBtn().props('category')).toBe('secondary');
   });
 

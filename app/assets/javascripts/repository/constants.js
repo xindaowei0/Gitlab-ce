@@ -102,10 +102,3 @@ export const CONFLICTS_MODAL_ID = 'fork-sync-conflicts-modal';
 
 export const FORK_UPDATED_EVENT = 'fork:updated';
 export const EVENT_FILE_SIZE_LIMIT_EXCEEDED = 'repository_file_size_limit_exceeded';
-
-export const FILE_EXTENSION_MAPPING_HLJS = {
-  '.gleam': 'gleam',
-  '.glimmer': 'glimmer',
-  '.gjs': 'glimmer-javascript',
-  '.gts': 'glimmer-javascript',
-};
