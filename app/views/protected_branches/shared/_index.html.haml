@@ -1,5 +1,7 @@
 - can_admin_entity = protected_branch_can_admin_entity?(protected_branch_entity)
 - expanded = expanded_by_default?
+- branch_rules_link_url = help_page_path('user/project/repository/branches/branch_rules.md')
+- branch_rules_link = link_to "", branch_rules_link_url, target: '_blank', rel: 'noopener noreferrer'
 
 = render ::Layouts::SettingsBlockComponent.new(s_("ProtectedBranch|Protected branches"),
   id: 'js-protected-branches-settings',
@@ -10,6 +12,13 @@
     = link_to s_("ProtectedBranch|What are protected branches?"), help_page_path("user/project/repository/branches/protected.md")
   - c.with_body do
     .js-alert-protected-branch-created-container.gl-mt-5
+
+    = render Pajamas::AlertComponent.new(alert_options: { class: 'gl-mb-5' }, dismissible: false) do |c|
+      - c.with_body do
+        = safe_format(s_("ProtectedBranch|Protected branches is moving to %{branch_rules_link_start}branch rules%{branch_rules_link_end}."),
+             tag_pair(branch_rules_link, :branch_rules_link_start, :branch_rules_link_end))
+        = s_("ProtectedBranch|You can now manage branch protections, approval rules, and status checks in one place.")
+        = link_to s_("ProtectedBranch|How do I use branch rules?"), branch_rules_link_url, target: '_blank', rel: 'noopener noreferrer'
 
     = render Pajamas::AlertComponent.new(variant: :warning,
       alert_options: { class: 'gl-mb-5' },
