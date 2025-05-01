@@ -15,7 +15,7 @@
 # we need to pay special attention to ensure that our ActiveRecord overrides are
 # compatible.
 
-if ::ActiveRecord::VERSION::STRING >= "7.2"
+if ::ActiveRecord::VERSION::STRING >= "8.0"
   raise 'New version of active-record detected, please remove or update this patch'
 end
 

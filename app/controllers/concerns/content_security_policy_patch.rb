@@ -9,7 +9,7 @@
 module ContentSecurityPolicyPatch
   def content_security_policy_with_context(enabled = true, **options, &block)
     if Rails.gem_version >= Gem::Version.new("7.2")
-      ActiveSupport::Deprecation.warn(
+      ActiveSupport::Deprecation.new.warn(
         "content_security_policy_with_context should only be used with Rails < 7.2.
         Use content_security_policy instead.")
     end

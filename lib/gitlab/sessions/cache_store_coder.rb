@@ -5,10 +5,23 @@ module Gitlab
     module CacheStoreCoder
       extend self
 
-      if ::Gitlab.next_rails?
-        include ActiveSupport::Cache::SerializerWithFallback[:marshal_6_1]
-      else
-        include ActiveSupport::Cache::Coders::Rails61Coder
+      include ActiveSupport::Cache::SerializerWithFallback
+
+      MARSHAL_SIGNATURE = "\x04\x08".b.freeze
+
+      def dump(entry)
+        Marshal.dump(entry)
+      end
+
+      def dump_compressed(entry, threshold)
+        Marshal.dump(entry.compressed(threshold))
+      end
+
+      alias_method :_load, :marshal_load
+      public :_load
+
+      def dumped?(dumped)
+        dumped.start_with?(MARSHAL_SIGNATURE)
       end
 
       def load(payload)

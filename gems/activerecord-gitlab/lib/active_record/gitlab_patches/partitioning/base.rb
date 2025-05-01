@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-if ::ActiveRecord::VERSION::STRING >= "7.2"
-  raise 'New version of active-record detected, please remove or update this patch'
-end
-
 # rubocop:disable Gitlab/ModuleWithInstanceVariables
 module ActiveRecord
   module GitlabPatches

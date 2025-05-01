@@ -12,15 +12,9 @@ class GroupDeployKey < Key
     joins(:group_deploy_keys_groups).where(group_deploy_keys_groups: { group_id: group_ids }).uniq
   end
 
-  # Remove usage_type because it defined in Key class but doesn't have a column in group_deploy_keys table
-  def self.defined_enums
-    super.without('usage_type')
-  end
-
-  # Remove Key#usage_type from attributes to avoid defining enum for it
-  def self.attributes_to_define_after_schema_loads
-    super.without('usage_type')
-  end
+  # Define usage_type attribute because a enum is defined in Key class
+  # but group_deploy_keys table doesn't have a column for it
+  attribute :usage_type
 
   def type
     'DeployKey'

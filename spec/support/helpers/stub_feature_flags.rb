@@ -48,7 +48,7 @@ module StubFeatureFlags
   def stub_feature_flags(features)
     features.each do |feature_name, actors|
       unless Feature::Definition.get(feature_name)
-        ActiveSupport::Deprecation.warn "Invalid Feature Flag #{feature_name} stubbed"
+        ActiveSupport::Deprecation.new.warn "Invalid Feature Flag #{feature_name} stubbed"
       end
 
       # Remove feature flag overwrite

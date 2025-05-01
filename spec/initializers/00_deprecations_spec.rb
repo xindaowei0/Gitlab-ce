@@ -94,7 +94,7 @@ RSpec.describe '00_deprecations', feature_category: :shared do
 
   describe 'Rails deprecations' do
     context 'when catching deprecation warnings' do
-      subject { ActiveSupport::Deprecation.warn('ABC will be removed') }
+      subject { ActiveSupport::Deprecation.new.warn('ABC will be removed') }
 
       include_examples 'logs to Gitlab::DeprecationJsonLogger', 'DEPRECATION WARNING: ABC will be removed', 'rails'
       include_examples 'logs to stderr', 'DEPRECATION WARNING: ABC will be removed'
@@ -115,11 +115,13 @@ RSpec.describe '00_deprecations', feature_category: :shared do
     end
 
     context 'when catching disallowed warnings' do
+      let(:deprecation) { ActiveSupport::Deprecation.new }
+
       before do
-        ActiveSupport::Deprecation.disallowed_warnings << /disallowed warning 1/
+        deprecation.disallowed_warnings << /disallowed warning 1/
       end
 
-      subject { ActiveSupport::Deprecation.warn('This is disallowed warning 1.') }
+      subject { deprecation.warn('This is disallowed warning 1.') }
 
       it 'raises Exception and warns on stderr' do
         expect { subject }

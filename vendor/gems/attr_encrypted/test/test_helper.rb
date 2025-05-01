@@ -35,7 +35,7 @@ require 'sequel'
 if ActiveRecord.respond_to?(:deprecator)
   ActiveRecord.deprecator.behavior = :raise
 else
-  ActiveSupport::Deprecation.behavior = :raise
+  ActiveSupport::Deprecation.new.behavior = :raise
 end
 
 $:.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
