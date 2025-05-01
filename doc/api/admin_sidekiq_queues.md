@@ -13,7 +13,7 @@ title: Sidekiq queues administration API
 {{< /details >}}
 
 Delete jobs from a Sidekiq queue that match the given
-metadata.
+[metadata](../development/logging.md#logging-context-metadata-through-rails-or-grape-requests).
 
 The response has three fields:
 

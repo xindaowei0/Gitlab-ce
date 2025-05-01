@@ -204,7 +204,7 @@ export default {
 </script>
 
 <template>
-  <div class="work-item-attributes-wrapper work-item-sidebar-container">
+  <div class="work-item-attributes-wrapper">
     <work-item-status
       v-if="showWorkItemStatus"
       class="work-item-attributes-item"
