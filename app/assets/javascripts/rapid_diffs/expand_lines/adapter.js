@@ -29,8 +29,15 @@ export const ExpandLinesAdapter = {
         view: this.viewer === 'text_parallel' ? 'parallel' : undefined,
       });
 
-      // eslint-disable-next-line no-unsanitized/method
-      hunkHeaderRow.insertAdjacentHTML('afterend', lines);
+      if (expandDirection === 'up') {
+        // eslint-disable-next-line no-unsanitized/method
+        hunkHeaderRow.insertAdjacentHTML('beforebegin', lines);
+        hunkHeaderRow.previousElementSibling.querySelector('[data-line-number]').focus();
+      } else {
+        // eslint-disable-next-line no-unsanitized/method
+        hunkHeaderRow.insertAdjacentHTML('afterend', lines);
+        hunkHeaderRow.nextElementSibling.querySelector('[data-line-number]').focus();
+      }
       hunkHeaderRow.remove();
     },
   },
