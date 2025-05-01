@@ -123,6 +123,18 @@ RSpec.describe Import::Placeholders::Membership, feature_category: :importers do
       end
     end
 
+    describe '.ordered_by_id' do
+      it 'returns records ordered by id' do
+        membership_1, membership_2, membership_3 = create_list(:import_placeholder_membership, 3)
+
+        expect(described_class.ordered_by_id).to eq([
+          membership_1,
+          membership_2,
+          membership_3
+        ])
+      end
+    end
+
     describe '.with_projects' do
       it 'eagerly loads the projects and avoids N+1 queries' do
         create(:import_placeholder_membership)

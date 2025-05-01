@@ -23,6 +23,7 @@ module Import
       scope :by_source_user, ->(source_users) { where(source_user: source_users) }
       scope :by_group, ->(groups) { where(group: groups) }
       scope :by_project, ->(projects) { where(project: projects) }
+      scope :ordered_by_id, -> { order(:id) }
 
       private
 

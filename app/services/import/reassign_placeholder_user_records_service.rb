@@ -247,7 +247,7 @@ module Import
     end
 
     def placeholder_memberships
-      Import::Placeholders::Membership.by_source_user(import_source_user)
+      Import::Placeholders::Membership.by_source_user(import_source_user).ordered_by_id
     end
 
     def project_membership_created?
