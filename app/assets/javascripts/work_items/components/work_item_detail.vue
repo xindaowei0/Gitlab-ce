@@ -896,10 +896,21 @@ export default {
       v-if="showIntersectionObserver"
       :current-user-todos="currentUserTodos"
       :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
+      :parent-work-item-confidentiality="parentWorkItemConfidentiality"
       :update-in-progress="updateInProgress"
+      :full-path="workItemFullPath"
+      :is-modal="isModal"
       :work-item="workItem"
       :is-sticky-header-showing="isStickyHeaderShowing"
       :work-item-notifications-subscribed="workItemNotificationsSubscribed"
+      :work-item-author-id="workItemAuthorId"
+      :is-group="isGroupWorkItem"
+      :allowed-child-types="allowedChildTypes"
+      :parent-id="parentWorkItemId"
+      :namespace-full-name="namespaceFullName"
+      :has-children="hasChildren"
+      :show-sidebar="showSidebar"
+      :truncation-enabled="truncationEnabled"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -1032,7 +1043,7 @@ export default {
               @click="$emit('close')"
             />
           </div>
-          <div>
+          <div :class="{ 'gl-mt-3': !editMode }">
             <work-item-title
               v-if="workItem.title && shouldShowAncestors"
               ref="title"

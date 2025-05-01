@@ -740,6 +740,7 @@ export default {
       this.issuesError = null;
     },
     handleFilter(tokens) {
+      console.log('!!!! tokens', tokens);
       this.filterTokens = tokens;
       if (this.apiFilterParams) {
         this.$emit('updateFilterParams', this.apiFilterParams);

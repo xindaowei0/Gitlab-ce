@@ -204,7 +204,7 @@ export default {
 </script>
 
 <template>
-  <div class="work-item-attributes-wrapper work-item-sidebar-container">
+  <div class="work-item-attributes-wrapper">
     <work-item-status
       v-if="showWorkItemStatus"
       class="work-item-attributes-item"
@@ -330,6 +330,7 @@ export default {
       :custom-fields="customFields"
       :full-path="fullPath"
       :can-update="canUpdateMetadata"
+      :is-group="isGroup"
       @error="$emit('error', $event)"
     />
     <work-item-parent

@@ -125,30 +125,24 @@ To check indexing status:
 
    {{< /tabs >}}
 
-## Pause indexing
+## Delete offline nodes automatically
 
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-To pause indexing for [exact code search](../../user/search/exact_code_search.md):
+You can automatically delete Zoekt nodes that are offline for more than 12 hours
+and their related indices, repositories, and tasks.
+
+To delete offline nodes automatically:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
-1. Select the **Pause indexing** checkbox.
+1. Select the **Delete offline nodes after 12 hours** checkbox.
 1. Select **Save changes**.
 
-When you pause indexing for exact code search, all changes in your repository are queued.
-To resume indexing, clear the **Pause indexing for exact code search** checkbox.
-
 ## Index root namespaces automatically
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455533) in GitLab 17.1.
-
-{{< /history >}}
 
 Prerequisites:
 
@@ -175,58 +169,24 @@ When you disable this setting:
 - Existing root namespaces remain indexed.
 - New root namespaces are no longer indexed.
 
-## Delete offline nodes automatically
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/487162) in GitLab 17.5.
-
-{{< /history >}}
+## Pause indexing
 
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-You can automatically delete Zoekt nodes that are offline for more than 12 hours
-and their related indices, repositories, and tasks.
-To delete offline nodes automatically:
+To pause indexing for [exact code search](../../user/search/exact_code_search.md):
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
-1. Select the **Delete offline nodes after 12 hours** checkbox.
+1. Select the **Pause indexing** checkbox.
 1. Select **Save changes**.
 
-## Cache search results
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/523213) in GitLab 18.0.
-
-{{< /history >}}
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-You can cache search results for better performance.
-This feature is enabled by default and caches results for five minutes.
-
-To cache search results:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Exact code search configuration**.
-1. Select the **Cache search results for five minutes** checkbox.
-1. Select **Save changes**.
+When you pause indexing for exact code search, all changes in your repository are queued.
+To resume indexing, clear the **Pause indexing for exact code search** checkbox.
 
 ## Set concurrent indexing tasks
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481725) in GitLab 17.4.
-
-{{< /history >}}
 
 Prerequisites:
 
@@ -253,12 +213,6 @@ To set the number of concurrent indexing tasks:
 
 ## Set the number of namespaces per indexing rollout
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/536175) in GitLab 18.0.
-
-{{< /history >}}
-
 Prerequisites:
 
 - You must have administrator access to the instance.
@@ -277,12 +231,6 @@ To set the number of namespaces per indexing rollout:
 1. Select **Save changes**.
 
 ## Define the retry interval for failed namespaces
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/182581) in GitLab 17.10.
-
-{{< /history >}}
 
 Prerequisites:
 
@@ -314,7 +262,7 @@ To run Zoekt on a different server than GitLab:
 
 Zoekt does not support any authentication, so ensure:
 
-- The Zoekt instance is not publicly accessible.
+- The zoekt instance is not publicly accessible.
 - Only the GitLab server has access to the Zoekt server through firewall policies or IP rules.
 
 ## Troubleshooting
