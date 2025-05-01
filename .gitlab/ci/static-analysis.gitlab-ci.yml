@@ -12,6 +12,12 @@
     BROWSERSLIST_IGNORE_OLD_DATA: "true"
     GRAPHQL_SCHEMA_APOLLO_FILE: "tmp/tests/graphql/gitlab_schema_apollo.graphql"
 
+include:
+  - component: $CI_SERVER_FQDN/security-products/experiments/libbehave/libbehave@v0.1.0
+    inputs:
+      stage: lint
+      token: $DEPENDENCY_REVIEW_PAT
+
 update-static-analysis-cache:
   extends:
     - .static-analysis-base
