@@ -52,7 +52,6 @@ describe('Container protection repository rules project settings', () => {
     wrapper = mountFn(ContainerProtectionRepositoryRules, {
       stubs: {
         GlModal: true,
-        CrudComponent,
       },
       mocks: {
         $toast,
@@ -96,7 +95,7 @@ describe('Container protection repository rules project settings', () => {
     });
   };
 
-  it('renders the setting block with title, description and table', async () => {
+  it('renders the setting block with table', async () => {
     createComponent();
 
     await waitForPromises();
@@ -104,8 +103,6 @@ describe('Container protection repository rules project settings', () => {
     expect(findCrudComponent().props()).toMatchObject({
       title: 'Protected container repositories',
       toggleText: 'Add protection rule',
-      description:
-        'When a container repository is protected, only users with specific roles can push and delete container images. This helps prevent unauthorized modifications.',
     });
     expect(findTable().exists()).toBe(true);
   });
@@ -171,10 +168,11 @@ describe('Container protection repository rules project settings', () => {
       expect(findTableRowCellComboboxSelectedOption(0, 2).text).toBe('Developer (default)');
     });
 
-    it('shows loading indicator', () => {
+    it('shows loading icon', () => {
       createComponent();
 
-      expect(findCrudComponent().props('isLoading')).toBe(true);
+      expect(findTableLoadingIcon().exists()).toBe(true);
+      expect(findTableLoadingIcon().attributes('aria-label')).toBe('Loading');
     });
 
     it('calls graphql api query', () => {

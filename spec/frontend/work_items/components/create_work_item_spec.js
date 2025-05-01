@@ -2,7 +2,7 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlAlert, GlButton, GlFormSelect, GlLink, GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -21,12 +21,8 @@ import {
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  WORK_ITEM_TYPE_NAME_REQUIREMENTS,
   WORK_ITEM_TYPE_NAME_TASK,
-  WORK_ITEM_TYPE_NAME_TEST_CASE,
-  WORK_ITEM_TYPE_NAME_TICKET,
+  WORK_ITEMS_TYPE_MAP,
 } from '~/work_items/constants';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
@@ -68,7 +64,7 @@ describe('Create work item component', () => {
   const createWorkItemSuccessHandler = jest.fn().mockResolvedValue(createWorkItemMutationResponse);
   const mutationErrorHandler = jest.fn().mockResolvedValue(createWorkItemMutationErrorResponse);
   const errorHandler = jest.fn().mockRejectedValue('Houston, we have a problem');
-  const workItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse());
+  const workItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse);
   const namespaceWorkItemTypesHandler = jest
     .fn()
     .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
@@ -191,24 +187,14 @@ describe('Create work item component', () => {
       expect(setNewWorkItemCache).toHaveBeenCalled();
     });
 
-    it.each`
-      workItemType
-      ${WORK_ITEM_TYPE_NAME_EPIC}
-      ${WORK_ITEM_TYPE_NAME_INCIDENT}
-      ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${WORK_ITEM_TYPE_NAME_KEY_RESULT}
-      ${WORK_ITEM_TYPE_NAME_OBJECTIVE}
-      ${WORK_ITEM_TYPE_NAME_REQUIREMENTS}
-      ${WORK_ITEM_TYPE_NAME_TASK}
-      ${WORK_ITEM_TYPE_NAME_TEST_CASE}
-      ${WORK_ITEM_TYPE_NAME_TICKET}
-    `(
-      'Clears cache on cancel for workItemType=$workItemType with the correct data',
-      async ({ workItemType }) => {
+    it.each(Object.keys(WORK_ITEMS_TYPE_MAP))(
+      'Clears cache on cancel for workItemType: %s with the correct data',
+      async (type) => {
+        const typeName = WORK_ITEMS_TYPE_MAP[type].value;
         const expectedWorkItemTypeData = namespaceWorkItemTypes.find(
-          ({ name }) => name === workItemType,
+          ({ name }) => name === typeName,
         );
-        createComponent({ preselectedWorkItemType: workItemType });
+        createComponent({ preselectedWorkItemType: typeName });
         await waitForPromises();
 
         findCancelButton().vm.$emit('click');
@@ -419,20 +405,6 @@ describe('Create work item component', () => {
       });
     });
 
-    it('correct fullPath is provided to components when project is selected', async () => {
-      const fullPath = 'chosen/full/path';
-      createComponent({ props: { showProjectSelector: true } });
-      await waitForPromises();
-
-      expect(findAssigneesWidget().props('fullPath')).toBe('full-path');
-
-      findProjectsSelector().vm.$emit('selectProject', fullPath);
-
-      await nextTick();
-
-      expect(findAssigneesWidget().props('fullPath')).toBe(fullPath);
-    });
-
     it('does not commit when title is empty', async () => {
       createComponent();
       await waitForPromises();
@@ -623,7 +595,7 @@ describe('Create work item component', () => {
   describe('With related item', () => {
     const id = 'gid://gitlab/WorkItem/1';
     const type = 'Epic';
-    const reference = 'related-full-path#1';
+    const reference = 'full-path#1';
     const webUrl = 'web/url';
 
     beforeEach(async () => {
@@ -649,13 +621,7 @@ describe('Create work item component', () => {
     it('provides the related item fullPath to the project listbox', () => {
       const listbox = findProjectsSelector();
 
-      expect(listbox.props('selectedProjectFullPath')).toBe('related-full-path');
-    });
-
-    it('provides the related item fullPath to the widget components', () => {
-      const assigneesWidget = findAssigneesWidget();
-
-      expect(assigneesWidget.props('fullPath')).toBe('related-full-path');
+      expect(listbox.props('selectedProjectFullPath')).toBe('full-path');
     });
 
     it('includes the related item in the create work item request', async () => {

@@ -580,13 +580,13 @@ If the original image reference in a merge request, comment, or wiki page is:
 The rewritten image reference in the webhook body would be:
 
 ```markdown
-![image](https://gitlab.example.com/-/project/:id/uploads/<SHA>/image.png)
+![image](https://gitlab.example.com/example-group/example-project/uploads/<SHA>/image.png)
 ```
 
 This example assumes:
 
 - GitLab is installed at `gitlab.example.com`.
-- The project ID is at `123`.
+- The project is at `example-group/example-project`.
 
 #### Exceptions to image URL rewriting
 
@@ -602,5 +602,6 @@ GitLab does not rewrite image URLs when:
 - [Group webhooks API](../../../api/group_webhooks.md)
 - [System hooks API](../../../api/system_hooks.md)
 - [Troubleshooting](webhooks_troubleshooting.md)
+- [Webhook developer guide](../../../development/webhooks.md)
 - [Send SMS alerts with webhooks and Twilio](https://www.datadoghq.com/blog/send-alerts-sms-customizable-webhooks-twilio/)
 - [Applying GitLab labels automatically](https://about.gitlab.com/blog/2016/08/19/applying-gitlab-labels-automatically/)

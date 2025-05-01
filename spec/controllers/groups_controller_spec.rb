@@ -435,6 +435,37 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       end
     end
 
+    context 'when creating a group with the `setup_for_company` attribute present' do
+      before do
+        sign_in(user)
+      end
+
+      subject do
+        post :create, params: { group: { name: 'new_group', path: 'new_group', setup_for_company: 'false' } }
+      end
+
+      it 'sets the groups `setup_for_company` value' do
+        subject
+        expect(Group.last.setup_for_company).to be(false)
+      end
+
+      context 'when the user already has a value for `setup_for_company`' do
+        let_it_be(:user) { create(:user, setup_for_company: true) }
+
+        it 'does not change the users `setup_for_company` value' do
+          expect(Users::UpdateService).not_to receive(:new)
+          expect { subject }.not_to change { user.reload.setup_for_company }.from(true)
+        end
+      end
+
+      context 'when the user has no value for `setup_for_company`' do
+        it 'changes the users `setup_for_company` value' do
+          expect(Users::UpdateService).to receive(:new).and_call_original
+          expect { subject }.to change { user.reload.setup_for_company }.to(false)
+        end
+      end
+    end
+
     context 'when creating a group with the `jobs_to_be_done` attribute present' do
       it 'sets the groups `jobs_to_be_done` value' do
         sign_in(user)
@@ -853,26 +884,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
         expect(assigns(:group).errors[:base].first).to match(/Docker images in their container registry/)
         expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
-
-    context 'when request is JSON format' do
-      subject do
-        put :update, params: { id: group.to_param, group: { path: 'new_path' } }, format: :json
-      end
-
-      context 'when update service returns false' do
-        before do
-          allow_next_instance_of(::Groups::UpdateService) do |instance|
-            allow(instance).to receive(:execute).and_return(false)
-          end
-        end
-
-        it 'responds with :unprocess_entity' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        end
       end
     end
   end

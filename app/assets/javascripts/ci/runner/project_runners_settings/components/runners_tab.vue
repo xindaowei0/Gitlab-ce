@@ -1,77 +1,75 @@
 <script>
-import { GlLink, GlTab, GlBadge } from '@gitlab/ui';
-import RunnerList from '~/ci/runner/components/runner_list.vue';
-import RunnerName from '~/ci/runner/components/runner_name.vue';
+import { GlBadge, GlTab } from '@gitlab/ui';
+import { __ } from '~/locale';
+import { I18N_FETCH_ERROR } from '~/ci/runner/constants';
+import { createAlert } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
-import projectRunnersQuery from '~/ci/runner/graphql/list/project_runners.query.graphql';
+import groupRunnersQuery from 'ee_else_ce/ci/runner/graphql/list/group_runners.query.graphql';
+
+import RunnerName from '~/ci/runner/components/runner_name.vue';
+
+export const QUERY_TYPES = {
+  project: 'PROJECT_TYPE',
+  group: 'GROUP_TYPE',
+};
 
 export default {
-  name: 'RunnersTab',
   components: {
-    GlLink,
-    GlTab,
     GlBadge,
-    RunnerList,
+    GlTab,
     RunnerName,
   },
   props: {
-    projectFullPath: {
-      type: String,
-      required: true,
-    },
     title: {
       type: String,
-      required: true,
+      required: false,
+      default: __('Project'),
     },
-    runnerType: {
+    type: {
+      type: String,
+      required: false,
+      default: 'project',
+    },
+    groupFullPath: {
       type: String,
       required: true,
     },
   },
-  emits: ['error'],
   data() {
     return {
-      loading: 0, // Initialized to 0 as this is used by a "loadingKey". See https://apollo.vuejs.org/api/smart-query.html#options
       runners: {
-        count: null,
         items: [],
+        urlsById: {},
+        pageInfo: {},
       },
     };
   },
   apollo: {
     runners: {
-      query: projectRunnersQuery,
+      query: groupRunnersQuery,
       fetchPolicy: fetchPolicies.NETWORK_ONLY,
-      loadingKey: 'loading',
       variables() {
-        return this.variables;
-      },
-      update(data) {
-        const { edges = [], count } = data?.project?.runners || {};
-        const items = edges.map(({ node, webUrl }) => ({ ...node, webUrl }));
-
         return {
-          count,
-          items,
+          type: QUERY_TYPES[this.type],
+          groupFullPath: this.groupFullPath,
         };
       },
-      error(error) {
-        this.$emit('error', error);
+      update(data) {
+        const { edges = [], pageInfo = {} } = data?.group?.runners || {};
+        const items = edges.map(({ node }) => node);
+        return { items, pageInfo };
+      },
+      error() {
+        createAlert({ message: I18N_FETCH_ERROR });
       },
     },
   },
   computed: {
-    variables() {
-      return {
-        fullPath: this.projectFullPath,
-        type: this.runnerType,
-      };
+    runnersItems() {
+      return this.runners.items;
     },
-    isLoading() {
-      return Boolean(this.loading);
-    },
-    isEmpty() {
-      return !this.runners.items?.length && !this.loading;
+    runnersItemsCount() {
+      return this.runnersItems.length;
     },
   },
 };
@@ -81,19 +79,14 @@ export default {
     <template #title>
       <div class="gl-flex gl-gap-2">
         {{ title }}
-        <gl-badge v-if="runners.count !== null">{{ runners.count }}</gl-badge>
+        <gl-badge>{{ runnersItemsCount }}</gl-badge>
       </div>
     </template>
 
-    <p v-if="isEmpty" data-testid="empty-message" class="gl-px-5 gl-pt-5 gl-text-subtle">
-      <slot name="empty"></slot>
-    </p>
-    <runner-list v-else :runners="runners.items" :loading="isLoading">
-      <template #runner-name="{ runner }">
-        <gl-link data-testid="runner-link" :href="runner.webUrl">
-          <runner-name :runner="runner" />
-        </gl-link>
-      </template>
-    </runner-list>
+    <ul>
+      <li v-for="runner in runnersItems" :key="runner.key">
+        <runner-name :key="runner.key" :runner="runner" />
+      </li>
+    </ul>
   </gl-tab>
 </template>
