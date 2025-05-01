@@ -81,7 +81,7 @@
   right: -1px;
   pointer-events: none;
   opacity: 0;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
   animation-name: board-column-flash-border;
   animation-duration: 1.2s;
   animation-fill-mode: forwards;
