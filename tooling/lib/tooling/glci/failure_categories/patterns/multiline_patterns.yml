@@ -1,5 +1,5 @@
 # multiline_patterns.yml
-- pattern: "Failed examples:,expected\\(:| # | \\[\\)"
+- pattern: "Failed examples:,expected( :| #| \\[ | \\`)"
   failure_category: "rspec_valid_rspec_errors_or_flaky_tests"
 
 - pattern: "Failed examples:,Failure/Error:"
