@@ -65,7 +65,8 @@ For more information, see [issue 477333](https://gitlab.com/gitlab-org/gitlab/-/
 
 - Restricting global search to authenticated users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/41041) in GitLab 13.4 [with a flag](../../administration/feature_flags.md) named `block_anonymous_global_searches`. Disabled by default.
 - Enabling or disabling anonymous searches [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138975) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `allow_anonymous_searches`. Enabled by default.
-- Enabling or disabling anonymous searches [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186727) in GitLab 17.11 as a UI option, instead of the `block_anonymous_global_searches` flag.
+- Enabling or disabling anonymous global searches [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186727) in GitLab 17.11 as a UI option, instead of the `block_anonymous_global_searches` flag.
+- Enabling or disabling anonymous searches [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190080) in GitLab 18.0 as a UI option, instead of the `allow_anonymous_searches` flag.
 
 {{< /history >}}
 
@@ -79,7 +80,12 @@ To restrict `/search` to authenticated users only, do one of the following:
 
 - [Restrict public visibility](../../administration/settings/visibility_and_access_controls.md#restrict-visibility-levels)
   of the project or group.
-- Disable the [feature flag](../../administration/feature_flags.md) `allow_anonymous_searches`.
+- Change the admin setting to restrict search for only authenticated users by doing the following steps:
+  1. On the left sidebar, at the bottom, select **Admin**.
+  1. Select **Settings > Search**.
+  1. Expand **Advanced Search**
+  1. Clear **Enable search for unauthenticated users**.
+  1. Select **Save changes**.
 
 To restrict global search to authenticated users only:
 
