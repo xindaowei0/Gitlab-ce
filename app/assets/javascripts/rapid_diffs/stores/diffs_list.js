@@ -85,13 +85,12 @@ export const useDiffsList = defineStore('diffsList', {
     reloadDiffs(url) {
       return this.withDebouncedAbortController(async ({ signal }) => {
         const container = document.querySelector('[data-diffs-list]');
-        const overlay = document.querySelector('[data-diffs-overlay]');
-        overlay.dataset.loading = 'true';
+        container.dataset.loading = 'true';
         this.loadedFiles = {};
         this.status = statuses.fetching;
         const { body } = await fetch(url, { signal });
         container.innerHTML = '';
-        delete overlay.dataset.loading;
+        delete container.dataset.loading;
         await this.renderDiffsStream(toPolyfillReadable(body), container, signal);
       });
     },

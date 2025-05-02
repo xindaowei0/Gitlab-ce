@@ -226,7 +226,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
           fluxResourceStatus: { conditions: [{ status: 'True', type: 'Ready' }] },
         });
 
-        findSyncBadge().vm.$emit('click');
+        findSyncBadge().trigger('click');
         expect(wrapper.emitted('show-flux-resource-details')).toBeDefined();
       });
 

@@ -10,6 +10,7 @@ import { __, s__ } from '~/locale';
 import EditedAt from '~/issues/show/components/edited.vue';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   findDescriptionWidget,
   newWorkItemId,
@@ -38,7 +39,7 @@ export default {
     WorkItemDescriptionRendered,
     WorkItemDescriptionTemplateListbox,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   provide: {
     editorAiActions: window.gon?.licensed_features?.generateDescription
       ? [generateDescriptionAction()]
@@ -85,7 +86,7 @@ export default {
       required: false,
       default: true,
     },
-    newWorkItemType: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: '',
@@ -141,11 +142,11 @@ export default {
   },
   computed: {
     createFlow() {
-      return this.workItemId === newWorkItemId(this.newWorkItemType);
+      return this.workItemId === newWorkItemId(this.workItemTypeName);
     },
     workItemFullPath() {
       return this.createFlow
-        ? newWorkItemFullPath(this.fullPath, this.newWorkItemType)
+        ? newWorkItemFullPath(this.fullPath, this.workItemTypeName)
         : this.fullPath;
     },
     autosaveKey() {
@@ -157,7 +158,6 @@ export default {
     hasConflicts() {
       return Boolean(this.conflictedDescription);
     },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,

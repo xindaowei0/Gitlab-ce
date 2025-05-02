@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'active_support'
 require 'active_support/testing/time_helpers'
 require 'factory_bot'
 
