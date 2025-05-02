@@ -377,11 +377,11 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         let(:milestones) do
           [
             create(:milestone, :closed, project: project_no_upcoming_milestones),
-            create(:milestone, project: project_next_1_1, title: '1.1', due_date: two_days_from_now),
-            create(:milestone, project: project_next_1_1, title: '8.9', due_date: ten_days_from_now),
-            create(:milestone, project: project_next_8_8, title: '1.2', due_date: yesterday),
-            create(:milestone, project: project_next_8_8, title: '8.8', due_date: tomorrow),
-            create(:milestone, group: group, title: '9.9', due_date: tomorrow)
+            create(:milestone, project: project_next_1_1, title: '1.1', start_date: two_days_from_now),
+            create(:milestone, project: project_next_1_1, title: '8.9', start_date: ten_days_from_now),
+            create(:milestone, project: project_next_8_8, title: '1.2', start_date: yesterday),
+            create(:milestone, project: project_next_8_8, title: '8.8', start_date: tomorrow),
+            create(:milestone, group: group, title: '9.9', start_date: tomorrow)
           ]
         end
 
@@ -395,19 +395,19 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
           end
         end
 
-        it 'returns items in the upcoming milestone for each project or group' do
+        it 'returns items in upcoming milestones for each project or group' do
           expect(items.map { |item| item.milestone.title })
-            .to contain_exactly('1.1', '8.8', '9.9')
-          expect(items.map { |item| item.milestone.due_date })
-            .to contain_exactly(tomorrow, two_days_from_now, tomorrow)
+            .to contain_exactly('1.1', '8.8', '8.9', '9.9')
+          expect(items.map { |item| item.milestone.start_date })
+            .to contain_exactly(tomorrow, two_days_from_now, ten_days_from_now, tomorrow)
         end
 
         context 'using NOT' do
           let(:params) { { not: { milestone_title: Milestone::Upcoming.name } } }
 
-          it 'returns items not in upcoming milestones for each project or group, but must have a due date' do
+          it 'returns items not in upcoming milestones for each project or group, but must have a start date' do
             target_items = created_items.select do |item|
-              item.milestone&.due_date && item.milestone.due_date <= Date.current
+              item.milestone&.start_date && item.milestone.start_date <= Date.current
             end
 
             expect(items).to contain_exactly(*target_items)
