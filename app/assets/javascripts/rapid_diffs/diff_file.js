@@ -1,5 +1,5 @@
+/** @typedef {import('./app/index.js').RapidDiffsFacade} */
 import { DIFF_FILE_MOUNTED } from './dom_events';
-import { VIEWER_ADAPTERS } from './adapters';
 // required for easier mocking in tests
 import IntersectionObserver from './intersection_observer';
 import * as events from './events';
@@ -17,12 +17,12 @@ const sharedObserver = new IntersectionObserver((entries) => {
 });
 
 export class DiffFile extends HTMLElement {
+  /** @param {RapidDiffsFacade} app */
+  app;
   diffElement;
   viewer;
   // intermediate state storage for adapters
   sink = {};
-
-  adapterConfig = VIEWER_ADAPTERS;
 
   static findByFileHash(hash) {
     return document.querySelector(`diff-file[id="${hash}"]`);
@@ -32,7 +32,8 @@ export class DiffFile extends HTMLElement {
     return Array.from(document.querySelectorAll('diff-file'));
   }
 
-  mount() {
+  mount(app) {
+    this.app = app;
     const [diffElement] = this.children;
     this.diffElement = diffElement;
     this.viewer = this.dataset.viewer;
@@ -89,15 +90,17 @@ export class DiffFile extends HTMLElement {
 
   get adapterContext() {
     return {
+      app: this.app,
       diffElement: this.diffElement,
       viewer: this.viewer,
       sink: this.sink,
       data: this.data,
-      trigger: this.trigger,
+      trigger: this.trigger.bind(this),
+      replaceWith: this.replaceWith.bind(this),
     };
   }
 
   get adapters() {
-    return this.adapterConfig[this.viewer] || [];
+    return this.app.adapterConfig[this.viewer] || [];
   }
 }

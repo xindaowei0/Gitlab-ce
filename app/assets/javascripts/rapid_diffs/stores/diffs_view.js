@@ -3,6 +3,7 @@ import { historyPushState, setCookie } from '~/lib/utils/common_utils';
 import {
   DIFF_VIEW_COOKIE_NAME,
   INLINE_DIFF_VIEW_TYPE,
+  PARALLEL_DIFF_VIEW_TYPE,
   TRACKING_CLICK_DIFF_VIEW_SETTING,
   TRACKING_DIFF_VIEW_INLINE,
   TRACKING_DIFF_VIEW_PARALLEL,
@@ -87,6 +88,9 @@ export const useDiffsView = defineStore('diffsView', {
     },
     totalFilesCount() {
       return this.diffsStats?.diffsCount;
+    },
+    parallelView() {
+      return this.viewType === PARALLEL_DIFF_VIEW_TYPE;
     },
   },
 });

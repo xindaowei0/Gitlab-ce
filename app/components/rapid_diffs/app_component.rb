@@ -13,6 +13,7 @@ module RapidDiffs
       update_user_endpoint:,
       diffs_stats_endpoint:,
       diff_files_endpoint:,
+      diff_file_endpoint:,
       should_sort_metadata_files: false,
       lazy: false
     )
@@ -25,7 +26,22 @@ module RapidDiffs
       @diffs_stats_endpoint = diffs_stats_endpoint
       @diff_files_endpoint = diff_files_endpoint
       @should_sort_metadata_files = should_sort_metadata_files
+      @diff_file_endpoint = diff_file_endpoint
       @lazy = lazy
+    end
+
+    def app_data
+      {
+        reload_stream_url: @reload_stream_url,
+        diffs_stats_endpoint: @diffs_stats_endpoint,
+        diff_files_endpoint: @diff_files_endpoint,
+        should_sort_metadata_files: @should_sort_metadata_files,
+        diff_file_endpoint: @diff_file_endpoint
+      }
+    end
+
+    def parallel_view
+      @diff_view == :parallel
     end
 
     def empty_diff?
