@@ -53,7 +53,7 @@ module Gitlab
       end
 
       def uploads_prefix
-        project&.id ? "-/project/#{project.id}" : ''
+        project&.full_path || ''
       end
 
       def project

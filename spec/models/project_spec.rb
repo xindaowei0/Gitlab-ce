@@ -1302,7 +1302,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         warn_about_potentially_unwanted_characters?
         enforce_auth_checks_on_uploads
         enforce_auth_checks_on_uploads?
-        merge_request_title_regex
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).allow_nil }
       end
@@ -1313,7 +1312,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         show_default_award_emojis=
         warn_about_potentially_unwanted_characters=
         enforce_auth_checks_on_uploads=
-        merge_request_title_regex=
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).with_arguments(:args).allow_nil }
       end
@@ -2355,18 +2353,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       projects = described_class.sort_by_attribute(:path_desc)
 
       expect(projects).to eq([project1, project2, project3].sort_by(&:path).reverse)
-    end
-
-    it 'reorders the input relation by full path asc' do
-      projects = described_class.sort_by_attribute(:full_path_asc)
-
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path))
-    end
-
-    it 'reorders the input relation by full path desc' do
-      projects = described_class.sort_by_attribute(:full_path_desc)
-
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path).reverse)
     end
 
     context 'with project_statistics' do
@@ -9074,7 +9060,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  it_behaves_like 'it has loose foreign keys', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/526190' do
+  it_behaves_like 'it has loose foreign keys' do
     let(:factory_name) { :project }
   end
 
@@ -9498,18 +9484,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'cascading settings', :only_allow_merge_if_all_discussions_are_resolved
   end
 
-  describe '#archived & #archived?' do
+  describe '#archived' do
     it { expect(subject.archived).to be_falsey }
-    it { expect(subject.archived?).to be_falsey }
     it { expect(described_class.new(archived: true).archived).to be_truthy }
-    it { expect(described_class.new(archived: true).archived?).to be_truthy }
-
-    context 'when project is marked for deletion' do
-      subject(:project) { described_class.new(archived: true, marked_for_deletion_at: Time.current) }
-
-      it { expect(project.archived).to be_falsey }
-      it { expect(project.archived?).to be_falsey }
-    end
   end
 
   describe '#resolve_outdated_diff_discussions' do

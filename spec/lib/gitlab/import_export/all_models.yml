@@ -84,7 +84,6 @@ issues:
 - observability_logs
 - observability_traces
 - dates_source
-- current_status
 work_item_type:
 - issues
 - namespace
@@ -1057,7 +1056,6 @@ versions: &version
 - issue
 - designs
 - actions
-- namespace
 zoom_meetings:
 - issue
 sentry_issue:
@@ -1160,7 +1158,6 @@ resource_iteration_events:
   - merge_request
   - iteration
   - triggered_by_work_item
-  - namespace
 iterations_cadence:
   - group
   - iterations

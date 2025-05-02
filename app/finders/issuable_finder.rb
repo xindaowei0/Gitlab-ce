@@ -412,7 +412,8 @@ class IssuableFinder
     strong_memoize(:label_filter) do
       Issuables::LabelFilter.new(
         params: original_params,
-        parent: params.parent
+        project: params.project,
+        group: params.group
       )
     end
   end
@@ -426,11 +427,10 @@ class IssuableFinder
     elsif params.filter_by_any_milestone?
       items.any_milestone
     elsif params.filter_by_upcoming_milestone?
-      upcoming_ids = Milestone.upcoming_ids(params.projects, params.related_groups,
-        new_filter_logic: use_new_milestone_filtering_logic?)
+      upcoming_ids = Milestone.upcoming_ids(params.projects, params.related_groups)
       items.left_joins_milestones.where(milestone_id: upcoming_ids)
     elsif params.filter_by_started_milestone?
-      items.left_joins_milestones.merge(Milestone.started(new_filter_logic: use_new_milestone_filtering_logic?))
+      items.left_joins_milestones.merge(Milestone.started)
     else
       items.with_milestone(params[:milestone_title])
     end
@@ -442,8 +442,7 @@ class IssuableFinder
     return items unless not_params.milestones?
 
     if not_params.filter_by_upcoming_milestone?
-      items.joins(:milestone)
-           .merge(Milestone.not_upcoming(new_filter_logic: use_new_milestone_filtering_logic?))
+      items.joins(:milestone).merge(Milestone.not_upcoming)
     elsif not_params.filter_by_started_milestone?
       items.joins(:milestone).merge(Milestone.not_started)
     else
@@ -494,19 +493,15 @@ class IssuableFinder
   end
 
   def by_crm_contact(items)
-    Issuables::CrmContactFilter.new(
-      params: original_params,
-      parent: params.parent,
-      current_user: current_user
-    ).filter(items)
+    return items unless can_filter_by_crm_contact?
+
+    Issuables::CrmContactFilter.new(params: original_params).filter(items)
   end
 
   def by_crm_organization(items)
-    Issuables::CrmOrganizationFilter.new(
-      params: original_params,
-      parent: params.parent,
-      current_user: current_user
-    ).filter(items)
+    return items unless can_filter_by_crm_organization?
+
+    Issuables::CrmOrganizationFilter.new(params: original_params).filter(items)
   end
 
   def by_subscribed(items)
@@ -522,18 +517,17 @@ class IssuableFinder
     end
   end
 
-  def use_new_milestone_filtering_logic?
-    strong_memoize(:use_new_milestone_filtering_logic) do
-      # For the dashboard queries, we allow filtering by milestones across different groups. Since the feature flag
-      # actor is at the group level, we only apply the new logic in cases where we're querying in a specific group or
-      # project so we can effectively scope down the flag. Once the feature flag has been removed and this behaviour is
-      # the default, we can then enable the new filtering for cross group queries.
-      # See: https://gitlab.com/gitlab-org/gitlab/-/issues/429728
-      if params.project || params.group
-        ::Feature.enabled?(:new_milestone_filtering_logic, (params.project || params.group).root_ancestor)
-      else
-        false
-      end
+  def can_filter_by_crm_contact?
+    current_user&.can?(:read_crm_contact, crm_group)
+  end
+
+  def can_filter_by_crm_organization?
+    current_user&.can?(:read_crm_organization, crm_group)
+  end
+
+  def crm_group
+    strong_memoize(:crm_group) do
+      params.group&.crm_group || params.project&.crm_group
     end
   end
 end

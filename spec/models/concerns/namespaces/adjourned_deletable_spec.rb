@@ -27,31 +27,55 @@ RSpec.describe Namespaces::AdjournedDeletable, feature_category: :groups_and_pro
   end
 
   describe '#adjourned_deletion_configured?' do
-    %w[group project].each do |context|
-      context "for #{context}" do
-        subject(:adjourned_deletion_configured) { build(context).adjourned_deletion_configured? }
+    context 'when deletion_adjourned_period is zero' do
+      before do
+        stub_application_setting(deletion_adjourned_period: 0)
+      end
 
-        context 'when deletion_adjourned_period is zero' do
-          before do
-            stub_application_setting(deletion_adjourned_period: 0)
-          end
+      it 'returns false' do
+        expect(project.adjourned_deletion_configured?).to be false
+      end
+    end
 
-          it { is_expected.to be false }
+    context 'when deletion_adjourned_period is positive' do
+      before do
+        stub_application_setting(deletion_adjourned_period: 7)
+      end
+
+      context 'for groups' do
+        let(:group) { build(:group) }
+
+        it 'returns true' do
+          expect(group.adjourned_deletion_configured?).to be true
+        end
+      end
+
+      context 'when it is a personal project' do
+        before do
+          allow(project).to receive(:personal?).and_return(true)
         end
 
-        context 'when deletion_adjourned_period is positive' do
+        it 'returns false' do
+          expect(project.adjourned_deletion_configured?).to be false
+        end
+      end
+
+      context 'when it is not a personal project' do
+        before do
+          allow(project).to receive(:personal?).and_return(false)
+        end
+
+        it 'returns true' do
+          expect(project.adjourned_deletion_configured?).to be true
+        end
+
+        context 'when downtier_delayed_deletion feature flag is disabled' do
           before do
-            stub_application_setting(deletion_adjourned_period: 7)
+            stub_feature_flags(downtier_delayed_deletion: false)
           end
 
-          it { is_expected.to be true }
-
-          context 'when downtier_delayed_deletion feature flag is disabled' do
-            before do
-              stub_feature_flags(downtier_delayed_deletion: false)
-            end
-
-            it { is_expected.to be false }
+          it 'returns false' do
+            expect(project.adjourned_deletion_configured?).to be false
           end
         end
       end
@@ -139,6 +163,20 @@ RSpec.describe Namespaces::AdjournedDeletable, feature_category: :groups_and_pro
           expect(project.self_or_ancestor_marked_for_deletion).to be_nil
         end
       end
+    end
+  end
+
+  describe '#permanent_deletion_date' do
+    let(:date) { Time.current }
+    let(:adjourned_period) { 7 }
+
+    before do
+      stub_application_setting(deletion_adjourned_period: adjourned_period)
+    end
+
+    it 'returns the date plus the configured adjourned period in days', :freeze_time do
+      expected_date = date + adjourned_period.days
+      expect(project.permanent_deletion_date(date)).to eq(expected_date)
     end
   end
 end
