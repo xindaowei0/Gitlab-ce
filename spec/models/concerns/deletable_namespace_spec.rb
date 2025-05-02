@@ -29,81 +29,6 @@ RSpec.describe DeletableNamespace, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#self_deletion_scheduled_deletion_created_on & #self_deletion_scheduled?/#marked_for_deletion?' do
-    context 'when record doesn not respond to marked_for_deletion_on' do
-      it 'returns nil' do
-        expect(record.self_deletion_scheduled_deletion_created_on).to be_nil
-        expect(record.self_deletion_scheduled?).to be_falsy
-        expect(record.marked_for_deletion?).to be_falsy
-      end
-    end
-
-    context 'when record responds to marked_for_deletion_on', :freeze_time do
-      before do
-        model.send(:define_method, :marked_for_deletion_on) do
-          Date.current
-        end
-      end
-
-      it 'returns the date' do
-        expect(record.self_deletion_scheduled_deletion_created_on).to eq(Date.current)
-        expect(record.self_deletion_scheduled?).to be_truthy
-        expect(record.marked_for_deletion?).to be_truthy
-      end
-    end
-  end
-
-  describe '#delayed_deletion_available?' do
-    context 'when record doesn not respond to licensed_feature_available?' do
-      it 'returns nil' do
-        expect(record.delayed_deletion_available?).to be_falsy
-      end
-    end
-
-    shared_examples 'delayed deletion available with #licensed_feature_available? defined' do |feature_available|
-      context "when #licensed_feature_available? is #{feature_available}" do
-        before do
-          model.send(:define_method, :licensed_feature_available?) do |_feature_name|
-            feature_available
-          end
-        end
-
-        it "returns #{feature_available}" do
-          expect(record).to receive(:licensed_feature_available?)
-            .with(:adjourned_deletion_for_projects_and_groups)
-            .and_call_original
-
-          expect(record.delayed_deletion_available?).to be(feature_available)
-        end
-      end
-    end
-
-    it_behaves_like 'delayed deletion available with #licensed_feature_available? defined', true
-    it_behaves_like 'delayed deletion available with #licensed_feature_available? defined', false
-  end
-
-  describe '#delayed_deletion_configured?' do
-    context 'when Gitlab::CurrentSettings.deletion_adjourned_period > 0' do
-      before do
-        allow(Gitlab::CurrentSettings).to receive(:deletion_adjourned_period).and_return(30)
-      end
-
-      it 'returns true' do
-        expect(record.delayed_deletion_configured?).to be_truthy
-      end
-    end
-
-    context 'when deletion_adjourned_period is == 0' do
-      before do
-        allow(Gitlab::CurrentSettings).to receive(:deletion_adjourned_period).and_return(0)
-      end
-
-      it 'returns false' do
-        expect(record.delayed_deletion_configured?).to be_falsy
-      end
-    end
-  end
-
   describe '#all_scheduled_for_deletion_in_hierarchy_chain' do
     it 'returns an empty array' do
       expect(record.all_scheduled_for_deletion_in_hierarchy_chain).to be_empty
@@ -199,9 +124,9 @@ RSpec.describe DeletableNamespace, feature_category: :groups_and_projects do
   end
 
   describe '#delayed_deletion_ready? & #adjourned_deletion?' do
-    context 'when #delayed_deletion_available? is false' do
+    context 'when #delayed_deletion_configured? is false' do
       before do
-        allow(record).to receive(:delayed_deletion_available?).and_return(false)
+        allow(record).to receive(:delayed_deletion_configured?).and_return(false)
       end
 
       it 'returns false' do
@@ -210,31 +135,14 @@ RSpec.describe DeletableNamespace, feature_category: :groups_and_projects do
       end
     end
 
-    context 'when #delayed_deletion_available? is true' do
+    context 'when #delayed_deletion_configured? is true' do
       before do
-        allow(record).to receive(:delayed_deletion_available?).and_return(true)
+        allow(record).to receive(:delayed_deletion_configured?).and_return(true)
       end
 
-      context 'when #delayed_deletion_configured? is false' do
-        before do
-          allow(record).to receive(:delayed_deletion_configured?).and_return(false)
-        end
-
-        it 'returns false' do
-          expect(record.delayed_deletion_ready?).to be_falsy
-          expect(record.adjourned_deletion?).to be_falsy
-        end
-      end
-
-      context 'when #delayed_deletion_configured? is true' do
-        before do
-          allow(record).to receive(:delayed_deletion_configured?).and_return(true)
-        end
-
-        it 'returns true' do
-          expect(record.delayed_deletion_ready?).to be_truthy
-          expect(record.adjourned_deletion?).to be_truthy
-        end
+      it 'returns true' do
+        expect(record.delayed_deletion_ready?).to be_truthy
+        expect(record.adjourned_deletion?).to be_truthy
       end
     end
   end
