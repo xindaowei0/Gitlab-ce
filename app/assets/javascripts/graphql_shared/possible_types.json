@@ -27,10 +27,6 @@
     "AbuseReportNote",
     "Note"
   ],
-  "CiJobInterface": [
-    "CiJob",
-    "CiJobMinimalAccess"
-  ],
   "CiJobTokenScopeTarget": [
     "CiJobTokenAccessibleGroup",
     "CiJobTokenAccessibleProject"
@@ -60,10 +56,6 @@
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
   ],
-  "DependencyInterface": [
-    "Dependency",
-    "DependencyAggregation"
-  ],
   "DependencyLinkMetadata": [
     "NugetDependencyLinkMetadata"
   ],
@@ -75,17 +67,6 @@
     "Blob",
     "Submodule",
     "TreeEntry"
-  ],
-  "EventTargetType": [
-    "Design",
-    "Issue",
-    "MergeRequest",
-    "Milestone",
-    "Note",
-    "Project",
-    "Snippet",
-    "UserCore",
-    "WikiPage"
   ],
   "Eventable": [
     "BoardEpic",
@@ -115,10 +96,6 @@
     "GoogleCloudLoggingConfigurationType",
     "InstanceGoogleCloudLoggingConfigurationType"
   ],
-  "GroupInterface": [
-    "Group",
-    "GroupMinimalAccess"
-  ],
   "Issuable": [
     "Epic",
     "Issue",
@@ -138,10 +115,6 @@
     "PendingGroupMember",
     "PendingProjectMember",
     "ProjectMember"
-  ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
   ],
   "NoteableInterface": [
     "AlertManagementAlert",
@@ -163,7 +136,6 @@
   "OrchestrationPolicy": [
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
-    "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
     "VulnerabilityManagementPolicy"
@@ -183,14 +155,6 @@
   "PendingMemberInterface": [
     "PendingGroupMember",
     "PendingProjectMember"
-  ],
-  "PipelineInterface": [
-    "Pipeline",
-    "PipelineMinimalAccess"
-  ],
-  "ProjectInterface": [
-    "Project",
-    "ProjectMinimalAccess"
   ],
   "Registrable": [
     "CiSecureFileRegistry",
@@ -300,10 +264,6 @@
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
   ],
-  "VulnerabilityStatisticInterface": [
-    "VulnerabilityNamespaceStatisticType",
-    "VulnerabilityStatisticType"
-  ],
   "WorkItemCustomFieldValue": [
     "WorkItemNumberFieldValue",
     "WorkItemSelectFieldValue",
@@ -316,6 +276,7 @@
     "WorkItemWidgetCrmContacts",
     "WorkItemWidgetCurrentUserTodos",
     "WorkItemWidgetCustomFields",
+    "WorkItemWidgetCustomStatus",
     "WorkItemWidgetDescription",
     "WorkItemWidgetDesigns",
     "WorkItemWidgetDevelopment",
@@ -337,17 +298,14 @@
     "WorkItemWidgetStatus",
     "WorkItemWidgetTestReports",
     "WorkItemWidgetTimeTracking",
-    "WorkItemWidgetVerificationStatus",
-    "WorkItemWidgetVulnerabilities",
     "WorkItemWidgetWeight"
   ],
   "WorkItemWidgetDefinition": [
     "WorkItemWidgetDefinitionAssignees",
-    "WorkItemWidgetDefinitionCustomFields",
+    "WorkItemWidgetDefinitionCustomStatus",
     "WorkItemWidgetDefinitionGeneric",
     "WorkItemWidgetDefinitionHierarchy",
     "WorkItemWidgetDefinitionLabels",
-    "WorkItemWidgetDefinitionStatus",
     "WorkItemWidgetDefinitionWeight"
   ]
 }

@@ -19,8 +19,7 @@ title: Dependency scanning by using SBOM
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.5.
 - Released [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment-features) in GitLab 17.4.
 - Released [Dependency Scanning CI/CD Component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0) in GitLab 17.5 with support for the [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer.
-- [Enabled by default with the latest Dependency Scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods, and Swift in GitLab 17.9.
-- Feature flag `dependency_scanning_using_sbom_reports` removed in GitLab 17.10.
+- [Enabled by default with the latest Dependency Scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods and Swift in GitLab 17.9.
 
 {{< /history >}}
 
@@ -119,7 +118,7 @@ Enable the Dependency Scanning using SBOM feature with one of the following opti
   - The (deprecated) Gemnasium analyzer is used by default.
   - To enable the new Dependency Scanning analyzer, set the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` to `true`.
 - Use the [Dependency Scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) to enable the new Dependency Scanning analyzer.
-- Provide your own CycloneDX SBOM document as [a CI/CD artifact report](../../../../ci/yaml/artifacts_reports.md#artifactsreportscyclonedx) from a successful pipeline.
+- Provide your own CycloneDX SBOM document.
 
 The preferred method is to use the new Dependency Scanning analyzer and this is what is documented in the next section.
 To enable the (deprecated) Gemnasium analyzer please refer to the enablement instructions for the [legacy Dependency Scanning feature](../_index.md#enabling-the-analyzer).
@@ -128,8 +127,6 @@ To enable the (deprecated) Gemnasium analyzer please refer to the enablement ins
 
 The Dependency Scanning analyzer produces a CycloneDX SBOM report compatible with GitLab. If your
 application can't generate such a report, you can use the GitLab analyzer to produce one.
-
-Please share any feedback on the new Dependency Scanning analyzer in this [feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/523458).
 
 Prerequisites:
 
@@ -205,15 +202,6 @@ go:build:
 
 #### Gradle
 
-For Gradle projects use either of the following methods to create a dependency graph.
-
-- Nebula Gradle Dependency Lock Plugin
-- Gradle's HtmlDependencyReportTask
-
-##### Dependency Lock Plugin
-
-This method gives information about dependencies which are direct. 
-
 To enable the CI/CD component on a Gradle project:
 
 1. Edit the `build.gradle` or `build.gradle.kts` to use the
@@ -237,7 +225,7 @@ include:
 
 build:
   # Running in the build stage ensures that the dependency-scanning job
-  # receives the dependencies.lock artifacts.
+  # receives the maven.graph.json artifacts.
   stage: build
   script:
     - gradle generateLock saveLock
@@ -256,79 +244,11 @@ build:
 
 ```
 
-##### HtmlDependencyReportTask
-
-This method gives information about dependencies which are both transitive and direct.
-
-The [HtmlDependencyReportTask](https://docs.gradle.org/current/dsl/org.gradle.api.reporting.dependencies.HtmlDependencyReportTask.html)
-is an alternative way to get the list of dependencies for a Gradle project (tested with `gradle`
-versions 4 through 8). To enable use of this method with dependency scanning the artifact from running the
-`gradle htmlDependencyReport` task needs to be available.
-
-```yaml
-stages:
-  - build
-  - test
-
-# Define the image that contains Java and Gradle
-image: gradle:8.0-jdk11
-
-include:
-  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
-
-build:
-  stage: build
-  script:
-    - gradle --init-script report.gradle htmlDependencyReport
-  # The gradle task writes the dependency report as a javascript file under
-  # build/reports/project/dependencies. Because the file has an un-standardized
-  # name, the after_script finds and renames the file to
-  # `gradle-html-dependency-report.js` copying it to the  same directory as
-  # `build.gradle`
-  after_script:
-    - |
-      reports_dir=build/reports/project/dependencies
-      while IFS= read -r -d '' src; do
-        dest="${src%%/$reports_dir/*}/gradle-html-dependency-report.js"
-        cp $src $dest
-      done < <(find . -type f -path "*/${reports_dir}/*.js" -not -path "*/${reports_dir}/js/*" -print0)
-  # Pass html report artifact to subsequent dependency scanning stage.
-  artifacts:
-    paths:
-      - "**/gradle-html-dependency-report.js"
-
-```
-
-The command above uses the `report.gradle` file and can be supplied through `--init-script` or its contents can be added to `build.gradle` directly:
-
-```kotlin
-allprojects {
-    apply plugin: 'project-report'
-}
-```
-
-{{< alert type="note" >}}
-
-The dependency report may indicate that dependencies for some configurations `FAILED` to be
-resolved. In this case dependency scanning logs a warning but does not fail the job. If you prefer
-to have the pipeline fail if resolution failures are reported, add the following extra steps to the
-`build` example above.
-
-{{< /alert >}}
-
-```shell
-while IFS= read -r -d '' file; do
-  grep --quiet -E '"resolvable":\s*"FAILED' $file && echo "Dependency report has dependencies with FAILED resolution status" && exit 1
-done < <(find . -type f -path "*/gradle-html-dependency-report.js -print0)
-```
-
 #### Maven
 
 The following example `.gitlab-ci.yml` demonstrates how to enable the CI/CD
 component on a Maven project. The dependency graph is output as a job artifact
 in the `build` stage, before dependency scanning runs.
-
-Requirement: use at least version `3.7.0` of the maven-dependency-plugin.
 
 ```yaml
 stages:
@@ -379,7 +299,6 @@ build:
   stage: build
   image: "python:latest"
   script:
-    - "pip install -r requirements.txt"
     - "pip install pipdeptree"
     - "pipdeptree --json > pipdeptree.json"
   artifacts:
@@ -410,10 +329,8 @@ include:
 
 build:
   stage: build
-  image: "python:3.12"
+  image: "python:latest"
   script:
-    - "pip install pipenv"
-    - "pipenv install"
     - "pipenv graph --json-tree > pipenv.graph.json"
   artifacts:
     when: on_success
@@ -456,50 +373,8 @@ build:
 
 ## Customizing analyzer behavior
 
-How to customize the analyzer varies depending on the enablement solution.
-
-{{< alert type="warning" >}}
-
-Test all customization of GitLab analyzers in a merge request before merging these changes to the
-default branch. Failure to do so can give unexpected results, including a large number of false
-positives.
-
-{{< /alert >}}
-
-### Customizing behavior with the CI/CD template
-
-When using the `latest` Dependency Scanning CI/CD template `Dependency-Scanning.latest.gitlab-ci.yml` or [Scan Execution Policies](../../policies/scan_execution_policies.md) please use [CI/CD variables](#available-cicd-variables).
-
-#### Available CI/CD variables
-
-The following variables allow configuration of global dependency scanning settings.
-
-| CI/CD variables             | Description |
-| ----------------------------|------------ |
-| `DS_EXCLUDED_ANALYZERS`     | Specify the analyzers (by name) to exclude from Dependency Scanning. |
-| `DS_EXCLUDED_PATHS`         | Exclude files and directories from the scan based on the paths. A comma-separated list of patterns. Patterns can be globs (see [`doublestar.Match`](https://pkg.go.dev/github.com/bmatcuk/doublestar/v4@v4.0.2#Match) for supported patterns), or file or folder paths (for example, `doc,spec`). Parent directories also match patterns. This is a pre-filter which is applied _before_ the scan is executed. Default: `"spec, test, tests, tmp"`. |
-| `DS_MAX_DEPTH`              | Defines how many directory levels deep that the analyzer should search for supported files to scan. A value of `-1` scans all directories regardless of depth. Default: `2`. |
-| `DS_INCLUDE_DEV_DEPENDENCIES` | When set to `"false"`, development dependencies are not reported. Only projects using Composer, Conda, Gradle, Maven, npm, pnpm, Pipenv, Poetry, or uv are supported. Default: `"true"` |
-| `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN`   | Defines which requirement files to process using glob pattern matching (for example, `requirements*.txt` or `*-requirements.txt`). The pattern should match filenames only, not directory paths. See [glob pattern documentation](https://github.com/bmatcuk/doublestar/tree/v1?tab=readme-ov-file#patterns) for syntax details. |
-| `SECURE_ANALYZERS_PREFIX`   | Override the name of the Docker registry providing the official default images (proxy). |
-
-#### Overriding dependency scanning jobs
-
-To override a job definition declare a new job with the same name as the one to override.
-Place this new job after the template inclusion and specify any additional keys under it.
-For example, this configures the  `dependencies: []` attribute for the dependency-scanning job:
-
-```yaml
-include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-
-dependency-scanning:
-  dependencies: ["build"]
-```
-
-### Customizing behavior with the CI/CD component
-
-When using the Dependency Scanning CI/CD component, the analyzer can be customized by configuring the [inputs](https://gitlab.com/explore/catalog/components/dependency-scanning).
+The analyzer can be customized by configuring the CI/CD component's
+[inputs](https://gitlab.com/explore/catalog/components/dependency-scanning).
 
 ## Output
 
@@ -508,11 +383,7 @@ lock file or dependency graph export detected.
 
 ### CycloneDX Software Bill of Materials
 
-{{< history >}}
-
-- Generally available in GitLab 15.7.
-
-{{< /history >}}
+> - Generally available in GitLab 15.7.
 
 The dependency scanning analyzer outputs a [CycloneDX](https://cyclonedx.org/) Software Bill of Materials (SBOM)
 for each supported lock or dependency graph export it detects. The CycloneDX SBOMs are created as job artifacts.

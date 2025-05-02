@@ -73,7 +73,7 @@ describe('Pipeline schedules app', () => {
   const createComponent = (requestHandlers) => {
     wrapper = mountExtended(PipelineSchedules, {
       provide: {
-        projectPath: 'gitlab-org/gitlab',
+        fullPath: 'gitlab-org/gitlab',
         newSchedulePath: '/root/ci-project/-/pipeline_schedules/new',
       },
       mocks: {

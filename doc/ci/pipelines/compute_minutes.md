@@ -138,7 +138,7 @@ can be higher than the end-to-end duration of a pipeline.
 
 [Trigger jobs](../yaml/_index.md#trigger) do not execute on runners, so they do not
 consume compute minutes, even when using [`strategy:depend`](../yaml/_index.md#triggerstrategy)
-to wait for the [downstream pipeline](downstream_pipelines.md) status.
+to wait for the [downstream pipeline](../pipelines/downstream_pipelines.md) status.
 The triggered downstream pipeline consumes compute minutes the same as other pipelines.
 
 ### Cost factor
@@ -160,7 +160,7 @@ The cost factors on GitLab Self-Managed [are different](../../administration/cic
 
 Community contributors can use up to 300,000 minutes on instance runners when contributing to open source projects
 maintained by GitLab. The maximum of 300,000 minutes would only be possible if contributing exclusively to projects
-[part of the GitLab product](https://handbook.gitlab.com/handbook/product/groups/product-analysis/engineering/metrics/#projects-that-are-part-of-the-product).
+[part of the GitLab product](https://handbook.gitlab.com/handbook/engineering/metrics/#projects-that-are-part-of-the-product).
 The total number of minutes available on instance runners is reduced by the compute minutes used by pipelines from
 other projects. The 300,000 minutes applies to all GitLab.com tiers.
 
@@ -196,9 +196,9 @@ GitLab-hosted runners have different cost factors depending on the runner type
 | Linux Arm64                | `small`                | `1`         |
 | Linux Arm64                | `medium`               | `2`         |
 | Linux Arm64                | `large`                | `3`         |
-| macOS M1                   | `medium`               | `6` (**Status:** Beta) |
+| macOS M1                   | `medium`               | `6` (**Status:** Beta)  |
 | macOS M2 Pro               | `large`                | `12` (**Status:** Beta) |
-| Windows                    | `medium`               | `1` (**Status:** Beta) |
+| Windows                    | `medium`               | `1` (**Status:** Beta)  |
 
 ### Monthly reset of compute usage
 

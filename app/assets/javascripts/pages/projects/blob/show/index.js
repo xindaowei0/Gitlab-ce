@@ -25,11 +25,9 @@ import { parseBoolean } from '~/lib/utils/common_utils';
 import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highlight_worker?worker';
 import initAmbiguousRefModal from '~/ref/init_ambiguous_ref_modal';
 import { InternalEvents } from '~/tracking';
-import { HISTORY_BUTTON_CLICK } from '~/tracking/constants';
 import { initFindFileShortcut } from '~/projects/behaviors';
 import initHeaderApp from '~/repository/init_header_app';
 import createRouter from '~/repository/router';
-import initFileTreeBrowser from '~/repository/file_tree_browser';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
@@ -87,7 +85,6 @@ if (viewBlobEl) {
     ...dataset
   } = viewBlobEl.dataset;
   const router = createRouter(projectPath, originalBranch);
-  initFileTreeBrowser(router);
 
   initHeaderApp({ router, isBlobView: true });
 
@@ -232,7 +229,6 @@ const initTreeHistoryLinkApp = (el) => {
         {
           attrs: {
             href: url.href,
-            'data-event-tracking': HISTORY_BUTTON_CLICK,
           },
         },
         [__('History')],

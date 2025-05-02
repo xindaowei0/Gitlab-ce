@@ -4,7 +4,6 @@ module Packages
   module TerraformModule
     class Metadatum < ApplicationRecord
       include Gitlab::Utils::StrongMemoize
-      include SemanticVersionable
 
       self.primary_key = :package_id
 
@@ -13,13 +12,9 @@ module Packages
       belongs_to :package, class_name: 'Packages::TerraformModule::Package', inverse_of: :terraform_module_metadatum
       belongs_to :project
 
-      attribute :fields, default: -> { {} }
-
-      ignore_column :semver_patch_convert_to_bigint, remove_with: '18.2', remove_after: '2025-06-20'
-
-      validates :package, :project, presence: true
-      validates :fields, json_schema: { filename: 'terraform_module_metadata', detail_errors: true },
-        if: -> { fields.present? }
+      validates :package, presence: true
+      validates :project, :fields, presence: true
+      validates :fields, json_schema: { filename: 'terraform_module_metadata', detail_errors: true }
       validate :ensure_fields_size
 
       private

@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import createDefaultClient from '~/lib/graphql';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import NewProjectFormApp from './components/app.vue';
 
 export function initNewProjectForm() {
@@ -12,94 +12,63 @@ export function initNewProjectForm() {
   }
 
   const {
+    pushToCreateProjectCommand,
+    projectHelpPath,
+    hasErrors,
+    isCiCdAvailable,
+    parentGroupUrl,
+    parentGroupName,
+    rootPath,
+    projectsUrl,
+    canImportProjects,
+    importSourcesEnabled,
     namespaceFullPath,
     namespaceId,
     userNamespaceId,
-    userNamespaceFullPath,
-    newProjectGuidelines,
-    pushToCreateProjectCommand,
-    rootPath,
-    projectsUrl,
-    parentGroupUrl,
-    parentGroupName,
-    projectHelpPath,
-    isCiCdAvailable,
-    canImportProjects,
-    importSourcesEnabled,
     trackLabel,
     canSelectNamespace,
     canCreateProject,
     userProjectLimit,
-    importHistoryPath,
-    importGitlabEnabled,
-    importGitlabImportPath,
-    importGithubEnabled,
-    importGithubImportPath,
-    importBitbucketEnabled,
-    importBitbucketImportPath,
-    importBitbucketImportConfigured,
-    importBitbucketDisabledMessage,
-    importBitbucketServerEnabled,
-    importBitbucketServerImportPath,
-    importFogbugzEnabled,
-    importFogbugzImportPath,
-    importGiteaEnabled,
-    importGiteaImportPath,
-    importGitEnabled,
-    importManifestEnabled,
-    importManifestImportPath,
-    importByUrlValidatePath,
+    newProjectGuidelines,
   } = el.dataset;
 
-  const provide = {
-    namespaceFullPath,
-    namespaceId,
-    userNamespaceId,
-    userNamespaceFullPath,
-    newProjectGuidelines,
-    pushToCreateProjectCommand,
-    rootPath,
-    projectsUrl,
+  const props = {
+    hasErrors: parseBoolean(hasErrors),
+    isCiCdAvailable: parseBoolean(isCiCdAvailable),
     parentGroupUrl,
     parentGroupName,
-    projectHelpPath,
-    trackLabel,
-    isCiCdAvailable: parseBoolean(isCiCdAvailable),
-    importSourcesEnabled: parseBoolean(importSourcesEnabled),
+    rootPath,
+    projectsUrl,
     canImportProjects: parseBoolean(canImportProjects),
+    importSourcesEnabled: parseBoolean(importSourcesEnabled),
+    namespaceFullPath,
+    namespaceId,
+    trackLabel,
     canSelectNamespace: parseBoolean(canSelectNamespace),
-    canCreateProject: parseBoolean(canCreateProject),
     userProjectLimit: parseInt(userProjectLimit, 10),
-    importHistoryPath,
-    importGitlabEnabled: parseBoolean(importGitlabEnabled),
-    importGitlabImportPath,
-    importGithubEnabled: parseBoolean(importGithubEnabled),
-    importGithubImportPath,
-    importBitbucketEnabled: parseBoolean(importBitbucketEnabled),
-    importBitbucketImportPath,
-    importBitbucketImportConfigured: parseBoolean(importBitbucketImportConfigured),
-    importBitbucketDisabledMessage,
-    importBitbucketServerEnabled: parseBoolean(importBitbucketServerEnabled),
-    importBitbucketServerImportPath,
-    importFogbugzEnabled: parseBoolean(importFogbugzEnabled),
-    importFogbugzImportPath,
-    importGiteaEnabled: parseBoolean(importGiteaEnabled),
-    importGiteaImportPath,
-    importGitEnabled: parseBoolean(importGitEnabled),
-    importManifestEnabled: parseBoolean(importManifestEnabled),
-    importManifestImportPath,
-    importByUrlValidatePath,
+    newProjectGuidelines,
+  };
+
+  const provide = {
+    canCreateProject: parseBoolean(canCreateProject),
+    projectHelpPath,
+    pushToCreateProjectCommand,
+    namespaceId,
+    userNamespaceId,
+    rootPath,
+    parentGroupUrl,
+    parentGroupName,
+    projectsUrl,
   };
 
   return new Vue({
     el,
-    name: 'NewProjectFormRoot',
     apolloProvider: new VueApollo({
       defaultClient: createDefaultClient(),
     }),
     provide,
     render(h) {
-      return h(NewProjectFormApp);
+      return h(NewProjectFormApp, { props });
     },
   });
 }

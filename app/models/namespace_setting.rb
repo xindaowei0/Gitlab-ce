@@ -5,9 +5,6 @@ class NamespaceSetting < ApplicationRecord
   include Sanitizable
   include ChronicDurationAttribute
   include EachBatch
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :require_dpop_for_manage_api_endpoints
 
   ignore_column :token_expiry_notify_inherited, remove_with: '17.9', remove_after: '2025-01-11'
   enum pipeline_variables_default_role: ProjectCiCdSetting::PIPELINE_VARIABLES_OVERRIDE_ROLES, _prefix: true
@@ -57,8 +54,6 @@ class NamespaceSetting < ApplicationRecord
     default_branch_protection_defaults
     math_rendering_limits_enabled
     lock_math_rendering_limits_enabled
-    jwt_ci_cd_job_token_enabled
-    job_token_policies_enabled
   ].freeze
 
   # matches the size set in the database constraint
@@ -118,12 +113,6 @@ class NamespaceSetting < ApplicationRecord
     settings = Gitlab::CurrentSettings.current_application_settings
 
     settings.allow_runner_registration_token && namespace.root_ancestor.allow_runner_registration_token
-  end
-
-  def jwt_ci_cd_job_token_enabled?
-    return true if Feature.enabled?(:ci_job_token_jwt, namespace) && !jwt_ci_cd_job_token_opted_out?
-
-    super
   end
 
   private

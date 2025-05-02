@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 description: Configure the maximum number of projects users can create on GitLab Self-Managed. Configure size limits for attachments, pushes, and repository size.
 title: Account and limit settings
 ---
@@ -10,7 +9,7 @@ title: Account and limit settings
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -78,7 +77,7 @@ For GitLab.com push size limits, see [accounts and limit settings](../../user/gi
 
 When you [add files to a repository](../../user/project/repository/web_editor.md#create-a-file)
 through the web UI, the maximum **attachment** size is the limiting factor. This happens
-because the web server
+because the [web server](../../development/architecture.md#components)
 must receive the file before GitLab can generate the commit.
 Use [Git LFS](../../topics/git/lfs/_index.md) to add large files to a repository.
 This setting does not apply when pushing Git LFS objects.
@@ -95,10 +94,6 @@ The default prefix is `glpat-` but administrators can change it.
 [Project access tokens](../../user/project/settings/project_access_tokens.md) and
 [group access tokens](../../user/group/settings/group_access_tokens.md) also inherit this prefix.
 
-By default, [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) and
-[pipeline secret detection](../../user/application_security/secret_detection/pipeline/_index.md#detected-secrets) do not detect custom prefixes.
-Custom prefixes might cause an increase in false negatives.
-
 ### Set a prefix
 
 To change the default global prefix:
@@ -112,63 +107,12 @@ To change the default global prefix:
 You can also configure the prefix by using the
 [settings API](../../api/settings.md).
 
-## Instance token prefix
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179852) in GitLab 17.10 [with a flag](../feature_flags.md) named `custom_prefix_for_all_token_types`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-You can set a custom prefix for all tokens generated on your instance.
-By default, GitLab uses `gl` as the instance prefix.
-
-Custom token prefixes apply only to the following tokens:
-
-- [Feed tokens](../../security/tokens/_index.md#feed-token)
-- [Deploy tokens](../../user/project/deploy_tokens/_index.md)
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-To set a custom token prefix:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand the **Account and limit** section.
-1. In the **Instance token prefix** field, enter your custom prefix.
-1. Select **Save changes**.
-
-{{< alert type="note" >}}
-
-By default, [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md), [client-side secret detection](../../user/application_security/secret_detection/client/_index.md) and
-[pipeline secret detection](../../user/application_security/secret_detection/pipeline/_index.md#detected-secrets) do not detect custom instance token prefixes. This may result in an increase in false negatives.
-
-{{< /alert >}}
-
-### Token prefix benefits
-
-Using custom token prefixes provides the following benefits:
-
-- Makes your tokens distinct and identifiable.
-- Helps identify leaked tokens during security scans.
-- Reduces the risk of token confusion between different instances.
-
 ## Repository size limit
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -198,7 +142,7 @@ For instance, consider the following workflow:
 1. Before you exceed available storage, you set up a limit of 10 GB
    per repository.
 
-On GitLab Self-Managed and GitLab Dedicated, only a GitLab administrator can set those limits. Setting the limit to `0` means
+On GitLab Self-Managed, only a GitLab administrator can set those limits. Setting the limit to `0` means
 there are no restrictions. For GitLab.com repository size limits, see
 [accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
 
@@ -235,52 +179,19 @@ You can change how long users can remain signed in without activity.
 1. Select **Settings > General**.
 1. Expand **Account and limit**.
 1. Fill in the **Session duration (minutes)** field.
+1. Select **Save changes**.
+1. Restart GitLab to apply the changes.
+
    {{< alert type="warning" >}}
 
    Setting **Session duration (minutes)** to `0` breaks your GitLab instance.
    For more information, see [issue 19469](https://gitlab.com/gitlab-org/gitlab/-/issues/19469).
 
    {{< /alert >}}
-1. Select **Save changes**.
-1. Restart GitLab to apply the changes.
-   {{< alert type="note" >}}
-
-   For GitLab Dedicated, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) to request a restart of your instance.
-
-   {{< /alert >}}
 
 If [Remember me](#turn-remember-me-on-or-off) is enabled, users' sessions can remain active for an indefinite period of time.
 
 For details, see [cookies used for sign-in](../../user/profile/_index.md#cookies-used-for-sign-in).
-
-### Set sessions to expire from creation date
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395038) in GitLab 17.11 with a [flag](../feature_flags.md) named `session_expire_from_init`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of session expiry from creation dates is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-By default, sessions expire a set amount of time after the session becomes inactive. Instead, you can configure sessions to expire a set amount of time after the session is created.
-
-When the session duration is met, the session ends and the user is signed out even if:
-
-- The user is still actively using the session.
-- The user selected [remember me](#turn-remember-me-on-or-off) during sign in.
-
-1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings > General**.
-1. Expand **Account and limit**.
-1. Select the **Expire session from creation date** checkbox.
-
-After a session ends, a window prompts the user to sign in again.
 
 ### Turn **Remember me** on or off
 
@@ -391,14 +302,8 @@ When you require expiration dates for new access tokens:
 
 {{< /history >}}
 
-By default, only administrators can create service accounts. You can configure GitLab to also
-allow top-level group Owners to create service accounts.
-
-Prerequisites:
-
-- You must have administrator access.
-
-To allow top-level group Owners to create service accounts:
+By default, in GitLab Self-Managed, top-level group Owners can not create service accounts. GitLab
+administrators can allow top-level group Owners to create service accounts.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
@@ -411,7 +316,7 @@ To allow top-level group Owners to create service accounts:
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -425,7 +330,6 @@ To allow top-level group Owners to create service accounts:
 
 The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
 For more information, see the history.
-The feature flag is not available on GitLab Dedicated.
 
 {{< /alert >}}
 
@@ -455,7 +359,6 @@ After a lifetime for SSH keys is set, GitLab:
 - Requires users to set an expiration date that is no later than the allowed lifetime on new SSH keys. The maximum allowed lifetime is:
   - 365 days by default.
   - 400 days, if you enable the `buffered_token_expiration_limit` feature flag.
-    This extended limit is not available on GitLab Dedicated.
 - Applies the lifetime restriction to existing SSH keys. Keys with no expiry or a lifetime
   greater than the maximum immediately become invalid.
 
@@ -470,7 +373,7 @@ When a user's SSH key becomes invalid they can delete and re-add the same key ag
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -484,7 +387,6 @@ When a user's SSH key becomes invalid they can delete and re-add the same key ag
 
 The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
 For more information, see the history.
-The feature flag is not available on GitLab Dedicated.
 
 {{< /alert >}}
 
@@ -495,13 +397,11 @@ This lifetime is not a requirement, and can be set to any value greater than 0 a
 
 - 365 days by default.
 - 400 days, if you enable the `buffered_token_expiration_limit` feature flag.
-  This extended limit is not available on GitLab Dedicated.
 
 If this setting is left blank, the default allowable lifetime of access tokens is:
 
 - 365 days by default.
 - 400 days, if you enable the `buffered_token_expiration_limit` feature flag.
-  This extended limit is not available on GitLab Dedicated.
 
 Access tokens are the only tokens needed for programmatic access to GitLab.
 However, organizations with security requirements may want to enforce more protection by
@@ -533,7 +433,7 @@ After a lifetime for access tokens is set, GitLab:
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -558,7 +458,7 @@ To turn the **User OAuth applications** setting on or off:
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -588,7 +488,7 @@ To turn this setting on or off:
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -677,7 +577,8 @@ GitLab administrators can prevent this behavior:
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
+- Status: Experiment
 
 {{< /details >}}
 
@@ -687,6 +588,14 @@ GitLab administrators can prevent this behavior:
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/427400) in GitLab 17.9. Feature flag `disallow_private_profiles` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 By default, users can make their profiles private.
 GitLab administrators can disable this setting to require all user profiles to be public.
@@ -736,7 +645,7 @@ If [**Allow users to make their profiles private**](#prevent-users-from-making-t
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -755,12 +664,6 @@ users from deleting their own accounts:
 1. Clear the **Allows users to delete their own accounts** checkbox.
 
 ## Troubleshooting
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 ### 413 Request Entity Too Large
 
@@ -783,7 +686,7 @@ To increase the max attachment size to 200 MB in a
 If you receive intermittent push errors in your [Rails exceptions log](../logs/_index.md#exceptions_jsonlog), like this:
 
 ```plaintext
-Your push to this repository cannot be completed because this repository has exceeded the allocated storage for your project.
+Your push has been rejected, because this repository has exceeded its size limit.
 ```
 
 [Housekeeping](../housekeeping.md) tasks may be causing your repository size to grow.

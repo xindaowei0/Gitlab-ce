@@ -6,13 +6,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   include MarkupHelper
   include BadgesHelper
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   # Override simple_sanitize for our testing purposes
   def simple_sanitize(str)
     str
@@ -70,10 +63,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       shared_examples 'for users' do
         let_it_be(:another_user) { create(:user, name: 'Jane Doe') }
         let(:term) { 'jane' }
-        let_it_be(:project) { create(:project, developers: user) }
 
         it 'returns users matching the term' do
-          project.add_developer(another_user)
           result = search_autocomplete_opts(term)
           expect(result.size).to eq(1)
           expect(result.first[:id]).to eq(another_user.id)
@@ -106,29 +97,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'includes users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).to include(banned_user.id)
             end
 
             it 'includes users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).to include(private_email_user.id)
             end
 
             it 'includes users matching on secondary email' do
               secondary_email
-              project.add_developer(user_with_other_email)
-
               expect(ids).to include(secondary_email.user_id)
             end
           end
@@ -140,29 +123,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'does not include users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).not_to include(banned_user.id)
             end
 
             it 'does not include users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).not_to include(private_email_user.id)
             end
 
             it 'does not include users matching on secondary email' do
               secondary_email
-              project.add_developer(secondary_email)
-
               expect(ids).not_to include(secondary_email.user_id)
             end
           end
@@ -170,12 +145,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         context 'with limiting' do
           let_it_be(:users) { create_list(:user, 6, name: 'Jane Doe') }
-
-          before do
-            users.each do |user|
-              project.add_developer(user)
-            end
-          end
 
           it 'only returns the first 5 users' do
             result = search_autocomplete_opts(term)
@@ -605,8 +574,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
   describe 'projects_autocomplete' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:project_1) { create(:project, name: 'test 1', star_count: 5) }
-    let_it_be(:project_2) { create(:project, name: 'test 2', star_count: 2) }
+    let_it_be(:project_1) { create(:project, name: 'test 1') }
+    let_it_be(:project_2) { create(:project, name: 'test 2') }
     let(:search_term) { 'test' }
 
     before do
@@ -628,17 +597,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
       end
 
-      it 'orders by star_count descending' do
-        project_1.add_developer(user)
-
-        expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_1.id, project_2.id])
-
-        project_1.update!(star_count: 2)
-        project_2.update!(star_count: 5)
-
-        expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id, project_1.id])
-      end
-
       context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
         let(:search_term) { 'te' }
 
@@ -657,6 +615,37 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         it 'returns all projects matching the term' do
           expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
+        end
+      end
+
+      context 'with feature flag autocomplete_projects_use_search_service disabled' do
+        before do
+          stub_feature_flags(autocomplete_projects_use_search_service: false)
+        end
+
+        it 'returns the project' do
+          expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
+        end
+
+        context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
+          let(:search_term) { 'te' }
+
+          it 'returns the project' do
+            expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
+          end
+        end
+
+        context 'when a project namespace matches the search term but the project does not' do
+          let_it_be(:group) { create(:group, name: 'test group') }
+          let_it_be(:project_3) { create(:project, name: 'nothing', namespace: group) }
+
+          before do
+            group.add_owner(user)
+          end
+
+          it 'returns all projects matching the term' do
+            expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
+          end
         end
       end
     end

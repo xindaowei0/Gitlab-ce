@@ -5,21 +5,14 @@ graphql-verify:
     - .default-retry
     - .ruby-cache
     - .default-before_script
-    - .failure_category_after_script
     - .graphql:rules:graphql-verify
   stage: test
   needs: []
   script:
-    - |
-      function graphql_verify() {
-        bundle exec rake gitlab:graphql:validate
-        bundle exec rake gitlab:graphql:check_docs
-        bundle exec rake gitlab:graphql:schema:dump
-        node scripts/frontend/graphql_possible_types_extraction.js --check
-      }
-
-      run_with_custom_exit_code graphql_verify
-
+    - bundle exec rake gitlab:graphql:validate
+    - bundle exec rake gitlab:graphql:check_docs
+    - bundle exec rake gitlab:graphql:schema:dump
+    - node scripts/frontend/graphql_possible_types_extraction.js --check
   artifacts:
     expire_in: 7 days
     name: graphql-schema-verify

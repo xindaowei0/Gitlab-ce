@@ -1,6 +1,5 @@
 import { DiffFile } from '~/rapid_diffs/diff_file';
 import { ToggleFileAdapter } from '~/rapid_diffs/toggle_file/adapter';
-import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/events';
 
 describe('Diff File Toggle Behavior', () => {
   // In our version of Jest/JSDOM we cannot use
@@ -63,34 +62,5 @@ describe('Diff File Toggle Behavior', () => {
 
     expect(body.hidden).toEqual(true);
     expect(document.activeElement).toEqual(show);
-  });
-
-  it('collapses file', () => {
-    get('file').trigger(COLLAPSE_FILE);
-    expect(get('body').hidden).toEqual(true);
-    expect(get('file').diffElement.dataset.collapsed).toEqual('true');
-  });
-
-  it('expands file', () => {
-    get('file').trigger(EXPAND_FILE);
-    expect(get('body').hidden).toEqual(false);
-    expect(get('file').diffElement.dataset.collapsed).not.toEqual('true');
-  });
-
-  it('stops transition', () => {
-    let tick;
-    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-      tick = () => cb();
-    });
-
-    get('hide').click();
-    expect(get('show').style.transition).toBe('none');
-    tick();
-    expect(get('show').style.transition).toBe('');
-
-    get('show').click();
-    expect(get('hide').style.transition).toBe('none');
-    tick();
-    expect(get('hide').style.transition).toBe('');
   });
 });

@@ -5,8 +5,8 @@ clusterwide: true
 column: anti_abuse_settings
 db_type: jsonb
 default: "'{}'::jsonb"
-description:
+description: Configuration settings related to anti-abuse features
 encrypted: false
-gitlab_com_different_than_default: false
+gitlab_com_different_than_default: true
 jihu: false
 not_null: true

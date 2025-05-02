@@ -131,7 +131,7 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
           <<-YAML
           image: python:latest
 
-          test: @@@invalid
+          test:
             script:
               - python setup.py test
               - pip install tox flake8  # you can also use tox
@@ -141,10 +141,21 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
 
         it 'returns a ServiceResponse error' do
           expect(project).to receive(:ci_config_for).and_return(invalid_yaml)
+          expect(YAML).to receive(:safe_load).and_raise(Psych::Exception)
 
           expect(result).to be_kind_of(ServiceResponse)
           expect(result.status).to eq(:error)
           expect(result.message).to match(/merge request creation failed/)
+        end
+      end
+
+      context 'when parsing existing ci config gives any other error' do
+        let(:params) { {} }
+        let_it_be(:repository) { project.repository }
+
+        it 'is successful' do
+          expect(repository).to receive(:commit).twice.and_return(nil)
+          expect(result.status).to eq(:success)
         end
       end
 

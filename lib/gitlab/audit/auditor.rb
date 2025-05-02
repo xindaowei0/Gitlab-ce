@@ -169,21 +169,17 @@ module Gitlab
         # Defined in EE
       end
 
-      def build_event(message_or_attrs)
-        params = {
+      def build_event(message)
+        AuditEvents::BuildService.new(
           author: @author,
           scope: @scope,
           target: @target,
           created_at: @created_at,
-          message: message_or_attrs,
+          message: message,
           additional_details: @additional_details,
           ip_address: @ip_address,
           target_details: @target_details
-        }
-
-        params.merge!(message_or_attrs.slice(*params.keys)) if message_or_attrs.is_a?(Hash)
-
-        AuditEvents::BuildService.new(**params).execute
+        ).execute
       end
 
       def log_to_database(events)

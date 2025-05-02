@@ -7,7 +7,5 @@ RSpec.describe Types::EventType do
 
   specify { expect(described_class).to require_graphql_authorizations(:read_event) }
 
-  specify do
-    expect(described_class).to have_graphql_fields(:id, :author, :action, :project, :target, :created_at, :updated_at)
-  end
+  specify { expect(described_class).to have_graphql_fields(:id, :author, :action, :created_at, :updated_at) }
 end

@@ -123,10 +123,7 @@ RSpec.describe SystemHook, feature_category: :webhooks do
     end
 
     it "project member update hook" do
-      project.save!
       project.add_guest(user)
-
-      project.add_maintainer(user)
 
       expect(WebMock).to have_requested(:post, system_hook.url).with(
         body: /user_update_for_team/,
@@ -246,14 +243,14 @@ RSpec.describe SystemHook, feature_category: :webhooks do
   end
 
   describe '#pluralized_name' do
-    subject { build(:system_hook).pluralized_name }
+    subject { build(:no_sti_system_hook).pluralized_name }
 
     it { is_expected.to eq('System hooks') }
   end
 
   describe '#help_path' do
-    subject { build(:system_hook).help_path }
+    subject { build(:no_sti_system_hook).help_path }
 
-    it { is_expected.to eq('/help/administration/system_hooks.md') }
+    it { is_expected.to eq('administration/system_hooks') }
   end
 end

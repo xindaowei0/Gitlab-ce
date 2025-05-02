@@ -36,10 +36,6 @@ module Ci
         end
       end
 
-      event :created do
-        transition all => :created
-      end
-
       event :pending do
         transition all => :pending
       end
@@ -329,9 +325,8 @@ module Ci
         },
         execute_params: {
           ignore_skip_ci: true,
-          bridge: self,
-          inputs: options&.dig(:trigger, :inputs)
-        }.compact
+          bridge: self
+        }
       }
     end
 

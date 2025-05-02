@@ -60,7 +60,7 @@ export default {
     CodeBlockHighlighted,
   },
   mixins: [trackingMixin],
-  inject: ['fullPath', 'emptyStateImage'],
+  inject: ['projectPath', 'emptyStateImage'],
   props: {
     kasDisabled: {
       type: Boolean,
@@ -121,7 +121,7 @@ export default {
           variables: {
             input: {
               name: this.agentName,
-              projectPath: this.fullPath,
+              projectPath: this.projectPath,
             },
           },
         })
@@ -147,7 +147,7 @@ export default {
               cloneDeep(this.clusterAgent),
               getAgentsQuery,
               {
-                fullPath: this.fullPath,
+                projectPath: this.projectPath,
               },
             );
           },
@@ -194,8 +194,6 @@ export default {
       }
       this.registerAgent();
     },
-    // This method is triggered from outside of the component
-    // eslint-disable-next-line vue/no-unused-properties
     showModalForAgent(name) {
       this.agentName = name;
       this.$refs.modal?.show();

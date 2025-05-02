@@ -11,7 +11,7 @@ RSpec.describe QA::Runtime::Namespace do
 
   describe '.group_name' do
     it "returns unique name with predefined pattern" do
-      expect(described_class.group_name).to match(/e2e-test-#{time.strftime('%Y-%m-%d-%H-%M-%S')}-[a-f0-9]{16}/)
+      expect(described_class.group_name).to match(/qa-test-#{time.strftime('%Y-%m-%d-%H-%M-%S')}-[a-f0-9]{16}/)
     end
   end
 
@@ -31,7 +31,7 @@ RSpec.describe QA::Runtime::Namespace do
       let(:dot_com) { true }
 
       it "returns day specific sandbox name" do
-        expect(described_class.sandbox_name).to match(%r{gitlab-e2e-sandbox-group-#{time.wday + 1}})
+        expect(described_class.sandbox_name).to match(%r{gitlab-qa-sandbox-group-#{time.wday + 1}})
       end
     end
 
@@ -39,13 +39,13 @@ RSpec.describe QA::Runtime::Namespace do
       let(:release) { true }
 
       it "returns day specific sandbox name" do
-        expect(described_class.sandbox_name).to match(%r{gitlab-e2e-sandbox-group-#{time.wday + 1}})
+        expect(described_class.sandbox_name).to match(%r{gitlab-qa-sandbox-group-#{time.wday + 1}})
       end
     end
 
     context "when running on ephemeral environment" do
       it "returns random sandbox name" do
-        expect(described_class.sandbox_name).to match(/e2e-sandbox-[a-f0-9]{12}/)
+        expect(described_class.sandbox_name).to match(/qa-sandbox-[a-f0-9]{12}/)
       end
     end
   end

@@ -2,14 +2,12 @@
 import { GlDisclosureDropdown, GlDisclosureDropdownGroup } from '@gitlab/ui';
 import { getHTTPProtocol } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
-import { GO_TO_PROJECT_WEBIDE, keysFor } from '~/behaviors/shortcuts/keybindings';
 import CodeDropdownCloneItem from './code_dropdown_clone_item.vue';
 import CodeDropdownDownloadItems from './code_dropdown_download_items.vue';
 import CodeDropdownIdeItem from './code_dropdown_ide_item.vue';
 import { VSCODE_BASE_URL, JETBRAINS_BASE_URL } from './constants';
 
 export default {
-  name: 'CECompactCodeDropdown',
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
@@ -38,16 +36,6 @@ export default {
       required: false,
       default: '',
     },
-    webIdeUrl: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    gitpodUrl: {
-      type: String,
-      required: false,
-      default: '',
-    },
     currentPath: {
       type: String,
       required: false,
@@ -57,16 +45,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    showWebIdeButton: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    showGitpodButton: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   computed: {
@@ -80,52 +58,22 @@ export default {
     httpUrlEncoded() {
       return encodeURIComponent(this.httpUrl);
     },
-    webIdeActionShortcutKey() {
-      return keysFor(GO_TO_PROJECT_WEBIDE)[0];
-    },
-    webIdeAction() {
-      return {
-        text: __('Web IDE'),
-        shortcut: this.webIdeActionShortcutKey,
-        tracking: {
-          action: 'click_consolidated_edit',
-          label: 'web_ide',
-        },
-        href: this.webIdeUrl,
-        extraAttrs: {
-          target: '_blank',
-        },
-      };
-    },
-    gitPodAction() {
-      return {
-        text: __('GitPod'),
-        tracking: {
-          action: 'click_consolidated_edit',
-          label: 'gitpod',
-        },
-        href: this.gitpodUrl,
-        extraAttrs: {
-          target: '_blank',
-        },
-      };
-    },
     ideGroup() {
-      const actions = [];
-
-      if (this.showWebIdeButton) actions.push(this.webIdeAction);
-      if (this.showGitpodButton) actions.push(this.gitPodAction);
-
-      if (this.httpUrl || this.sshUrl) {
-        actions.push(this.createIdeGroup(__('Visual Studio Code'), VSCODE_BASE_URL));
-        actions.push(this.createIdeGroup(__('IntelliJ IDEA'), JETBRAINS_BASE_URL));
-      }
+      const groups = [
+        /* eslint-disable-next-line @gitlab/require-i18n-strings */
+        this.createIdeGroup('Visual Studio Code', VSCODE_BASE_URL),
+        this.createIdeGroup('IntelliJ IDEA', JETBRAINS_BASE_URL),
+      ];
 
       if (this.xcodeUrl) {
-        actions.push({ text: __('Xcode'), href: this.xcodeUrl });
+        groups.push({
+          /* eslint-disable-next-line @gitlab/require-i18n-strings */
+          text: 'Xcode',
+          href: this.xcodeUrl,
+        });
       }
 
-      return actions;
+      return groups.filter((group) => group.items?.length || group.href);
     },
     sourceCodeGroup() {
       return this.directoryDownloadLinks.map((link) => ({
@@ -147,30 +95,6 @@ export default {
         },
       }));
     },
-    groups() {
-      let firstVisibleGroup = null;
-
-      return [
-        // Important: the order of this array must match the order of the
-        // GlDisclosureDropdownGroups in the template.
-        ['sshUrl', this.sshUrl],
-        ['httpUrl', this.httpUrl],
-        ['kerberosUrl', this.kerberosUrl],
-        ['ideGroup', this.ideGroup.length > 0],
-        ['downloadSourceCode', this.directoryDownloadLinks.length > 0],
-        ['downloadDirectory', this.currentPath && this.directoryDownloadLinks.length > 0],
-      ].reduce((acc, [groupName, shouldShowGroup]) => {
-        let bordered = Boolean(shouldShowGroup);
-
-        if (!firstVisibleGroup && shouldShowGroup) {
-          firstVisibleGroup = groupName;
-          bordered = false;
-        }
-
-        acc[groupName] = { show: shouldShowGroup, bordered };
-        return acc;
-      }, {});
-    },
   },
   methods: {
     closeDropdown() {
@@ -183,7 +107,7 @@ export default {
           ...(this.sshUrl
             ? [
                 {
-                  text: __('SSH'),
+                  text: 'SSH',
                   href: `${baseUrl}${this.sshUrlEncoded}`,
                 },
               ]
@@ -191,7 +115,7 @@ export default {
           ...(this.httpUrl
             ? [
                 {
-                  text: __('HTTPS'),
+                  text: 'HTTPS',
                   href: `${baseUrl}${this.httpUrlEncoded}`,
                 },
               ]
@@ -213,7 +137,7 @@ export default {
     :auto-close="false"
     data-testid="code-dropdown"
   >
-    <gl-disclosure-dropdown-group v-if="groups.sshUrl.show" :bordered="groups.sshUrl.bordered">
+    <gl-disclosure-dropdown-group v-if="sshUrl">
       <code-dropdown-clone-item
         :label="__('Clone with SSH')"
         :link="sshUrl"
@@ -223,7 +147,7 @@ export default {
       />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group v-if="groups.httpUrl.show" :bordered="groups.httpUrl.bordered">
+    <gl-disclosure-dropdown-group v-if="httpUrl">
       <code-dropdown-clone-item
         :label="httpLabel"
         :link="httpUrl"
@@ -233,10 +157,7 @@ export default {
       />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group
-      v-if="groups.kerberosUrl.show"
-      :bordered="groups.kerberosUrl.bordered"
-    >
+    <gl-disclosure-dropdown-group v-if="kerberosUrl">
       <code-dropdown-clone-item
         :label="__('Clone with KRB5')"
         :link="kerberosUrl"
@@ -246,7 +167,7 @@ export default {
       />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group v-if="groups.ideGroup.show" :bordered="groups.ideGroup.bordered">
+    <gl-disclosure-dropdown-group v-if="ideGroup.length" bordered>
       <template #group-label>{{ __('Open with') }}</template>
       <code-dropdown-ide-item
         v-for="(item, index) in ideGroup"
@@ -257,25 +178,18 @@ export default {
       />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group
-      v-if="groups.downloadSourceCode.show"
-      :bordered="groups.downloadSourceCode.bordered"
-    >
+    <gl-disclosure-dropdown-group v-if="directoryDownloadLinks.length" bordered>
       <template #group-label>{{ __('Download source code') }}</template>
       <code-dropdown-download-items :items="sourceCodeGroup" @close-dropdown="closeDropdown" />
     </gl-disclosure-dropdown-group>
 
-    <gl-disclosure-dropdown-group
-      v-if="groups.downloadDirectory.show"
-      :bordered="groups.downloadDirectory.bordered"
-    >
+    <gl-disclosure-dropdown-group v-if="currentPath && directoryDownloadLinks.length" bordered>
       <template #group-label>{{ __('Download directory') }}</template>
       <code-dropdown-download-items
         :items="directoryDownloadGroup"
         @close-dropdown="closeDropdown"
       />
     </gl-disclosure-dropdown-group>
-    <slot name="gl-ee-compact-code-dropdown"></slot>
   </gl-disclosure-dropdown>
 </template>
 <style>

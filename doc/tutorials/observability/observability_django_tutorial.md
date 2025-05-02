@@ -16,7 +16,6 @@ For more information, see the history of the [**Distributed tracing** feature](.
 In this tutorial, we'll show you how to create, configure, instrument, and monitor a Django application using GitLab observability features.
 
 <!-- vale gitlab_base.SentenceSpacing = NO -->
-<!-- vale gitlab_base.FutureTense = NO -->
 
 ## Before you begin
 
@@ -38,7 +37,7 @@ This tutorial uses the project name `animals`.
    - In the **Project name** field, enter `animals`.
 1. Select **Create project**.
 1. In the `animals` project, on the left sidebar, select **Settings > Access tokens**.
-1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe because you need it later.
+1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe—you'll need it later.
 
 ## Create a Django application
 

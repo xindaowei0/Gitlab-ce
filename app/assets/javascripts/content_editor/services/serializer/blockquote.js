@@ -7,7 +7,7 @@ import {
 } from '../serialization_helpers';
 import { renderHTMLNode } from './html_node';
 
-export const renderBlockquote = (state, node) => {
+const blockquote = preserveUnchanged((state, node) => {
   if (state.options.skipEmptyNodes) {
     if (!node.childCount || containsEmptyParagraph(node)) return;
   }
@@ -40,7 +40,6 @@ export const renderBlockquote = (state, node) => {
     state.wrapBlock('> ', null, node, () => state.renderContent(node));
     setIsInBlockquote(false);
   }
-};
+});
 
-const blockquote = preserveUnchanged(renderBlockquote);
 export default blockquote;

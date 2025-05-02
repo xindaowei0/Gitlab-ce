@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Maintenance Mode
@@ -61,7 +61,7 @@ The banner can be customized with a specific message.
 
 An error is displayed when a user tries to perform a write operation that isn't allowed.
 
-![Maintenance Mode banner and error message](img/maintenance_mode_error_message_v17_6.png)
+![Maintenance Mode banner and error message](img/maintenance_mode_error_message_v17.6.png)
 
 {{< alert type="note" >}}
 
@@ -113,7 +113,7 @@ For most JSON requests, `POST`, `PUT`, `PATCH`, and `DELETE` are blocked, and th
 | `POST` | `/admin/session`, `/admin/session/destroy` | To allow [Admin Mode for GitLab administrators](https://gitlab.com/groups/gitlab-org/-/epics/2158) |
 | `POST` | Paths ending with `/compare`| Git revision routes. |
 | `POST` | `.git/git-upload-pack` | To allow Git pull/clone. |
-| `POST` | `/api/v4/internal` | internal API routes |
+| `POST` | `/api/v4/internal` | [internal API routes](../../development/internal_api/_index.md) |
 | `POST` | `/admin/sidekiq` | To allow management of background jobs in the **Admin** area |
 | `POST` | `/admin/geo` | To allow updating Geo Nodes in the administrator UI |
 | `POST` | `/api/v4/geo_replication`| To allow certain Geo-specific administrator UI actions on secondary sites |
@@ -190,7 +190,7 @@ To monitor queues and disable jobs:
 
 ### Feature flags
 
-- Development feature flags cannot be turned on or off through the API, but can be toggled through the Rails console.
+- [Development feature flags](../../development/feature_flags/_index.md) cannot be turned on or off through the API, but can be toggled through the Rails console.
 - [The feature flag service](../../operations/feature_flags.md) responds to feature flag checks but feature flags cannot be toggled
 
 ### Geo secondaries
@@ -207,7 +207,7 @@ continue to work, but proxied Git pushes to primary don't.
 Features that depend on creating issues or creating or approving merge requests,
 do not work.
 
-Exporting a vulnerability list from a vulnerability report page does not work.
+Exporting a vulnerability list from a Vulnerability Report page does not work.
 
 Changing the status on a finding or vulnerability object does not work, even though no error is shown in the UI.
 

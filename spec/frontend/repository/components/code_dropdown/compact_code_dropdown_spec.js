@@ -1,4 +1,4 @@
-import { GlDisclosureDropdown, GlDisclosureDropdownGroup } from '@gitlab/ui';
+import { GlDisclosureDropdown } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import CodeDropdownCloneItem from '~/repository/components/code_dropdown/code_dropdown_clone_item.vue';
@@ -11,14 +11,12 @@ import {
   expectedDirectoryDownloadItems,
 } from 'jest/repository/components/code_dropdown/mock_data';
 
-describe('Compact Code Dropdown component', () => {
+describe('Compact Code Dropdown coomponent', () => {
   let wrapper;
   const sshUrl = 'ssh://foo.bar';
   const httpUrl = 'http://foo.bar';
   const httpsUrl = 'https://foo.bar';
   const xcodeUrl = 'xcode://foo.bar';
-  const webIdeUrl = 'webIdeUrl://foo.bar';
-  const gitpodUrl = 'gitpodUrl://foo.bar';
   const currentPath = null;
   const directoryDownloadLinks = [
     { text: 'zip', path: `${httpUrl}/archive.zip` },
@@ -30,17 +28,11 @@ describe('Compact Code Dropdown component', () => {
     sshUrl,
     httpUrl,
     xcodeUrl,
-    webIdeUrl,
-    gitpodUrl,
-    showWebIdeButton: true,
-    showGitpodButton: true,
     currentPath,
     directoryDownloadLinks,
   };
 
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
-  const findDropdownGroups = () => wrapper.findAllComponents(GlDisclosureDropdownGroup);
-  const findDropdownGroupAtIndex = (index) => findDropdownGroups().at(index);
 
   const findCodeDropdownCloneItems = () => wrapper.findAllComponents(CodeDropdownCloneItem);
   const findCodeDropdownCloneItemAtIndex = (index) => findCodeDropdownCloneItems().at(index);
@@ -64,23 +56,6 @@ describe('Compact Code Dropdown component', () => {
       },
     });
   };
-
-  describe('groups computed property', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('sets bordered=false for the first visible group', () => {
-      expect(findDropdownGroupAtIndex(0).props('bordered')).toBe(false);
-    });
-
-    it('sets bordered=true for subsequent visible groups', () => {
-      const dropdownGroups = findDropdownGroups();
-      for (let i = 1; i < dropdownGroups.length; i += 1) {
-        expect(findDropdownGroupAtIndex(i).props('bordered')).toBe(true);
-      }
-    });
-  });
 
   describe('copyGroup', () => {
     describe('rendering', () => {
@@ -141,19 +116,13 @@ describe('Compact Code Dropdown component', () => {
 
   describe('ideGroup', () => {
     it('should not render if ideGroup is empty', () => {
-      createComponent({
-        xcodeUrl: undefined,
-        sshUrl: undefined,
-        httpUrl: undefined,
-        showWebIdeButton: false,
-        showGitpodButton: false,
-      });
+      createComponent({ xcodeUrl: undefined, sshUrl: undefined, httpUrl: undefined });
       expect(findCodeDropdownIdeItems().exists()).toBe(false);
     });
 
     it('renders with correct props', () => {
       createComponent();
-      expect(findCodeDropdownIdeItems()).toHaveLength(5);
+      expect(findCodeDropdownIdeItems()).toHaveLength(3);
 
       mockIdeItems.forEach((item, index) => {
         const ideItem = findCodeDropdownIdeItemAtIndex(index);

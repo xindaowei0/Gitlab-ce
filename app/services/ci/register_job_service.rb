@@ -245,7 +245,9 @@ module Ci
     def present_build!(build)
       # We need to use the presenter here because Gitaly calls in the presenter
       # may fail, and we need to ensure the response has been generated.
-      presented_build = ::Ci::BuildRunnerPresenter.new(build) # rubocop:disable CodeReuse/Presenter -- old code
+      presented_build = @logger.instrument(:present_build_presenter) do
+        ::Ci::BuildRunnerPresenter.new(build) # rubocop:disable CodeReuse/Presenter -- old code
+      end
 
       @logger.instrument(:present_build_logs) do
         log_artifacts_context(build)
@@ -296,6 +298,7 @@ module Ci
         @logger.instrument(:assign_runner_run) do
           build.run!
         end
+        persist_runtime_features(build, params)
 
         build.runner_manager = runner_manager if runner_manager
       end
@@ -333,6 +336,14 @@ module Ci
         pipeline_id: build.pipeline_id,
         project_id: build.project_id
       )
+    end
+
+    def persist_runtime_features(build, params)
+      return unless params.dig(:info, :features, :cancel_gracefully)
+
+      build.set_cancel_gracefully
+
+      build.save
     end
 
     def pre_assign_runner_checks

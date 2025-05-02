@@ -22,11 +22,10 @@ module VersionedDescription
     unless description_versions.exists?
       description_versions.create!(
         description: description_before_last_save,
-        created_at: created_at,
-        preloaded_issuable: self
+        created_at: created_at
       )
     end
 
-    self.saved_description_version = description_versions.create!(description: description, preloaded_issuable: self)
+    self.saved_description_version = description_versions.create!(description: description)
   end
 end

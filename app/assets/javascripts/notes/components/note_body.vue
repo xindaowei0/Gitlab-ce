@@ -1,18 +1,11 @@
 <script>
 import { escape } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
-import {
-  mapActions as mapVuexActions,
-  mapGetters as mapVuexGetters,
-  mapState as mapVuexState,
-} from 'vuex';
-import { mapState } from 'pinia';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { __, sprintf } from '~/locale';
+import { __ } from '~/locale';
 import Suggestions from '~/vue_shared/components/markdown/suggestions.vue';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
 import NoteAttachment from './note_attachment.vue';
 import NoteAwardsList from './note_awards_list.vue';
 import NoteEditedText from './note_edited_text.vue';
@@ -72,11 +65,11 @@ export default {
     },
   },
   computed: {
-    ...mapVuexGetters(['getDiscussion', 'suggestionsCount', 'getSuggestionsFilePaths']),
-    ...mapState(useLegacyDiffs, ['suggestionCommitMessage']),
-    ...mapState(useMrNotes, ['failedToLoadMetadata']),
-    ...mapVuexState({
+    ...mapGetters(['getDiscussion', 'suggestionsCount', 'getSuggestionsFilePaths']),
+    ...mapGetters('diffs', ['suggestionCommitMessage']),
+    ...mapState({
       batchSuggestionsInfo: (state) => state.notes.batchSuggestionsInfo,
+      failedToLoadMetadata: (state) => state.page.failedToLoadMetadata,
     }),
     discussion() {
       if (!this.note.isDraft) return {};
@@ -114,48 +107,15 @@ export default {
 
       return escape(suggestion);
     },
-    isDuoFirstReviewComment() {
-      if (this.note.author.user_type !== 'duo_code_review_bot') {
-        return false;
-      }
-      // Get the discussion
-      const discussion = this.getDiscussion(this.note.discussion_id);
-      // If can't get discussion or this is not the first note, don't show feedback
-      return discussion?.notes?.length > 0 && discussion.notes[0].id === this.note.id;
-    },
-    isDiffNote() {
-      return this.note.type === 'DiffNote';
-    },
-    defaultAwardsList() {
-      return this.isDuoFirstReviewComment && this.isDiffNote ? ['thumbsup', 'thumbsdown'] : [];
-    },
-    duoFeedbackText() {
-      return sprintf(
-        __(
-          'Rate this response %{separator} Mention %{codeStart}%{botUser}%{codeEnd} to continue the conversation.',
-        ),
-        {
-          separator: '•',
-          codeStart: '<code>',
-          botUser: '@GitLabDuo',
-          codeEnd: '</code>',
-        },
-        false,
-      );
-    },
   },
-  watch: {
-    note: {
-      async handler() {
-        await this.$nextTick();
-        this.renderGFM();
-      },
-      deep: true,
-      immediate: true,
-    },
+  mounted() {
+    this.renderGFM();
+  },
+  updated() {
+    this.renderGFM();
   },
   methods: {
-    ...mapVuexActions([
+    ...mapActions([
       'submitSuggestion',
       'submitSuggestionBatch',
       'addSuggestionInfoToBatch',
@@ -225,7 +185,7 @@ export default {
     />
     <div v-else v-safe-html:[$options.safeHtmlConfig]="note.note_html" class="note-text md"></div>
     <duo-code-review-feedback
-      v-if="isDuoFirstReviewComment && !isDiffNote"
+      v-if="note.author.user_type === 'duo_code_review_bot' && note.type !== 'DiffNote'"
       class="gl-mt-3"
       data-testid="code-review-feedback"
     />
@@ -262,19 +222,13 @@ export default {
       :action-text="__('Edited')"
       class="note_edited_ago"
     />
-    <div
-      v-if="isDuoFirstReviewComment && isDiffNote"
-      v-safe-html:[$options.safeHtmlConfig]="duoFeedbackText"
-      class="gl-text-md gl-mt-4 gl-text-gray-500"
-    ></div>
     <note-awards-list
-      v-if="defaultAwardsList.length || (note.award_emoji && note.award_emoji.length)"
+      v-if="note.award_emoji && note.award_emoji.length"
       :note-id="note.id"
       :note-author-id="note.author.id"
       :awards="note.award_emoji"
       :toggle-award-path="note.toggle_award_path"
       :can-award-emoji="note.current_user.can_award_emoji"
-      :default-awards="defaultAwardsList"
     />
     <note-attachment v-if="note.attachment" :attachment="note.attachment" />
   </div>
