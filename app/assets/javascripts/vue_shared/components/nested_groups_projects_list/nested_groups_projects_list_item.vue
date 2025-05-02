@@ -26,15 +26,10 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    initialExpanded: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      isExpanded: this.initialExpanded,
+      isExpanded: false,
     };
   },
   computed: {
@@ -43,15 +38,6 @@ export default {
     },
     nestedItemsContainerId() {
       return `nested-items-container-${this.item.id}`;
-    },
-    nestedItemsContainerClasses() {
-      const baseClasses = ['gl-pl-6'];
-
-      if (!this.showChildren) {
-        return [...baseClasses, 'gl-hidden'];
-      }
-
-      return baseClasses;
     },
     itemProps() {
       const sharedProps = {
@@ -87,7 +73,11 @@ export default {
       };
     },
     nestedGroupsProjectsListItems() {
-      return this.item.children;
+      if (this.showChildren) {
+        return this.item.children;
+      }
+
+      return [];
     },
   },
   methods: {
@@ -98,15 +88,12 @@ export default {
         this.$emit('load-children', this.item.id);
       }
     },
-    onRefetch() {
-      this.$emit('refetch');
-    },
   },
 };
 </script>
 
 <template>
-  <component :is="itemComponent" v-bind="itemProps" @refetch="onRefetch">
+  <component :is="itemComponent" v-bind="itemProps">
     <template v-if="item.hasChildren" #children-toggle>
       <gl-button v-bind="expandButtonProps" @click="onNestedItemsToggleClick" />
     </template>
@@ -116,10 +103,8 @@ export default {
         :id="nestedItemsContainerId"
         :items="nestedGroupsProjectsListItems"
         :timestamp-type="timestampType"
-        :initial-expanded="initialExpanded"
-        :class="nestedItemsContainerClasses"
+        class="gl-pl-6"
         @load-children="$emit('load-children', $event)"
-        @refetch="onRefetch"
       />
     </template>
   </component>

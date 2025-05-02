@@ -21,7 +21,7 @@ method:
 
 - Docker-in-Docker requires [privileged mode](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities)
   to function, which is a significant security concern.
-- Docker-in-Docker generally incurs a performance penalty and can be slow.
+- Docker-in-Docker generally incurs a performance penalty and can be quite slow.
 
 ## Prerequisites
 
@@ -32,74 +32,7 @@ of the following executors is required:
 - [Docker](https://docs.gitlab.com/runner/executors/docker.html).
 - [Docker Machine](https://docs.gitlab.com/runner/executors/docker_machine.html).
 
-## Authentication with registries
-
-Authentication is required when building and pushing images with kaniko:
-
-- For the GitLab container registry, authentication happens automatically without any manual configuration.
-- For pulling images through the GitLab dependency proxy, additional configuration is required.
-
-For more information on how authentication works, see [access an image from a private container registry](using_docker_images.md#access-an-image-from-a-private-container-registry).
-
-For more information on authentication with other registries,
-see [pushing to different registries](https://github.com/GoogleContainerTools/kaniko?tab=readme-ov-file#pushing-to-different-registries).
-
-### Authenticate with the container registry
-
-When pushing to the GitLab container registry, authentication happens automatically without requiring any manual configuration:
-
-- GitLab CI/CD generates authentication credentials from the `CI_REGISTRY`, `CI_REGISTRY_USER`, and `CI_REGISTRY_PASSWORD` predefined CI/CD variables.
-- These credentials are stored in the `DOCKER_AUTH_CONFIG` environment variable as a JSON object that contains base64-encoded authentication strings:
-
-  ```json
-  {
-    "auths": {
-      "registry.example.com:5000": {
-        "auth": "bXlfdXNlcm5hbWU6bXlfcGFzc3dvcmQ="
-      }
-    }
-  }
-  ```
-
-- The contents of the `DOCKER_AUTH_CONFIG` variable is automatically copied from the `$HOME/.docker/config.json` file before kaniko runs.
-- kaniko automatically detects and uses this file for authentication with the registry.
-- If the `DOCKER_AUTH_CONFIG` variable is empty or misconfigured, authentication fails.
-  See [debug authentication issues](#debug-authentication-issues) for troubleshooting steps.
-
-{{< alert type="note" >}}
-
-The configuration file is hidden when inspecting the container because GitLab CI/CD manages it internally.
-Manually creating or modifying this file might cause authentication issues.
-
-{{< /alert >}}
-
-### Authenticate with the dependency proxy
-
-If you need to pull images through the dependency proxy,
-you must add the corresponding CI/CD variables for authentication to the `config.json` file:
-
-```yaml
-build:
-  script:
-    # Create a config.json with authentication for both the GitLab container registry and dependency proxy
-    - |
-      echo "{
-        \"auths\": {
-          \"${CI_REGISTRY}\": {
-            \"auth\": \"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"
-          },
-          \"$(echo -n $CI_DEPENDENCY_PROXY_SERVER | awk -F[:] '{print $1}')\": {
-            \"auth\": \"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"
-          }
-        }
-      }" > /kaniko/.docker/config.json
-```
-
-This configuration strips the port, for example `:443`, from `CI_DEPENDENCY_PROXY_SERVER` so you don't have to include it when referencing images.
-
-For more information, see [authenticate within CI/CD](../../user/packages/dependency_proxy/_index.md#authenticate-within-cicd).
-
-## Build and push an image
+## Building a Docker image with kaniko
 
 When building an image with kaniko and GitLab CI/CD, you should be aware of a
 few important details:
@@ -113,9 +46,12 @@ few important details:
 In the following example, kaniko is used to:
 
 1. Build a Docker image.
-1. Push it to [GitLab container registry](../../user/packages/container_registry/_index.md).
+1. Then push it to [GitLab container registry](../../user/packages/container_registry/_index.md).
 
-The job runs only when a tag is pushed.
+The job runs only when a tag is pushed. A `config.json` file is created under
+`/kaniko/.docker` with the needed GitLab container registry credentials taken from the
+[predefined CI/CD variables](../variables/_index.md#predefined-cicd-variables)
+GitLab CI/CD provides. These are automatically read by the Kaniko tool.
 
 In the last step, kaniko uses the `Dockerfile` under the
 root directory of the project, builds the Docker image and pushes it to the
@@ -136,7 +72,16 @@ build:
     - if: $CI_COMMIT_TAG
 ```
 
-### Build an image behind a proxy
+If you authenticate against the [Dependency Proxy](../../user/packages/dependency_proxy/_index.md#authenticate-within-cicd),
+you must add the corresponding CI/CD variables for authentication to the `config.json` file:
+
+```yaml
+- echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"},\"$(echo -n $CI_DEPENDENCY_PROXY_SERVER | awk -F[:] '{print $1}')\":{\"auth\":\"$(printf "%s:%s" ${CI_DEPENDENCY_PROXY_USER} "${CI_DEPENDENCY_PROXY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+```
+
+This command strips the port, for example `:443`, from `CI_DEPENDENCY_PROXY_SERVER`, so you don't have to include it when referencing images.
+
+### Building an image with kaniko behind a proxy
 
 If you use a custom GitLab Runner behind an http(s) proxy, kaniko needs to be set
 up accordingly. This means:
@@ -173,10 +118,9 @@ build:
 You can build [multi-arch images](https://www.docker.com/blog/multi-arch-build-and-images-the-simple-way/)
 inside a container by using [`manifest-tool`](https://github.com/estesp/manifest-tool).
 
-For a detailed guide on how to build a multi-arch image, see
-[Building a multi-arch container image in unprivileged containers](https://blog.siemens.com/2022/07/building-a-multi-arch-container-image-in-unprivileged-containers/).
+For a detailed guide on how to build a multi-arch image, read [Building a multi-arch container image in unprivileged containers](https://blog.siemens.com/2022/07/building-a-multi-arch-container-image-in-unprivileged-containers/).
 
-## Use a registry with a custom certificate
+## Using a registry with a custom certificate
 
 When trying to push to a Docker registry that uses a certificate that is signed
 by a custom CA, you might get the following error:
@@ -211,24 +155,6 @@ The example can be copied to your own group or instance for testing. More detail
 on what other GitLab CI patterns are demonstrated are available at the project page.
 
 ## Troubleshooting
-
-### Debug authentication issues
-
-To debug authentication issues with kaniko:
-
-- [Enable debug logging](../variables/_index.md#enable-debug-logging) by adding `CI_DEBUG_TRACE: "true"` to your job variables.
-
-  {{< alert type="warning" >}}
-
-  Debug logging exposes sensitive information including authentication tokens in your job logs.
-  Enable it temporarily and only when needed for troubleshooting.
-
-  {{< /alert >}}
-
-  In the debug logs, examine the `DOCKER_AUTH_CONFIG` variable.
-
-- To isolate authentication issues, [configure credentials per job](using_docker_images.md#configure-a-job).
-- If you're using Docker-in-Docker, see [authenticate with registry in Docker-in-Docker](authenticate_registry.md).
 
 ### 403 error: "error checking push permissions"
 

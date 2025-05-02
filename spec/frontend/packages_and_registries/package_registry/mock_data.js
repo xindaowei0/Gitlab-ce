@@ -169,7 +169,6 @@ export const packageData = (extend) => ({
   protectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
-  metadata: null,
 });
 
 export const conanMetadata = () => ({
@@ -237,7 +236,13 @@ export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
   data: {
     package: {
       ...packageData(),
-      metadata: packageTypeMetadataQueryMapping[extendPackage.packageType]?.() || null,
+      metadata: {
+        ...conanMetadata(),
+        ...composerMetadata(),
+        ...pypiMetadata(),
+        ...mavenMetadata(),
+        ...nugetMetadata(),
+      },
       project: {
         id: '1',
         path: 'projectPath',

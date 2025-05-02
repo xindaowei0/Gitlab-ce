@@ -95,7 +95,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
      ```shell
      poetry run troubleshoot \
        --model-family=claude_3 \
-       --model-identifier=bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0
+       --model-identifier=bedrock/anthropic.claude-3-7-sonnet-20250219-v1:0
      ```
 
      For a `mixtral` model running on vLLM:
@@ -257,7 +257,7 @@ echo $AIGW_CUSTOM_MODELS__ENABLED # must be true
 ```
 
 If the environment variables are not set up correctly, set them by
-[creating a container](../../install/install_ai_gateway.md#find-the-ai-gateway-image).
+[creating a container](../../install/install_ai_gateway.md#find-the-ai-gateway-release).
 
 ## Check if the model is reachable from AI gateway
 
@@ -295,7 +295,7 @@ If not successful, verify your network configurations.
 
 ## The image's platform does not match the host
 
-When [finding the AI gateway release](../../install/install_ai_gateway.md#find-the-ai-gateway-image),
+When [finding the AI gateway release](../../install/install_ai_gateway.md#find-the-ai-gateway-release),
 you might get an error that states `The requested image's platform (linux/amd64) does not match the detected host`.
 
 To work around this error, add `--platform linux/amd64` to the `docker run` command:

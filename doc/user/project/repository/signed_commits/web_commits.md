@@ -75,16 +75,12 @@ which makes it possible to create commits on behalf of other users.
 When commit signing is enabled, commits created using the REST API that have different `author_name`
 and `author_email` than the user who sends the API request are rejected.
 
-## Troubleshooting
+## Rebasing from UI
 
-### Web commits become unsigned after rebase
+When signing commits made in the UI is enabled and you rebase a merge request from the UI, the commits aren't signed.
 
-Previously-signed commits in a branch become unsigned when:
+In this case, new commits aren't created.
+The merge request commits are modified and added on top of the target branch, so GitLab cannot sign them.
 
-- Commit signing is configured for commits created from the GitLab UI.
-- The merge request is rebased from the GitLab UI.
-
-This happens because the previous commits are modified, and added on top of the target branch. GitLab
-can't sign these commits.
-
-To work around this problem, rebase the branch locally, and push the changes back up to GitLab.
+To have rebased commits signed, a workaround is to rebase locally and push the changes to the merge
+request branch.
