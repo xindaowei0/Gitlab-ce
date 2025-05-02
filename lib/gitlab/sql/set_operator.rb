@@ -46,7 +46,7 @@ module Gitlab
         if fragments.any?
           "(" + fragments.join(")\n#{operator_keyword_fragment}\n(") + ")"
         else
-          'NULL'
+          relations.first.none.to_sql
         end
       end
 
