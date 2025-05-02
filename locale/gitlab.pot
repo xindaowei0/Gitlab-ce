@@ -12082,9 +12082,6 @@ msgstr ""
 msgid "Cannot make the epic confidential if it contains non-confidential issues"
 msgstr ""
 
-msgid "Cannot mark group for deletion: feature not supported"
-msgstr ""
-
 msgid "Cannot mark the %{work_item_type} as duplicate of itself."
 msgstr ""
 
@@ -40184,6 +40181,9 @@ msgstr ""
 msgid "No file selected"
 msgstr ""
 
+msgid "No files found"
+msgstr ""
+
 msgid "No files found."
 msgstr ""
 
@@ -50809,6 +50809,9 @@ msgid "Repository|New file"
 msgstr ""
 
 msgid "Repository|New tag"
+msgstr ""
+
+msgid "Repository|Search (e.g. *.vue) (%{modifierKey}P)"
 msgstr ""
 
 msgid "Repository|This directory"
