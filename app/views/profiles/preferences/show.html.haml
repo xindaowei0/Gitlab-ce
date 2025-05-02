@@ -44,7 +44,7 @@
               theme.name,
               radio_options: { checked: user_theme_id == theme.id }
 
-  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Syntax highlighting theme'),
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Code highlighting theme'),
     id: 'syntax-highlighting-theme',
     options: { class: 'js-preferences-form' }) do |c|
     - c.with_description do
