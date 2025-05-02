@@ -95,6 +95,8 @@
   - 2
 - - authorized_projects
   - 2
+- - authz_ldap_admin_role
+  - 1
 - - auto_devops
   - 2
 - - auto_merge
@@ -430,8 +432,6 @@
 - - gitlab_subscriptions_add_on_purchases_ldap_add_on_seat_sync
   - 1
 - - gitlab_subscriptions_add_on_purchases_refresh_user_assignments
-  - 1
-- - gitlab_subscriptions_gitlab_com_duo_core_todo_notification
   - 1
 - - gitlab_subscriptions_member_management_apply_pending_member_approvals
   - 1

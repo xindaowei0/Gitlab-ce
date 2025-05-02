@@ -3,7 +3,7 @@ import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { visitUrl, getBaseURL } from '~/lib/utils/url_utility';
 import AdminUsersFilterApp from '~/admin/users/components/admin_users_filter_app.vue';
-import { expectedTokens, expectedAccessLevelToken } from '../mock_data';
+import { TOKENS } from 'ee_else_ce/admin/users/constants';
 
 const mockToken = [
   {
@@ -11,6 +11,8 @@ const mockToken = [
     value: { data: 'admins', operator: '=' },
   },
 ];
+
+const accessLevelToken = TOKENS.filter(({ type }) => type === 'access_level');
 
 jest.mock('~/lib/utils/url_utility', () => {
   return {
@@ -31,8 +33,14 @@ describe('AdminUsersFilterApp', () => {
 
   it('includes all the tokens', () => {
     createComponent();
+    const actualOptions = findAvailableTokens()
+      .flatMap(({ options }) => options.map(({ value }) => value))
+      .sort();
+    const expectedOptions = TOKENS.flatMap(({ options }) =>
+      options.map(({ value }) => value),
+    ).sort();
 
-    expect(findAvailableTokens()).toMatchObject(expectedTokens);
+    expect(actualOptions).toMatchObject(expectedOptions);
   });
 
   describe('when a token is selected', () => {
@@ -45,7 +53,7 @@ describe('AdminUsersFilterApp', () => {
       findFilteredSearch().vm.$emit('input', mockToken);
       await nextTick();
 
-      expect(findAvailableTokens()).toEqual([expectedAccessLevelToken]);
+      expect(findAvailableTokens()).toEqual(accessLevelToken);
     });
   });
 
@@ -60,7 +68,7 @@ describe('AdminUsersFilterApp', () => {
       ]);
       await nextTick();
 
-      expect(findAvailableTokens()).toEqual(expectedTokens);
+      expect(findAvailableTokens()).toEqual(TOKENS);
     });
   });
 
@@ -73,7 +81,7 @@ describe('AdminUsersFilterApp', () => {
       window.history.replaceState({}, '', '/?filter=admins');
       createComponent();
 
-      expect(findAvailableTokens()).toEqual([expectedAccessLevelToken]);
+      expect(findAvailableTokens()).toEqual(accessLevelToken);
     });
 
     it('replace the initial token when another token is selected', async () => {
@@ -82,7 +90,7 @@ describe('AdminUsersFilterApp', () => {
       findFilteredSearch().vm.$emit('input', mockToken);
       await nextTick();
 
-      expect(findAvailableTokens()).toEqual([expectedAccessLevelToken]);
+      expect(findAvailableTokens()).toEqual(accessLevelToken);
     });
   });
 
