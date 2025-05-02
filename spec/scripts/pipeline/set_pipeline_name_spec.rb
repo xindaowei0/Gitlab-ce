@@ -133,6 +133,17 @@ RSpec.describe SetPipelineName, feature_category: :tooling do
           expect(WebMock).to have_requested(:put, put_url).with { |req| req.body.include?('opts:foo-bar,bar-baz') }
         end
       end
+
+      context 'when the merge request is exempted from pipeline tiering' do
+        let(:merge_request_labels) { ['Technical Writing', described_class::EXEMPTED_PIPELINE_TIER_LABELS.sample] }
+        let(:jobs) { ['docs-lint markdown', 'pipeline-tier-1'] }
+
+        it 'does not add a pipeline tier' do
+          instance.execute
+
+          expect(WebMock).to have_requested(:put, put_url).with { |req| req.body.include?('tier:N/A') }
+        end
+      end
     end
   end
 

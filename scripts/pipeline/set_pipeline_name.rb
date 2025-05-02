@@ -30,6 +30,8 @@ class SetPipelineName
   # Ordered by expected duration, DESC
   PIPELINE_TYPES_ORDERED = %w[qa review-app qa-gdk code rspec-predictive docs].freeze
 
+  EXEMPTED_PIPELINE_TIER_LABELS = %w[docs-only].freeze
+
   # We need an access token that isn't CI_JOB_TOKEN because we are querying
   # the pipelines API to fetch jobs and bridge jobs.
   # We are still using CI_JOB_TOKEN to update the pipeline name.
@@ -75,6 +77,7 @@ class SetPipelineName
 
   def pipeline_tier
     return if expedited_pipeline?
+    return if pipeline_exempted_from_tier?
 
     # the pipeline tier is detected by the `pipeline-tier-<tier>` job name.
     pipeline_jobs.each do |job|
@@ -100,6 +103,10 @@ class SetPipelineName
 
   def expedited_pipeline?
     merge_request_labels.any?('pipeline::expedited')
+  end
+
+  def pipeline_exempted_from_tier?
+    (merge_request_labels & EXEMPTED_PIPELINE_TIER_LABELS).any?
   end
 
   def pipeline_types
