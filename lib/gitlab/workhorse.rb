@@ -20,13 +20,16 @@ module Gitlab
     include JwtAuthenticatable
 
     class << self
-      def git_http_ok(repository, repo_type, user, action, show_all_refs: false, need_audit: false)
+      def git_http_ok(
+        repository, repo_type, user, action, show_all_refs: false, need_audit: false,
+        authentication_context: {})
         raise "Unsupported action: #{action}" unless ALLOWED_GIT_HTTP_ACTIONS.include?(action.to_s)
 
         attrs = {
           GL_ID: Gitlab::GlId.gl_id(user),
           GL_REPOSITORY: repo_type.identifier_for_container(repository.container),
           GL_USERNAME: user&.username,
+          GlBuildID: authentication_context[:authentication_method_id].to_s,
           ShowAllRefs: show_all_refs,
           NeedAudit: need_audit,
           Repository: repository.gitaly_repository.to_h,

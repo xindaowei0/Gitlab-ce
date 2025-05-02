@@ -1434,6 +1434,62 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
         end
       end
     end
+
+    context 'when gitaly_context contains glBuildId' do
+      let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
+      let_it_be(:build) { create(:ci_build, pipeline: pipeline, project: project) }
+
+      let(:gl_repository) { "project-#{project.id}" }
+      let(:changes) { "#{TestEnv::BRANCH_SHA['master']} #{TestEnv::BRANCH_SHA['feature']} refs/heads/feature" }
+
+      before do
+        project.add_developer(user)
+      end
+
+      context 'when PipelineChainVerifier fails validation' do
+        it 'returns 400 with the error message' do
+          post(
+            api("/internal/allowed"),
+            params: {
+              key_id: key.id,
+              project: project.full_path,
+              gl_repository: gl_repository,
+              action: 'git-receive-pack',
+              protocol: 'https',
+              changes: changes,
+              gitaly_client_context_bin: Base64.encode64({ 'glBuildId' => non_existing_record_id }.to_json)
+            },
+            headers: gitlab_shell_internal_api_request_header
+          )
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+          expect(json_response['status']).to be_falsey
+          expect(json_response['message']).to include('Build ID not found')
+        end
+      end
+
+      context 'when PipelineChainVerifier succeeds' do
+        it 'continues with the regular access check' do
+          post(
+            api("/internal/allowed"),
+            params: {
+              key_id: key.id,
+              project: project.full_path,
+              gl_repository: gl_repository,
+              action: 'git-receive-pack',
+              protocol: 'https',
+              changes: changes,
+              gitaly_client_context_bin: Base64.encode64({ 'glBuildId' => build.id }.to_json)
+            },
+            headers: gitlab_shell_internal_api_request_header
+          )
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response['status']).to be_truthy
+          expect(Ci::PipelineChain.exists?(build: build)).to be_truthy
+        end
+      end
+    end
   end
 
   describe 'POST /internal/post_receive', :clean_gitlab_redis_shared_state do

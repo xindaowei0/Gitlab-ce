@@ -74,6 +74,14 @@ module API
             check_rate_limit!(:gitlab_shell_operation, scope: [params[:action], params[:project], rate_limiter.ip])
           end
 
+          if params.dig("gitaly_context", "glBuildId").present?
+            response = ::Ci::PipelineChainVerifier.new(params).execute
+
+            if response.error?
+              return response_with_status(code: 400, success: false, message: response.message)
+            end
+          end
+
           # Stores some Git-specific env thread-safely
           #
           # Snapshot repositories have different relative path than the main repository. For access
