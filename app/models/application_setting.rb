@@ -6,7 +6,6 @@ class ApplicationSetting < ApplicationRecord
   include TokenAuthenticatable
   include ChronicDurationAttribute
   include Sanitizable
-  include Gitlab::EncryptedAttribute
 
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
@@ -441,10 +440,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :allowed_key_types, presence: true
 
-  validates :deletion_adjourned_period,
-    presence: true,
-    numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 90 }
-
   validates_each :restricted_visibility_levels do |record, attr, value|
     value&.each do |level|
       unless Gitlab::VisibilityLevel.options.value?(level)
@@ -526,17 +521,9 @@ class ApplicationSetting < ApplicationRecord
     if: ->(setting) { setting.external_auth_client_cert.present? }
 
   jsonb_accessor :ci_cd_settings,
-    ci_job_live_trace_enabled: [:boolean, { default: false }],
-    ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
-    ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }],
-    git_push_pipeline_limit: [:integer, { default: 4 }]
-
-  chronic_duration_attr :ci_delete_pipelines_in_seconds_limit_human_readable, :ci_delete_pipelines_in_seconds_limit
+    ci_job_live_trace_enabled: [:boolean, { default: false }]
 
   validate :validate_object_storage_for_live_trace_configuration, if: -> { ci_job_live_trace_enabled? }
-  validates :ci_partitions_size_limit, presence: true, numericality: { only_integer: true, greater_than: 0 }
-  validates :ci_delete_pipelines_in_seconds_limit, presence: true,
-    numericality: { only_integer: true, greater_than_or_equal_to: 1.day }
 
   validates :default_ci_config_path,
     format: { without: %r{(\.{2}|\A/)}, message: N_('cannot include leading slash or directory traversal.') },
@@ -686,18 +673,11 @@ class ApplicationSetting < ApplicationRecord
       :users_api_limit_ssh_keys,
       :users_api_limit_ssh_key,
       :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key,
-      :git_push_pipeline_limit
+      :users_api_limit_gpg_key
   end
 
   attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
-
-  jsonb_accessor :group_settings,
-    top_level_group_creation_enabled: [:boolean, { default: true }]
-
-  validates :group_settings,
-    json_schema: { filename: "application_setting_group_settings" }
 
   jsonb_accessor :clickhouse,
     use_clickhouse_for_analytics: [:boolean, { default: false }]
@@ -715,8 +695,7 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }],
-    allow_contribution_mapping_to_admins: [:boolean, { default: false }],
-    allow_bypass_placeholder_confirmation: [:boolean, { default: false }]
+    allow_contribution_mapping_to_admins: [:boolean, { default: false }]
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
@@ -869,14 +848,14 @@ class ApplicationSetting < ApplicationRecord
 
   attr_encrypted :asset_proxy_secret_key,
     mode: :per_attribute_iv,
-    key: :db_key_base_truncated,
+    key: Settings.attr_encrypted_db_key_base_truncated,
     algorithm: 'aes-256-cbc',
     insecure_mode: true
 
   private_class_method def self.encryption_options_base_32_aes_256_gcm
     {
       mode: :per_attribute_iv,
-      key: :db_key_base_32,
+      key: Settings.attr_encrypted_db_key_base_32,
       algorithm: 'aes-256-gcm',
       encode: true
     }
@@ -1164,23 +1143,6 @@ class ApplicationSetting < ApplicationRecord
 
   def failed_login_attempts_unlock_period_in_minutes_column_exists?
     self.class.database.cached_column_exists?(:failed_login_attempts_unlock_period_in_minutes)
-  end
-
-  def ci_delete_pipelines_in_seconds_limit_human_readable_long
-    value = ci_delete_pipelines_in_seconds_limit
-    ChronicDuration.output(value, format: :long) if value
-  end
-
-  def allow_user_remember_me?
-    return false if session_expire_from_init_enabled?
-
-    remember_me_enabled?
-  end
-
-  # check the model first, as this will be false on most instances
-  # only check Redis / FF if setting is enabled
-  def session_expire_from_init_enabled?
-    session_expire_from_init? && Feature.enabled?(:session_expire_from_init, :instance)
   end
 
   private

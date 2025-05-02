@@ -136,9 +136,6 @@ export default {
       return this.highlightedJobs.length > 1 && !this.highlightedJobs.includes(jobName);
     },
     isParallel(group) {
-      return !this.isMatrix(group) && group.size > 1;
-    },
-    isMatrix(group) {
       return group.jobs[0].name !== group.name;
     },
     singleJobExists(group) {
@@ -226,10 +223,7 @@ export default {
             @mouseenter="$emit('jobHover', group.name)"
             @mouseleave="$emit('jobHover', '')"
           >
-            <div
-              v-if="isParallel(group) || isMatrix(group)"
-              :class="{ 'gl-opacity-3': isFadedOut(group.name) }"
-            >
+            <div v-if="isParallel(group)" :class="{ 'gl-opacity-3': isFadedOut(group.name) }">
               <job-group-dropdown
                 :group="group"
                 :stage-name="showStageName ? group.stageName : ''"
@@ -258,7 +252,7 @@ export default {
       <div
         v-if="nonFailedJobs.length > 0"
         class="gl-px-2"
-        :class="{ 'gl-border-t gl-pt-2': failedJobs.length > 0 }"
+        :class="{ 'gl-border-t': failedJobs.length > 0 }"
       >
         <div
           v-for="group in nonFailedJobs"
@@ -269,10 +263,7 @@ export default {
           @mouseenter="$emit('jobHover', group.name)"
           @mouseleave="$emit('jobHover', '')"
         >
-          <div
-            v-if="isParallel(group) || isMatrix(group)"
-            :class="{ 'gl-opacity-3': isFadedOut(group.name) }"
-          >
+          <div v-if="isParallel(group)" :class="{ 'gl-opacity-3': isFadedOut(group.name) }">
             <job-group-dropdown
               :group="group"
               :stage-name="showStageName ? group.stageName : ''"

@@ -2,11 +2,15 @@
 import { GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
-import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
-import { STATE_OPEN, WORK_ITEM_TYPE_NAME_TASK, i18n } from '~/work_items/constants';
+import {
+  STATE_OPEN,
+  WORK_ITEM_TYPE_NAME_TASK,
+  WIDGET_TYPE_EMAIL_PARTICIPANTS,
+  i18n,
+} from '~/work_items/constants';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
+import { findWidget } from '~/issues/list/utils';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
@@ -15,7 +19,6 @@ import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
 import workItemEmailParticipantsByIidQuery from '../../graphql/notes/work_item_email_participants_by_iid.query.graphql';
-import { findEmailParticipantsWidget } from '../../utils';
 
 const DOCS_WORK_ITEM_LOCKED_TASKS_PATH = helpPagePath('user/tasks.html', {
   anchor: 'lock-discussion',
@@ -173,9 +176,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -247,6 +251,11 @@ export default {
       }
       return [];
     },
+    uploadsPath() {
+      return this.isGroupWorkItem
+        ? `/groups/${this.fullPath}/-/uploads`
+        : `/${this.fullPath}/uploads`;
+    },
   },
   apollo: {
     emailParticipants: {
@@ -266,7 +275,8 @@ export default {
       },
       update(data) {
         return (
-          findEmailParticipantsWidget(data?.workspace?.workItem)?.emailParticipants?.nodes || []
+          findWidget(WIDGET_TYPE_EMAIL_PARTICIPANTS, data?.workspace?.workItem)?.emailParticipants
+            ?.nodes || []
         );
       },
     },
@@ -290,11 +300,6 @@ export default {
     },
   },
   methods: {
-    handleKeydownUpArrow(e) {
-      if (this.commentText === '') {
-        gfmEventHub.$emit('edit-current-user-last-note', e);
-      }
-    },
     setCommentText(newText) {
       /**
        * https://gitlab.com/gitlab-org/gitlab/-/issues/388314
@@ -330,7 +335,7 @@ export default {
       this.$emit('cancelEditing');
       clearDraft(this.autosaveKey);
     },
-    async submitForm(shouldMeasureTemperature = true) {
+    submitForm(shouldMeasureTemperature = true) {
       this.isMeasuringCommentTemperature =
         this.glAbilities.measureCommentTemperature && shouldMeasureTemperature;
 
@@ -342,12 +347,6 @@ export default {
       if (this.isSubmitting) {
         return;
       }
-
-      const confirmSubmit = await detectAndConfirmSensitiveTokens({ content: this.commentText });
-      if (!confirmSubmit) {
-        return;
-      }
-
       if (this.toggleResolveChecked) {
         this.$emit('toggleResolveDiscussion');
       }
@@ -372,7 +371,6 @@ export default {
           :noteable-type="workItemTypeKey"
         >
           <markdown-editor
-            ref="markdownEditor"
             class="js-gfm-wrapper"
             :value="commentText"
             :render-markdown-path="markdownPreviewPath"
@@ -389,7 +387,6 @@ export default {
             :autofocus="autofocus"
             :restricted-tool-bar-items="restrictedToolBarItems"
             @input="setCommentText"
-            @keydown.up="handleKeydownUpArrow"
             @keydown.meta.enter="submitForm()"
             @keydown.ctrl.enter="submitForm()"
             @keydown.esc.stop="cancelEditing"

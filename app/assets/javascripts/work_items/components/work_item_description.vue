@@ -85,7 +85,7 @@ export default {
       required: false,
       default: true,
     },
-    newWorkItemType: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: '',
@@ -109,11 +109,6 @@ export default {
       type: Boolean,
       required: false,
       default: true,
-    },
-    uploadsPath: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
@@ -141,11 +136,11 @@ export default {
   },
   computed: {
     createFlow() {
-      return this.workItemId === newWorkItemId(this.newWorkItemType);
+      return this.workItemId === newWorkItemId(this.workItemTypeName);
     },
     workItemFullPath() {
       return this.createFlow
-        ? newWorkItemFullPath(this.fullPath, this.newWorkItemType)
+        ? newWorkItemFullPath(this.fullPath, this.workItemTypeName)
         : this.fullPath;
     },
     autosaveKey() {
@@ -157,7 +152,6 @@ export default {
     hasConflicts() {
       return Boolean(this.conflictedDescription);
     },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -242,6 +236,11 @@ export default {
         return ['full-screen'];
       }
       return [];
+    },
+    uploadsPath() {
+      return this.isGroupWorkItem
+        ? `/groups/${this.fullPath}/-/uploads`
+        : `/${this.fullPath}/uploads`;
     },
     enableTruncation() {
       /* truncationEnabled uses the local storage based setting,

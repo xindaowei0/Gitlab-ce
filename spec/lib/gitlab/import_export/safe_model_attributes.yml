@@ -933,7 +933,6 @@ DesignManagement::Version:
 - created_at
 - sha
 - author_id
-- namespace_id
 ZoomMeeting:
 - id
 - project_id
@@ -1110,6 +1109,7 @@ Vulnerabilities::Finding:
   - severity
   - report_type
   - project_id
+  - project_fingerprint
   - location_fingerprint
   - name
   - metadata_version

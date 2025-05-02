@@ -142,7 +142,7 @@ When the purchase has been processed, you receive confirmation of your new subsc
 Contacts can renew a subscription, cancel a subscription, or transfer the subscription to a different namespace.
 
 You can [change profile owner information](../customers_portal.md#change-profile-owner-information)
-and [add another billing account manager](../customers_portal.md#add-a-billing-account-manager).
+and [add a secondary contact for your subscription](../customers_portal.md#add-a-secondary-contact).
 
 ## How seat usage is determined
 
@@ -466,7 +466,6 @@ main quota. You can find pricing for additional storage on the
 
 To purchase additional storage for your group on GitLab.com:
 
-1. Sign in to GitLab.com.
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Usage Quotas**.
 1. Select the **Storage** tab.

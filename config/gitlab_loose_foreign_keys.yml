@@ -15,9 +15,6 @@ analyzer_project_statuses:
   - table: projects
     column: project_id
     on_delete: async_delete
-  - table: p_ci_builds
-    column: build_id
-    on_delete: async_nullify
 application_settings:
   - table: push_rules
     column: push_rule_id
@@ -31,14 +28,6 @@ application_settings:
   - table: namespaces
     column: custom_project_templates_group_id
     on_delete: async_nullify
-approval_merge_request_rules:
-  - table: approval_policy_rules
-    column: approval_policy_rule_id
-    on_delete: async_nullify
-ci_build_needs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 ci_build_report_results:
   - table: projects
     column: project_id
@@ -185,7 +174,7 @@ ci_running_builds:
     on_delete: async_delete
   - table: ci_runners
     column: runner_id
-    on_delete: async_delete
+    on_delete: async_nullify
 ci_secure_files:
   - table: projects
     column: project_id
@@ -282,9 +271,6 @@ dast_site_profiles:
 dast_site_profiles_builds:
   - table: p_ci_builds
     column: ci_build_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
     on_delete: async_delete
 dast_site_tokens:
   - table: projects

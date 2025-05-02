@@ -22,11 +22,11 @@ class Namespace < ApplicationRecord
   include SafelyChangeColumnDefault
   include Todoable
 
-  ignore_column :unlock_membership_to_ldap, remove_with: '18.1', remove_after: '2025-05-20'
+  ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
-  ignore_column :emails_disabled, remove_with: '18.1', remove_after: '2025-05-20'
+  ignore_column :emails_disabled, remove_with: '17.0', remove_after: '2024-04-24'
 
   columns_changing_default :organization_id
 
@@ -118,6 +118,10 @@ class Namespace < ApplicationRecord
 
   has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
   has_many :bot_users, through: :bot_user_details, source: :user
+
+  # So we have access to lifecycles without the need of a resolver.
+  # End implementation could either use this association or resolver or both.
+  has_many :lifecycles, class_name: 'WorkItems::Statuses::Custom::Lifecycle', foreign_key: :namespace_id
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true

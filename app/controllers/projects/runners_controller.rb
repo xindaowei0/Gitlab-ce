@@ -65,7 +65,7 @@ class Projects::RunnersController < Projects::ApplicationController
   protected
 
   def runner
-    @runner ||= Ci::Runner.find(safe_params[:id])
+    @runner ||= project.runners.find(params[:id])
   end
 
   def runner_params

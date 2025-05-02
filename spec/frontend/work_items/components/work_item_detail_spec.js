@@ -79,10 +79,7 @@ describe('WorkItemDetail component', () => {
   const successHandlerWithNoPermissions = jest
     .fn()
     .mockResolvedValue(workItemQueryResponseWithNoPermissions);
-  const {
-    id,
-    namespace: { webUrl },
-  } = workItemByIidQueryResponse.data.workspace.workItem;
+  const { id } = workItemByIidQueryResponse.data.workspace.workItem;
   const workItemUpdatedSubscriptionHandler = jest
     .fn()
     .mockResolvedValue({ data: { workItemUpdated: null } });
@@ -853,7 +850,6 @@ describe('WorkItemDetail component', () => {
 
       expect(findNotesWidget().exists()).toBe(true);
       expect(findNotesWidget().props('isWorkItemConfidential')).toBe(confidential);
-      expect(findNotesWidget().props('canCreateNote')).toBeDefined();
     });
   });
 
@@ -1222,6 +1218,13 @@ describe('WorkItemDetail component', () => {
   describe('work item parent id', () => {
     const parentId = 'gid://gitlab/Issue/1';
 
+    it('passes the `parentWorkItemId` value down to the `WorkItemStickyHeader` component', async () => {
+      createComponent();
+      await waitForPromises();
+
+      expect(findStickyHeader().props('parentId')).toBe(parentId);
+    });
+
     it('passes the `parentWorkItemId` value down to the `WorkItemActions` component', async () => {
       createComponent();
       await waitForPromises();
@@ -1359,19 +1362,5 @@ describe('WorkItemDetail component', () => {
         );
       });
     });
-
-    it.each`
-      isGroupWorkItem | uploadsPath
-      ${true}         | ${`${webUrl}/-/uploads`}
-      ${false}        | ${`${webUrl}/uploads`}
-    `(
-      'passes correct uploads path for markdown editor when isGroupWorkItem is $isGroupWorkItem',
-      async ({ isGroupWorkItem, uploadsPath }) => {
-        createComponent({ modalIsGroup: isGroupWorkItem });
-        await waitForPromises();
-
-        expect(findWorkItemDescription().props('uploadsPath')).toBe(uploadsPath);
-      },
-    );
   });
 });

@@ -106,8 +106,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def rapid_diffs
-    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_mr_show, current_user, type: :wip)
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
     streaming_offset = 5
     @reload_stream_url = diffs_stream_url(@merge_request)
@@ -710,11 +709,11 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def complete_diff_path
-    merge_request_path(merge_request, format: :diff)
+    merge_request_path(merge_request, format: :patch)
   end
 
   def email_format_path
-    merge_request_path(merge_request, format: :patch)
+    merge_request_path(merge_request, format: :diff)
   end
 end
 

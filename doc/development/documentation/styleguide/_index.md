@@ -25,10 +25,9 @@ The GitLab documentation is the SSoT for all product information related to impl
 use, and troubleshooting. The documentation evolves continuously. It is updated with
 new products and features, and with improvements for clarity, accuracy, and completeness.
 
-This policy:
-
-- Prevents information silos and makes it easier to find information about GitLab products.
-- Does not mean that content cannot be duplicated in multiple places in the documentation.
+This policy prevents information silos, making it easier to find information
+about GitLab products. It also informs decisions about the kinds of content
+included in the documentation.
 
 ## Topic types
 
@@ -410,7 +409,7 @@ For numbers in text, spell out zero through nine and use numbers for 10 and grea
 To make the source content easy to read, and to more easily compare diffs,
 follow these best practices when possible.
 
-- Split long lines at approximately 100 characters. (Exception: Do not split links.)
+- Split long lines at approximately 100 characters.
 - Start each new sentence on a new line.
 
 ### Comments
@@ -870,14 +869,13 @@ If you use consecutive numbers, you must disable Markdown rule `029`:
 
 ## Links
 
-Links are an important way to help readers find what they need.
+Links help the docs adhere to the
+[single source of truth](#documentation-is-the-single-source-of-truth-ssot) principle.
 
-However, most content is found by searching, and you should avoid putting too many links on any page.
-Too many links can hinder readability.
+However, you should avoid putting too many links on any page. Too many links can hinder readability.
 
 - Do not duplicate links on the same page. For example, on **Page A**, do not link to **Page B** multiple times.
 - Do not use links in headings. Headings that contain links cause errors.
-- Do not use a hard line wrap between any words in a link.
 - Avoid multiple links in a single paragraph.
 - Avoid multiple links in a single task.
 - On any one page, try not to use more than 15 links to other pages.
@@ -911,17 +909,11 @@ To link to another documentation (`.md`) file in the same repository:
 - Use an inline link with a relative file path. For example, `[GitLab.com settings](../user/gitlab_com/_index.md)`.
 - Put the entire link on a single line, even if the link is very long. ([Vale](../testing/vale.md) rule: [`MultiLineLinks.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/MultiLineLinks.yml)).
 
-{{< alert type="note" >}}
-
-In the GitLab repository, do not link to the `/development` directory from any other directory.
-
-{{< /alert >}}
-
 To link to a file outside of the documentation files, for example to link from development
 documentation to a specific code file:
 
 - Use a full URL. For example: ``[`app/views/help/show.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/views/help/show.html.haml)``
-- Optional. Use a full URL with a specific ref. For example: ``[`app/views/help/show.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/6d01aa9f1cfcbdfa88edf9d003bd073f1a6fff1d/app/views/help/show.html.haml)``
+- (Optional) Use a full URL with a specific ref. For example: ``[`app/views/help/show.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/6d01aa9f1cfcbdfa88edf9d003bd073f1a6fff1d/app/views/help/show.html.haml)``
 
 ### Links in separate repositories
 
