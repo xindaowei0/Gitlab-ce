@@ -4,7 +4,7 @@ module AuthorizedProjectUpdate
   class ProjectRecalculateWorker
     include ApplicationWorker
 
-    data_consistency :sticky
+    data_consistency :sticky, feature_flag: :change_data_consistency_for_permissions_workers
     include Gitlab::ExclusiveLeaseHelpers
 
     feature_category :permissions

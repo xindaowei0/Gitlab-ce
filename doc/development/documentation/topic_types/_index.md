@@ -18,10 +18,6 @@ includes a task or reference topic.
 The tech writing team sometimes uses the acronym `CTRT` to refer to the topic types.
 The acronym refers to the first letter of each topic type.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For an overview, see [Editing for style and topic type](https://youtu.be/HehnjPgPWb0).
-<!-- Video published on 2021-06-06 -->
-
 ## Other page and topic types
 
 In addition to the four primary topic types, you can use the following:
@@ -59,7 +55,7 @@ See also [guidelines for heading levels in Markdown](../styleguide/_index.md#hea
 
 ## Related topics
 
-If inline links are not sufficient, you can create a section called **Related topics**
+If inline links are not sufficient, you can create a topic called **Related topics**
 and include an unordered list of related topics. This topic should be above the Troubleshooting section.
 
 Links in this section should be brief and scannable. They are usually not

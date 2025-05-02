@@ -480,7 +480,7 @@ RSpec.describe Snippet, feature_category: :source_code_management do
         created_at_without_ms # to_s truncates ms of the argument
       )
 
-      expect(result).to be_nil
+      expect(result).to be(nil)
     end
 
     it 'returns nil if title does not match' do
@@ -490,7 +490,7 @@ RSpec.describe Snippet, feature_category: :source_code_management do
         created_at_without_ms # to_s truncates ms of the argument
       )
 
-      expect(result).to be_nil
+      expect(result).to be(nil)
     end
 
     it 'returns nil if created_at does not match' do
@@ -500,7 +500,7 @@ RSpec.describe Snippet, feature_category: :source_code_management do
         snippet.created_at # fails match by milliseconds
       )
 
-      expect(result).to be_nil
+      expect(result).to be(nil)
     end
   end
 
@@ -1017,6 +1017,14 @@ RSpec.describe Snippet, feature_category: :source_code_management do
       let_it_be(:author) { build(:user, :banned) }
 
       it { is_expected.to eq(true) }
+
+      context 'when the `hide_snippets_of_banned_users` feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_snippets_of_banned_users: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
   end
 end

@@ -58,13 +58,8 @@ describe('tags list row', () => {
   const getTooltipFor = (component) => getBinding(component.element, 'gl-tooltip');
   const findProtectedBadge = () => wrapper.findByTestId('protected-badge');
   const findProtectedPopover = () => wrapper.findByTestId('protected-popover');
-  const findImmutableBadge = () => wrapper.findByTestId('immutable-badge');
-  const findImmutablePopover = () => wrapper.findByTestId('immutable-popover');
 
-  const mountComponent = (
-    propsData = defaultProps,
-    { immutableTagsFeatureFlagState = false } = {},
-  ) => {
+  const mountComponent = (propsData = defaultProps, protectedTagsFeatureFlagState = false) => {
     wrapper = shallowMountExtended(TagsListRow, {
       stubs: {
         GlSprintf,
@@ -77,7 +72,7 @@ describe('tags list row', () => {
       directives: { GlTooltip: createMockDirective('gl-tooltip') },
       provide: {
         glFeatures: {
-          containerRegistryImmutableTags: immutableTagsFeatureFlagState,
+          containerRegistryProtectedTags: protectedTagsFeatureFlagState,
         },
       },
     });
@@ -185,92 +180,48 @@ describe('tags list row', () => {
 
   describe('protected tag', () => {
     it('hidden if tag.protection does not exists', () => {
-      mountComponent(defaultProps);
+      mountComponent(defaultProps, true);
 
       expect(findProtectedBadge().exists()).toBe(false);
     });
 
     it('displays if tag.protection exists', () => {
-      mountComponent({
-        ...defaultProps,
-        tag: {
-          ...tag,
-          protection: {
-            ...protection,
+      mountComponent(
+        {
+          ...defaultProps,
+          tag: {
+            ...tag,
+            protection: {
+              ...protection,
+            },
           },
         },
-      });
+        true,
+      );
 
-      expect(findProtectedBadge().text()).toBe('protected');
+      expect(findProtectedBadge().exists()).toBe(true);
     });
 
     it('has the correct text for the popover', () => {
-      mountComponent({
-        ...defaultProps,
-        tag: {
-          ...tag,
-          protection: {
-            ...protection,
+      mountComponent(
+        {
+          ...defaultProps,
+          tag: {
+            ...tag,
+            protection: {
+              ...protection,
+            },
           },
         },
-      });
+        true,
+      );
 
       const popoverText = findProtectedPopover().text();
 
       expect(popoverText).toContain('This tag is protected');
       expect(popoverText).toContain('Minimum role to push:');
       expect(popoverText).toContain('Minimum role to delete:');
-      expect(popoverText).toContain('Maintainer');
-    });
-  });
-
-  describe('immutable tag', () => {
-    const immutableProtection = {
-      minimumAccessLevelForDelete: null,
-      minimumAccessLevelForPush: null,
-      immutable: true,
-    };
-
-    it('hidden if tag.protection does not exists', () => {
-      mountComponent(defaultProps, { immutableTagsFeatureFlagState: true });
-
-      expect(findImmutableBadge().exists()).toBe(false);
-    });
-
-    it('displays if tag.protection.immutable exists', () => {
-      mountComponent(
-        {
-          ...defaultProps,
-          tag: {
-            ...tag,
-            protection: {
-              ...immutableProtection,
-            },
-          },
-        },
-        { immutableTagsFeatureFlagState: true },
-      );
-
-      expect(findImmutableBadge().text()).toBe('immutable');
-    });
-
-    it('has the correct text for the popover', () => {
-      mountComponent(
-        {
-          ...defaultProps,
-          tag: {
-            ...tag,
-            protection: {
-              ...immutableProtection,
-            },
-          },
-        },
-        { immutableTagsFeatureFlagState: true },
-      );
-
-      const popoverText = findImmutablePopover().text();
-
-      expect(popoverText).toBe('This container image tag cannot be overwritten or deleted.');
+      expect(popoverText).toContain('MAINTAINER');
     });
   });
 
@@ -437,8 +388,8 @@ describe('tags list row', () => {
         mountComponent();
 
         expect(findDeleteButton().exists()).toBe(true);
-        expect(findDeleteButton().props('item').variant).toBe('danger');
         expect(findDeleteButton().props('item').extraAttrs).toMatchObject({
+          class: '!gl-text-red-500',
           'data-testid': 'single-delete-button',
         });
 

@@ -10,11 +10,6 @@ RSpec.describe 'Dropdown hint', :js, feature_category: :team_planning do
   let_it_be(:issue) { create(:issue, project: project) }
 
   before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-
     project.add_maintainer(user)
   end
 
@@ -26,7 +21,7 @@ RSpec.describe 'Dropdown hint', :js, feature_category: :team_planning do
     it 'does not exist my-reaction dropdown item' do
       click_filtered_search_bar
 
-      expect(page).not_to have_link 'My reaction'
+      expect(page).not_to have_link 'My-reaction'
     end
   end
 

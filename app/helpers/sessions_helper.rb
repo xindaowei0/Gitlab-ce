@@ -13,7 +13,7 @@ module SessionsHelper
   end
 
   def remember_me_enabled?
-    Gitlab::CurrentSettings.allow_user_remember_me?
+    Gitlab::CurrentSettings.remember_me_enabled?
   end
 
   def unconfirmed_verification_email?(user)

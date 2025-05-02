@@ -105,7 +105,7 @@ When referencing Backend rails paths, avoid using `*_url`, and use `*_path` inst
 
 Example:
 
-```ruby
+```haml
 -# Bad :(
 #js-foo{ data: { foo_url: some_rails_foo_url } }
 
@@ -194,7 +194,7 @@ To see what polyfills are being used:
 1. In the **Search modules** field, enter `gitlab/node_modules/core-js` to see
    which polyfills are being loaded and where:
 
-   ![A list of core-js polyfills being loaded, including their count and total size, filtered by the Search modules field](img/webpack_report_v12_8.png)
+   ![Image of webpack report](img/webpack_report_v12_8.png)
 
 ### 9. Why is my page broken in dark mode?
 

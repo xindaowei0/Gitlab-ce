@@ -31,35 +31,27 @@ module Gitlab
           @execution_message[:promote_to] = update_type(type_name, :promote_to)
         end
 
-        desc { _('Set parent item') }
+        desc { _('Change parent') }
         explanation do |parent_param|
-          format(_("Set %{parent_ref} as this item's parent item."), parent_ref: parent_param)
+          format(_("Change item's parent to %{parent_ref}."), parent_ref: parent_param)
         end
-        types WorkItem, Issue
-        params 'Parent item\'s #IID, reference, or URL'
-        condition do
-          quick_action_target.supports_parent? && can_admin_set_relation?
-        end
-        conditional_aliases_autocompletion :epic do
-          show_epic_alias?
-        end
-        command :set_parent, :epic do |parent_param|
-          if quick_action_target.instance_of?(WorkItem)
-            handle_set_parent(parent_param)
-          elsif quick_action_target.instance_of?(Issue)
-            handle_set_epic(parent_param)
-          end
+        types WorkItem
+        params 'Parent #iid, reference or URL'
+        condition { supports_parent? && can_admin_link? }
+        command :set_parent do |parent_param|
+          @updates[:set_parent] = extract_work_items(parent_param).first
+          @execution_message[:set_parent] = success_msg[:set_parent]
         end
 
-        desc { _('Remove parent item') }
+        desc { _('Remove parent') }
         explanation do
           format(
-            _("Remove %{parent_ref} as this item's parent item."),
+            _("Remove %{parent_ref} as this item's parent."),
             parent_ref: work_item_parent.to_reference(quick_action_target)
           )
         end
         types WorkItem
-        condition { work_item_parent.present? && can_admin_set_relation? }
+        condition { work_item_parent.present? && can_admin_link? }
         command :remove_parent do
           @updates[:remove_parent] = true
           @execution_message[:remove_parent] = success_msg[:remove_parent]
@@ -70,19 +62,19 @@ module Gitlab
           format(_("Add %{child_ref} as a child item."), child_ref: child_param)
         end
         types WorkItem
-        params 'Child items\' #IIDs, references, or URLs'
+        params 'Children #iids, references or URLs'
         condition { supports_children? && can_admin_link? }
         command :add_child do |child_param|
           @updates[:add_child] = extract_work_items(child_param)
           @execution_message[:add_child] = success_msg[:add_child]
         end
 
-        desc { _('Remove child item') }
+        desc { _('Remove child') }
         explanation do |child_param|
           format(_("Remove %{child_ref} as a child item."), child_ref: child_param)
         end
         types WorkItem
-        params 'Child item\'s #IID, reference, or URL'
+        params 'Child #iid, reference or URL'
         condition { has_children? && can_admin_link? }
         command :remove_child do |child_param|
           @updates[:remove_child] = extract_work_items(child_param).first
@@ -163,15 +155,19 @@ module Gitlab
         {
           type: _('Type changed successfully.'),
           promote_to: _("Promoted successfully."),
-          set_parent: _('Parent item set successfully.'),
-          remove_parent: _('Parent item removed successfully.'),
-          add_child: _('Child items added successfully.'),
-          remove_child: _('Child item removed successfully.')
+          set_parent: _('Parent set successfully'),
+          remove_parent: _('Parent removed successfully'),
+          add_child: _('Child items added successfully'),
+          remove_child: _('Child item removed successfully')
         }
       end
 
       def work_item_parent
         quick_action_target.work_item_parent
+      end
+
+      def supports_parent?
+        ::WorkItems::HierarchyRestriction.find_by_child_type_id(quick_action_target.work_item_type_id).present?
       end
 
       def supports_children?
@@ -186,10 +182,6 @@ module Gitlab
         current_user.can?(:admin_issue_link, quick_action_target)
       end
 
-      def can_admin_set_relation?
-        current_user.can?(:admin_issue_relation, quick_action_target)
-      end
-
       # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @updates is already defined and part of
       # Gitlab::QuickActions::Dsl implementation
       def apply_type_commands(new_type, command)
@@ -199,73 +191,6 @@ module Gitlab
         success_msg[command]
       end
       # rubocop:enable Gitlab/ModuleWithInstanceVariables
-
-      # overridden in EE
-      def handle_set_epic(parent_param); end
-
-      # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @updates is already defined and part of
-      # Gitlab::QuickActions::Dsl implementation
-      def handle_set_parent(parent_param)
-        parent = extract_work_items(parent_param).first
-        child = quick_action_target
-
-        error = set_parent_validation_message(parent, child)
-
-        @execution_message[:set_parent] = if error.nil?
-                                            @updates[:set_parent] = parent
-                                            success_msg[:set_parent]
-                                          else
-                                            error
-                                          end
-      end
-      # rubocop:enable Gitlab/ModuleWithInstanceVariables
-
-      # overridden in EE
-      def show_epic_alias?; end
-
-      def set_parent_validation_message(parent, child)
-        # child_work_item can be nil if this is a legacy issue and the quick action is used during creation,
-        # since the associated work_item (and child.id) won't exist for the issue until after save.
-        child_work_item = fetch_child_work_item(child)
-
-        # If the parent doesn't exist, or the current user can't access it
-        unless parent && current_user.can?(:read_work_item, parent)
-          return _("This parent item does not exist or you don't have sufficient permission.")
-        end
-
-        # If the child has already been added to the parent
-        if child_work_item && child_work_item.work_item_parent == parent
-          return format(_('%{child_reference} has already been added to parent %{parent_reference}.'),
-            child_reference: child_work_item.to_reference,
-            parent_reference: parent.to_reference)
-        end
-
-        # If the parent is confidential, but the child is not
-        if parent.confidential? && !child.confidential?
-          return _("Cannot assign a confidential parent item to a non-confidential child item. Make the child item " \
-            "confidential and try again.")
-        end
-
-        # Check hierarchy restriction
-        return unless child_work_item && !hierarchy_relationship_allowed?(parent, child_work_item)
-
-        _("Cannot assign this child type to parent type.")
-      end
-
-      def fetch_child_work_item(child)
-        if child.is_a?(::WorkItem)
-          child
-        elsif child.id
-          ::WorkItem.find_by_id(child.id)
-        end
-      end
-
-      def hierarchy_relationship_allowed?(parent, child_work_item)
-        ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
-          parent.work_item_type_id,
-          child_work_item.work_item_type_id
-        ).present?
-      end
     end
   end
 end

@@ -9,6 +9,7 @@ import { setUrlFragment, visitUrlWithAlerts } from '~/lib/utils/url_utility';
 import getModelVersionQuery from '~/ml/model_registry/graphql/queries/get_model_version.query.graphql';
 import deleteModelVersionMutation from '~/ml/model_registry/graphql/mutations/delete_model_version.mutation.graphql';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { makeLoadVersionsErrorMessage } from '~/ml/model_registry/translations';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import ModelVersionDetail from '../components/model_version_detail.vue';
@@ -144,7 +145,7 @@ export default {
       return this.$apollo.queries.modelWithModelVersion.loading;
     },
     title() {
-      return `${this.modelName} / ${this.$options.i18n.versionLabelText} ${this.versionName}`;
+      return `${this.modelName} / ${this.versionName}`;
     },
     queryVariables() {
       return {
@@ -185,12 +186,7 @@ export default {
   },
   methods: {
     handleError(error) {
-      this.errorMessage = sprintf(
-        s__('MlModelRegistry|Failed to load model version with error: %{message}'),
-        {
-          message: error.message,
-        },
-      );
+      this.errorMessage = makeLoadVersionsErrorMessage(error.message);
       Sentry.captureException(error, {
         tags: {
           vue_component: 'show_ml_model_version',
@@ -244,7 +240,6 @@ export default {
       performance: s__('MlModelRegistry|Performance'),
     },
     noneText: __('None'),
-    versionLabelText: s__('MlModelRegistry|version'),
   },
   ROUTE_DETAILS,
   ROUTE_ARTIFACTS,
@@ -260,7 +255,7 @@ export default {
           <template #metadata-versions-count>
             <div
               v-if="showCreatedDetail"
-              class="detail-page-header-body gl-flex-wrap gl-gap-x-2"
+              class="detail-page-header-body mb-3 gl-flex-wrap gl-gap-x-2"
               data-testid="metadata"
             >
               <gl-icon name="machine-learning" />
@@ -300,7 +295,7 @@ export default {
     <div class="gl-grid gl-gap-3 md:gl-grid-cols-4">
       <div class="md:gl-col-span-3 md:gl-pr-8">
         <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
-          <gl-tabs :value="tabIndex">
+          <gl-tabs class="gl-mt-4" :value="tabIndex">
             <gl-tab
               :title="$options.i18n.tabs.modelVersionCard"
               @click="goTo($options.ROUTE_DETAILS)"
@@ -315,13 +310,12 @@ export default {
               :title="$options.i18n.tabs.performance"
               @click="goTo($options.ROUTE_PERFORMANCE)"
             />
-
-            <router-view :model-version="modelVersion" import-path allow-artifact-import />
           </gl-tabs>
+          <router-view :model-version="modelVersion" import-path allow-artifact-import />
         </load-or-error-or-show>
       </div>
 
-      <div class="gl-pt-4 md:gl-col-span-1">
+      <div class="gl-pt-6 md:gl-col-span-1">
         <div class="gl-text-lg gl-font-bold">{{ $options.i18n.authorTitle }}</div>
         <div class="gl-mt-3 gl-text-subtle" data-testid="sidebar-author">
           <gl-link

@@ -22,8 +22,7 @@ RSpec.describe Projects::ImportExport::RelationImportWorker, feature_category: :
   context 'when the import succeeds' do
     it 'schedules the relation restoration' do
       expect_next_instance_of(Gitlab::ImportExport::Project::RelationTreeRestorer) do |restorer|
-        expect(restorer).to receive(:restore_single_relation).with(tracker.relation,
-          extra_track_scope: { tracker_id: tracker.id })
+        expect(restorer).to receive(:restore_single_relation).with(tracker.relation)
       end
 
       perform
@@ -34,17 +33,9 @@ RSpec.describe Projects::ImportExport::RelationImportWorker, feature_category: :
     end
 
     it 'refreshes the project stats' do
-      allow(worker).to receive(:project).and_return(tracker.project)
-      expect(tracker.project).to receive(:reset_counters_and_iids)
-      expect(InternalId).to receive(:flush_records!).with(namespace: tracker.project.project_namespace)
+      expect(worker).to receive(:perform_post_import_tasks)
 
       perform
-    end
-
-    it 'does not change any project attributes' do
-      tracker.project.update!(description: 'an updated description', approvals_before_merge: 2, visibility_level: 10)
-
-      expect { perform }.not_to change { tracker.project.reload.attributes }
     end
   end
 

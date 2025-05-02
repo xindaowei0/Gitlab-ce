@@ -12,8 +12,8 @@ class WebHookLog < ApplicationRecord
   attr_accessor :interpolated_url
 
   self.primary_key = :id
-  self.table_name = :web_hook_logs_daily
-  partitioned_by :created_at, strategy: :daily, retain_for: 14.days
+
+  partitioned_by :created_at, strategy: :monthly, retain_for: 1.month
 
   belongs_to :web_hook
 

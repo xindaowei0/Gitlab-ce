@@ -30,7 +30,6 @@ class ApplicationController < BaseActionController
   include StrongPaginationParams
   include Gitlab::HttpRouter::RuleContext
   include Gitlab::HttpRouter::RuleMetrics
-  include ViteCSP
 
   before_action :authenticate_user!, except: [:route_not_found]
   before_action :set_current_organization
@@ -68,6 +67,10 @@ class ApplicationController < BaseActionController
     :bitbucket_server_import_enabled?, :fogbugz_import_enabled?,
     :git_import_enabled?, :gitlab_project_import_enabled?,
     :manifest_import_enabled?, :masked_page_url
+
+  def self.endpoint_id_for_action(action_name)
+    "#{name}##{action_name}"
+  end
 
   rescue_from Encoding::CompatibilityError do |exception|
     log_exception(exception)

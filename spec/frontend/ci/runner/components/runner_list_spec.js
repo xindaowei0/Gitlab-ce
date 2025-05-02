@@ -70,7 +70,7 @@ describe('RunnerList', () => {
     expect(headers[2].findComponent(HelpPopover).exists()).toBe(true);
     expect(headers[2].text()).toBe('Owner');
 
-    expect(headers[3].text()).toBe('Actions');
+    expect(headers[3].text()).toBe(''); // actions has no label
   });
 
   it('Sets runner id as a row key', () => {
@@ -117,29 +117,6 @@ describe('RunnerList', () => {
 
     // Actions
     expect(findCell({ fieldKey: 'actions' }).exists()).toBe(true);
-  });
-
-  describe('fixed table appearance', () => {
-    it('is enabled by default', () => {
-      createComponent({
-        stubs: {
-          GlTableLite: stubComponent(GlTableLite),
-        },
-      });
-
-      expect(findTable().attributes('fixed')).toBe('true');
-    });
-
-    it('can be disabled', () => {
-      createComponent({
-        props: { fixed: true },
-        stubs: {
-          GlTableLite: stubComponent(GlTableLite),
-        },
-      });
-
-      expect(findTable().attributes('fixed')).toBe('true');
-    });
   });
 
   describe('When the list is checkable', () => {

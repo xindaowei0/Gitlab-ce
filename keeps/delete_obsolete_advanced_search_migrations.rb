@@ -21,11 +21,11 @@ module Keeps
 
     GROUP_LABEL = 'group::global search'
 
-    def initialize(...)
+    def initialize(logger: nil)
       @obsolete_migrations_to_delete = {}
       load_migrations_to_process
 
-      super
+      super(logger: logger)
     end
 
     def each_change

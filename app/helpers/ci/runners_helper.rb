@@ -14,7 +14,7 @@ module Ci
 
       case status
       when :online
-        title = safe_format(s_("Runners|Runner is online; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at))
+        title = s_("Runners|Runner is online; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) }
         icon = 'status-active'
         span_class = 'gl-text-success'
       when :never_contacted
@@ -23,7 +23,7 @@ module Ci
       when :offline
         title =
           if contacted_at
-            safe_format(s_("Runners|Runner is offline; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at))
+            s_("Runners|Runner is offline; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) }
           else
             s_("Runners|Runner is offline; it has never contacted this instance")
           end
@@ -32,7 +32,7 @@ module Ci
         span_class = 'gl-text-subtle'
       when :stale
         # runner may have contacted (or not) and be stale: consider both cases.
-        title = contacted_at ? safe_format(s_("Runners|Runner is stale; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at)) : s_("Runners|Runner is stale; it has never contacted this instance")
+        title = contacted_at ? s_("Runners|Runner is stale; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) } : s_("Runners|Runner is stale; it has never contacted this instance")
         icon = 'time-out'
         span_class = 'gl-text-warning'
       end
@@ -81,15 +81,6 @@ module Ci
       })
     end
 
-    def admin_runners_fleet_dashboard_data
-      {
-        admin_runners_path: admin_runners_path,
-        new_runner_path: new_admin_runner_path,
-        clickhouse_ci_analytics_available: ::Gitlab::ClickHouse.configured?.to_s,
-        can_admin_runners: current_user.can_admin_all_resources?.to_s
-      }
-    end
-
     def group_shared_runners_settings_data(group)
       data = {
         group_id: group.id,
@@ -123,16 +114,6 @@ module Ci
         runner_install_help_page: 'https://docs.gitlab.com/runner/install/',
         online_contact_timeout_secs: ::Ci::Runner::ONLINE_CONTACT_TIMEOUT.to_i,
         stale_timeout_secs: ::Ci::Runner::STALE_TIMEOUT.to_i
-      }
-    end
-
-    def project_runners_settings_data(project)
-      {
-        can_create_runner: can?(current_user, :create_runner, project).to_s,
-        allow_registration_token: project.namespace.allow_runner_registration_token?.to_s,
-        registration_token: can?(current_user, :read_runners_registration_token, project) ? project.runners_token : nil,
-        project_full_path: project.full_path,
-        new_project_runner_path: new_project_runner_path(project)
       }
     end
 

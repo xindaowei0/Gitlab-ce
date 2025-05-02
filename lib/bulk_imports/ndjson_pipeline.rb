@@ -93,7 +93,7 @@ module BulkImports
             if sub_relation.is_a?(Array)
               sub_relation
                 .map { |entry| deep_transform_relation!(entry, sub_relation_key, sub_relation_definition, &block) }
-                .tap(&:compact!)
+                .tap { |entry| entry.compact! }
                 .presence
             else
               deep_transform_relation!(sub_relation, sub_relation_key, sub_relation_definition, &block)
@@ -198,10 +198,6 @@ module BulkImports
           # These may reference users that no longer exist in the source instance
           # as they lack a foreign key constraint.
           next if IGNORE_PLACEHOLDER_USER_CREATION[relation_key]&.include?(reference)
-
-          # Skip creating placeholder users for imported ghost users.
-          # Ghost user contributions are assigned directly to the destination ghost user
-          next if context.source_ghost_user_id.to_s == relation_hash[reference].to_s
 
           source_user_mapper.find_or_create_source_user(
             source_name: nil,

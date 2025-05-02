@@ -4,15 +4,13 @@ module RapidDiffs
   class DiffFileComponent < ViewComponent::Base
     include TreeHelper
 
-    renders_one :header
-
     def initialize(diff_file:, parallel_view: false)
       @diff_file = diff_file
       @parallel_view = parallel_view
     end
 
     def id
-      @diff_file.file_hash
+      @diff_file.file_identifier_hash
     end
 
     def server_data
@@ -20,7 +18,7 @@ module RapidDiffs
       params = tree_join(@diff_file.content_sha, @diff_file.file_path)
       {
         viewer: viewer_component.viewer_name,
-        diff_lines_path: project_blob_diff_lines_path(project, params)
+        blob_diff_path: project_blob_diff_path(project, params)
       }
     end
 
@@ -34,10 +32,6 @@ module RapidDiffs
       end
 
       Viewers::NoPreviewComponent
-    end
-
-    def default_header
-      render RapidDiffs::DiffFileHeaderComponent.new(diff_file: @diff_file)
     end
   end
 end

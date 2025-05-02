@@ -5,6 +5,8 @@ module ProjectsHelper
   include CompareHelper
   include Gitlab::Allowable
 
+  BANNED = 'banned'
+
   def project_incident_management_setting
     @project_incident_management_setting ||= @project.incident_management_setting ||
       @project.build_incident_management_setting
@@ -69,7 +71,7 @@ module ProjectsHelper
       testid: "author-link"
     }
 
-    inject_classes = ["author-link gl-text-link", opts[:extra_class]]
+    inject_classes = ["author-link", opts[:extra_class]]
 
     if opts[:name]
       inject_classes.concat(["js-user-link", opts[:mobile_classes]])
@@ -101,18 +103,14 @@ module ProjectsHelper
     end
   end
 
-  def push_project_breadcrumbs(project)
-    if project.group
-      push_group_breadcrumbs(project.group)
-    else
-      owner = project.namespace.owner
-      name = sanitize(owner.name, tags: [])
-      url = user_path(owner)
+  def project_title(project)
+    namespace_link = build_namespace_breadcrumb_link(project)
+    project_link = build_project_breadcrumb_link(project)
 
-      push_to_schema_breadcrumb(name, url)
-    end
+    namespace_link = breadcrumb_list_item(namespace_link) unless project.group
+    project_link = breadcrumb_list_item project_link
 
-    push_to_schema_breadcrumb(simple_sanitize(project.name), project_path(project), project.try(:avatar_url))
+    "#{namespace_link} #{project_link}".html_safe
   end
 
   def remove_project_message(project)
@@ -442,6 +440,7 @@ module ProjectsHelper
   end
 
   def show_lfs_misconfiguration_banner?(project)
+    return false unless Feature.enabled?(:lfs_misconfiguration_banner, project)
     return false unless project.repository && project.lfs_enabled?
 
     Rails.cache.fetch("show_lfs_misconfiguration_banner_#{project.id}", expires_in: 5.minutes) do
@@ -469,7 +468,7 @@ module ProjectsHelper
         anchor: 'delete-a-git-lfs-file-from-repository-history'),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesAccessControlForced: project.pages_access_control_forced_by_ancestor?,
+      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?(project.group),
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
       issuesHelpPath: help_page_path('user/project/issues/_index.md'),
       membersPagePath: project_project_members_path(project),
@@ -571,7 +570,7 @@ module ProjectsHelper
       project_avatar: project.avatar_url,
       project_name: project.name,
       project_id: project.id,
-      project_visibility_level: Gitlab::VisibilityLevel.string_level(project.visibility_level)
+      project_visibility_level: visibility_level_name(project)
     }.merge(
       dropdown_attributes,
       fork_button_attributes,
@@ -584,23 +583,17 @@ module ProjectsHelper
     configure_oauth_import_message('Bitbucket', help_page_path("integration/bitbucket.md"))
   end
 
-  def archiving_available?(project)
-    return false unless project
-
-    project.persisted? && !project.marked_for_deletion? && can?(current_user, :archive_project, project)
-  end
-
   def show_archived_project_banner?(project)
-    return false unless project
+    return false unless project.present? && project.saved?
 
-    project.persisted? && project.archived?
+    project.archived?
   end
 
   def show_inactive_project_deletion_banner?(project)
-    return false unless project
+    return false unless project.present? && project.saved?
     return false unless delete_inactive_projects?
 
-    project.persisted? && project.inactive?
+    project.inactive?
   end
 
   def inactive_project_deletion_date(project)
@@ -643,15 +636,6 @@ module ProjectsHelper
     localized_access_names[access] || Gitlab::Access.human_access(access)
   end
 
-  def project_delete_delayed_button_data(project, button_text = nil, is_security_policy_project: false)
-    project_delete_button_shared_data(project, button_text).merge({
-      is_security_policy_project: is_security_policy_project.to_s,
-      restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
-      delayed_deletion_date: permanent_deletion_date_formatted(Date.current),
-      form_path: project_path(project)
-    })
-  end
-
   def badge_count(number)
     format_cached_count(1000, number)
   end
@@ -684,7 +668,11 @@ module ProjectsHelper
     project_settings_repository_path(@project, anchor: 'js-branch-rules')
   end
 
-  def visibility_level_content(project, css_class: nil, icon_css_class: nil, icon_variant: nil)
+  def visibility_level_content(project, css_class: nil, icon_css_class: nil)
+    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
+      return hidden_resource_icon(project, css_class: css_class)
+    end
+
     title = visibility_icon_description(project)
     container_class = [
       'has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit',
@@ -699,7 +687,7 @@ module ProjectsHelper
       title: title,
       type: 'button',
       aria: { label: title }) do
-      visibility_level_icon(project.visibility_level, options: { class: icon_css_class, variant: icon_variant })
+      visibility_level_icon(project.visibility_level, options: { class: icon_css_class })
     end
   end
 
@@ -733,7 +721,9 @@ module ProjectsHelper
   def dashboard_projects_app_data
     {
       initial_sort: project_list_sort_by,
-      programming_languages: programming_languages
+      programming_languages: programming_languages,
+      empty_state_projects_svg_path: image_path('illustrations/empty-state/empty-projects-md.svg'),
+      empty_state_search_svg_path: image_path('illustrations/empty-state/empty-search-md.svg')
     }.to_json
   end
 
@@ -748,37 +738,7 @@ module ProjectsHelper
     dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.exists?
   end
 
-  def scheduled_for_deletion?(project)
-    project.marked_for_deletion_at.present?
-  end
-
-  def delete_delayed_message(project)
-    date = permanent_deletion_date_formatted(Date.current)
-
-    if project.adjourned_deletion?
-      message = _("This action will place this project, including all its resources, in a pending deletion state " \
-        "for %{deletion_adjourned_period} days, and delete it permanently on %{date}.")
-      ERB::Util.html_escape(message) % delete_message_data(project).merge(date: tag.strong(date),
-        deletion_adjourned_period: project.deletion_adjourned_period)
-    else
-      delete_permanently_message
-    end
-  end
-
   def delete_immediately_message(project)
-    return delete_permanently_message unless project.adjourned_deletion?
-    return delete_delayed_message(project) unless project.marked_for_deletion_on
-
-    date = permanent_deletion_date_formatted(project.marked_for_deletion_on)
-
-    message = _('This project is scheduled for deletion on %{date}. ' \
-      'This action will permanently delete this project, ' \
-      'including all its resources, %{strongOpen}immediately%{strongClose}. This action cannot be undone.')
-
-    ERB::Util.html_escape(message) % delete_message_data(project).merge(date: tag.strong(date))
-  end
-
-  def delete_permanently_message
     _('This action will permanently delete this project, including all its resources.')
   end
 
@@ -828,6 +788,14 @@ module ProjectsHelper
       stars_count: number_with_delimiter(project.star_count),
       button_text: button_text.presence || _('Delete project')
     }
+  end
+
+  def visibility_level_name(project)
+    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
+      BANNED
+    else
+      Gitlab::VisibilityLevel.string_level(project.visibility_level)
+    end
   end
 
   def can_admin_project_clusters?(project)
@@ -1101,6 +1069,38 @@ module ProjectsHelper
       html_confirmation_message: true.to_s,
       show_visibility_confirm_modal: show_visibility_confirm_modal?(project).to_s
     }
+  end
+
+  def build_project_breadcrumb_link(project)
+    project_name = simple_sanitize(project.name)
+
+    push_to_schema_breadcrumb(project_name, project_path(project), project.try(:avatar_url))
+
+    link_to project_path(project), class: '!gl-inline-flex' do
+      if project.avatar_url && !Rails.env.test?
+        icon = render Pajamas::AvatarComponent.new(
+          project,
+          alt: project.name,
+          size: 16,
+          class: 'avatar-tile'
+        )
+      end
+
+      [icon, content_tag("span", project_name, class: "js-breadcrumb-item-text")].join.html_safe
+    end
+  end
+
+  def build_namespace_breadcrumb_link(project)
+    if project.group
+      group_title(project.group)
+    else
+      owner = project.namespace.owner
+      name = sanitize(owner.name, tags: [])
+      url = user_path(owner)
+
+      push_to_schema_breadcrumb(name, url)
+      link_to(name, url)
+    end
   end
 
   def delete_inactive_projects?

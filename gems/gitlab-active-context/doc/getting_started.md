@@ -1,33 +1,11 @@
 # Getting started
 
-## Unit Primitives
-
-See [glossary](../../../doc/development/ai_features/glossary.md#unit-primitive) for what a unit primitive is.
-
-Consider creating separate unit primitives (e.g., `semantic_search_code`, `semantic_search_issue`, `semantic_search_documentation`) when:
-
-- Different features will exist in different product tiers
-- You need different entitlements for different search types
-- You plan to package sub-features separately
-- You require more granular end-user permissions
-- You need to track usage separately for billing purposes
-
-Use a single unit primitive (e.g., `semantic_search`) when:
-
-- All features share the same entitlement level
-- There's no need for tier-specific access control
-- You want to reduce implementation complexity
-- The feature is still in flux or experimental
-
-Keep in mind that splitting or adding primitives increases implementation effort. See [documentation](../../../doc/development/cloud_connector/configuration.md).
-
-Follow the [Cloud Connector guidance for adding a new feature](https://docs.gitlab.com/development/cloud_connector/#register-new-feature-for-gitlab-self-managed-dedicated-and-gitlabcom-customers).
-
 ## Configuration
 
 Add an initializer with the following options:
 
 1. `enabled`: `true|false`. Defaults to `false`
+1. `databases`: Hash containing database configuration options
 1. `indexing_enabled`: `true|false`. Defaults to `false`
 1. `re_enqueue_indexing_workers`: `true|false`. Defaults to `false`
 1. `logger`: Logger. Defaults to `Logger.new($stdout)`
@@ -37,49 +15,25 @@ For example:
 ```ruby
 ActiveContext.configure do |config|
   config.enabled = true
-  config.indexing_enabled = true
   config.logger = ::Gitlab::Elasticsearch::Logger.build
+
+  config.databases = {
+    es1: {
+      adapter: 'ActiveContext::Databases::Elasticsearch::Adapter',
+      prefix: 'gitlab_active_context',
+      options: ::Gitlab::CurrentSettings.elasticsearch_config
+    }
+  }
 end
 ```
 
-## Create a connection
+### Elasticsearch/OpenSearch Configuration Options
 
-Create a `Ai::ActiveContext::Connection` record in the database with the following fields:
-
-- `name`: Useful name
-- `adapter_class`: One of
-  - `ActiveContext::Databases::Elasticsearch::Adapter`
-  - `ActiveContext::Databases::Opensearch::Adapter`
-  - `ActiveContext::Databases::Postgres::Adapter`
-- `options`: Connection options
-  - For Elasticsearch: `url`, `client_request_timeout`, `retry_on_failure`, `log`, `debug`
-  - For OpenSearch: `url`, `aws`, `aws_region`, `aws_access_key`, `aws_secret_access_key`, `client_request_timeout`, `retry_on_failure`, `log`, `debug`
-  - For Postgres: `port`, `host`, `username`, `password`
-
-### Use Elasticsearch settings from Advanced Search
-
-```ruby
-Ai::ActiveContext::Connection.create!(
-  name: "elastic",
-  adapter_class: "ActiveContext::Databases::Elasticsearch::Adapter",
-  options: ::Gitlab::CurrentSettings.elasticsearch_config
-)
-```
-
-### Use OpenSearch settings from Advanced Search
-
-```ruby
-Ai::ActiveContext::Connection.create!(
-  name: "opensearch",
-  adapter_class: "ActiveContext::Databases::Opensearch::Adapter",
-  options: ::Gitlab::CurrentSettings.elasticsearch_config
-)
-```
-
-## Activate a connection
-
-To make a connection active and deactivate the existing active connection if it is set:
-
-```ruby
-connection.activate!
-```
+| Option | Description | Required | Default | Example |
+|--------|-------------|----------|---------|---------|
+| `url` | The URL of the Elasticsearch server | Yes | N/A | `'http://localhost:9200'` |
+| `prefix` | The prefix for Elasticsearch indices | No | `'gitlab_active_context'` | `'my_custom_prefix'` |
+| `client_request_timeout` | The timeout for client requests in seconds | No | N/A | `60` |
+| `retry_on_failure` | The number of times to retry a failed request | No | `0` (no retries) | `3` |
+| `debug` | Enable or disable debug logging | No | `false` | `true` |
+| `max_bulk_size_bytes` | Maximum size before forcing a bulk operation in megabytes | No | `10.megabytes` | `5242880` | 

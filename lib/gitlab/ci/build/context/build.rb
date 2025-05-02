@@ -21,9 +21,9 @@ module Gitlab
               .scoped_variables_for_pipeline_seed(
                 attributes,
                 user: pipeline.user,
+                trigger_request: pipeline.legacy_trigger,
                 environment: seed_environment,
-                kubernetes_namespace: seed_kubernetes_namespace,
-                trigger: pipeline.trigger
+                kubernetes_namespace: seed_kubernetes_namespace
               )
           end
           strong_memoize_attr :variables
@@ -57,10 +57,7 @@ module Gitlab
           def simple_variables
             pipeline.variables_builder.scoped_variables_for_pipeline_seed(
               attributes,
-              user: pipeline.user,
-              environment: nil,
-              kubernetes_namespace: nil,
-              trigger: pipeline.trigger
+              environment: nil, kubernetes_namespace: nil, user: pipeline.user, trigger_request: pipeline.legacy_trigger
             )
           end
           strong_memoize_attr :simple_variables

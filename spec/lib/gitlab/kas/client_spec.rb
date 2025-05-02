@@ -310,10 +310,9 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
     end
 
     describe '#render_environment_template' do
-      let_it_be(:deployment_project) { create(:project) }
-      let_it_be(:environment) { create(:environment, project: deployment_project, cluster_agent: agent) }
+      let_it_be(:environment) { create(:environment, project: project, cluster_agent: agent) }
       let_it_be(:user) { create(:user) }
-      let_it_be(:build) { create(:ci_build, project: deployment_project, user: user) }
+      let_it_be(:build) { create(:ci_build, user: user) }
       let(:stub) { instance_double(Gitlab::Agent::ManagedResources::Rpc::Provisioner::Stub) }
       let(:request) { instance_double(Gitlab::Agent::ManagedResources::Rpc::RenderEnvironmentTemplateRequest) }
       let(:template) { double("templates", name: "test-template", data: "{}") }
@@ -331,12 +330,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
             template: Gitlab::Agent::ManagedResources::EnvironmentTemplate.new(
               name: template.name,
               data: template.data),
-            info: an_object_having_attributes(
-              class: Gitlab::Agent::ManagedResources::TemplatingInfo,
-              agent: Gitlab::Agent::ManagedResources::Agent.new(
-                id: agent.id,
-                name: agent.name,
-                url: Gitlab::Routing.url_helpers.project_cluster_agent_url(project, agent.name))))
+            info: instance_of(Gitlab::Agent::ManagedResources::TemplatingInfo))
           .and_return(request)
 
         expect(stub).to receive(:render_environment_template)
@@ -348,10 +342,9 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
     end
 
     describe '#ensure_environment' do
-      let_it_be(:deployment_project) { create(:project) }
-      let_it_be(:environment) { create(:environment, project: deployment_project, cluster_agent: agent) }
+      let_it_be(:environment) { create(:environment, project: project, cluster_agent: agent) }
       let_it_be(:user) { create(:user) }
-      let_it_be(:build) { create(:ci_build, project: deployment_project, user: user) }
+      let_it_be(:build) { create(:ci_build, user: user) }
       let(:stub) { instance_double(Gitlab::Agent::ManagedResources::Rpc::Provisioner::Stub) }
       let(:request) { instance_double(Gitlab::Agent::ManagedResources::Rpc::EnsureEnvironmentRequest) }
       let(:template) { double("templates", name: "test-template", data: "{}") }
@@ -369,45 +362,10 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
             template: Gitlab::Agent::ManagedResources::RenderedEnvironmentTemplate.new(
               name: template.name,
               data: template.data),
-            info: an_object_having_attributes(
-              class: Gitlab::Agent::ManagedResources::TemplatingInfo,
-              agent: Gitlab::Agent::ManagedResources::Agent.new(
-                id: agent.id,
-                name: agent.name,
-                url: Gitlab::Routing.url_helpers.project_cluster_agent_url(project, agent.name))))
+            info: instance_of(Gitlab::Agent::ManagedResources::TemplatingInfo))
           .and_return(request)
 
         expect(stub).to receive(:ensure_environment)
-          .with(request, metadata: { 'authorization' => 'bearer test-token' })
-          .and_return(response)
-      end
-
-      it { expect(subject).to eq(response) }
-    end
-
-    describe '#delete_environment' do
-      let_it_be(:managed_resource) { create(:managed_resource) }
-
-      let(:stub) { instance_double(Gitlab::Agent::ManagedResources::Rpc::Provisioner::Stub) }
-      let(:request) { instance_double(Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentRequest) }
-      let(:response) { double(Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentResponse) }
-
-      subject { client.delete_environment(managed_resource: managed_resource) }
-
-      before do
-        expect(Gitlab::Agent::ManagedResources::Rpc::Provisioner::Stub).to receive(:new)
-          .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
-          .and_return(stub)
-
-        expect(Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentRequest).to receive(:new)
-          .with(
-            agent_id: managed_resource.cluster_agent_id,
-            project_id: managed_resource.project_id,
-            environment_slug: managed_resource.environment.slug,
-            objects: managed_resource.tracked_objects
-          ).and_return(request)
-
-        expect(stub).to receive(:delete_environment)
           .with(request, metadata: { 'authorization' => 'bearer test-token' })
           .and_return(response)
       end

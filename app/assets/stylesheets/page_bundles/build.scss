@@ -176,7 +176,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+  @apply gl-text-subtle;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -187,14 +187,14 @@
   &:active,
   &:visited {
     text-decoration: underline;
-    @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+    @apply gl-text-subtle;
   }
 }
 
 .job-log-time {
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+  @apply gl-text-subtle;
   user-select: none;
   flex-shrink: 0;
 
@@ -249,24 +249,6 @@
 
   .arrow {
     left: $highlight-extra-x-padding;
-  }
-}
-
-.rca-bar-component {
-  left: var(--application-bar-left);
-  bottom: $calc-application-footer-height;
-  width: calc(100% - var(--application-bar-left));
-  z-index: $zindex-dropdown-menu;
-  background: var(--gl-background-color-default);
-  border-top: 1px solid var(--gl-border-color-default);
-  @apply gl-transition-padding;
-
-  @media (prefers-reduced-motion: no-preference) {
-    @apply gl-transition-[width,left,right];
-  }
-
-  @media (max-width: map-get($grid-breakpoints, lg)) {
-    padding-left: 1rem;
   }
 }
 
