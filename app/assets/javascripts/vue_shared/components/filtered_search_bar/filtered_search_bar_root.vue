@@ -1,13 +1,21 @@
 <script>
-import { GlFilteredSearch, GlSorting, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
+import {
+  GlFilteredSearch,
+  GlSorting,
+  GlFormCheckbox,
+  GlTooltipDirective,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownItem,
+  GlToggle,
+} from '@gitlab/ui';
 
 import RecentSearchesStorageKeys from 'ee_else_ce/filtered_search/recent_searches_storage_keys';
 import RecentSearchesService from '~/filtered_search/services/recent_searches_service';
 import RecentSearchesStore from '~/filtered_search/stores/recent_searches_store';
 import { createAlert } from '~/alert';
 import { stripQuotes } from '~/lib/utils/text_utility';
-import { __ } from '~/locale';
-
+import { __, s__ } from '~/locale';
+import updateWorkItemPreference from '~/work_items/graphql/update_work_item_preference.mutation.graphql';
 import { SORT_DIRECTION } from './constants';
 import { filterEmptySearchTerm, uniqueTokens } from './filtered_search_utils';
 
@@ -16,9 +24,16 @@ export default {
     GlFilteredSearch,
     GlSorting,
     GlFormCheckbox,
+    GlDisclosureDropdown,
+    GlDisclosureDropdownItem,
+    GlToggle,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
+  },
+  inject: ['isSignedIn'],
+  i18n: {
+    displayOptions: __('Display options'),
   },
   props: {
     namespace: {
@@ -105,12 +120,28 @@ export default {
       required: false,
       default: true,
     },
+    shouldShowDisplayOptions: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    displaySettings: {
+      type: Object,
+      required: false,
+      default: () => ({}),
+    },
+    fullPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
       recentSearchesPromise: null,
       recentSearches: [],
       filterValue: this.initialFilterValue,
+      isDropdownVisible: false,
       ...this.getInitialSort(),
     };
   },
@@ -169,6 +200,12 @@ export default {
         }, []);
       }
       return undefined;
+    },
+    isDrawerEnabledForNamespace() {
+      return this.displaySettings?.shouldOpenItemsInSidePanel ?? true;
+    },
+    tooltipText() {
+      return !this.isDropdownVisible ? this.$options.i18n.displayOptions : '';
     },
   },
   watch: {
@@ -346,6 +383,37 @@ export default {
     onInput(tokens) {
       this.$emit('onInput', this.removeQuotesEnclosure(uniqueTokens(tokens)));
     },
+
+    showDropdown() {
+      this.isDropdownVisible = true;
+    },
+    hideDropdown() {
+      this.isDropdownVisible = false;
+    },
+    async toggleIssueDrawerPreference(value) {
+      const displaySettings = {
+        shouldOpenItemsInSidePanel: value,
+      };
+      try {
+        await this.$apollo.mutate({
+          mutation: updateWorkItemPreference,
+          variables: {
+            namespace: this.fullPath,
+            displaySettings,
+          },
+        });
+
+        this.$emit('updateDisplaySettings', displaySettings);
+      } catch (error) {
+        createAlert({
+          message: s__('WorkItem|Something went wrong while saving the preference.'),
+          captureError: true,
+          error,
+        });
+      } finally {
+        this.isLoading = false;
+      }
+    },
   },
 };
 </script>
@@ -399,6 +467,32 @@ export default {
         </template>
       </gl-filtered-search>
     </div>
+    <gl-disclosure-dropdown
+      v-if="shouldShowDisplayOptions && fullPath && isSignedIn"
+      ref="workItemsMoreActions"
+      v-gl-tooltip="tooltipText"
+      icon="preferences"
+      text-sr-only
+      :toggle-text="$options.i18n.displayOptions"
+      category="primary"
+      no-caret
+      placement="bottom-end"
+      :auto-close="false"
+      @shown="showDropdown"
+      @hidden="hideDropdown"
+    >
+      <gl-disclosure-dropdown-item class="work-item-dropdown-toggle">
+        <template #list-item>
+          <gl-toggle
+            :value="isDrawerEnabledForNamespace"
+            :label="__('Open items in side panel')"
+            class="gl-justify-between"
+            label-position="left"
+            @change="toggleIssueDrawerPreference"
+          />
+        </template>
+      </gl-disclosure-dropdown-item>
+    </gl-disclosure-dropdown>
     <gl-sorting
       v-if="selectedSortOption"
       :sort-options="transformedSortOptions"

@@ -5708,6 +5708,9 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
+msgid "AiPowered|AI logs"
+msgstr ""
+
 msgid "AiPowered|AI-native features now available in IDEs"
 msgstr ""
 
@@ -5841,6 +5844,9 @@ msgid "AiPowered|Learn more"
 msgstr ""
 
 msgid "AiPowered|Local AI Gateway URL"
+msgstr ""
+
+msgid "AiPowered|Local AI gateway URL"
 msgstr ""
 
 msgid "AiPowered|Might result in requests having higher latency."
@@ -22664,6 +22670,9 @@ msgid "Display milestones"
 msgstr ""
 
 msgid "Display name"
+msgstr ""
+
+msgid "Display options"
 msgstr ""
 
 msgid "Display preferences"
@@ -42159,6 +42168,9 @@ msgid_plural "Open issues"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Open items in side panel"
+msgstr ""
+
 msgid "Open new window"
 msgstr ""
 
@@ -49574,6 +49586,15 @@ msgid "RapidDiffs|Original line"
 msgstr ""
 
 msgid "RapidDiffs|Original line number"
+msgstr ""
+
+msgid "RapidDiffs|Show hidden lines"
+msgstr ""
+
+msgid "RapidDiffs|Show lines after"
+msgstr ""
+
+msgid "RapidDiffs|Show lines before"
 msgstr ""
 
 msgid "Rate Limits"
@@ -68372,6 +68393,9 @@ msgstr ""
 msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
+msgid "WorkItem|An error occurred while getting work item user preference."
+msgstr ""
+
 msgid "WorkItem|An error occurred while saving the custom field."
 msgstr ""
 
@@ -68993,6 +69017,9 @@ msgid "WorkItem|Something went wrong while promoting the %{workItemType}. Please
 msgstr ""
 
 msgid "WorkItem|Something went wrong while removing child."
+msgstr ""
+
+msgid "WorkItem|Something went wrong while saving the preference."
 msgstr ""
 
 msgid "WorkItem|Something went wrong while undoing child removal."

@@ -1,0 +1,7 @@
+query getUserPreference($namespace: ID!) {
+  currentUser {
+    workItemPreferences(namespacePath: $namespace) {
+      displaySettings
+    }
+  }
+}

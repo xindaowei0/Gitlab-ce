@@ -27,6 +27,12 @@ module Mutations
           required: false,
           default_value: :created_asc
 
+        argument :display_settings,
+          type: GraphQL::Types::JSON,
+          description: 'Display settings for the work item lists.',
+          required: false,
+          default_value: {}
+
         field :user_preferences,
           type: ::Types::WorkItems::UserPreference,
           description: 'User preferences.'

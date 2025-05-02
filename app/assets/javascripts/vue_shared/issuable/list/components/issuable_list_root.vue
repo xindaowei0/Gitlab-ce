@@ -232,6 +232,16 @@ export default {
       required: false,
       default: false,
     },
+    shouldShowDisplayOptions: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    displaySettings: {
+      type: Object,
+      required: false,
+      default: () => ({}),
+    },
   },
   data() {
     return {
@@ -317,6 +327,9 @@ export default {
         getIdFromGraphQLId(issuable.id) === getIdFromGraphQLId(this.activeIssuable?.id),
       );
     },
+    handleUpdateDisplaySettings(value) {
+      this.$emit('updateDisplaySettings', value);
+    },
   },
   PAGE_SIZE_STORAGE_KEY,
 };
@@ -351,12 +364,16 @@ export default {
       :show-checkbox="showBulkEditSidebar"
       :checkbox-checked="allIssuablesChecked"
       :show-friendly-text="showFilteredSearchFriendlyText"
+      :should-show-display-options="shouldShowDisplayOptions"
+      :full-path="fullPath"
+      :display-settings="displaySettings"
       terms-as-tokens
       class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
       data-testid="issuable-search-container"
       @checked-input="handleAllIssuablesCheckedInput"
       @onFilter="$emit('filter', $event)"
       @onSort="$emit('sort', $event)"
+      @updateDisplaySettings="handleUpdateDisplaySettings"
     />
     <gl-alert
       v-if="error"

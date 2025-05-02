@@ -101,6 +101,7 @@ import getWorkItemStateCountsQuery from '../graphql/list/get_work_item_state_cou
 import getWorkItemsQuery from '../graphql/list/get_work_items.query.graphql';
 import workItemBulkUpdateMutation from '../graphql/list/work_item_bulk_update.mutation.graphql';
 import workItemParent from '../graphql/list/work_item_parent.query.graphql';
+import getUserPreference from '../graphql/user_preferences.query.graphql';
 import { sortOptions, urlSortParams } from './list/constants';
 
 const EmojiToken = () =>
@@ -200,9 +201,28 @@ export default {
       hasStateToken: false,
       initialLoadWasFiltered: false,
       showLocalBoard: false,
+      namespaceDisplaySettings: {},
     };
   },
   apollo: {
+    namespaceDisplaySettings: {
+      query: getUserPreference,
+      variables() {
+        return {
+          namespace: this.fullPath,
+        };
+      },
+      update(data) {
+        return data?.currentUser?.workItemPreferences?.displaySettings ?? {};
+      },
+      skip() {
+        return isEmpty(this.pageParams) && !this.isSignedIn;
+      },
+      error(error) {
+        this.error = s__('WorkItem|An error occurred while getting work item user preference.');
+        Sentry.captureException(error);
+      },
+    },
     workItems: {
       query() {
         return this.isEpicsList && this.eeEpicListQuery ? this.eeEpicListQuery : getWorkItemsQuery;
@@ -313,7 +333,15 @@ export default {
         hasQualityManagementFeature: this.hasQualityManagementFeature,
       });
     },
+    isDrawerEnabledForNamespace() {
+      return this.namespaceDisplaySettings?.shouldOpenItemsInSidePanel ?? true;
+    },
     workItemDrawerEnabled() {
+      // user preference as per the namespace display settings
+      if (this.namespaceDisplaySettings?.shouldOpenItemsInSidePanel === false) {
+        return false;
+      }
+
       if (gon.current_user_use_work_items_view || this.glFeatures.workItemViewForIssues) {
         return true;
       }
@@ -640,6 +668,9 @@ export default {
     window.removeEventListener('popstate', this.checkDrawerParams);
   },
   methods: {
+    handleUpdateDisplaySettings(value) {
+      this.namespaceDisplaySettings = { ...this.namespaceDisplaySettings, ...value };
+    },
     handleToggle(item) {
       if (item && this.activeItem?.iid === item.iid) {
         this.activeItem = null;
@@ -906,7 +937,7 @@ export default {
     </div>
     <template v-else>
       <work-item-drawer
-        v-if="workItemDrawerEnabled"
+        v-if="workItemDrawerEnabled && isDrawerEnabledForNamespace"
         :active-item="activeItem"
         :open="isItemSelected"
         :issuable-type="activeWorkItemType"
@@ -943,7 +974,9 @@ export default {
         :tab-counts="tabCounts"
         :tabs="tabs"
         use-keyset-pagination
-        :prevent-redirect="workItemDrawerEnabled"
+        :prevent-redirect="workItemDrawerEnabled && isDrawerEnabledForNamespace"
+        :display-settings="namespaceDisplaySettings"
+        should-show-display-options
         @click-tab="handleClickTab"
         @dismiss-alert="error = undefined"
         @filter="handleFilter"
@@ -952,6 +985,7 @@ export default {
         @previous-page="handlePreviousPage"
         @sort="handleSort"
         @select-issuable="handleToggle"
+        @updateDisplaySettings="handleUpdateDisplaySettings"
       >
         <template #nav-actions>
           <div class="gl-flex gl-gap-3">
