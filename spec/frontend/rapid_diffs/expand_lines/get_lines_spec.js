@@ -6,20 +6,16 @@ import { getLines } from '~/rapid_diffs/expand_lines/get_lines';
 describe('getLines', () => {
   const diffLinesPath = '/lines';
   const view = 'inline';
-  const surroundingLines = [
-    { newLineNumber: 10, oldLineNumber: 8 },
-    { newLineNumber: 20, oldLineNumber: 18 },
-  ];
 
   it('sends correct params for up direction', async () => {
     const mock = new MockAdapter(axios);
     mock.onGet('/lines').reply((config) => {
       expect(config.params).toEqual({
         unfold: true,
-        since: 1,
-        to: 19,
-        closest_line_number: 10,
-        offset: 2,
+        since: 160,
+        to: 179,
+        closest_line_number: 100,
+        offset: 20,
         bottom: false,
         view: 'inline',
       });
@@ -28,7 +24,33 @@ describe('getLines', () => {
 
     await getLines({
       expandDirection: 'up',
-      surroundingLines,
+      surroundingLines: [
+        { newLineNumber: 100, oldLineNumber: 80 },
+        { newLineNumber: 180, oldLineNumber: 160 },
+      ],
+      diffLinesPath,
+      view,
+    });
+  });
+
+  it('sends correct params for leading up direction', async () => {
+    const mock = new MockAdapter(axios);
+    mock.onGet('/lines').reply((config) => {
+      expect(config.params).toEqual({
+        unfold: true,
+        since: 160,
+        to: 179,
+        closest_line_number: 0,
+        offset: 20,
+        bottom: false,
+        view: 'inline',
+      });
+      return [HTTP_STATUS_OK, []];
+    });
+
+    await getLines({
+      expandDirection: 'up',
+      surroundingLines: [null, { newLineNumber: 180, oldLineNumber: 160 }],
       diffLinesPath,
       view,
     });
@@ -39,10 +61,10 @@ describe('getLines', () => {
     mock.onGet('/lines').reply((config) => {
       expect(config.params).toEqual({
         unfold: true,
-        since: 11,
-        to: 31,
-        closest_line_number: 20,
-        offset: 2,
+        closest_line_number: 180,
+        since: 101,
+        to: 120,
+        offset: 20,
         bottom: true,
         view: 'inline',
       });
@@ -51,7 +73,33 @@ describe('getLines', () => {
 
     await getLines({
       expandDirection: 'down',
-      surroundingLines,
+      surroundingLines: [
+        { newLineNumber: 100, oldLineNumber: 80 },
+        { newLineNumber: 180, oldLineNumber: 160 },
+      ],
+      diffLinesPath,
+      view,
+    });
+  });
+
+  it('sends correct params for trailing down direction', async () => {
+    const mock = new MockAdapter(axios);
+    mock.onGet('/lines').reply((config) => {
+      expect(config.params).toEqual({
+        unfold: true,
+        since: 181,
+        to: 200,
+        closest_line_number: 0,
+        offset: 20,
+        bottom: true,
+        view: 'inline',
+      });
+      return [HTTP_STATUS_OK, []];
+    });
+
+    await getLines({
+      expandDirection: 'down',
+      surroundingLines: [{ newLineNumber: 180, oldLineNumber: 160 }, null],
       diffLinesPath,
       view,
     });
@@ -62,10 +110,10 @@ describe('getLines', () => {
     mock.onGet('/lines').reply((config) => {
       expect(config.params).toEqual({
         unfold: false,
-        since: 11,
-        to: 19,
+        since: 181,
+        to: 199,
         bottom: false,
-        offset: 2,
+        offset: 20,
         view: 'inline',
       });
       return [HTTP_STATUS_OK, []];
@@ -73,7 +121,10 @@ describe('getLines', () => {
 
     await getLines({
       expandDirection: 'both',
-      surroundingLines,
+      surroundingLines: [
+        { newLineNumber: 180, oldLineNumber: 160 },
+        { newLineNumber: 200, oldLineNumber: 180 },
+      ],
       diffLinesPath,
       view,
     });
