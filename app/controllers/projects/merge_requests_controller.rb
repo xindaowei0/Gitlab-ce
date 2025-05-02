@@ -709,6 +709,14 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     @merge_request.latest_diffs
   end
 
+  def diffs_component
+    ::RapidDiffs::MergeRequestDiffFileComponent
+  end
+
+  def render_component_args
+    { merge_request: @merge_request }
+  end
+
   def complete_diff_path
     merge_request_path(merge_request, format: :diff)
   end

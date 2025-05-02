@@ -45,6 +45,18 @@ module DiffHelper
     options
   end
 
+  def with_custom_diff_options
+    original_method = method(:diff_options)
+    options = diff_options.dup
+
+    begin
+      define_singleton_method(:diff_options) { options }
+      yield options
+    ensure
+      define_singleton_method(:diff_options, original_method)
+    end
+  end
+
   def rapid_diffs?
     return false unless defined? current_user
 

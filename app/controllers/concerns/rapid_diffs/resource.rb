@@ -32,6 +32,32 @@ module RapidDiffs
       )
     end
 
+    def diff_file
+      return render_404 unless rapid_diffs_enabled?
+      return render_404 unless diffs_resource.present?
+
+      path = safe_params[:path]
+      return render_404 unless path.present?
+
+      full_file_context = Gitlab::Utils.to_boolean(safe_params[:full], default: false)
+      ignore_whitespace_changes = Gitlab::Utils.to_boolean(safe_params[:ignore_whitespace_changes])
+
+      diff_file = diffs_resource.diff_files.find { |file| file.file_path == path }
+      return render_404 unless diff_file
+
+      unless full_file_context
+        diff_file = with_custom_diff_options do |options|
+          options[:expanded] = true if diff_file.collapsed?
+          options[:ignore_whitespace_change] = ignore_whitespace_changes
+          options[:ignore_whitespace_change] = true if diff_file.whitespace_only?
+
+          diffs_resource.diff_files.find { |file| file.file_path == path }
+        end
+      end
+
+      render_component(diff_file: diff_file, parallel_view: safe_params[:view] == :parallel)
+    end
+
     private
 
     def rapid_diffs_enabled?
@@ -40,6 +66,20 @@ module RapidDiffs
 
     def diffs_resource
       raise NotImplementedError
+    end
+
+    def diffs_component
+      ::RapidDiffs::DiffFileComponent
+    end
+
+    # When overridden this method should return extra arguments required to render in render_component.
+    def render_component_args
+      {}
+    end
+
+    def render_component(base_args)
+      diffs_component.new(**base_args.merge(render_component_args))
+        .render_in(view_context)
     end
 
     def diffs_stream_resource_url(resource, offset, diff_view)
@@ -54,6 +94,10 @@ module RapidDiffs
     # When overridden this method should return a path to view the complete diffs in the UI.
     def complete_diff_path
       nil
+    end
+
+    def safe_params
+      params.permit(:path, :full, :ignore_whitespace_changes, :view)
     end
   end
 end

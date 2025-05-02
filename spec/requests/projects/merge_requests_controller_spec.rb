@@ -392,6 +392,34 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
     end
   end
 
+  describe 'GET #diff_file' do
+    before do
+      project.add_developer(user)
+      login_as(user)
+    end
+
+    let(:merge_request) { create(:merge_request, author: user) }
+    let(:file) { merge_request.merge_request_diff.diffs.diff_files.first }
+    let(:path) { file.file_path }
+    let(:ignore_whitespace_changes) { true }
+    let(:full) { false }
+    let(:view) { :parallel }
+
+    let(:additional_params) do
+      { path: path, ignore_whitespace_changes: ignore_whitespace_changes, full: full, view: view }
+    end
+
+    let(:send_request) { get diff_file_project_merge_request_path(project, merge_request, params: additional_params) }
+
+    context 'when diff does not exist' do
+      it 'returns an empty array' do
+        send_request
+
+        expect(json_response['diffs_stats']).to eq({ "added_lines" => 0, "removed_lines" => 0, "diffs_count" => 0 })
+      end
+    end
+  end
+
   describe 'PUT #update' do
     before do
       project.add_developer(user)
