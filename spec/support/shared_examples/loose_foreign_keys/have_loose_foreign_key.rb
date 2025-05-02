@@ -82,7 +82,10 @@ RSpec.shared_examples 'cleanup by a loose foreign key' do
     debug_print_outstanding_lfk_records
 
     start_process_loose_foreign_key_deletions = Time.now
-    process_loose_foreign_key_deletions(record: parent)
+
+    Gitlab::Profiler.with_profiler(out: "log/test-profile.log") do
+      process_loose_foreign_key_deletions(record: parent)
+    end
     puts("## LFK's processed for parent in #{Time.now - start_process_loose_foreign_key_deletions} seconds##")
 
     debug_print_outstanding_lfk_records
