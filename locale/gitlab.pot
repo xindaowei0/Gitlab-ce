@@ -5708,6 +5708,9 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
+msgid "AiPowered|AI logs"
+msgstr ""
+
 msgid "AiPowered|AI-native features now available in IDEs"
 msgstr ""
 
@@ -5841,6 +5844,9 @@ msgid "AiPowered|Learn more"
 msgstr ""
 
 msgid "AiPowered|Local AI Gateway URL"
+msgstr ""
+
+msgid "AiPowered|Local AI gateway URL"
 msgstr ""
 
 msgid "AiPowered|Might result in requests having higher latency."
@@ -20720,9 +20726,6 @@ msgid "Delete WebAuthn device"
 msgstr ""
 
 msgid "Delete account"
-msgstr ""
-
-msgid "Delete all messages in the current conversation."
 msgstr ""
 
 msgid "Delete asset"
@@ -49576,6 +49579,15 @@ msgstr ""
 msgid "RapidDiffs|Original line number"
 msgstr ""
 
+msgid "RapidDiffs|Show hidden lines"
+msgstr ""
+
+msgid "RapidDiffs|Show lines after"
+msgstr ""
+
+msgid "RapidDiffs|Show lines before"
+msgstr ""
+
 msgid "Rate Limits"
 msgstr ""
 
@@ -51001,9 +51013,6 @@ msgid "Reset"
 msgstr ""
 
 msgid "Reset approvals on push"
-msgstr ""
-
-msgid "Reset conversation and ignore previous messages."
 msgstr ""
 
 msgid "Reset error tracking access token"
