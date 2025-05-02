@@ -75,9 +75,8 @@ describe('RunnerDeleteButton', () => {
   });
 
   it('Passes other attributes to the button', () => {
-    createComponent({ props: { category: 'secondary', size: 'small' } });
+    createComponent({ props: { category: 'secondary' } });
 
-    expect(findBtn().props('size')).toBe('small');
     expect(findBtn().props('category')).toBe('secondary');
   });
 
@@ -114,8 +113,8 @@ describe('RunnerDeleteButton', () => {
       expect(findBtn().text()).toBe('');
     });
 
-    it('Displays remove icon', () => {
-      expect(findBtn().props('icon')).toBe('remove');
+    it('Displays "x" icon', () => {
+      expect(findBtn().props('icon')).toBe('close');
       expect(findBtn().classes('btn-icon')).toBe(true);
     });
 
@@ -130,11 +129,6 @@ describe('RunnerDeleteButton', () => {
           props: { compact: true },
           loading: true,
         });
-      });
-
-      it('displays the "loading" icon', () => {
-        expect(findBtn().props('loading')).toBe(true);
-        expect(findBtn().props('icon')).toBe('');
       });
 
       it('The stale tooltip is removed', () => {

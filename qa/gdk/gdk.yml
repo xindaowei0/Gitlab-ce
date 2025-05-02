@@ -1,6 +1,4 @@
 ---
-asdf:
-  opt_out: true
 hostname: gdk.test
 sshd:
   additional_config: 'AcceptEnv GIT_PROTOCOL'
@@ -48,5 +46,3 @@ tracer:
 # https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/12503#note_2479345136
 gitlab_http_router:
   enabled: false
-mise:
-  enabled: true

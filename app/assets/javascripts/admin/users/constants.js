@@ -23,13 +23,10 @@ export const I18N_USER_ACTIONS = {
   untrust: s__('AdminUsers|Untrust user'),
 };
 
-// NOTE: the 'access_level' token is overridden in EE version
-export const ACCESS_LEVEL_TOKEN_TYPE = 'access_level';
-
 export const TOKENS = [
   {
     title: s__('AdminUsers|Access level'),
-    type: ACCESS_LEVEL_TOKEN_TYPE,
+    type: 'access_level',
     token: GlFilteredSearchToken,
     operators: OPERATORS_IS,
     unique: true,
@@ -67,14 +64,6 @@ export const TOKENS = [
       { value: 'two_factor_enabled', title: __('On') },
       { value: 'two_factor_disabled', title: __('Off') },
     ],
-  },
-  {
-    title: __('Type'),
-    type: 'type',
-    token: GlFilteredSearchToken,
-    operators: OPERATORS_IS,
-    unique: true,
-    options: [{ value: 'placeholder', title: s__('UserMapping|Placeholder') }],
   },
 ];
 

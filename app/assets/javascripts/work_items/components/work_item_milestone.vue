@@ -73,7 +73,6 @@ export default {
     };
   },
   computed: {
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -154,11 +153,6 @@ export default {
     updateMilestone(selectedMilestoneId) {
       if (this.localMilestone?.id === selectedMilestoneId) {
         return;
-      }
-
-      if (!selectedMilestoneId) {
-        this.localMilestone = null;
-        this.$emit('parentMilestone', null);
       }
 
       this.localMilestone = selectedMilestoneId
@@ -261,7 +255,6 @@ export default {
         data-reference-type="milestone"
         data-placement="left"
         :href="localMilestone.webPath"
-        data-testid="work-item-milestone-link"
       >
         {{ localMilestone.title }}{{ expired }}
       </gl-link>

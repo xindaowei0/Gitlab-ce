@@ -1,4 +1,3 @@
-import Vue from 'vue';
 import { GlButton } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
@@ -11,11 +10,6 @@ import {
   topLevelGroupA,
   topLevelGroupB,
 } from '~/vue_shared/components/nested_groups_projects_list/mock_data';
-
-// We need to globally render components to avoid circular references
-// https://v2.vuejs.org/v2/guide/components-edge-cases.html#Circular-References-Between-Components
-Vue.component('NestedGroupsProjectsList', NestedGroupsProjectsList);
-Vue.component('NestedGroupsProjectsListItem', NestedGroupsProjectsListItem);
 
 describe('NestedGroupsProjectsListItem', () => {
   let wrapper;
@@ -51,13 +45,11 @@ describe('NestedGroupsProjectsListItem', () => {
         createComponent();
       });
 
-      it('renders NestedGroupsProjectsList component with correct props and classes', () => {
+      it('renders NestedGroupsProjectsList component with correct props', () => {
         expect(findNestedGroupsProjectsList().props()).toMatchObject({
           timestampType: defaultPropsData.timestampType,
           items: [],
-          initialExpanded: false,
         });
-        expect(findNestedGroupsProjectsList().classes()).toContain('gl-hidden');
       });
 
       describe('when NestedGroupsProjectsList emits load-children event', () => {
@@ -65,14 +57,6 @@ describe('NestedGroupsProjectsListItem', () => {
           findNestedGroupsProjectsList().vm.$emit('load-children', 1);
 
           expect(wrapper.emitted('load-children')).toEqual([[1]]);
-        });
-      });
-
-      describe('when NestedGroupsProjectsList emits refetch event', () => {
-        it('emits refetch event', () => {
-          findNestedGroupsProjectsList().vm.$emit('refetch');
-
-          expect(wrapper.emitted('refetch')).toEqual([[]]);
         });
       });
     });
@@ -143,11 +127,10 @@ describe('NestedGroupsProjectsListItem', () => {
           });
         });
 
-        it('passes children to NestedGroupsProjectsList component and removes gl-hidden class', () => {
+        it('passes children to NestedGroupsProjectsList component', () => {
           expect(findNestedGroupsProjectsList().props()).toMatchObject({
             items: topLevelGroupA.childrenToLoad,
           });
-          expect(findNestedGroupsProjectsList().classes()).not.toContain('gl-hidden');
         });
 
         it('updates button icon to chevron-down', () => {
@@ -171,49 +154,6 @@ describe('NestedGroupsProjectsListItem', () => {
 
       it('does not emit load-children event', () => {
         expect(wrapper.emitted('load-children')).toBeUndefined();
-      });
-    });
-  });
-
-  describe('when children have already been loaded', () => {
-    describe('when initialExpanded is true', () => {
-      beforeEach(() => {
-        createComponent({
-          propsData: {
-            item: {
-              ...topLevelGroupA,
-              children: topLevelGroupA.childrenToLoad,
-            },
-            initialExpanded: true,
-          },
-        });
-      });
-
-      it('passes children to NestedGroupsProjectsList component and removes gl-hidden class', () => {
-        expect(findNestedGroupsProjectsList().props()).toMatchObject({
-          items: topLevelGroupA.childrenToLoad,
-        });
-        expect(findNestedGroupsProjectsList().classes()).not.toContain('gl-hidden');
-      });
-    });
-
-    describe('when initialExpanded is false', () => {
-      beforeEach(() => {
-        createComponent({
-          propsData: {
-            item: {
-              ...topLevelGroupA,
-              children: topLevelGroupA.childrenToLoad,
-            },
-          },
-        });
-      });
-
-      it('passes children to NestedGroupsProjectsList component and adds gl-hidden class', () => {
-        expect(findNestedGroupsProjectsList().props()).toMatchObject({
-          items: topLevelGroupA.childrenToLoad,
-        });
-        expect(findNestedGroupsProjectsList().classes()).toContain('gl-hidden');
       });
     });
   });

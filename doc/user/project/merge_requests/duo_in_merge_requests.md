@@ -6,6 +6,13 @@ description: Use AI-assisted features for relevant information about a merge req
 title: GitLab Duo in merge requests
 ---
 
+{{< details >}}
+
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+- Offering: GitLab.com
+
+{{< /details >}}
+
 {{< alert type="disclaimer" />}}
 
 GitLab Duo is designed to provide contextually relevant information during the lifecycle of a merge request.
@@ -14,9 +21,6 @@ GitLab Duo is designed to provide contextually relevant information during the l
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
 - Status: Beta
 - LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 
@@ -27,7 +31,6 @@ GitLab Duo is designed to provide contextually relevant information during the l
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10401) in GitLab 16.2 as an [experiment](../../../policy/development_stages_support.md#experiment).
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/429882) to beta in GitLab 16.10.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Feature flag `add_ai_summary_for_new_mr` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186108) in GitLab 17.11.
 
 {{< /history >}}
 
@@ -44,17 +47,14 @@ The description is inserted where your cursor was.
 
 Provide feedback on this feature in [issue 443236](https://gitlab.com/gitlab-org/gitlab/-/issues/443236).
 
-Data usage: The diff of changes between the source branch's head and the target branch is sent to the large language model.
+**Data usage**: The diff of changes between the source branch's head and the target branch is sent to the large language model.
 
 ## Have GitLab Duo review your code
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
-- LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
+- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 
 {{< /details >}}
 
@@ -85,7 +85,7 @@ Provide feedback on this feature in issue [517386](https://gitlab.com/gitlab-org
 
 {{< /alert >}}
 
-Data usage: When you use this feature, the following data is sent to the large language model:
+**Data usage**: When you use this feature, the following data is sent to the large language model:
 
 - Contents of the file
 - The filename
@@ -98,36 +98,18 @@ Interactions with GitLab Duo can help to improve the suggestions and feedback as
 
 ### Automatic reviews from GitLab Duo
 
-{{< history >}}
+To enable `@GitLabDuo` to automatically review merge requests, edit your
+[merge request template](../../../user/project/description_templates.md#create-a-merge-request-template)
+and add the line `/assign_reviewer @GitLabDuo`. Add this line to your default template,
+and any other templates in your project where you want `@GitLabDuo` to perform a review.
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/506537) to a UI setting in GitLab 18.0.
-
-{{< /history >}}
-
-Automatic reviews from GitLab Duo ensure that all merge requests in your project receive an initial review.
-After a merge request is created, GitLab Duo reviews it unless:
-
-- It's marked as draft. For GitLab Duo to review the merge request, mark it ready.
-- It contains no changes. For GitLab Duo to review the merge request, add changes to it.
-
-Prerequisites:
-
-- You must have at least the [Maintainer role](../../permissions.md) in a project.
-
-To enable `@GitLabDuo` to automatically review merge requests:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Merge requests**.
-1. In the **GitLab Duo Code Review** section, select **Enable automatic reviews by GitLab Duo**.
-1. Select **Save changes**.
+Additional settings and configuration are planned. To that work, see
+[issue 506537](https://gitlab.com/gitlab-org/gitlab/-/issues/506537).
 
 ## Summarize a code review
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
 - LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 
@@ -151,7 +133,7 @@ The summary is displayed in the comment box. You can edit and refine the summary
 
 Provide feedback on this experimental feature in [issue 408991](https://gitlab.com/gitlab-org/gitlab/-/issues/408991).
 
-Data usage: When you use this feature, the following data is sent to the large language model referenced above:
+**Data usage**: When you use this feature, the following data is sent to the large language model referenced above:
 
 - Draft comment's text
 
@@ -159,10 +141,8 @@ Data usage: When you use this feature, the following data is sent to the large l
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
+- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 
 {{< /details >}}
 
@@ -183,7 +163,7 @@ by using GitLab Duo Merge Commit Message Generation.
 1. Select **Generate commit message**.
 1. Review the commit message provided and choose **Insert** to add it to the commit.
 
-Data usage: When you use this feature, the following data is sent to the large language model:
+**Data usage**: When you use this feature, the following data is sent to the large language model:
 
 - Contents of the file
 - The filename

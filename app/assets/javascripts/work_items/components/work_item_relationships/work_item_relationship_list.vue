@@ -8,12 +8,12 @@ import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 
-import WorkItemLinkChildContents from 'ee_else_ce/work_items/components/shared/work_item_link_child_contents.vue';
+import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
 import addLinkedItemsMutation from '../../graphql/add_linked_items.mutation.graphql';
 
-import { RELATIONSHIP_TYPE_ENUM, WORK_ITEM_TYPE_NAME_INCIDENT } from '../../constants';
+import { RELATIONSHIP_TYPE_ENUM, WORK_ITEM_TYPE_VALUE_INCIDENT } from '../../constants';
 
 export default {
   RELATIONSHIP_TYPE_ENUM,
@@ -22,6 +22,10 @@ export default {
   },
   props: {
     parentWorkItemId: {
+      type: String,
+      required: true,
+    },
+    parentWorkItemIid: {
       type: String,
       required: true,
     },
@@ -185,7 +189,7 @@ export default {
     },
     handleLinkedItemClick(event, linkedItem) {
       // if the linkedItem is incident, redirect to the incident page
-      if (linkedItem?.workItem?.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT) {
+      if (linkedItem?.workItem?.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT) {
         visitUrl(linkedItem.workItem.webUrl);
       } else {
         this.$emit('showModal', { event, child: linkedItem.workItem });

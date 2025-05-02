@@ -128,15 +128,9 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
   end
 
-  condition(:archive_group_enabled, scope: :subject) do
-    Feature.enabled?(:archive_group, @subject.root_ancestor)
-  end
-
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
   end
-
-  rule { (admin | owner) & archive_group_enabled }.enable :archive_group
 
   rule { public_group }.policy do
     enable :read_group
@@ -198,7 +192,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_work_item
     enable :read_namespace
     enable :read_upload
-    enable :read_group_metadata
   end
 
   rule { ~achievements_enabled }.policy do
@@ -309,7 +302,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :update_default_branch_protection
     enable :create_deploy_token
     enable :destroy_deploy_token
-    enable :read_runners_registration_token
     enable :update_runners_registration_token
     enable :owner_access
     enable :update_git_access_protocol
@@ -439,7 +431,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { ~runner_registration_token_enabled }.policy do
     prevent :register_group_runners
-    prevent :read_runners_registration_token
     prevent :update_runners_registration_token
   end
 

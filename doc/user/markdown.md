@@ -83,7 +83,7 @@ The following features are not found in standard Markdown:
 - [Table of Contents](#table-of-contents)
 - [Tables](#tables)
 - [Task lists](#task-lists)
-- [Wiki-specific Markdown](project/wiki/markdown.md)
+- [Wiki-specific Markdown](#wiki-specific-markdown)
 
 The following features are extended from standard Markdown:
 
@@ -343,7 +343,7 @@ However, you cannot mix the wrapping tags:
 ```
 
 Diff highlighting doesn't work with `` `inline code` ``. If your text includes backticks (`` ` ``), [escape](#escape-characters)
-each backtick with a backslash ` \ `:
+each backtick with a backslash <code>&#92;</code>:
 
 ```markdown
 - {+ Just regular text +}
@@ -565,13 +565,6 @@ Fruits
 
 : orange
 ```
-
-{{< alert type="note" >}}
-
-The rich text editor does not support inserting new description lists. To insert a new description list, use the
-plain text editor. For more information, see [issue 535956](https://gitlab.com/gitlab-org/gitlab/-/issues/535956).
-
-{{< /alert >}}
 
 ### Task lists
 
@@ -1170,10 +1163,6 @@ in the rendered output.
 Embed images using inline or reference links.
 To see title text, hover over the image.
 
-The text in square brackets (`[ ]`) becomes the image alt text.
-To learn about creating accessible alt text, see
-[Accessible images and videos](#accessible-images-and-videos).
-
 <!--
 The following examples use HTML to skip the Vale ReferenceLinks test.
 Do not change it back to a markdown codeblocks.
@@ -1193,18 +1182,18 @@ Inline-style:
 
 <!-- markdownlint-disable proper-names -->
 
-<pre class="highlight"><code>![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+<pre class="highlight"><code>![alt text](img/markdown_logo_v17_11.png "Title Text")
 </code></pre>
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+![alt text](img/markdown_logo_v17_11.png "Title Text")
 
 Reference-style:
 
-<pre class="highlight"><code>![GitLab logo][logo]
+<pre class="highlight"><code>![alt text1][logo]
 &#91;logo]: img/markdown_logo_v17_11.png "Title Text"
 </code></pre>
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+![alt text](img/markdown_logo_v17_11.png "Title Text")
 
 <!-- markdownlint-enable proper-names -->
 
@@ -1241,12 +1230,12 @@ The value must an integer with a unit of either `px` (default) or `%`.
 For example
 
 ```markdown
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=75%}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=75%}
 ```
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
 
 You can also use the `img` HTML tag instead of Markdown and set its `height` and
 `width` parameters.
@@ -1446,7 +1435,7 @@ You can generate diagrams from text by using:
 - [PlantUML](https://plantuml.com)
 - [Kroki](https://kroki.io) to create a wide variety of diagrams.
 
-In wikis, you can also add and edit diagrams created with the [diagrams.net editor](project/wiki/markdown.md#diagramsnet-editor).
+In wikis, you can also add and edit diagrams created with the [diagrams.net editor](#diagramsnet-editor).
 
 ### Mermaid
 
@@ -1594,13 +1583,6 @@ $$
 `````
 
 ![Example of math in GitLab](img/markdown_math_v17_2.png)
-
-{{< alert type="note" >}}
-
-The rich text editor does not support inserting new math blocks. To insert a new math block, use the
-plain text editor. For more information, see [issue 366527](https://gitlab.com/gitlab-org/gitlab/-/issues/366527).
-
-{{< /alert >}}
 
 ## Table of contents
 
@@ -2040,22 +2022,6 @@ A backslash doesn't always escape the character that follows it. The backslash a
 
 In these instances you might need to use the equivalent HTML entity, such as `&#93;` for `]`.
 
-### Use backslash with backticks
-
-When the backslash (` \ `) character is at the end of an inline code sample, the backslash
-can escape the last backtick. In this case, add extra spaces around the inline code,
-for example:
-
-```markdown
-Use the backslash ` \ ` character to escape inline code that ends in a ` backslash\ `.
-```
-
-When rendered, the inline code looks like this:
-
----
-
-Use the backslash ` \ ` character to escape inline code that ends in a ` backslash\ `.
-
 ## Footnotes
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#footnotes).
@@ -2096,13 +2062,6 @@ These are used to force the Vale ReferenceLinks check to skip these examples.
  [^1]: This text is inside a footnote.
 
  [^footnote-42]: This text is another footnote.
-
-{{< alert type="note" >}}
-
-The rich text editor does not support inserting new footnotes. To insert a new footnote, use the
-plain text editor. For more information, see [issue 365265](https://gitlab.com/gitlab-org/gitlab/-/issues/365265).
-
-{{< /alert >}}
 
 ## Inline HTML
 
@@ -2266,8 +2225,152 @@ while the equation for the theory of relativity is E = mc<sup>2</sup>.
 
 GitLab Flavored Markdown doesn't support the Redcarpet superscript syntax ( `x^2` ).
 
+## Wiki-specific Markdown
+
+The following topics show how links inside wikis behave.
+
+When linking to wiki pages, you should use the **page slug** rather than the page name.
+
+### Direct page link
+
+A direct page link includes the slug for a page that points to that page,
+at the base level of the wiki.
+
+This example links to a `documentation` page at the root of your wiki:
+
+```markdown
+[Link to Documentation](documentation)
+```
+
+### Direct file link
+
+A direct file link points to a file extension for a file, relative to the current page.
+
+If the following example is on a page at `<your_wiki>/documentation/related`,
+it links to `<your_wiki>/documentation/file.md`:
+
+```markdown
+[Link to File](file.md)
+```
+
+### Hierarchical link
+
+A hierarchical link can be constructed relative to the current wiki page by using relative paths like `./<page>` or
+`../<page>`.
+
+If this example is on a page at `<your_wiki>/documentation/main`,
+it links to `<your_wiki>/documentation/related`:
+
+```markdown
+[Link to Related Page](related)
+```
+
+If this example is on a page at `<your_wiki>/documentation/related/content`,
+it links to `<your_wiki>/documentation/main`:
+
+```markdown
+[Link to Related Page](../main)
+```
+
+If this example is on a page at `<your_wiki>/documentation/main`,
+it links to `<your_wiki>/documentation/related.md`:
+
+```markdown
+[Link to Related Page](related.md)
+```
+
+If this example is on a page at `<your_wiki>/documentation/related/content`,
+it links to `<your_wiki>/documentation/main.md`:
+
+```markdown
+[Link to Related Page](../main.md)
+```
+
+### Root link
+
+A root link starts with a `/` and is relative to the wiki root.
+
+This example links to `<wiki_root>/documentation`:
+
+```markdown
+[Link to Related Page](/documentation)
+```
+
+This example links to `<wiki_root>/documentation.md`:
+
+```markdown
+[Link to Related Page](/documentation.md)
+```
+
+### diagrams.net editor
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322174) in GitLab 15.10.
+
+{{< /history >}}
+
+In wikis, you can use the [diagrams.net](https://app.diagrams.net/) editor to create diagrams. You
+can also edit diagrams created with the diagrams.net editor. The diagram editor is available in both
+the plain text editor and the rich text editor.
+
+For more information, see [Diagrams.net](../administration/integration/diagrams_net.md).
+
+#### Plain text editor
+
+To create a diagram in the plain text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the plain text editor
+   (the button on the bottom left says **Switch to rich text editing**).
+1. In the editor's toolbar, select **Insert or edit diagram** ({{< icon name="diagram" >}}).
+1. Create the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+A Markdown image reference to the diagram is inserted in the wiki content.
+
+To edit a diagram in the plain text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the plain text editor
+   (the button on the bottom left says **Switch to rich text editing**).
+1. Position your cursor in the Markdown image reference that contains the diagram.
+1. Select **Insert or edit diagram** ({{< icon name="diagram" >}}).
+1. Edit the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+A Markdown image reference to the diagram is inserted in the wiki content,
+replacing the previous diagram.
+
+#### Rich text editor
+
+To create a diagram in the rich text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the rich text editor
+   (the button on the bottom left says **Switch to plain text editing**).
+1. In the editor's toolbar, select **More options** ({{< icon name="plus" >}}).
+1. In the dropdown list, select **Create or edit diagram**.
+1. Create the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+The diagram as visualized in the diagrams.net editor is inserted in the wiki content.
+
+To edit a diagram in the rich text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the rich text editor
+   (the button on the bottom left says **Switch to plain text editing**).
+1. Select the diagram that you want to edit.
+1. In the floating toolbar, select **Edit diagram** ({{< icon name="diagram" >}}).
+1. Edit the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+The selected diagram is replaced with an updated version.
+
 ## References
 
+- The [GitLab Flavored Markdown development guidelines](../development/gitlab_flavored_markdown/_index.md) is a developer-facing document that describes in detail the various goals, tools, implementations, and terms related to the GLFM specification.
 - This document leveraged heavily from the [Markdown-Cheatsheet](https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet).
 - The original [Markdown Syntax Guide](https://daringfireball.net/projects/markdown/syntax)
   at Daring Fireball is an excellent resource for a detailed explanation of standard Markdown.

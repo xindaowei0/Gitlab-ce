@@ -40,9 +40,7 @@ module Gitlab
 
         ::Pages::VirtualDomain.new(
           trim_prefix: namespace.full_path,
-          projects: namespace.all_projects_with_pages,
-          namespace: namespace
-        )
+          projects: namespace.all_projects_with_pages)
       end
 
       def by_custom_domain(host)

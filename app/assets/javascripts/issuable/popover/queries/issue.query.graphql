@@ -1,35 +1,20 @@
-query workItemPopover($fullPath: ID!, $iid: String!) {
-  namespace(fullPath: $fullPath) {
+query issue($projectPath: ID!, $iid: String!) {
+  project(fullPath: $projectPath) {
     id
-    workItem(iid: $iid) {
+    issue(iid: $iid) {
       id
-      iid
-      confidential
-      createdAt
-      fullReference: reference(full: true)
-      state
       title
-      workItemType {
+      createdAt
+      state
+      confidential
+      dueDate
+      milestone {
         id
-        name
-        iconName
+        title
+        startDate
+        dueDate
       }
-      widgets {
-        ... on WorkItemWidgetMilestone {
-          type
-          milestone {
-            id
-            dueDate
-            startDate
-            title
-          }
-        }
-        ... on WorkItemWidgetStartAndDueDate {
-          type
-          dueDate
-          startDate
-        }
-      }
+      type
     }
   }
 }

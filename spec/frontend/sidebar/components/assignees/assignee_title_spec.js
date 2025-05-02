@@ -1,5 +1,5 @@
 import { GlLoadingIcon } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import { mockTracking, triggerEvent } from 'helpers/tracking_helper';
 import Component from '~/sidebar/components/assignees/assignee_title.vue';
 
@@ -7,7 +7,7 @@ describe('AssigneeTitle component', () => {
   let wrapper;
 
   const createComponent = (props) => {
-    return shallowMountExtended(Component, {
+    return shallowMount(Component, {
       propsData: {
         numberOfAssignees: 0,
         editable: false,
@@ -16,8 +16,6 @@ describe('AssigneeTitle component', () => {
       },
     });
   };
-
-  const findEditLink = () => wrapper.findByTestId('edit-link');
 
   describe('assignee title', () => {
     it('renders assignee', () => {
@@ -43,7 +41,7 @@ describe('AssigneeTitle component', () => {
     it('renders "Edit"', () => {
       wrapper = createComponent({ editable: true });
 
-      expect(findEditLink().text()).toBe('Edit');
+      expect(wrapper.find('[data-test-id="edit-link"]').text()).toEqual('Edit');
     });
   });
 
@@ -51,7 +49,7 @@ describe('AssigneeTitle component', () => {
     it('renders "Edit"', () => {
       wrapper = createComponent({ editable: true, changing: true });
 
-      expect(findEditLink().text()).toBe('Apply');
+      expect(wrapper.find('[data-test-id="edit-link"]').text()).toEqual('Apply');
     });
   });
 

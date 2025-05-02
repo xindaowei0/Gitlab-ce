@@ -2,9 +2,9 @@
 
 module ActiveContext
   class Embeddings
-    def self.generate_embeddings(content, model: nil, primitive: 'semantic_search_issue')
+    def self.generate_embeddings(content)
       embeddings = Gitlab::Llm::VertexAi::Embeddings::Text
-        .new(content, user: nil, tracking_context: { action: 'embedding' }, unit_primitive: primitive, model: model)
+        .new(content, user: nil, tracking_context: { action: 'embedding' }, unit_primitive: 'semantic_search_issue')
         .execute
 
       embeddings.all?(Array) ? embeddings : [embeddings]

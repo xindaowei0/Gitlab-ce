@@ -40,7 +40,7 @@ to help you:
 - [Install the latest version of Python](https://www.python.org/downloads/) on your system.
   You can ask Chat how to do that for your operating system.
 - Make sure your organization has purchased a
-  [GitLab Duo add-on subscription (either GitLab Duo Pro or Duo Enterprise)](https://about.gitlab.com/gitlab-duo/#pricing),
+  [GitLab Duo add-on subscription (either Duo Pro or Duo Enterprise)](https://about.gitlab.com/gitlab-duo/#pricing),
   and your administrator has [assigned you a seat](../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 - Install an extension in your preferred IDE:
   - [Web IDE](../../project/web_ide/_index.md): Access through your GitLab instance
@@ -1411,7 +1411,4 @@ exists to create this tutorial.
 - <i class="fa-youtube-play" aria-hidden="true"></i>
   [GitLab Duo Code Suggestions](https://youtu.be/ds7SG1wgcVM?si=MfbzPIDpikGhoPh7)
 <!-- Video published on 2024-01-24 -->
-- <i class="fa-youtube-play" aria-hidden="true"></i>
-  [Application modernization with GitLab Duo (C++ to Java)](https://youtu.be/FjoAmt5eeXA?si=SLv9Mv8eSUAVwW5Z)
-<!-- Video published on 2025-03-18 -->
 <!-- markdownlint-enable -->

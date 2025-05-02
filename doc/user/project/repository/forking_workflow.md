@@ -134,7 +134,7 @@ To update your fork from the command line, follow the instruction in
 
 A fork can be configured as a mirror of the upstream if all these conditions are met:
 
-1. Your subscription is GitLab Premium or GitLab Ultimate.
+1. Your subscription is **Premium** or **Ultimate**.
 1. You create all changes in branches (not `main`).
 1. You do not work on [merge requests for confidential issues](../merge_requests/confidential.md),
    which requires changes to `main`.
@@ -189,7 +189,7 @@ to share objects with another repository:
 
 ## Check a fork's storage usage
 
-Your fork uses a deduplication strategy
+Your fork uses a [deduplication strategy](../../../development/git_object_deduplication.md)
 to reduce the storage space it needs. Your fork can access the object pool connected to the source repository.
 
 For more information and to check the storage use, see [View project fork storage usage](../../storage_usage_quotas.md#view-project-fork-storage-usage).

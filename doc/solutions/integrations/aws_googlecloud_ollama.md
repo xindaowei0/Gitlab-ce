@@ -7,8 +7,7 @@ title: 'GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with 
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Pro or Enterprise
+- Tier: Ultimate with GitLab Duo Pro or Enterprise
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
@@ -156,6 +155,7 @@ Key Highlights:
 
 Designed for simplicity and performance, Ollama empowers users to harness the power of LLMs without the complexity of traditional AI infrastructure. Further details on setup and supported models will be covered later in the documentation.
 
+- [Ollama Installation](../../development/ai_features/local_models.md)
 - [Ollama Model Support](https://ollama.com/search)
 
 ## Installation
@@ -316,7 +316,7 @@ Enabling Duo for just the root user is sufficient for initial setup and testing.
 
 ![Mapping model and duo feature](img/self_hosted_model/self-hosted-model-mapping_v17_10.png)
 
-These settings establish the connection between your GitLab instance and the self-hosted Ollama model through the AI Gateway, enabling AI-native features within GitLab.
+These settings establish the connection between your GitLab instance and the self-hosted Ollama model through the AI Gateway, enabling AI-powered features within GitLab.
 
 ## Verification
 
