@@ -1,10 +1,9 @@
-query searchUserProjectsToMove($search: String, $sort: String) {
+query searchUserProjectsToMove($search: String) {
   projects(
     search: $search
-    searchNamespaces: true
     minAccessLevel: PLANNER
     withIssuesEnabled: true
-    sort: $sort
+    sort: "latest_activity_desc"
   ) {
     nodes {
       id

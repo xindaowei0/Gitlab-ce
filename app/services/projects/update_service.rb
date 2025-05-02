@@ -34,7 +34,7 @@ module Projects
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
 
-      if project.update(params.except(*non_assignable_project_params))
+      if project.update(params.except(:default_branch))
         after_update
 
         success
@@ -131,8 +131,7 @@ module Projects
       end
 
       dry_run = ContainerRegistry::GitlabApiClient.rename_base_repository_path(
-        project.full_path, name: params[:path], project: project, dry_run: true
-      )
+        project.full_path, name: params[:path], dry_run: true)
 
       return if dry_run == :accepted
 
@@ -370,10 +369,6 @@ module Projects
       })
 
       Gitlab::EventStore.publish(event)
-    end
-
-    def non_assignable_project_params
-      [:default_branch]
     end
   end
 end

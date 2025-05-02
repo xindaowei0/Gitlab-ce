@@ -9,11 +9,6 @@ class MergeRequestDiff < ApplicationRecord
   include BulkInsertableAssociations
   include ShaAttribute
 
-  ignore_columns %i[
-    id_convert_to_bigint
-    merge_request_id_convert_to_bigint
-  ], remove_with: '18.3', remove_after: '2025-07-17'
-
   # Don't display more than 100 commits at once
   COMMITS_SAFE_SIZE = 100
   BATCH_SIZE = 1000
@@ -91,7 +86,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   scope :by_project_id, ->(project_id) do
-    where(project_id: project_id)
+    joins(:merge_request).where(merge_requests: { target_project_id: project_id })
   end
 
   scope :recent, ->(limit = 100) { order(id: :desc).limit(limit) }
@@ -358,7 +353,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def first_commit
-    if Feature.enabled?(:commits_from_gitaly, project)
+    if Feature.enabled?(:more_commits_from_gitaly, project)
       commits(load_from_gitaly: true).last
     else
       commits.last
@@ -366,7 +361,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def last_commit
-    if Feature.enabled?(:commits_from_gitaly, project)
+    if Feature.enabled?(:more_commits_from_gitaly, project)
       commits(load_from_gitaly: true).first
     else
       commits.first
@@ -486,27 +481,24 @@ class MergeRequestDiff < ApplicationRecord
     end
   end
 
-  def paginated_diffs(page, per_page, diff_options = {})
-    fetching_repository_diffs(diff_options) do |comparison|
+  def paginated_diffs(page, per_page)
+    fetching_repository_diffs({}) do |comparison|
       reorder_diff_files!
 
       collection = Gitlab::Diff::FileCollection::PaginatedMergeRequestDiff.new(
         self,
         page,
-        per_page,
-        diff_options
+        per_page
       )
 
       if comparison
-        diff_options.merge!(
+        comparison.diffs(
           generated_files: comparison.generated_files,
           paths: collection.diff_paths,
           page: collection.current_page,
           per_page: collection.limit_value,
           count: collection.total_count
         )
-
-        comparison.diffs(diff_options)
       else
         collection
       end

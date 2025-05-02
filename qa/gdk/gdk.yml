@@ -1,6 +1,4 @@
 ---
-asdf:
-  opt_out: true
 hostname: gdk.test
 sshd:
   additional_config: 'AcceptEnv GIT_PROTOCOL'
@@ -45,8 +43,6 @@ prometheus:
 tracer:
   jaeger:
     enabled: false
-# https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/12503#note_2479345136
+# https://gitlab.com/gitlab-org/gitlab/-/issues/471172
 gitlab_http_router:
-  enabled: false
-mise:
   enabled: true

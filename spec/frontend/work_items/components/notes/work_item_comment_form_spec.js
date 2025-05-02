@@ -5,12 +5,10 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { createMockDirective } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
-import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import * as autosave from '~/lib/utils/autosave';
 import { ESC_KEY, ENTER_KEY } from '~/lib/utils/keys';
 import { STATE_OPEN, i18n } from '~/work_items/constants';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import workItemEmailParticipantsByIidQuery from '~/work_items/graphql/notes/work_item_email_participants_by_iid.query.graphql';
 import * as confirmViaGlModal from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -19,10 +17,10 @@ import WorkItemCommentForm from '~/work_items/components/notes/work_item_comment
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import {
-  workItemByIidResponseFactory,
   workItemEmailParticipantsResponse,
   workItemEmailParticipantsEmptyResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+  workItemByIidResponseFactory,
+} from '../../mock_data';
 
 Vue.use(VueApollo);
 
@@ -36,11 +34,6 @@ jest.mock('~/lib/utils/autosave', () => ({
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal', () => ({
   confirmAction: jest.fn().mockResolvedValue(true),
 }));
-jest.mock('~/lib/utils/secret_detection', () => {
-  return {
-    detectAndConfirmSensitiveTokens: jest.fn(() => Promise.resolve(true)),
-  };
-});
 
 const workItemId = 'gid://gitlab/WorkItem/1';
 const fullPath = 'test-path';
@@ -59,14 +52,6 @@ describe('Work item comment form component', () => {
     .fn()
     .mockResolvedValue(workItemEmailParticipantsEmptyResponse);
   const errorHandler = jest.fn().mockRejectedValue('Error');
-
-  beforeEach(() => {
-    detectAndConfirmSensitiveTokens.mockReturnValue(true);
-  });
-
-  afterEach(() => {
-    detectAndConfirmSensitiveTokens.mockReset();
-  });
 
   const findCommentFieldLayout = () => wrapper.findComponent(CommentFieldLayout);
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
@@ -117,7 +102,6 @@ describe('Work item comment form component', () => {
         isSubmitting,
         initialValue,
         markdownPreviewPath: '/group/project/preview_markdown?target_type=WorkItem',
-        uploadsPath: 'http://127.0.0.1:3000/test-project-path/uploads',
         autocompleteDataSources: {},
         isNewDiscussion,
         isDiscussionResolvable,
@@ -314,40 +298,6 @@ describe('Work item comment form component', () => {
     });
   });
 
-  describe('keydown with `Up` arrow key', () => {
-    const triggerKeydown = async (commentText) => {
-      findMarkdownEditor().vm.$emit('input', commentText);
-
-      await nextTick();
-
-      findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-    };
-
-    beforeEach(async () => {
-      await createComponent();
-
-      jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
-    });
-
-    it('emits edit-current-user-last-note on `up` keypress when comment body is empty', async () => {
-      await triggerKeydown('');
-
-      expect(gfmEventHub.$emit).toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
-
-    it('does not emit edit-current-user-last-note on `up` keypress when comment body not empty', async () => {
-      await triggerKeydown('comment text');
-
-      expect(gfmEventHub.$emit).not.toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
-  });
-
   it('cancels editing on clicking cancel button', async () => {
     createComponent();
     findCancelButton().vm.$emit('click');
@@ -358,59 +308,37 @@ describe('Work item comment form component', () => {
     expect(autosave.clearDraft).toHaveBeenCalledWith(mockAutosaveKey);
   });
 
-  it('emits `submitForm` event on confirm button click', async () => {
+  it('emits `submitForm` event on confirm button click', () => {
     createComponent();
     findConfirmButton().vm.$emit('click');
 
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
     expect(wrapper.emitted('submitForm')).toEqual([
       [{ commentText: draftComment, isNoteInternal: false }],
     ]);
   });
 
-  it('emits `submitForm` event on pressing enter with meta key on markdown editor', async () => {
+  it('emits `submitForm` event on pressing enter with meta key on markdown editor', () => {
     createComponent();
     findMarkdownEditor().vm.$emit(
       'keydown',
       new KeyboardEvent('keydown', { key: ENTER_KEY, metaKey: true }),
     );
 
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
     expect(wrapper.emitted('submitForm')).toEqual([
       [{ commentText: draftComment, isNoteInternal: false }],
     ]);
   });
 
-  it('emits `submitForm` event on pressing ctrl+enter on markdown editor', async () => {
+  it('emits `submitForm` event on pressing ctrl+enter on markdown editor', () => {
     createComponent();
     findMarkdownEditor().vm.$emit(
       'keydown',
       new KeyboardEvent('keydown', { key: ENTER_KEY, ctrlKey: true }),
     );
 
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
     expect(wrapper.emitted('submitForm')).toEqual([
       [{ commentText: draftComment, isNoteInternal: false }],
     ]);
-  });
-
-  it('does not emit `submitForm` when detectAndConfirmSensitiveTokens returns false', async () => {
-    detectAndConfirmSensitiveTokens.mockReturnValue(false);
-
-    createComponent();
-    findConfirmButton().vm.$emit('click');
-
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
-
-    expect(wrapper.emitted('submitForm')).toBeUndefined();
   });
 
   describe('when used as a top level/is a new discussion', () => {
@@ -442,7 +370,6 @@ describe('Work item comment form component', () => {
 
       await waitForPromises();
 
-      expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
       expect(wrapper.emitted('submitForm')).toEqual([
         [{ commentText: draftComment, isNoteInternal: false }],
       ]);
@@ -502,7 +429,6 @@ describe('Work item comment form component', () => {
 
         await waitForPromises();
 
-        expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
         expect(wrapper.emitted('submitForm')).toEqual([
           [{ commentText: draftComment, isNoteInternal: true }],
         ]);
@@ -540,7 +466,6 @@ describe('Work item comment form component', () => {
 
       await waitForPromises();
 
-      expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: 'new comment' });
       expect(wrapper.emitted('submitForm')).toEqual([
         [{ commentText: 'new comment', isNoteInternal: false }],
       ]);
@@ -555,4 +480,18 @@ describe('Work item comment form component', () => {
 
     expect(findWorkItemToggleStateButton().props('parentId')).toBe('example-id');
   });
+
+  it.each`
+    isGroupWorkItem | uploadsPath
+    ${true}         | ${`/groups/${fullPath}/-/uploads`}
+    ${false}        | ${`/${fullPath}/uploads`}
+  `(
+    'passes correct uploads path for markdown editor when isGroupWorkItem is $isGroupWorkItem',
+    async ({ isGroupWorkItem, uploadsPath }) => {
+      createComponent({ isGroupWorkItem });
+      await waitForPromises();
+
+      expect(findMarkdownEditor().props('uploadsPath')).toBe(uploadsPath);
+    },
+  );
 });

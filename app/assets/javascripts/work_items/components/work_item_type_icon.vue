@@ -1,7 +1,6 @@
 <script>
 import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
-import { NAME_TO_ICON_MAP, NAME_TO_TEXT_MAP } from '../constants';
-import { convertTypeEnumToName } from '../utils';
+import { WORK_ITEMS_TYPE_MAP } from '../constants';
 
 export default {
   components: {
@@ -13,12 +12,18 @@ export default {
   props: {
     workItemType: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     showText: {
       type: Boolean,
       required: false,
       default: false,
+    },
+    workItemIconName: {
+      type: String,
+      required: false,
+      default: '',
     },
     showTooltipOnHover: {
       type: Boolean,
@@ -37,22 +42,26 @@ export default {
     },
   },
   computed: {
-    workItemTypeEnum() {
-      // Since this component is used by work items and legacy issues, workItemType can be
-      // a legacy issue type or work item name, so normalize it into a work item enum
-      return this.workItemType.replaceAll(' ', '_').toUpperCase();
-    },
-    workItemTypeName() {
-      return convertTypeEnumToName(this.workItemTypeEnum);
+    workItemTypeUppercase() {
+      return this.workItemType.toUpperCase().split(' ').join('_');
     },
     iconName() {
-      return NAME_TO_ICON_MAP[this.workItemTypeName] || 'issue-type-issue';
+      // TODO Delete this conditional once we have an `issue-type-epic` icon
+      if (this.workItemIconName === 'issue-type-epic') {
+        return 'epic';
+      }
+
+      return (
+        this.workItemIconName ||
+        WORK_ITEMS_TYPE_MAP[this.workItemTypeUppercase]?.icon ||
+        'issue-type-issue'
+      );
     },
-    workItemTypeText() {
-      return NAME_TO_TEXT_MAP[this.workItemTypeName];
+    workItemTypeName() {
+      return WORK_ITEMS_TYPE_MAP[this.workItemTypeUppercase]?.name;
     },
     workItemTooltipTitle() {
-      return this.showTooltipOnHover ? this.workItemTypeText : '';
+      return this.showTooltipOnHover ? this.workItemTypeName : '';
     },
   },
 };
@@ -67,6 +76,6 @@ export default {
       :variant="iconVariant"
       :class="iconClass"
     />
-    <span v-if="workItemTypeText" :class="{ 'gl-sr-only': !showText }">{{ workItemTypeText }}</span>
+    <span v-if="workItemTypeName" :class="{ 'gl-sr-only': !showText }">{{ workItemTypeName }}</span>
   </span>
 </template>

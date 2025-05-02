@@ -517,7 +517,7 @@ Storing private key files on your bastion host is a bad idea. To get around this
 For example, the command-line `ssh` client uses agent forwarding with its `-A` switch, like this:
 
 ```shell
-ssh -A user@<bastion-public-IP-address>
+ssh –A user@<bastion-public-IP-address>
 ```
 
 See [Securely Connect to Linux Instances Running in a Private Amazon VPC](https://aws.amazon.com/blogs/security/securely-connect-to-linux-instances-running-in-a-private-amazon-vpc/) for a step-by-step guide on how to use SSH agent forwarding for other clients.
@@ -970,4 +970,4 @@ If you see this page when trying to set a password via the web interface, make s
 
 When the GitLab deployment is scaled up to more than one node, some job logs may not be uploaded to [object storage](../../administration/object_storage.md) properly. [Incremental logging is required](../../administration/object_storage.md#alternatives-to-file-system-storage) for CI to use object storage.
 
-Enable [incremental logging](../../administration/cicd/job_logs.md#incremental-logging) if it has not already been enabled.
+Enable [incremental logging](../../administration/cicd/job_logs.md#enable-or-disable-incremental-logging) if it has not already been enabled.

@@ -7,38 +7,28 @@ function getMenuItems(container) {
 
 export const OptionsMenuAdapter = {
   clicks: {
-    toggleOptionsMenu(event, button) {
-      const menuContainer = this.diffElement.querySelector('[data-options-menu]');
+    toggleOptionsMenu(event) {
+      const button = event.target.closest('.js-options-button');
+      const menuContainer = button.parentElement;
       const items = getMenuItems(menuContainer);
-      // eslint-disable-next-line no-new
-      new Vue({
-        el: Vue.version.startsWith('2') ? button : menuContainer,
-        name: 'GlDisclosureDropdown',
-        mounted() {
-          const toggle = this.$el.querySelector('button');
-          toggle.focus();
-          // .focus() initiates additional transition which we don't need
-          toggle.style.transition = 'none';
-          requestAnimationFrame(() => {
-            toggle.style.transition = '';
-          });
-        },
-        render(h) {
-          return h(GlDisclosureDropdown, {
-            props: {
-              icon: 'ellipsis_v',
-              startOpened: true,
-              noCaret: true,
-              category: 'tertiary',
-              size: 'small',
-              items,
-            },
-            attrs: {
-              'data-options-toggle': true,
-            },
-          });
-        },
-      });
+
+      if (!this.sink.optionsMenu) {
+        this.sink.optionsMenu = new Vue({
+          el: Vue.version.startsWith('2') ? button : menuContainer,
+          name: 'GlDisclosureDropdown',
+          render: (createElement = Vue.h) =>
+            createElement(GlDisclosureDropdown, {
+              props: {
+                icon: 'ellipsis_v',
+                startOpened: true,
+                noCaret: true,
+                category: 'tertiary',
+                size: 'small',
+                items,
+              },
+            }),
+        });
+      }
     },
   },
 };

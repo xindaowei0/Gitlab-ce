@@ -49,14 +49,14 @@ possible without a quarterly usage report.
 
 Billable users count toward the number of subscription seats purchased in your subscription.
 
-The number of billable users changes when you block, deactivate, or [add](#buy-seats-for-a-subscription) users to your instance during your current subscription period.
+The number of billable users changes when you block, deactivate, or [add](#add-seats-to-a-subscription) users to your instance during your current subscription period.
 
 A user is not counted as a billable user if:
 
 - They are [deactivated](../../administration/moderate_users.md#deactivate-a-user) or
   [blocked](../../administration/moderate_users.md#block-a-user).
 - They are [pending approval](../../administration/moderate_users.md#users-pending-approval).
-- They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) on GitLab Self-Managed Ultimate subscriptions.
+- They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) on self-managed Ultimate subscriptions.
 - They have only the [Guest role on an Ultimate subscription](#free-guest-users).
 - They do not have project or group memberships on an Ultimate subscription.
 - The account is a GitLab-created account:
@@ -207,20 +207,20 @@ GitLab has several features to help you manage the number of users. You can:
 - View a breakdown of users by role in the
   [Users statistics](../../administration/admin_area.md#users-statistics) page.
 
-### Buy seats for a subscription
+### Add seats to a subscription
 
-To increase the number of users covered by your license, buy seats for your subscription
+To increase the number of users covered by your license, add seats to your subscription
 during the subscription period. The cost of seats added during the subscription
 period is prorated from the date of purchase through to the end of the subscription
 period. You can continue to add users even if you reach the number of users in
 license count. GitLab [bills you for the overage](../quarterly_reconciliation.md).
 
-You cannot buy seats for your subscription if either:
+You cannot add seats to your subscription if either:
 
 - You purchased your subscription through an [authorized reseller](../customers_portal.md#customers-that-purchased-through-a-reseller) (including GCP and AWS marketplaces). Contact the reseller to add more seats.
 - You have a multi-year subscription. Contact the [sales team](https://customers.gitlab.com/contact_us) to add more seats.
 
-To buy seats for a subscription:
+To add seats to a subscription:
 
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/).
 1. Go to the **Subscriptions & purchases** page.
@@ -600,7 +600,7 @@ Contacts can manage subscriptions and billing account settings.
 For information about how to transfer ownership of the Customers Portal account to another person, see
 [Change profile owner information](../customers_portal.md#change-profile-owner-information).
 
-To add another contact for your subscription, see [Add a billing account manager](../customers_portal.md#add-a-billing-account-manager).
+To add another contact for your subscription, see [Add a secondary contact](../customers_portal.md#add-a-secondary-contact).
 
 ## Subscription expiry
 
@@ -629,4 +629,4 @@ After your license has expired:
 
 ## Storage
 
-The amount of storage and transfer for GitLab Self-Managed instances has no application limits. Administrators are responsible for the underlying infrastructure costs and can set [repository size limits](../../administration/settings/account_and_limit_settings.md#repository-size-limit).
+The amount of storage and transfer for self-managed instances has no application limits. Administrators are responsible for the underlying infrastructure costs and can set [repository size limits](../../administration/settings/account_and_limit_settings.md#repository-size-limit).

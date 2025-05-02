@@ -10,6 +10,7 @@ import { getDraft, getAutoSaveKeyFromDiscussion } from '~/lib/utils/autosave';
 import highlightCurrentUser from '~/behaviors/markdown/highlight_current_user';
 import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue';
@@ -48,7 +49,7 @@ export default {
     TimelineEntryItem,
     AiSummary: () => import('ee_component/notes/components/ai_summary.vue'),
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
   provide() {
     return {
       summarizeClientSubscriptionId: uuidv4(),
@@ -161,12 +162,6 @@ export default {
       return this.sortDirection === constants.DESC;
     },
     noteableType() {
-      if (this.noteableData.type?.toUpperCase() === constants.INCIDENT_NOTEABLE_TYPE) {
-        return (
-          this.noteableData.type.charAt(0).toUpperCase() +
-          this.noteableData.type.slice(1).toLowerCase()
-        );
-      }
       return this.noteableData.noteableType;
     },
     previewNoteId() {
@@ -328,7 +323,7 @@ export default {
       const noteId = (hash && hash.startsWith('note_') && hash.replace(/^note_/, '')) ?? null;
 
       if (noteId) {
-        const discussion = this.discussions.find((d) => d.notes?.some(({ id }) => id === noteId));
+        const discussion = this.discussions.find((d) => d.notes.some(({ id }) => id === noteId));
 
         if (discussion) {
           this.expandDiscussion({ discussionId: discussion.id });
@@ -371,7 +366,6 @@ export default {
       :notes-filters="notesFilters"
       :notes-filter-value="notesFilterValue"
       :ai-loading="aiLoading"
-      :noteable-type="noteableType"
       @set-ai-loading="setAiLoading"
     />
     <ai-summary v-if="aiLoading !== null" :ai-loading="aiLoading" @set-ai-loading="setAiLoading" />

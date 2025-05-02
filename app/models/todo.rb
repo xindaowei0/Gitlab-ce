@@ -26,9 +26,8 @@ class Todo < ApplicationRecord
   ADDED_APPROVER = 13 # This is an EE-only feature,
   SSH_KEY_EXPIRED = 14
   SSH_KEY_EXPIRING_SOON = 15
-  DUO_PRO_ACCESS_GRANTED = 16 # This is an EE-only feature
-  DUO_ENTERPRISE_ACCESS_GRANTED = 17 # This is an EE-only feature
-  DUO_CORE_ACCESS_GRANTED = 18 # This is an EE-only feature
+  DUO_PRO_ACCESS_GRANTED = 16 # This is an EE-only feature,
+  DUO_ENTERPRISE_ACCESS_GRANTED = 17 # This is an EE-only feature,
 
   ACTION_NAMES = {
     ASSIGNED => :assigned,
@@ -47,8 +46,7 @@ class Todo < ApplicationRecord
     SSH_KEY_EXPIRED => :ssh_key_expired,
     SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon,
     DUO_PRO_ACCESS_GRANTED => :duo_pro_access_granted,
-    DUO_ENTERPRISE_ACCESS_GRANTED => :duo_enterprise_access_granted,
-    DUO_CORE_ACCESS_GRANTED => :duo_core_access_granted
+    DUO_ENTERPRISE_ACCESS_GRANTED => :duo_enterprise_access_granted
   }.freeze
 
   ACTIONS_MULTIPLE_ALLOWED = [Todo::MENTIONED, Todo::DIRECTLY_ADDRESSED, Todo::MEMBER_ACCESS_REQUESTED].freeze
@@ -56,12 +54,9 @@ class Todo < ApplicationRecord
   PARENTLESS_ACTION_TYPES = [
     DUO_PRO_ACCESS_GRANTED,
     DUO_ENTERPRISE_ACCESS_GRANTED,
-    DUO_CORE_ACCESS_GRANTED,
     SSH_KEY_EXPIRED,
     SSH_KEY_EXPIRING_SOON
   ].freeze
-
-  BATCH_DELETE_SIZE = 100
 
   belongs_to :author, class_name: "User"
   belongs_to :note
@@ -112,7 +107,7 @@ class Todo < ApplicationRecord
   scope :pending_without_hidden, -> { pending.without_banned_user }
   scope :all_without_hidden, -> { without_banned_user.or(where.not(state: :pending)) }
 
-  enum :resolved_by_action, { system_done: 0, api_all_done: 1, api_done: 2, mark_all_done: 3, mark_done: 4 }, prefix: :resolved_by
+  enum resolved_by_action: { system_done: 0, api_all_done: 1, api_done: 2, mark_all_done: 3, mark_done: 4 }, _prefix: :resolved_by
 
   state_machine :state, initial: :pending do
     event :done do
@@ -363,7 +358,7 @@ class Todo < ApplicationRecord
   end
 
   def for_duo_access_granted?
-    [DUO_PRO_ACCESS_GRANTED, DUO_ENTERPRISE_ACCESS_GRANTED, DUO_CORE_ACCESS_GRANTED].include?(action)
+    action == DUO_PRO_ACCESS_GRANTED || action == DUO_ENTERPRISE_ACCESS_GRANTED
   end
 
   def parentless_type?

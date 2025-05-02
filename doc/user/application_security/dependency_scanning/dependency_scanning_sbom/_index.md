@@ -119,7 +119,7 @@ Enable the Dependency Scanning using SBOM feature with one of the following opti
   - The (deprecated) Gemnasium analyzer is used by default.
   - To enable the new Dependency Scanning analyzer, set the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` to `true`.
 - Use the [Dependency Scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) to enable the new Dependency Scanning analyzer.
-- Provide your own CycloneDX SBOM document as [a CI/CD artifact report](../../../../ci/yaml/artifacts_reports.md#artifactsreportscyclonedx) from a successful pipeline.
+- Provide your own CycloneDX SBOM document.
 
 The preferred method is to use the new Dependency Scanning analyzer and this is what is documented in the next section.
 To enable the (deprecated) Gemnasium analyzer please refer to the enablement instructions for the [legacy Dependency Scanning feature](../_index.md#enabling-the-analyzer).
@@ -205,15 +205,6 @@ go:build:
 
 #### Gradle
 
-For Gradle projects use either of the following methods to create a dependency graph.
-
-- Nebula Gradle Dependency Lock Plugin
-- Gradle's HtmlDependencyReportTask
-
-##### Dependency Lock Plugin
-
-This method gives information about dependencies which are direct. 
-
 To enable the CI/CD component on a Gradle project:
 
 1. Edit the `build.gradle` or `build.gradle.kts` to use the
@@ -254,72 +245,6 @@ build:
     paths:
       - "**/dependencies.lock"
 
-```
-
-##### HtmlDependencyReportTask
-
-This method gives information about dependencies which are both transitive and direct.
-
-The [HtmlDependencyReportTask](https://docs.gradle.org/current/dsl/org.gradle.api.reporting.dependencies.HtmlDependencyReportTask.html)
-is an alternative way to get the list of dependencies for a Gradle project (tested with `gradle`
-versions 4 through 8). To enable use of this method with dependency scanning the artifact from running the
-`gradle htmlDependencyReport` task needs to be available.
-
-```yaml
-stages:
-  - build
-  - test
-
-# Define the image that contains Java and Gradle
-image: gradle:8.0-jdk11
-
-include:
-  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
-
-build:
-  stage: build
-  script:
-    - gradle --init-script report.gradle htmlDependencyReport
-  # The gradle task writes the dependency report as a javascript file under
-  # build/reports/project/dependencies. Because the file has an un-standardized
-  # name, the after_script finds and renames the file to
-  # `gradle-html-dependency-report.js` copying it to the  same directory as
-  # `build.gradle`
-  after_script:
-    - |
-      reports_dir=build/reports/project/dependencies
-      while IFS= read -r -d '' src; do
-        dest="${src%%/$reports_dir/*}/gradle-html-dependency-report.js"
-        cp $src $dest
-      done < <(find . -type f -path "*/${reports_dir}/*.js" -not -path "*/${reports_dir}/js/*" -print0)
-  # Pass html report artifact to subsequent dependency scanning stage.
-  artifacts:
-    paths:
-      - "**/gradle-html-dependency-report.js"
-
-```
-
-The command above uses the `report.gradle` file and can be supplied through `--init-script` or its contents can be added to `build.gradle` directly:
-
-```kotlin
-allprojects {
-    apply plugin: 'project-report'
-}
-```
-
-{{< alert type="note" >}}
-
-The dependency report may indicate that dependencies for some configurations `FAILED` to be
-resolved. In this case dependency scanning logs a warning but does not fail the job. If you prefer
-to have the pipeline fail if resolution failures are reported, add the following extra steps to the
-`build` example above.
-
-{{< /alert >}}
-
-```shell
-while IFS= read -r -d '' file; do
-  grep --quiet -E '"resolvable":\s*"FAILED' $file && echo "Dependency report has dependencies with FAILED resolution status" && exit 1
-done < <(find . -type f -path "*/gradle-html-dependency-report.js -print0)
 ```
 
 #### Maven

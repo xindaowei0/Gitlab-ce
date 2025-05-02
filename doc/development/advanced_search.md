@@ -31,7 +31,7 @@ In August 2020, a second Deep Dive was hosted, focusing on
 [slides](https://lulalala.gitlab.io/gitlab-elasticsearch-deepdive/) are available.
 Everything covered in this deep dive was accurate as of GitLab 13.3.
 
-In July 2024, Terri Chu hosted a Lunch and Learn on Advanced search basics, integration, indexing, and search. The [Google Slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only) and
+In July 2024, Terri Chu hosted a Lunch and Learn on Advanced search basics, integration, indexing and search. The [Google Slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only) and
  <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>[recording on YouTube](https://youtu.be/5OXK1isDaks) (GitLab team members only) are available.
 Everything covered in this deep dive was accurate as of GitLab 17.0.
 
@@ -1559,7 +1559,7 @@ This is not applicable yet as multiple indices functionality is not fully implem
 
 {{< /alert >}}
 
-Currently, GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
+Currently GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
 
 To avoid downtime, GitLab is working to support multiple indices that
 can function at the same time. Whenever the schema changes, the administrator
@@ -1571,7 +1571,7 @@ index.
 
 This is also helpful for migrating to new servers, for example, moving to/from AWS.
 
-Currently, we are on the process of migrating to this new design. Everything is hardwired to work with one single version for now.
+Currently we are on the process of migrating to this new design. Everything is hardwired to work with one single version for now.
 
 ## Performance Monitoring
 
@@ -1586,12 +1586,12 @@ is impacting overall performance relative to the time spent doing other things.
 
 GitLab also exports [Prometheus metrics](../administration/monitoring/prometheus/gitlab_metrics.md)
 for indexing queues, which can help diagnose performance bottlenecks and determine
-whether your GitLab instance or Elasticsearch server can keep up with
+whether or not your GitLab instance or Elasticsearch server can keep up with
 the volume of updates.
 
 ### Logs
 
-All indexing happens in Sidekiq, so much of the relevant logs for the
+All of the indexing happens in Sidekiq, so much of the relevant logs for the
 Elasticsearch integration can be found in
 [`sidekiq.log`](../administration/logs/_index.md#sidekiqlog). In particular, all
 Sidekiq workers that make requests to Elasticsearch in any way will log the
@@ -1629,13 +1629,11 @@ in the cluster back the request in GitLab.
 
 ## Development tips
 
-- [Creating indices from scratch](advanced_search/tips.md#creating-all-indices-from-scratch-and-populating-with-local-data)
-- [Index data](advanced_search/tips.md#index-data)
-- [Updating dependent associations in the index](advanced_search/tips.md#dependent-association-index-updates)
 - [Kibana](advanced_search/tips.md#kibana)
-- [Running tests with Elasticsearch](advanced_search/tips.md#testing)
-- [Testing migrations](advanced_search/tips.md#advanced-search-migrations)
 - [Viewing index status](advanced_search/tips.md#viewing-index-status)
+- [Creating indices from scratch](advanced_search/tips.md#creating-all-indices-from-scratch-and-populating-with-local-data)
+- [Testing migrations](advanced_search/tips.md#testing-migrations)
+- [Index data](advanced_search/tips.md#index-data)
 
 ## Troubleshooting
 
