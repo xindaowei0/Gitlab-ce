@@ -88,6 +88,11 @@ gdk-instance:
 
 gdk-instance-ff-inverse:
   extends: gdk-instance
+  after_script:
+    - pwd
+    - ls
+    - ps -ef
+    - gdk psql -c 'select pid, query, application_name from pg_stat_activity;'
   variables:
     QA_FEATURE_FLAGS: $FEATURE_FLAGS
   rules:
