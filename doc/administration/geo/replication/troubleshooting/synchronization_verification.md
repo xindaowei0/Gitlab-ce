@@ -15,6 +15,7 @@ title: Troubleshooting Geo synchronization and verification errors
 If you notice replication or verification failures in `Admin > Geo > Sites` or the [Sync status Rake task](common.md#sync-status-rake-task), you can try to resolve the failures with the following general steps:
 
 1. Geo automatically retries failures. If the failures are new and few in number, or if you suspect the root cause is already resolved, then you can wait to see if the failures go away.
+1. To get more detailed information about failures, run the [`geo:failures:dump`](../../../raketasks/geo.md#geofailuresdump) Rake task. This task shows the most common failure types with counts and can optionally display sample rows.
 1. If failures were present for a long time, then many retries have already occurred, and the interval between automatic retries has increased to up to 4 hours depending on the type of failure. If you suspect the root cause is already resolved, you can [manually retry replication or verification](#manually-retry-replication-or-verification) to avoid the wait.
 1. If the failures persist, use the following sections to try to resolve them.
 

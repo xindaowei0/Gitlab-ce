@@ -31,6 +31,7 @@ The following Rake tasks are available for use with GitLab:
 | [Clean up](cleanup.md)                                                                                     | Clean up unneeded items from GitLab instances. |
 | Development                                                                | Tasks for GitLab contributors. For more information, see the development documentation. |
 | [Elasticsearch](../../integration/advanced_search/elasticsearch.md#gitlab-advanced-search-rake-tasks)         | Maintain Elasticsearch in a GitLab instance. |
+| [Geo](geo.md)                                                                                      | Tasks for GitLab Geo deployments. |
 | [General maintenance](maintenance.md)                                                                      | General maintenance and self-check tasks. |
 | [GitHub import](github_import.md)                                                                          | Retrieve and import repositories from GitHub. |
 | [Import large project exports](project_import_export.md#import-large-projects)                             | Import large GitLab [project exports](../../user/project/settings/import_export.md). |
