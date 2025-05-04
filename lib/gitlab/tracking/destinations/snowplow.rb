@@ -90,7 +90,19 @@ module Gitlab
         end
 
         def app_id
-          Gitlab::CurrentSettings.snowplow_app_id
+          if Gitlab::CurrentSettings.snowplow_enabled?
+            Gitlab::CurrentSettings.snowplow_app_id
+          else
+            product_usage_event_app_id
+          end
+        end
+
+        def product_usage_event_app_id
+          if ::Gitlab::CurrentSettings.gitlab_dedicated_instance?
+            'gitlab_dedicated'
+          else
+            'gitlab_sm'
+          end
         end
 
         def protocol
