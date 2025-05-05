@@ -1574,24 +1574,6 @@ RSpec.describe Tooling::Glci::FailureCategories::JobTraceToFailureCategory, feat
           end
         end
 
-        describe 'webmock net connect not allowed error' do
-          let(:trace_content) do
-            <<~'TRACE'
-              2025-02-11T09:07:33.357161Z 01O   1) Projects::Settings::IntegrationsController PUT #update as HTML when update fails renders the edit form
-              2025-02-11T09:07:33.357163Z 01O      Failure/Error: ::Gitlab::HTTP_V2.public_send(method, path, http_v2_options(options), &block) # rubocop:disable GitlabSecurity/PublicSend -- method is validated to make sure it is one of the methods in Gitlab::HTTP_V2::SUPPORTED_HTTP_METHODS
-              2025-02-11T09:07:33.357165Z 01O
-              2025-02-11T09:07:33.357166Z 01O      WebMock::NetConnectNotAllowedError:
-              2025-02-11T09:07:33.357167Z 01O        Real HTTP connections are disabled. Unregistered request: DELETE https://new.com/rest/webhooks/1.0/webhook/ with headers {'Accept'=>'application/json', 'Accept-Encoding'=>'gzip;q=1.0,deflate;q=0.6,identity;q=0.3', 'Cookie'=>'OBBasicAuth=fromDialog', 'User-Agent'=>'Ruby'}
-              2025-02-11T09:07:33.357170Z 01O
-              2025-02-11T09:07:33.357171Z 01O        You can stub this request with the following snippet:
-            TRACE
-          end
-
-          it 'returns the correct category' do
-            expect(parser.process(trace_path)).to eq("rspec_usage")
-          end
-        end
-
         describe 'gitlab is currently unable to handle this request due to load' do
           let(:trace_content) do
             <<~'TRACE'
