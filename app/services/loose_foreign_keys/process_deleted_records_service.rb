@@ -10,10 +10,21 @@ module LooseForeignKeys
       @logger = logger
     end
 
+    def connection_gitlab_schemas
+      @schemas_for_connection ||= Gitlab::Database.gitlab_schemas_for_connection(connection)
+    end
+
     def execute
       raised_error = false
       tracked_tables.cycle do |table|
         records = load_batch_for_table(table)
+
+        table_schema = Gitlab::Database::GitlabSchema.table_schema(table)
+
+        unless connection_gitlab_schemas.include?(table_schema)
+          tracked_tables.delete(table)
+          next
+        end
 
         if records.empty?
           tracked_tables.delete(table)
