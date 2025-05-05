@@ -32,6 +32,8 @@ class Projects::CycleAnalyticsController < Projects::ApplicationController
     if project.licensed_feature_available?(:cycle_analytics_for_projects)
       push_licensed_feature(:cycle_analytics_for_projects)
     end
+
+    push_frontend_feature_flag(:vsa_stage_time_scatter_chart, project.group)
   end
 
   def show
