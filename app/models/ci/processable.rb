@@ -46,6 +46,10 @@ module Ci
       )
     end
 
+    scope :with_clearable_data_on_archive, -> do
+      joins(:metadata).where.not(Ci::BuildMetadata.quoted_table_name => { config_options: nil, config_variables: nil })
+    end
+
     state_machine :status do
       event :enqueue do
         transition [:created, :skipped, :manual, :scheduled] => :waiting_for_resource, if: :with_resource_group?

@@ -1,0 +1,10 @@
+---
+name: ci_clear_archived_pipeline_data_high
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/538031
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190279
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/539355
+milestone: '18.0'
+group: group::ci platform
+type: ops
+default_enabled: false
