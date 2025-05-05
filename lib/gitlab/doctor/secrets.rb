@@ -58,10 +58,17 @@ module Gitlab
         models_with_attributes.each do |model, attributes|
           failures_per_row = Hash.new { |h, k| h[k] = [] }
 
+          encryped_column_names = attributes.map do |name|
+            model.attr_encrypted_attributes.to_h.dig(name, :attribute) || "#{name}_encrypted"
+          end
+
           with_skipped_callbacks_for(model) do
-            model.find_each do |data|
-              attributes.each do |att|
-                failures_per_row[data.id] << att unless valid_attribute?(data, att)
+            model.each_batch do |batch|
+              encryped_column_names.map { |name| batch.where.not(name => nil) }
+                .reduce(:or).each do |entry|
+                  attributes.each do |att|
+                    failures_per_row[entry.id] << att unless valid_attribute?(data, att)
+                  end
               end
             end
           end
