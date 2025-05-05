@@ -1184,6 +1184,19 @@ class ApplicationSetting < ApplicationRecord
     session_expire_from_init? && Feature.enabled?(:session_expire_from_init, :instance)
   end
 
+  def allow_bypass_placeholder_confirmation_enabled?(reassigning_user = nil, check_admin_mode: true)
+    return false unless reassigning_user
+
+    # rubocop:disable Cop/UserAdmin -- Make sure reassigning user can have admin privileges if calling context doesn't have access to user session
+    reassigning_user_is_admin = check_admin_mode ? reassigning_user.can_admin_all_resources? : reassigning_user.admin?
+    # rubocop:enable Cop/UserAdmin
+
+    allow_bypass_placeholder_confirmation &&
+      reassigning_user_is_admin &&
+      Gitlab.config.gitlab.impersonation_enabled &&
+      Feature.enabled?(:importer_user_mapping_allow_bypass_of_confirmation, reassigning_user)
+  end
+
   private
 
   def parsed_grafana_url

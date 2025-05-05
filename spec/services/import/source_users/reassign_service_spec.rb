@@ -15,8 +15,9 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       import_source_user.namespace.add_owner(user)
     end
 
-    context 'when reassignment is successful' do
-      it 'returns success' do
+    shared_examples 'a success response' do
+      it 'returns success', :aggregate_failures do
+        expect(Import::ReassignPlaceholderUserRecordsWorker).not_to receive(:perform_async)
         expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
         expect { result }
           .to trigger_internal_events('propose_placeholder_user_reassignment')
@@ -26,7 +27,8 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
             additional_properties: {
               label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
               property: Gitlab::GlobalAnonymousId.user_id(assignee_user),
-              import_type: import_source_user.import_type
+              import_type: import_source_user.import_type,
+              reassign_to_user_state: assignee_user.state
             }
           )
 
@@ -35,6 +37,33 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
         expect(result.payload.reassign_to_user).to eq(assignee_user)
         expect(result.payload.reassigned_by_user).to eq(current_user)
         expect(result.payload.awaiting_approval?).to eq(true)
+      end
+    end
+
+    shared_examples 'a success response that bypasses user confirmation' do
+      it 'returns success', :aggregate_failures do
+        expect(Import::ReassignPlaceholderUserRecordsWorker).to receive(:perform_async).with(import_source_user.id)
+        # TODO: New notification needed
+        # expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
+        # TODO: New event needed
+        # expect { result }
+        #   .to trigger_internal_events('propose_placeholder_user_reassignment')
+        #   .with(
+        #     namespace: import_source_user.namespace,
+        #     user: current_user,
+        #     additional_properties: {
+        #       label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
+        #       property: Gitlab::GlobalAnonymousId.user_id(assignee_user),
+        #       import_type: import_source_user.import_type,
+        #       reassign_to_user_state: assignee_user.state
+        #     }
+        #   )
+
+        expect(result).to be_success
+        expect(result.payload.reload).to eq(import_source_user)
+        expect(result.payload.reassign_to_user).to eq(assignee_user)
+        expect(result.payload.reassigned_by_user).to eq(current_user)
+        expect(result.payload.reassignment_in_progress?).to eq(true)
       end
     end
 
@@ -47,6 +76,10 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       end
     end
 
+    context 'when the reassigned by and reassigning user are valid' do
+      it_behaves_like 'a success response'
+    end
+
     context 'when current user does not have permission' do
       let(:current_user) { create(:user) }
 
@@ -56,6 +89,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
 
     context 'when import source user does not have an reassignable status' do
       before do
+        allow(current_user).to receive(:can?).and_call_original
         allow(current_user).to receive(:can?).with(:admin_import_source_user, import_source_user).and_return(true)
         allow(import_source_user).to receive(:reassignable_status?).and_return(false)
       end
@@ -68,36 +102,28 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       let(:assignee_user) { nil }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign active users with regular or auditor access only.')
     end
 
     context 'when assignee user is not a human' do
       let(:assignee_user) { create(:user, :bot) }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign active users with regular or auditor access only.')
     end
 
     context 'when assignee user is not active' do
       let(:assignee_user) { create(:user, :deactivated) }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign active users with regular or auditor access only.')
     end
 
     context 'when assignee user is an admin' do
       let(:assignee_user) { create(:user, :admin) }
 
       it_behaves_like 'an error response', 'invalid assignee',
-        error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
-          'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+        error: s_('UserMapping|You can assign active users with regular or auditor access only.')
     end
 
     context 'when allow_contribution_mapping_to_admins setting is enabled' do
@@ -109,33 +135,69 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
         let(:assignee_user) { create(:user, :deactivated) }
 
         it_behaves_like 'an error response', 'invalid assignee',
-          error: s_('UserMapping|You can assign users with regular, auditor, or administrator access only.')
+          error: s_('UserMapping|You can assign active users with regular, auditor, or administrator access only.')
       end
 
       context 'and the assignee user is an admin' do
         let(:assignee_user) { create(:user, :admin) }
 
-        it 'assigns the user' do
-          expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
-          expect { result }
-          .to trigger_internal_events('propose_placeholder_user_reassignment')
-          .with(
-            namespace: import_source_user.namespace,
-            user: current_user,
-            additional_properties: {
-              label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
-              property: Gitlab::GlobalAnonymousId.user_id(assignee_user),
-              import_type: import_source_user.import_type
-            }
-          )
+        it_behaves_like 'a success response'
+      end
 
-          expect(result).to be_success
+      context 'and allow_bypass_placeholder_confirmation is enabled' do
+        before do
+          allow(Gitlab::CurrentSettings).to receive(:allow_bypass_placeholder_confirmation_enabled?).and_call_original
+          allow(Gitlab::CurrentSettings).to receive(
+            :allow_bypass_placeholder_confirmation_enabled?
+          ).with(current_user).and_return(true)
+          allow(Gitlab::CurrentSettings).to receive(
+            :allow_bypass_placeholder_confirmation_enabled?
+          ).with(current_user, check_admin_mode: false).and_return(true)
         end
+
+        context 'and the assignee user is an admin' do
+          let(:assignee_user) { create(:user, :admin) }
+
+          it_behaves_like 'a success response that bypasses user confirmation'
+        end
+
+        context 'and assignee user is not a human' do
+          let(:assignee_user) { create(:user, :bot) }
+
+          it_behaves_like 'an error response', 'invalid assignee',
+            error: s_('UserMapping|You can assign users with regular, auditor, or administrator access only.')
+        end
+      end
+    end
+
+    context 'when allow_bypass_placeholder_confirmation is enabled' do
+      before do
+        allow(Gitlab::CurrentSettings).to receive(:allow_bypass_placeholder_confirmation_enabled?).and_call_original
+        allow(Gitlab::CurrentSettings).to receive(
+          :allow_bypass_placeholder_confirmation_enabled?
+        ).with(current_user).and_return(true)
+        allow(Gitlab::CurrentSettings).to receive(
+          :allow_bypass_placeholder_confirmation_enabled?
+        ).with(current_user, check_admin_mode: false).and_return(true)
+      end
+
+      context 'and the assignee user is blocked' do
+        let(:assignee_user) { create(:user, :blocked) }
+
+        it_behaves_like 'a success response that bypasses user confirmation'
+      end
+
+      context 'and the assignee user is an admin' do
+        let(:assignee_user) { create(:user, :admin) }
+
+        it_behaves_like 'an error response', 'invalid assignee',
+          error: s_('UserMapping|You can assign users with regular or auditor access only.')
       end
     end
 
     context 'when an error occurs' do
       before do
+        allow(import_source_user).to receive(:reassign_without_confirmation).and_return(false)
         allow(import_source_user).to receive(:reassign).and_return(false)
         allow(import_source_user).to receive(:errors).and_return(instance_double(ActiveModel::Errors,
           full_messages: ['Error']))
@@ -152,7 +214,8 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
             additional_properties: {
               label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
               property: Gitlab::GlobalAnonymousId.user_id(assignee_user),
-              import_type: import_source_user.import_type
+              import_type: import_source_user.import_type,
+              reassign_to_user_state: assignee_user.state
             }
           )
       end

@@ -78,6 +78,10 @@ module Import
         transition REASSIGNABLE_STATUSES => :awaiting_approval
       end
 
+      event :reassign_without_confirmation do
+        transition REASSIGNABLE_STATUSES => :reassignment_in_progress
+      end
+
       event :cancel_reassignment do
         transition CANCELABLE_STATUSES => :pending_reassignment
       end

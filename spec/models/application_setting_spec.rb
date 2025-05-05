@@ -2206,4 +2206,118 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   describe '#ci_delete_pipelines_in_seconds_limit_human_readable_long' do
     it { expect(setting.ci_delete_pipelines_in_seconds_limit_human_readable_long).to eq('1 year') }
   end
+
+  describe 'allow_bypass_placeholder_confirmation_enabled' do
+    before do
+      stub_config_setting(impersonation_enabled: false)
+    end
+
+    context 'when allow_bypass_placeholder_confirmation setting is enabled' do
+      before do
+        setting.update!(allow_bypass_placeholder_confirmation: true)
+      end
+
+      context 'and no user is given' do
+        it 'returns false' do
+          expect(setting.allow_bypass_placeholder_confirmation_enabled?).to be(false)
+        end
+      end
+
+      context 'and the reassigning user is not an admin' do
+        let_it_be(:reassigning_user) { create(:user) }
+
+        it 'returns false' do
+          expect(setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user)).to be(false)
+        end
+
+        context 'and admin mode check is skipped' do
+          it 'returns false' do
+            expect(
+              setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user, check_admin_mode: false)
+            ).to be(false)
+          end
+        end
+      end
+
+      context 'and the reassigning user is an admin' do
+        let_it_be(:reassigning_user) { create(:user, :admin) }
+
+        context 'and admin mode is enabled', :enable_admin_mode do
+          it 'returns false' do
+            expect(setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user)).to be(false)
+          end
+
+          context 'and impersonation is enabled' do
+            before do
+              stub_config_setting(impersonation_enabled: true)
+            end
+
+            it 'returns true' do
+              expect(setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user)).to be(true)
+            end
+
+            context 'and the importer_user_mapping_allow_bypass_of_confirmation feature flag is disabled' do
+              before do
+                stub_feature_flags(importer_user_mapping_allow_bypass_of_confirmation: false)
+              end
+
+              it 'returns false' do
+                expect(setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user)).to be(false)
+              end
+            end
+          end
+        end
+
+        context 'and admin mode is disabled' do
+          it 'returns false' do
+            expect(setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user)).to be(false)
+          end
+        end
+
+        context 'and admin mode check is skipped' do
+          it 'returns false' do
+            expect(
+              setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user, check_admin_mode: false)
+            ).to be(false)
+          end
+
+          context 'and impersonation is enabled' do
+            before do
+              stub_config_setting(impersonation_enabled: true)
+            end
+
+            it 'returns true' do
+              expect(
+                setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user, check_admin_mode: false)
+              ).to be(true)
+            end
+
+            context 'and the importer_user_mapping_allow_bypass_of_confirmation feature flag is disabled' do
+              before do
+                stub_feature_flags(importer_user_mapping_allow_bypass_of_confirmation: false)
+              end
+
+              it 'returns false' do
+                expect(
+                  setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user, check_admin_mode: false)
+                ).to be(false)
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when allow_bypass_placeholder_confirmation application setting is disabled', :enable_admin_mode do
+      let_it_be(:reassigning_user) { create(:user, :admin) }
+
+      before do
+        stub_config_setting(impersonation_enabled: true)
+      end
+
+      it 'returns false' do
+        expect(setting.allow_bypass_placeholder_confirmation_enabled?(reassigning_user)).to be(false)
+      end
+    end
+  end
 end
