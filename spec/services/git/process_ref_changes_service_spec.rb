@@ -135,9 +135,10 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           allow(Gitlab::Git::Commit).to receive(:between) { [] }
         end
 
-        context 'when git_push_create_all_pipelines is disabled' do
-          before do
-            stub_feature_flags(git_push_create_all_pipelines: false)
+        context 'with a git_push_pipeline_limit value that has not reached the limit' do
+          it 'creates all pipelines' do
+            # We don't run a pipeline for a deletion
+            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
           end
 
           it 'creates pipeline for branches and tags' do
@@ -154,17 +155,6 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
               hash_including("class" => "Gitlab::Ci::Pipeline::CommandLogger")
             ).twice
 
-            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
-          end
-        end
-
-        context 'when git_push_create_all_pipelines is enabled' do
-          before do
-            stub_feature_flags(git_push_create_all_pipelines: true)
-          end
-
-          it 'creates all pipelines' do
-            # We don't run a pipeline for a deletion
             expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
           end
         end
@@ -313,10 +303,6 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
       end
 
       context 'when git_push_pipeline_limit is reached' do
-        before do
-          stub_feature_flags(git_push_create_all_pipelines: true)
-        end
-
         it 'logs a warning' do
           allow(Gitlab::AppJsonLogger).to receive(:info).and_call_original
 
