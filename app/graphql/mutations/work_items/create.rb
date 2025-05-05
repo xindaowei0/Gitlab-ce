@@ -87,7 +87,7 @@ module Mutations
       def resolve(project_path: nil, namespace_path: nil, **attributes)
         container_path = project_path || namespace_path
         container = authorized_find!(container_path)
-        params = params_with_work_item_type(attributes).merge(author_id: current_user.id)
+        params = attributes.merge(author_id: current_user.id)
         params = params_with_resolve_discussion_params(params)
         type = params[:work_item_type]
         raise_resource_not_available_error! unless type
@@ -139,15 +139,6 @@ module Mutations
 
         attributes[:discussion_to_resolve] = discussion_attributes[:discussion_id]
         attributes[:merge_request_to_resolve_discussions_object] = noteable
-        attributes
-      end
-
-      def params_with_work_item_type(attributes)
-        work_item_type_id = attributes.delete(:work_item_type_id)&.model_id
-        work_item_type = ::WorkItems::Type.find_by_id_with_fallback(work_item_type_id)
-
-        attributes[:work_item_type] = work_item_type
-
         attributes
       end
 

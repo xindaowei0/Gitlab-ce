@@ -193,40 +193,6 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     it { is_expected.not_to allow_value('s' * 256).for(:icon_name) }
   end
 
-  describe '.find_by_id_with_fallback' do
-    let_it_be(:type1) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
-    end
-
-    let_it_be(:type2) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
-    end
-
-    let_it_be(:type3) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.id) }
-    end
-
-    subject { described_class.find_by_id_with_fallback(id_input) }
-
-    context 'when fetching by id' do
-      let(:id_input) { type1.id }
-
-      it { is_expected.to eq(type1) }
-    end
-
-    context 'when fetching by old_id' do
-      let(:id_input) { type1.old_id }
-
-      it { is_expected.to eq(type1) }
-    end
-
-    context 'when fetching by id but an old_id matches the value' do
-      let(:id_input) { type3.old_id }
-
-      it { is_expected.to eq(type2) }
-    end
-  end
-
   describe '.default_by_type' do
     let(:default_issue_type) { described_class.find_by(base_type: :issue) }
     let(:base_type) { :issue }

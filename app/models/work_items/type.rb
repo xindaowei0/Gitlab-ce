@@ -98,13 +98,6 @@ module WorkItems
       where(id: ids).or(where(old_id: ids))
     }
 
-    def self.find_by_id_with_fallback(id)
-      results = with_id_and_fallback(id)
-      return results.first if results.to_a.size <= 1 # Using to_a to avoid an additional query. Loads the relationship.
-
-      results.find { |type| type.id == id }
-    end
-
     def self.default_by_type(type)
       found_type = find_by(base_type: type)
       return found_type if found_type || !WorkItems::Type.base_types.key?(type.to_s)
