@@ -1,5 +1,5 @@
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import axios from '~/lib/utils/axios_utils';
 import AutocompleteHelper, {
   defaultSorter,
   customSorter,
@@ -99,6 +99,21 @@ describe('createDataSource', () => {
         { name: 'bcd', description: 'wxy' },
         { name: 'abc', description: 'xyz' },
       ]);
+    });
+
+    describe('if filterOnBackend: true', () => {
+      it('fetches data from source, passing a `search` param', async () => {
+        const dataSource = createDataSource({
+          ...dataSourceParams,
+          filterOnBackend: true,
+        });
+
+        const results = await dataSource.search('bcd');
+        expect(mock.history.get[0].params).toEqual({ search: 'bcd' });
+
+        // results are still filtered out on frontend, on top of backend filtering
+        expect(results).toEqual([{ name: 'bcd', description: 'wxy' }]);
+      });
     });
   });
 
@@ -313,15 +328,5 @@ describe('AutocompleteHelper', () => {
     results = await dataSource.search('');
 
     expect(results.map(({ username }) => username)).toMatchSnapshot();
-  });
-
-  describe('if filterOnBackend: true', () => {
-    it('fetches data passing a `search` param', async () => {
-      const dataSource = autocompleteHelper.getDataSource('user', { filterOnBackend: true });
-
-      await dataSource.search('bcd');
-
-      expect(mock.history.get[0].params).toEqual({ search: 'bcd' });
-    });
   });
 });

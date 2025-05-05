@@ -26,33 +26,26 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
   describe '#execute' do
     let(:admin) { create(:admin) }
 
-    let_it_be(:guest) { create(:user) }
     let_it_be(:maintainer) { create(:user) }
     let_it_be(:developer) { create(:user) }
     let_it_be(:owner) { create(:user) }
 
-    before do
-      stub_container_registry_config(enabled: false)
-    end
-
     context 'when changing restrict_user_defined_variables' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:current_user_role, :project_minimum_role, :from_value, :to_value, :expected_value, :expected_role, :status) do
-        :owner      | :developer  | true  | false | false | :developer  | :success
-        :owner      | :maintainer | true  | false | false | :developer  | :success
-        :owner      | :developer  | false | true  | true  | :maintainer | :success
-        :owner      | :maintainer | false | true  | true  | :maintainer | :success
-        :maintainer | :developer  | true  | false | false | :developer  | :success
-        :maintainer | :maintainer | true  | false | false | :developer  | :success
-        :maintainer | :owner      | true  | false | true  | :owner      | :api_error
-        :maintainer | :owner      | false | true  | true  | :owner      | :success
-        :maintainer | :owner      | true  | true  | true  | :owner      | :success
-        :developer  | :owner      | true  | false | true  | :owner      | :api_error
-        :developer  | :developer  | true  | false | false | :developer  | :success
-        :developer  | :maintainer | true  | false | true  | :maintainer | :api_error
-        :developer  | :maintainer | false | true  | false | :developer  | :api_error
-        :guest      | :developer  | false | true  | false | :developer  | :api_error
+      where(:current_user_role, :project_minimum_role, :from_value, :to_value, :status) do
+        :owner      | :developer  | true  | false | :success
+        :owner      | :maintainer | true  | false | :success
+        :owner      | :developer  | false | true  | :success
+        :owner      | :maintainer | false | true  | :success
+        :maintainer | :developer  | true  | false | :success
+        :maintainer | :maintainer | true  | false | :success
+        :maintainer | :owner      | true  | false | :api_error
+        :maintainer | :owner      | false | true  | :api_error
+        :maintainer | :owner      | true  | true  | :success
+        :developer  | :owner      | true  | false | :api_error
+        :developer  | :developer  | true  | false | :api_error
+        :developer  | :maintainer | true  | false | :api_error
       end
 
       with_them do
@@ -62,21 +55,16 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_maintainer(maintainer)
           project.add_developer(developer)
           project.add_owner(owner)
-          project.add_guest(guest)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = project_minimum_role
-          ci_cd_settings[:restrict_user_defined_variables] = from_value
+          ci_cd_settings.pipeline_variables_minimum_override_role = project_minimum_role
+          ci_cd_settings.restrict_user_defined_variables = from_value
           ci_cd_settings.save!
         end
 
         it 'allows/disallows to change restrict_user_defined_variables' do
           result = update_project(project, current_user, restrict_user_defined_variables: to_value)
           expect(result[:status]).to eq(status)
-
-          project.reload
-          expect(project.restrict_user_defined_variables).to eq(expected_value)
-          expect(project.ci_pipeline_variables_minimum_override_role).to eq(expected_role.to_s)
         end
       end
     end
@@ -94,7 +82,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         :maintainer | true  | :developer  | :maintainer | :success
         :maintainer | true  | :maintainer | :owner      | :api_error
         :owner      | false | :owner      | :maintainer | :success
-        :maintainer | false | :owner      | :developer  | :success
+        :maintainer | false | :owner      | :developer  | :api_error
         :maintainer | false | :maintainer | :owner      | :api_error
       end
 
@@ -107,56 +95,14 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_owner(owner)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = from_value
-          ci_cd_settings[:restrict_user_defined_variables] = restrict_user_defined_variables
+          ci_cd_settings.pipeline_variables_minimum_override_role = from_value
+          ci_cd_settings.restrict_user_defined_variables = restrict_user_defined_variables
           ci_cd_settings.save!
         end
 
         it 'allows/disallows to change ci_pipeline_variables_minimum_override_role' do
           result = update_project(project, current_user, ci_pipeline_variables_minimum_override_role: to_value.to_s)
           expect(result[:status]).to eq(status)
-        end
-      end
-
-      context 'when changing both restrict_user_defined_variables and ci_pipeline_variables_minimum_override_role' do
-        using RSpec::Parameterized::TableSyntax
-
-        where(:current_user_role, :from_restrict, :to_restrict, :from_role, :to_role, :expected_restrict, :expected_role, :status) do
-          :owner      | true  | false | :owner      | :developer  | false | :developer  | :success
-          :owner      | true  | false | :owner      | :maintainer | false | :developer  | :success
-          :owner      | false | true  | :developer  | :maintainer | true  | :maintainer | :success
-          :owner      | false | true  | :maintainer | :developer  | false | :developer  | :success
-          :maintainer | true  | false | :owner      | :developer  | true  | :owner      | :api_error
-          :maintainer | false | true  | :developer  | :maintainer | true  | :maintainer | :success
-          :maintainer | false | true  | :maintainer | :developer  | false | :developer  | :success
-          :developer  | true  | false | :maintainer | :owner      | true  | :maintainer | :api_error
-          :developer  | false | true  | :owner      | :maintainer | false | :developer  | :api_error
-        end
-
-        with_them do
-          let(:current_user) { public_send(current_user_role) }
-
-          before do
-            project.add_maintainer(maintainer)
-            project.add_developer(developer)
-            project.add_owner(owner)
-
-            ci_cd_settings = project.ci_cd_settings
-            ci_cd_settings[:pipeline_variables_minimum_override_role] = from_role
-            ci_cd_settings[:restrict_user_defined_variables] = from_restrict
-            ci_cd_settings.save!
-          end
-
-          it 'allows/disallows changes to both settings' do
-            result = update_project(project, current_user,
-              restrict_user_defined_variables: to_restrict,
-              ci_pipeline_variables_minimum_override_role: to_role.to_s)
-            expect(result[:status]).to eq(status)
-
-            project.reload
-            expect(project.restrict_user_defined_variables).to eq(expected_restrict)
-            expect(project.ci_pipeline_variables_minimum_override_role).to eq(expected_role.to_s)
-          end
         end
       end
     end
@@ -619,7 +565,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         end
 
         def stub_rename_base_repository_in_registry(dry_run:, result: nil)
-          options = { name: new_name, project: project }
+          options = { name: new_name }
           options[:dry_run] = true if dry_run
 
           allow(ContainerRegistry::GitlabApiClient)
@@ -629,7 +575,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         end
 
         def expect_rename_of_base_repository_in_registry(dry_run:, path: nil)
-          options = { name: new_name, project: project }
+          options = { name: new_name }
           options[:dry_run] = true if dry_run
 
           expect(ContainerRegistry::GitlabApiClient)

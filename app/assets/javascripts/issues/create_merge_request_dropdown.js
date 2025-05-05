@@ -497,7 +497,7 @@ export default class CreateMergeRequestDropdown {
   removeMessage(target) {
     const { input, message } = this.getTargetData(target);
     const inputClasses = ['gl-field-error-outline', 'gl-field-success-outline'];
-    const messageClasses = ['gl-text-subtle', 'gl-text-danger', 'gl-text-success'];
+    const messageClasses = ['gl-text-subtle', 'gl-text-red-500', 'gl-text-success'];
 
     inputClasses.forEach((cssClass) => input.classList.remove(cssClass));
     messageClasses.forEach((cssClass) => message.classList.remove(cssClass));
@@ -507,7 +507,7 @@ export default class CreateMergeRequestDropdown {
   setUnavailableButtonState(isLoading = true) {
     if (isLoading) {
       this.unavailableButtonSpinner.classList.remove('gl-hidden');
-      this.unavailableButtonText.textContent = __('Checking branch availability…');
+      this.unavailableButtonText.textContent = __('Checking branch availability...');
     } else {
       this.unavailableButtonSpinner.classList.add('gl-hidden');
       this.unavailableButtonText.textContent = __('New branch unavailable');
@@ -541,7 +541,7 @@ export default class CreateMergeRequestDropdown {
 
     this.removeMessage(target);
     input.classList.add('gl-field-error-outline');
-    message.classList.add('gl-text-danger');
+    message.classList.add('gl-text-red-500');
     message.textContent = text;
     message.style.display = 'inline-block';
   }

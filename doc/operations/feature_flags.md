@@ -2,7 +2,6 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Create and maintain a custom feature flag for your GitLab application.
 title: Feature flags
 ---
 
@@ -18,14 +17,19 @@ You can toggle a feature on and off to subsets of users, helping you achieve Con
 Feature flags help reduce risk, allowing you to do controlled testing, and separate feature
 delivery from customer launch.
 
-A [complete list of feature flags](../user/feature_flags.md) in GitLab is also available.
-
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an example of feature flags in action, see [Eliminating risk with feature flags](https://www.youtube.com/watch?v=U9WqoK9froI).
 <!-- Video published on 2024-02-01 -->
 
 For a click-through demo, see [Feature Flags](https://tech-marketing.gitlab.io/static-demos/feature-flags/feature-flags-html.html).
 <!-- Demo published on 2023-07-13 -->
+
+{{< alert type="note" >}}
+
+To contribute to the development of the GitLab product, view
+[this feature flag content](../development/feature_flags/_index.md) instead.
+
+{{< /alert >}}
 
 ## How it works
 
@@ -278,7 +282,7 @@ With the Unleash client, developers can define, in the application code, the def
 Each feature flag evaluation can express the desired outcome if the flag isn't present in the
 provided configuration file.
 
-Unleash currently [offers many SDKs for various languages and frameworks](https://github.com/Unleash/unleash#unleash-sdks).
+Unleash currently [offers many SDKs for various languages and frameworks](https://github.com/Unleash/unleash#client-implementations).
 
 ### Feature flags API information
 

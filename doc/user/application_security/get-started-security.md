@@ -1,6 +1,6 @@
 ---
-stage: Application Security Testing
-group: Secret Detection
+stage: DevSecOps
+group: Technical writing
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Get started securing your application
 ---
@@ -71,7 +71,7 @@ even if the vulnerability already exists on the default branch.
 For more information, see:
 
 - [Enable Secret Detection](secret_detection/pipeline/_index.md#enable-the-analyzer)
-- [Secret Detection settings](secret_detection/pipeline/configure.md)
+- [Secret Detection settings](secret_detection/pipeline/_index.md#configuration)
 - [Enable Dependency Scanning](dependency_scanning/_index.md#configuration)
 - [Dependency Scanning settings](dependency_scanning/_index.md#available-cicd-variables)
 
@@ -146,4 +146,4 @@ For more information, see:
 - [DAST](dast/_index.md)
 - [Fuzz testing](coverage_fuzzing/_index.md)
 - [Web API fuzzing](api_fuzzing/_index.md)
-- [Review apps](../../ci/review_apps/_index.md)
+- [Review apps](../../development/testing_guide/review_apps.md)

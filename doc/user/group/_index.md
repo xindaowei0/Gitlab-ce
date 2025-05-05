@@ -75,7 +75,7 @@ For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
 [Security Dashboard and Center](../application_security/security_dashboard/_index.md),
-[Vulnerability report](../application_security/vulnerability_report/_index.md),
+[Vulnerability Report](../application_security/vulnerability_report/_index.md),
 [compliance center](../compliance/compliance_center/_index.md), and
 [value stream analytics](value_stream_analytics/_index.md).
 
@@ -235,7 +235,6 @@ To leave a group:
 {{< history >}}
 
 - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
@@ -256,7 +255,7 @@ You can also delete a group from the groups dashboard:
 1. In the **Delete group** section, select **Delete group**.
 1. On the confirmation dialog, type the group name and select **Confirm**.
 
-This action adds a background job to mark a group for deletion. By default, the job schedules the deletion seven days in the future. You can modify this retention period through the [instance settings](../../administration/settings/visibility_and_access_controls.md#deletion-protection).
+On GitLab [Premium](https://about.gitlab.com/pricing/premium/) and [Ultimate](https://about.gitlab.com/pricing/ultimate/), this action adds a background job to mark a group for deletion. By default, the job schedules the deletion seven days in the future. You can modify this retention period through the [instance settings](../../administration/settings/visibility_and_access_controls.md#deletion-protection).
 
 If the user who scheduled the group deletion loses access to the group (for example, by leaving the group, having their role downgraded, or being banned from the group) before the deletion occurs,
 the deletion job will instead restore and unarchive the group, so the group will no longer be scheduled for deletion.
@@ -269,6 +268,13 @@ the deletion job will instead restore and unarchive the group, so the group will
 
 ### View groups pending deletion
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
 To view a list of the subgroups that are pending deletion in a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
@@ -278,10 +284,16 @@ Groups that are marked for deletion are labeled **Pending deletion**.
 
 ## Delete a group immediately
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
 {{< history >}}
 
 - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
@@ -303,6 +315,13 @@ To immediately delete a group marked for deletion:
 This action deletes the group, its subgroups, projects, and all related resources, including issues and merge requests.
 
 ## Restore a group
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
 
 To restore a group that is marked for deletion:
 
@@ -423,7 +442,7 @@ Prerequisites:
    - Has a GitLab account, enter the user's username.
    - Doesn't have a GitLab account, enter the user's email address.
 
-1. Select a [default role](../permissions.md) or [custom role](../custom_roles/_index.md).
+1. Select a [default role](../permissions.md) or [custom role](../custom_roles.md).
 1. Optional. For **Access expiration date**, enter or select a date.
    From that date onward, the user can no longer access the project.
 
@@ -503,12 +522,12 @@ By default, users with at least the:
 - Maintainer role can fork projects into a group. This default prevents users with the Developer role from forking projects that
   contain protected branches and cannot be changed.
 
-To specify which roles can create projects in a group:
+To change the role that can create projects under a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
-1. From **Minimum role required to create projects**, select an option.
+1. From **Roles allowed to create projects**, select an option.
 1. Select **Save changes**.
 
-For more information about changing this setting globally, see [default minimum role required to create projects](../../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects).
+To change this setting globally, see [Default project creation protection](../../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects).

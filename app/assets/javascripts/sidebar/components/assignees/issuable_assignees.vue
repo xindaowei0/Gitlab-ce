@@ -52,11 +52,12 @@ export default {
         <span class="gl-ml-2">-</span>
         <gl-button
           data-testid="assign-yourself"
-          class="gl-ml-2 !gl-text-inherit hover:!gl-text-link"
+          category="tertiary"
           variant="link"
+          class="gl-ml-2"
           @click="$emit('assign-self')"
         >
-          {{ __('assign yourself') }}
+          <span class="gl-text-subtle hover:gl-text-blue-800">{{ __('assign yourself') }}</span>
         </gl-button>
       </template>
     </div>

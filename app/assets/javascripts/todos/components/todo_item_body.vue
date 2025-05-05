@@ -19,7 +19,6 @@ import {
   TODO_ACTION_TYPE_UNMERGEABLE,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRED,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON,
-  DUO_ACCESS_GRANTED_ACTIONS,
 } from '../constants';
 
 export default {
@@ -59,12 +58,8 @@ export default {
         this.todo.action !== TODO_ACTION_TYPE_MERGE_TRAIN_REMOVED &&
         this.todo.action !== TODO_ACTION_TYPE_UNMERGEABLE &&
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRED &&
-        this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON &&
-        !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action)
+        this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON
       );
-    },
-    showAvatarOnNote() {
-      return !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action);
     },
     author() {
       if (this.isHiddenBySaml) {
@@ -121,7 +116,7 @@ export default {
         this.todo.action === TODO_ACTION_TYPE_APPROVAL_REQUIRED ||
         this.todo.action === TODO_ACTION_TYPE_ADDED_APPROVER
       ) {
-        name = s__('Todos|created a merge request you can approve');
+        name = sprintf(s__('Todos|set %{who} as an approver'), { who: this.actionSubject });
       }
 
       if (this.todo.action === TODO_ACTION_TYPE_UNMERGEABLE) {
@@ -157,12 +152,6 @@ export default {
         name = s__('Todos|Your SSH key is expiring soon');
       }
 
-      if (DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action)) {
-        name = s__(
-          'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
-        );
-      }
-
       if (!name) {
         Sentry.captureException(
           new Error(`Encountered unknown TODO_ACTION_TYPE ${this.todo.action}`),
@@ -181,7 +170,7 @@ export default {
 
 <template>
   <div class="gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
-    <div v-if="showAvatarOnNote" class="gl-mr-3 gl-hidden sm:gl-inline-block">
+    <div class="gl-mr-3 gl-hidden sm:gl-inline-block">
       <gl-avatar-link :href="author.webUrl" aria-hidden="true" tabindex="-1">
         <gl-avatar :size="24" :src="author.avatarUrl" role="none" />
       </gl-avatar-link>

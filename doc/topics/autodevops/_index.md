@@ -12,19 +12,17 @@ title: Auto DevOps
 
 {{< /details >}}
 
-Auto DevOps turns your code into production-ready applications without the usual configuration overhead.
-The entire DevOps lifecycle is pre-configured using industry best practices. Start with the defaults
-to ship quickly, then customize when you need more control. No complex configuration files or deep
-DevOps expertise is required.
+GitLab Auto DevOps is a collection of pre-configured features and integrations
+that work together to support your software delivery process.
 
-With Auto DevOps you get:
+Auto DevOps detects your programming language and uses [CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/ci/templates)
+to create and run default pipelines to build and test your application. Then, you can [configure deployments](requirements.md) to deploy your apps to staging
+and production, and set up [review apps](stages.md#auto-review-apps)
+to preview your changes per branch.
 
-- CI/CD pipelines that automatically detect your language and framework
-- Built-in security scanning to find vulnerabilities before they reach production
-- Code quality and performance testing on every commit
-- Ready-to-use review apps for previewing changes in a live environment
-- Quick deployments to Kubernetes clusters
-- Progressive deployment strategies that reduce risk and downtime
+You can use default settings to quickly ship your apps, and iterate and [customize](customize.md) later.
+
+You can also [manage Auto DevOps with APIs](customize.md#extend-auto-devops-with-the-api).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an introduction to Auto DevOps, watch [Auto DevOps](https://youtu.be/0Tc0YYBxqi4).
@@ -79,7 +77,7 @@ If you want to build, test, and deploy your app:
 Auto DevOps runs pipelines automatically only if a [`Dockerfile` or matching buildpack](stages.md#auto-build) exists.
 
 You can enable or disable Auto DevOps for a project or an entire group. Instance administrators
-can also [set Auto DevOps as the default](../../administration/settings/continuous_integration.md#configure-auto-devops-for-all-projects)
+can also [set Auto DevOps as the default](../../administration/settings/continuous_integration.md#auto-devops)
 for all projects in an instance.
 
 Before enabling Auto DevOps, consider [preparing it for deployment](requirements.md).
@@ -90,7 +88,7 @@ If you don't, Auto DevOps can build and test your app, but cannot deploy it.
 To use Auto DevOps for individual projects, you can enable it in a
 project-by-project basis. If you intend to use it for more projects,
 you can enable it for a [group](#per-group) or an
-[instance](../../administration/settings/continuous_integration.md#configure-auto-devops-for-all-projects).
+[instance](../../administration/settings/continuous_integration.md#auto-devops).
 This can save you the time of enabling it in each project.
 
 Prerequisites:

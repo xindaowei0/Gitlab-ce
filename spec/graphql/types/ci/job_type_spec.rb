@@ -89,32 +89,4 @@ RSpec.describe Types::Ci::JobType, feature_category: :continuous_integration do
       is_expected.to eq("/#{project.full_path}/-/jobs/#{build.id}/artifacts/browse")
     end
   end
-
-  describe '#triggered' do
-    subject { resolve_field(:triggered, build, current_user: user, object_type: described_class) }
-
-    let_it_be(:project) { create(:project) }
-    let_it_be(:user) { create(:user) }
-
-    context 'when not triggered' do
-      let_it_be(:pipeline) { create(:ci_empty_pipeline, project: project) }
-      let_it_be(:build) { create(:ci_build, pipeline: pipeline, project: project, user: user) }
-
-      it 'returns false' do
-        expect(build.pipeline).to receive(:trigger_id).and_call_original
-        is_expected.to be(false)
-      end
-    end
-
-    context 'when triggered' do
-      let_it_be(:trigger) { create(:ci_trigger, project: project) }
-      let_it_be(:pipeline) { create(:ci_empty_pipeline, trigger: trigger, project: project) }
-      let_it_be(:build) { create(:ci_build, pipeline: pipeline, project: project, user: user) }
-
-      it 'returns true' do
-        expect(build.pipeline).to receive(:trigger_id).and_call_original
-        is_expected.to be(true)
-      end
-    end
-  end
 end

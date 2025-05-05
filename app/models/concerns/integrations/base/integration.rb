@@ -41,7 +41,7 @@ module Integrations
       BASE_CLASSES = %w[].freeze
 
       BASE_ATTRIBUTES = %w[id instance project_id group_id created_at updated_at
-        encrypted_properties encrypted_properties_iv properties organization_id].freeze
+        encrypted_properties encrypted_properties_iv properties].freeze
 
       SECTION_TYPE_CONFIGURATION = 'configuration'
       SECTION_TYPE_CONNECTION = 'connection'
@@ -424,7 +424,7 @@ module Integrations
           @field_storage || :properties
         end
 
-        def build_help_page_url(url_path, help_text, options = {}, link_text: _("Learn More"))
+        def build_help_page_url(url_path, help_text, link_text = _("Learn More"), options = {})
           docs_link = ActionController::Base.helpers.link_to(
             '',
             Rails.application.routes.url_helpers.help_page_url(url_path, **options), # rubocop:disable Gitlab/DocumentationLinks/Link: -- existing code moved as is
@@ -454,8 +454,6 @@ module Integrations
         include Integrations::ResetSecretFields
         include FromUnion
         include EachBatch
-        include Gitlab::EncryptedAttribute
-
         extend SafeFormatHelper
         extend ::Gitlab::Utils::Override
 
@@ -464,7 +462,7 @@ module Integrations
 
         attr_encrypted :properties,
           mode: :per_attribute_iv,
-          key: :db_key_base_32,
+          key: Settings.attr_encrypted_db_key_base_32,
           algorithm: 'aes-256-gcm',
           marshal: true,
           marshaler: ::Gitlab::Json,
@@ -508,7 +506,6 @@ module Integrations
 
         belongs_to :project, inverse_of: :integrations
         belongs_to :group, inverse_of: :integrations
-        belongs_to :organization, class_name: 'Organizations::Organization', inverse_of: :integrations, optional: true
 
         validates :project_id, presence: true, unless: -> { instance_level? || group_level? }
         validates :group_id, presence: true, unless: -> { instance_level? || project_level? }
@@ -672,10 +669,9 @@ module Integrations
 
       def reencrypt_properties
         unless properties.nil? || properties.empty?
-          attr_encrypted_attributes = self.class.attr_encrypted_attributes[:properties]
-          key = dynamic_encryption_key_for_operation(attr_encrypted_attributes[:key])
-          iv = generate_iv(attr_encrypted_attributes[:algorithm])
-          ep = self.class.attr_encrypt(:properties, properties, { key: key, iv: iv })
+          alg = self.class.attr_encrypted_attributes[:properties][:algorithm]
+          iv = generate_iv(alg)
+          ep = self.class.attr_encrypt(:properties, properties, { iv: iv })
         end
 
         { 'encrypted_properties' => ep, 'encrypted_properties_iv' => iv }
@@ -768,11 +764,9 @@ module Integrations
         return if ::Gitlab::SilentMode.enabled?
         return unless active?
 
-        data = data.with_indifferent_access
-
         # Temporarily log when we return within this method to gather data for
         # https://gitlab.com/gitlab-org/gitlab/-/issues/382999
-        unless supported_events.include?(data[:object_kind].to_s)
+        unless supported_events.include?(data[:object_kind])
           log_info(
             'async_execute did nothing due to event not being supported',
             event: data[:object_kind]

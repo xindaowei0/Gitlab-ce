@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Supported Geo data types
@@ -19,60 +19,57 @@ To replicate data produced by these features with Geo, we use several strategies
 
 ## Data types
 
-We distinguish between the following different data types:
+We distinguish between three different data types:
 
 - [Git repositories](#git-repositories)
-- [Container repositories](#container-repositories)
 - [Blobs](#blobs)
-- [Databases](#databases)
+- [Database](#database)
 
 See the list below of each feature or component we replicate, its corresponding data type, replication, and
 verification methods:
 
-| Type                 | Feature / component                             | Replication method                           | Verification method           |
-|:---------------------|:------------------------------------------------|:---------------------------------------------|:------------------------------|
-| Database             | Application data in PostgreSQL                  | Native                                       | Native                        |
-| Database             | Redis                                           | Not applicable <sup>1</sup>                  | Not applicable                |
-| Database             | Elasticsearch                                   | Native                                       | Native                        |
-| Database             | SSH public keys                                 | PostgreSQL Replication                       | PostgreSQL Replication        |
-| Git                  | Project repository                              | Geo with Gitaly                              | Gitaly Checksum               |
-| Git                  | Project wiki repository                         | Geo with Gitaly                              | Gitaly Checksum               |
-| Git                  | Project designs repository                      | Geo with Gitaly                              | Gitaly Checksum               |
-| Git                  | Project Snippets                                | Geo with Gitaly                              | Gitaly Checksum               |
-| Git                  | Personal Snippets                               | Geo with Gitaly                              | Gitaly Checksum               |
-| Git                  | Group wiki repository                           | Geo with Gitaly                              | Gitaly Checksum               |
-| Blob                 | User uploads _(file system)_                    | Geo with API                                 | SHA256 checksum               |
-| Blob                 | User uploads _(object storage)_                 | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | LFS objects _(file system)_                     | Geo with API                                 | SHA256 checksum               |
-| Blob                 | LFS objects _(object storage)_                  | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | CI job artifacts _(file system)_                | Geo with API                                 | SHA256 checksum               |
-| Blob                 | CI job artifacts _(object storage)_             | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Archived CI build traces _(file system)_        | Geo with API                                 | _Not implemented_             |
-| Blob                 | Archived CI build traces _(object storage)_     | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Container registry _(file system)_              | Geo with API/Docker API                      | SHA256 checksum               |
-| Blob                 | Container registry _(object storage)_           | Geo with API/Managed/Docker API <sup>2</sup> | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Package registry _(file system)_                | Geo with API                                 | SHA256 checksum               |
-| Blob                 | Package registry _(object storage)_             | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Terraform Module Registry _(file system)_       | Geo with API                                 | SHA256 checksum               |
-| Blob                 | Terraform Module Registry _(object storage)_    | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Versioned Terraform State _(file system)_       | Geo with API                                 | SHA256 checksum               |
-| Blob                 | Versioned Terraform State _(object storage)_    | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | External merge request diffs _(file system)_    | Geo with API                                 | SHA256 checksum               |
-| Blob                 | External merge request diffs _(object storage)_ | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Pipeline artifacts _(file system)_              | Geo with API                                 | SHA256 checksum               |
-| Blob                 | Pipeline artifacts _(object storage)_           | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Pages _(file system)_                           | Geo with API                                 | SHA256 checksum               |
-| Blob                 | Pages _(object storage)_                        | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | CI Secure Files _(file system)_                 | Geo with API                                 | SHA256 checksum               |
-| Blob                 | CI Secure Files _(object storage)_              | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Incident Metric Images _(file system)_          | Geo with API/Managed                         | SHA256 checksum               |
-| Blob                 | Incident Metric Images _(object storage)_       | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Alert Metric Images _(file system)_             | Geo with API                                 | SHA256 checksum               |
-| Blob                 | Alert Metric Images _(object storage)_          | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Blob                 | Dependency Proxy Images _(file system)_         | Geo with API                                 | SHA256 checksum               |
-| Blob                 | Dependency Proxy Images _(object storage)_      | Geo with API/managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
-| Container Repository | Container registry _(file system)_              | Geo with API/Docker API                      | SHA256 checksum               |
-| Container Repository | Container registry _(object storage)_           | Geo with API/Managed/Docker API <sup>2</sup> | SHA256 checksum <sup>3</sup>  |
+| Type     | Feature / component                             | Replication method                           | Verification method           |
+|:---------|:------------------------------------------------|:---------------------------------------------|:------------------------------|
+| Database | Application data in PostgreSQL                  | Native                                       | Native                        |
+| Database | Redis                                           | Not applicable <sup>1</sup>                  | Not applicable                |
+| Database | Elasticsearch                                   | Native                                       | Native                        |
+| Database | SSH public keys                                 | PostgreSQL Replication                       | PostgreSQL Replication        |
+| Git      | Project repository                              | Geo with Gitaly                              | Gitaly Checksum               |
+| Git      | Project wiki repository                         | Geo with Gitaly                              | Gitaly Checksum               |
+| Git      | Project designs repository                      | Geo with Gitaly                              | Gitaly Checksum               |
+| Git      | Project Snippets                                | Geo with Gitaly                              | Gitaly Checksum               |
+| Git      | Personal Snippets                               | Geo with Gitaly                              | Gitaly Checksum               |
+| Git      | Group wiki repository                           | Geo with Gitaly                              | Gitaly Checksum               |
+| Blobs    | User uploads _(file system)_                    | Geo with API                                 | SHA256 checksum               |
+| Blobs    | User uploads _(object storage)_                 | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | LFS objects _(file system)_                     | Geo with API                                 | SHA256 checksum               |
+| Blobs    | LFS objects _(object storage)_                  | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | CI job artifacts _(file system)_                | Geo with API                                 | SHA256 checksum               |
+| Blobs    | CI job artifacts _(object storage)_             | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Archived CI build traces _(file system)_        | Geo with API                                 | _Not implemented_             |
+| Blobs    | Archived CI build traces _(object storage)_     | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Container registry _(file system)_              | Geo with API/Docker API                      | SHA256 checksum               |
+| Blobs    | Container registry _(object storage)_           | Geo with API/Managed/Docker API <sup>2</sup> | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Package registry _(file system)_                | Geo with API                                 | SHA256 checksum               |
+| Blobs    | Package registry _(object storage)_             | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Terraform Module Registry _(file system)_       | Geo with API                                 | SHA256 checksum               |
+| Blobs    | Terraform Module Registry _(object storage)_    | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Versioned Terraform State _(file system)_       | Geo with API                                 | SHA256 checksum               |
+| Blobs    | Versioned Terraform State _(object storage)_    | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | External merge request diffs _(file system)_    | Geo with API                                 | SHA256 checksum               |
+| Blobs    | External merge request diffs _(object storage)_ | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Pipeline artifacts _(file system)_              | Geo with API                                 | SHA256 checksum               |
+| Blobs    | Pipeline artifacts _(object storage)_           | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Pages _(file system)_                           | Geo with API                                 | SHA256 checksum               |
+| Blobs    | Pages _(object storage)_                        | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | CI Secure Files _(file system)_                 | Geo with API                                 | SHA256 checksum               |
+| Blobs    | CI Secure Files _(object storage)_              | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Incident Metric Images _(file system)_          | Geo with API/Managed                         | SHA256 checksum               |
+| Blobs    | Incident Metric Images _(object storage)_       | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Alert Metric Images _(file system)_             | Geo with API                                 | SHA256 checksum               |
+| Blobs    | Alert Metric Images _(object storage)_          | Geo with API/Managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
+| Blobs    | Dependency Proxy Images_(file system)_          | Geo with API                                 | SHA256 checksum               |
+| Blobs    | Dependency Proxy Images _(object storage)_      | Geo with API/managed <sup>2</sup>            | SHA256 checksum <sup>3</sup>  |
 
 **Footnotes:**
 
@@ -94,7 +91,7 @@ on a machine:
 GitLab does not require a special file system and can work with a mounted Storage Appliance. However, there can be
 performance limitations and consistency issues when using a remote file system.
 
-Geo triggers garbage collection in Gitaly to deduplicate forked repositories on Geo secondary sites.
+Geo triggers garbage collection in Gitaly to [deduplicate forked repositories](../../../development/git_object_deduplication.md#git-object-deduplication-and-gitlab-geo) on Geo secondary sites.
 
 The Gitaly gRPC API does the communication, with three possible ways of synchronization:
 
@@ -113,11 +110,6 @@ for Wiki and Design Repository cases.
 
 Besides that, there are snippet repositories. They can be connected to a project or to some specific user.
 Both types are synced to a secondary site.
-
-### Container repositories
-
-Container repositories are stored in the container registry. They are a
-GitLab-specific concept built on top of a container registry as the datastore.
 
 ### Blobs
 
@@ -139,7 +131,7 @@ With respect to replication and verification:
   - Use a cloud provider replication functionality.
   - Have GitLab replicate it for you.
 
-### Databases
+### Database
 
 GitLab relies on data stored in multiple databases, for different use-cases.
 PostgreSQL is the single point of truth for user-generated content in the Web interface, like issues content, comments
@@ -203,8 +195,8 @@ successfully, you must replicate their data using some other means.
 | Feature                                                                                                               | Replicated (added in GitLab version)                                          | Verified (added in GitLab version)                                            | GitLab-managed object storage replication (added in GitLab version)             | GitLab-managed object storage verification (added in GitLab version)            | Notes |
 |:----------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------|:------------------------------------------------------------------------------|:--------------------------------------------------------------------------------|:--------------------------------------------------------------------------------|:------|
 | [Application data in PostgreSQL](../../postgresql/_index.md)                                                           | **Yes** (10.2)                                                                | **Yes** (10.2)                                                                | Not applicable                                                                  | Not applicable                                                                  |       |
-| [Project repository](../../../user/project/repository/_index.md)                                                       | **Yes** (10.2)                                                                | **Yes** (10.7)                                                                | Not applicable                                                                  | Not applicable                                                                  | Migrated to self-service framework in 16.2. See GitLab issue [#367925](https://gitlab.com/gitlab-org/gitlab/-/issues/367925) for more details.<br /><br />Behind feature flag `geo_project_repository_replication`, enabled by default in (16.3).<br /><br /> All projects, including [archived projects](../../../user/project/working_with_projects.md#archive-a-project), are replicated. |
-| [Project wiki repository](../../../user/project/wiki/_index.md)                                                        | **Yes** (10.2)<sup>2</sup>                                                    | **Yes** (10.7)<sup>2</sup>                                                    | Not applicable                                                                  | Not applicable                                                                  | Migrated to self-service framework in 15.11. See GitLab issue [#367925](https://gitlab.com/gitlab-org/gitlab/-/issues/367925) for more details.<br /><br />Behind feature flag `geo_project_wiki_repository_replication`, enabled by default in (15.11). |
+| [Project repository](../../../user/project/repository/_index.md)                                                       | **Yes** (10.2)                                                                | **Yes** (10.7)                                                                | Not applicable                                                                  | Not applicable                                                                  | Migrated to [self-service framework](../../../development/geo/framework.md) in 16.2. See GitLab issue [#367925](https://gitlab.com/gitlab-org/gitlab/-/issues/367925) for more details.<br /><br />Behind feature flag `geo_project_repository_replication`, enabled by default in (16.3).<br /><br /> All projects, including [archived projects](../../../user/project/working_with_projects.md#archive-a-project), are replicated. |
+| [Project wiki repository](../../../user/project/wiki/_index.md)                                                        | **Yes** (10.2)<sup>2</sup>                                                    | **Yes** (10.7)<sup>2</sup>                                                    | Not applicable                                                                  | Not applicable                                                                  | Migrated to [self-service framework](../../../development/geo/framework.md) in 15.11. See GitLab issue [#367925](https://gitlab.com/gitlab-org/gitlab/-/issues/367925) for more details.<br /><br />Behind feature flag `geo_project_wiki_repository_replication`, enabled by default in (15.11). |
 | [Group wiki repository](../../../user/project/wiki/group.md)                                                          | [**Yes** (13.10)](https://gitlab.com/gitlab-org/gitlab/-/issues/208147)       | [**Yes** (16.3)](https://gitlab.com/gitlab-org/gitlab/-/issues/323897)        | Not applicable                                                                  | Not applicable                                                                  | Behind feature flag `geo_group_wiki_repository_replication`, enabled by default. |
 | [Uploads](../../uploads.md)                                                                                           | **Yes** (10.2)                                                                | **Yes** (14.6)                                                                | [**Yes** (15.1)](https://gitlab.com/groups/gitlab-org/-/epics/5551)             | [**Yes** (16.4)<sup>3</sup>](https://gitlab.com/groups/gitlab-org/-/epics/8056) | Replication is behind the feature flag `geo_upload_replication`, enabled by default. Verification was behind the feature flag `geo_upload_verification`, removed in 14.8. |
 | [LFS objects](../../lfs/_index.md)                                                                                     | **Yes** (10.2)                                                                | **Yes** (14.6)                                                                | [**Yes** (15.1)](https://gitlab.com/groups/gitlab-org/-/epics/5551)             | [**Yes** (16.4)<sup>3</sup>](https://gitlab.com/groups/gitlab-org/-/epics/8056) | GitLab versions 11.11.x and 12.0.x are affected by [a bug that prevents any new LFS objects from replicating](https://gitlab.com/gitlab-org/gitlab/-/issues/32696).<br /><br />Replication is behind the feature flag `geo_lfs_object_replication`, enabled by default. Verification was behind the feature flag `geo_lfs_object_verification`, removed in 14.7. |
@@ -227,11 +219,11 @@ successfully, you must replicate their data using some other means.
 | [Server-side Git hooks](../../server_hooks.md)                                                                        | [Not planned](https://gitlab.com/groups/gitlab-org/-/epics/1867)              | No                                                                            | Not applicable                                                                  | Not applicable                                                                  | Not planned because of current implementation complexity, low customer interest, and availability of alternatives to hooks. |
 | [Elasticsearch integration](../../../integration/advanced_search/elasticsearch.md)                                    | [Not planned](https://gitlab.com/gitlab-org/gitlab/-/issues/1186)             | No                                                                            | No                                                                              | No                                                                              | Not planned because further product discovery is required and Elasticsearch (ES) clusters can be rebuilt. Secondaries use the same ES cluster as the primary. |
 | [Dependency Proxy Images](../../../user/packages/dependency_proxy/_index.md)                                           | [**Yes** (15.7)](https://gitlab.com/groups/gitlab-org/-/epics/8833)           | [**Yes** (15.7)](https://gitlab.com/groups/gitlab-org/-/epics/8833)           | [**Yes** (15.7)](https://gitlab.com/groups/gitlab-org/-/epics/8833)             | [**Yes** (16.4)<sup>3</sup>](https://gitlab.com/groups/gitlab-org/-/epics/8056) |       |
-| [Vulnerability Export](../../../user/application_security/vulnerability_report/_index.md#exporting) | [Not planned](https://gitlab.com/groups/gitlab-org/-/epics/3111)              | No                                                                            | No                                                                              | No                                                                              | Not planned because they are ephemeral and sensitive information. They can be regenerated on demand. |
+| [Vulnerability Export](../../../user/application_security/vulnerability_report/_index.md#export-vulnerability-details) | [Not planned](https://gitlab.com/groups/gitlab-org/-/epics/3111)              | No                                                                            | No                                                                              | No                                                                              | Not planned because they are ephemeral and sensitive information. They can be regenerated on demand. |
 | Packages NPM metadata cache                                                                                           | [Not planned](https://gitlab.com/gitlab-org/gitlab/-/issues/408278)           | No                                                                            | No                                                                              | No                                                                              | Not planned because it would not notably improve disaster recovery capabilities nor response times at secondary sites. |
 
 **Footnotes:**
 
-1. Migrated to self-service framework in 15.5. See GitLab issue [#337436](https://gitlab.com/gitlab-org/gitlab/-/issues/337436) for more details.
-1. Migrated to self-service framework in 15.11. Behind feature flag `geo_project_wiki_repository_replication`, enabled by default. See GitLab issue [#367925](https://gitlab.com/gitlab-org/gitlab/-/issues/367925) for more details.
+1. Migrated to [self-service framework](../../../development/geo/framework.md) in 15.5. See GitLab issue [#337436](https://gitlab.com/gitlab-org/gitlab/-/issues/337436) for more details.
+1. Migrated to [self-service framework](../../../development/geo/framework.md) in 15.11. Behind feature flag `geo_project_wiki_repository_replication`, enabled by default. See GitLab issue [#367925](https://gitlab.com/gitlab-org/gitlab/-/issues/367925) for more details.
 1. Verification of files stored in object storage was [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8056) in GitLab 16.4 [with a feature flag](../../feature_flags.md) named `geo_object_storage_verification`, enabled by default.

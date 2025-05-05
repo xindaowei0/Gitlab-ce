@@ -10,7 +10,7 @@ import {
   PODS_TABLE_FIELDS,
 } from '~/kubernetes_dashboard/constants';
 import { DELETE_POD_ACTION } from '~/environments/constants';
-import { getAge, getPodStatusText } from '~/kubernetes_dashboard/helpers/k8s_integration_helper';
+import { getAge } from '~/kubernetes_dashboard/helpers/k8s_integration_helper';
 import WorkloadStats from '~/kubernetes_dashboard/components/workload_stats.vue';
 import WorkloadTable from '~/kubernetes_dashboard/components/workload_table.vue';
 import k8sPodsQuery from '~/environments/graphql/queries/k8s_pods.query.graphql';
@@ -47,8 +47,6 @@ export default {
               kind: s__('KubernetesDashboard|Pod'),
               spec: pod.spec,
               fullStatus: pod.status,
-              statusText: getPodStatusText(pod.status),
-              statusTooltip: pod.status.message,
               containers: pod.spec.containers,
               actions: [DELETE_POD_ACTION],
             };
@@ -114,22 +112,14 @@ export default {
     filteredPods() {
       return this.k8sPods.filter((pod) => {
         const matchesStatus = !this.statusFilter || pod.status === this.statusFilter;
-        const matchesSearch = !this.podsSearch || this.search(this.podsSearch, pod.name);
+        const matchesSearch = !this.podsSearch || pod.name.includes(this.podsSearch);
         return matchesStatus && matchesSearch;
       });
     },
   },
   methods: {
-    search(searchTerm, podName) {
-      return podName.includes(searchTerm);
-    },
     countPodsByPhase(phase) {
-      const pods = this.k8sPods || [];
-      const filteredPods = pods.filter((item) => {
-        const matchesPhase = item.status === phase;
-        if (!this.podsSearch) return matchesPhase;
-        return matchesPhase && this.search(this.podsSearch, item.name);
-      });
+      const filteredPods = this.k8sPods?.filter((item) => item.status === phase) || [];
 
       const hasFailedState = Boolean(phase === STATUS_FAILED && filteredPods.length);
       this.$emit('update-failed-state', { pods: hasFailedState });
@@ -165,6 +155,8 @@ export default {
     <gl-loading-icon v-if="loading" />
 
     <template v-else-if="!error">
+      <workload-stats v-if="podStats" :stats="podStats" class="gl-mt-3" @select="filterPods" />
+
       <gl-search-box-by-type
         v-model.trim="podsSearch"
         :placeholder="$options.i18n.searchPlaceholder"
@@ -180,8 +172,6 @@ export default {
           <template #status>{{ statusFilter }}</template>
         </gl-sprintf>
       </div>
-
-      <workload-stats v-if="podStats" :stats="podStats" class="gl-mt-3" @select="filterPods" />
 
       <workload-table
         v-if="k8sPods"

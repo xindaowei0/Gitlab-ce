@@ -8,14 +8,12 @@ RSpec.describe Clusters::Migration::CreateService, feature_category: :deployment
   let_it_be(:project) { create(:project, group: group) }
   let_it_be(:configuration_project) { project }
   let_it_be(:cluster_name) { '-Legacy cluster with invalid name #123-' }
-  let_it_be(:agent_name) { 'new-agent' }
 
   let(:service) do
     described_class.new(
       cluster,
       current_user: user,
-      configuration_project_id: configuration_project.id,
-      agent_name: agent_name
+      configuration_project_id: configuration_project.id
     )
   end
 
@@ -80,7 +78,7 @@ RSpec.describe Clusters::Migration::CreateService, feature_category: :deployment
 
     context 'when migration creation fails' do
       before do
-        create(:cluster_agent_migration, cluster: cluster, agent_name: 'existing-agent')
+        create(:cluster_agent_migration, cluster: cluster)
       end
 
       it 'returns an error' do
@@ -102,23 +100,14 @@ RSpec.describe Clusters::Migration::CreateService, feature_category: :deployment
       expect(migration.project).to eq(project)
 
       agent = migration.agent
-      expect(agent.name).to eq(agent_name)
+      expect(agent.name).to eq('legacy-cluster-with-invalid-name-123')
       expect(agent.project).to eq(project)
       expect(agent.created_by_user).to eq(user)
       expect(agent.agent_tokens.count).to eq(1)
 
       token = agent.agent_tokens.first
-      expect(token.name).to eq(agent_name)
+      expect(token.name).to eq('legacy-cluster-with-invalid-name-123')
       expect(token.created_by_user).to eq(user)
-    end
-
-    it 'schedules a worker to install the agent into the cluster' do
-      allow(Clusters::Migration::InstallAgentWorker).to receive(:perform_async).and_call_original
-
-      expect(response).to be_success
-
-      migration = Clusters::AgentMigration.last
-      expect(Clusters::Migration::InstallAgentWorker).to have_received(:perform_async).with(migration.id).once
     end
   end
 

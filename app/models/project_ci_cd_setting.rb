@@ -42,11 +42,8 @@ class ProjectCiCdSetting < ApplicationRecord
     numericality: {
       only_integer: true,
       greater_than_or_equal_to: ChronicDuration.parse('1 day'),
-      less_than_or_equal_to: ->(_) { ::Gitlab::CurrentSettings.ci_delete_pipelines_in_seconds_limit },
-      message: ->(*) {
-        format(N_('must be between 1 day and %{limit}'),
-          limit: ::Gitlab::CurrentSettings.ci_delete_pipelines_in_seconds_limit_human_readable_long)
-      }
+      less_than_or_equal_to: ChronicDuration.parse('1 year'),
+      message: N_('must be between 1 day and 1 year')
     }
 
   attribute :forward_deployment_enabled, default: true
@@ -71,7 +68,7 @@ class ProjectCiCdSetting < ApplicationRecord
     Gitlab::CurrentSettings.current_application_settings.keep_latest_artifact? && keep_latest_artifact?
   end
 
-  def override_pipeline_variables_allowed?(role_access_level, user)
+  def override_pipeline_variables_allowed?(role_access_level)
     return true unless restrict_user_defined_variables?
 
     project_minimum_access_level = pipeline_variables_minimum_override_role_for_database
@@ -80,38 +77,7 @@ class ProjectCiCdSetting < ApplicationRecord
 
     role_project_minimum_access_level = role_map_pipeline_variables_minimum_override_role[project_minimum_access_level]
 
-    role_access_level >= role_project_minimum_access_level || user&.can_admin_all_resources?
-  end
-
-  def pipeline_variables_minimum_override_role=(value)
-    return if value.nil?
-
-    self[:restrict_user_defined_variables] = true # don't use the method because it's overridden
-    self[:pipeline_variables_minimum_override_role] = value
-  end
-
-  def pipeline_variables_minimum_override_role
-    return 'developer' unless restrict_user_defined_variables
-
-    self[:pipeline_variables_minimum_override_role]
-  end
-
-  def restrict_user_defined_variables=(value)
-    return unless [true, false].include?(value)
-
-    self[:restrict_user_defined_variables] = true
-
-    if value == true && pipeline_variables_minimum_override_role == 'developer'
-      self[:pipeline_variables_minimum_override_role] = 'maintainer'
-    elsif value == true && pipeline_variables_minimum_override_role != 'developer'
-      # keep minimum role as is
-    elsif value == false
-      self[:pipeline_variables_minimum_override_role] = 'developer'
-    end
-  end
-
-  def restrict_user_defined_variables
-    self[:restrict_user_defined_variables] && self[:pipeline_variables_minimum_override_role] != 'developer'
+    role_access_level >= role_project_minimum_access_level
   end
 
   private

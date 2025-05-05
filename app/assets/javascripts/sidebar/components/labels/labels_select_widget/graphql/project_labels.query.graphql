@@ -3,7 +3,7 @@
 query projectLabels($fullPath: ID!, $searchTerm: String) {
   workspace: project(fullPath: $fullPath) {
     id
-    labels(searchIn: TITLE, searchTerm: $searchTerm, includeAncestorGroups: true) {
+    labels(searchTerm: $searchTerm, includeAncestorGroups: true) {
       nodes {
         ...Label
       }

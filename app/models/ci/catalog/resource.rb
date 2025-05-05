@@ -18,6 +18,8 @@ module Ci
       belongs_to :project
       has_many :components, class_name: 'Ci::Catalog::Resources::Component', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
+      has_many :component_usages, class_name: 'Ci::Catalog::Resources::Components::Usage',
+        foreign_key: :catalog_resource_id, inverse_of: :catalog_resource
       has_many :versions, class_name: 'Ci::Catalog::Resources::Version', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
       has_many :sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', foreign_key: :catalog_resource_id,
@@ -48,15 +50,6 @@ module Ci
           direction: direction,
           nullable: :nulls_last
         )
-      end
-
-      scope :with_topics, ->(topic_names) do
-        joins(:project)
-          .where(project_id: Projects::ProjectTopic
-            .joins(:topic)
-            .where(topics: { name: topic_names })
-            .select(:project_id))
-          .distinct
       end
 
       # The usage counts are updated daily by Ci::Catalog::Resources::AggregateLast30DayUsageWorker

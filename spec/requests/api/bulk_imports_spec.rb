@@ -52,28 +52,10 @@ RSpec.describe API::BulkImports, feature_category: :importers do
   shared_examples 'disabled feature' do
     before do
       stub_application_setting(bulk_import_enabled: false)
-      stub_feature_flags(override_bulk_import_disabled: false)
     end
 
     it_behaves_like '404 response' do
       let(:message) { '404 Not Found' }
-    end
-
-    it 'enables the feature when override flag is enabled for the user' do
-      stub_feature_flags(override_bulk_import_disabled: user)
-
-      request
-
-      expect(response).not_to have_gitlab_http_status(:not_found)
-    end
-
-    it 'does not enable the feature when override flag is enabled for another user' do
-      other_user = create(:user)
-      stub_feature_flags(override_bulk_import_disabled: other_user)
-
-      request
-
-      expect(response).to have_gitlab_http_status(:not_found)
     end
   end
 
@@ -160,8 +142,9 @@ RSpec.describe API::BulkImports, feature_category: :importers do
       end
 
       allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+        allow(client).to receive(:parse)
         allow(client).to receive(:execute).and_return(
-          { 'data' => { 'group' => { 'id' => "gid://gitlab/Group/#{source_entity_identifier}" } } }
+          instance_double(GraphQL::Client::Response, original_hash: { 'data' => { 'group' => { 'id' => "gid://gitlab/Group/#{source_entity_identifier}" } } })
         )
       end
 
@@ -348,7 +331,7 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
         request
         expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response['message']).to eq("Import failed. 'invalid-destination-namespace' is invalid, or you do not have permission.")
+        expect(json_response['message']).to eq("Import failed. Destination 'invalid-destination-namespace' is invalid, or you don't have permission.")
       end
     end
 
@@ -411,7 +394,7 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
         request
 
-        expect(json_response['message']).to eq("Import failed. You do not have permission to export 'full_path'.")
+        expect(json_response['message']).to eq("Import failed. You don't have permission to export 'full_path'.")
       end
     end
 
@@ -433,7 +416,10 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
       before do
         allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
-          allow(client).to receive(:execute).and_return({ 'data' => { 'group' => nil } })
+          allow(client).to receive(:parse)
+          allow(client).to receive(:execute).and_return(
+            instance_double(GraphQL::Client::Response, original_hash: { 'data' => { 'group' => nil } })
+          )
         end
       end
 
@@ -466,8 +452,8 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
         request
 
-        expect(json_response['message']).to include("Migration by direct transfer is disabled on the source or destination instance. " \
-                                                    "Ask an administrator to enable this feature on both instances and try again.")
+        expect(json_response['message']).to include("Migration by direct transfer disabled on source or destination instance. " \
+                                                    "Ask an administrator to enable it on both instances and try again.")
       end
     end
 

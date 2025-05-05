@@ -104,7 +104,7 @@ Alternatively, you can use the API to protect an environment:
    For example, this group is called `protected-access-group` and has the group ID `9899826`. Note
    that the rest of the examples in these steps use this group.
 
-   ![Protected access group interface showing the New project button](img/protected_access_group_v13_6.png)
+   ![Group Access](img/protected_access_group_v13_6.png)
 
 1. Use the API to add a user to the group as a reporter:
 
@@ -198,8 +198,8 @@ The permissions of deployments can be illustrated in the following table:
 
 | Environment | Developer  | Operator | Category |
 |-------------|------------|----------|----------|
-| Development | Allowed    | Allowed  | Lower environment |
-| Testing     | Allowed    | Allowed  | Lower environment |
+| Development | Allowed    | Allowed  | Lower environment  |
+| Testing     | Allowed    | Allowed  | Lower environment  |
 | Staging     | Disallowed | Allowed  | Higher environment |
 | Production  | Disallowed | Allowed  | Higher environment |
 

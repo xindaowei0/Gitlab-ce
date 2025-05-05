@@ -9,16 +9,8 @@ module Types
       class << self
         private
 
-        def graphql_value(name)
-          "#{name.upcase}_SERVICE"
-        end
-
-        def domain_value(name)
-          Integration.integration_name_to_type(name)
-        end
-
-        def value_description(name)
-          "#{Integration.integration_name_to_model(name).title} integration"
+        def type_description(name, type)
+          "#{type} type"
         end
 
         def integration_names
@@ -32,7 +24,9 @@ module Types
       prepend_mod
 
       integration_names.each do |name|
-        value graphql_value(name), value: domain_value(name), description: value_description(name) # rubocop:disable Graphql/EnumValues -- Cop falsely identifies we must call upcase. Enum value is upcased in #graphql_value
+        type = "#{name.camelize}Service"
+        domain_value = Integration.integration_name_to_type(name)
+        value type.underscore.upcase, value: domain_value, description: type_description(name, type)
       end
     end
   end

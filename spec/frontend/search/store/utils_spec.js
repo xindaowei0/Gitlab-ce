@@ -1,4 +1,3 @@
-// rspec spec/frontend/fixtures/search_navigation.rb to generate these files
 import subItemActive from 'test_fixtures/search_navigation/sub_item_active.json';
 import noActiveItems from 'test_fixtures/search_navigation/no_active_items.json';
 import partialNavigationActive from 'test_fixtures/search_navigation/partial_navigation_active.json';
@@ -16,9 +15,8 @@ import {
   prepareSearchAggregations,
   addCountOverLimit,
   injectRegexSearch,
-  injectUsersScope,
   scopeCrawler,
-  buildDocumentTitle,
+  skipBlobESCount,
 } from '~/search/store/utils';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
@@ -367,22 +365,6 @@ describe('Global Search Store Utils', () => {
     });
   });
 
-  describe('injectUsersScope', () => {
-    useMockLocationHelper();
-    it.each([
-      ['/search', `/search?scope=users`],
-      ['/search?search=test', `/search?search=test&scope=users`],
-      ['/search?search=test&scope=users', `/search?search=test&scope=users`],
-      ['/search?search=test&group_id=123', `/search?search=test&group_id=123&scope=users`],
-      ['/search?search=test&scope=projects', `/search?search=test&scope=users`],
-      [`https://gdk.test:3000/search?search=test`, `/search?search=test&scope=users`],
-      ['/groups/my-group/search', `/groups/my-group/search?scope=users`],
-      ['/groups/my-group/search?search=test', `/groups/my-group/search?search=test&scope=users`],
-    ])('transforms %s to %s', (input, expected) => {
-      expect(injectUsersScope(input)).toBe(expected);
-    });
-  });
-
   describe('scopeCrawler', () => {
     it('returns the correct scope when active item is at root level', () => {
       const result = scopeCrawler(rootLevelActive);
@@ -405,46 +387,64 @@ describe('Global Search Store Utils', () => {
       expect(result).toBe(parentScope);
     });
   });
+  describe('skipBlobESCount', () => {
+    const SCOPE_BLOB = 'blobs';
 
-  describe('buildDocumentTitle', () => {
-    const SEARCH_WINDOW_TITLE = `Search`; // Make sure this matches your actual constant
-    let originalTitle;
+    let state;
 
     beforeEach(() => {
-      originalTitle = document.title;
+      state = {
+        query: {},
+        zoektAvailable: false,
+      };
+
+      window.gon = {
+        features: {
+          zoektMultimatchFrontend: false,
+        },
+      };
     });
 
-    afterEach(() => {
-      document.title = originalTitle;
+    it('returns true when no group_id or project_id is present', () => {
+      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(true);
     });
 
-    it('returns original title when document title does not include search title', () => {
-      document.title = 'GitLab';
-      expect(buildDocumentTitle('test')).toBe('test');
+    it('returns true when zoektMultimatchFrontend feature flag is off', () => {
+      state.query.group_id = '1';
+      state.zoektAvailable = true;
+
+      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(true);
     });
 
-    it('prepends new title when document title starts with search title', () => {
-      document.title = `${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
+    it('returns true when zoekt is not available', () => {
+      state.query.group_id = '1';
+      window.gon.features.zoektMultimatchFrontend = true;
+
+      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(true);
     });
 
-    it('prepends new title when document title starts with dot and search title', () => {
-      document.title = ` · ${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
+    it('returns true when scope is not blob', () => {
+      state.query.group_id = '1';
+      state.zoektAvailable = true;
+      window.gon.features.zoektMultimatchFrontend = true;
+
+      expect(skipBlobESCount(state, 'not_blob')).toBe(true);
     });
 
-    it('replaces title before search title with new title', () => {
-      document.title = `Issues · ${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
+    it('returns false when all conditions are met', () => {
+      state.query.group_id = '1';
+      state.zoektAvailable = true;
+      window.gon.features.zoektMultimatchFrontend = true;
+
+      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(false);
     });
 
-    it('handles complex titles correctly', () => {
-      document.title = `Something · With · Dots · ${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
+    it('returns false when using project_id instead of group_id', () => {
+      state.query.project_id = '1';
+      state.zoektAvailable = true;
+      window.gon.features.zoektMultimatchFrontend = true;
+
+      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(false);
     });
   });
 });
