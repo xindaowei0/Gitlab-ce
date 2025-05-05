@@ -59,11 +59,6 @@ describe('Test report extension', () => {
           ...props,
         },
       },
-      provide: {
-        glFeatures: {
-          mrShowReportsImmediately: flagState,
-        },
-      },
     });
   };
 
@@ -111,7 +106,7 @@ describe('Test report extension', () => {
         expect(wrapper.text()).toContain('Test summary results are being parsed');
       });
 
-      describe('with feature flag mrShowReportsImmediately enabled', () => {
+      describe('with in progress pipeline', () => {
         beforeEach(async () => {
           mockApi(HTTP_STATUS_OK, recentFailures);
           createComponent({ isPipelineActive: true }, true);

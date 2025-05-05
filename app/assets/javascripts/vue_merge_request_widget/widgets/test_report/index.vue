@@ -46,10 +46,8 @@ export default {
     };
   },
   computed: {
-    // show in-progress test report immediately when `mr_show_reports_immediately`
-    // feature flag is enabled and the current pipeline is active.
     shouldShowLoading() {
-      if (this.mr.isPipelineActive && this.glFeatures.mrShowReportsImmediately) {
+      if (this.mr.isPipelineActive) {
         return 'collapsed';
       }
 
