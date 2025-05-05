@@ -135,6 +135,11 @@ export default {
       required: false,
       default: 'sm:gl-ml-3',
     },
+    disabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -312,6 +317,7 @@ export default {
       :variant="editButtonVariant"
       :category="isBlob ? 'primary' : 'secondary'"
       :toggle-text="$options.i18n.toggleText"
+      :disabled="disabled"
       data-testid="action-dropdown"
       fluid-width
       block
