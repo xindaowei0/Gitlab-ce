@@ -48,12 +48,14 @@ module ActiveContext
 
       refs = deserialize_all(specs_buffer)
 
-      Reference.preprocess_references(refs).each do |ref|
-        bulk_processor.process(ref)
-      end
+      preprocess_result = Reference.preprocess_references(refs)
+
+      preprocess_result[:successful].each { |ref| bulk_processor.process(ref) }
+
+      @failures += preprocess_result[:failed]
 
       flushing_duration_s = Benchmark.realtime do
-        @failures = bulk_processor.flush
+        @failures += bulk_processor.flush
       end
 
       logger.info(

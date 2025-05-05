@@ -18,28 +18,42 @@ module ActiveContext
           content_method: nil,
           remove_content: true
         )
-          refs.each do |ref|
-            initialize_documents!(ref, content_method, content_field)
-            versions = ref.embedding_versions
-            batch_size = (BATCH_SIZE.to_f / versions.count).ceil
+          with_batch_handling(refs) do
+            docs_to_process = refs.flat_map do |ref|
+              next unless ref.embedding_versions.any?
 
-            ref.documents.each_slice(batch_size) do |docs_batch|
-              contents = docs_batch.pluck(content_field)
+              initialize_documents!(ref, content_method, content_field)
 
-              embeddings_by_version = generate_embeddings_for_each_version(versions, contents)
-
-              docs_batch.each_with_index do |doc, index|
-                ref.embedding_versions.each do |version|
-                  doc[version[:field]] = embeddings_by_version[version[:field]][index]
-                end
-                doc.delete(content_field) if remove_content
+              ref.documents.map do |doc|
+                {
+                  ref: ref,
+                  doc: doc,
+                  versions: ref.embedding_versions
+                }
               end
             end
-          end
 
-          refs
-        rescue StandardError => e
-          ErrorHandler.log_and_raise_error(e)
+            docs_to_process.each_slice(BATCH_SIZE) do |batch|
+              version_groups = batch.group_by { |item| item[:versions].map { |v| [v[:field], v[:model]] }.sort }
+
+              version_groups.each_value do |items|
+                versions = items.first[:versions]
+                contents = items.map { |item| item[:doc][:content] }
+
+                embeddings_by_version = generate_embeddings_for_each_version(versions, contents)
+
+                items.each.with_index do |item, index|
+                  versions.each do |version|
+                    item[:doc][version[:field]] = embeddings_by_version[version[:field]][index]
+                  end
+
+                  item[:doc].delete(content_field) if remove_content
+                end
+              end
+            end
+
+            refs
+          end
         end
 
         def initialize_documents!(ref, content_method, content_field)
