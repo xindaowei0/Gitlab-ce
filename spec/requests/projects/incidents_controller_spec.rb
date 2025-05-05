@@ -27,6 +27,10 @@ RSpec.describe Projects::IncidentsController, feature_category: :incident_manage
   end
 
   describe 'GET #index' do
+    before do
+      stub_feature_flags(incident_management_features_disabled: false)
+    end
+
     def make_request
       get project_incidents_path(project)
     end
@@ -55,6 +59,14 @@ RSpec.describe Projects::IncidentsController, feature_category: :incident_manage
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to render_template(:index)
       end
+    end
+
+    context 'when feature flag is enabled' do
+      before do
+        Feature.enable(:incident_management_features_disabled, project)
+      end
+
+      it_behaves_like 'not found'
     end
   end
 

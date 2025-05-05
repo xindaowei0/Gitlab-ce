@@ -1,0 +1,10 @@
+---
+name: incident_management_features_disabled
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/537180
+introduced_by_url:
+rollout_issue_url:
+milestone: '18.0'
+group: group::observability
+type: wip
+default_enabled: false
