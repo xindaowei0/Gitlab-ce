@@ -7,6 +7,10 @@ module Boards
         return ServiceResponse.error(message: "You don't have the permission to create a board for this resource.")
       end
 
+      # Prevent board creation until statuses are supported
+      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/532474
+      return ServiceResponse.success(payload: { board: nil }) if params[:status_id].present?
+
       create_board!
     end
 

@@ -6,7 +6,9 @@ module Boards
 
     def execute(board)
       filter_params
-      board.update(params)
+      # Prevent updating the board until statuses are supported
+      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/532474
+      board.update(params) unless params[:status_id].present?
     end
 
     def filter_params
