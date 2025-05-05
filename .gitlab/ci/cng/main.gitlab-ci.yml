@@ -23,6 +23,7 @@ include:
     CNG_PROJECT_PATH: "${CI_PROJECT_NAMESPACE}/$[[ inputs.cng_path ]]"
     CNG_SKIP_REDUNDANT_JOBS: "false"
     CNG_VAR_SETUP_LOG_FILE: "tmp/build-cng-env.log"
+    COVERBAND_ENABLED: "true"
   before_script:
     - source ./scripts/utils.sh
     - install_gitlab_gem
