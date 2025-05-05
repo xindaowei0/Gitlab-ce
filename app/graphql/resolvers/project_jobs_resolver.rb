@@ -26,8 +26,7 @@ module Resolvers
     argument :sources, [::Types::Ci::JobSourceEnum],
       required: false,
       experiment: { milestone: '17.7' },
-      description: "Filter jobs by source. Ignored if " \
-        "'populate_and_use_build_source_table' feature flag is disabled."
+      description: "Filter jobs by source."
 
     alias_method :project, :object
 
