@@ -811,6 +811,18 @@ module Ci
       end
     end
 
+    def latest_report_artifacts_for_pipeline_and_descendants
+      ::Gitlab::SafeRequestStore.fetch("pipeline:#{self.id}:latest_report_artifacts_for_self_and_descendents") do
+        ::Ci::JobArtifact.where(
+          id: ::Ci::JobArtifact.where(job_id: builds_in_self_and_project_descendants)
+        )
+        .all_reports
+        .order(id: :desc)
+        .group_by(&:file_type)
+        .with_indifferent_access
+      end
+    end
+
     def has_kubernetes_active?
       strong_memoize(:has_kubernetes_active) do
         project.deployment_platform&.active?
@@ -1167,8 +1179,13 @@ module Ci
 
     def complete_or_manual_and_has_reports?(reports_scope)
       if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
+        # latest_report_builds_in_self_and_project_descendants(reports_scope).exists?
         latest_report_builds(reports_scope).exists?
       else
+        if Feature.enabled?(:show_child_reports_in_mr_page, project) & :sast?
+          latest_report_builds_in_self_and_project_descendants(reports_scope).exists?
+        end
+
         complete_or_manual? && has_reports?(reports_scope)
       end
     end

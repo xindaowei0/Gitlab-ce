@@ -2096,8 +2096,9 @@ class MergeRequest < ApplicationRecord
     end || { status: :parsing }
   end
 
+  # this is actually needed because we use it to compare below
   def has_sast_reports?
-    !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:sast))
+    !!diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:sast))&.any?
   end
 
   def has_secret_detection_reports?
@@ -2633,6 +2634,9 @@ class MergeRequest < ApplicationRecord
   def report_type_enabled?(report_type)
     if report_type == :license_scanning
       ::Gitlab::LicenseScanning.scanner_for_pipeline(project, diff_head_pipeline).has_data?
+    # TODO: We want to eventually incorporate all scans to use the new method in this feature
+    elsif report_type == :sast && Feature.enabled?(:show_child_reports_in_mr_page, project)
+      diff_head_pipeline&.latest_report_artifacts_for_pipeline_and_descendants&.[](:sast).present?
     else
       !!diff_head_pipeline&.batch_lookup_report_artifact_for_file_type(report_type)
     end
