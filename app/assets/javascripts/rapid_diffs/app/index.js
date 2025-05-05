@@ -57,10 +57,10 @@ class RapidDiffsFacade {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  reloadDiffs(initial) {
+  reloadDiffs() {
     const { reloadStreamUrl } = document.querySelector('[data-rapid-diffs]').dataset;
 
-    return useDiffsList(pinia).reloadDiffs(reloadStreamUrl, initial);
+    return useDiffsList(pinia).reloadDiffs(reloadStreamUrl);
   }
 
   #registerCustomElements() {

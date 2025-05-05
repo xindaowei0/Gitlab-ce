@@ -74,7 +74,7 @@ module ExclusiveLeaseGuard
   end
 
   def lease_taken_message
-    "Cannot obtain an exclusive lease. There must be another instance already in execution."
+    "Cannot obtain an exclusive lease. There must be another instance already in execution. pid #{Process.pid}"
   end
 
   def lease_taken_log_level

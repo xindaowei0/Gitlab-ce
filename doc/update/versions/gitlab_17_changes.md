@@ -132,16 +132,6 @@ For more information, see the:
 - [Deprecations and removals documentation](../deprecations.md#non-expiring-access-tokens).
 - [Deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/369122).
 
-## Issues to be aware of when upgrading from 17.0 and earlier
-
-For Linux package installations, before upgrading to GitLab 17.1 or later, you must remove references to the [now deprecated bundled Grafana](../deprecations.md#bundled-grafana-deprecated-and-disabled) key (`grafana[]`) from `/etc/gitlab/gitlab.rb`.
-After upgrading, any references to that key in `/etc/gitlab/gitlab.rb` might break features, [such as the merge request widget](https://support.gitlab.com/hc/en-us/articles/19677647414812-Error-after-upgrade-Unable-to-load-the-merge-request-widget).
-
-For more information, see the following issues:
-
-- [Remove Grafana attribute and deprecation messages](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/8200).
-- [Deprecate Grafana and disable it as a breaking change](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7772).
-
 ## Issues to be aware of when upgrading from 17.1 and earlier
 
 - If the customer is using GitLab Duo and upgrading to GitLab 17.2.3 or earlier, they must do both of the following:
@@ -783,13 +773,24 @@ If you have a multi-node configuration, you must ensure these secrets are the sa
       gitlab-rake gitlab:doctor:encryption_keys
       ```
 
-   If you're using other versions, we assume you don't have any encrypted data yet so you can follow directly the "Case 1" below.
+   If you're using other versions, check the content of [`encryption_keys.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/doctor/encryption_keys.rb) and
+   then download it:
+
+      ```shell
+      wget -O encryption_keys.rb https://gitlab.com/gitlab-org/gitlab/-/raw/master/lib/gitlab/doctor/encryption_keys.rb?inline=false
+      ```
+
+   Then run the file:
+
+   ```shell
+   gitlab-rails runner 'require_relative Pathname(Dir.pwd).join("encryption_keys.rb"); Gitlab::Doctor::EncryptionKeys.new(Logger.new($stdout)).run!'
+   ```
 
    The output of the command indicates which one of three possible processes you must follow.
 
-   - Case 1: If all "Encryption keys usage for \<model\>" report `NONE`, select any Sidekiq or GitLab application node as a reference
+   - If all "Encryption keys usage for \<model\>" report `NONE`, select any Sidekiq or GitLab application node as a reference
      node from which to copy `/etc/gitlab/gitlab-secrets.json` to all other Sidekiq and GitLab application nodes.
-   - Case 2: If all reported keys usage are for the same key ID, select the node where the key exists as a reference node from which to copy `/etc/gitlab/gitlab-secrets.json` to all
+   - If all reported keys usage are for the same key ID, select the node where the key exists as a reference node from which to copy `/etc/gitlab/gitlab-secrets.json` to all
      other Sidekiq and GitLab application nodes. For example, let's say you get the following output on node 1:
 
       ```shell
@@ -827,7 +828,7 @@ If you have a multi-node configuration, you must ensure these secrets are the sa
       ```
 
       With the above examples, you would pick node 1 as the reference node.
-   - Case 3: Not all reported keys usage are for the same key ID. For instance, if node 1 shows `` -`bb32` => 1 `` and node 2 shows
+   1. Not all reported keys usage are for the same key ID. For instance, if node 1 shows `` -`bb32` => 1 `` and node 2 shows
       `` - `83kf` => 1 ``. In that case, the resolution is more complex as it involves re-encrypting all data with a single encryption key.
       Alternatively, if you're ok losing some data, you can delete records so that all remaining records use the same key ID.
       Contact [support](https://about.gitlab.com/support/) for further assistance.

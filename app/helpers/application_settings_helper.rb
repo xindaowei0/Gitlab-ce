@@ -291,7 +291,6 @@ module ApplicationSettingsHelper
       :default_snippet_visibility,
       :default_syntax_highlighting_theme,
       :delete_inactive_projects,
-      :deletion_adjourned_period,
       :deny_all_requests_except_allowed,
       :disable_admin_oauth_scopes,
       :disable_feed_token,
@@ -610,7 +609,6 @@ module ApplicationSettingsHelper
       :vscode_extension_marketplace_enabled,
       :reindexing_minimum_index_size,
       :reindexing_minimum_relative_bloat_size,
-      :anonymous_searches_allowed,
       :git_push_pipeline_limit
     ].tap do |settings|
       unless Gitlab.com?
