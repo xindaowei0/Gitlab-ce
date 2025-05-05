@@ -144,6 +144,7 @@ export default {
         id="input-repository-path-pattern"
         v-model.trim="protectionRuleFormData.repositoryPathPattern"
         type="text"
+        autofocus
         required
         :disabled="isFieldDisabled"
       />
