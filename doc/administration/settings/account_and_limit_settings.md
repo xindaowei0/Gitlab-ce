@@ -135,7 +135,6 @@ Custom token prefixes apply only to the following tokens:
 
 - [Feed tokens](../../security/tokens/_index.md#feed-token)
 - [Deploy tokens](../../user/project/deploy_tokens/_index.md)
-- [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
 
 Prerequisites:
 
@@ -756,12 +755,6 @@ users from deleting their own accounts:
 1. Clear the **Allows users to delete their own accounts** checkbox.
 
 ## Troubleshooting
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 ### 413 Request Entity Too Large
 

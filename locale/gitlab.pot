@@ -2134,9 +2134,6 @@ msgstr ""
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
 msgstr ""
 
-msgid "A basic folder structure and sample files for a CI/CD components project."
-msgstr ""
-
 msgid "A basic folder structure of a Laravel application, to help you get started."
 msgstr ""
 
@@ -5732,9 +5729,6 @@ msgstr ""
 msgid "AiPowered|Automatic Code Reviews"
 msgstr ""
 
-msgid "AiPowered|Availability"
-msgstr ""
-
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5823,12 +5817,6 @@ msgid "AiPowered|GitLab Duo Core available to all users"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Core will be available to all users in your %{plan} plan, including Chat and Code Suggestions in supported IDEs. %{eligibilityLinkStart}Eligibility requirements apply%{eligibilityLinkEnd}. By enabling GitLab Duo, you accept the %{aiLinkStart}GitLab AI functionality terms%{aiLinkEnd}."
-msgstr ""
-
-msgid "AiPowered|GitLab Duo Enterprise availability"
-msgstr ""
-
-msgid "AiPowered|GitLab Duo Pro availability"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Pro or Enterprise"
@@ -21841,7 +21829,7 @@ msgstr ""
 msgid "Deployment|Unknown"
 msgstr ""
 
-msgid "Deployment|Upgrade to get more out of your deployments"
+msgid "Deployment|Upgrade to get more our of your deployments"
 msgstr ""
 
 msgid "Deployment|Waiting"
@@ -34014,12 +34002,6 @@ msgstr ""
 msgid "JiraIntegration|Enable viewing Jira issues in GitLab."
 msgstr ""
 
-msgid "JiraIntegration|Jira issue type to use when creating issues from vulnerabilities."
-msgstr ""
-
-msgid "JiraIntegration|Key of the project to use when creating issues from vulnerabilities.This parameter is required if using the integration to create Jira issues from vulnerabilities."
-msgstr ""
-
 msgid "JiraIntegration|Keys of Jira projects. When `issues_enabled` is `true`, this setting specifies which Jira projects to view issues from in GitLab."
 msgstr ""
 
@@ -34045,12 +34027,6 @@ msgid "JiraIntegration|The base URL to the Jira instance API. Web URL value is u
 msgstr ""
 
 msgid "JiraIntegration|The email or username to use with Jira. Use an email for Jira Cloud, and a username for Jira Data Center and Jira Server. Required when using Basic Authentication (`jira_auth_type` is `0`)."
-msgstr ""
-
-msgid "JiraIntegration|Turn on Jira issue creation for GitLab vulnerabilities."
-msgstr ""
-
-msgid "JiraIntegration|When set to `true`, opens a prefilled form on the Jira instancewhen creating a Jira issue from a vulnerability."
 msgstr ""
 
 msgid "JiraRequest|A connection error occurred while connecting to Jira. Try your request again."
@@ -48145,9 +48121,6 @@ msgstr ""
 msgid "ProjectTemplates|Android"
 msgstr ""
 
-msgid "ProjectTemplates|GitLab CI/CD components"
-msgstr ""
-
 msgid "ProjectTemplates|GitLab Cluster Management"
 msgstr ""
 
@@ -56866,12 +56839,6 @@ msgid "ServicePing|Turn on service ping to review instance-level analytics."
 msgstr ""
 
 msgid "Session ID"
-msgstr ""
-
-msgid "SessionExpire|Your session has expired"
-msgstr ""
-
-msgid "SessionExpire|Your session has expired. Please, sign in again."
 msgstr ""
 
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
@@ -67520,13 +67487,7 @@ msgstr ""
 msgid "Webhooks help"
 msgstr ""
 
-msgid "Webhooks|+ Add URL masking"
-msgstr ""
-
 msgid "Webhooks|+ Mask another portion of URL"
-msgstr ""
-
-msgid "Webhooks|A URL is required."
 msgstr ""
 
 msgid "Webhooks|A comment is made or edited on a confidential issue."
@@ -67625,6 +67586,9 @@ msgstr ""
 msgid "Webhooks|Disabled"
 msgstr ""
 
+msgid "Webhooks|Do not show sensitive data such as tokens in the UI."
+msgstr ""
+
 msgid "Webhooks|Edit group hook"
 msgstr ""
 
@@ -67652,9 +67616,6 @@ msgstr ""
 msgid "Webhooks|Header value"
 msgstr ""
 
-msgid "Webhooks|Hide sensitive data such as tokens in the UI."
-msgstr ""
-
 msgid "Webhooks|How it looks in the UI"
 msgstr ""
 
@@ -67665,6 +67626,9 @@ msgid "Webhooks|Issue events"
 msgstr ""
 
 msgid "Webhooks|Job events"
+msgstr ""
+
+msgid "Webhooks|Mask portions of URL"
 msgstr ""
 
 msgid "Webhooks|Member approval events"
@@ -67709,9 +67673,6 @@ msgstr ""
 msgid "Webhooks|Releases events"
 msgstr ""
 
-msgid "Webhooks|Remove item %{index}"
-msgstr ""
-
 msgid "Webhooks|Response body is empty"
 msgstr ""
 
@@ -67725,6 +67686,9 @@ msgid "Webhooks|Secret token"
 msgstr ""
 
 msgid "Webhooks|Sensitive portion of URL"
+msgstr ""
+
+msgid "Webhooks|Show full URL"
 msgstr ""
 
 msgid "Webhooks|Subgroup events"
@@ -71888,9 +71852,6 @@ msgid "if"
 msgstr ""
 
 msgid "image diff"
-msgstr ""
-
-msgid "image_pull_secrets.namespace and shared_namespace must match if shared_namespace is specified"
 msgstr ""
 
 msgid "impersonation token"
