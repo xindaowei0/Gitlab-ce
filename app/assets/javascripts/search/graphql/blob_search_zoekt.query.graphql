@@ -18,6 +18,7 @@ query getBlobSearchQuery(
     includeArchived: $includeArchived
     includeForked: $includeForked
   ) {
+    durationS
     fileCount
     files {
       blameUrl
