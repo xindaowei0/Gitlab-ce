@@ -40389,6 +40389,7 @@ Represents a vulnerability.
 | <a id="vulnerabilityconfirmedby"></a>`confirmedBy` | [`UserCore`](#usercore) | User that confirmed the vulnerability. |
 | <a id="vulnerabilitycveenrichment"></a>`cveEnrichment` | [`CveEnrichmentType`](#cveenrichmenttype) | Enrichment (EPSS score and KEV) for CVE vulnerabilities. |
 | <a id="vulnerabilitycvss"></a>`cvss` | [`[CvssType!]!`](#cvsstype) | CVSS information for the vulnerability. |
+| <a id="vulnerabilitydependencypaths"></a>`dependencyPaths` {{< icon name="warning-solid" >}} | [`[DependencyPath!]`](#dependencypath) | **Introduced** in GitLab 18.0. **Status**: Experiment. Ancestor dependency paths for a dependency used by the project. \ Returns `null` if `dependency_graph_graphql` feature flag is disabled. |
 | <a id="vulnerabilitydescription"></a>`description` | [`String`](#string) | Description of the vulnerability. |
 | <a id="vulnerabilitydescriptionhtml"></a>`descriptionHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `description`. |
 | <a id="vulnerabilitydetails"></a>`details` | [`[VulnerabilityDetail!]!`](#vulnerabilitydetail) | Details of the vulnerability. |
