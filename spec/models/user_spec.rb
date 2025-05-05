@@ -2685,34 +2685,6 @@ RSpec.describe User, feature_category: :user_profile do
         expect(user.remember_created_at).to be_nil
       end
     end
-
-    context 'when session_expire_from_init is enabled' do
-      before do
-        stub_application_setting(remember_me_enabled: true, session_expire_from_init: true)
-      end
-
-      it 'does not set rememberable attributes' do
-        expect(user.remember_created_at).to be_nil
-
-        user.remember_me!
-
-        expect(user.remember_created_at).to be_nil
-      end
-
-      context 'when session_expire_from_init FF is disabled' do
-        before do
-          stub_feature_flags(session_expire_from_init: false)
-        end
-
-        it 'sets rememberable attributes' do
-          expect(user.remember_created_at).to be_nil
-
-          user.remember_me!
-
-          expect(user.remember_created_at).not_to be_nil
-        end
-      end
-    end
   end
 
   describe '#invalidate_all_remember_tokens!' do
@@ -3292,7 +3264,6 @@ RSpec.describe User, feature_category: :user_profile do
       :without_projects         | 'wop'
       :trusted                  | 'trusted'
       :external                 | 'external'
-      :ldap                     | 'ldap_sync'
     end
 
     with_them do
@@ -8801,19 +8772,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(Identity).to receive(:with_extern_uid).and_call_original
       expect(described_class.by_provider_and_extern_uid(:github, 'my_github_id')).to match_array([expected_user])
-    end
-  end
-
-  describe '.ldap' do
-    subject(:ldap) { described_class.ldap }
-
-    let_it_be(:ldap_user) { create(:omniauth_user, provider: "ldapmain") }
-    let_it_be(:gitlab_user) { create(:omniauth_user, provider: "gitlab") }
-    let_it_be(:regular_user) { create(:user) }
-
-    it 'returns LDAP users' do
-      expect(ldap).to include(ldap_user)
-      expect(ldap).not_to include(gitlab_user, regular_user)
     end
   end
 

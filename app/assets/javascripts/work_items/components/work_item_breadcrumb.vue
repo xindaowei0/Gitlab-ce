@@ -25,13 +25,6 @@ export default {
       default: false,
     },
   },
-  props: {
-    staticBreadcrumbs: {
-      type: Object,
-      required: false,
-      default: () => ({ items: [] }),
-    },
-  },
   computed: {
     isWorkItemOnly() {
       return this.glFeatures.workItemPlanningView;
@@ -69,9 +62,7 @@ export default {
         indexCrumb.href = this.listPath;
       }
 
-      const staticCrumbs = this.staticBreadcrumbs.items;
-
-      const crumbs = [...staticCrumbs, indexCrumb];
+      const crumbs = [indexCrumb];
 
       if (this.$route.name === ROUTES.new) {
         crumbs.push({

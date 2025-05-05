@@ -2,6 +2,8 @@
 
 module Git
   class ProcessRefChangesService < BaseService
+    PIPELINE_PROCESS_LIMIT = 4
+
     def execute
       changes = params[:changes]
 
@@ -68,17 +70,11 @@ module Git
     end
 
     def under_process_limit?(change)
-      return true if Feature.enabled?(:git_push_create_all_pipelines, project)
-
-      change[:index] < (Gitlab::CurrentSettings.git_push_pipeline_limit || 4)
+      change[:index] < process_limit || Feature.enabled?(:git_push_create_all_pipelines, project)
     end
 
     def process_limit
-      if Feature.enabled?(:git_push_create_all_pipelines, project)
-        Gitlab::CurrentSettings.git_push_pipeline_limit || 0
-      else
-        Gitlab::CurrentSettings.git_push_pipeline_limit || 4
-      end
+      PIPELINE_PROCESS_LIMIT
     end
 
     def warn_if_over_process_limit(changes)

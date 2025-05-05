@@ -2,25 +2,24 @@
 
 exports[`NpmInstallation renders all the messages 1`] = `
 <div>
-  <installation-method-stub
+  <installation-title-stub
     options="[object Object],[object Object]"
     packagetype="npm"
   />
   <code-instruction-stub
     copytext="Copy npm command"
     instruction="npm i @gitlab-org/package-15"
-    label="npm install command"
+    label=""
     trackingaction="copy_npm_install_command"
     trackinglabel="code_instruction"
   />
   <h3
-    class="gl-heading-3 gl-mt-5"
+    class="gl-text-lg"
   >
     Registry setup
   </h3>
   <gl-form-radio-group-stub
     checked="instance"
-    class="gl-my-5"
     disabledfield="disabled"
     htmlfield="html"
     options="[object Object],[object Object],[object Object]"
@@ -30,7 +29,7 @@ exports[`NpmInstallation renders all the messages 1`] = `
   <code-instruction-stub
     copytext="Copy npm setup command"
     instruction="echo @gitlab-org:registry=npmInstanceUrl/ >> .npmrc"
-    label="Registry setup command"
+    label=""
     trackingaction="copy_npm_setup_command"
     trackinglabel="code_instruction"
   />

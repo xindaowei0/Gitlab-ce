@@ -15023,7 +15023,7 @@ paths:
         '200':
           description: List recipe files
           schema:
-            "$ref": "#/definitions/API_Entities_Packages_Conan_FilesList"
+            "$ref": "#/definitions/API_Entities_Packages_Conan_RecipeFilesList"
         '400':
           description: Bad Request
         '401':
@@ -15314,76 +15314,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionPackagesConanPackageReferenceLatest
-  ? "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/revisions/{recipe_revision}/packages/{conan_package_reference}/revisions/{package_revision}/files"
-  : get:
-      summary: List package files
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      - in: path
-        name: recipe_revision
-        description: Recipe revision
-        type: string
-        required: true
-        example: df28fd816be3a119de5ce4d374436b25
-      - in: path
-        name: conan_package_reference
-        description: Package reference
-        type: string
-        required: true
-        example: 5ab84d6acfe1f23c4fae0ab88f26e3a396351ac9
-      - in: path
-        name: package_revision
-        description: Package revision
-        type: string
-        required: true
-        example: 3bdd2d8c8e76c876ebd1ac0469a4e72c
-      responses:
-        '200':
-          description: List package files
-          schema:
-            "$ref": "#/definitions/API_Entities_Packages_Conan_FilesList"
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionPackagesConanPackageReferenceRevisionsPackageRevisionFiles
   ? "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/revisions/{recipe_revision}/packages/{conan_package_reference}/revisions/{package_revision}/files/{file_name}"
   : get:
       summary: Download package files
@@ -37641,8 +37571,7 @@ paths:
     get:
       summary: List all runners
       description: Get a list of all runners in the GitLab instance (shared and project).
-        Access is restricted to users with either administrator access or auditor
-        access.
+        Access is restricted to users with administrator access.
       produces:
       - application/json
       parameters:
@@ -43578,9 +43507,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -43665,9 +43591,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -45216,9 +45139,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -45245,6 +45165,8 @@ definitions:
       bio:
         type: string
       location:
+        type: string
+      public_email:
         type: string
       skype:
         type: string
@@ -47054,21 +46976,6 @@ definitions:
           setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      vulnerabilities_enabled:
-        type: boolean
-        description: Turn on Jira issue creation for GitLab vulnerabilities.
-      vulnerabilities_issuetype:
-        type: string
-        description: Jira issue type to use when creating issues from vulnerabilities.
-      project_key:
-        type: string
-        description: Key of the project to use when creating issues from vulnerabilities.This
-          parameter is required if using the integration to create Jira issues from
-          vulnerabilities.
-      customize_jira_issue_enabled:
-        type: boolean
-        description: When set to `true`, opens a prefilled form on the Jira instancewhen
-          creating a Jira issue from a vulnerability.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -48251,9 +48158,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -48267,9 +48171,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -49599,9 +49500,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -49628,6 +49526,8 @@ definitions:
       bio:
         type: string
       location:
+        type: string
+      public_email:
         type: string
       skype:
         type: string
@@ -51458,14 +51358,14 @@ definitions:
           "$ref": "#/definitions/API_Entities_Packages_Conan_Revision"
         description: List of recipe revisions
     description: API_Entities_Packages_Conan_RecipeRevisions model
-  API_Entities_Packages_Conan_FilesList:
+  API_Entities_Packages_Conan_RecipeFilesList:
     type: object
     properties:
       files:
         type: object
         example: '{ "files" : { "conan_sources.tgz" : { }, "conanmanifest.txt" : {
           }, "conanfile.py" : { } } }'
-    description: API_Entities_Packages_Conan_FilesList model
+    description: API_Entities_Packages_Conan_RecipeFilesList model
   ? putApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionFilesFileName
   : type: object
     properties:
@@ -53553,21 +53453,6 @@ definitions:
           setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      vulnerabilities_enabled:
-        type: boolean
-        description: Turn on Jira issue creation for GitLab vulnerabilities.
-      vulnerabilities_issuetype:
-        type: string
-        description: Jira issue type to use when creating issues from vulnerabilities.
-      project_key:
-        type: string
-        description: Key of the project to use when creating issues from vulnerabilities.This
-          parameter is required if using the integration to create Jira issues from
-          vulnerabilities.
-      customize_jira_issue_enabled:
-        type: boolean
-        description: When set to `true`, opens a prefilled form on the Jira instancewhen
-          creating a Jira issue from a vulnerability.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -55379,21 +55264,6 @@ definitions:
           setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      vulnerabilities_enabled:
-        type: boolean
-        description: Turn on Jira issue creation for GitLab vulnerabilities.
-      vulnerabilities_issuetype:
-        type: string
-        description: Jira issue type to use when creating issues from vulnerabilities.
-      project_key:
-        type: string
-        description: Key of the project to use when creating issues from vulnerabilities.This
-          parameter is required if using the integration to create Jira issues from
-          vulnerabilities.
-      customize_jira_issue_enabled:
-        type: boolean
-        description: When set to `true`, opens a prefilled form on the Jira instancewhen
-          creating a Jira issue from a vulnerability.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -59047,7 +58917,6 @@ definitions:
         - conan
         - maven
         - npm
-        - nuget
         - pypi
       minimum_access_level_for_delete:
         type: string
@@ -59088,7 +58957,6 @@ definitions:
         - conan
         - maven
         - npm
-        - nuget
         - pypi
       minimum_access_level_for_delete:
         type: string
@@ -64748,9 +64616,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -64777,6 +64642,8 @@ definitions:
       bio:
         type: string
       location:
+        type: string
+      public_email:
         type: string
       skype:
         type: string

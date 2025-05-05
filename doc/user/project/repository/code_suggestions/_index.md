@@ -33,6 +33,15 @@ title: Code Suggestions
 
 Use GitLab Duo Code Suggestions to write code more efficiently by using generative AI to suggest code while you're developing.
 
+Before you start using Code Suggestions, decide which of the following methods
+you want to use to manage Code Suggestions requests:
+
+- On GitLab.com or GitLab Self-Managed, the default GitLab AI vendor models and
+  cloud-based AI gateway that is hosted by GitLab.
+- On GitLab Self-Managed, in GitLab 17.9 and later, [GitLab Duo Self-Hosted with a supported self-hosted model](../../../../administration/gitlab_duo_self_hosted/_index.md).
+  Self-hosted models maximize security and privacy by making sure nothing is
+  sent to an external model.
+
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
 <!-- Video published on 2023-12-09 --> <!-- Demo published on 2024-02-01 -->
@@ -277,8 +286,10 @@ Use the imported files in your IDE to provide context about your code project. I
 Because of LLM limits and performance reasons, the content of the currently
 opened file is truncated:
 
-- For code completion: to 32,000 tokens (roughly 128,000 characters).
-- For code generation: to 200,000 tokens (roughly 800,000 characters).
+- For code completion:
+  - In GitLab 17.5 and earlier, to 2,048 tokens (roughly 8,192 characters).
+  - In GitLab 17.6 and later, to 32,000 tokens (roughly 128,000 characters).
+- For code generation: to 142,856 tokens (roughly 500,000 characters).
 
 Content above the cursor is prioritized over content below the cursor. The content
 above the cursor is truncated from the left side, and content below the cursor
@@ -304,18 +315,7 @@ However, Code Suggestions might generate suggestions that are:
 - Potentially insecure.
 - Offensive or insensitive.
 
-When using Code Suggestions, code review best practices still apply.
-
-## Available language models
-
-Different language models can be the source for Code Suggestions.
-
-- On GitLab.com: GitLab hosts the models and connects to them through the cloud-based AI gateway.
-- On GitLab Self-Managed, two options exist:
-  - GitLab can [host the models and connects to them through the cloud-based AI gateway](set_up.md).
-  - Your organization can [use GitLab Duo Self-Hosted](../../../../administration/gitlab_duo_self_hosted/_index.md),
-    which means you host the AI gateway and language models. You can use GitLab AI vendor models
-    or the other supported language models.
+When using Code Suggestions, [code review best practice](../../../../development/code_review.md) still applies.
 
 ## How the prompt is built
 
@@ -328,36 +328,6 @@ To learn about the code that builds the prompt, see these files:
   [`ai_gateway/code_suggestions/processing/completions.py`](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/fcb3f485a8f047a86a8166aad81f93b6d82106a7/ai_gateway/code_suggestions/processing/completions.py#L273)
   in the `modelops` repository.
 
-## Prompt caching
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/535651) in GitLab 18.0.
-
-{{< /history >}}
-
-Prompt caching is enabled by default to improve Code Suggestions latency. When prompt caching is enabled, code completion prompt data is temporarily stored in memory by the model vendor. Prompt caching significantly improves latency by avoiding the re-processing of cached prompt and input data. The cached data is never logged to any persistent storage.
-
-### Disable prompt caching
-
-You can disable prompt caching for top-level groups in the GitLab Duo settings.
-
-On GitLab.com:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > GitLab Duo**.
-1. Select **Change configuration**.
-1. Disable the **Prompt caching** toggle.
-1. Select **Save changes**.
-
-On GitLab Self-Managed:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > General**.
-1. Expand **GitLab Duo features**.
-1. Disable the **Prompt caching** toggle.
-1. Select **Save changes**.
-
 ## Response time
 
 Code Suggestions is powered by a generative AI model.
@@ -366,7 +336,7 @@ Code Suggestions is powered by a generative AI model.
 - For code generation, algorithms or large code blocks might take more than five seconds to generate.
 
 Your personal access token enables a secure API connection to GitLab.com or to your GitLab instance.
-This API connection securely transmits a context window from your IDE/editor to the [GitLab AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The gateway calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
+This API connection securely transmits a context window from your IDE/editor to the [GitLab AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The [gateway](../../../../development/ai_architecture.md) calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
 
 ### Streaming
 

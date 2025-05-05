@@ -1251,8 +1251,6 @@ lib/gitlab/checks/**
 # i18n Docs
 [Localization Team] @gitlab-com/localization/maintainers
 /doc-locale/**
-/doc/development/i18n/proofreader.md
-/argo_translation.yml 
 
 [Authorization] @gitlab-org/software-supply-chain-security/authorization/approvers
 /config/initializers/declarative_policy.rb
@@ -1839,8 +1837,7 @@ ee/app/workers/ai/repository_xray/
 /ee/lib/sidebars/
 /ee/lib/ee/sidebars/
 
-# Necessary to keep the design system in-sync
-[Foundations::Design System] @gitlab-org/foundations/design-system/engineering
+^[Foundations::Design System] @gitlab-org/foundations/design-system/engineering
 /app/components/pajamas/
 
 # Necessary for availability, similar to DB migrations

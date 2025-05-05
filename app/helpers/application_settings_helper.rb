@@ -267,8 +267,6 @@ module ApplicationSettingsHelper
       :auto_devops_domain,
       :autocomplete_users_limit,
       :autocomplete_users_unauthenticated_limit,
-      :allow_bypass_placeholder_confirmation,
-      :ci_delete_pipelines_in_seconds_limit_human_readable,
       :ci_job_live_trace_enabled,
       :ci_partitions_size_limit,
       :concurrent_github_import_jobs_limit,
@@ -291,7 +289,6 @@ module ApplicationSettingsHelper
       :default_snippet_visibility,
       :default_syntax_highlighting_theme,
       :delete_inactive_projects,
-      :deletion_adjourned_period,
       :deny_all_requests_except_allowed,
       :disable_admin_oauth_scopes,
       :disable_feed_token,
@@ -609,9 +606,7 @@ module ApplicationSettingsHelper
       :vscode_extension_marketplace,
       :vscode_extension_marketplace_enabled,
       :reindexing_minimum_index_size,
-      :reindexing_minimum_relative_bloat_size,
-      :anonymous_searches_allowed,
-      :git_push_pipeline_limit
+      :reindexing_minimum_relative_bloat_size
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits

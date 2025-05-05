@@ -97,7 +97,6 @@
 }
 
 .rd-line-number {
-  position: relative;
   padding: 0 10px 0 5px;
   text-align: right;
   background-color: var(--code-line-nubmer-background-color, $white);
@@ -111,10 +110,7 @@
 }
 
 // Do not use nesting here to allow quick jump to code based on the selector
-.rd-line-number:hover:not(:empty),
-.rd-hunk-lines-inline:hover .rd-line-number,
-.rd-hunk-lines:has(.rd-line-content[data-position=new]:hover:not(:empty)) .rd-line-number[data-position=new],
-.rd-hunk-lines:has(.rd-line-content[data-position=old]:hover:not(:empty)) .rd-line-number[data-position=old] {
+.rd-line-number:hover:not(:empty) {
   background-color: var(--code-line-nubmer-hover-background-color, $gl-color-purple-100);
   border-color: var(--code-line-nubmer-hover-border-color, $gl-color-purple-200);
 }
@@ -149,12 +145,6 @@
 
   &::before {
     content: attr(data-line-number);
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0 -1px;
   }
 }
 

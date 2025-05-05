@@ -53,7 +53,7 @@ module Auth
       })
     end
 
-    def self.push_pull_nested_repositories_access_token(name, project:)
+    def self.push_pull_nested_repositories_access_token(name)
       name = name.chomp('/')
 
       access_token(
@@ -61,12 +61,11 @@ module Auth
           name => %w[pull push],
           "#{name}/*" => %w[pull]
         },
-        project: project,
         use_key_as_project_path: true
       )
     end
 
-    def self.push_pull_move_repositories_access_token(name, new_namespace, project:)
+    def self.push_pull_move_repositories_access_token(name, new_namespace)
       name = name.chomp('/')
 
       access_token(
@@ -75,12 +74,11 @@ module Auth
           "#{name}/*" => %w[pull],
           "#{new_namespace}/*" => %w[push]
         },
-        project: project,
         use_key_as_project_path: true
       )
     end
 
-    def self.access_token(names_and_actions, type = 'repository', use_key_as_project_path: false, project: nil)
+    def self.access_token(names_and_actions, type = 'repository', use_key_as_project_path: false)
       registry = Gitlab.config.registry
       token = JSONWebToken::RSAToken.new(registry.key)
       token.issuer = registry.issuer
@@ -92,7 +90,7 @@ module Auth
           type: type,
           name: name,
           actions: actions,
-          meta: access_metadata(path: name, use_key_as_project_path: use_key_as_project_path, actions: actions, project: project)
+          meta: access_metadata(path: name, use_key_as_project_path: use_key_as_project_path, actions: actions)
         }.compact
       end
 
@@ -104,8 +102,9 @@ module Auth
     end
 
     def self.access_metadata(project: nil, path: nil, use_key_as_project_path: false, actions: [], user: nil)
-      return access_metadata_with_key_as_project_path(project:, path:, actions:, user:) if use_key_as_project_path
+      return { project_path: path.chomp('/*').downcase } if use_key_as_project_path
 
+      # If the project is not given, try to infer it from the provided path
       if project.nil?
         return if path.nil? # If no path is given, return early
         return if path == 'import' # Ignore the special 'import' path
@@ -125,22 +124,13 @@ module Auth
       {
         project_path: project&.full_path&.downcase,
         project_id: project&.id,
-        root_namespace_id: project&.root_ancestor&.id
-      }.merge(patterns_metadata(project, user, actions)).compact
+        root_namespace_id: project&.root_ancestor&.id,
+        tag_deny_access_patterns: tag_deny_access_patterns(project, user, actions),
+        tag_immutable_patterns: tag_immutable_patterns(project, user, actions)
+      }.compact
     end
 
     private
-
-    def self.access_metadata_with_key_as_project_path(project:, path:, actions: [], user: nil)
-      { project_path: path.chomp('/*').downcase }.merge(patterns_metadata(project, user, actions)).compact
-    end
-
-    def self.patterns_metadata(project, user, actions)
-      {
-        tag_deny_access_patterns: tag_deny_access_patterns(project, user, actions),
-        tag_immutable_patterns: tag_immutable_patterns(project, actions)
-      }
-    end
 
     def self.tag_deny_access_patterns(project, user, actions)
       return if project.nil? || user.nil?
@@ -177,8 +167,8 @@ module Auth
       patterns
     end
 
-    def self.tag_immutable_patterns(project, actions)
-      return if project.nil?
+    def self.tag_immutable_patterns(project, user, actions)
+      return if project.nil? || user.nil?
       return unless Feature.enabled?(:container_registry_immutable_tags, project)
       return unless (actions & %w[push delete *]).any?
 
