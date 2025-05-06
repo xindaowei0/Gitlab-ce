@@ -4280,7 +4280,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|Apply to all %{mainFeature} sub-features"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Assign a setting to the %{subFeatureTitle} sub-feature before applying to all"
+msgid "AdminSelfHostedModels|Assign a model to enable this feature"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Assign a model to the %{subFeatureTitle} sub-feature before applying to all"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Create self-hosted model"
@@ -5717,9 +5720,6 @@ msgstr ""
 msgid "AiPowered|Automatic Code Reviews"
 msgstr ""
 
-msgid "AiPowered|Availability"
-msgstr ""
-
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5808,12 +5808,6 @@ msgid "AiPowered|GitLab Duo Core available to all users"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Core will be available to all users in your %{plan} plan, including Chat and Code Suggestions in supported IDEs. %{eligibilityLinkStart}Eligibility requirements apply%{eligibilityLinkEnd}. By enabling GitLab Duo, you accept the %{aiLinkStart}GitLab AI functionality terms%{aiLinkEnd}."
-msgstr ""
-
-msgid "AiPowered|GitLab Duo Enterprise availability"
-msgstr ""
-
-msgid "AiPowered|GitLab Duo Pro availability"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Pro or Enterprise"
@@ -26424,6 +26418,9 @@ msgid "Filter by test cases that are currently open."
 msgstr ""
 
 msgid "Filter list for %{title}"
+msgstr ""
+
+msgid "Filter or search (3 character minimum)"
 msgstr ""
 
 msgid "Filter parameters are not valid. Make sure that the end date is after the start date."
@@ -48534,9 +48531,6 @@ msgstr ""
 msgid "Projects|Delete %{nameWithNamespace}"
 msgstr ""
 
-msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
-msgstr ""
-
 msgid "Projects|Projects that are archived or pending deletion will appear here."
 msgstr ""
 
@@ -48556,9 +48550,6 @@ msgid "Projects|You don't have any inactive projects."
 msgstr ""
 
 msgid "Projects|You don't have any personal projects yet."
-msgstr ""
-
-msgid "Projects|You don't have any projects yet."
 msgstr ""
 
 msgid "Projects|You haven't contributed to any projects yet."
@@ -53425,7 +53416,7 @@ msgstr ""
 msgid "Search milestones"
 msgstr ""
 
-msgid "Search must be at least 3 characters."
+msgid "Search must be at least %{searchMinimumLength} characters."
 msgstr ""
 
 msgid "Search or filter commits"
