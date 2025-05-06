@@ -6,11 +6,13 @@ RSpec.describe EventForward::EventForwardController, feature_category: :product_
   let(:tracker) { instance_double(Gitlab::Tracking::Destinations::Snowplow) }
   let(:event_eligibility_checker) { instance_double(Gitlab::Tracking::EventEligibilityChecker) }
   let(:logger) { instance_double(Logger) }
+  let(:event_1) { { 'se_ac' => 'event_1', 'aid' => 'app_id_1' } }
+  let(:event_2) { { 'se_ac' => 'event_2', 'aid' => 'app_id_2' } }
   let(:payload) do
     {
       'data' => [
-        { 'se_ac' => 'event_1' },
-        { 'se_ac' => 'event_2' }
+        event_1,
+        event_2
       ]
     }
   end
@@ -28,12 +30,36 @@ RSpec.describe EventForward::EventForwardController, feature_category: :product_
   describe 'POST #forward' do
     let(:request) { post event_forwarding_path, params: payload, as: :json }
 
-    it 'forwards each event to the Snowplow tracker' do
-      payload['data'].each do |event|
-        expect(tracker).to receive(:emit_event_payload).with(event)
+    context 'when instance type is dedicated' do
+      before do
+        allow(::Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(true)
       end
 
-      request
+      it 'forwards each event to the Snowplow tracker with updated app_id' do
+        payload['data'].each do |event|
+          expected_event = event.merge('aid' => "#{event['aid']}_dedicated")
+
+          expect(tracker).to receive(:emit_event_payload).with(expected_event)
+        end
+
+        request
+      end
+    end
+
+    context 'when instance type is self-managed' do
+      before do
+        allow(::Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(false)
+      end
+
+      it 'forwards each event to the Snowplow tracker with updated app_id' do
+        payload['data'].each do |event|
+          expected_event = event.merge('aid' => "#{event['aid']}_sm")
+
+          expect(tracker).to receive(:emit_event_payload).with(expected_event)
+        end
+
+        request
+      end
     end
 
     it 'logs the number of enqueued events' do
@@ -67,11 +93,14 @@ RSpec.describe EventForward::EventForwardController, feature_category: :product_
       before do
         allow(event_eligibility_checker).to receive(:eligible?).with("event_1").and_return(true)
         allow(event_eligibility_checker).to receive(:eligible?).with("event_2").and_return(false)
+        allow(::Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(true)
       end
 
-      it 'forwards only eligible events to the Snowplow tracker' do
-        expect(tracker).to receive(:emit_event_payload).with(payload['data'][0])
-        expect(tracker).not_to receive(:emit_event_payload).with(payload['data'][1])
+      it 'forwards only eligible events to the Snowplow tracker with updated app_id' do
+        expected_event = event_1.merge('aid' => 'app_id_1_dedicated')
+
+        expect(tracker).to receive(:emit_event_payload).with(expected_event)
+        expect(tracker).not_to receive(:emit_event_payload).with(event_2)
 
         request
       end
