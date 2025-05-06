@@ -3,7 +3,6 @@ import { setHTMLFixture } from 'helpers/fixtures';
 import { createRapidDiffsApp } from '~/rapid_diffs/app';
 import { initViewSettings } from '~/rapid_diffs/app/view_settings';
 import { DiffFile } from '~/rapid_diffs/diff_file';
-import { DiffFileMounted } from '~/rapid_diffs/diff_file_mounted';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { pinia } from '~/pinia/instance';
 import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warning';
@@ -24,8 +23,31 @@ jest.mock('~/rapid_diffs/app/safari_fix');
 describe('Rapid Diffs App', () => {
   let app;
 
-  const createApp = (options) => {
-    app = createRapidDiffsApp(options);
+  const appData = {
+    diffsStreamUrl: '/stream',
+    reloadStreamUrl: '/reload',
+    diffsStatsEndpoint: '/stats',
+    diffFilesEndpoint: '/diff-files-metadata',
+    shouldSortMetadataFiles: true,
+  };
+  const getHiddenFilesWarningTarget = () => document.querySelector('[data-hidden-files-warning]');
+
+  const createApp = (data = {}) => {
+    setHTMLFixture(
+      `
+        <div
+          data-rapid-diffs
+          data-app-data='${JSON.stringify({ ...appData, ...data })}'
+        >
+          <div data-view-settings></div>
+          <div data-file-browser></div>
+          <div data-file-browser-toggle></div>
+          <div data-hidden-files-warning></div>
+          <div data-stream-remaining-diffs></div>
+        </div>
+      `,
+    );
+    app = createRapidDiffsApp();
   };
 
   beforeAll(() => {
@@ -39,19 +61,6 @@ describe('Rapid Diffs App', () => {
     createTestingPinia();
     useDiffsView().loadDiffsStats.mockResolvedValue();
     initFileBrowser.mockResolvedValue();
-    setHTMLFixture(
-      `
-        <div
-          data-rapid-diffs
-          data-reload-stream-url="/reload"
-          data-diffs-stats-endpoint="/stats"
-          data-diff-files-endpoint="/diff-files-metadata"
-          data-should-sort-metadata-files="true"
-        >
-          <div id="js-stream-container" data-diffs-stream-url="/stream"></div>
-        </div>
-      `,
-    );
   });
 
   it('initializes the app', () => {
@@ -59,20 +68,48 @@ describe('Rapid Diffs App', () => {
     app.init();
     expect(useDiffsView().diffsStatsEndpoint).toBe('/stats');
     expect(useDiffsView().loadDiffsStats).toHaveBeenCalled();
-    expect(initViewSettings).toHaveBeenCalledWith({ pinia, streamUrl: '/reload' });
+    expect(initViewSettings).toHaveBeenCalledWith({
+      pinia,
+      appData: app.appData,
+      target: document.querySelector('[data-view-settings]'),
+    });
     expect(window.customElements.define).toHaveBeenCalledWith('diff-file', DiffFile);
-    expect(window.customElements.define).toHaveBeenCalledWith('diff-file-mounted', DiffFileMounted);
+    expect(window.customElements.define).toHaveBeenCalledWith(
+      'diff-file-mounted',
+      expect.any(Function),
+    );
     expect(window.customElements.define).toHaveBeenCalledWith('streaming-error', StreamingError);
-    expect(initHiddenFilesWarning).toHaveBeenCalled();
+    expect(initHiddenFilesWarning).toHaveBeenCalledWith(getHiddenFilesWarningTarget());
     expect(fixWebComponentsStreamingOnSafari).toHaveBeenCalled();
-    expect(initFileBrowser).toHaveBeenCalledWith('/diff-files-metadata', true);
+    expect(initFileBrowser).toHaveBeenCalledWith({
+      toggleTarget: document.querySelector('[data-file-browser-toggle]'),
+      browserTarget: document.querySelector('[data-file-browser]'),
+      appData: app.appData,
+    });
   });
 
   it('streams remaining diffs', () => {
     createApp();
     app.init();
     app.streamRemainingDiffs();
-    expect(useDiffsList().streamRemainingDiffs).toHaveBeenCalledWith('/stream');
+    expect(useDiffsList().streamRemainingDiffs).toHaveBeenCalledWith(
+      '/stream',
+      document.querySelector('[data-stream-remaining-diffs]'),
+      undefined,
+    );
+  });
+
+  it('streams preloaded remaining diffs', () => {
+    const preload = {};
+    window.gl.rapidDiffsPreload = preload;
+    createApp();
+    app.init();
+    app.streamRemainingDiffs();
+    expect(useDiffsList().streamRemainingDiffs).toHaveBeenCalledWith(
+      '/stream',
+      document.querySelector('[data-stream-remaining-diffs]'),
+      preload,
+    );
   });
 
   it('reloads diff files', () => {
@@ -92,26 +129,13 @@ describe('Rapid Diffs App', () => {
   it('reacts to files loading', () => {
     createApp();
     app.init();
-    document.dispatchEvent(new CustomEvent(DIFF_FILE_MOUNTED));
+    document.querySelector('[data-rapid-diffs]').dispatchEvent(new CustomEvent(DIFF_FILE_MOUNTED));
     expect(useDiffsList(pinia).addLoadedFile).toHaveBeenCalled();
   });
 
   it('skips sorting', () => {
-    setHTMLFixture(
-      `
-        <div
-          data-rapid-diffs
-          data-reload-stream-url="/reload"
-          data-diffs-stats-endpoint="/stats"
-          data-diff-files-endpoint="/diff-files-metadata"
-          data-should-sort-metadata-files="false"
-        >
-          <div id="js-stream-container" data-diffs-stream-url="/stream"></div>
-        </div>
-      `,
-    );
-    createApp();
+    createApp({ shouldSortMetadataFiles: false });
     app.init();
-    expect(initFileBrowser).toHaveBeenCalledWith('/diff-files-metadata', false);
+    expect(app.appData.shouldSortMetadataFiles).toBe(false);
   });
 });

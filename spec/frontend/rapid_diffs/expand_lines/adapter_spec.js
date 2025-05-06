@@ -13,7 +13,7 @@ describe('ExpandLinesAdapter', () => {
     new DiffLineRow(document.querySelector('[data-hunk-lines="2"]')),
   ];
   const getDiffFileContext = () => {
-    return { data: { diffLinesPath: '/lines' }, viewer: 'text_parallel' };
+    return { data: { diffLinesPath: '/lines', viewer: 'text_parallel' } };
   };
 
   beforeEach(() => {
