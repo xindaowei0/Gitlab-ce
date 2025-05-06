@@ -8964,8 +8964,6 @@ CREATE TABLE application_settings (
     database_reindexing jsonb DEFAULT '{}'::jsonb NOT NULL,
     duo_chat jsonb DEFAULT '{}'::jsonb NOT NULL,
     group_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    model_prompt_cache_enabled boolean DEFAULT true NOT NULL,
-    lock_model_prompt_cache_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -12519,10 +12517,8 @@ CREATE TABLE compliance_requirements_controls (
     encrypted_secret_token bytea,
     encrypted_secret_token_iv bytea,
     external_url text,
-    external_control_name text,
     CONSTRAINT check_110c87ed8d CHECK ((char_length(expression) <= 255)),
-    CONSTRAINT check_5020dd6745 CHECK ((char_length(external_url) <= 1024)),
-    CONSTRAINT check_e3c26a3c02 CHECK ((char_length(external_control_name) <= 255))
+    CONSTRAINT check_5020dd6745 CHECK ((char_length(external_url) <= 1024))
 );
 
 CREATE SEQUENCE compliance_requirements_controls_id_seq
@@ -16067,8 +16063,7 @@ CREATE TABLE issue_email_participants (
     updated_at timestamp with time zone NOT NULL,
     email text NOT NULL,
     namespace_id bigint,
-    CONSTRAINT check_2c321d408d CHECK ((char_length(email) <= 255)),
-    CONSTRAINT check_9d8a1ecc85 CHECK ((namespace_id IS NOT NULL))
+    CONSTRAINT check_2c321d408d CHECK ((char_length(email) <= 255))
 );
 
 CREATE SEQUENCE issue_email_participants_id_seq
@@ -17922,8 +17917,6 @@ CREATE TABLE namespace_settings (
     job_token_policies_enabled boolean DEFAULT false NOT NULL,
     security_policies jsonb DEFAULT '{}'::jsonb NOT NULL,
     duo_nano_features_enabled boolean,
-    model_prompt_cache_enabled boolean,
-    lock_model_prompt_cache_enabled boolean DEFAULT false NOT NULL,
     disable_invite_members boolean DEFAULT false NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
@@ -21194,7 +21187,6 @@ CREATE TABLE project_settings (
     merge_request_title_regex text,
     protect_merge_request_pipelines boolean DEFAULT false NOT NULL,
     auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
-    model_prompt_cache_enabled boolean,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
     CONSTRAINT check_3ca5cbffe6 CHECK ((char_length(issue_branch_template) <= 255)),
@@ -32942,8 +32934,6 @@ CREATE UNIQUE INDEX i_sbom_occurrences_vulnerabilities_on_occ_id_and_vuln_id ON 
 
 CREATE INDEX i_software_license_policies_on_custom_software_license_id ON software_license_policies USING btree (custom_software_license_id);
 
-CREATE UNIQUE INDEX i_unique_external_control_name_per_requirement ON compliance_requirements_controls USING btree (compliance_requirement_id, external_control_name) WHERE (external_control_name IS NOT NULL);
-
 CREATE INDEX i_vuln_occurrences_on_proj_report_loc_dep_pkg_ver_file_img ON vulnerability_occurrences USING btree (project_id, report_type, ((((location -> 'dependency'::text) -> 'package'::text) ->> 'name'::text)), (((location -> 'dependency'::text) ->> 'version'::text)), COALESCE((location ->> 'file'::text), (location ->> 'image'::text))) WHERE (report_type = ANY (ARRAY[2, 1]));
 
 CREATE INDEX idx_abuse_reports_user_id_status_and_category ON abuse_reports USING btree (user_id, status, category);
@@ -37821,6 +37811,8 @@ CREATE INDEX index_vulnerability_occurrences_on_location_k8s_agent_id ON vulnera
 CREATE INDEX index_vulnerability_occurrences_on_location_k8s_cluster_id ON vulnerability_occurrences USING gin ((((location -> 'kubernetes_resource'::text) -> 'cluster_id'::text))) WHERE (report_type = 7);
 
 CREATE INDEX index_vulnerability_occurrences_on_scanner_id ON vulnerability_occurrences USING btree (scanner_id);
+
+CREATE UNIQUE INDEX index_vulnerability_occurrences_on_uuid_1 ON vulnerability_occurrences USING btree (uuid);
 
 CREATE INDEX index_vulnerability_occurrences_on_vulnerability_id ON vulnerability_occurrences USING btree (vulnerability_id);
 

@@ -2116,7 +2116,19 @@ msgstr ""
 msgid "A CI/CD pipeline must run and be successful before merge."
 msgstr ""
 
+msgid "A GitBook site that uses Netlify for CI/CD instead of GitLab, but still with all the other great GitLab features"
+msgstr ""
+
 msgid "A Gitpod configured Webapplication in Spring and Java"
+msgstr ""
+
+msgid "A Hexo site that uses Netlify for CI/CD instead of GitLab, but still with all the other great GitLab features"
+msgstr ""
+
+msgid "A Hugo site that uses Netlify for CI/CD instead of GitLab, but still with all the other great GitLab features"
+msgstr ""
+
+msgid "A Jekyll site that uses Netlify for CI/CD instead of GitLab, but still with all the other great GitLab features"
 msgstr ""
 
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
@@ -2207,6 +2219,9 @@ msgid "A personal access token, named %{code_start}%{token_name}%{code_end}, has
 msgstr ""
 
 msgid "A personal access token, named %{token_name}, has been revoked."
+msgstr ""
+
+msgid "A plain HTML site that uses Netlify for CI/CD instead of GitLab, but still with all the other great GitLab features"
 msgstr ""
 
 msgid "A project boilerplate for Salesforce App development with Salesforce Developer tools"
@@ -4280,10 +4295,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Apply to all %{mainFeature} sub-features"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Assign a model to enable this feature"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Assign a model to the %{subFeatureTitle} sub-feature before applying to all"
+msgid "AdminSelfHostedModels|Assign a setting to the %{subFeatureTitle} sub-feature before applying to all"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Create self-hosted model"
@@ -5720,6 +5732,9 @@ msgstr ""
 msgid "AiPowered|Automatic Code Reviews"
 msgstr ""
 
+msgid "AiPowered|Availability"
+msgstr ""
+
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5808,6 +5823,12 @@ msgid "AiPowered|GitLab Duo Core available to all users"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Core will be available to all users in your %{plan} plan, including Chat and Code Suggestions in supported IDEs. %{eligibilityLinkStart}Eligibility requirements apply%{eligibilityLinkEnd}. By enabling GitLab Duo, you accept the %{aiLinkStart}GitLab AI functionality terms%{aiLinkEnd}."
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Enterprise availability"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Pro availability"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Pro or Enterprise"
@@ -13230,6 +13251,15 @@ msgid "Clone with KRB5"
 msgstr ""
 
 msgid "Clone with SSH"
+msgstr ""
+
+msgid "CloneIssue|Cannot clone issue due to insufficient permissions."
+msgstr ""
+
+msgid "CloneIssue|Cannot clone issue to target project as it is pending deletion."
+msgstr ""
+
+msgid "CloneIssue|Cannot clone issues of '%{issue_type}' type."
 msgstr ""
 
 msgid "CloneWorkItem|Unable to clone. Cloning '%{work_item_type}' is not supported."
@@ -21015,6 +21045,9 @@ msgstr ""
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
+msgid "Dependencies|Filtering unavailable"
+msgstr ""
+
 msgid "Dependencies|Follow the link below to download the export."
 msgstr ""
 
@@ -21037,6 +21070,9 @@ msgid "Dependencies|No components found."
 msgstr ""
 
 msgid "Dependencies|Packager"
+msgstr ""
+
+msgid "Dependencies|Project list unavailable"
 msgstr ""
 
 msgid "Dependencies|Projects"
@@ -21073,6 +21109,12 @@ msgid "Dependencies|There was an error fetching the projects for this group. Ple
 msgstr ""
 
 msgid "Dependencies|There was an error fetching the versions for the selected component. Please try again later."
+msgstr ""
+
+msgid "Dependencies|This group exceeds the maximum number of 600 sub-groups. We cannot accurately filter or search the dependency list above this maximum. To view or filter a subset of this information, go to a subgroup's dependency list."
+msgstr ""
+
+msgid "Dependencies|This group exceeds the maximum number of sub-groups of 600. We cannot accurately display a project list at this time. Please access a sub-group dependency list to view this information or see the %{linkStart}dependency list help %{linkEnd} page to learn more."
 msgstr ""
 
 msgid "Dependencies|This link will expire in %{number} days."
@@ -22595,9 +22637,6 @@ msgstr ""
 msgid "Discuss a specific suggestion or question."
 msgstr ""
 
-msgid "Discussion is %{lockedLinkStart}locked%{lockedLinkEnd}. Only members can comment."
-msgstr ""
-
 msgid "Discussion locked."
 msgstr ""
 
@@ -23021,9 +23060,6 @@ msgid "DuoCodeReview|I have encountered some problems while I was reviewing. Ple
 msgstr ""
 
 msgid "DuoCodeReview|I've received your Duo Code Review request, and will review your code shortly."
-msgstr ""
-
-msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
 msgstr ""
 
 msgid "DuoCodeReview|is reviewing your merge request and will let you know when it's finished"
@@ -25175,16 +25211,31 @@ msgstr ""
 msgid "Everything you need to create a GitLab Pages site using Astro"
 msgstr ""
 
+msgid "Everything you need to create a GitLab Pages site using Bridgetown"
+msgstr ""
+
+msgid "Everything you need to create a GitLab Pages site using Gatsby"
+msgstr ""
+
+msgid "Everything you need to create a GitLab Pages site using Hexo"
+msgstr ""
+
 msgid "Everything you need to create a GitLab Pages site using Hugo"
 msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using Jekyll"
 msgstr ""
 
+msgid "Everything you need to create a GitLab Pages site using Middleman"
+msgstr ""
+
 msgid "Everything you need to create a GitLab Pages site using Next.js"
 msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using Nuxt"
+msgstr ""
+
+msgid "Everything you need to create a GitLab Pages site using Pelican"
 msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using plain HTML"
@@ -26405,9 +26456,6 @@ msgstr ""
 msgid "Filter list for %{title}"
 msgstr ""
 
-msgid "Filter or search (3 character minimum)"
-msgstr ""
-
 msgid "Filter parameters are not valid. Make sure that the end date is after the start date."
 msgstr ""
 
@@ -27104,12 +27152,6 @@ msgstr ""
 msgid "Geo|Choose specific groups or storage shards"
 msgstr ""
 
-msgid "Geo|Ci Secure File"
-msgstr ""
-
-msgid "Geo|Ci Secure Files"
-msgstr ""
-
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
 msgstr ""
 
@@ -27131,12 +27173,6 @@ msgstr ""
 msgid "Geo|Consult Geo troubleshooting information"
 msgstr ""
 
-msgid "Geo|Container Repositories"
-msgstr ""
-
-msgid "Geo|Container Repository"
-msgstr ""
-
 msgid "Geo|Container repositories synchronization concurrency limit"
 msgstr ""
 
@@ -27153,24 +27189,6 @@ msgid "Geo|Database Connection Type"
 msgstr ""
 
 msgid "Geo|Database Replication status"
-msgstr ""
-
-msgid "Geo|Dependency Proxy Blob"
-msgstr ""
-
-msgid "Geo|Dependency Proxy Blobs"
-msgstr ""
-
-msgid "Geo|Dependency Proxy Manifest"
-msgstr ""
-
-msgid "Geo|Dependency Proxy Manifests"
-msgstr ""
-
-msgid "Geo|Design Management Repositories"
-msgstr ""
-
-msgid "Geo|Design Management Repository"
 msgstr ""
 
 msgid "Geo|Disabled"
@@ -27239,12 +27257,6 @@ msgstr ""
 msgid "Geo|GraphQL ID: %{id}"
 msgstr ""
 
-msgid "Geo|Group Wiki Repositories"
-msgstr ""
-
-msgid "Geo|Group Wiki Repository"
-msgstr ""
-
 msgid "Geo|Groups to synchronize"
 msgstr ""
 
@@ -27267,12 +27279,6 @@ msgid "Geo|Internal URL"
 msgstr ""
 
 msgid "Geo|Internal URL (optional)"
-msgstr ""
-
-msgid "Geo|Job Artifact"
-msgstr ""
-
-msgid "Geo|Job Artifacts"
 msgstr ""
 
 msgid "Geo|Last event ID"
@@ -27299,22 +27305,10 @@ msgstr ""
 msgid "Geo|Learn more about Geo site statuses"
 msgstr ""
 
-msgid "Geo|Lfs Object"
-msgstr ""
-
-msgid "Geo|Lfs Objects"
-msgstr ""
-
 msgid "Geo|Limit the number of concurrent operations this secondary site can run in the background."
 msgstr ""
 
 msgid "Geo|Make everyone on your team more productive regardless of their location. GitLab Geo creates read-only mirrors of your GitLab instance so you can reduce the time it takes to clone and fetch large repos."
-msgstr ""
-
-msgid "Geo|Merge Request Diff"
-msgstr ""
-
-msgid "Geo|Merge Request Diffs"
 msgstr ""
 
 msgid "Geo|Minimum interval in days"
@@ -27362,43 +27356,13 @@ msgstr ""
 msgid "Geo|Offline"
 msgstr ""
 
-msgid "Geo|Package File"
-msgstr ""
-
-msgid "Geo|Package Files"
-msgstr ""
-
-msgid "Geo|Pages Deployment"
-msgstr ""
-
-msgid "Geo|Pages Deployments"
-msgstr ""
-
 msgid "Geo|Pending"
-msgstr ""
-
-msgid "Geo|Pipeline Artifact"
-msgstr ""
-
-msgid "Geo|Pipeline Artifacts"
 msgstr ""
 
 msgid "Geo|Primary"
 msgstr ""
 
 msgid "Geo|Primary site"
-msgstr ""
-
-msgid "Geo|Project Repositories"
-msgstr ""
-
-msgid "Geo|Project Repository"
-msgstr ""
-
-msgid "Geo|Project Wiki Repositories"
-msgstr ""
-
-msgid "Geo|Project Wiki Repository"
 msgstr ""
 
 msgid "Geo|Projects in certain groups"
@@ -27527,12 +27491,6 @@ msgstr ""
 msgid "Geo|Site's status was updated %{timeAgo}."
 msgstr ""
 
-msgid "Geo|Snippet Repositories"
-msgstr ""
-
-msgid "Geo|Snippet Repository"
-msgstr ""
-
 msgid "Geo|Started"
 msgstr ""
 
@@ -27558,12 +27516,6 @@ msgid "Geo|Synchronization settings"
 msgstr ""
 
 msgid "Geo|Synchronization status"
-msgstr ""
-
-msgid "Geo|Terraform State Version"
-msgstr ""
-
-msgid "Geo|Terraform State Versions"
 msgstr ""
 
 msgid "Geo|The URL of the primary site that is used internally by the secondary sites."
@@ -27636,12 +27588,6 @@ msgid "Geo|Unknown"
 msgstr ""
 
 msgid "Geo|Updated %{timeAgo}"
-msgstr ""
-
-msgid "Geo|Upload"
-msgstr ""
-
-msgid "Geo|Uploads"
 msgstr ""
 
 msgid "Geo|Verification"
@@ -36594,12 +36540,6 @@ msgstr ""
 msgid "Marked For Deletion At - %{deletion_time}"
 msgstr ""
 
-msgid "Marked as %{confidentialLinkStart}confidential%{confidentialLinkEnd} and discussion is %{lockedLinkStart}locked%{lockedLinkEnd}. People without permission will never get a notification and won't be able to comment."
-msgstr ""
-
-msgid "Marked as %{confidentialLinkStart}confidential%{confidentialLinkEnd}. People without permission will never get a notification."
-msgstr ""
-
 msgid "Marked as draft. Can only be merged when marked as ready."
 msgstr ""
 
@@ -39221,6 +39161,15 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
+msgid "MoveIssue|Cannot move issue due to insufficient permissions."
+msgstr ""
+
+msgid "MoveIssue|Cannot move issue to project it originates from."
+msgstr ""
+
+msgid "MoveIssue|Cannot move issues of '%{issue_type}' type."
+msgstr ""
+
 msgid "MoveWorkItem|Unable to move. Moving '%{work_item_type}' is not supported."
 msgstr ""
 
@@ -40352,6 +40301,9 @@ msgstr ""
 msgid "No more than %{max_frameworks} compliance frameworks can be updated at the same time."
 msgstr ""
 
+msgid "No more than %{max_issues} issues can be updated at the same time"
+msgstr ""
+
 msgid "No more than %{max_work_items} work items can be modified at the same time."
 msgstr ""
 
@@ -40538,9 +40490,6 @@ msgid "Nodes"
 msgstr ""
 
 msgid "Non-admin users are restricted to read-only access, in both GitLab UI and API."
-msgstr ""
-
-msgid "Non-archived"
 msgstr ""
 
 msgid "None"
@@ -43875,6 +43824,12 @@ msgstr ""
 msgid "PendingMembers|There are no pending members left to approve. High five!"
 msgstr ""
 
+msgid "People without permission will never get a notification and won't be able to comment."
+msgstr ""
+
+msgid "People without permission will never get a notification."
+msgstr ""
+
 msgid "Percent rollout must be an integer number between 0 and 100"
 msgstr ""
 
@@ -47029,9 +46984,6 @@ msgstr ""
 msgid "Project ID"
 msgstr ""
 
-msgid "Project Status"
-msgstr ""
-
 msgid "Project Templates"
 msgstr ""
 
@@ -48220,10 +48172,34 @@ msgstr ""
 msgid "ProjectTemplates|NIST 800-53r5"
 msgstr ""
 
+msgid "ProjectTemplates|Netlify/GitBook"
+msgstr ""
+
+msgid "ProjectTemplates|Netlify/Hexo"
+msgstr ""
+
+msgid "ProjectTemplates|Netlify/Hugo"
+msgstr ""
+
+msgid "ProjectTemplates|Netlify/Jekyll"
+msgstr ""
+
+msgid "ProjectTemplates|Netlify/Plain HTML"
+msgstr ""
+
 msgid "ProjectTemplates|NodeJS Express"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Astro"
+msgstr ""
+
+msgid "ProjectTemplates|Pages/Bridgetown"
+msgstr ""
+
+msgid "ProjectTemplates|Pages/Gatsby"
+msgstr ""
+
+msgid "ProjectTemplates|Pages/Hexo"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Hugo"
@@ -48232,10 +48208,16 @@ msgstr ""
 msgid "ProjectTemplates|Pages/Jekyll"
 msgstr ""
 
+msgid "ProjectTemplates|Pages/Middleman"
+msgstr ""
+
 msgid "ProjectTemplates|Pages/Next.js"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Nuxt"
+msgstr ""
+
+msgid "ProjectTemplates|Pages/Pelican"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Plain HTML"
@@ -48612,6 +48594,9 @@ msgstr ""
 msgid "Projects|Delete %{nameWithNamespace}"
 msgstr ""
 
+msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
+msgstr ""
+
 msgid "Projects|Projects that are archived or pending deletion will appear here."
 msgstr ""
 
@@ -48631,6 +48616,9 @@ msgid "Projects|You don't have any inactive projects."
 msgstr ""
 
 msgid "Projects|You don't have any personal projects yet."
+msgstr ""
+
+msgid "Projects|You don't have any projects yet."
 msgstr ""
 
 msgid "Projects|You haven't contributed to any projects yet."
@@ -53497,7 +53485,7 @@ msgstr ""
 msgid "Search milestones"
 msgstr ""
 
-msgid "Search must be at least %{searchMinimumLength} characters."
+msgid "Search must be at least 3 characters."
 msgstr ""
 
 msgid "Search or filter commits"
@@ -61559,6 +61547,9 @@ msgstr ""
 msgid "This %{issuable} would exceed the maximum number of linked %{issuables} (%{limit})."
 msgstr ""
 
+msgid "This %{noteableTypeText} is %{confidentialLinkStart}confidential%{confidentialLinkEnd} and its %{lockedLinkStart}discussion is locked%{lockedLinkEnd}."
+msgstr ""
+
 msgid "This Cron pattern is invalid"
 msgstr ""
 
@@ -61842,6 +61833,9 @@ msgid "This is a Jira user."
 msgstr ""
 
 msgid "This is a child pipeline within the parent pipeline"
+msgstr ""
+
+msgid "This is a confidential %{noteableTypeText}."
 msgstr ""
 
 msgid "This is a delayed job to run in %{remainingTime}"
@@ -68394,9 +68388,6 @@ msgid "WorkItem| %{workItemType}s closed"
 msgstr ""
 
 msgid "WorkItem|%{count} more assignees"
-msgstr ""
-
-msgid "WorkItem|%{count}+"
 msgstr ""
 
 msgid "WorkItem|%{invalidWorkItemsList} cannot be added: Cannot assign a non-confidential %{childWorkItemType} to a confidential parent %{parentWorkItemType}. Make the selected %{childWorkItemType} confidential and try again."
