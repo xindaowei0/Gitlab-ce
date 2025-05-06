@@ -524,6 +524,10 @@ project_authorizations:
   - table: users
     column: user_id
     on_delete: async_delete
+project_authorizations_for_migrations:
+  - table: users
+    column: user_id
+    on_delete: async_delete
 project_repositories:
   - table: projects
     column: project_id

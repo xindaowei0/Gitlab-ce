@@ -20534,6 +20534,12 @@ CREATE TABLE project_authorizations (
     is_unique boolean
 );
 
+CREATE TABLE project_authorizations_for_migrations (
+    user_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    access_level smallint NOT NULL
+);
+
 CREATE TABLE project_auto_devops (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
@@ -44810,6 +44816,9 @@ ALTER TABLE ONLY release_links
 
 ALTER TABLE ONLY milestone_releases
     ADD CONSTRAINT fk_rails_754f27dbfa FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY project_authorizations_for_migrations
+    ADD CONSTRAINT fk_rails_7578375338 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY resource_label_events
     ADD CONSTRAINT fk_rails_75efb0a653 FOREIGN KEY (epic_id) REFERENCES epics(id) ON DELETE CASCADE;
