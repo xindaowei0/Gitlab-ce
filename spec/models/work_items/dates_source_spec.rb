@@ -63,6 +63,18 @@ RSpec.describe WorkItems::DatesSource, feature_category: :portfolio_management d
     end
   end
 
+  describe 'validation' do
+    %i[start_date start_date_fixed due_date due_date_fixed].each do |field|
+      it do
+        is_expected.to validate_comparison_of(field).is_less_than_or_equal_to(described_class::MAX_DATE_LIMIT)
+      end
+
+      it do
+        is_expected.to validate_comparison_of(field).is_greater_than_or_equal_to(described_class::MIN_DATE_LIMIT)
+      end
+    end
+  end
+
   context 'on database triggers' do
     let_it_be_with_reload(:work_item) { create(:work_item) }
 
