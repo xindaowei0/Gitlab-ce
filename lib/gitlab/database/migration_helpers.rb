@@ -1097,6 +1097,13 @@ into similar problems in the future (e.g. when new tables are created).
       end
       alias_method :unswap_primary_key, :swap_primary_key
 
+      def swap_primary_key_and_rename(table_name, old_primary_key_name, new_primary_key_name, index_to_use)
+        with_lock_retries(raise_on_exhaustion: true) do
+          drop_constraint(table_name, old_primary_key_name, cascade: true)
+          add_primary_key_using_index(table_name, new_primary_key_name, index_to_use)
+        end
+      end
+
       def drop_sequence(table_name, column_name, sequence_name)
         execute <<~SQL
           ALTER TABLE #{quote_table_name(table_name)} ALTER COLUMN #{quote_column_name(column_name)} DROP DEFAULT;

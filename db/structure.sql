@@ -11102,7 +11102,7 @@ CREATE SEQUENCE ci_instance_variables_id_seq
 
 ALTER SEQUENCE ci_instance_variables_id_seq OWNED BY ci_instance_variables.id;
 
-CREATE TABLE ci_job_artifact_states (
+CREATE TABLE p_ci_job_artifact_states (
     verification_started_at timestamp with time zone,
     verification_retry_at timestamp with time zone,
     verified_at timestamp with time zone,
@@ -11114,6 +11114,22 @@ CREATE TABLE ci_job_artifact_states (
     partition_id bigint NOT NULL,
     project_id bigint,
     CONSTRAINT check_df832b66ea CHECK ((char_length(verification_failure) <= 255))
+)
+PARTITION BY LIST (partition_id);
+
+CREATE TABLE ci_job_artifact_states (
+    verification_started_at timestamp with time zone,
+    verification_retry_at timestamp with time zone,
+    verified_at timestamp with time zone,
+    job_artifact_id bigint NOT NULL,
+    verification_state smallint DEFAULT 0 NOT NULL,
+    verification_retry_count smallint,
+    verification_checksum bytea,
+    verification_failure text,
+    partition_id bigint NOT NULL,
+    project_id bigint,
+    CONSTRAINT check_df832b66ea CHECK ((char_length(verification_failure) <= 255)),
+    CONSTRAINT partitioning_constraint CHECK ((partition_id = 100))
 );
 
 CREATE TABLE ci_job_artifacts (
@@ -26524,6 +26540,8 @@ ALTER TABLE ONLY p_ci_builds ATTACH PARTITION ci_builds FOR VALUES IN ('100');
 
 ALTER TABLE ONLY p_ci_builds_metadata ATTACH PARTITION ci_builds_metadata FOR VALUES IN ('100');
 
+ALTER TABLE ONLY p_ci_job_artifact_states ATTACH PARTITION ci_job_artifact_states FOR VALUES IN ('100');
+
 ALTER TABLE ONLY p_ci_job_artifacts ATTACH PARTITION ci_job_artifacts FOR VALUES IN ('100', '101');
 
 ALTER TABLE ONLY p_ci_pipeline_variables ATTACH PARTITION ci_pipeline_variables FOR VALUES IN ('100', '101');
@@ -29073,9 +29091,6 @@ ALTER TABLE ONLY ci_instance_runner_monthly_usages
 ALTER TABLE ONLY ci_instance_variables
     ADD CONSTRAINT ci_instance_variables_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY ci_job_artifact_states
-    ADD CONSTRAINT ci_job_artifact_states_pkey PRIMARY KEY (job_artifact_id);
-
 ALTER TABLE ONLY p_ci_job_artifacts
     ADD CONSTRAINT p_ci_job_artifacts_pkey PRIMARY KEY (id, partition_id);
 
@@ -30204,6 +30219,9 @@ ALTER TABLE ONLY p_ci_job_annotations
 ALTER TABLE ONLY p_ci_job_artifact_reports
     ADD CONSTRAINT p_ci_job_artifact_reports_pkey PRIMARY KEY (job_artifact_id, partition_id);
 
+ALTER TABLE ONLY p_ci_job_artifact_states
+    ADD CONSTRAINT p_ci_job_artifact_states_pkey PRIMARY KEY (job_artifact_id, partition_id);
+
 ALTER TABLE ONLY p_ci_pipelines_config
     ADD CONSTRAINT p_ci_pipelines_config_pkey PRIMARY KEY (pipeline_id, partition_id);
 
@@ -30350,6 +30368,9 @@ ALTER TABLE ONLY personal_access_tokens
 
 ALTER TABLE ONLY pipl_users
     ADD CONSTRAINT pipl_users_pkey PRIMARY KEY (user_id);
+
+ALTER TABLE ONLY ci_job_artifact_states
+    ADD CONSTRAINT pk_ci_job_artifact_states PRIMARY KEY (job_artifact_id, partition_id);
 
 ALTER TABLE ONLY plan_limits
     ADD CONSTRAINT plan_limits_pkey PRIMARY KEY (id);
@@ -34147,8 +34168,6 @@ CREATE INDEX index_ci_instance_runner_monthly_usages_on_project_and_month ON ci_
 
 CREATE UNIQUE INDEX index_ci_instance_variables_on_key ON ci_instance_variables USING btree (key);
 
-CREATE INDEX index_ci_job_artifact_states_on_job_artifact_id_partition_id ON ci_job_artifact_states USING btree (job_artifact_id, partition_id);
-
 CREATE INDEX p_ci_job_artifacts_expire_at_idx ON ONLY p_ci_job_artifacts USING btree (expire_at) WHERE ((locked = 0) AND (file_type <> 3) AND (expire_at IS NOT NULL));
 
 CREATE INDEX index_ci_job_artifacts_expire_at_unlocked_non_trace ON ci_job_artifacts USING btree (expire_at) WHERE ((locked = 0) AND (file_type <> 3) AND (expire_at IS NOT NULL));
@@ -35503,11 +35522,19 @@ CREATE INDEX index_jira_tracker_data_on_instance_integration_id ON jira_tracker_
 
 CREATE INDEX index_jira_tracker_data_on_integration_id ON jira_tracker_data USING btree (integration_id);
 
+CREATE INDEX p_ci_job_artifact_states_verification_retry_at_idx ON ONLY p_ci_job_artifact_states USING btree (verification_retry_at NULLS FIRST) WHERE (verification_state = 3);
+
 CREATE INDEX index_job_artifact_states_failed_verification ON ci_job_artifact_states USING btree (verification_retry_at NULLS FIRST) WHERE (verification_state = 3);
+
+CREATE INDEX p_ci_job_artifact_states_verification_state_idx ON ONLY p_ci_job_artifact_states USING btree (verification_state) WHERE ((verification_state = 0) OR (verification_state = 3));
 
 CREATE INDEX index_job_artifact_states_needs_verification ON ci_job_artifact_states USING btree (verification_state) WHERE ((verification_state = 0) OR (verification_state = 3));
 
+CREATE INDEX p_ci_job_artifact_states_verification_state_idx1 ON ONLY p_ci_job_artifact_states USING btree (verification_state);
+
 CREATE INDEX index_job_artifact_states_on_verification_state ON ci_job_artifact_states USING btree (verification_state);
+
+CREATE INDEX p_ci_job_artifact_states_verified_at_idx ON ONLY p_ci_job_artifact_states USING btree (verified_at NULLS FIRST) WHERE (verification_state = 0);
 
 CREATE INDEX index_job_artifact_states_pending_verification ON ci_job_artifact_states USING btree (verified_at NULLS FIRST) WHERE (verification_state = 0);
 
@@ -36136,6 +36163,8 @@ CREATE INDEX index_on_identities_lower_extern_uid_and_provider ON identities USI
 CREATE UNIQUE INDEX index_on_instance_statistics_recorded_at_and_identifier ON analytics_usage_trends_measurements USING btree (identifier, recorded_at);
 
 CREATE INDEX index_on_issue_assignment_events_issue_id_action_created_at_id ON issue_assignment_events USING btree (issue_id, action, created_at, id);
+
+CREATE INDEX p_ci_job_artifact_states_verification_state_job_artifact_id_idx ON ONLY p_ci_job_artifact_states USING btree (verification_state, job_artifact_id, partition_id);
 
 CREATE INDEX index_on_job_artifact_id_partition_id_verification_state ON ci_job_artifact_states USING btree (verification_state, job_artifact_id, partition_id);
 
@@ -40687,6 +40716,16 @@ ALTER INDEX index_ci_runner_machines_on_executor_type ATTACH PARTITION index_d58
 
 ALTER INDEX p_ci_pipelines_trigger_id_id_desc_idx ATTACH PARTITION index_d8ae6ea3f3;
 
+ALTER INDEX p_ci_job_artifact_states_verification_retry_at_idx ATTACH PARTITION index_job_artifact_states_failed_verification;
+
+ALTER INDEX p_ci_job_artifact_states_verification_state_idx ATTACH PARTITION index_job_artifact_states_needs_verification;
+
+ALTER INDEX p_ci_job_artifact_states_verification_state_idx1 ATTACH PARTITION index_job_artifact_states_on_verification_state;
+
+ALTER INDEX p_ci_job_artifact_states_verified_at_idx ATTACH PARTITION index_job_artifact_states_pending_verification;
+
+ALTER INDEX p_ci_job_artifact_states_verification_state_job_artifact_id_idx ATTACH PARTITION index_on_job_artifact_id_partition_id_verification_state;
+
 ALTER INDEX p_ci_builds_user_id_name_idx ATTACH PARTITION index_partial_ci_builds_on_user_id_name_parser_features;
 
 ALTER INDEX p_ci_pipeline_variables_pipeline_id_key_partition_id_idx ATTACH PARTITION index_pipeline_variables_on_pipeline_id_key_partition_id_unique;
@@ -40818,6 +40857,8 @@ ALTER INDEX index_uploads_9ba88c4165_on_uploaded_by_user_id ATTACH PARTITION org
 ALTER INDEX index_uploads_9ba88c4165_on_uploader_and_path ATTACH PARTITION organization_detail_uploads_uploader_path_idx;
 
 ALTER INDEX p_ci_builds_scheduled_at_idx ATTACH PARTITION partial_index_ci_builds_on_scheduled_at_with_scheduled_jobs;
+
+ALTER INDEX p_ci_job_artifact_states_pkey ATTACH PARTITION pk_ci_job_artifact_states;
 
 ALTER INDEX index_uploads_9ba88c4165_on_model_uploader_created_at ATTACH PARTITION project_import_export_relatio_model_id_model_type_uploader__idx;
 
@@ -44828,7 +44869,7 @@ ALTER TABLE incident_management_pending_issue_escalations
 ALTER TABLE ONLY dependency_proxy_manifest_states
     ADD CONSTRAINT fk_rails_806cf07a3c FOREIGN KEY (dependency_proxy_manifest_id) REFERENCES dependency_proxy_manifests(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY ci_job_artifact_states
+ALTER TABLE p_ci_job_artifact_states
     ADD CONSTRAINT fk_rails_80a9cba3b2_p FOREIGN KEY (partition_id, job_artifact_id) REFERENCES p_ci_job_artifacts(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE ONLY custom_fields
