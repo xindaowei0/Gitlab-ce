@@ -10,6 +10,7 @@ module Ci
       @params = params
       @group = params.delete(:group)
       @project = params.delete(:project)
+      @user = params.delete(:user)
       @current_user = current_user
     end
 
@@ -18,6 +19,8 @@ module Ci
                 project_runners
               elsif @group
                 group_runners
+              elsif @user
+                user_owned_runners
               else
                 all_runners
               end
@@ -94,6 +97,13 @@ module Ci
       raise Gitlab::Access::AccessDeniedError unless can?(@current_user, :read_project_runners, @project)
 
       ::Ci::Runner.owned_or_instance_wide(@project.id)
+    end
+
+    def user_owned_runners
+      project = @params[:assignable_to_project].presence
+      return @current_user.ci_owned_runners unless project
+
+      @current_user.ci_owned_runners.assignable_for(project)
     end
 
     def search(items)
