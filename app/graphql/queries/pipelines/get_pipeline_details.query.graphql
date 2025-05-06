@@ -108,6 +108,7 @@ query getPipelineDetails($projectPath: ID!, $iid: ID!) {
                   id
                   name
                   kind
+                  scheduledAt
                   needs {
                     __typename
                     nodes {
