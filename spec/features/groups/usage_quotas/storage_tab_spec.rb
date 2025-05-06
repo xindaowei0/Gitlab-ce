@@ -14,8 +14,6 @@ RSpec.describe 'Groups > Usage Quotas > Storage tab', :js, feature_category: :co
   end
 
   before do
-    # Disable the logic that reaches out to CDot
-    stub_feature_flags(limited_access_modal: false)
     stub_application_setting(check_namespace_plan: false)
     sign_in(user)
   end

@@ -12,8 +12,6 @@ RSpec.describe 'Groups > Usage Quotas', :js, feature_category: :consumables_cost
   end
 
   before do
-    # Disable the logic that reaches out to CDot
-    stub_feature_flags(limited_access_modal: false)
     sign_in(user)
   end
 
