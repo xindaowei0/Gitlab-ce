@@ -166,6 +166,7 @@
     "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
+    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -187,6 +188,13 @@
   "PipelineInterface": [
     "Pipeline",
     "PipelineMinimalAccess"
+  ],
+  "PolicyFieldsUnion": [
+    "ApprovalPolicyFieldsType",
+    "PipelineExecutionPolicyFieldsType",
+    "PipelineExecutionScheduledPolicyFieldsType",
+    "ScanExecutionPolicyFieldsType",
+    "VulnerabilityManagementPolicyFieldsType"
   ],
   "ProjectInterface": [
     "Project",
