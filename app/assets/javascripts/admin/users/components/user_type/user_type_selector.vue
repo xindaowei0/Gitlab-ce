@@ -1,9 +1,19 @@
 <script>
-import { GlFormRadioGroup, GlFormRadio, GlCard, GlLink, GlIcon, GlSprintf } from '@gitlab/ui';
+import {
+  GlFormRadioGroup,
+  GlFormRadio,
+  GlCard,
+  GlLink,
+  GlIcon,
+  GlSprintf,
+  GlAlert,
+} from '@gitlab/ui';
 import AdminRoleDropdown from 'ee_component/admin/users/components/user_type/admin_role_dropdown.vue';
 import { s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import { LDAP_TAB } from 'ee_component/roles_and_permissions/components/role_tabs.vue';
+import { setUrlParams } from '~/lib/utils/url_utility';
 import AccessSummarySection from './access_summary_section.vue';
 
 export const USER_TYPE_REGULAR = {
@@ -42,10 +52,12 @@ export default {
     GlLink,
     GlIcon,
     GlSprintf,
+    GlAlert,
     AccessSummarySection,
     AdminRoleDropdown,
   },
   mixins: [glFeatureFlagsMixin()],
+  inject: ['manageRolesUrl'],
   props: {
     userType: {
       type: String,
@@ -63,6 +75,11 @@ export default {
       type: Number,
       required: false,
       default: undefined,
+    },
+    isAdminRoleLdapSynced: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -100,6 +117,9 @@ export default {
       return (
         this.glFeatures.customRoles && this.glFeatures.customAdminRoles && !this.isAdminSelected
       );
+    },
+    manageLdapSyncUrl() {
+      return setUrlParams({ tab: LDAP_TAB }, this.manageRolesUrl);
     },
   },
   ROLES_DOC_LINK: helpPagePath('user/permissions'),
@@ -143,8 +163,31 @@ export default {
         </p>
       </div>
 
+      <gl-alert
+        v-if="!isAdminSelected && isAdminRoleLdapSynced"
+        :dismissible="false"
+        class="gl-mb-4"
+      >
+        <gl-sprintf
+          :message="
+            s__(
+              `AdminUsers|This user's access level is managed with LDAP. Remove user's mapping or change group's role in %{linkStart}LDAP synchronization%{linkEnd} to modify access.`,
+            )
+          "
+        >
+          <template #link="{ content }">
+            <gl-link :href="manageLdapSyncUrl">{{ content }}</gl-link>
+          </template>
+        </gl-sprintf>
+      </gl-alert>
+
       <access-summary-section icon="admin" :header-text="__('Admin area')" class="gl-mb-4">
-        <admin-role-dropdown v-if="canChangeAdminRole" :role-id="adminRoleId" class="gl-mt-1" />
+        <admin-role-dropdown
+          v-if="canChangeAdminRole"
+          :role-id="adminRoleId"
+          :disabled="isAdminRoleLdapSynced"
+          class="gl-mt-1"
+        />
 
         <template v-else-if="isAdminSelected">
           <gl-icon name="check" variant="success" />

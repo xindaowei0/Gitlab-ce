@@ -14,14 +14,20 @@ export const initUserTypeSelector = () => {
   const el = document.getElementById('js-user-type');
   if (!el) return null;
 
-  const { userType, isCurrentUser, licenseAllowsAuditorUser, adminRoleId, manageRolesPath } =
-    el.dataset;
+  const {
+    userType,
+    isCurrentUser,
+    licenseAllowsAuditorUser,
+    adminRoleId,
+    adminRoleLdap,
+    manageRolesUrl,
+  } = el.dataset;
 
   return new Vue({
     el,
     name: 'UserTypeSelectorRoot',
     apolloProvider,
-    provide: { manageRolesPath },
+    provide: { manageRolesUrl },
     render(createElement) {
       return createElement(UserTypeSelector, {
         props: {
@@ -29,6 +35,7 @@ export const initUserTypeSelector = () => {
           isCurrentUser: parseBoolean(isCurrentUser),
           licenseAllowsAuditorUser: parseBoolean(licenseAllowsAuditorUser),
           adminRoleId: Number(adminRoleId) || undefined,
+          isAdminRoleLdapSynced: parseBoolean(adminRoleLdap),
         },
       });
     },

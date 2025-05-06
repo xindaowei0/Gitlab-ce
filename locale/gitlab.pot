@@ -5309,6 +5309,9 @@ msgstr ""
 msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
 msgstr ""
 
+msgid "AdminUsers|This user's access level is managed with LDAP. Remove user's mapping or change group's role in %{linkStart}LDAP synchronization%{linkEnd} to modify access."
+msgstr ""
+
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr ""
 
@@ -13230,15 +13233,6 @@ msgid "Clone with KRB5"
 msgstr ""
 
 msgid "Clone with SSH"
-msgstr ""
-
-msgid "CloneIssue|Cannot clone issue due to insufficient permissions."
-msgstr ""
-
-msgid "CloneIssue|Cannot clone issue to target project as it is pending deletion."
-msgstr ""
-
-msgid "CloneIssue|Cannot clone issues of '%{issue_type}' type."
 msgstr ""
 
 msgid "CloneWorkItem|Unable to clone. Cloning '%{work_item_type}' is not supported."
@@ -39126,15 +39120,6 @@ msgid "Move this item to another group or project"
 msgstr ""
 
 msgid "Move up"
-msgstr ""
-
-msgid "MoveIssue|Cannot move issue due to insufficient permissions."
-msgstr ""
-
-msgid "MoveIssue|Cannot move issue to project it originates from."
-msgstr ""
-
-msgid "MoveIssue|Cannot move issues of '%{issue_type}' type."
 msgstr ""
 
 msgid "MoveWorkItem|Unable to move. Moving '%{work_item_type}' is not supported."

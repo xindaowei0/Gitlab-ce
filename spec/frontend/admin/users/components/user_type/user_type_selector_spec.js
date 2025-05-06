@@ -1,4 +1,12 @@
-import { GlFormRadioGroup, GlFormRadio, GlCard, GlSprintf, GlLink, GlIcon } from '@gitlab/ui';
+import {
+  GlFormRadioGroup,
+  GlFormRadio,
+  GlCard,
+  GlSprintf,
+  GlLink,
+  GlIcon,
+  GlAlert,
+} from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import UserTypeSelector from '~/admin/users/components/user_type/user_type_selector.vue';
 import { stubComponent } from 'helpers/stub_component';
@@ -22,18 +30,25 @@ describe('UserTypeSelector component', () => {
     isCurrentUser = false,
     licenseAllowsAuditorUser = true,
     adminRoleId = 1,
+    isAdminRoleLdapSynced = false,
     customRoles = true,
     customAdminRoles = true,
   } = {}) => {
     wrapper = shallowMountExtended(UserTypeSelector, {
-      propsData: { userType, isCurrentUser, licenseAllowsAuditorUser, adminRoleId },
+      propsData: {
+        userType,
+        isCurrentUser,
+        licenseAllowsAuditorUser,
+        adminRoleId,
+        isAdminRoleLdapSynced,
+      },
       provide: {
         glFeatures: { customRoles, customAdminRoles },
+        manageRolesUrl: 'http://localhost/manage/roles',
       },
       stubs: {
         AccessSummarySection,
         GlSprintf,
-        AdminRoleDropdown: stubComponent(AdminRoleDropdown, { props: ['roleId'] }),
         GlFormRadio: stubComponent(GlFormRadio, {
           template: `<div>
                        <label><slot></slot></label>
@@ -52,6 +67,7 @@ describe('UserTypeSelector component', () => {
   const findSummarySectionAt = (index) => wrapper.findAllComponents(AccessSummarySection).at(index);
   const findSummaryHeaderLabel = () => wrapper.findByTestId('summary-header').find('label');
   const findSummaryHeaderHelpText = () => wrapper.findByTestId('summary-header').find('p');
+  const findLdapAlert = () => wrapper.findComponent(GlAlert);
 
   const expectRegularUserGroupSectionText = () => {
     const listItems = findSummarySectionAt(1).findAll('li');
@@ -271,6 +287,39 @@ describe('UserTypeSelector component', () => {
       createWrapper({ licenseAllowsAuditorUser: false });
 
       expect(findRadioFor('auditor').exists()).toBe(false);
+    });
+  });
+
+  describe('when admin role is LDAP synced', () => {
+    beforeEach(() => createWrapper({ isAdminRoleLdapSynced: true }));
+
+    it('shows LDAP alert', () => {
+      expect(findLdapAlert().text()).toBe(
+        `This user's access level is managed with LDAP. Remove user's mapping or change group's role in LDAP synchronization to modify access.`,
+      );
+    });
+
+    it('shows link to LDAP synchronization page', () => {
+      const link = findLdapAlert().findComponent(GlLink);
+
+      expect(link.text()).toBe('LDAP synchronization');
+      expect(link.props('href')).toBe('http://localhost/manage/roles?tab=ldap');
+    });
+
+    it('disables admin role dropdown', () => {
+      expect(findAdminRoleDropdown().props('disabled')).toBe(true);
+    });
+  });
+
+  describe('when admin role is not LDAP synced', () => {
+    beforeEach(() => createWrapper({ isAdminRoleLdapSynced: false }));
+
+    it('does not show LDAP alert', () => {
+      expect(findLdapAlert().exists()).toBe(false);
+    });
+
+    it('enables admin role dropdown', () => {
+      expect(findAdminRoleDropdown().props('disabled')).toBe(false);
     });
   });
 });
