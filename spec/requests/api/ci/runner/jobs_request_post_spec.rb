@@ -8,7 +8,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   include WorkhorseHelpers
 
   before do
-    stub_application_setting(ci_job_live_trace_enabled: true)
+    stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
     allow(Ci::Build).to receive(:find_by!).and_call_original
@@ -827,6 +827,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
             let(:trigger) { create(:ci_trigger, project: project) }
             let(:pipeline) { create(:ci_pipeline, trigger: trigger, project: project, ref: 'master') }
+            let!(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline, builds: [job], trigger: trigger) }
 
             before do
               project.variables << ::Ci::Variable.new(key: 'SECRET_KEY', value: 'secret_value')

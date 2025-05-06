@@ -584,23 +584,17 @@ module ProjectsHelper
     configure_oauth_import_message('Bitbucket', help_page_path("integration/bitbucket.md"))
   end
 
-  def archiving_available?(project)
-    return false unless project
-
-    project.persisted? && !project.marked_for_deletion? && can?(current_user, :archive_project, project)
-  end
-
   def show_archived_project_banner?(project)
-    return false unless project
+    return false unless project.present? && project.saved?
 
-    project.persisted? && project.archived?
+    project.archived?
   end
 
   def show_inactive_project_deletion_banner?(project)
-    return false unless project
+    return false unless project.present? && project.saved?
     return false unless delete_inactive_projects?
 
-    project.persisted? && project.inactive?
+    project.inactive?
   end
 
   def inactive_project_deletion_date(project)
@@ -757,8 +751,8 @@ module ProjectsHelper
 
     if project.adjourned_deletion?
       message = _("This action will place this project, including all its resources, in a pending deletion state " \
-        "for %{deletion_adjourned_period} days, and delete it permanently on %{date}.")
-      ERB::Util.html_escape(message) % delete_message_data(project).merge(date: tag.strong(date),
+        "for %{deletion_adjourned_period} days, and delete it permanently on %{strongOpen}%{date}%{strongClose}.")
+      ERB::Util.html_escape(message) % delete_message_data(project).merge(date: date,
         deletion_adjourned_period: project.deletion_adjourned_period)
     else
       delete_permanently_message
@@ -771,11 +765,11 @@ module ProjectsHelper
 
     date = permanent_deletion_date_formatted(project.marked_for_deletion_on)
 
-    message = _('This project is scheduled for deletion on %{date}. ' \
+    message = _('This project is scheduled for deletion on %{strongOpen}%{date}%{strongClose}. ' \
       'This action will permanently delete this project, ' \
       'including all its resources, %{strongOpen}immediately%{strongClose}. This action cannot be undone.')
 
-    ERB::Util.html_escape(message) % delete_message_data(project).merge(date: tag.strong(date))
+    ERB::Util.html_escape(message) % delete_message_data(project).merge(date: date)
   end
 
   def delete_permanently_message

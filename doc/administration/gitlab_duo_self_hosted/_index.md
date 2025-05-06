@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: AI-Powered
 group: Custom Models
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Get started with GitLab Duo Self-Hosted.
@@ -100,7 +100,7 @@ Before setting up the GitLab Duo Self-Hosted infrastructure, you must have:
 
 ## Decide on your configuration type
 
-GitLab Self-Managed customers can implement AI-native features using either of the following options:
+GitLab Self-Managed customers can implement AI-powered features using either of the following options:
 
 - [**Self-hosted AI gateway and LLMs**](#self-hosted-ai-gateway-and-llms): Full control over your AI infrastructure.
 - [**GitLab.com AI gateway with default GitLab external vendor LLMs**](#gitlabcom-ai-gateway-with-default-gitlab-external-vendor-llms): Use GitLab managed AI infrastructure.
@@ -142,7 +142,7 @@ integrates with external vendor LLM providers, including:
 - [Fireworks AI](https://fireworks.ai/)
 - [Google Vertex](https://cloud.google.com/vertex-ai/)
 
-These LLMs communicate through the GitLab Cloud Connector,
+These LLMs communicate through the [GitLab Cloud Connector](../../development/cloud_connector/_index.md),
 offering a ready-to-use AI solution without the need for on-premise infrastructure.
 
 For licensing, you must have a GitLab Ultimate subscription, and [GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial). To get access to your purchased subscription, request a license through the [Customers Portal](../../subscriptions/customers_portal.md)
