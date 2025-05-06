@@ -71,7 +71,8 @@ export default {
       <kubernetes-pods
         :namespace="namespace"
         :configuration="configuration"
-        @update-cluster-state="$emit('update-cluster-state', $event)"
+        @loading="$emit('loading', $event)"
+        @update-failed-state="$emit('update-failed-state', $event)"
         @cluster-error="$emit('cluster-error', $event)"
         @select-item="$emit('select-item', $event)"
         @delete-pod="$emit('delete-pod', $event)"
