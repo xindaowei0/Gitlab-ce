@@ -419,3 +419,9 @@ Enable GitLab UI CSS Feature Flag
 for GlButton migration from box-shadow to border.
 */
 $feature-button-border: true;
+
+/*
+Sticky z-indexes
+*/
+$sticky-header-z-index: 98;
+$sticky-footer-z-index: #{$sticky-header-z-index +1};

@@ -275,29 +275,30 @@ export default {
         />
       </div>
     </crud-component>
-    <div class="settings-sticky-footer gl-mt-5 gl-flex gl-items-center">
-      <gl-button
-        data-testid="save-button"
-        type="submit"
-        :disabled="isSubmitButtonDisabled"
-        :loading="showLoadingIcon"
-        category="primary"
-        variant="confirm"
-        class="js-no-auto-disable gl-mr-4"
-      >
-        {{ $options.i18n.SET_CLEANUP_POLICY_BUTTON }}
-      </gl-button>
-      <gl-button
-        data-testid="cancel-button"
-        :href="projectSettingsPath"
-        :disabled="isCancelButtonDisabled"
-        class="gl-mr-4"
-      >
-        {{ __('Cancel') }}
-      </gl-button>
-      <span class="gl-italic gl-text-subtle">{{
-        $options.i18n.EXPIRATION_POLICY_FOOTER_NOTE
-      }}</span>
+    <div class="settings-sticky-footer gl-mt-5">
+      <div class="gl-flex gl-items-center gl-gap-3">
+        <gl-button
+          data-testid="save-button"
+          type="submit"
+          :disabled="isSubmitButtonDisabled"
+          :loading="showLoadingIcon"
+          category="primary"
+          variant="confirm"
+          class="js-no-auto-disable"
+        >
+          {{ $options.i18n.SET_CLEANUP_POLICY_BUTTON }}
+        </gl-button>
+        <gl-button
+          data-testid="cancel-button"
+          :href="projectSettingsPath"
+          :disabled="isCancelButtonDisabled"
+        >
+          {{ __('Cancel') }}
+        </gl-button>
+        <span class="gl-italic gl-text-subtle">{{
+          $options.i18n.EXPIRATION_POLICY_FOOTER_NOTE
+        }}</span>
+      </div>
     </div>
   </form>
 </template>
