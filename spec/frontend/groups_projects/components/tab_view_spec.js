@@ -14,7 +14,7 @@ import axios from '~/lib/utils/axios_utils';
 import TabView from '~/groups_projects/components/tab_view.vue';
 import { formatProjects } from '~/projects/your_work/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
-import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
+import ProjectsListEmptyState from '~/vue_shared/components/projects_list/projects_list_empty_state.vue';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { createAlert } from '~/alert';
@@ -70,7 +70,6 @@ describe('TabView', () => {
       hoverStat: 'hover_stat_on_your_work_projects',
       hoverVisibility: 'hover_visibility_icon_on_your_work_projects',
       clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
-      clickTopic: 'click_topic_on_your_work_projects',
     },
     paginationType: PAGINATION_TYPE_KEYSET,
   };
@@ -90,7 +89,7 @@ describe('TabView', () => {
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
   const findKeysetPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findOffsetPagination = () => wrapper.findComponent(GlPagination);
-  const findEmptyState = () => wrapper.findComponent(ResourceListsEmptyState);
+  const findEmptyState = () => wrapper.findComponent(ProjectsListEmptyState);
 
   beforeEach(() => {
     mockAxios = new MockAdapter(axios);
@@ -586,20 +585,6 @@ describe('TabView', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           defaultPropsData.eventTracking.clickStat,
           { label: 'stars-count' },
-          undefined,
-        );
-      });
-    });
-
-    describe('when topic is clicked', () => {
-      beforeEach(() => {
-        findProjectsList().vm.$emit('click-topic');
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          defaultPropsData.eventTracking.clickTopic,
-          {},
           undefined,
         );
       });
