@@ -299,6 +299,10 @@ class ProjectPolicy < BasePolicy
     Gitlab.config.registry.enabled
   end
 
+  condition :membership_unlocked do
+    !membership_locked?
+  end
+
   condition :packages_enabled do
     Gitlab.config.packages.enabled
   end
@@ -1056,6 +1060,10 @@ class ProjectPolicy < BasePolicy
     enable :read_member_access_request
   end
 
+  rule { can?(:admin_project_member) & membership_unlocked }.policy do
+    enable :invite_members
+  end
+
   rule { registry_enabled & can?(:admin_container_image) }.policy do
     enable :view_package_registry_project_settings
   end
@@ -1203,6 +1211,10 @@ class ProjectPolicy < BasePolicy
     else
       true
     end
+  end
+
+  def membership_locked?
+    false
   end
 
   def resource_access_token_feature_available?

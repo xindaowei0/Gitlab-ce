@@ -1359,6 +1359,31 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'for invite_members' do
+    let_it_be(:owner) { create(:user) }
+    let_it_be(:maintainer) { create(:user) }
+    let_it_be(:developer) { create(:user) }
+    let_it_be(:project) { create(:project, owners: owner, maintainers: maintainer, developers: developer) }
+
+    context 'when enabled' do
+      where(:role) do
+        %w[owner maintainer]
+      end
+
+      with_them do
+        let(:current_user) { send(role) }
+
+        it { is_expected.to be_allowed(:invite_members) }
+      end
+    end
+
+    context 'when disabled' do
+      let(:current_user) { developer }
+
+      it { is_expected.to be_disallowed(:invite_members) }
+    end
+  end
+
   context 'deploy key access' do
     context 'private project' do
       let(:project) { private_project }
