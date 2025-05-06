@@ -27,10 +27,6 @@
     "AbuseReportNote",
     "Note"
   ],
-  "CiJobInterface": [
-    "CiJob",
-    "CiJobMinimalAccess"
-  ],
   "CiJobTokenScopeTarget": [
     "CiJobTokenAccessibleGroup",
     "CiJobTokenAccessibleProject"
@@ -59,10 +55,6 @@
     "Issue",
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
-  ],
-  "DependencyInterface": [
-    "Dependency",
-    "DependencyAggregation"
   ],
   "DependencyLinkMetadata": [
     "NugetDependencyLinkMetadata"
@@ -139,10 +131,6 @@
     "PendingProjectMember",
     "ProjectMember"
   ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
-  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
@@ -163,7 +151,6 @@
   "OrchestrationPolicy": [
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
-    "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
     "VulnerabilityManagementPolicy"
@@ -299,10 +286,6 @@
     "VulnerabilityLocationGeneric",
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
-  ],
-  "VulnerabilityStatisticInterface": [
-    "VulnerabilityNamespaceStatisticType",
-    "VulnerabilityStatisticType"
   ],
   "WorkItemCustomFieldValue": [
     "WorkItemNumberFieldValue",

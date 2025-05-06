@@ -90,9 +90,10 @@ import DesignUploadButton from './design_management/upload_button.vue';
 import WorkItemDevelopment from './work_item_development/work_item_development.vue';
 import WorkItemCreateBranchMergeRequestSplitButton from './work_item_development/work_item_create_branch_merge_request_split_button.vue';
 
+const WorkItemErrorTracking = () => import('~/work_items/components/work_item_error_tracking.vue');
+
 const defaultWorkspacePermissions = {
   createDesign: false,
-  updateDesign: false,
   moveDesign: false,
 };
 
@@ -127,7 +128,7 @@ export default {
     WorkItemTree,
     WorkItemNotes,
     WorkItemRelationships,
-    WorkItemErrorTracking: () => import('~/work_items/components/work_item_error_tracking.vue'),
+    WorkItemErrorTracking,
     WorkItemStickyHeader,
     WorkItemAncestors,
     WorkItemTitle,
@@ -136,8 +137,6 @@ export default {
     WorkItemDrawer,
     WorkItemDevelopment,
     WorkItemCreateBranchMergeRequestSplitButton,
-    WorkItemVulnerabilities: () =>
-      import('ee_component/work_items/components/work_item_vulnerabilities.vue'),
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
   inject: ['fullPath', 'groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
@@ -176,11 +175,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    isBoard: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -349,9 +343,6 @@ export default {
     hasBlockedWorkItemsFeature() {
       return this.workItem.userPermissions?.blockedWorkItems;
     },
-    canCreateNote() {
-      return this.workItem.userPermissions?.createNote;
-    },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
     },
@@ -394,10 +385,10 @@ export default {
       return this.findWidget(WIDGET_TYPE_DESCRIPTION);
     },
     hasDesignWidget() {
-      return this.findWidget(WIDGET_TYPE_DESIGNS) && (this.$router || this.isBoard);
+      return this.findWidget(WIDGET_TYPE_DESIGNS) && this.$router;
     },
     showUploadDesign() {
-      return this.hasDesignWidget && this.canAddDesign;
+      return this.hasDesignWidget && this.workspacePermissions.createDesign;
     },
     canReorderDesign() {
       return this.hasDesignWidget && this.workspacePermissions.moveDesign;
@@ -462,9 +453,6 @@ export default {
     },
     showWorkItemTree() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
-    },
-    showWorkItemVulnerabilities() {
-      return this.glFeatures.workItemRelatedVulnerabilities;
     },
     titleClassHeader() {
       return {
@@ -590,12 +578,6 @@ export default {
     uploadsPath() {
       const rootPath = this.workItem?.namespace?.webUrl || '';
       return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
-    },
-    canAddDesign() {
-      return this.workspacePermissions.createDesign;
-    },
-    canUpdateDesign() {
-      return this.workspacePermissions.updateDesign;
     },
   },
   mounted() {
@@ -740,7 +722,7 @@ export default {
       this.editMode = false;
     },
     isValidDesignUpload(files) {
-      if (!this.canAddDesign) return false;
+      if (!this.workspacePermissions.createDesign) return false;
 
       if (files.length > MAXIMUM_FILE_UPLOAD_LIMIT) {
         this.designUploadError = MAXIMUM_FILE_UPLOAD_LIMIT_REACHED;
@@ -904,11 +886,20 @@ export default {
       :current-user-todos="currentUserTodos"
       :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
       :parent-work-item-confidentiality="parentWorkItemConfidentiality"
+      :update-in-progress="updateInProgress"
       :full-path="workItemFullPath"
       :is-modal="isModal"
       :work-item="workItem"
       :is-sticky-header-showing="isStickyHeaderShowing"
       :work-item-notifications-subscribed="workItemNotificationsSubscribed"
+      :work-item-author-id="workItemAuthorId"
+      :is-group="isGroupWorkItem"
+      :allowed-child-types="allowedChildTypes"
+      :parent-id="parentWorkItemId"
+      :namespace-full-name="namespaceFullName"
+      :has-children="hasChildren"
+      :show-sidebar="showSidebar"
+      :truncation-enabled="truncationEnabled"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -925,7 +916,6 @@ export default {
         <work-item-actions
           v-if="workItemPresent"
           v-bind="workItemActionProps"
-          :update-in-progress="updateInProgress"
           @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
           @toggleWorkItemConfidentiality="toggleConfidentiality"
           @error="updateError = $event"
@@ -1013,14 +1003,15 @@ export default {
               />
               <work-item-notifications-widget
                 v-if="newTodoAndNotificationsEnabled"
+                :full-path="workItemFullPath"
                 :work-item-id="workItem.id"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
+                :can-update="canUpdate"
                 @error="updateError = $event"
               />
               <work-item-actions
                 v-if="workItemPresent"
                 v-bind="workItemActionProps"
-                :update-in-progress="updateInProgress"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
@@ -1043,7 +1034,7 @@ export default {
               @click="$emit('close')"
             />
           </div>
-          <div>
+          <div :class="{ 'gl-mt-3': !editMode }">
             <work-item-title
               v-if="workItem.title && shouldShowAncestors"
               ref="title"
@@ -1060,6 +1051,7 @@ export default {
                 v-if="!editMode"
                 :full-path="workItemFullPath"
                 :work-item-iid="iid"
+                :update-in-progress="updateInProgress"
                 class="gl-grow"
               />
               <div v-if="!showSidebar" class="work-item-container-xs-hidden gl-hidden md:gl-block">
@@ -1175,9 +1167,6 @@ export default {
               :upload-error-variant="designUploadErrorVariant"
               :is-saving="isSaving"
               :can-reorder-design="canReorderDesign"
-              :is-board="isBoard"
-              :can-add-design="canAddDesign"
-              :can-update-design="canUpdateDesign"
               @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             >
@@ -1238,14 +1227,6 @@ export default {
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
             />
-
-            <work-item-vulnerabilities
-              v-if="showWorkItemVulnerabilities"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
-              data-testid="work-item-vulnerabilities"
-            />
-
             <work-item-notes
               v-if="workItemNotes"
               :full-path="workItemFullPath"
@@ -1257,7 +1238,6 @@ export default {
               :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
               :can-set-work-item-metadata="canAssignUnassignUser"
               :can-summarize-comments="canSummarizeComments"
-              :can-create-note="canCreateNote"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
               :new-comment-template-paths="newCommentTemplatePaths"

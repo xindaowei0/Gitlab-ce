@@ -14,6 +14,10 @@ title: Run GraphQL API queries and mutations
 
 This guide demonstrates basic usage of the GitLab GraphQL API.
 
+Read the [GraphQL API style guide](../../development/api_graphql_styleguide.md)
+for implementation details aimed at developers who wish to work on developing
+the API itself.
+
 ## Running examples
 
 The examples documented here can be run using:
@@ -56,7 +60,7 @@ curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_T
 ```
 
 To nest strings in the query string,
-wrap the data in single quotes or escape the strings with ` \\ `:
+wrap the data in single quotes or escape the strings with <code>&#92;&#92;</code>:
 
 ```shell
 curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \

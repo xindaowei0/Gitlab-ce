@@ -41,13 +41,7 @@ describe('Rapid Diffs App', () => {
     initFileBrowser.mockResolvedValue();
     setHTMLFixture(
       `
-        <div
-          data-rapid-diffs
-          data-reload-stream-url="/reload"
-          data-diffs-stats-endpoint="/stats"
-          data-diff-files-endpoint="/diff-files-metadata"
-          data-should-sort-metadata-files="true"
-        >
+        <div data-rapid-diffs data-reload-stream-url="/reload" data-diffs-stats-endpoint="/stats" data-diff-files-endpoint="/diff-files-metadata">
           <div id="js-stream-container" data-diffs-stream-url="/stream"></div>
         </div>
       `,
@@ -65,7 +59,7 @@ describe('Rapid Diffs App', () => {
     expect(window.customElements.define).toHaveBeenCalledWith('streaming-error', StreamingError);
     expect(initHiddenFilesWarning).toHaveBeenCalled();
     expect(fixWebComponentsStreamingOnSafari).toHaveBeenCalled();
-    expect(initFileBrowser).toHaveBeenCalledWith('/diff-files-metadata', true);
+    expect(initFileBrowser).toHaveBeenCalledWith('/diff-files-metadata');
   });
 
   it('streams remaining diffs', () => {
@@ -79,14 +73,7 @@ describe('Rapid Diffs App', () => {
     createApp();
     app.init();
     app.reloadDiffs();
-    expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload', undefined);
-  });
-
-  it('loads initial diff files', () => {
-    createApp();
-    app.init();
-    app.reloadDiffs(true);
-    expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload', true);
+    expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload');
   });
 
   it('reacts to files loading', () => {
@@ -94,24 +81,5 @@ describe('Rapid Diffs App', () => {
     app.init();
     document.dispatchEvent(new CustomEvent(DIFF_FILE_MOUNTED));
     expect(useDiffsList(pinia).addLoadedFile).toHaveBeenCalled();
-  });
-
-  it('skips sorting', () => {
-    setHTMLFixture(
-      `
-        <div
-          data-rapid-diffs
-          data-reload-stream-url="/reload"
-          data-diffs-stats-endpoint="/stats"
-          data-diff-files-endpoint="/diff-files-metadata"
-          data-should-sort-metadata-files="false"
-        >
-          <div id="js-stream-container" data-diffs-stream-url="/stream"></div>
-        </div>
-      `,
-    );
-    createApp();
-    app.init();
-    expect(initFileBrowser).toHaveBeenCalledWith('/diff-files-metadata', false);
   });
 });

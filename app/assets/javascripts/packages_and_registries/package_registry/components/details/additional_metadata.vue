@@ -87,9 +87,9 @@ export default {
 
 <template>
   <div>
-    <h2 v-if="isLoading || showMetadata" class="gl-heading-2 gl-mt-5" data-testid="title">
+    <h3 v-if="isLoading || showMetadata" class="gl-text-lg" data-testid="title">
       {{ $options.i18n.componentTitle }}
-    </h2>
+    </h3>
     <gl-alert
       v-if="fetchPackageMetadataError"
       variant="danger"

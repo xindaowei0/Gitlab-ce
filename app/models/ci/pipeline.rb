@@ -106,6 +106,7 @@ module Ci
 
     has_many :job_artifacts, through: :builds
     has_many :build_trace_chunks, class_name: 'Ci::BuildTraceChunk', through: :builds, source: :trace_chunks
+    has_many :trigger_requests, dependent: :destroy, foreign_key: :commit_id, inverse_of: :pipeline # rubocop:disable Cop/ActiveRecordDependent
     has_many :variables, ->(pipeline) { in_partition(pipeline) }, class_name: 'Ci::PipelineVariable', inverse_of: :pipeline, partition_foreign_key: :partition_id
     has_many :latest_builds, ->(pipeline) { in_partition(pipeline).latest.with_project_and_metadata }, foreign_key: :commit_id, inverse_of: :pipeline, class_name: 'Ci::Build'
     has_many :downloadable_artifacts, -> do
@@ -459,7 +460,6 @@ module Ci
     scope :before_pipeline, ->(pipeline) { created_before_id(pipeline.id).outside_pipeline_family(pipeline) }
     scope :with_pipeline_source, ->(source) { where(source: source) }
     scope :preload_pipeline_metadata, -> { preload(:pipeline_metadata) }
-    scope :not_ref_protected, -> { where("#{quoted_table_name}.protected IS NOT true") }
 
     scope :outside_pipeline_family, ->(pipeline) do
       where.not(id: pipeline.same_family_pipeline_ids)
@@ -928,6 +928,10 @@ module Ci
       strong_memoize(:protected_ref) { project.protected_for?(git_ref) }
     end
 
+    def legacy_trigger
+      strong_memoize(:legacy_trigger) { trigger_requests.first }
+    end
+
     def variables_builder
       @variables_builder ||= ::Gitlab::Ci::Variables::Builder.new(self)
     end
@@ -1216,17 +1220,9 @@ module Ci
     end
 
     def terraform_reports
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
-          latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
-            build.collect_terraform_reports!(terraform_reports)
-          end
-        end
-      else
-        ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
-          latest_report_builds(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
-            build.collect_terraform_reports!(terraform_reports)
-          end
+      ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
+        latest_report_builds(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
+          build.collect_terraform_reports!(terraform_reports)
         end
       end
     end
@@ -1411,10 +1407,7 @@ module Ci
       return unless bridge_waiting?
       return unless current_user.can?(:update_pipeline, source_bridge.pipeline)
 
-      # Before enqueuing the trigger job again, its status must be one of :created, :skipped, :manual, and :scheduled.
-      # Also, we use `skip_pipeline_processing` to prevent processing the pipeline to avoid redundant process.
-      source_bridge.created!(current_user, skip_pipeline_processing: true)
-      Ci::EnqueueJobService.new(source_bridge, current_user: current_user).execute # rubocop:disable CodeReuse/ServiceClass
+      Ci::EnqueueJobService.new(source_bridge, current_user: current_user).execute(&:pending!) # rubocop:disable CodeReuse/ServiceClass
     end
 
     # EE-only
