@@ -198,6 +198,7 @@ type Config struct {
 	Listeners                    []ListenerConfig         `toml:"listeners" json:"listeners"`
 	MetricsListener              *ListenerConfig          `toml:"metrics_listener" json:"metrics_listener"`
 	Sentinel                     *SentinelConfig          `toml:"Sentinel" json:"Sentinel"`
+	EnableCircuitBreaker         bool                     `toml:"-"`
 }
 
 // DefaultImageResizerConfig contains default settings for the image resizer
