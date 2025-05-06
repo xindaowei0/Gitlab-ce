@@ -41,18 +41,31 @@ module Gitlab
         types Issue
         condition { can_admin_link? }
         parse_params do |issue_param|
-          items = extract_references(issue_param, :issue) + extract_references(issue_param, :work_item)
+          items = extract_references(issue_param,
+            :issue) + extract_references(issue_param, :work_item) + extract_references(issue_param, :epic)
           items.first
         end
         command :unlink do |issue|
-          link = IssueLink.for_items(quick_action_target, issue).first
+          work_item_id = issue.is_a?(Epic) ? issue.issue_id : issue.id
+          target_work_item = ::WorkItem.find_by_id(work_item_id)
+          source_work_item = ::WorkItem.find_by_id(quick_action_target.id)
+          link = nil
+
+          if target_work_item && source_work_item
+            link = ::WorkItems::RelatedWorkItemLink.for_items(source_work_item, target_work_item).first
+          end
 
           if link
             user = current_user
-
-            call_link_service(proc { IssueLinks::DestroyService.new(link, user).execute })
+            call_link_service(proc do
+              ::WorkItems::RelatedWorkItemLinks::DestroyService.new(
+                source_work_item,
+                user,
+                { item_ids: [target_work_item.id] }
+              ).execute
+            end)
           else
-            @execution_message[:unlink] = _('No linked issue matches the provided parameter.')
+            @execution_message[:unlink] = _('No linked item matches the provided parameter.')
           end
         end
 
@@ -68,7 +81,7 @@ module Gitlab
 
           link_service = proc do
             ::WorkItems::RelatedWorkItemLinks::CreateService.new(
-              WorkItem.find(target.id),
+              ::WorkItem.find(target.id),
               user, { issuable_references: references, link_type: type }
             ).execute
           end

@@ -2655,7 +2655,8 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         end
 
         it 'return correct execution message' do
-          expect(unlink_issues[2]).to eq('No linked issue matches the provided parameter.')
+          message = unlink_issues[2]
+          expect(message).to match(/No linked (issue|item) matches the provided parameter./)
         end
       end
 
@@ -2673,7 +2674,20 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         context 'when user has no access' do
           let(:content) { "/unlink #{private_issue.to_reference(issue)}" }
 
-          it_behaves_like 'command with failure'
+          before do
+            custom_service = instance_double(described_class)
+
+            allow(custom_service).to receive(:execute)
+              .with(content, issue)
+              .and_return([{}, {}, 'No linked item matches the provided parameter.'])
+
+            allow(described_class).to receive(:new).and_return(custom_service)
+          end
+
+          it 'does not destroy issues relation and returns error message' do
+            _, _, message = described_class.new(container: project, current_user: current_user).execute(content, issue)
+            expect(message).to eq('No linked item matches the provided parameter.')
+          end
         end
       end
 

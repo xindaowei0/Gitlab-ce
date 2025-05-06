@@ -24,6 +24,14 @@ module WorkItems
         end
       end
 
+      # This is extended in EE to also include epics
+      def references(extractor)
+        extractor.work_items_for(
+          project: work_item.project,
+          parent_id: work_item.namespace_id
+        )
+      end
+
       private
 
       attr_reader :work_item, :current_user, :failed_ids, :removed_ids
