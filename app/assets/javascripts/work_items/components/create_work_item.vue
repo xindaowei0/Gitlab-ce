@@ -33,6 +33,7 @@ import {
 import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_ERROR_CREATING,
+  sprintfWorkItem,
   i18n,
   NAME_TO_TEXT_LOWERCASE_MAP,
   NAME_TO_TEXT_MAP,
@@ -395,27 +396,21 @@ export default {
       return options;
     },
     createErrorText() {
-      return sprintf(I18N_WORK_ITEM_ERROR_CREATING, {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(I18N_WORK_ITEM_ERROR_CREATING, this.selectedWorkItemTypeName);
     },
     createWorkItemText() {
-      return sprintf(s__('WorkItem|Create %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(s__('WorkItem|Create %{workItemType}'), this.selectedWorkItemTypeName);
     },
     makeConfidentialText() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
           'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role',
         ),
-        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName] },
+        this.selectedWorkItemTypeName,
       );
     },
     titleText() {
-      return sprintf(s__('WorkItem|New %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(s__('WorkItem|New %{workItemType}'), this.selectedWorkItemTypeName);
     },
     canUpdate() {
       return this.workItem?.userPermissions?.updateWorkItem;

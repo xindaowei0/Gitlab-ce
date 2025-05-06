@@ -41,6 +41,7 @@ class Project < ApplicationRecord
   include RunnerTokenExpirationInterval
   include BlocksUnsafeSerialization
   include Subquery
+  include IssueParent
   include WorkItems::Parent
   include UpdatedAtFilterable
   include CrossDatabaseIgnoredTables
@@ -3364,6 +3365,10 @@ class Project < ApplicationRecord
 
   def pending_delete_or_hidden?
     pending_delete? || hidden?
+  end
+
+  def work_item_move_and_clone_flag_enabled?
+    Feature.enabled?(:work_item_move_and_clone, self, type: :beta) || group&.work_item_move_and_clone_flag_enabled?
   end
 
   def work_items_feature_flag_enabled?
