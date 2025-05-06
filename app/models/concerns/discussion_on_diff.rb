@@ -62,7 +62,7 @@ module DiscussionOnDiff
           Diff line index: #{diff_line&.index}"
         )
       )
-      return []
+      return diff_lines[initial_line_index..diff_line.index] || []
     end
 
     lines.each do |line|
