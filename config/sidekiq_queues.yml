@@ -907,6 +907,8 @@
   - 1
 - - security_refresh_project_policies
   - 1
+- - security_resync_project_policy
+  - 1
 - - security_scan_execution_policies_create_pipeline
   - 1
 - - security_scan_execution_policies_rule_schedule
