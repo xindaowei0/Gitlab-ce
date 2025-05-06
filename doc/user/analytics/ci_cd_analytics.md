@@ -19,6 +19,12 @@ Use the CI/CD analytics page to view pipeline success rates and duration, and th
 CI/CD analytics shows the history of your pipeline successes and failures, as well as how long each pipeline
 ran.
 
+{{< history >}}
+
+- Improved analytics with ClickHouse as data source [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/353607) in GitLab 18.0.
+
+{{< /history >}}
+
 Pipeline statistics are gathered by collecting all available pipelines for the
 project, regardless of status. The data available for each individual day is based
 on when the pipeline was created.
