@@ -2,6 +2,7 @@
 
 module Groups
   class ChildrenController < Groups::ApplicationController
+    include Gitlab::Utils::StrongMemoize
     extend ::Gitlab::Utils::Override
 
     before_action :group
@@ -31,11 +32,7 @@ module Groups
 
       respond_to do |format|
         format.json do
-          serializer = GroupChildSerializer
-                         .new(current_user: current_user)
-                         .with_pagination(request, response)
-          serializer.expand_hierarchy(parent) if params[:filter].present?
-          render json: serializer.represent(@children)
+          render json: serialize_children(parent)
         end
       end
     end
@@ -46,7 +43,7 @@ module Groups
       @children = GroupDescendantsFinder.new(
         current_user: current_user,
         parent_group: parent,
-        params: safe_params
+        params: descendants_params
       ).execute
     end
 
@@ -57,15 +54,22 @@ module Groups
       true
     end
 
-    def group_descendants_params
-      @group_descendants_params ||= params.to_unsafe_h.compact
+    def descendants_params
+      params_copy = safe_params.dup
+      params_copy.delete(:active) unless Feature.enabled?(:group_descendants_active_filter, current_user)
+      params_copy.merge(
+        active: Gitlab::Utils.to_boolean(params_copy[:active]),
+        archived: Gitlab::Utils.to_boolean(params_copy[:archived], default: params_copy[:archived]),
+        not_aimed_for_deletion: Gitlab::Utils.to_boolean(params_copy[:not_aimed_for_deletion])
+      ).compact
     end
+    strong_memoize_attr :descendants_params
 
     def validate_per_page
-      return unless group_descendants_params.key?(:per_page)
+      return unless params.key?(:per_page)
 
       per_page = begin
-        Integer(group_descendants_params[:per_page])
+        Integer(params[:per_page])
       rescue ArgumentError, TypeError
         0
       end
@@ -75,6 +79,25 @@ module Groups
           render status: :bad_request, json: { message: 'per_page does not have a valid value' } if per_page < 1
         end
       end
+    end
+
+    def serialize_children(parent)
+      serializer = GroupChildSerializer
+        .new(current_user: current_user)
+        .with_pagination(request, response)
+
+      serializer.expand_hierarchy(parent) if expand_hierarchy?
+      serializer.represent(@children, {
+        upto_preloaded_ancestors_only: expand_hierarchy_preloaded_ancestors?
+      })
+    end
+
+    def expand_hierarchy_preloaded_ancestors?
+      descendants_params[:active] == false
+    end
+
+    def expand_hierarchy?
+      descendants_params[:filter] || expand_hierarchy_preloaded_ancestors?
     end
   end
 end
