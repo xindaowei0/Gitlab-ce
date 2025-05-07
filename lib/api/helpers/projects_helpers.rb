@@ -237,6 +237,8 @@ module API
 
       def filter_attributes_using_license!(attrs); end
 
+      def filter_attributes_using_namespace_add_on!(attrs, user_project = nil); end
+
       def validate_git_import_url!(import_url)
         return if import_url.blank?
 
