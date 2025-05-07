@@ -30,6 +30,7 @@ describe('New Deploy Token', () => {
       packagesRegistryEnabled: true,
       dependencyProxyEnabled: true,
       tokenType: 'project',
+      topLevelGroup: false,
     };
 
     return shallowMount(NewDeployToken, {
@@ -164,6 +165,19 @@ describe('New Deploy Token', () => {
     it('should show the write virtual registry scope', () => {
       const checkbox = findAllCheckboxes().at(4);
       expect(checkbox.text()).toContain('write_virtual_registry');
+    });
+
+    describe('with a top level group', () => {
+      beforeEach(() => {
+        wrapper = factory({ topLevelGroup: true });
+      });
+
+      it('should show the correct read virtual registry help text', () => {
+        const checkbox = findAllCheckboxes().at(3);
+        expect(checkbox.text()).toContain(
+          'Allows read-only access to container images through the dependency proxy and read-only access to virtual registries.',
+        );
+      });
     });
   });
 

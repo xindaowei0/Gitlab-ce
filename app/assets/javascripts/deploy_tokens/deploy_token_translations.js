@@ -1,6 +1,6 @@
 import { s__ } from '~/locale';
 
-const translations = {
+export const translations = {
   addTokenButton: s__('DeployTokens|Create deploy token'),
   cancelTokenCreation: s__('DeployTokens|Cancel'),
   addTokenExpiryLabel: s__('DeployTokens|Expiration date (optional)'),
@@ -39,6 +39,9 @@ const translations = {
   readVirtualRegistryHelp: s__(
     'DeployTokens|Allows read-only access to container images through the dependency proxy.',
   ),
+  topLevelGroupReadVirtualRegistryHelp: s__(
+    'DeployTokens|Allows read-only access to container images through the dependency proxy.',
+  ),
   writeVirtualRegistryHelp: s__(
     'DeployTokens|Allows read, write, and delete access to container images through the dependency proxy.',
   ),
@@ -51,5 +54,3 @@ const translations = {
   ),
   createTokenFailedAlert: s__('DeployTokens|Failed to create a new deployment token'),
 };
-
-export default translations;

@@ -12,6 +12,7 @@ export default function initDeployTokens() {
     containerRegistryEnabled,
     dependencyProxyEnabled,
     packagesRegistryEnabled,
+    topLevelGroup,
     tokenType,
   } = el.dataset;
   return new Vue({
@@ -27,6 +28,7 @@ export default function initDeployTokens() {
           containerRegistryEnabled: containerRegistryEnabled !== undefined,
           dependencyProxyEnabled: dependencyProxyEnabled !== undefined,
           packagesRegistryEnabled: packagesRegistryEnabled !== undefined,
+          topLevelGroup: topLevelGroup !== undefined,
           tokenType,
         },
       });

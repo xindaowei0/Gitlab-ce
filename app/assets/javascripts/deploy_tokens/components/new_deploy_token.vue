@@ -15,7 +15,7 @@ import { createAlert, VARIANT_INFO } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { formatDate } from '~/lib/utils/datetime_utility';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import translations from '../deploy_token_translations';
+import { translations } from 'ee_else_ce/deploy_tokens/deploy_token_translations';
 
 export default {
   components: {
@@ -57,6 +57,10 @@ export default {
       type: String,
       required: true,
     },
+    topLevelGroup: {
+      type: Boolean,
+      required: true,
+    },
   },
 
   data() {
@@ -78,6 +82,11 @@ export default {
       return this.tokenType === 'group'
         ? this.$options.translations.groupWritePackageRegistryHelp
         : this.$options.translations.projectWritePackageRegistryHelp;
+    },
+    getReadVirtualRegistryHelpText() {
+      return this.topLevelGroup
+        ? this.$options.translations.topLevelGroupReadVirtualRegistryHelp
+        : this.$options.translations.readVirtualRegistryHelp;
     },
     defaultData() {
       return {
@@ -118,7 +127,7 @@ export default {
             id: 'deploy_token_read_virtual_registry',
             isShown: this.$props.dependencyProxyEnabled,
             value: false,
-            helpText: this.$options.translations.readVirtualRegistryHelp,
+            helpText: this.getReadVirtualRegistryHelpText(),
             scopeName: 'read_virtual_registry',
           },
           {
