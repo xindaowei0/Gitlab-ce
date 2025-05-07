@@ -36,7 +36,7 @@ import {
   INSTANCE_TYPE,
   I18N_FETCH_ERROR,
   FILTER_CSS_CLASSES,
-  JOBS_ROUTE_PATH,
+  JOBS_ANCHOR,
 } from '../constants';
 import { captureException } from '../sentry_utils';
 
@@ -179,7 +179,7 @@ export default {
   methods: {
     jobsUrl(runner) {
       const url = new URL(runner.adminUrl);
-      url.hash = `#${JOBS_ROUTE_PATH}`;
+      url.hash = `#${JOBS_ANCHOR}`;
 
       return url.href;
     },

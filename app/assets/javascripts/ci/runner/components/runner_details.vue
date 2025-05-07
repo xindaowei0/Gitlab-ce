@@ -36,7 +36,7 @@ export default {
     runner: {
       type: Object,
       required: false,
-      default: null,
+      default: () => ({}),
     },
   },
   computed: {
@@ -87,8 +87,8 @@ export default {
 
 <template>
   <div>
-    <div class="gl-pt-4">
-      <dl class="gl-mb-0 gl-grid gl-grid-cols-[auto_1fr]">
+    <div class="gl-mb-4">
+      <dl class="gl-mb-0 gl-grid gl-grid-cols-[auto_1fr] gl-gap-x-5 gl-gap-y-1">
         <runner-detail :label="s__('Runners|Description')" :value="runner.description" />
         <runner-detail
           :label="s__('Runners|Last contact')"
@@ -136,14 +136,14 @@ export default {
         </runner-detail>
 
         <runner-maintenance-note-detail
-          class="gl-border-t-1 gl-border-t-default gl-pt-4 gl-border-t-solid"
+          class="gl-border-t gl-pt-4"
           :value="runner.maintenanceNoteHtml"
         />
       </dl>
     </div>
 
     <div class="gl-mt-3 gl-flex gl-flex-col gl-gap-5">
-      <runner-managers-detail :runner="runner" />
+      <runner-managers-detail v-if="runner.id" :runner="runner" />
       <runner-groups v-if="isGroupRunner" :runner="runner" />
       <runner-projects v-if="isProjectRunner" :runner="runner" />
     </div>

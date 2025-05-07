@@ -1,11 +1,11 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import VueRouter from 'vue-router';
+// import VueRouter from 'vue-router';
 import createDefaultClient from '~/lib/graphql';
 import ProjectRunnerShowApp from './project_runner_show_app.vue';
 
 Vue.use(VueApollo);
-Vue.use(VueRouter);
+// Vue.use(VueRouter);
 
 export const initProjectRunnerShow = (selector = '#js-project-runner-show') => {
   const el = document.querySelector(selector);
@@ -14,7 +14,7 @@ export const initProjectRunnerShow = (selector = '#js-project-runner-show') => {
     return null;
   }
 
-  const { runnerId } = el.dataset;
+  const { runnerId, runnersPath, editPath } = el.dataset;
 
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(),
@@ -27,6 +27,8 @@ export const initProjectRunnerShow = (selector = '#js-project-runner-show') => {
       return h(ProjectRunnerShowApp, {
         props: {
           runnerId,
+          runnersPath,
+          editPath,
         },
       });
     },
