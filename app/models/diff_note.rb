@@ -26,6 +26,8 @@ class DiffNote < Note
   validate :positions_complete
   validate :verify_supported, unless: :importing?
 
+  validate :validate_diff_file_and_line, on: :create, if: -> { importing? && should_create_diff_file? }
+
   before_validation :set_line_code, if: :on_text?, unless: :importing?
   after_save :keep_around_commits, unless: -> { importing? || skip_keep_around_commits }
 
@@ -38,6 +40,25 @@ class DiffNote < Note
 
   def discussion_class(*)
     DiffDiscussion
+  end
+
+  def validate_diff_file_and_line
+    diff_file = fetch_diff_file
+
+    unless diff_file
+      errors.add(:base, DIFF_FILE_NOT_FOUND_MESSAGE)
+      return
+    end
+
+    diff_line = diff_file.line_for_position(self.original_position)
+
+    return if diff_line
+
+    errors.add(:base, DIFF_LINE_NOT_FOUND_MESSAGE % {
+      file_path: diff_file.file_path,
+      old_line: original_position.old_line,
+      new_line: original_position.new_line
+    })
   end
 
   def create_diff_file
