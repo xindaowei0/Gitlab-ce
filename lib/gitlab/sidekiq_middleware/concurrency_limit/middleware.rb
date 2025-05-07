@@ -58,7 +58,7 @@ module Gitlab
           return false if resumed?
           return true if has_jobs_in_queue?
 
-          ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.over_the_limit?(worker: worker)
+          concurrency_service.over_the_limit?(worker_class)
         end
 
         def concurrency_service

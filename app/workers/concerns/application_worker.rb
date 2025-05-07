@@ -254,7 +254,7 @@ module ApplicationWorker
     end
 
     def set_default_concurrency_limit
-      concurrency_limit -> { 0 }
+      concurrency_limit -> { 3000 }
     end
   end
 end
