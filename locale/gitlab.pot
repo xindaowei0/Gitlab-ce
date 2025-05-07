@@ -36060,9 +36060,6 @@ msgstr[1] ""
 msgid "Line changes"
 msgstr ""
 
-msgid "Line number %{number}"
-msgstr ""
-
 msgid "Link"
 msgstr ""
 
@@ -49702,6 +49699,9 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
+msgid "RapidDiffs|Added line %d"
+msgstr ""
+
 msgid "RapidDiffs|Diff line"
 msgstr ""
 
@@ -49711,10 +49711,16 @@ msgstr ""
 msgid "RapidDiffs|Failed to expand lines, please try again."
 msgstr ""
 
+msgid "RapidDiffs|Line %d"
+msgstr ""
+
 msgid "RapidDiffs|Original line"
 msgstr ""
 
 msgid "RapidDiffs|Original line number"
+msgstr ""
+
+msgid "RapidDiffs|Removed line %d"
 msgstr ""
 
 msgid "RapidDiffs|Show hidden lines"
@@ -60046,6 +60052,9 @@ msgid "Target branches"
 msgstr ""
 
 msgid "Target project cannot be equal to source project"
+msgstr ""
+
+msgid "Target project must belong to source project organization"
 msgstr ""
 
 msgid "Target roles"
@@ -72839,6 +72848,9 @@ msgid "must match the bulk import organization's ID"
 msgstr ""
 
 msgid "must match the parent organization's ID"
+msgstr ""
+
+msgid "must match the root project organization's ID"
 msgstr ""
 
 msgid "must not be a placeholder email"
