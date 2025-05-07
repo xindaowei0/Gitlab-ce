@@ -12,53 +12,24 @@ module ActiveContext
       BATCH_SIZE = 100
 
       class_methods do
-        def apply_embeddings(
-          refs:,
-          content_field: :content,
-          content_method: nil,
-          remove_content: true
-        )
-          refs.each do |ref|
-            initialize_documents!(ref, content_method, content_field)
-            versions = ref.embedding_versions
-            batch_size = (BATCH_SIZE.to_f / versions.count).ceil
+        def bulk_embeddings(refs)
+          unless respond_to?(:embedding_content)
+            raise IndexingError, "#{self} should implement :embedding_content method"
+          end
 
-            ref.documents.each_slice(batch_size) do |docs_batch|
-              contents = docs_batch.pluck(content_field)
+          refs.each_slice(BATCH_SIZE) do |batch|
+            contents = batch.map { |ref| embedding_content(ref) }
+            embeddings = ActiveContext::Embeddings.generate_embeddings(contents)
 
-              embeddings_by_version = generate_embeddings_for_each_version(versions, contents)
-
-              docs_batch.each_with_index do |doc, index|
-                ref.embedding_versions.each do |version|
-                  doc[version[:field]] = embeddings_by_version[version[:field]][index]
-                end
-                doc.delete(content_field) if remove_content
-              end
+            batch.each_with_index do |ref, index|
+              ref.embedding = embeddings[index]
             end
           end
 
           refs
         rescue StandardError => e
-          ErrorHandler.log_and_raise_error(e)
-        end
-
-        def initialize_documents!(ref, content_method, content_field)
-          return unless content_method && ref.respond_to?(content_method)
-
-          ref.documents << {} if ref.documents.empty?
-
-          ref.documents.each do |doc|
-            next if doc.key?(content_field)
-
-            doc[content_field] = ref.send(content_method) # rubocop: disable GitlabSecurity/PublicSend -- method is defined elsewhere
-          end
-        end
-
-        def generate_embeddings_for_each_version(versions, contents)
-          versions.each_with_object({}) do |version, embeddings_by_version|
-            embedding = ActiveContext::Embeddings.generate_embeddings(contents, model: version[:model])
-            embeddings_by_version[version[:field]] = embedding
-          end
+          ::ActiveContext::Logger.exception(e)
+          refs # we will generate each embedding on the fly if bulk fails
         end
       end
     end

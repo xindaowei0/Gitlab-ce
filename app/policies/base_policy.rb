@@ -8,7 +8,7 @@ class BasePolicy < DeclarativePolicy::Base
     next true if user_is_user? && @user.admin_bot?
 
     if Gitlab::CurrentSettings.admin_mode
-      @user&.admin? && Gitlab::Auth::CurrentUserMode.new(@user).admin_mode?
+      Gitlab::Auth::CurrentUserMode.new(@user).admin_mode?
     else
       @user&.admin?
     end
@@ -76,12 +76,6 @@ class BasePolicy < DeclarativePolicy::Base
   desc 'User can create an organization'
   with_options scope: :global, score: 0
   condition(:can_create_organization) { Gitlab::CurrentSettings.can_create_organization }
-
-  desc "Only admins can destroy projects"
-  condition(:owner_cannot_destroy_project, scope: :global) do
-    ::Gitlab::CurrentSettings.current_application_settings
-      .default_project_deletion_protection
-  end
 
   desc "The application is restricted from public visibility"
   condition(:restricted_public_level, scope: :global) do

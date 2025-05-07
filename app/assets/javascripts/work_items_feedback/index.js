@@ -9,11 +9,10 @@ Vue.use(VueApollo);
 export const initWorkItemsFeedback = ({
   feedbackIssue,
   feedbackIssueText,
-  featureName,
+  title,
+  content,
   expiry,
-  badgeTitle,
-  badgePopoverTitle,
-  badgeContent,
+  featureName,
 } = {}) => {
   if (expiry) {
     const expiryDate = new Date(expiry);
@@ -31,10 +30,9 @@ export const initWorkItemsFeedback = ({
     provide: {
       feedbackIssue,
       feedbackIssueText,
+      title,
+      content,
       featureName,
-      badgeTitle,
-      badgePopoverTitle,
-      badgeContent,
     },
     render(h) {
       return h(feedbackIssue ? WorkItemFeedback : WorkItemViewToggle);

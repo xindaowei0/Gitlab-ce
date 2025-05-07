@@ -62,6 +62,9 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:gitpod_enabled).to(:user_preference) }
     it { is_expected.to delegate_method(:gitpod_enabled=).to(:user_preference).with_arguments(:args) }
 
+    it { is_expected.to delegate_method(:setup_for_company).to(:user_preference) }
+    it { is_expected.to delegate_method(:setup_for_company=).to(:user_preference).with_arguments(:args) }
+
     it { is_expected.to delegate_method(:project_shortcut_buttons).to(:user_preference) }
     it { is_expected.to delegate_method(:project_shortcut_buttons=).to(:user_preference).with_arguments(:args) }
 
@@ -86,11 +89,8 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:use_new_navigation).to(:user_preference) }
     it { is_expected.to delegate_method(:use_new_navigation=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_status).to(:user_preference) }
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_status=).to(:user_preference).with_arguments(:args) }
-
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_url).to(:user_preference) }
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_url=).to(:user_preference).with_arguments(:args) }
+    it { is_expected.to delegate_method(:extensions_marketplace_enabled).to(:user_preference) }
+    it { is_expected.to delegate_method(:extensions_marketplace_enabled=).to(:user_preference).with_arguments(:args) }
 
     it { is_expected.to delegate_method(:pinned_nav_items).to(:user_preference) }
     it { is_expected.to delegate_method(:pinned_nav_items=).to(:user_preference).with_arguments(:args) }
@@ -114,9 +114,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:use_work_items_view).to(:user_preference) }
     it { is_expected.to delegate_method(:use_work_items_view=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:merge_request_dashboard_list_type).to(:user_preference) }
-    it { is_expected.to delegate_method(:merge_request_dashboard_list_type=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
 
@@ -131,6 +128,9 @@ RSpec.describe User, feature_category: :user_profile do
 
     it { is_expected.to delegate_method(:bio).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:bio=).to(:user_detail).with_arguments(:args).allow_nil }
+
+    it { is_expected.to delegate_method(:registration_objective).to(:user_detail).allow_nil }
+    it { is_expected.to delegate_method(:registration_objective=).to(:user_detail).with_arguments(:args).allow_nil }
 
     it { is_expected.to delegate_method(:discord).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:discord=).to(:user_detail).with_arguments(:args).allow_nil }
@@ -231,7 +231,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
-    it { is_expected.to have_many(:project_deletion_schedules).class_name('::Projects::DeletionSchedule').inverse_of(:deleting_user) }
 
     describe '#triggers' do
       let(:user) { create(:user) }
@@ -992,14 +991,12 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.errors.messages[:email].first).to eq(expected_error)
         end
 
-        it 'allows example@test.com if user is placeholder, import user or security policy bot' do
+        it 'allows example@test.com if user is placeholder or import user' do
           placeholder_user = build(:user, :placeholder, email: "example@test.com")
           import_user = build(:user, :import_user, email: "example@test.com")
-          security_policy_bot = build(:user, :security_policy_bot, email: "example@test.com")
 
           expect(placeholder_user).to be_valid
           expect(import_user).to be_valid
-          expect(security_policy_bot).to be_valid
         end
 
         it 'does not allow user to update email to a non-allowlisted domain' do
@@ -1009,14 +1006,12 @@ RSpec.describe User, feature_category: :user_profile do
             .to raise_error(StandardError, 'Validation failed: Email is not allowed. Please use your regular email address. Check with your administrator.')
         end
 
-        it 'allows placeholder, import users and security policy bot to update email to a non-allowlisted domain' do
+        it 'allows placeholder and import users to update email to a non-allowlisted domain' do
           placeholder_user = create(:user, :placeholder, email: "info@test.example.com")
           import_user = create(:user, :import_user, email: "info2@test.example.com")
-          security_policy_bot = create(:user, :security_policy_bot, email: "info3@test.example.com")
 
           expect(placeholder_user.update!(email: "test@notexample.com")).to eq(true)
           expect(import_user.update!(email: "test2@notexample.com")).to eq(true)
-          expect(security_policy_bot.update!(email: "test3@notexample.com")).to eq(true)
         end
       end
 
@@ -1173,16 +1168,6 @@ RSpec.describe User, feature_category: :user_profile do
             user = build(:user, email: 'info@test.com')
 
             expect(user).to be_valid
-          end
-
-          it 'allows placeholder, import users and security policy bot to bypass email restrictions' do
-            placeholder_user = build(:user, :placeholder, email: "info+1@test.com")
-            import_user = build(:user, :import_user, email: "info+1@test.com")
-            security_policy_bot = build(:user, :security_policy_bot, email: "info+1@test.com")
-
-            expect(placeholder_user).to be_valid
-            expect(import_user).to be_valid
-            expect(security_policy_bot).to be_valid
           end
 
           context 'when created_by_id is set' do
@@ -1854,55 +1839,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       it 'does not affect the confirmed status' do
         expect { user.emails.confirmed.destroy_all }.not_to change { user.confirmed? } # rubocop: disable Cop/DestroyAll
-      end
-    end
-
-    context 'when after_update_commit :update_default_organization_user on default organization' do
-      let_it_be(:default_organization) { create(:organization, :default) }
-
-      context 'when user is changed to an instance admin' do
-        let_it_be(:user) { create(:user) }
-
-        it 'changes user to owner in the organization' do
-          expect(default_organization.owner?(user)).to be(false)
-
-          user.update!(admin: true)
-
-          expect(default_organization.owner?(user)).to be(true)
-        end
-
-        context 'when non admin attribute is updated' do
-          it 'does not change the organization_user' do
-            expect(default_organization.owner?(user)).to be(false)
-
-            expect { user.update!(name: 'Bob') }.not_to change { Organizations::OrganizationUser.count }
-            expect(default_organization.owner?(user)).to be(false)
-          end
-        end
-      end
-
-      context 'when user is changed from admin to regular user' do
-        # Can't change access of the last organization owner therefore we need to create two admins
-        let_it_be(:user1) { create(:admin) }
-        let_it_be(:user2) { create(:admin) }
-
-        it 'changes user to default access_level in organization' do
-          user2.update!(admin: false)
-
-          expect(default_organization.owner?(user2)).to be(false)
-          expect(default_organization.user?(user2)).to be(true)
-        end
-      end
-
-      context 'when user did not already exist in the default organization' do
-        let_it_be(:user) { create(:user, :without_default_org) }
-
-        it 'changes user to owner in the organization' do
-          expect(default_organization.user?(user)).to be(false)
-
-          expect { user.update!(admin: true) }.to change { Organizations::OrganizationUser.count }
-          expect(default_organization.owner?(user)).to be(true)
-        end
       end
     end
 
@@ -2686,34 +2622,6 @@ RSpec.describe User, feature_category: :user_profile do
         expect(user.remember_created_at).to be_nil
       end
     end
-
-    context 'when session_expire_from_init is enabled' do
-      before do
-        stub_application_setting(remember_me_enabled: true, session_expire_from_init: true)
-      end
-
-      it 'does not set rememberable attributes' do
-        expect(user.remember_created_at).to be_nil
-
-        user.remember_me!
-
-        expect(user.remember_created_at).to be_nil
-      end
-
-      context 'when session_expire_from_init FF is disabled' do
-        before do
-          stub_feature_flags(session_expire_from_init: false)
-        end
-
-        it 'sets rememberable attributes' do
-          expect(user.remember_created_at).to be_nil
-
-          user.remember_me!
-
-          expect(user.remember_created_at).not_to be_nil
-        end
-      end
-    end
   end
 
   describe '#invalidate_all_remember_tokens!' do
@@ -3221,9 +3129,11 @@ RSpec.describe User, feature_category: :user_profile do
 
           expect { user.ban }
             .to change { todo_users.map(&:todos_pending_count).uniq }.from([1]).to([0])
+                .and not_change { todo_users.map(&:todos_done_count) }
 
           expect { user.unban }
           .to change { todo_users.map(&:todos_pending_count).uniq }.from([0]).to([1])
+              .and not_change { todo_users.map(&:todos_done_count) }
         end
       end
 
@@ -3293,33 +3203,12 @@ RSpec.describe User, feature_category: :user_profile do
       :without_projects         | 'wop'
       :trusted                  | 'trusted'
       :external                 | 'external'
-      :ldap                     | 'ldap_sync'
     end
 
     with_them do
       it 'uses a certain scope for the given filter name' do
         expect(described_class).to receive(scope).and_return([user])
         expect(described_class.filter_items(filter_name)).to include user
-      end
-    end
-
-    context 'with placeholder filter' do
-      it 'returns only placeholder users' do
-        placeholder_user = create(:user, user_type: :placeholder)
-        regular_user = create(:user)
-
-        expect(described_class.filter_items('placeholder')).to include(placeholder_user)
-        expect(described_class.filter_items('placeholder')).not_to include(regular_user)
-      end
-    end
-
-    context 'with without_placeholders filter' do
-      it 'returns users that are not placeholders' do
-        placeholder_user = create(:user, user_type: :placeholder)
-        regular_user = create(:user)
-
-        expect(described_class.filter_items('without_placeholders')).to include(regular_user)
-        expect(described_class.filter_items('without_placeholders')).not_to include(placeholder_user)
       end
     end
   end
@@ -4228,32 +4117,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#can_leave_group?' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-
-    subject { user.can_leave_group?(group) }
-
-    context 'when user is member' do
-      context 'when user has permission to leave the group' do
-        let_it_be(:group_owner) { create(:group_member, :owner, group: group, user: create(:user)) }
-        let_it_be(:group_member) { create(:group_member, group: group, user: user) }
-
-        it { is_expected.to be(true) }
-      end
-
-      context 'when user has no permission to leave the group' do
-        let_it_be(:group_owner) { create(:group_member, :owner, user: user) }
-
-        it { is_expected.to be(false) }
-      end
-    end
-
-    context 'when user is not a member' do
-      it { is_expected.to be(false) }
-    end
-  end
-
   describe '#all_emails' do
     let(:user) { create(:user) }
     let!(:unconfirmed_secondary_email) { create(:email, user: user) }
@@ -4353,22 +4216,6 @@ RSpec.describe User, feature_category: :user_profile do
         confirmed_email.email,
         original_email
       )
-    end
-
-    it 'does not perform a database query for confirmed emails if the emails are loaded' do
-      user.emails.reload
-
-      expect(user.emails).to be_loaded
-
-      recorder = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-        expect(user.verified_emails).to contain_exactly(
-          user.email,
-          user.private_commit_email,
-          confirmed_email.email
-        )
-      end
-
-      expect(recorder.count).to be_zero
     end
   end
 
@@ -6205,20 +6052,6 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.can_admin_all_resources?).to be_truthy
         end
       end
-    end
-  end
-
-  describe '#can_access_admin_area?' do
-    it 'returns false for regular user' do
-      user = build_stubbed(:user)
-
-      expect(user.can_access_admin_area?).to be_falsy
-    end
-
-    it 'returns true for admin user' do
-      user = build_stubbed(:user, :admin)
-
-      expect(user.can_access_admin_area?).to be_truthy
     end
   end
 
@@ -8802,19 +8635,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(Identity).to receive(:with_extern_uid).and_call_original
       expect(described_class.by_provider_and_extern_uid(:github, 'my_github_id')).to match_array([expected_user])
-    end
-  end
-
-  describe '.ldap' do
-    subject(:ldap) { described_class.ldap }
-
-    let_it_be(:ldap_user) { create(:omniauth_user, provider: "ldapmain") }
-    let_it_be(:gitlab_user) { create(:omniauth_user, provider: "gitlab") }
-    let_it_be(:regular_user) { create(:user) }
-
-    it 'returns LDAP users' do
-      expect(ldap).to include(ldap_user)
-      expect(ldap).not_to include(gitlab_user, regular_user)
     end
   end
 

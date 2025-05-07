@@ -2,12 +2,11 @@ import { isEqual, orderBy, isEmpty } from 'lodash';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { formatNumber } from '~/locale';
 import { joinPaths, queryToObject, objectToQuery, getBaseURL } from '~/lib/utils/url_utility';
-import { LABEL_AGREGATION_NAME, LANGUAGE_FILTER_PARAM } from '~/search/sidebar/constants';
 import {
-  SEARCH_SCOPE,
-  USER_HANDLE,
-} from '~/super_sidebar/components/global_search/command_palette/constants';
-
+  LABEL_AGREGATION_NAME,
+  LANGUAGE_FILTER_PARAM,
+  SCOPE_BLOB,
+} from '~/search/sidebar/constants';
 import {
   MAX_FREQUENT_ITEMS,
   MAX_FREQUENCY,
@@ -187,21 +186,12 @@ export const addCountOverLimit = (count = '') => {
 export const injectRegexSearch = (link) => {
   const urlObject = new URL(link, getBaseURL());
   const queryObject = queryToObject(urlObject.search);
-  if (loadDataFromLS(LS_REGEX_HANDLE) && (queryObject?.project_id || queryObject?.group_id)) {
+  if (loadDataFromLS(LS_REGEX_HANDLE) && (queryObject.project_id || queryObject.group_id)) {
     queryObject[REGEX_PARAM] = true;
   }
   if (isEmpty(queryObject)) {
     return urlObject.pathname;
   }
-  return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
-};
-
-/** @param { string } link */
-export const injectUsersScope = (link) => {
-  const urlObject = new URL(link, getBaseURL());
-  const queryObject = queryToObject(urlObject.search);
-  queryObject.scope = SEARCH_SCOPE[USER_HANDLE];
-
   return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
 };
 
@@ -221,6 +211,14 @@ export const scopeCrawler = (navigation, parentScope = null) => {
 
   return null;
 };
+
+export const skipBlobESCount = (state, itemScope) =>
+  !(
+    (state.query?.group_id || state.query?.project_id) &&
+    window.gon.features?.zoektMultimatchFrontend &&
+    state.zoektAvailable &&
+    itemScope === SCOPE_BLOB
+  );
 
 export const buildDocumentTitle = (title) => {
   const prevTitle = document.title;

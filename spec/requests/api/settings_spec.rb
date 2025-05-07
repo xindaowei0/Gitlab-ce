@@ -38,7 +38,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['default_project_visibility']).to be_a String
       expect(json_response['default_snippet_visibility']).to be_a String
       expect(json_response['default_group_visibility']).to be_a String
-      expect(json_response['deletion_adjourned_period']).to be_a(Integer)
       expect(json_response['rsa_key_restriction']).to eq(0)
       expect(json_response['dsa_key_restriction']).to eq(0)
       expect(json_response['ecdsa_key_restriction']).to eq(0)
@@ -101,7 +100,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['concurrent_bitbucket_import_jobs_limit']).to eq(100)
       expect(json_response['concurrent_bitbucket_server_import_jobs_limit']).to eq(100)
       expect(json_response['require_personal_access_token_expiry']).to eq(true)
-      expect(json_response['organization_cluster_agent_authorization_enabled']).to eq(false)
     end
   end
 
@@ -193,7 +191,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
             max_export_size: 6,
             max_decompressed_archive_size: 20000,
             max_terraform_state_size_bytes: 1_000,
-            organization_cluster_agent_authorization_enabled: true,
             disabled_oauth_sign_in_sources: 'unknown',
             import_sources: 'github,bitbucket',
             wiki_page_max_content_bytes: 12345,
@@ -288,7 +285,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
         expect(json_response['max_export_size']).to eq(6)
         expect(json_response['max_decompressed_archive_size']).to eq(20000)
         expect(json_response['max_terraform_state_size_bytes']).to eq(1_000)
-        expect(json_response['organization_cluster_agent_authorization_enabled']).to eq(true)
         expect(json_response['disabled_oauth_sign_in_sources']).to eq([])
         expect(json_response['import_sources']).to match_array(%w[github bitbucket])
         expect(json_response['wiki_page_max_content_bytes']).to eq(12345)
@@ -544,9 +540,7 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       end
 
       it "allows updating the settings" do
-        put api("/application/settings", admin), params: settings.merge({
-          gitlab_product_usage_data_enabled: false
-        })
+        put api("/application/settings", admin), params: settings
 
         expect(response).to have_gitlab_http_status(:ok)
         settings.each do |attribute, value|
@@ -1225,17 +1219,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['resource_usage_limits']).to eq(hash)
-      end
-    end
-
-    context 'with vscode_extension_marketplace_enabled' do
-      it 'updates underlying vscode_extension_marketplace field' do
-        put api("/application/settings", admin),
-          params: { vscode_extension_marketplace_enabled: true }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['vscode_extension_marketplace_enabled']).to eq(true)
-        expect(json_response['vscode_extension_marketplace']).to eq({ "enabled" => true })
       end
     end
   end

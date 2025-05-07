@@ -38,7 +38,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:variables).class_name('Ci::GroupVariable') }
     it { is_expected.to have_many(:uploads) }
     it { is_expected.to have_one(:chat_team) }
-    it { is_expected.to have_one(:deletion_schedule) }
     it { is_expected.to have_many(:custom_attributes).class_name('GroupCustomAttribute') }
     it { is_expected.to have_many(:badges).class_name('GroupBadge') }
     it { is_expected.to have_many(:cluster_groups).class_name('Clusters::Group') }
@@ -1297,57 +1296,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.aimed_for_deletion' do
-      let!(:date) { 10.days.ago }
-
-      subject(:relation) { described_class.aimed_for_deletion(date) }
-
-      it 'only includes groups that are marked for deletion on or before the specified date' do
-        group_not_marked_for_deletion = create(:group)
-
-        group_marked_for_deletion_after_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date + 2.days
-        )
-
-        group_marked_for_deletion_before_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date - 2.days
-        )
-
-        group_marked_for_deletion_on_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date
-        )
-
-        expect(relation).to include(
-          group_marked_for_deletion_before_specified_date,
-          group_marked_for_deletion_on_specified_date
-        )
-        expect(relation).not_to include(
-          group_marked_for_deletion_after_specified_date,
-          group_not_marked_for_deletion
-        )
-      end
-    end
-
-    describe '.by_marked_for_deletion_on' do
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule, marked_for_deletion_on: Date.parse('2024-01-01')) }
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-
-      context 'when marked_for_deletion_on is present' do
-        it 'returns groups marked for deletion on the specified date' do
-          expect(described_class.by_marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(group_marked_for_deletion)
-        end
-      end
-
-      context 'when marked_for_deletion_on is not present' do
-        it 'does not return any groups marked for deletion' do
-          expect(described_class.by_marked_for_deletion_on(nil)).to be_empty
-        end
-      end
-    end
-
     describe '.with_project_creation_levels' do
       let_it_be(:group_1) { create(:group, project_creation_level: Gitlab::Access::NO_ONE_PROJECT_ACCESS) }
       let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
@@ -1550,29 +1498,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.sorted_by_similarity_desc' do
-      # Exact match to the search term
-      let_it_be(:first) { create(:group, path: 'similar-b', name: 'similar-b') }
-      # Not similar at all
-      let_it_be(:last) { create(:group, path: 'different-path-a', name: 'different-name-a') }
-
-      # The two middle terms have the same distance from the search term
-      let_it_be(:middle) { create(:group, path: 'similar-a', name: 'similar-a') }
-      let_it_be(:middle_two) { create(:group, path: 'similar-c', name: 'similar-c') }
-
-      let(:search_term) { 'similar-b' }
-
-      subject(:ids) do
-        described_class.where(id: [middle_two.id, middle.id, last.id, first.id])
-                       .sorted_by_similarity_desc(search_term)
-                       .pluck(:id)
-      end
-
-      it 'sorts groups based on path, name, and description similarity, ties broken by ID' do
-        expect(ids).to eq([first.id, middle.id, middle_two.id, last.id])
-      end
-    end
-
     describe '.in_organization' do
       let_it_be(:org1) { create(:organization) }
       let_it_be(:org2) { create(:organization) }
@@ -1642,30 +1567,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       context 'when parent group is present and there are no shared groups' do
         it { is_expected.to match_array([subgroup, subsubgroup]) }
       end
-    end
-
-    describe '.active' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.active }
-
-      it { is_expected.to include(active_group) }
-      it { is_expected.not_to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(archived_group) }
-    end
-
-    describe '.inactive' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.inactive }
-
-      it { is_expected.to include(archived_group) }
-      it { is_expected.to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(active_group) }
     end
   end
 
@@ -3058,36 +2959,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#pending_delete?' do
-    context 'when deletion_schedule is not present' do
-      it 'returns false' do
-        expect(group).not_to be_pending_delete
-      end
-    end
-
-    context 'when deletion_schedule is present' do
-      context 'when marked_for_deletion_on is from past' do
-        before do
-          create(:group_deletion_schedule, group: group, marked_for_deletion_on: 1.day.ago)
-        end
-
-        it 'returns false' do
-          expect(group).not_to be_pending_delete
-        end
-      end
-
-      context 'when marked_for_deletion_on is in future' do
-        before do
-          create(:group_deletion_schedule, group: group, marked_for_deletion_on: 2.days.from_now)
-        end
-
-        it 'returns true' do
-          expect(group).to be_pending_delete
-        end
-      end
-    end
-  end
-
   describe '#highest_group_member' do
     let(:nested_group) { create(:group, parent: group) }
     let(:nested_group_2) { create(:group, parent: nested_group) }
@@ -4414,23 +4285,5 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         expect(group.has_issues_with_contacts?).to be_truthy
       end
     end
-  end
-
-  describe '#cluster_agents' do
-    let_it_be(:other_group) { create(:group) }
-    let_it_be(:other_project) { create(:project, namespace: other_group) }
-
-    let_it_be(:root_group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: root_group) }
-    let_it_be(:project_in_group) { create(:project, namespace: root_group) }
-    let_it_be(:project_in_subgroup) { create(:project, namespace: subgroup) }
-
-    let_it_be(:cluster_agent_for_other_project) { create(:cluster_agent, project: other_project) }
-    let_it_be(:cluster_agent_for_project) { create(:cluster_agent, project: project_in_group) }
-    let_it_be(:cluster_agent_for_project_in_subgroup) { create(:cluster_agent, project: project_in_subgroup) }
-
-    subject { root_group.cluster_agents }
-
-    it { is_expected.to contain_exactly(cluster_agent_for_project, cluster_agent_for_project_in_subgroup) }
   end
 end

@@ -40,7 +40,7 @@ GET projects/:id/access_tokens?state=inactive
 | `last_used_before` | datetime (ISO 8601) | No       | If defined, returns tokens last used before the specified time. |
 | `revoked`          | boolean             | No       | If `true`, only returns revoked tokens. |
 | `search`           | string              | No       | If defined, returns tokens that include the specified value in the name. |
-| `sort`             | string              | No       | If defined, sorts the results by the specified value. Possible values: `created_asc`, `created_desc`, `expires_asc`, `expires_desc`, `last_used_asc`, `last_used_desc`, `name_asc`, `name_desc`.|
+| `sort`             | string              | No       | If defined, sorts the results by the specified value. Possible values: `created_asc`, `created_desc`, `name_asc`, `name_desc`. |
 | `state`            | string              | No       | If defined, returns tokens with the specified state. Possible values: `active` and `inactive`. |
 
 ```shell
@@ -129,9 +129,7 @@ curl --request GET \
 
 {{< /history >}}
 
-Creates a project access token for a specified project. You cannot create a token with an access level greater than your account. For example, a user with the Maintainer role cannot create a project access token with the Owner role. 
-
-You must use a personal access token with this endpoint. You cannot authenticate with a project access token. There is an [open feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/359953) to add this functionality.
+Creates a project access token for a specified project. You cannot create a token with an access level greater than your account. For example, a user with the Maintainer role cannot create a project access token with the Owner role.
 
 ```plaintext
 POST projects/:id/access_tokens
@@ -143,12 +141,12 @@ POST projects/:id/access_tokens
 | `name`         | string            | yes      | Name of the token. |
 | `description`  | string            | no       | Description of the project access token. |
 | `scopes`       | `Array[String]`   | yes      | List of [scopes](../user/project/settings/project_access_tokens.md#scopes-for-a-project-access-token) available to the token. |
-| `access_level` | integer           | no       | Role for the token. Possible values: `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), and `50` (Owner). Default value: `40`. |
+| `access_level` | integer           | no       | [Access level](../development/permissions/predefined_roles.md#members) for the token. Possible values: `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), and `50` (Owner). Default value: `40`. |
 | `expires_at`   | date              | yes      | Expiration date of the token in ISO format (`YYYY-MM-DD`). If undefined, the date is set to the [maximum allowable lifetime limit](../user/profile/personal_access_tokens.md#access-token-expiration). |
 
 ```shell
 curl --request POST \
-  --header "PRIVATE-TOKEN: <your_personal_access_token>" \
+  --header "PRIVATE-TOKEN: <your_access_token>" \
   --header "Content-Type:application/json" \
   --data '{ "name":"test_token", "scopes":["api", "read_repository"], "expires_at":"2021-01-31", "access_level":30 }' \
   --url "https://gitlab.example.com/api/v4/projects/<project_id>/access_tokens"
@@ -279,5 +277,5 @@ If successful, returns `204 No content`.
 
 Other possible responses:
 
-- `400: Bad Request` if not revoked successfully.
-- `404: Not Found` if the access token does not exist.
+- `400 Bad Request`: Token was not revoked.
+- `404 Not Found`: Token can not be found.

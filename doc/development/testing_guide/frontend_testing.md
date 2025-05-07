@@ -22,7 +22,7 @@ information on general testing practices at GitLab.
 
 If you are looking for a guide on Vue component testing, you can jump right away to this [section](../fe_guide/vue.md#testing-vue-components).
 
-Information on testing Vue 3 is contained in [this page](testing_vue3.md).
+Information on testing Vue 3 is contained in [this page](../testing_guide/testing_vue3.md).
 
 ## Jest
 
@@ -42,7 +42,7 @@ See also the issue for [support running Jest tests in browsers](https://gitlab.c
 
 ### Debugging Jest tests
 
-Running `yarn jest-debug` runs Jest in debug mode, allowing you to debug/inspect as described in the [Jest documentation](https://jestjs.io/docs/troubleshooting#tests-are-failing-and-you-don-t-know-why).
+Running `yarn jest-debug` runs Jest in debug mode, allowing you to debug/inspect as described in the [Jest docs](https://jestjs.io/docs/troubleshooting#tests-are-failing-and-you-don-t-know-why).
 
 ### Timeout error
 
@@ -240,7 +240,7 @@ it('exists', () => {
   wrapper.findComponent(FooComponent);
   wrapper.find('input[name=foo]');
   wrapper.find('[data-testid="my-foo-id"]');
-  wrapper.findByTestId('my-foo-id'); // with shallowMountExtended or mountExtended, check below
+  wrapper.findByTestId('my-foo-id'); // with shallowMountExtended or mountExtended – check below
 
   // Bad
   wrapper.find({ ref: 'foo'});
@@ -1944,7 +1944,7 @@ Inside the terminal, where capybara is running, you can also execute `next` whic
 
 ### Improving execution time on the GDK
 
-Running the Jest test suite, the number of workers is set to use 60% of the available cores of your machine; this results in faster execution times but higher memory consumption. For more benchmarks on how this works, see [issue 456885](https://gitlab.com/gitlab-org/gitlab/-/issues/456885).
+Running the Jest test suite, the number of workers is set to use 60% of the available cores of your machine; this results in faster execution times but higher memory consumption. For more benchmarks on how this works please refer to this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/456885).
 
 ### Updating ChromeDriver
 

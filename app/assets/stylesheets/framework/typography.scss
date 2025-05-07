@@ -25,7 +25,6 @@
 
     > code {
       font-weight: inherit;
-      @apply gl-break-all gl-whitespace-break-spaces;
     }
   }
 
@@ -379,7 +378,7 @@
     &.stripes-odd tr:nth-of-type(odd),
     &.stripes-even tr:nth-of-type(even),
     &.stripes-hover tr:hover {
-      @apply gl-bg-subtle;
+      background: $gray-10;
     }
   }
 
@@ -391,7 +390,7 @@
     @apply gl-mb-5;
     line-height: 1.6em;
     overflow-x: auto;
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
 
     // Multi-line code blocks should scroll horizontally
     code {
@@ -574,11 +573,10 @@
     $anchor-offset: 20px;
 
     a.anchor {
+      float: left;
       margin-left: calc(-1 * $anchor-offset);
       text-decoration: none;
       outline: none;
-      position: absolute;
-      width: $anchor-offset;
 
       &::after {
         @include gl-dark-invert-keep-hue;
@@ -589,11 +587,15 @@
 
     &:hover > a.anchor::after {
       visibility: visible;
+      position: absolute;
+      width: $anchor-offset;
     }
 
     > a.anchor:focus::after {
       visibility: visible;
       outline: auto;
+      position: absolute;
+      width: $anchor-offset;
     }
   }
 
@@ -657,7 +659,7 @@
   }
 
   .sidebarblock {
-    @apply gl-bg-strong;
+    background: $gray-50;
     padding: $gl-padding-12 $gl-padding-24;
     border-radius: $gl-border-radius-large;
 
@@ -669,7 +671,7 @@
   .exampleblock > div:nth-of-type(1) {
     @apply gl-border;
     border-width: $gl-border-size-3;
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
     padding: $gl-padding-12 $gl-padding-24;
 
     p {
@@ -784,7 +786,9 @@ pre {
   font-size: $gl-font-size;
   word-break: break-all;
   word-wrap: break-word;
-  @apply gl-text-default gl-bg-subtle gl-border;
+  @apply gl-text-default;
+  background-color: $gray-10;
+  border: 1px solid $gray-100;
   border-radius: $border-radius-small;
 
   // Select only code elements that will have the copy code button
@@ -844,11 +848,11 @@ h4 {
 }
 
 .idiff.deletion {
-  background: var(--code-old-inline-diff-background-color, $line-removed-dark);
+  background: $line-removed-dark;
 }
 
 .idiff.addition {
-  background: var(--code-new-inline-diff-background-color, $line-added-dark);
+  background: $line-added-dark;
 }
 
 /**

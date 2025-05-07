@@ -1,19 +1,18 @@
 <script>
 import { nextTick } from 'vue';
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapState, mapGetters, mapActions } from 'vuex';
 import { s__, __, sprintf } from '~/locale';
 import { createAlert } from '~/alert';
 import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
 import { clearDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { ignoreWhilePending } from '~/lib/utils/ignore_while_pending';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import MultilineCommentForm from '~/notes/components/multiline_comment_form.vue';
 import { commentLineOptions, formatLineRange } from '~/notes/components/multiline_comment_utils';
 import NoteForm from '~/notes/components/note_form.vue';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
-import { useNotes } from '~/notes/store/legacy_notes';
 import {
   DIFF_NOTE_TYPE,
   INLINE_DIFF_LINES_KEY,
@@ -27,7 +26,7 @@ export default {
     NoteForm,
     MultilineCommentForm,
   },
-  mixins: [diffLineNoteFormMixin],
+  mixins: [diffLineNoteFormMixin, glFeatureFlagsMixin()],
   props: {
     diffFileHash: {
       type: String,
@@ -69,20 +68,19 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, [
-      'diffViewType',
-      'showSuggestPopover',
-      'getDiffFileByHash',
-      'diffLines',
-    ]),
-    ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, [
-      'noteableData',
+    ...mapState({
+      diffViewType: ({ diffs }) => diffs.diffViewType,
+      showSuggestPopover: ({ diffs }) => diffs.showSuggestPopover,
+      noteableData: ({ notes }) => notes.noteableData,
+      selectedCommentPosition: ({ notes }) => notes.selectedCommentPosition,
+    }),
+    ...mapGetters('diffs', ['getDiffFileByHash', 'diffLines']),
+    ...mapGetters([
+      'isLoggedIn',
       'noteableType',
       'getNoteableData',
       'getNotesDataByProp',
       'getUserData',
-      'selectedCommentPosition',
     ]),
     author() {
       return this.getUserData;
@@ -188,7 +186,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(useLegacyDiffs, [
+    ...mapActions('diffs', [
       'cancelCommentForm',
       'saveDiffDiscussion',
       'setSuggestPopoverDismissed',

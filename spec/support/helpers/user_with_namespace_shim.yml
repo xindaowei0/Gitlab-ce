@@ -65,6 +65,7 @@
 - ee/spec/features/pending_project_memberships_spec.rb
 - ee/spec/features/profiles/account_spec.rb
 - ee/spec/features/profiles/password_spec.rb
+- ee/spec/features/profiles/usage_quotas_spec.rb
 - ee/spec/features/profiles/user_visits_profile_spec.rb
 - ee/spec/features/profiles/user_visits_public_profile_spec.rb
 - ee/spec/features/projects/active_tabs_spec.rb
@@ -547,6 +548,8 @@
 - spec/features/projects/sourcegraph_csp_spec.rb
 - spec/features/projects/tags/user_views_tag_spec.rb
 - spec/features/projects/tags/user_views_tags_spec.rb
+- spec/features/projects/tree/create_directory_spec.rb
+- spec/features/projects/tree/create_file_spec.rb
 - spec/features/projects/tree/rss_spec.rb
 - spec/features/projects/tree/tree_show_spec.rb
 - spec/features/projects/user_creates_project_spec.rb

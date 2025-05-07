@@ -1,34 +1,31 @@
 <script>
+// eslint-disable-next-line no-restricted-imports
+import { mapMutations } from 'vuex';
 import { mapState } from 'pinia';
 import DiffsFileTree from '~/diffs/components/diffs_file_tree.vue';
+import * as types from '~/diffs/store/mutation_types';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
-import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 
 export default {
   name: 'FileBrowser',
   components: {
     DiffsFileTree,
   },
-  props: {
-    groupBlobsListItems: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
+  data() {
+    return {
+      visible: true,
+    };
   },
   computed: {
-    ...mapState(useDiffsView, ['totalFilesCount']),
     ...mapState(useDiffsList, ['loadedFiles']),
-    ...mapState(useFileBrowser, ['fileBrowserVisible']),
   },
   methods: {
+    ...mapMutations('diffs', {
+      setCurrentDiffFile: types.SET_CURRENT_DIFF_FILE,
+    }),
     clickFile(file) {
       this.$emit('clickFile', file);
-    },
-    toggleFolder(path) {
-      useLegacyDiffs().toggleTreeOpen(path);
+      this.setCurrentDiffFile(file.fileHash);
     },
   },
 };
@@ -36,12 +33,9 @@ export default {
 
 <template>
   <diffs-file-tree
-    v-if="fileBrowserVisible"
-    floating-resize
+    :visible="visible"
     :loaded-files="loadedFiles"
-    :total-files-count="totalFilesCount"
-    :group-blobs-list-items="groupBlobsListItems"
+    @toggled="visible = !visible"
     @clickFile="clickFile"
-    @toggleFolder="toggleFolder"
   />
 </template>

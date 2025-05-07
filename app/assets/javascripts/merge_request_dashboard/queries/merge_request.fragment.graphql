@@ -56,8 +56,5 @@ fragment MergeRequestDashboardFragment on MergeRequest {
   mergedAt
   createdAt
   updatedAt
-  mergeabilityChecks {
-    status
-  }
   ...MergeRequestApprovalFragment
 }

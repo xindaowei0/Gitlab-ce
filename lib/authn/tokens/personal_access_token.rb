@@ -4,12 +4,10 @@ module Authn
   module Tokens
     class PersonalAccessToken
       def self.prefix?(plaintext)
-        token_prefixes = [
+        plaintext.start_with?(
           ::PersonalAccessToken.token_prefix,
           ApplicationSetting.defaults[:personal_access_token_prefix]
-        ].uniq.compact.reject(&:empty?)
-
-        plaintext.start_with?(*token_prefixes)
+        )
       end
 
       attr_reader :revocable, :source

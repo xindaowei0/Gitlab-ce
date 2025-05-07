@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-if defined?(FastSpecHelper)
-  warn 'Detected that fast_spec_helper was already loaded before spec_helper.'
+if $LOADED_FEATURES.include?(File.expand_path('fast_spec_helper.rb', __dir__))
+  warn 'Detected fast_spec_helper is loaded first than spec_helper.'
   warn 'If running test files using both spec_helper and fast_spec_helper,'
   warn 'make sure spec_helper is loaded first, or run rspec with `-r spec_helper`.'
   abort 'Aborting...'
@@ -108,8 +108,7 @@ RSpec.configure do |config|
     # We fail early if we detect a PG::QueryCanceled error
     #
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/402915
-    exception = example.exception
-    if exception && exception.message.include?('PG::QueryCanceled')
+    if example.exception && example.exception.message.include?('PG::QueryCanceled')
       ENV['RSPEC_BYPASS_SYSTEM_EXIT_PROTECTION'] = 'true'
 
       warn
@@ -125,11 +124,6 @@ RSpec.configure do |config|
       warn "********************************************************************************************"
       warn "********************************************************************************************"
       warn "********************************************************************************************"
-      warn
-      warn exception.message
-      warn Gitlab::ExceptionLogFormatter.find_sql(exception)
-      warn
-      warn exception.backtrace.join("\n")
       warn
 
       exit 3
@@ -224,10 +218,8 @@ RSpec.configure do |config|
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
   config.include WorkItems::DataSync::AssociationsHelpers
-  config.include StateMachinesRspec::Matchers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
-  config.include_context 'with STI disabled', type: :model
 
   include StubFeatureFlags
   include StubSnowplow
@@ -278,6 +270,10 @@ RSpec.configure do |config|
     ::Ci::ApplicationRecord.set_open_transactions_baseline
   end
 
+  config.around do |example|
+    example.run
+  end
+
   config.append_after do
     ApplicationRecord.reset_open_transactions_baseline
     ::Ci::ApplicationRecord.reset_open_transactions_baseline
@@ -309,6 +305,10 @@ RSpec.configure do |config|
       # It's disabled in specs because we don't support certain features which
       # cause spec failures.
       stub_feature_flags(gitlab_error_tracking: false)
+
+      # Disable this to avoid the Web IDE modals popping up in tests:
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/385453
+      stub_feature_flags(vscode_web_ide: false)
 
       # Disable `main_branch_over_master` as we migrate
       # from `master` to `main` accross our codebase.
@@ -348,14 +348,6 @@ RSpec.configure do |config|
       # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
       # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
       stub_feature_flags(your_work_groups_vue: false)
-
-      # New issue page can cause tests to fail if they link to issue or issue list page
-      # Default false while we make it compatible
-      stub_feature_flags(work_item_view_for_issues: false)
-
-      # New approval rules cause tests to fail
-      # Default false while we make them compatible
-      stub_feature_flags(v2_approval_rules: false)
     else
       unstub_all_feature_flags
     end
@@ -390,7 +382,7 @@ RSpec.configure do |config|
     # See also spec/support/helpers/admin_mode_helpers.rb
     if example.metadata[:enable_admin_mode] && !example.metadata[:do_not_mock_admin_mode]
       allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
-        current_user_mode.send(:user)&.can_access_admin_area?
+        current_user_mode.send(:user)&.admin?
       end
     end
 
@@ -453,7 +445,7 @@ RSpec.configure do |config|
 
   config.around do |example|
     with_sidekiq_server_middleware do |chain|
-      Gitlab::SidekiqMiddleware::Server.configurator(
+      Gitlab::SidekiqMiddleware.server_configurator(
         metrics: false, # The metrics don't go anywhere in tests
         arguments_logger: false, # We're not logging the regular messages for inline jobs
         skip_jobs: false # We're not skipping jobs for inline tests
@@ -605,26 +597,28 @@ RedisClient.register(RedisCommands::Instrumentation)
 module UsersInternalAllowExclusiveLease
   extend ActiveSupport::Concern
 
-  def unique_internal(scope, username, email_pattern, &block)
-    # this lets skip transaction checks when Users::Internal bots are created in
-    # let_it_be blocks during test set-up.
-    #
-    # Users::Internal bot creation within examples are still checked since the RSPec.current_scope is :example
-    if ::RSpec.respond_to?(:current_scope) && ::RSpec.current_scope == :before_all
-      Gitlab::ExclusiveLease.skipping_transaction_check { super }
-    else
+  class_methods do
+    def unique_internal(scope, username, email_pattern, &block)
+      # this lets skip transaction checks when Users::Internal bots are created in
+      # let_it_be blocks during test set-up.
+      #
+      # Users::Internal bot creation within examples are still checked since the RSPec.current_scope is :example
+      if ::RSpec.respond_to?(:current_scope) && ::RSpec.current_scope == :before_all
+        Gitlab::ExclusiveLease.skipping_transaction_check { super }
+      else
+        super
+      end
+    end
+
+    # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
+    # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
+    # constraint violations when creating internal users. We're not seeding organizations before all specs for
+    # performance.
+    def create_unique_internal(scope, username, email_pattern, &creation_block)
+      Organizations::Organization.first || FactoryBot.create(:organization)
+
       super
     end
-  end
-
-  # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
-  # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
-  # constraint violations when creating internal users. We're not seeding organizations before all specs for
-  # performance.
-  def create_unique_internal(scope, username, email_pattern, &creation_block)
-    Organizations::Organization.first || FactoryBot.create(:organization)
-
-    super
   end
 end
 

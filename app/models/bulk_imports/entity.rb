@@ -52,9 +52,8 @@ class BulkImports::Entity < ApplicationRecord
   validate :validate_imported_entity_type
   validate :validate_destination_namespace_ascendency, if: :group_entity?
   validate :validate_source_full_path_format
-  validate :validate_bulk_import_organization_matches
 
-  enum :source_type, { group_entity: 0, project_entity: 1 }
+  enum source_type: { group_entity: 0, project_entity: 1 }
 
   scope :by_user_id, ->(user_id) { joins(:bulk_import).where(bulk_imports: { user_id: user_id }) }
   scope :stale, -> { where('updated_at < ?', 24.hours.ago).where(status: [0, 1]) }
@@ -242,7 +241,7 @@ class BulkImports::Entity < ApplicationRecord
   def validate_only_one_sharding_key_present
     return if [group, project, organization].compact.one?
 
-    errors.add(:base, s_("BulkImport|Import failed. The bulk import entity must belong to only one organization, group, or project."))
+    errors.add(:base, s_("BulkImport|Import failed: Must have exactly one of organization, group or project."))
   end
 
   def validate_parent_is_a_group
@@ -275,7 +274,7 @@ class BulkImports::Entity < ApplicationRecord
     if source.self_and_descendants.any? { |namespace| namespace.full_path == destination_namespace }
       errors.add(
         :base,
-        s_('BulkImport|Import failed. The destination cannot be a subgroup of the source group. Change the destination and try again.')
+        s_('BulkImport|Import failed: Destination cannot be a subgroup of the source group. Change the destination and try again.')
       )
     end
   end
@@ -291,11 +290,5 @@ class BulkImports::Entity < ApplicationRecord
          'protocol characters, or leading or trailing forward slashes. Path segments must not start or ' \
          'end with a special character, and must not contain consecutive special characters')
     )
-  end
-
-  def validate_bulk_import_organization_matches
-    return if bulk_import.nil? || organization.nil? || bulk_import.organization == organization
-
-    errors.add(:organization_id, _("must match the bulk import organization's ID"))
   end
 end

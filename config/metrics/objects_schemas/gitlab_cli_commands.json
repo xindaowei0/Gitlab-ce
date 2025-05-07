@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "oneOf": [
+      {
+        "label": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "property": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "command_and_subcommand": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "subcommand_and_flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "command_subcommand_and_flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    ]
+  }
+}

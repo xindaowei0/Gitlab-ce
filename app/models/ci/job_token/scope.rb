@@ -26,28 +26,23 @@ module Ci
 
       def accessible?(accessed_project)
         return true if self_referential?(accessed_project)
+        return false unless outbound_accessible?(accessed_project) && inbound_accessible?(accessed_project)
 
-        if inbound_accessible?(accessed_project)
-          # We capture only successful inbound authorizations
-          Ci::JobToken::Authorization.capture(origin_project: current_project, accessed_project: accessed_project)
-          true
-        else
-          # We observe failed authorization attempts using a Prometheus counter
-          ::Gitlab::Ci::Pipeline::Metrics.job_token_authorization_failures_counter
-          .increment(same_root_ancestor: same_root_ancestor?(accessed_project))
-          false
-        end
+        # We capture only successful inbound authorizations
+        Ci::JobToken::Authorization.capture(origin_project: current_project, accessed_project: accessed_project)
+
+        true
       end
 
       def policies_allowed?(accessed_project, policies)
         return true if self_referential?(accessed_project)
+        return false unless inbound_accessible?(accessed_project)
 
-        # We capture policies even if job token policies or allowlists are disabled, or the project is not allowlisted
+        # We capture policies even if the inbound scopes are disabled or the feature flag is disabled
         Ci::JobToken::Authorization.capture_job_token_policies(policies) if policies.present?
 
-        return true unless accessed_project.job_token_policies_enabled?
-        return true unless accessed_project.ci_inbound_job_token_scope_enabled? # allowlists are disabled
-        return false unless inbound_accessible?(accessed_project) # the current project is not allowlisted
+        return true unless accessed_project.ci_inbound_job_token_scope_enabled?
+        return true unless Feature.enabled?(:add_policies_to_ci_job_token, accessed_project)
 
         policies_allowed_for_accessed_project?(accessed_project, policies)
       end
@@ -85,6 +80,15 @@ module Ci
       end
 
       private
+
+      def outbound_accessible?(accessed_project)
+        # if the setting is disabled any project is considered to be in scope.
+        return true unless current_project.ci_outbound_job_token_scope_enabled?
+
+        return true unless accessed_project.private?
+
+        outbound_allowlist.includes_project?(accessed_project)
+      end
 
       def inbound_accessible?(accessed_project)
         if accessed_project.ci_inbound_job_token_scope_enabled?
@@ -135,10 +139,6 @@ module Ci
       # User created list of projects that can be accessed from the current project
       def outbound_allowlist
         Ci::JobToken::Allowlist.new(current_project, direction: :outbound)
-      end
-
-      def same_root_ancestor?(accessed_project)
-        current_project.root_ancestor == accessed_project.root_ancestor
       end
     end
   end

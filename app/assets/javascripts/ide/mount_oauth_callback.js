@@ -10,7 +10,7 @@ export const mountOAuthCallback = async () => {
 
   try {
     await oauthCallback({
-      ...(await getBaseConfig()),
+      ...getBaseConfig(),
       username: gon.current_username,
       auth: getOAuthConfig(el.dataset),
     });

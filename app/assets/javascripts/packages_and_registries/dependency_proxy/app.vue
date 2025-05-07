@@ -164,12 +164,11 @@ export default {
           placement="bottom-end"
           no-caret
         >
-          <gl-disclosure-dropdown-item
-            v-gl-modal-directive="$options.confirmClearCacheModal"
-            variant="danger"
-          >
+          <gl-disclosure-dropdown-item v-gl-modal-directive="$options.confirmClearCacheModal">
             <template #list-item>
-              {{ $options.i18n.clearCache }}
+              <span class="gl-text-red-500">
+                {{ $options.i18n.clearCache }}
+              </span>
             </template>
           </gl-disclosure-dropdown-item>
         </gl-disclosure-dropdown>
