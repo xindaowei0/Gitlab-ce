@@ -1166,6 +1166,10 @@ module Ci
       end
     end
 
+    def complete_and_has_self_or_descendant_reports?(reports_scope)
+      complete? && latest_report_builds_in_self_and_project_descendants(reports_scope).exists?
+    end
+
     def complete_or_manual_and_has_reports?(reports_scope)
       if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
         latest_report_builds(reports_scope).exists?
