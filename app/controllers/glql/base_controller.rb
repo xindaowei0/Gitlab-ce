@@ -16,6 +16,12 @@ module Glql
     def execute
       start_time = Gitlab::Metrics::System.monotonic_time
 
+      if params.key?("glqlQuery")
+        result = Glql::GlqlProcessor.process(request)
+        render json: result
+        return
+      end
+
       ::Gitlab::Database::LoadBalancing::SessionMap.use_replica_if_available do
         super
       end

@@ -26,5 +26,9 @@ export const parse = async (glqlQuery, target = 'graphql') => {
 
   const limit = parseInt(config.limit, 10) || undefined;
 
-  return { query: await parseQuery(query, { ...config, target, limit }), config };
+  return {
+    parsedGlqlQuery: query,
+    query: await parseQuery(query, { ...config, target, limit }),
+    config,
+  };
 };

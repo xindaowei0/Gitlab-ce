@@ -10,12 +10,12 @@ export default class Executor {
   #client;
   static taskQueue;
 
-  init(client) {
+  init(client, glqlQuery) {
     Executor.taskQueue = Executor.taskQueue || new TaskQueue(CONCURRENCY_LIMIT);
 
     const glqlPath =
       joinPaths(gon.relative_url_root || '', '/api/glql?') +
-      new URLSearchParams(extractGroupOrProject());
+      new URLSearchParams({ ...extractGroupOrProject(), glqlQuery });
 
     this.#client = client || createDefaultClient({}, { path: glqlPath });
 
@@ -35,6 +35,6 @@ export default class Executor {
   }
 }
 
-export const execute = async (query) => {
-  return new Executor().init().execute(query);
+export const execute = async (query, glqlQuery) => {
+  return new Executor().init(null, glqlQuery).execute(query);
 };
