@@ -176,7 +176,10 @@ module Gitlab
 
           diff = Gitlab::Git::Diff.new(raw, **options)
 
-          if raw.overflow_marker
+          @line_count += diff.line_count
+          @byte_count += diff.diff.bytesize
+
+          if raw.overflow_marker || over_safe_limits?(@array.size)
             @overflow = true
             # If we're requesting patches with `collect_all_paths` enabled, then
             # Once we hit the overflow marker, gitaly has still returned diffs, just without
