@@ -10,7 +10,7 @@
   = render 'pages_settings'
   = render 'ssl_limitations_warning' if pages_subdomain(@project).include?(".")
   = render 'access'
-  - if Gitlab.config.pages.external_http || Gitlab.config.pages.external_https
+  - if Gitlab.config.pages.custom_domains || Gitlab.config.pages.external_http || Gitlab.config.pages.external_https
     = render 'list'
   - else
     = render 'no_domains'

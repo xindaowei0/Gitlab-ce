@@ -11,6 +11,7 @@ RSpec.describe Projects::PagesHelper do
       access_control: true,
       external_http: true,
       external_https: true,
+      custom_domains: 'http',
       host: "new.domain.com"
     })
   end
@@ -23,16 +24,22 @@ RSpec.describe Projects::PagesHelper do
     context 'on custom domain' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:external_http, :external_https, :can_create) do
-        false | false | false
-        false | true  | true
-        true  | false | true
-        true  | true  | true
+      where(:external_http, :external_https, :custom_domains, :can_create) do
+        false | false | false | false
+        false | true  | false | true
+        true  | false | false | true
+        true  | true  | false | true
+        false | false | 'http' | true
+        false | false | 'https' | true
       end
 
       with_them do
         it do
-          stub_config(pages: { external_http: external_http, external_https: external_https })
+          stub_config(pages: {
+            external_http: external_http,
+            external_https: external_https,
+            custom_domains: custom_domains
+          })
 
           expect(can_create_pages_custom_domains?(user, project)).to be can_create
         end
