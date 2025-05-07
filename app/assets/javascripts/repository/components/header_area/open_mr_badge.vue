@@ -11,7 +11,7 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import getOpenMrCountForBlobPath from '~/repository/queries/open_mr_count.query.graphql';
 import getOpenMrsForBlobPath from '~/repository/queries/open_mrs.query.graphql';
 import { nDaysBefore } from '~/lib/utils/datetime/date_calculation_utility';
-import { formatDate } from '~/lib/utils/datetime/date_format_utility';
+import { toYmd } from '~/analytics/shared/utils';
 import { logError } from '~/lib/logger';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import MergeRequestListItem from './merge_request_list_item.vue';
@@ -56,7 +56,7 @@ export default {
     },
     createdAfter() {
       const lookbackDate = nDaysBefore(new Date(), OPEN_MR_AGE_LIMIT_DAYS - 1, { utc: true });
-      return formatDate(lookbackDate, 'yyyy-mm-dd HH:MM:ss Z', true);
+      return toYmd(lookbackDate);
     },
     isLoading() {
       return this.$apollo.queries.loading;
@@ -127,11 +127,7 @@ export default {
     @hidden="isDropdownOpen = false"
   >
     <template #toggle>
-      <button
-        class="gl-rounded-pill gl-border-none gl-bg-transparent gl-p-0 gl-leading-0"
-        data-event-tracking="click_dropdown_showing_recent_mrs_for_file_on_branch"
-        :data-event-value="openMrsCount"
-      >
+      <button class="gl-rounded-pill gl-border-none gl-bg-transparent gl-p-0 gl-leading-0">
         <gl-badge
           v-gl-tooltip
           data-testid="open-mr-badge"
@@ -140,7 +136,6 @@ export default {
           class="gl-h-full"
           :title="badgeTitle"
           :aria-label="badgeTitle"
-          tag="a"
         >
           {{ openMRsCountText }}
         </gl-badge>

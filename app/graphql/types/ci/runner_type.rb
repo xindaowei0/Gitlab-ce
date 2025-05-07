@@ -34,10 +34,6 @@ module Types
         method: :registration_type,
         description: 'Type of runner registration.',
         experiment: { milestone: '17.0' }
-      field :creation_state, Types::Ci::RunnerCreationStateEnum, null: true,
-        description: 'Runner creation state. Used to determine if a runner has been registered ' \
-          'and has contacted the GitLab instance.',
-        experiment: { milestone: '17.11' }
       field :description, GraphQL::Types::String, null: true,
         description: 'Description of the runner.'
       field :edit_admin_url, GraphQL::Types::String, null: true,
@@ -61,8 +57,9 @@ module Types
       field :job_execution_status,
         Types::Ci::RunnerJobExecutionStatusEnum,
         null: true,
-        description: 'Job execution status of the runner.'
-      field :jobs, ::Types::Ci::JobInterface.connection_type, null: true,
+        description: 'Job execution status of the runner.',
+        experiment: { milestone: '15.7' }
+      field :jobs, ::Types::Ci::JobType.connection_type, null: true,
         description: 'Jobs assigned to the runner. This field can only be resolved for one runner in any single request.',
         authorize: :read_builds,
         resolver: ::Resolvers::Ci::RunnerJobsResolver

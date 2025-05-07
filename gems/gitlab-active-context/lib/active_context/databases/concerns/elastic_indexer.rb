@@ -86,12 +86,12 @@ module ActiveContext
         # Builds an upsert operation for every ref where operation is :upsert
         # These operations will be processed in bulk
         def build_index_operations(ref)
-          return unless [:upsert, :update].include?(ref.operation.to_sym)
+          return unless ref.operation.to_sym == :upsert
 
-          ref.jsons.map do |hash|
+          ref.jsons.map.with_index do |hash, index|
             add_index_operation([
-              { update: { _index: ref.partition, _id: hash[:unique_identifier], routing: ref.routing }.compact },
-              { doc: hash.except(:unique_identifier), doc_as_upsert: true }
+              { update: { _index: ref.partition, _id: unique_identifier(ref, index), routing: ref.routing }.compact },
+              { doc: hash, doc_as_upsert: true }
             ])
           end
         end
@@ -111,8 +111,6 @@ module ActiveContext
               case ref.operation.to_sym
               when :upsert
                 shoulds << delete_with_version_query(ref)
-              when :update
-                # no-op
               when :delete
                 ref_ids_to_delete << ref.identifier
               else
@@ -120,9 +118,7 @@ module ActiveContext
               end
             end
 
-            if shoulds.any? || ref_ids_to_delete.any?
-              delete_operations << { index: partition, body: build_delete_query(shoulds, ref_ids_to_delete) }
-            end
+            delete_operations << { index: partition, body: build_delete_query(shoulds, ref_ids_to_delete) }
           end
 
           delete_operations

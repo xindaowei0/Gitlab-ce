@@ -3,14 +3,14 @@ import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from 
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __, s__ } from '~/locale';
 import { isMetaClick } from '~/lib/utils/common_utils';
-import { newWorkItemPath, canRouterNav } from '~/work_items/utils';
+import { convertTypeEnumToName, newWorkItemPath } from '~/work_items/utils';
 import {
-  NAME_TO_TEXT_LOWERCASE_MAP,
   sprintfWorkItem,
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
+  WORK_ITEM_TYPE_NAME_LOWERCASE_MAP,
+  WORK_ITEM_TYPE_ENUM_INCIDENT,
   NAME_TO_ENUM_MAP,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
 } from '../constants';
 import CreateWorkItem from './create_work_item.vue';
 import CreateWorkItemCancelConfirmationModal from './create_work_item_cancel_confirmation_modal.vue';
@@ -73,7 +73,7 @@ export default {
       required: false,
       default: false,
     },
-    preselectedWorkItemType: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: null,
@@ -89,17 +89,12 @@ export default {
       validator: (i) => i.id && i.type && i.reference && i.webUrl,
       default: null,
     },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
       isCreateModalVisible: false,
       isConfirmationModalVisible: false,
-      selectedWorkItemTypeName: this.preselectedWorkItemType,
+      selectedWorkItemTypeName: this.workItemTypeName,
       shouldDiscardDraft: false,
     };
   },
@@ -118,7 +113,7 @@ export default {
       if (this.selectedWorkItemTypeName && this.useVueRouter) {
         query += previousQueryParam ? '&' : '?';
         // eslint-disable-next-line @gitlab/require-i18n-strings
-        query += `type=${NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName]}`;
+        query += `type=${this.selectedWorkItemTypeName}`;
         previousQueryParam = true;
       }
       if (this.relatedItem) {
@@ -131,15 +126,17 @@ export default {
       return newWorkItemPath({
         fullPath: this.fullPath,
         isGroup: this.isGroup,
-        workItemType: this.selectedWorkItemTypeName,
+        workItemTypeName: this.workItemTypeName,
         query: this.newWorkItemPathQuery,
       });
     },
     selectedWorkItemTypeLowercase() {
-      return NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName];
+      return WORK_ITEM_TYPE_NAME_LOWERCASE_MAP[
+        convertTypeEnumToName(this.selectedWorkItemTypeName)
+      ];
     },
     newWorkItemButtonText() {
-      return this.alwaysShowWorkItemTypeSelect && this.selectedWorkItemTypeName
+      return this.alwaysShowWorkItemTypeSelect && this.workItemTypeName
         ? sprintfWorkItem(s__('WorkItem|New %{workItemType}'), '')
         : this.newWorkItemText;
     },
@@ -168,10 +165,7 @@ export default {
     hideCreateModal() {
       this.$emit('hideModal');
       this.isCreateModalVisible = false;
-      this.resetSelectedWorkItemType();
-    },
-    resetSelectedWorkItemType() {
-      this.selectedWorkItemTypeName = this.preselectedWorkItemType;
+      this.selectedWorkItemTypeName = this.workItemTypeName;
     },
     showCreateModal(event) {
       if (Boolean(event) && isMetaClick(event)) {
@@ -204,7 +198,7 @@ export default {
       this.hideConfirmationModal();
     },
     handleDiscardDraft(modal) {
-      this.resetSelectedWorkItemType();
+      this.selectedWorkItemTypeName = this.workItemTypeName;
 
       if (modal === 'createModal') {
         // This is triggered on the create modal when the user didn't update the form,
@@ -231,14 +225,8 @@ export default {
             // Take incidents to the legacy detail view with a full page load
             if (
               this.useVueRouter &&
-              workItem?.workItemType?.name !== WORK_ITEM_TYPE_NAME_INCIDENT &&
-              this.$router.getRoutes().some((route) => route.name === 'workItem') &&
-              canRouterNav({
-                fullPath: this.fullPath,
-                isGroup: this.isGroup,
-                webUrl: workItem.webUrl,
-                issueAsWorkItem: true,
-              })
+              NAME_TO_ENUM_MAP[workItem?.workItemType?.name] !== WORK_ITEM_TYPE_ENUM_INCIDENT &&
+              this.$router.getRoutes().some((route) => route.name === 'workItem')
             ) {
               this.$router.push({ name: 'workItem', params: { iid: workItem.iid } });
             } else {
@@ -258,7 +246,7 @@ export default {
           name: ROUTES.new,
           query: {
             [RELATED_ITEM_ID_URL_QUERY_PARAM]: this.relatedItem?.id,
-            type: NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName],
+            type: this.selectedWorkItemTypeName,
           },
         });
       } else {
@@ -329,10 +317,9 @@ export default {
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"
         :title="title"
-        :preselected-work-item-type="selectedWorkItemTypeName"
+        :work-item-type-name="workItemTypeName"
         :related-item="relatedItem"
         :should-discard-draft="shouldDiscardDraft"
-        :namespace-full-name="namespaceFullName"
         :is-modal="true"
         @changeType="selectedWorkItemTypeName = $event"
         @confirmCancel="handleConfirmCancellation"
@@ -342,7 +329,7 @@ export default {
     </gl-modal>
     <create-work-item-cancel-confirmation-modal
       :is-visible="isConfirmationModalVisible"
-      :work-item-type="selectedWorkItemTypeName"
+      :work-item-type-name="selectedWorkItemTypeLowercase"
       @continueEditing="handleContinueEditing"
       @discardDraft="handleDiscardDraft('confirmModal')"
     />

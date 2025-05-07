@@ -2,33 +2,27 @@
 import { mapState } from 'pinia';
 import DiffsFileTree from '~/diffs/components/diffs_file_tree.vue';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
+import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
 import { useFileBrowser } from '~/diffs/stores/file_browser';
-import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 
 export default {
   name: 'FileBrowser',
   components: {
     DiffsFileTree,
   },
-  props: {
-    groupBlobsListItems: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-  },
   computed: {
-    ...mapState(useDiffsView, ['totalFilesCount']),
     ...mapState(useDiffsList, ['loadedFiles']),
     ...mapState(useFileBrowser, ['fileBrowserVisible']),
+  },
+  created() {
+    document.addEventListener(DIFF_FILE_MOUNTED, this.addLoadedFile);
+  },
+  beforeDestroy() {
+    document.removeEventListener(DIFF_FILE_MOUNTED, this.addLoadedFile);
   },
   methods: {
     clickFile(file) {
       this.$emit('clickFile', file);
-    },
-    toggleFolder(path) {
-      useLegacyDiffs().toggleTreeOpen(path);
     },
   },
 };
@@ -39,9 +33,6 @@ export default {
     v-if="fileBrowserVisible"
     floating-resize
     :loaded-files="loadedFiles"
-    :total-files-count="totalFilesCount"
-    :group-blobs-list-items="groupBlobsListItems"
     @clickFile="clickFile"
-    @toggleFolder="toggleFolder"
   />
 </template>

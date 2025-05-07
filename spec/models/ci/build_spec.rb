@@ -31,6 +31,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   it { is_expected.to belong_to(:runner) }
+  it { is_expected.to belong_to(:trigger_request) }
   it { is_expected.to belong_to(:erased_by) }
   it { is_expected.to belong_to(:pipeline).inverse_of(:builds) }
   it { is_expected.to belong_to(:execution_config).class_name('Ci::BuildExecutionConfig').inverse_of(:builds) }
@@ -300,10 +301,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '.with_live_trace' do
     subject { described_class.with_live_trace }
 
-    before do
-      stub_application_setting(ci_job_live_trace_enabled: true)
-    end
-
     context 'when build has live trace' do
       let!(:build) { create(:ci_build, :success, :trace_live, pipeline: pipeline) }
 
@@ -323,10 +320,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe '.with_stale_live_trace' do
     subject { described_class.with_stale_live_trace }
-
-    before do
-      stub_application_setting(ci_job_live_trace_enabled: true)
-    end
 
     context 'when build has a stale live trace' do
       let!(:build) { create(:ci_build, :success, :trace_live, finished_at: 1.day.ago, pipeline: pipeline) }
@@ -3624,9 +3617,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
         build.metadata.update!(id_tokens: {
-          'ID_TOKEN_1' => { aud: 'developers' },
-          'ID_TOKEN_2' => { aud: 'maintainers' }
-        })
+                                 'ID_TOKEN_1' => { aud: 'developers' },
+                                 'ID_TOKEN_2' => { aud: 'maintainers' }
+                               })
         build.runner = build_stubbed(:ci_runner)
       end
 
@@ -3672,10 +3665,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
         build.metadata.update!(id_tokens: {
-          'ID_TOKEN_1' => { aud: '$CI_SERVER_URL' },
-          'ID_TOKEN_2' => { aud: 'https://$CI_SERVER_HOST' },
-          'ID_TOKEN_3' => { aud: ['developers', '$CI_SERVER_URL', 'https://$CI_SERVER_HOST'] }
-        })
+                                 'ID_TOKEN_1' => { aud: '$CI_SERVER_URL' },
+                                 'ID_TOKEN_2' => { aud: 'https://$CI_SERVER_HOST' },
+                                 'ID_TOKEN_3' => { aud: ['developers', '$CI_SERVER_URL', 'https://$CI_SERVER_HOST'] }
+                               })
         build.runner = build_stubbed(:ci_runner)
       end
 
@@ -3714,9 +3707,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
         build.metadata.update!(id_tokens: {
-          'ID_TOKEN_1' => { aud: '$ENVIRONMENT_SCOPED_VAR' },
-          'ID_TOKEN_2' => { aud: ['$CI_ENVIRONMENT_NAME', '$ENVIRONMENT_SCOPED_VAR'] }
-        })
+                                 'ID_TOKEN_1' => { aud: '$ENVIRONMENT_SCOPED_VAR' },
+                                 'ID_TOKEN_2' => { aud: ['$CI_ENVIRONMENT_NAME', '$ENVIRONMENT_SCOPED_VAR'] }
+                               })
         build.runner = build_stubbed(:ci_runner)
       end
 

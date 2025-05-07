@@ -17,15 +17,14 @@ import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_help
 import { mockTracking } from 'helpers/tracking_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
-  updateWorkItemMutationResponse,
-  workItemResponseFactory,
   projectMembersAutocompleteResponseWithCurrentUser,
   mockAssignees,
-  mockParticipants,
   currentUserResponse,
   currentUserNullResponse,
+  updateWorkItemMutationResponse,
   projectMembersAutocompleteResponseWithNoMatchingUsers,
-} from 'ee_else_ce_jest/work_items/mock_data';
+  workItemResponseFactory,
+} from 'jest/work_items/mock_data';
 import { i18n, TRACKING_CATEGORY_SHOW, NEW_WORK_ITEM_IID } from '~/work_items/constants';
 import { ISSUE_MR_CHANGE_ASSIGNEE } from '~/behaviors/shortcuts/keybindings';
 
@@ -77,7 +76,6 @@ describe('WorkItemAssignees component', () => {
     workItemId = 'gid://gitlab/WorkItem/1',
     mountFn = shallowMountExtended,
     assignees = mockAssignees,
-    participants = [],
     searchQueryHandler = successSearchQueryHandler,
     currentUserQueryHandler = successCurrentUserQueryHandler,
     allowsMultipleAssignees = false,
@@ -111,7 +109,6 @@ describe('WorkItemAssignees component', () => {
     wrapper = mountFn(WorkItemAssignees, {
       propsData: {
         assignees,
-        participants,
         fullPath,
         workItemId,
         allowsMultipleAssignees,
@@ -137,30 +134,6 @@ describe('WorkItemAssignees component', () => {
   });
 
   describe('Dropdown search', () => {
-    it('includes participants in the results when there are matching results', async () => {
-      const expectedParticipant = {
-        ...mockParticipants[0],
-        text: mockParticipants[0].name,
-        value: mockParticipants[0].id,
-        matcher: `${mockParticipants[0].name} ${mockParticipants[0].username}`,
-      };
-
-      createComponent({
-        participants: mockParticipants,
-        searchQueryHandler: successSearchWithNoMatchingUsers,
-      });
-
-      showDropdown();
-
-      await waitForPromises();
-
-      findSidebarDropdownWidget().vm.$emit('searchStarted', expectedParticipant.username);
-
-      await nextTick();
-
-      expect(findSidebarDropdownWidget().props('listItems')).toEqual([expectedParticipant]);
-    });
-
     it('shows no items in the dropdown when no results matching', async () => {
       createComponent({ searchQueryHandler: successSearchWithNoMatchingUsers });
       showDropdown();

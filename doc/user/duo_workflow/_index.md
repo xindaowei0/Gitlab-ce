@@ -50,8 +50,6 @@ Workflow:
 For a click-through demo, see [GitLab Duo Workflow](https://gitlab.navattic.com/duo-workflow).
 <!-- Demo published on 2025-03-18 -->
 
-For an overview, watch <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Enhancing your quality assurance with GitLab Duo Workflow](https://youtu.be/Tuj7TgqY81Q?si=IbxaKv7IhAHYnHkN). <!-- Video published on 2025-03-20-->
-
 ## Prerequisites
 
 Before you can use Workflow, you must:
@@ -64,7 +62,7 @@ Before you can use Workflow, you must:
   - You have at least the Developer role.
   - The project belongs to a [group namespace](../namespace/_index.md) with an Ultimate subscription.
   - [Beta and experimental features must be turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
-  - [GitLab Duo must be turned on](../gitlab_duo/turn_on_off.md).
+  - [GitLab Duo must be turned on](../gitlab_duo/_index.md).
   - The repository you want to work with should be small or medium-sized.
     Workflow can be slow or fail for large repositories.
 - [Successfully connect to your repository](#connect-to-your-repository).
@@ -138,7 +136,7 @@ You can also provide it with additional context.
 | Epics                   | Either:<br>• The URL of the group or epic. <br>• The epic ID and the name of the group the epic is in. | Examples:<br>• List all epics in `https://gitlab.com/groups/namespace/group`<br>• Summarize the epic: `https://gitlab.com/groups/namespace/group/-/epics/42`<br>• `Summarize epic 42 in group namespace/group` |
 | Issues                  | Either:<br>• The URL of the project or issue. <br>• The issue ID in the current or another project. | Examples:<br>• List all issues in the project at `https://gitlab.com/namespace/project`<br>• Summarize the issue at `https://gitlab.com/namespace/project/-/issues/103`<br>• Review the comment with ID `42` in `https://gitlab.com/namespace/project/-/issues/103`<br>• List all comments on the issue at `https://gitlab.com/namespace/project/-/issues/103`<br>• Summarize issue `103` in this project |
 | Merge requests          | Either:<br>• The URL of the merge request. <br>• The merge request ID in the current or another project. |• Summarize `https://gitlab.com/namespace/project/-/merge_requests/103`<br>• Review the diffs in `https://gitlab.com/namespace/project/-/merge_requests/103`<br>• Summarize the comments on `https://gitlab.com/namespace/project/-/merge_requests/103`<br>• Summarize merge request `103` in this project |
-| Merge request pipelines | The merge request ID in the current or another project. |• Review the failures in merge request `12345`<br>• Can you identify the cause of the error in the merge request `54321` in project `gitlab-org/gitlab-qa` <br>• Suggest a solution to the pipeline failure in `https://gitlab.com/namespace/project/-/merge_requests/54321` |
+| Merge request pipelines | The merge request ID in the current or another project. |• Review the failures in merge request `12345`<br>• Can you identify the cause of the error in the merge request `54321` in project `gitlab-org/gitlab-qa` |
 
 Workflow also has access to the GitLab [Search API](../../api/search.md) to find related issues or merge requests.
 
@@ -185,7 +183,3 @@ On your GitLab Self-Managed instance, you can view these events on the
 Workflow is a private beta and your feedback is crucial to improve it for you and others.
 To report issues or suggest improvements,
 [complete this survey](https://gitlab.fra1.qualtrics.com/jfe/form/SV_9GmCPTV7oH9KNuu).
-
-## Related topics
-
-- [Use GitLab Duo Workflow to improve application quality assurance](https://about.gitlab.com/blog/2025/04/10/use-gitlab-duo-workflow-to-improve-application-quality-assurance/)

@@ -180,8 +180,6 @@ module API
         optional :updated_before, type: DateTime, desc: 'Return projects updated before the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
         optional :updated_after, type: DateTime, desc: 'Return projects updated after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
         optional :include_pending_delete, type: Boolean, desc: 'Include projects in pending delete state. Can only be set by admins'
-        optional :marked_for_deletion_on, type: Date, desc: 'Date when the project was marked for deletion'
-        optional :active, type: Boolean, desc: 'Limit by projects that are not archived and not marked for deletion'
 
         use :optional_filter_params_ee
       end
@@ -333,21 +331,6 @@ module API
 
     resource :projects do
       include CustomAttributesEndpoints
-
-      desc 'Restore a project' do
-        success ::API::Entities::Project
-      end
-      post ':id/restore', feature_category: :system_access do
-        authorize!(:remove_project, user_project)
-        break not_found! unless user_project.adjourned_deletion?
-
-        result = ::Projects::RestoreService.new(user_project, current_user).execute
-        if result[:status] == :success
-          present user_project, with: ::API::Entities::Project, current_user: current_user
-        else
-          render_api_error!(result[:message], 400)
-        end
-      end
 
       desc 'Get a list of visible projects for authenticated user' do
         success code: 200, model: Entities::BasicProjectDetails
@@ -1057,7 +1040,6 @@ module API
         authorize! :change_namespace, user_project
         args = declared_params(include_missing: false)
         args[:permission_scope] = :transfer_projects
-        args[:exact_matches_first] = true
 
         groups = ::Groups::UserGroupsFinder.new(current_user, current_user, args).execute
         groups = groups.excluding_groups(user_project.group).with_route

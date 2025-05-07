@@ -250,7 +250,7 @@ class ProjectPolicy < BasePolicy
   end
 
   condition(:user_defined_variables_allowed) do
-    @subject.override_pipeline_variables_allowed?(team_access_level, @user)
+    @subject.override_pipeline_variables_allowed?(team_access_level)
   end
 
   condition(:push_repository_for_job_token_allowed) do
@@ -322,11 +322,8 @@ class ProjectPolicy < BasePolicy
   # not.
   rule { guest | admin | organization_owner }.enable :read_project_for_iids
 
-  rule { admin }.policy do
-    enable :update_max_artifacts_size
-    enable :read_storage_disk_path
-  end
-
+  rule { admin }.enable :update_max_artifacts_size
+  rule { admin }.enable :read_storage_disk_path
   rule { can?(:read_all_resources) }.enable :read_confidential_issues
 
   rule { guest }.enable :guest_access
@@ -367,8 +364,6 @@ class ProjectPolicy < BasePolicy
     enable :add_catalog_resource
 
     enable :destroy_pipeline
-
-    enable :create_container_registry_protection_immutable_tag_rule
   end
 
   rule { can?(:guest_access) }.policy do
@@ -567,7 +562,6 @@ class ProjectPolicy < BasePolicy
     enable :update_container_image
     enable :destroy_container_image
     enable :destroy_container_image_tag
-    enable :destroy_container_registry_protection_tag_rule
     enable :create_environment
     enable :update_environment
     enable :destroy_environment
@@ -648,7 +642,6 @@ class ProjectPolicy < BasePolicy
     enable :create_runner
     enable :admin_project_runners
     enable :read_project_runners
-    enable :read_runners_registration_token
     enable :update_runners_registration_token
     enable :admin_project_google_cloud
     enable :admin_project_aws
@@ -789,8 +782,6 @@ class ProjectPolicy < BasePolicy
   rule { container_registry_disabled }.policy do
     prevent(*create_read_update_admin_destroy(:container_image))
     prevent :destroy_container_image_tag
-    prevent :destroy_container_registry_protection_tag_rule
-    prevent :create_container_registry_protection_immutable_tag_rule
   end
 
   rule { anonymous & ~public_project }.prevent_all
@@ -1048,7 +1039,6 @@ class ProjectPolicy < BasePolicy
 
   rule { ~runner_registration_token_enabled }.policy do
     prevent :register_project_runners
-    prevent :read_runners_registration_token
     prevent :update_runners_registration_token
   end
 
@@ -1118,10 +1108,6 @@ class ProjectPolicy < BasePolicy
   # with the rollout of the FF allow_guest_plus_roles_to_pull_packages
   # https://gitlab.com/gitlab-org/gitlab/-/issues/512210
   rule { can?(:guest_access) & allow_guest_plus_roles_to_pull_packages_enabled }.enable :read_package
-
-  rule { can?(:admin_project_member) }.policy do
-    enable :invite_project_members
-  end
 
   private
 

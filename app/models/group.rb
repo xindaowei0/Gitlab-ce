@@ -205,19 +205,6 @@ class Group < Namespace
 
   scope :with_users, -> { includes(:users) }
 
-  scope :active, -> do
-    non_archived.not_aimed_for_deletion
-  end
-
-  scope :inactive, -> do
-    joins(:namespace_settings)
-      .left_joins(:deletion_schedule)
-      .where(<<~SQL)
-        #{reflections['namespace_settings'].table_name}.archived = TRUE
-        OR #{reflections['deletion_schedule'].table_name}.#{reflections['deletion_schedule'].foreign_key} IS NOT NULL
-      SQL
-  end
-
   scope :with_non_archived_projects, -> { includes(:non_archived_projects) }
 
   scope :with_non_invite_group_members, -> { includes(:non_invite_group_members) }
@@ -460,7 +447,7 @@ class Group < Namespace
     end
 
     def with_api_scopes
-      preload(:namespace_settings, :group_feature, :parent, :deletion_schedule)
+      preload(:namespace_settings, :group_feature, :parent)
     end
 
     # Handle project creation permissions based on application setting and group setting. The `default_project_creation`
@@ -1048,6 +1035,10 @@ class Group < Namespace
     ].compact.min
   end
 
+  def work_item_move_and_clone_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_move_and_clone, type: :wip)
+  end
+
   def work_items_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items)
   end
@@ -1182,12 +1173,6 @@ class Group < Namespace
 
   def cluster_agents
     ::Clusters::Agent.for_projects(all_projects)
-  end
-
-  def pending_delete?
-    return false unless deletion_schedule
-
-    deletion_schedule.marked_for_deletion_on.future?
   end
 
   private

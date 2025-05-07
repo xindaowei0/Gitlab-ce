@@ -11,7 +11,6 @@ title: GitLab Duo Chat
 - Add-on: GitLab Duo Pro or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - LLMs: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet), Anthropic [Claude 3.5 Sonnet V2](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet-v2), Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet), Anthropic [Claude 3.5 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-haiku), and [Vertex AI Search](https://cloud.google.com/enterprise-search). The LLM depends on the question asked.
-- LLM for Amazon Q: Amazon Q Developer
 
 {{< /details >}}
 
@@ -26,7 +25,7 @@ title: GitLab Duo Chat
 
 {{< /history >}}
 
-GitLab Duo Chat is an AI-native assistant that accelerates development with
+GitLab Duo Chat is an AI-powered assistant that accelerates development with
 contextual, conversational AI. Chat:
 
 - Explains code and suggests improvements directly in your development environment.
@@ -94,7 +93,7 @@ In addition, Chat is aware of different information, depending on where you use 
 | Selected lines in editor | Selected code | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | With the lines selected, ask about `this code` or `this file`. Chat is not aware of the file; you must select the lines you want to ask about. |
 | Epics | Epic details | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | Ask about the URL. |
 | Issues | Issue details | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | Ask about the URL. |
-| Files | File content | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | Use the `/include` command to search for project files to add to Duo Chat's context. After you've added the files, you can ask Duo Chat questions about the file contents. Available for VS Code and JetBrains IDEs. For more information, see [Ask about specific files](examples.md#ask-about-specific-files-in-the-ide). |
+| Files | File content | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | Use the `/include` command to search for project files to add to Duo Chat's context. After you've added the files, you can ask Duo Chat questions about the file contents. Available for VS Code and JetBrains IDEs. For more information, see [Ask about specific files](examples.md#ask-about-specific-files-in-the-ide). |
 
 In addition, in the IDEs, when you use any of the slash commands,
 like `/explain`, `/refactor`, `/fix`, or `/tests,` Duo Chat has access to the
@@ -137,14 +136,13 @@ Only the last 25 messages are retained in the chat history.
 
 {{< details >}}
 
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16108) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `duo_chat_multi_thread`. Disabled by default.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187443) in GitLab 17.11.
 
 {{< /history >}}
 
@@ -187,8 +185,9 @@ To delete a conversation:
 1. In the top-left corner of the Chat drawer, select **Chat History**.
 1. In the Chat history, select **Delete conversation**.
 
-> By default, individual conversations expire and are automatically deleted after 30 days of inactivity.
-> However, administrators can [change this expiration period](#configure-chat-conversation-expiration).
+> Individual conversations are automatically deleted after 30 days of inactivity.
+>
+> When a user's permission or role changes in any project or group, all of that user's chat conversations are deleted.
 
 ## Use GitLab Duo Chat in the Web IDE
 
@@ -383,34 +382,11 @@ After Quick Chat opens:
 </figure>
 <!-- Video published on 2023-11-10 -->
 
-For tips and tricks about integrating GitLab Duo Chat into your AI-native DevSecOps workflows,
+For tips and tricks about integrating GitLab Duo Chat into your AI-powered DevSecOps workflows,
 read the blog post:
 [10 best practices for using AI-powered GitLab Duo Chat](https://about.gitlab.com/blog/2024/04/02/10-best-practices-for-using-ai-powered-gitlab-duo-chat/).
 
 [View examples of how to use GitLab Duo Chat](examples.md).
-
-## Configure Chat conversation expiration
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161997) in GitLab 17.11.
-
-{{< /history >}}
-
-You can configure how long conversations persist before they expire and are automatically deleted.
-
-Prerequisites:
-
-- You must be an administrator.
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. In the lower-right corner, select **Change configuration**.
-1. In the **GitLab Duo Chat conversation expiration** section, select either of the following options:
-
-   - **Expire conversation based on time conversation was last updated.**
-   - **Expire conversation based on time conversation was created.**
-1. Select **Save changes**.
 
 ## Give feedback
 

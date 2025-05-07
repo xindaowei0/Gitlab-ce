@@ -41,6 +41,10 @@ module TreeHelper
   # `username-branchname-patch-epoch`
   # where `epoch` is the last 5 digits of the time since epoch (in
   # milliseconds)
+  #
+  # Note: this correlates with how the WebIDE formats the branch name
+  # and if this implementation changes, so should the `placeholderBranchName`
+  # definition in app/assets/javascripts/ide/stores/modules/commit/getters.js
   def patch_branch_name(ref)
     return unless current_user
 
@@ -162,7 +166,7 @@ module TreeHelper
       ssh_url: ssh_enabled? ? ssh_clone_url_to_repo(project) : '',
       http_url: http_enabled? ? http_clone_url_to_repo(project) : '',
       xcode_url: show_xcode_link?(project) ? xcode_uri_to_repo(project) : '',
-      download_links: !project.empty_repo? ? download_links(project, ref, archive_prefix).to_json : [],
+      download_links: !project.empty_repo? ? download_links(project, ref, archive_prefix).to_json : '',
       download_artifacts: pipeline &&
         (previous_artifacts(project, ref, pipeline.latest_builds_with_artifacts).to_json || []),
       escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref)

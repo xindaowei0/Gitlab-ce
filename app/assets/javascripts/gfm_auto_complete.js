@@ -9,9 +9,13 @@ import { loadingIconForLegacyJS } from '~/loading_icon_for_legacy_js';
 import { s__, __, sprintf } from '~/locale';
 import { isUserBusy } from '~/set_status_modal/utils';
 import SidebarMediator from '~/sidebar/sidebar_mediator';
-import { currentAssignees, linkedItems } from '~/graphql_shared/issuable_client';
+import { linkedItems } from '~/graphql_shared/issuable_client';
 import { state } from '~/sidebar/components/reviewers/sidebar_reviewers.vue';
-import { ISSUABLE_EPIC, NAME_TO_ICON_MAP, WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
+import {
+  ISSUABLE_EPIC,
+  WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+} from '~/work_items/constants';
 import AjaxCache from './lib/utils/ajax_cache';
 import { spriteIcon } from './lib/utils/common_utils';
 import { newDate } from './lib/utils/datetime_utility';
@@ -178,18 +182,6 @@ export const defaultAutocompleteConfig = {
 
 class GfmAutoComplete {
   constructor(dataSources = {}) {
-    // Ensure that all possible work item paths are included
-    const { page } = document.body.dataset;
-    this.isWorkItemsView =
-      (gon.current_user_use_work_items_view || gon.features?.workItemViewForIssues) &&
-      (page.includes('groups:work_items') ||
-        page.includes('projects:work_items') ||
-        page.includes('groups:issues') ||
-        page.includes('projects:issues') ||
-        page.includes('groups:epics') ||
-        page.includes('issues:show') ||
-        page.includes('epics:show'));
-
     this.dataSources = dataSources;
     this.cachedData = {};
     this.isLoadingData = {};
@@ -462,16 +454,8 @@ class GfmAutoComplete {
           });
 
           // Cache assignees & reviewers list for easier filtering later
-          if (instance.isWorkItemsView) {
-            const element = this.$inputor.get(0).closest('.js-gfm-wrapper');
-            if (element) {
-              const { workItemId } = element.dataset;
-              assignees = (currentAssignees()[`${workItemId}`] || []).map(createMemberSearchString);
-            }
-          } else {
-            assignees =
-              SidebarMediator.singleton?.store?.assignees?.map(createMemberSearchString) || [];
-          }
+          assignees =
+            SidebarMediator.singleton?.store?.assignees?.map(createMemberSearchString) || [];
           reviewers = state.issuable?.reviewers?.nodes?.map(createMemberSearchString) || [];
 
           const match = GfmAutoComplete.defaultMatcher(flag, subtext, this.app.controllers);
@@ -578,10 +562,14 @@ class GfmAutoComplete {
           return match && match.length ? match[1] : null;
         },
         filter(query, data) {
-          if (instance.isWorkItemsView && command === MEMBER_COMMAND.UNLINK) {
+          // Limit enhanced /unlink to only Work Items for now.
+          const hasWorkItemIssuesEnabled =
+            gon.current_user_use_work_items_view || gon.features.workItemViewForIssues;
+          if (hasWorkItemIssuesEnabled && command === MEMBER_COMMAND.UNLINK) {
             const { workItemFullPath, workItemIid } = this.$inputor
               .get(0)
-              .closest('.js-gfm-wrapper').dataset;
+              .closest('section')
+              .querySelector('#linkeditems').dataset;
 
             // Only include items which are linked to the Issuable currently
             // if `#` is followed by `/unlink` command.
@@ -1255,7 +1243,7 @@ GfmAutoComplete.Issues = {
   },
   templateFunction({ id, title, reference, iconName }) {
     const mappedIconName =
-      iconName === ISSUABLE_EPIC ? NAME_TO_ICON_MAP[WORK_ITEM_TYPE_NAME_EPIC] : iconName;
+      iconName === ISSUABLE_EPIC ? WORK_ITEMS_TYPE_MAP[WORK_ITEM_TYPE_ENUM_EPIC].icon : iconName;
     const icon = mappedIconName
       ? spriteIcon(mappedIconName, 'gl-fill-icon-subtle s16 gl-mr-2')
       : '';

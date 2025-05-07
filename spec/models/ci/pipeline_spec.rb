@@ -30,6 +30,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it { is_expected.to belong_to(:trigger).class_name('Ci::Trigger').inverse_of(:pipelines) }
 
   it { is_expected.to have_many(:statuses) }
+  it { is_expected.to have_many(:trigger_requests).with_foreign_key(:commit_id).inverse_of(:pipeline) }
   it { is_expected.to have_many(:variables) }
   it { is_expected.to have_many(:builds) }
   it { is_expected.to have_many(:build_execution_configs).class_name('Ci::BuildExecutionConfig').inverse_of(:pipeline) }
@@ -97,59 +98,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it { is_expected.to validate_presence_of(:sha) }
     it { is_expected.to validate_presence_of(:status) }
     it { is_expected.to validate_presence_of(:project) }
-    it { is_expected.to validate_length_of(:sha).is_at_most(64) }
-    it { is_expected.to validate_length_of(:target_sha).is_at_most(64) }
-    it { is_expected.to validate_length_of(:source_sha).is_at_most(64) }
-    it { is_expected.to validate_length_of(:ref).is_at_most(300) }
-
-    context 'before_sha validation' do
-      subject(:pipeline) { build(:ci_pipeline, project: project) }
-
-      it { is_expected.to validate_length_of(:before_sha).is_at_most(64) }
-    end
-  end
-
-  context 'yaml_errors validations' do
-    let_it_be(:invalid_yaml_errors) { 'a' * (described_class::YAML_ERRORS_MAX_LENGTH + 1.kilobyte) }
-
-    context 'with existing yaml_errors' do
-      let(:pipeline) { build(:ci_pipeline, yaml_errors: invalid_yaml_errors) }
-
-      before do
-        pipeline.save!(validate: false)
-      end
-
-      it 'does not raise a validation error if the yaml_errors is not changed' do
-        pipeline.ref = 'new ref'
-
-        expect(pipeline).to be_valid
-      end
-
-      it 'raises and error if the yaml_errors is changed and the size is bigger than limit' do
-        expect(pipeline).to be_valid
-
-        pipeline.yaml_errors = "#{invalid_yaml_errors}+b"
-
-        expect(pipeline).not_to be_valid
-      end
-    end
-
-    context 'with new pipelines' do
-      it 'is valid when yaml_errors is smaller than the limit' do
-        pipeline = build(:ci_pipeline, yaml_errors: 'Valid Yaml')
-
-        expect(pipeline).to be_valid
-      end
-
-      it 'raises error when yaml_errors is bigger than setting limit' do
-        pipeline = build(:ci_pipeline, yaml_errors: invalid_yaml_errors)
-
-        aggregate_failures do
-          expect(pipeline).not_to be_valid
-          expect(pipeline.errors.messages_for(:yaml_errors)).to include("is too long (101 KiB). The maximum size is 100 KiB.")
-        end
-      end
-    end
   end
 
   describe 'associations' do
@@ -271,13 +219,12 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         cancel!: 'canceled'
       }.each do |pipeline_event, status|
         context "when transitioning to #{status}" do
-          it "triggers an internal event" do
-            expect { pipeline.public_send(pipeline_event) }.to trigger_internal_events('completed_pipeline_execution')
-              .with(
-                project: project,
-                user: user,
-                additional_properties: { label: status }
-              )
+          it_behaves_like 'internal event tracking' do
+            let(:event) { 'completed_pipeline_execution' }
+            let(:additional_properties) { { label: status } }
+            let(:category) { described_class.name }
+
+            subject(:completed_pipeline) { pipeline.public_send(pipeline_event) }
           end
         end
       end
@@ -288,20 +235,23 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     describe '.track_ci_pipeline_created_event' do
       let(:pipeline) { build(:ci_pipeline, user: user) }
 
-      it "triggers an internal event" do
-        expect { pipeline.save! }.to trigger_internal_events('create_ci_internal_pipeline').with(
-          category: 'InternalEventTracking',
-          project: project,
-          user: user,
-          additional_properties: { label: 'push', property: 'unknown_source' }
-        )
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'create_ci_internal_pipeline' }
+        let(:additional_properties) do
+          {
+            label: 'push',
+            property: 'unknown_source'
+          }
+        end
+
+        subject { pipeline.save! }
       end
 
       context 'when pipeline is external' do
         let(:pipeline) { build(:ci_pipeline, source: :external) }
 
-        it "doesn't trigger an internal event" do
-          expect { pipeline.save! }.to not_trigger_internal_events('create_ci_internal_pipeline')
+        it_behaves_like 'internal event not tracked' do
+          subject { pipeline.save! }
         end
       end
     end
@@ -729,18 +679,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       it 'returns nothing' do
         is_expected.to be_empty
       end
-    end
-  end
-
-  describe '.not_ref_protected' do
-    subject { described_class.not_ref_protected }
-
-    let_it_be(:protected_pipeline) { create(:ci_pipeline, protected: true) }
-    let_it_be(:unprotected_pipeline) { create(:ci_pipeline, protected: false) }
-    let_it_be(:protected_unspecified_pipeline) { create(:ci_pipeline, protected: nil) }
-
-    it 'contains all unprotected pipelines' do
-      is_expected.to contain_exactly(unprotected_pipeline, protected_unspecified_pipeline)
     end
   end
 
@@ -1578,6 +1516,15 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
+  describe '#legacy_trigger' do
+    let(:trigger_request) { build(:ci_trigger_request) }
+    let(:pipeline) { build(:ci_empty_pipeline, :created, trigger_requests: [trigger_request]) }
+
+    it 'returns first trigger request' do
+      expect(pipeline.legacy_trigger).to eq trigger_request
+    end
+  end
+
   describe '#auto_canceled?' do
     subject { pipeline.auto_canceled? }
 
@@ -2329,33 +2276,28 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#ensure_persistent_ref', :use_clean_rails_memory_store_caching do
+  describe '#ensure_persistent_ref' do
+    subject { pipeline.ensure_persistent_ref }
+
     let(:pipeline) { create(:ci_pipeline, project: project) }
 
-    it 'creates persistent ref' do
-      expect { pipeline.ensure_persistent_ref }
-        .to change { pipeline.persistent_ref.exist? }.from(false).to(true)
-        .and not_change { pipeline.status }
+    context 'when the persistent ref does not exist' do
+      it 'creates a ref' do
+        expect(pipeline.persistent_ref).to receive(:create).once
+
+        subject
+      end
     end
 
-    context 'when persistent ref is already created' do
+    context 'when the persistent ref exists' do
       before do
-        pipeline.persistent_ref.create # rubocop:disable Rails/SaveBang -- not ActiveRecord
+        pipeline.persistent_ref.create # rubocop:disable Rails/SaveBang
       end
 
-      it 'does not create persistent ref' do
-        expect { pipeline.ensure_persistent_ref }
-          .to not_change { pipeline.persistent_ref.exist? }.from(true)
-          .and not_change { pipeline.status }
-      end
-    end
+      it 'does not create a ref' do
+        expect(pipeline.persistent_ref).not_to receive(:create)
 
-    context 'when persistent ref creation raises error' do
-      it 'drops the pipeline' do
-        expect(pipeline.persistent_ref).to receive(:create_ref).and_raise('Error')
-        expect { pipeline.ensure_persistent_ref }
-          .to not_change { pipeline.persistent_ref.exist? }.from(false)
-          .and change { pipeline.status }.to('failed')
+        subject
       end
     end
   end
@@ -4956,46 +4898,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#terraform_reports' do
-    subject(:terraform_reports) { pipeline.terraform_reports }
-
-    let_it_be(:pipeline) { create(:ci_pipeline) }
-
-    context 'when pipeline has multiple builds with terraform reports' do
-      let_it_be(:build_tfplan1) { create(:ci_build, :terraform_reports, name: 'tfplan1', pipeline: pipeline) }
-      let_it_be(:build_tfplan2) { create(:ci_build, :terraform_reports, name: 'tfplan2', pipeline: pipeline) }
-
-      it 'returns terraform plan with collected data' do
-        expect(terraform_reports.plans.count).to eq(2)
-      end
-
-      context 'when child pipelines also have reports' do
-        let_it_be(:child_pipeline) { create(:ci_pipeline, child_of: pipeline) }
-        let_it_be(:build_child_tf_plan) { create(:ci_build, :terraform_reports, name: 'child-tf', pipeline: child_pipeline) }
-
-        it 'returns a terraform plan with child data' do
-          expect(terraform_reports.plans.count).to eq(3)
-        end
-
-        context 'with FF show_child_reports_in_mr_page disabled' do
-          before do
-            stub_feature_flags(show_child_reports_in_mr_page: false)
-          end
-
-          it 'does not show child pipeline reports' do
-            expect(terraform_reports.plans.count).to eq(2)
-          end
-        end
-      end
-    end
-
-    context 'when pipeline does not have any builds with terraform reports' do
-      it 'returns terraform reports without plans' do
-        expect(terraform_reports.plans).to be_empty
-      end
-    end
-  end
-
   describe '#uses_needs?' do
     let_it_be(:pipeline) { create(:ci_pipeline) }
 
@@ -5563,7 +5465,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let(:current_user) { owner }
 
         context 'when the downstream has strategy: depend' do
-          it 'enqueues the source bridge and marks it as pending' do
+          it 'marks source bridge as pending' do
             expect { reset_bridge }
               .to change { bridge.reload.status }
               .to('pending')
@@ -5644,18 +5546,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
                 expect { reset_bridge }.to not_change { bridge.status }
                   .and not_change { upstream_bridge.status }
               end
-            end
-          end
-
-          context 'when the source bridge has a resource group' do
-            before do
-              bridge.update!(resource_group: create(:ci_resource_group, project: bridge.project))
-            end
-
-            it 'enqueues the source bridge and marks it as waiting_for_resource' do
-              expect { reset_bridge }
-                .to change { bridge.reload.status }
-                .to('waiting_for_resource')
             end
           end
         end

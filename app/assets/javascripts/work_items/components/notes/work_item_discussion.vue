@@ -2,7 +2,6 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { ASC } from '~/notes/constants';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import toggleWorkItemNoteResolveDiscussion from '~/work_items/graphql/notes/toggle_work_item_note_resolve_discussion.mutation.graphql';
 import DiscussionNotesRepliesWrapper from '~/notes/components/discussion_notes_replies_wrapper.vue';
 import ToggleRepliesWidget from '~/notes/components/toggle_replies_widget.vue';
@@ -94,9 +93,10 @@ export default {
       required: false,
       default: false,
     },
-    uploadsPath: {
-      type: String,
-      required: true,
+    isGroupWorkItem: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -154,31 +154,7 @@ export default {
       deep: true,
     },
   },
-  mounted() {
-    gfmEventHub.$on('quote-reply', this.handleQuoteReply);
-  },
-  beforeDestroy() {
-    gfmEventHub.$off('quote-reply', this.handleQuoteReply);
-  },
   methods: {
-    handleQuoteReply({ event, discussionId, text }) {
-      // Ensure we're using correct discussion block for reply form.
-      if (this.note.discussion.id === discussionId) {
-        // Prevent 'r' being written.
-        if (event && typeof event.preventDefault === 'function') {
-          event.preventDefault();
-        }
-
-        // Show reply form if not open already.
-        if (!this.showForm) this.showReplyForm();
-
-        // Wait for form rendering.
-        this.$nextTick(() => {
-          // We're using `append` method from ~/vue_shared/components/markdown/markdown_editor.vue
-          this.$refs.addNote.appendText(text);
-        });
-      }
-    },
     showReplyForm() {
       this.showForm = true;
       this.isExpanded = true;
@@ -277,7 +253,7 @@ export default {
     :work-item-iid="workItemIid"
     :is-resolving="isResolving"
     :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-    :uploads-path="uploadsPath"
+    :is-group-work-item="isGroupWorkItem"
     @startEditing="$emit('startEditing')"
     @resolve="resolveDiscussion"
     @startReplying="showReplyForm"
@@ -286,12 +262,7 @@ export default {
     @cancelEditing="$emit('cancelEditing')"
     @error="$emit('error', $event)"
   />
-  <timeline-entry-item
-    v-else
-    :data-note-id="noteId"
-    :data-discussion-id="discussionId"
-    class="note note-discussion gl-px-0"
-  >
+  <timeline-entry-item v-else :data-note-id="noteId" class="note note-discussion gl-px-0">
     <div class="timeline-content">
       <div class="discussion">
         <div class="discussion-body">
@@ -318,7 +289,7 @@ export default {
                   :is-discussion-resolvable="isDiscussionResolvable"
                   :is-resolving="isResolving"
                   :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-                  :uploads-path="uploadsPath"
+                  :is-group-work-item="isGroupWorkItem"
                   @startReplying="showReplyForm"
                   @startEditing="$emit('startEditing')"
                   @deleteNote="$emit('deleteNote', note)"
@@ -354,7 +325,7 @@ export default {
                         :is-discussion-resolvable="isDiscussionResolvable"
                         :is-resolving="isResolving"
                         :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-                        :uploads-path="uploadsPath"
+                        :is-group-work-item="isGroupWorkItem"
                         @startReplying="showReplyForm"
                         @deleteNote="$emit('deleteNote', reply)"
                         @reportAbuse="$emit('reportAbuse', reply)"
@@ -370,7 +341,6 @@ export default {
                     />
                     <work-item-add-note
                       v-if="shouldShowReplyForm"
-                      ref="addNote"
                       :notes-form="false"
                       :autofocus="autofocus"
                       :full-path="fullPath"
@@ -391,7 +361,7 @@ export default {
                       :is-resolving="isResolving"
                       :has-replies="hasReplies"
                       :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-                      :uploads-path="uploadsPath"
+                      :is-group-work-item="isGroupWorkItem"
                       @startReplying="showReplyForm"
                       @cancelEditing="hideReplyForm"
                       @replied="onReplied"

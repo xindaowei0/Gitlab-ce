@@ -760,19 +760,6 @@ RSpec.describe ApplicationHelper do
     end
   end
 
-  describe '#disable_fixed_body_scroll' do
-    it 'disables body scroll' do
-      helper.disable_fixed_body_scroll
-      expect(helper.body_scroll_classes).to eq('')
-    end
-  end
-
-  describe '#body_scroll_classes' do
-    it 'fixes body scroll by default' do
-      expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
-    end
-  end
-
   describe '#dispensable_render' do
     context 'when an error occurs in the template to be rendered' do
       before do

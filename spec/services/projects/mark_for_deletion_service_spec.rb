@@ -10,29 +10,18 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
 
   let(:original_project_path) { project.path }
   let(:original_project_name) { project.name }
-  let(:service) { described_class.new(project, user) }
-  let(:notification_service) { instance_double(NotificationService) }
+  let(:licensed) { false }
 
-  subject(:result) { service.execute }
-
-  before do
-    allow(NotificationService).to receive(:new).and_return(notification_service)
-    allow(notification_service).to receive(:project_was_moved).with(any_args)
-  end
+  subject(:result) { described_class.new(project, user).execute(licensed: licensed) }
 
   context 'with downtier_delayed_deletion feature flag enabled' do
-    context 'when adjourned deletion is enabled' do
-      before do
-        allow(project).to receive(:adjourned_deletion?).and_return(true)
-        allow(notification_service).to receive(:project_scheduled_for_deletion).with(project)
-      end
-
+    context 'when marking project for deletion' do
       it 'marks project as archived and marked for deletion', :aggregate_failures do
         expect(Namespaces::ScheduleAggregationWorker).to receive(:perform_async)
          .with(project.namespace_id).and_call_original
         expect(result[:status]).to eq(:success)
         expect(Project.unscoped.all).to include(project)
-        expect(project.archived).to be(false)
+        expect(project.archived).to be(true)
         expect(project.marked_for_deletion_at).not_to be_nil
         expect(project.deleting_user).to eq(user)
         expect(project).not_to be_hidden
@@ -58,41 +47,35 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
 
         result
       end
-
-      it 'sends notification' do
-        expect(notification_service).to receive(:project_scheduled_for_deletion).with(project)
-
-        result
-      end
     end
 
-    context 'when adjourned deletion is disabled' do
-      it 'does not send notification' do
-        allow(project).to receive(:adjourned_deletion?).and_return(false)
+    context 'when marking project for deletion once again' do
+      let(:marked_for_deletion_at) { 2.days.ago }
 
-        expect(notification_service).not_to receive(:project_scheduled_for_deletion)
+      it 'does not change original date', :freeze_time, :aggregate_failures do
+        project.update!(marked_for_deletion_at: marked_for_deletion_at)
 
-        result
+        expect(result[:status]).to eq(:success)
+        expect(project.marked_for_deletion_at).to eq(marked_for_deletion_at.to_date)
       end
     end
   end
 
-  context 'when project is already marked for deletion' do
-    let(:marked_for_deletion_at) { 2.days.ago }
-
+  context 'with downtier_delayed_deletion feature flag disabled' do
     before do
-      project.update!(marked_for_deletion_at: marked_for_deletion_at)
+      stub_feature_flags(downtier_delayed_deletion: false)
     end
 
-    it 'does not change original date', :freeze_time, :aggregate_failures do
-      expect(result[:status]).to eq(:success)
-      expect(project.marked_for_deletion_at).to eq(marked_for_deletion_at.to_date)
+    it 'returns an error response' do
+      expect(result).to eq(status: :error, message: 'Cannot mark project for deletion: feature not supported')
     end
 
-    it 'does not send notification email' do
-      expect(NotificationService).not_to receive(:new)
+    context 'when the feature is licensed', unless: Gitlab.ee? do
+      let(:licensed) { true }
 
-      result
+      it 'is successful' do
+        expect(result[:status]).to eq(:success)
+      end
     end
   end
 end

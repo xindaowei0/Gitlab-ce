@@ -23,7 +23,6 @@ jest.mock('~/diffs/components/diff_app_controls.vue', () => ({
         'data-added-lines': JSON.stringify(this.addedLines),
         'data-removed-lines': JSON.stringify(this.removedLines),
         'data-diffs-count': JSON.stringify(this.diffsCount),
-        'data-file-by-file-supported': JSON.stringify(this.fileByFileSupported),
       },
     });
   },
@@ -72,7 +71,7 @@ describe('View settings', () => {
 
   it('sets diff app controls props', () => {
     useDiffsList().loadedFiles = { foo: true };
-    useDiffsView().diffsStats = {
+    useDiffsView().diffStats = {
       addedLines: 1,
       removedLines: 2,
       diffsCount: 3,
@@ -87,7 +86,6 @@ describe('View settings', () => {
     expect(getProp('addedLines')).toBe(1);
     expect(getProp('removedLines')).toBe(2);
     expect(getProp('diffsCount')).toBe(3);
-    expect(getProp('fileByFileSupported')).toBe(false);
   });
 
   it('triggers collapse all files', () => {

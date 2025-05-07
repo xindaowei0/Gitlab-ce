@@ -12,7 +12,6 @@ import {
   GlToggle,
 } from '@gitlab/ui';
 
-import { nextTick } from 'vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { __, s__ } from '~/locale';
@@ -29,7 +28,9 @@ import {
   BASE_ALLOWED_CREATE_TYPES,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_NAME_EPIC,
+  NAME_TO_ENUM_MAP,
   WORK_ITEM_TYPE_NAME_ISSUE,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
@@ -59,6 +60,7 @@ export default {
     reportAbuse: __('Report abuse'),
     changeWorkItemType: s__('WorkItem|Change type'),
   },
+  WORK_ITEM_TYPE_ENUM_EPIC,
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
@@ -232,11 +234,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    updateInProgress: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -245,7 +242,6 @@ export default {
       isCreateWorkItemModalVisible: false,
       isMoveWorkItemModalVisible: false,
       workItemTypes: [],
-      updateInProgressPromise: null,
     };
   },
   apollo: {
@@ -382,6 +378,9 @@ export default {
 
       return BASE_ALLOWED_CREATE_TYPES;
     },
+    workItemTypeNameEnum() {
+      return NAME_TO_ENUM_MAP[this.workItemType];
+    },
     showMoveButton() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE && this.canMove;
     },
@@ -393,14 +392,6 @@ export default {
       return shouldDisableShortcuts() ? null : `${modifierKey}/`;
     },
   },
-  watch: {
-    updateInProgress(newValue, oldValue) {
-      if (oldValue && !newValue && this.updateInProgressPromise) {
-        this.updateInProgressPromise.resolve();
-        this.updateInProgressPromise = null;
-      }
-    },
-  },
   methods: {
     copyToClipboard(text, message) {
       if (this.isModal) {
@@ -409,21 +400,11 @@ export default {
       toast(message);
       this.closeDropdown();
     },
-    async handleToggleWorkItemConfidentiality() {
+    handleToggleWorkItemConfidentiality() {
       this.track('click_toggle_work_item_confidentiality');
-      const message = this.confidentialityToggledText;
       this.$emit('toggleWorkItemConfidentiality', !this.isConfidential);
-
-      await nextTick();
-
-      if (this.updateInProgress) {
-        await new Promise((resolve) => {
-          this.updateInProgressPromise = { resolve };
-        });
-      }
-
+      toast(this.confidentialityToggledText);
       this.closeDropdown();
-      toast(message);
     },
     handleDelete() {
       this.$refs.modal.show();
@@ -570,7 +551,6 @@ export default {
         <gl-disclosure-dropdown-item
           class="gl-flex gl-w-full gl-justify-end"
           data-testid="notifications-toggle-form"
-          @action="toggleNotifications(!subscribedToNotifications)"
         >
           <template #list-item>
             <gl-toggle
@@ -578,6 +558,7 @@ export default {
               label-position="left"
               data-testid="notifications-toggle"
               class="work-item-dropdown-toggle gl-justify-between"
+              @change="toggleNotifications($event)"
             >
               <template #label>
                 <span :title="$options.i18n.notifications" class="gl-flex gl-gap-3 gl-pt-1">
@@ -671,9 +652,7 @@ export default {
         @action="handleToggleWorkItemConfidentiality"
       >
         <template #list-item>
-          <gl-loading-icon v-if="updateInProgress" class="gl-mr-2" inline />
           <gl-icon
-            v-else
             :name="confidentialItemIcon"
             class="gl-mr-2"
             :variant="confidentialItemIconVariant"
@@ -714,7 +693,7 @@ export default {
         @action="handleToggleReportAbuseModal"
       >
         <template #list-item>
-          <gl-icon name="abuse" class="gl-mr-2" variant="subtle" />
+          <gl-icon name="review-warning" class="gl-mr-2" variant="subtle" />
           {{ $options.i18n.reportAbuse }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -812,9 +791,8 @@ export default {
       :always-show-work-item-type-select="!isGroup"
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
-      :preselected-work-item-type="workItemType"
+      :work-item-type-name="workItemTypeNameEnum"
       :show-project-selector="!isEpic"
-      :namespace-full-name="namespaceFullName"
       :is-group="isGroup"
       hide-button
       @workItemCreated="$emit('workItemCreated')"

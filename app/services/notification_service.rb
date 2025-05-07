@@ -437,6 +437,38 @@ class NotificationService
     send_service_desk_notification(note)
   end
 
+  def send_new_note_notifications(note)
+    notify_method = "note_#{note.noteable_ability_name}_email".to_sym
+
+    recipients = NotificationRecipients::BuildService.build_new_note_recipients(note)
+    recipients.each do |recipient|
+      mailer.send(notify_method, recipient.user.id, note.id, recipient.reason).deliver_later
+    end
+  end
+
+  def send_service_desk_notification(note)
+    return unless note.noteable_type == 'Issue'
+    return if note.confidential
+    return unless note.project && ::ServiceDesk.enabled?(note.project)
+
+    issue = note.noteable
+    recipients = issue.issue_email_participants
+
+    return unless recipients.any?
+
+    # Only populated if note is from external participant
+    note_external_author = note.note_metadata&.email_participant&.downcase
+
+    recipients.each do |recipient|
+      # Don't send Service Desk notification if the recipient is the author of the note.
+      # We store emails as-is but compare downcased versions.
+      next if recipient.email.downcase == note_external_author
+
+      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
+      Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
+    end
+  end
+
   # Notify users when a new release is created
   def send_new_release_notifications(release)
     unless release.author&.can_trigger_notifications?
@@ -756,32 +788,6 @@ class NotificationService
     mailer.new_achievement_email(user, achievement)
   end
 
-  def project_scheduled_for_deletion(project)
-    return if project.emails_disabled?
-
-    recipients = owners_without_invites(project)
-
-    recipients.each do |recipient|
-      mailer.project_scheduled_for_deletion(
-        recipient.id,
-        project.id
-      ).deliver_later
-    end
-  end
-
-  def group_scheduled_for_deletion(group)
-    return if group.emails_disabled?
-
-    recipients = group.members.active_without_invites_and_requests.owners.map(&:user)
-
-    recipients.each do |recipient|
-      mailer.group_scheduled_for_deletion(
-        recipient.id,
-        group.id
-      ).deliver_later
-    end
-  end
-
   protected
 
   def new_resource_email(target, current_user, method)
@@ -862,48 +868,6 @@ class NotificationService
   end
 
   private
-
-  def send_new_note_notifications(note)
-    notify_method = "note_#{note.noteable_ability_name}_email".to_sym
-
-    recipients = NotificationRecipients::BuildService.build_new_note_recipients(note)
-    recipients.each do |recipient|
-      mailer.send(notify_method, recipient.user.id, note.id, recipient.reason).deliver_later
-    end
-  end
-
-  def send_service_desk_notification(note)
-    return unless note.noteable_type == 'Issue'
-    return if note.confidential
-    return unless note.project && ::ServiceDesk.enabled?(note.project)
-
-    issue = note.noteable
-    recipients = issue.issue_email_participants
-
-    return unless recipients.any?
-
-    # Only populated if note is from external participant
-    note_external_author = note.note_metadata&.email_participant&.downcase
-
-    recipients.each do |recipient|
-      # Don't send Service Desk notification if the recipient is the author of the note.
-      # We store emails as-is but compare downcased versions.
-      next if recipient.email.downcase == note_external_author
-
-      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
-      Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
-    end
-  end
-
-  def owners_without_invites(project)
-    recipients = project.members.active_without_invites_and_requests.owners
-
-    if recipients.empty? && project.group
-      recipients = project.group.members.active_without_invites_and_requests.owners
-    end
-
-    recipients.map(&:user)
-  end
 
   def log_info(message_text, user)
     Gitlab::AppLogger.info(

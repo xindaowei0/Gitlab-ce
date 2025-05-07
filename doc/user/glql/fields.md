@@ -37,16 +37,11 @@ With GitLab Query Language (GLQL), fields are used to:
 
 The following fields are available:
 
-## Fields inside query
-
-In a GLQL view, the `query` parameter can be used to include one more expressions of the
-format `field operator value`.
-
-### Type
+## Type
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -90,11 +85,11 @@ format `field operator value`.
   type = MergeRequest and assignee = currentUser()
   ```
 
-### Approved by user
+## Approved by user
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -111,6 +106,8 @@ format `field operator value`.
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**: `MergeRequest`
 
 **Examples**:
@@ -121,7 +118,7 @@ format `field operator value`.
   type = MergeRequest and approver = (currentUser(), @johndoe)
   ```
 
-### Assignees
+## Assignees
 
 **Description**: Query issues or merge requests by one or more users who are assigned to the issue or merge request.
 
@@ -135,6 +132,8 @@ format `field operator value`.
 - `User` (for example, `@username`)
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -178,24 +177,34 @@ format `field operator value`.
   type = MergeRequest and assignee = @johndoe
   ```
 
-### Author
+## Author
 
 **Description**: Query issues or merge request by their author.
 
 **Field name**: `author`
 
-**Allowed operators**: `=`, `!=`
+**Allowed operators**: `=`, `in`, `!=`
 
 **Allowed value types**:
 
 - `String`
 - `User` (for example, `@username`)
+- `List` (containing `String` or `User` values)
+- `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
 - `Issue`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
+
+**Additional details**:
+
+- Because an issue can have only one author, the `=` operator cannot be used with `List` type for
+  the `author` field.
+- `List` values and the `in` operator are not supported for `MergeRequest` types.
 
 **Examples**:
 
@@ -205,13 +214,25 @@ format `field operator value`.
   author = @johndoe
   ```
 
+- List all issues where author is either of `@johndoe` or `@janedoe`:
+
+  ```plaintext
+  author in (@johndoe, @janedoe)
+  ```
+
+- List all issues where author is neither of `@johndoe` or `@janedoe`:
+
+  ```plaintext
+  author != (@johndoe, @janedoe)
+  ```
+
 - List all merge requests where author is `@johndoe`:
 
   ```plaintext
   type = MergeRequest and author = @johndoe
   ```
 
-### Cadence
+## Cadence
 
 {{< history >}}
 
@@ -230,6 +251,8 @@ format `field operator value`.
 - `Number` (only positive integers)
 - `List` (containing `Number` values)
 - `Nullable` (either of `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: No
 
 **Supported for object types**:
 
@@ -254,7 +277,7 @@ format `field operator value`.
   cadence in (123, 456)
   ```
 
-### Closed at
+## Closed at
 
 **Description**: Query issues or merge requests by the date when they were closed.
 
@@ -267,6 +290,8 @@ format `field operator value`.
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -297,7 +322,7 @@ format `field operator value`.
   closed > 2023-02-01 and closed < 2023-02-28
   ```
 
-### Confidential
+## Confidential
 
 **Description**: Query issues by their visibility to project members.
 
@@ -308,6 +333,8 @@ format `field operator value`.
 **Allowed value types**:
 
 - `Boolean` (either of `true` or `false`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -332,7 +359,7 @@ format `field operator value`.
   confidential = false
   ```
 
-### Created at
+## Created at
 
 **Description**: Query issues or merge requests by the date when they were created.
 
@@ -345,6 +372,8 @@ format `field operator value`.
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -376,11 +405,11 @@ format `field operator value`.
   created > 2025-01-01 and created < 2025-01-31 and state = opened
   ```
 
-### Deployed at
+## Deployed at
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -395,6 +424,8 @@ format `field operator value`.
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**: `MergeRequest`
 
@@ -416,11 +447,11 @@ format `field operator value`.
   type = MergeRequest and deployed > 2025-01-01 and deployed < 2025-01-31
   ```
 
-### Draft
+## Draft
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -433,6 +464,8 @@ format `field operator value`.
 **Allowed value types**:
 
 - `Boolean` (either of `true` or `false`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**: `MergeRequest`
 
@@ -450,7 +483,7 @@ format `field operator value`.
   type = MergeRequest and draft = false
   ```
 
-### Due date
+## Due date
 
 **Description**: Query issues by the date when they are due.
 
@@ -463,6 +496,8 @@ format `field operator value`.
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -499,11 +534,11 @@ format `field operator value`.
   due > -1m and due < today()
   ```
 
-### Environment
+## Environment
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -515,6 +550,8 @@ format `field operator value`.
 
 **Allowed value types**: `String`
 
+**Allowed in columns of a GLQL view**: No
+
 **Supported for object types**: `MergeRequest`
 
 **Examples**:
@@ -525,7 +562,7 @@ format `field operator value`.
   environment = "production"
   ```
 
-### Group
+## Group
 
 {{< history >}}
 
@@ -540,6 +577,8 @@ format `field operator value`.
 **Allowed operators**: `=`
 
 **Allowed value types**: `String`
+
+**Allowed in columns of a GLQL view**: No
 
 **Supported for object types**:
 
@@ -571,7 +610,7 @@ format `field operator value`.
   group = "gitlab-org" and type = Task
   ```
 
-### Health status
+## Health status
 
 **Description**: Query issues by their health status.
 
@@ -583,6 +622,8 @@ format `field operator value`.
 
 - `StringEnum` (one of `"needs attention"`, `"at risk"` or `"on track"`)
 - `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -603,7 +644,7 @@ format `field operator value`.
   health = "needs attention"
   ```
 
-### ID
+## ID
 
 {{< history >}}
 
@@ -621,6 +662,8 @@ format `field operator value`.
 
 - `Number` (only positive integers)
 - `List` (containing `Number` values)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -648,7 +691,7 @@ format `field operator value`.
   type = MergeRequest and id in (1, 2, 3)
   ```
 
-### Include subgroups
+## Include subgroups
 
 {{< history >}}
 
@@ -665,6 +708,8 @@ format `field operator value`.
 **Allowed value types**:
 
 - `Boolean` (either of `true` or `false`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -691,7 +736,7 @@ format `field operator value`.
   group = "gitlab-org" and includeSubgroups = true
   ```
 
-### Iteration
+## Iteration
 
 {{< history >}}
 
@@ -713,6 +758,8 @@ format `field operator value`.
 - `List` (containing `Number` or `Iteration` values)
 - `Enum` (only `current` is supported)
 - `Nullable` (either of `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -756,7 +803,7 @@ format `field operator value`.
   iteration = current
   ```
 
-### Labels
+## Labels
 
 {{< history >}}
 
@@ -776,6 +823,8 @@ format `field operator value`.
 - `Label` (for example, `~bug`, `~"team::planning"`)
 - `List` (containing `String` or `Label` values)
 - `Nullable` (either of `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -832,11 +881,11 @@ format `field operator value`.
   type = MergeRequest and label = (~bug, ~"team::planning")
   ```
 
-### Merged at
+## Merged at
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -851,6 +900,8 @@ format `field operator value`.
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**: `MergeRequest`
 
@@ -872,11 +923,11 @@ format `field operator value`.
   type = MergeRequest and merged > 2025-01-01 and merged < 2025-01-31
   ```
 
-### Merged by user
+## Merged by user
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -893,6 +944,8 @@ format `field operator value`.
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
 
+**Allowed in columns of a GLQL view**: No
+
 **Supported for object types**: `MergeRequest`
 
 **Examples**:
@@ -903,7 +956,7 @@ format `field operator value`.
   type = MergeRequest and merger = currentUser()
   ```
 
-### Milestone
+## Milestone
 
 {{< history >}}
 
@@ -923,6 +976,8 @@ format `field operator value`.
 - `Milestone` (for example, `%Backlog`, `%"Awaiting Further Demand"`)
 - `List` (containing `String` or `Milestone` values)
 - `Nullable` (either of `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -968,7 +1023,7 @@ format `field operator value`.
   milestone != (%17.7, %17.8)
   ```
 
-### Project
+## Project
 
 **Description**: Query issues or merge requests within a particular project.
 
@@ -977,6 +1032,8 @@ format `field operator value`.
 **Allowed operators**: `=`
 
 **Allowed value types**: `String`
+
+**Allowed in columns of a GLQL view**: No
 
 **Supported for object types**:
 
@@ -998,7 +1055,7 @@ format `field operator value`.
   project = "gitlab-org/gitlab"
   ```
 
-### Reviewers
+## Reviewers
 
 **Description**: Query merge requests that were reviewed by one or more users.
 
@@ -1013,6 +1070,8 @@ format `field operator value`.
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**: `MergeRequest`
 
 **Examples**:
@@ -1023,7 +1082,7 @@ format `field operator value`.
   type = MergeRequest and reviewer = (currentUser(), @johndoe)
   ```
 
-### State
+## State
 
 {{< history >}}
 
@@ -1036,6 +1095,8 @@ format `field operator value`.
 **Field name**: `state`
 
 **Allowed operators**: `=`
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Allowed value types**:
 
@@ -1079,7 +1140,7 @@ format `field operator value`.
   type = MergeRequest and state = merged
   ```
 
-### Updated at
+## Updated at
 
 **Description**: Query issues or merge requests by when they were last updated.
 
@@ -1092,6 +1153,8 @@ format `field operator value`.
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -1123,7 +1186,7 @@ format `field operator value`.
   type = MergeRequest and state = opened and updated < -1w
   ```
 
-### Weight
+## Weight
 
 **Description**: Query issues by their weight.
 
@@ -1134,6 +1197,8 @@ format `field operator value`.
 **Allowed value types**:
 
 - `Number` (only positive integers)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -1157,233 +1222,3 @@ format `field operator value`.
   ```plaintext
   weight != 5
   ```
-
-## Fields in GLQL views
-
-In GLQL views, the `fields` view parameter is a comma-separated list of fields, or field functions that
-can be used to indicate what fields to include in the rendered GLQL view.
-
-### Approved by user
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display all users who have approved a merge request listed in the view.
-
-**Field name**: `approver`
-
-**Aliases**: `approvers`, `approvedBy`
-
-**Supported for**: Merge requests
-
-### Assignees
-
-**Description**: Display all users who are assigned to an issue or a merge request listed in the view.
-
-**Field name**: `assignee`
-
-**Aliases**: `assignees`
-
-**Supported for**: Merge requests, Issues
-
-### Author
-
-**Description**: Display the author of an issue or a merge request listed in the view.
-
-**Field name**: `author`
-
-**Supported for**: Merge requests, Issues
-
-### Closed at
-
-**Description**: Display relative time since today when an issue or a merge request listed in the view was closed.
-
-**Field name**: `closed`
-
-**Aliases**: `closedAt`
-
-**Supported for**: Merge requests, Issues
-
-### Confidential
-
-**Description**: Display either `Yes` or `No` indicating whether an issue listed in the view is confidential.
-
-**Field name**: `confidential`
-
-**Supported for**: Issues
-
-### Created at
-
-**Description**: Display relative time since today when an issue or a merge request listed in the view was opened.
-
-**Field name**: `created`
-
-**Aliases**: `createdAt`
-
-**Supported for**: Merge requests, Issues
-
-### Deployed at
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display relative time since today when a merge request listed in the view was deployed.
-
-**Field name**: `deployed`
-
-**Aliases**: `deployedAt`
-
-**Supported for**: Merge requests
-
-### Draft
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display either `Yes` or `No` indicating whether a merge request listed in the view is in draft state.
-
-**Field name**: `draft`
-
-**Supported for**: Merge requests
-
-### Due date
-
-**Description**: Display relative time since today when an issue listed in the view is due.
-
-**Field name**: `due`
-
-**Aliases**: `dueDate`
-
-**Supported for**: Issues
-
-### Health status
-
-**Description**: Display a badge indicating the health status of an issue listed in the view.
-
-**Field name**: `health`
-
-**Aliases**: `healthStatus`
-
-**Supported for**: Issues
-
-### ID
-
-**Description**: Display the ID of an issue or merge request listed in the view.
-
-**Field name**: `id`
-
-**Supported for**: Merge requests, Issues
-
-### Iteration
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-haskell/-/issues/74) in GitLab 17.6.
-
-{{< /history >}}
-
-**Description**: Display the iteration an issue listed in the view may be associated with.
-
-**Field name**: `iteration`
-
-**Supported for**: Issues
-
-### Labels
-
-**Description**: Display all the labels associated with an issue or a merge request listed in the view.
-
-**Field name**: `label`
-
-**Aliases**: `labels`
-
-**Supported for**: Merge requests, Issues
-
-### Last comment
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512154) in GitLab 17.11.
-
-{{< /history >}}
-
-**Description**: Display the last comment made on an issue or a merge request listed in the view.
-
-**Field name**: `lastComment`
-
-**Supported for**: Merge requests, Issues
-
-### Merged at
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display relative time since today when a merge request listed in the view was merged.
-
-**Field name**: `merged`
-
-**Aliases**: `mergedAt`
-
-**Supported for**: Merge requests
-
-### Milestone
-
-**Description**: Display the milestone associated with an issue or a merge request listed in the view.
-
-**Field name**: `milestone`
-
-**Supported for**: Merge requests, Issues
-
-### Reviewers
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display all users who are assigned to a merge request listed in the view for review.
-
-**Field name**: `reviewer`
-
-**Aliases**: `reviewers`
-
-**Supported for**: Merge requests
-
-### State
-
-**Description**: Display a badge indicating the state of an issue or merge request listed in the view. For issues,
-the state values can include `Open` or `Closed`. For merge requests, these include `Open`, `Closed` and `Merged`.
-
-**Field name**: `state`
-
-**Supported for**: Merge requests, Issues
-
-### Updated at
-
-**Description**: Display relative time since today when an issue or a merge request listed in the view was last updated.
-
-**Field name**: `updated`
-
-**Aliases**: `updatedAt`
-
-**Supported for**: Merge requests, Issues
-
-### Weight
-
-**Description**: Display the weight of an issue listed in the view.
-
-**Field name**: `weight`
-
-**Supported for**: Issues

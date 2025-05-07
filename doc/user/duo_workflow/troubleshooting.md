@@ -57,13 +57,7 @@ To confirm that you can connect to the Workflow service:
 1. In the address bar, enter `https://duo-workflow.runway.gitlab.net/DuoWorkflow/ExecuteWorkflow`.
 1. Ensure the request was successful and the **Protocol** column includes `h2` in Chrome or `HTTP/2` in Firefox.
 
-If the request fails or does not show the HTTP/2 protocol:
-
-- A security system like Netskope or Zscaler might be configured to block or inspect traffic.
-- The HTTP/2 protocol downgrades to HTTP/1.1, which prevents Duo Workflow from working correctly.
- 
-To correct this issue, ask your network administrator to put `https://duo-workflow.runway.gitlab.net/DuoWorkflow/ExecuteWorkflow`
-on the correct allowlist, or to exempt it from traffic inspection.
+If the request fails, your network might be blocking the connection.
 
 ## Docker setup
 
@@ -144,7 +138,7 @@ To close projects:
 
 GitLab Duo Workflow requires that projects belong to a group namespace.
 
-To determine the namespace your project is in, [look at the URL](../namespace/_index.md#determine-which-type-of-namespace-youre-in).
+To determine the namespace your project is in, [look at the URL](../../user/namespace/_index.md#determine-which-type-of-namespace-youre-in).
 
 If necessary, you can
 [transfer your project to a group namespace](../../tutorials/move_personal_project_to_group/_index.md#move-your-project-to-a-group).

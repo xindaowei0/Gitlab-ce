@@ -6,6 +6,7 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { sprintf } from '~/locale';
 import { createAlert } from '~/alert';
 import DiffLineNoteForm from '~/diffs/components/diff_line_note_form.vue';
+import store from '~/mr_notes/stores';
 import NoteForm from '~/notes/components/note_form.vue';
 import MultilineCommentForm from '~/notes/components/multiline_comment_form.vue';
 import { clearDraft } from '~/lib/utils/autosave';
@@ -16,7 +17,6 @@ import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { useBatchComments } from '~/batch_comments/store';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
 import { getDiffFileMock } from '../mock_data/diff_file';
 
 jest.mock('~/lib/utils/autosave');
@@ -32,7 +32,26 @@ describe('DiffLineNoteForm', () => {
   let diffFile;
   let diffLines;
 
+  beforeEach(() => {
+    diffFile = getDiffFileMock();
+    diffLines = diffFile.highlighted_diff_lines;
+
+    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
+    useLegacyDiffs().diffFiles = [diffFile];
+    useLegacyDiffs().saveDiffDiscussion.mockResolvedValue();
+    useNotes();
+    useBatchComments().saveDraft.mockResolvedValue();
+
+    store.reset();
+
+    store.state.notes.noteableData = noteableDataMock;
+
+    store.getters.isLoggedIn = jest.fn().mockReturnValue(true);
+  });
+
   const createComponent = ({ props } = {}) => {
+    wrapper?.destroy();
+
     const propsData = {
       diffFileHash: diffFile.file_hash,
       diffLines,
@@ -43,6 +62,9 @@ describe('DiffLineNoteForm', () => {
     };
 
     wrapper = shallowMount(DiffLineNoteForm, {
+      mocks: {
+        $store: store,
+      },
       propsData,
       pinia,
     });
@@ -52,16 +74,6 @@ describe('DiffLineNoteForm', () => {
   const findCommentForm = () => wrapper.findComponent(MultilineCommentForm);
 
   beforeEach(() => {
-    diffFile = getDiffFileMock();
-    diffLines = diffFile.highlighted_diff_lines;
-
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs().diffFiles = [diffFile];
-    useLegacyDiffs().saveDiffDiscussion.mockResolvedValue();
-    useNotes().userData = { id: 1 };
-    useNotes().noteableData = noteableDataMock;
-    useBatchComments().saveDraft.mockResolvedValue();
-    useMrNotes();
     createComponent();
   });
 
@@ -114,7 +126,7 @@ describe('DiffLineNoteForm', () => {
         findNoteForm().vm.$emit('cancelForm', true, true);
         await nextTick();
         expect(confirmAction).toHaveBeenCalled();
-        await waitForPromises();
+        await nextTick();
 
         expect(useLegacyDiffs().cancelCommentForm).toHaveBeenCalledWith({
           lineCode: diffLines[1].line_code,
@@ -126,7 +138,7 @@ describe('DiffLineNoteForm', () => {
         findNoteForm().vm.$emit('cancelForm', true, true);
         await nextTick();
         expect(confirmAction).toHaveBeenCalled();
-        await waitForPromises();
+        await nextTick();
 
         expect(clearDraft).toHaveBeenCalledWith(
           `Note/Issue/${noteableDataMock.id}//DiffNote//${diffLines[1].line_code}`,
@@ -159,7 +171,7 @@ describe('DiffLineNoteForm', () => {
 
   describe('saving note', () => {
     beforeEach(() => {
-      useNotes().noteableData.merge_params = {};
+      store.getters.noteableType = 'merge-request';
     });
 
     it('should save original line', async () => {
@@ -185,9 +197,9 @@ describe('DiffLineNoteForm', () => {
         note: noteBody,
         formData: {
           noteableData: noteableDataMock,
-          noteableType: useNotes().noteableType,
+          noteableType: store.getters.noteableType,
           noteTargetLine: diffLines[1],
-          diffViewType: useLegacyDiffs().diffViewType,
+          diffViewType: store.state.diffs.diffViewType,
           diffFile,
           linePosition: '',
           lineRange,
@@ -201,7 +213,7 @@ describe('DiffLineNoteForm', () => {
 
     it('should save selected line from the store', async () => {
       const lineCode = 'test';
-      useNotes().selectedCommentPosition = { start: { line_code: lineCode } };
+      store.state.notes.selectedCommentPosition = { start: { line_code: lineCode } };
       createComponent();
       const noteBody = 'note body';
 
@@ -211,9 +223,9 @@ describe('DiffLineNoteForm', () => {
         note: noteBody,
         formData: {
           noteableData: noteableDataMock,
-          noteableType: useNotes().noteableType,
+          noteableType: store.getters.noteableType,
           noteTargetLine: diffLines[1],
-          diffViewType: useLegacyDiffs().diffViewType,
+          diffViewType: store.state.diffs.diffViewType,
           diffFile,
           linePosition: '',
           lineRange: {

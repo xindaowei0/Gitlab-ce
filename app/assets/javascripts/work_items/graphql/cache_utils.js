@@ -8,8 +8,18 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import { getDraft, clearDraft } from '~/lib/utils/autosave';
+import { findWidget } from '~/issues/list/utils';
 import {
-  newWorkItemOptimisticUserPermissions,
+  findCurrentUserTodosWidget,
+  findHierarchyWidget,
+  findHierarchyWidgetChildren,
+  findNotesWidget,
+  getNewWorkItemAutoSaveKey,
+  isNotesWidget,
+  newWorkItemFullPath,
+  newWorkItemId,
+} from '../utils';
+import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
   WIDGET_TYPE_HIERARCHY,
@@ -28,19 +38,7 @@ import {
   WIDGET_TYPE_LINKED_ITEMS,
   STATE_CLOSED,
   WIDGET_TYPE_CUSTOM_FIELDS,
-  WIDGET_TYPE_STATUS,
-} from 'ee_else_ce/work_items/constants';
-import {
-  findCurrentUserTodosWidget,
-  findDescriptionWidget,
-  findHierarchyWidget,
-  findHierarchyWidgetChildren,
-  findNotesWidget,
-  getNewWorkItemAutoSaveKey,
-  isNotesWidget,
-  newWorkItemFullPath,
-  newWorkItemId,
-} from '../utils';
+} from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import workItemByIdQuery from './work_item_by_id.query.graphql';
 import getWorkItemTreeQuery from './work_item_tree.query.graphql';
@@ -316,7 +314,6 @@ export const setNewWorkItemCache = async (
   // eslint-disable-next-line max-params
 ) => {
   const workItemAttributesWrapperOrder = [
-    WIDGET_TYPE_STATUS,
     WIDGET_TYPE_ASSIGNEES,
     WIDGET_TYPE_LABELS,
     WIDGET_TYPE_WEIGHT,
@@ -352,7 +349,8 @@ export const setNewWorkItemCache = async (
   const draftData = JSON.parse(getDraft(autosaveKey));
 
   const draftTitle = draftData?.workspace?.workItem?.title || '';
-  const draftDescriptionWidget = findDescriptionWidget(draftData?.workspace?.workItem) || {};
+  const draftDescriptionWidget =
+    findWidget(WIDGET_TYPE_DESCRIPTION, draftData?.workspace?.workItem) || {};
   const draftDescription = draftDescriptionWidget?.description || null;
 
   widgets.push({
@@ -492,14 +490,6 @@ export const setNewWorkItemCache = async (
         });
       }
 
-      if (widgetName === WIDGET_TYPE_STATUS) {
-        widgets.push({
-          type: 'STATUS',
-          status: null,
-          __typename: 'WorkItemWidgetStatus',
-        });
-      }
-
       if (widgetName === WIDGET_TYPE_HIERARCHY) {
         widgets.push({
           type: 'HIERARCHY',
@@ -607,7 +597,6 @@ export const setNewWorkItemCache = async (
             fullPath,
             name: newWorkItemPath,
             fullName: newWorkItemPath,
-            webUrl: newWorkItemPath,
             __typename: 'Namespace',
           },
           author: {
@@ -625,7 +614,19 @@ export const setNewWorkItemCache = async (
             iconName: workItemTypeIconName,
             __typename: 'WorkItemType',
           },
-          userPermissions: newWorkItemOptimisticUserPermissions,
+          userPermissions: {
+            adminParentLink: true,
+            adminWorkItemLink: true,
+            createNote: true,
+            deleteWorkItem: true,
+            markNoteAsInternal: true,
+            moveWorkItem: true,
+            reportSpam: true,
+            setWorkItemMetadata: true,
+            summarizeComments: true,
+            updateWorkItem: true,
+            __typename: 'WorkItemPermissions',
+          },
           widgets,
           __typename: 'WorkItem',
         },

@@ -223,10 +223,13 @@
   border-color: var(--gl-control-border-color-error);
 }
 
-// Pipeline failed status
-.ci-job-component > .ci-job-item-failed,
-.ci-job-component.ci-job-item-failed:not(:hover):not(:focus) > a {
-  @include ci-job-item-failed-status-bg;
+.ci-job-item-failed {
+  @apply gl-bg-feedback-danger;
+
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-dark & {
+    background: var(--gl-action-danger-background-color-active);
+  }
 }
 
 .pipeline-graph-container {
@@ -310,8 +313,8 @@
     outline: none;
 
     .menu-item {
-      @apply gl-bg-strong;
-      @apply gl-rounded-base;
+      background-color: var(--gray-50, $gray-50);
+      border-radius: $gl-border-radius-base;
       box-shadow: inset 0 0 0 2px $blue-400,
         inset 0 0 0 3px var(--white, $white);
       outline: none;

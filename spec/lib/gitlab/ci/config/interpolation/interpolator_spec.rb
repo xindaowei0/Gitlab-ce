@@ -107,15 +107,15 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Interpolator, feature_category
 
   context 'when provided interpolation argument is invalid' do
     let(:header) do
-      { spec: { inputs: { number_of_deploy: { type: 'number' } } } }
+      { spec: { inputs: { website: nil } } }
     end
 
     let(:content) do
-      { test: 'deploy $[[ inputs.number_of_deploy ]]' }
+      { test: 'deploy $[[ inputs.website ]]' }
     end
 
     let(:arguments) do
-      { number_of_deploy: 'hello' }
+      { website: ['gitlab.com'] }
     end
 
     it 'returns an error' do
@@ -123,7 +123,7 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Interpolator, feature_category
 
       expect(subject).not_to be_valid
       expect(subject.error_message).to eq subject.errors.first
-      expect(subject.errors).to include '`number_of_deploy` input: provided value is not a number'
+      expect(subject.errors).to include '`website` input: provided value is not a string'
     end
   end
 
@@ -144,8 +144,8 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Interpolator, feature_category
       subject.interpolate!
 
       expect(subject).not_to be_valid
-      expect(subject.errors).to include 'unknown input name provided: `abc`'
-      expect(subject.error_message).to eq 'unknown input name provided: `abc`'
+      expect(subject.errors).to include 'unknown interpolation key: `abc`'
+      expect(subject.error_message).to eq 'unknown interpolation key: `abc`'
     end
   end
 
@@ -167,7 +167,7 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Interpolator, feature_category
 
       expect(subject).not_to be_valid
       expect(subject.error_message)
-        .to eq 'unknown input name provided: `something`'
+        .to eq 'unknown interpolation key: `something`'
     end
   end
 

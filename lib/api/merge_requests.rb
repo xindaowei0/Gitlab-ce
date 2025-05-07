@@ -14,8 +14,7 @@ module API
 
     allow_access_with_scope :ai_workflows, if: ->(request) do
       request.get? || request.head? ||
-        (request.put? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests/\d+$})) || # Only allow basic MR updates
-        (request.post? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests$})) # Allow MR Creation
+        (request.put? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests/\d+$})) # Only allow basic MR updates
     end
 
     rescue_from ActiveRecord::QueryCanceled do |_e|
@@ -604,7 +603,7 @@ module API
       get ':id/merge_requests/:merge_request_iid/diffs', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
-        present paginate(merge_request.merge_request_diff.paginated_diffs(params[:page], params[:per_page]), skip_pagination_check: true).diffs, with: Entities::Diff, enable_unidiff: declared_params[:unidiff]
+        present merge_request.merge_request_diff.paginated_diffs(params[:page], params[:per_page]).diffs, with: Entities::Diff, enable_unidiff: declared_params[:unidiff]
       end
 
       desc 'Get the merge request raw diffs' do

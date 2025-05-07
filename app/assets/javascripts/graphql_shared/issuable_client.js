@@ -13,8 +13,6 @@ import {
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
   WIDGET_TYPE_LINKED_ITEMS,
-  WIDGET_TYPE_ASSIGNEES,
-  WIDGET_TYPE_VULNERABILITIES,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
@@ -24,7 +22,6 @@ import { updateNewWorkItemCache, workItemBulkEdit } from '~/work_items/graphql/r
 import { preserveDetailsState } from '~/work_items/utils';
 
 export const linkedItems = makeVar({});
-export const currentAssignees = makeVar({});
 
 export const config = {
   typeDefs,
@@ -134,15 +131,6 @@ export const config = {
           },
         },
       },
-      WorkItemWidgetVulnerabilities: {
-        fields: {
-          // If we add any key args, the relatedVulnerabilities field becomes relatedVulnerabilities({"first":50,"after":"xyz"}) and
-          // kills any possibility to handle it on the widget level without hardcoding a string.
-          relatedVulnerabilities: {
-            keyArgs: false,
-          },
-        },
-      },
       WorkItem: {
         fields: {
           // Prevent `reference` from being transformed into `reference({"fullPath":true})`
@@ -206,35 +194,16 @@ export const config = {
                   };
                 }
 
-                // we want to concat next page of vulnerabilities work items within Vulnerabilities widget to the existing ones
-                if (
-                  incomingWidget?.type === WIDGET_TYPE_VULNERABILITIES &&
-                  context.variables.after &&
-                  incomingWidget.relatedVulnerabilities?.nodes
-                ) {
-                  // concatPagination won't work because we were placing new widget here so we have to do this manually
-                  return {
-                    ...incomingWidget,
-                    relatedVulnerabilities: {
-                      ...incomingWidget.relatedVulnerabilities,
-                      nodes: [
-                        ...existingWidget.relatedVulnerabilities.nodes,
-                        ...incomingWidget.relatedVulnerabilities.nodes,
-                      ],
-                    },
-                  };
-                }
-
                 // this ensures that we don’t override linkedItems.workItem when updating parent
                 if (incomingWidget?.type === WIDGET_TYPE_LINKED_ITEMS) {
                   if (!incomingWidget.linkedItems) {
                     return existingWidget;
                   }
 
-                  const incomingNodes = incomingWidget.linkedItems?.nodes || [];
+                  const incomindNodes = incomingWidget.linkedItems?.nodes || [];
                   const existingNodes = existingWidget.linkedItems?.nodes || [];
 
-                  const resultNodes = incomingNodes.map((incomingNode) => {
+                  const resultNodes = incomindNodes.map((incomingNode) => {
                     const existingNode =
                       existingNodes.find((n) => n.linkId === incomingNode.linkId) ?? {};
                     return { ...existingNode, ...incomingNode };
@@ -263,20 +232,6 @@ export const config = {
                       nodes: resultNodes,
                     },
                   };
-                }
-
-                if (existingWidget?.type === WIDGET_TYPE_ASSIGNEES && context.variables.id) {
-                  const workItemAssignees = existingWidget.assignees?.nodes || [];
-                  const users = workItemAssignees.map(
-                    // eslint-disable-next-line no-underscore-dangle
-                    (user) => context.cache.extract()[user.__ref],
-                  );
-
-                  const existingAssignees = currentAssignees();
-                  currentAssignees({
-                    ...existingAssignees,
-                    [`${context.variables.id}`]: users,
-                  });
                 }
 
                 return { ...existingWidget, ...incomingWidget };

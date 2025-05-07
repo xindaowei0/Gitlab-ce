@@ -15,9 +15,6 @@ analyzer_project_statuses:
   - table: projects
     column: project_id
     on_delete: async_delete
-  - table: p_ci_builds
-    column: build_id
-    on_delete: async_nullify
 application_settings:
   - table: push_rules
     column: push_rule_id
@@ -31,14 +28,6 @@ application_settings:
   - table: namespaces
     column: custom_project_templates_group_id
     on_delete: async_nullify
-approval_merge_request_rules:
-  - table: approval_policy_rules
-    column: approval_policy_rule_id
-    on_delete: async_nullify
-ci_build_needs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 ci_build_report_results:
   - table: projects
     column: project_id
@@ -185,7 +174,7 @@ ci_running_builds:
     on_delete: async_delete
   - table: ci_runners
     column: runner_id
-    on_delete: async_delete
+    on_delete: async_nullify
 ci_secure_files:
   - table: projects
     column: project_id
@@ -283,9 +272,6 @@ dast_site_profiles_builds:
   - table: p_ci_builds
     column: ci_build_id
     on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 dast_site_tokens:
   - table: projects
     column: project_id
@@ -342,10 +328,6 @@ geo_node_namespace_links:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-group_push_rules:
-  - table: namespaces
-    column: group_id
-    on_delete: async_delete
 group_security_exclusions:
   - table: namespaces
     column: group_id
@@ -364,10 +346,6 @@ groups_visits:
     on_delete: async_delete
   - table: users
     column: user_id
-    on_delete: async_delete
-lfs_object_states:
-  - table: lfs_objects
-    column: lfs_object_id
     on_delete: async_delete
 member_approvals:
   - table: users
@@ -577,10 +555,6 @@ sbom_components:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-sbom_graph_paths:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 sbom_occurrences:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -614,13 +588,6 @@ security_trainings:
 snippets:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-terraform_state_version_states:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: terraform_state_versions
-    column: terraform_state_version_id
     on_delete: async_delete
 terraform_state_versions:
   - table: p_ci_builds

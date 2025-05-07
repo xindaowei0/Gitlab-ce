@@ -23,6 +23,7 @@ import {
   getAggregationsUrl,
   prepareSearchAggregations,
   setDataToLS,
+  skipBlobESCount,
   buildDocumentTitle,
 } from './utils';
 
@@ -104,17 +105,13 @@ export const setFrequentProject = ({ state, commit }, item) => {
   commit(types.LOAD_FREQUENT_ITEMS, { key: PROJECTS_LOCAL_STORAGE_KEY, data: frequentItems });
 };
 
-const filterBlobs = (navigationItemScope, skipBlobs) => {
-  return navigationItemScope !== SCOPE_BLOB ? true : skipBlobs;
-};
-
-export const fetchSidebarCount = ({ commit, state }, skipBlobs) => {
+export const fetchSidebarCount = ({ commit, state }) => {
   const items = Object.values(state.navigation)
     .filter(
       (navigationItem) =>
         !navigationItem.active &&
         navigationItem.count_link &&
-        filterBlobs(navigationItem.scope, skipBlobs),
+        skipBlobESCount(state, navigationItem.scope),
     )
     .map((navItem) => {
       const navigationItem = { ...navItem };
@@ -157,11 +154,7 @@ export const setQuery = async ({ state, commit, getters }, { key, value }) => {
     setDataToLS(LS_REGEX_HANDLE, value);
   }
 
-  if (
-    state.searchType === SEARCH_TYPE_ZOEKT &&
-    getters.currentScope === SCOPE_BLOB &&
-    gon.features?.zoektMultimatchFrontend
-  ) {
+  if (state.searchType === SEARCH_TYPE_ZOEKT && getters.currentScope === SCOPE_BLOB) {
     const newUrl = setUrlParams({ ...state.query }, window.location.href, false, true);
     document.title = buildDocumentTitle(state.query.search);
     updateHistory({ state: state.query, title: state.query.search, url: newUrl, replace: false });
