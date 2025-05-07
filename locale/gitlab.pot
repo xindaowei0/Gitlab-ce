@@ -25220,6 +25220,9 @@ msgstr ""
 msgid "Everything you need to create a GitLab Pages site using Astro"
 msgstr ""
 
+msgid "Everything you need to create a GitLab Pages site using Docusaurus"
+msgstr ""
+
 msgid "Everything you need to create a GitLab Pages site using Hugo"
 msgstr ""
 
@@ -31634,6 +31637,9 @@ msgid "ImportAProjectModal|You're importing members to the %{strongStart}%{name}
 msgstr ""
 
 msgid "ImportButtons|Connect repositories from"
+msgstr ""
+
+msgid "ImportHistory|%{groupName} import history"
 msgstr ""
 
 msgid "ImportProjects|%{provider} rate limit exceeded. Try again later"
@@ -48266,6 +48272,9 @@ msgid "ProjectTemplates|NodeJS Express"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Astro"
+msgstr ""
+
+msgid "ProjectTemplates|Pages/Docusaurus"
 msgstr ""
 
 msgid "ProjectTemplates|Pages/Hugo"

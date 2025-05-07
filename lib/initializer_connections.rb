@@ -8,7 +8,7 @@ module InitializerConnections
   # clearing all connections as implemented in the
   # `:clear_active_connections_again` initializer for routes
   #
-  def self.raise_if_new_database_connection
+  def self.raise_if_new_database_connection(&block)
     return yield if Gitlab::Utils.to_boolean(ENV['SKIP_RAISE_ON_INITIALIZE_CONNECTIONS'])
 
     previous_connection_counts =
@@ -16,7 +16,9 @@ module InitializerConnections
         pool.connections.size
       end
 
-    yield
+    results = debug_database_queries do
+      block.call
+    end
 
     new_connection_counts =
       ActiveRecord::Base.connection_handler.connection_pool_list(ApplicationRecord.current_role).map do |pool|
@@ -24,6 +26,24 @@ module InitializerConnections
       end
 
     raise_database_connection_made_error unless previous_connection_counts == new_connection_counts
+
+    results
+  end
+
+  def self.debug_database_queries
+    return yield if Rails.env.production?
+
+    callback = lambda do |_name, _started, _finished, _unique_id, payload|
+      Rails.logger.debug("InitializerConnections Query: #{payload[:sql]}")
+
+      Gitlab::BacktraceCleaner.clean_backtrace(caller).each do |line|
+        Rails.logger.debug("InitializerConnections Backtrace: #{line}")
+      end
+    end
+
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      yield
+    end
   end
 
   def self.raise_database_connection_made_error
