@@ -61,7 +61,8 @@
         class: 'form-control gl-form-input middle js-validate-email js-track-error',
         data: { testid: 'new-user-email-field', track_action_for_errors: preregistration_tracking_label },
         required: true,
-        title: _('Please provide a valid email address.')
+        title: _('Please provide a valid email address.'),
+        value: @email || nil
       %p.validation-hint.gl-text-subtle
         = _('We recommend a work email address.')
       %p.validation-warning.gl-field-error-ignore.gl-text-danger.hide

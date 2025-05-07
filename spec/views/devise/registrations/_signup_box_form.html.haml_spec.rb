@@ -18,6 +18,27 @@ RSpec.describe 'devise/registrations/_signup_box_form', feature_category: :syste
     expect(rendered).to render_template('devise/shared/_terms_of_service_notice')
   end
 
+  context 'when email is present' do
+    before do
+      assign(:email, 'foobar@email.com')
+    end
+
+    it 'renders the email field with the email value' do
+      render
+
+      expect(rendered).to have_field('new_user_email', with: 'foobar@email.com')
+    end
+  end
+
+  context 'when email is not present' do
+    it 'does not populate the email field' do
+      render
+
+      expect(rendered).to have_field('new_user_email')
+      expect(rendered).not_to have_css('input#new_user_email[value]')
+    end
+  end
+
   def stub_devise
     allow(view).to receive(:devise_mapping).and_return(Devise.mappings[:user])
     allow(view).to receive(:resource).and_return(spy)
