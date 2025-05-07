@@ -223,6 +223,31 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
     end
   end
 
+  describe '#user_aliases' do
+    let(:user_alias) { create(:organization_user_alias, organization: project.organization) }
+
+    it 'supports mentioning users aliased within organization' do
+      reference = user_alias.to_reference
+      doc = reference_filter("Hey #{reference}", project: project)
+
+      expect(doc.css('a').first.attr('href')).to eq urls.user_url(user_alias.user)
+    end
+
+    context 'in group context' do
+      let(:group) { create(:group, developers: [group_member]) }
+      let(:group_member) { create(:user) }
+      let(:user_alias) { create(:organization_user_alias, organization: group.organization) }
+      let(:context) { { author: group_member, project: nil, group: group } }
+
+      it 'supports mentioning a single user' do
+        reference = user_alias.to_reference
+        doc = reference_filter("Hey #{reference}", context)
+
+        expect(doc.css('a').first.attr('href')).to eq urls.user_url(user_alias.user)
+      end
+    end
+  end
+
   context 'checking N+1' do
     let(:user2)      { create(:user) }
     let(:group)      { create(:group) }

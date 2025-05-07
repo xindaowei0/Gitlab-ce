@@ -7,6 +7,8 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
     let_it_be(:user) { create(:user) }
     let_it_be(:project) { create(:project, :public) }
     let_it_be(:noteable) { create(:issue, project: project) }
+    let_it_be(:user_alias) { create(:organization_user_alias, organization: project.organization) }
+    let_it_be(:other_alias) { create(:organization_user_alias) }
 
     let(:params) { {} }
 
@@ -26,7 +28,7 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
       group = create(:group, owners: user)
 
       expect(run_service.pluck(:username)).to eq([
-        noteable.author.username, 'all', user.username, group.full_path
+        noteable.author.username, 'all', user_alias.username, user.username, group.full_path
       ])
     end
 
@@ -84,6 +86,27 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
 
         expect(participant_usernames).not_to include(placeholder_user.username, import_user.username)
         expect(participant_usernames).to include(user.username)
+      end
+    end
+
+    describe 'organization_user_alias items' do
+      subject(:alias_items) { run_service.select { |hash| hash[:aliased_username].present? } }
+
+      it 'includes items for aliases within the noteable organization' do
+        expect(alias_items).to include(a_hash_including(
+          type: User.name,
+          username: user_alias.username,
+          name: user_alias.display_name,
+          avatar_url: user_alias.user.avatar_url,
+          aliased_username: user_alias.user.username,
+          aliased_displayname: user_alias.user.name
+        ))
+      end
+
+      it 'does not include items from other organizations' do
+        expect(alias_items).not_to include(a_hash_including(
+          username: other_alias.username
+        ))
       end
     end
 
@@ -179,6 +202,20 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
         expect(run_service).not_to include(a_hash_including({ username: "all", name: "All Project and Group Members" }))
       end
     end
+  end
+
+  describe '#organization_user_aliases' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:project) { create(:project, :public) }
+    let_it_be(:user_alias) { create(:organization_user_alias, organization: project.organization) }
+    let_it_be(:other_alias) { create(:organization_user_alias) }
+
+    let(:service) { described_class.new(project, user) }
+
+    subject(:user_aliases) { service.organization_user_aliases }
+
+    it { is_expected.to include(user_alias) }
+    it { is_expected.not_to include(other_alias) }
   end
 
   describe '#project_members' do

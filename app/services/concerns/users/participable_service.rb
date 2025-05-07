@@ -73,6 +73,8 @@ module Users
         group_as_hash(participant)
       when User
         user_as_hash(participant)
+      when Organizations::OrganizationUserAlias
+        user_alias_as_hash(participant)
       else
         participant
       end
@@ -96,6 +98,19 @@ module Users
         avatar_url: group.avatar_url,
         count: group_counts.fetch(group.id, 0),
         mentionsDisabled: group.mentions_disabled
+      }
+    end
+
+    def user_alias_as_hash(user_alias)
+      user = user_alias.user
+      {
+        type: user.class.name,
+        username: user_alias.username,
+        name: user_alias.display_name,
+        avatar_url: user.avatar_url,
+        availability: lazy_user_availability(user).itself, # calling #itself to avoid returning a BatchLoader instance
+        aliased_username: user.username,
+        aliased_displayname: user.name
       }
     end
 
