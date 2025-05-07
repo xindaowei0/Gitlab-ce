@@ -190,7 +190,7 @@ export default {
       });
     },
     createdAt() {
-      return this.timeFormatted(this.issuable.createdAt);
+      return this.issuable.createdAt ? this.timeFormatted(this.issuable.createdAt) : undefined;
     },
     isOpen() {
       return [STATUS_OPEN, STATE_OPEN].includes(this.issuable.state);
@@ -464,6 +464,7 @@ export default {
             <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
               <template #timeAgo>
                 <span
+                  v-if="issuable.createdAt"
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
@@ -494,6 +495,7 @@ export default {
             <gl-sprintf v-else :message="__('created %{timeAgo}')">
               <template #timeAgo>
                 <span
+                  v-if="issuable.createdAt"
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
@@ -581,6 +583,7 @@ export default {
       >
         <slot name="health-status"></slot>
         <div
+          v-if="timestamp"
           v-gl-tooltip.bottom
           class="gl-text-subtle sm:gl-inline-block"
           :title="tooltipTitle(timestamp)"

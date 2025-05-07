@@ -163,6 +163,11 @@ export default {
       required: false,
       default: null,
     },
+    eeEpicListSlimQuery: {
+      type: Object,
+      required: false,
+      default: null,
+    },
     withTabs: {
       type: Boolean,
       required: false,
@@ -193,7 +198,8 @@ export default {
       showBulkEditSidebar: false,
       sortKey: CREATED_DESC,
       state: STATUS_OPEN,
-      workItems: [],
+      workItemsFull: [],
+      workItemsSlim: [],
       workItemStateCounts: {},
       activeItem: null,
       isRefetching: false,
@@ -203,7 +209,7 @@ export default {
     };
   },
   apollo: {
-    workItems: {
+    workItemsFull: {
       query() {
         return this.isEpicsList && this.eeEpicListQuery ? this.eeEpicListQuery : getWorkItemsQuery;
       },
@@ -215,6 +221,38 @@ export default {
       },
       skip() {
         return isEmpty(this.pageParams);
+      },
+      result({ data }) {
+        this.pageInfo = data?.[this.namespace].workItems.pageInfo ?? {};
+
+        if (data?.[this.namespace]) {
+          document.title = this.calculateDocumentTitle(data);
+        }
+        if (!this.withTabs) {
+          this.hasAnyIssues = Boolean(data?.[this.namespace].workItems.nodes);
+          this.isInitialLoadComplete = true;
+        }
+        this.checkDrawerParams();
+      },
+      error(error) {
+        this.error = s__(
+          'WorkItem|Something went wrong when fetching work items. Please try again.',
+        );
+        Sentry.captureException(error);
+      },
+    },
+    workItemsSlim: {
+      query() {
+        return this.eeEpicListSlimQuery;
+      },
+      variables() {
+        return this.queryVariables;
+      },
+      update(data) {
+        return data?.[this.namespace].workItems.nodes ?? [];
+      },
+      skip() {
+        return !this.isEpicsList || this.eeEpicListSlimQuery === null;
       },
       result({ data }) {
         this.pageInfo = data?.[this.namespace].workItems.pageInfo ?? {};
@@ -276,6 +314,15 @@ export default {
     },
   },
   computed: {
+    workItems() {
+      if (this.isEpicsList) {
+        if (this.workItemsFull.length > 0 && !this.$apollo.queries.workItemsFull.loading) {
+          return this.workItemsFull;
+        }
+        return this.workItemsSlim;
+      }
+      return this.workItemsFull;
+    },
     isItemSelected() {
       return !isEmpty(this.activeItem);
     },
@@ -326,7 +373,10 @@ export default {
       return Boolean(this.searchQuery);
     },
     isLoading() {
-      return this.$apollo.queries.workItems.loading && !this.isRefetching;
+      if (this.isEpicsList) {
+        return this.$apollo.queries.workItemsSlim.loading && !this.isRefetching;
+      }
+      return this.$apollo.queries.workItemsFull.loading && !this.isRefetching;
     },
     isOpenTab() {
       return this.state === STATUS_OPEN;
@@ -617,13 +667,17 @@ export default {
       if (!this.hasAnyIssues) {
         this.isInitialLoadComplete = false;
       }
-      this.$apollo.queries.workItems.refetch();
+      this.$apollo.queries.workItemsFull.refetch();
+      this.$apollo.queries.workItemsSlim.refetch();
     },
     $route(newValue, oldValue) {
       if (newValue.fullPath !== oldValue.fullPath) {
         this.updateData(getParameterByName(PARAM_SORT));
       }
-      if (newValue.query[DETAIL_VIEW_QUERY_PARAM_NAME] && !this.$apollo.queries.workItems.loading) {
+      if (
+        newValue.query[DETAIL_VIEW_QUERY_PARAM_NAME] &&
+        !this.$apollo.queries.workItemsFull.loading
+      ) {
         this.checkDrawerParams();
       } else {
         this.activeItem = null;
@@ -813,7 +867,8 @@ export default {
     },
     async refetchItems() {
       this.isRefetching = true;
-      await this.$apollo.queries.workItems.refetch();
+      this.$apollo.queries.workItemsFull.refetch();
+      await this.$apollo.queries.workItemsSlim.refetch();
       this.isRefetching = false;
     },
     updateData(sort) {
@@ -890,7 +945,8 @@ export default {
     },
     handleWorkItemCreated() {
       this.isInitialLoadComplete = false;
-      this.$apollo.queries.workItems.refetch();
+      this.$apollo.queries.workItemsFull.refetch();
+      this.$apollo.queries.workItemsSlim.refetch();
       this.$apollo.queries.workItemStateCounts.refetch();
     },
   },
