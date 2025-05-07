@@ -1,7 +1,7 @@
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 
-describe('Settings section', () => {
+describe('Settings Block', () => {
   let wrapper;
 
   const mountComponent = (propsData) => {

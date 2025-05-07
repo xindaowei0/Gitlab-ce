@@ -97,13 +97,13 @@ class ApplicationSetting < ApplicationRecord
 
   serialize :restricted_visibility_levels # rubocop:disable Cop/ActiveRecordSerialize
   serialize :import_sources # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :disabled_oauth_sign_in_sources, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :domain_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :domain_denylist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :disabled_oauth_sign_in_sources, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :domain_allowlist, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :domain_denylist, Array # rubocop:disable Cop/ActiveRecordSerialize
 
   # See https://gitlab.com/gitlab-org/gitlab/-/issues/300916
-  serialize :asset_proxy_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :asset_proxy_whitelist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :asset_proxy_allowlist, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :asset_proxy_whitelist, Array # rubocop:disable Cop/ActiveRecordSerialize
 
   cache_markdown_field :help_page_text
   cache_markdown_field :shared_runners_text, pipeline: :plain_markdown
@@ -694,8 +694,7 @@ class ApplicationSetting < ApplicationRecord
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
 
   jsonb_accessor :group_settings,
-    top_level_group_creation_enabled: [:boolean, { default: true }],
-    disable_invite_members: [:boolean, { default: false }]
+    top_level_group_creation_enabled: [:boolean, { default: true }]
 
   validates :group_settings,
     json_schema: { filename: "application_setting_group_settings" }
@@ -731,8 +730,7 @@ class ApplicationSetting < ApplicationRecord
     global_search_merge_requests_enabled: [:boolean, { default: true }],
     global_search_snippet_titles_enabled: [:boolean, { default: true }],
     global_search_users_enabled: [:boolean, { default: true }],
-    global_search_block_anonymous_searches_enabled: [:boolean, { default: false }],
-    anonymous_searches_allowed: [:boolean, { default: true }]
+    global_search_block_anonymous_searches_enabled: [:boolean, { default: false }]
 
   validates :search, json_schema: { filename: 'application_setting_search' }
 

@@ -505,6 +505,9 @@ module MergeRequestsHelper
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[APPROVED REQUESTED_CHANGES REVIEWED],
+                  not: {
+                    reviewStates: %w[UNREVIEWED REVIEW_STARTED UNAPPROVED]
+                  },
                   perPage: 10
                 }
               },
@@ -530,9 +533,8 @@ module MergeRequestsHelper
                 variables: {
                   reviewStates: %w[APPROVED UNAPPROVED UNREVIEWED REVIEW_STARTED],
                   not: {
-                    reviewStates: %w[REQUESTED_CHANGES REVIEWED]
+                    reviewStates: %w[REVIEWED REQUESTED_CHANGES]
                   },
-                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                   perPage: 10
                 }
               }

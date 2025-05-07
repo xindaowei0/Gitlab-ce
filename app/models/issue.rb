@@ -233,9 +233,13 @@ class Issue < ApplicationRecord
   scope :confidential_only, -> { where(confidential: true) }
 
   scope :without_hidden, -> {
-    # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
-    # loading of all banned user IDs for certain queries
-    where_not_exists(Users::BannedUser.where('banned_users.user_id = (issues.author_id + 0)'))
+    if Feature.enabled?(:optimize_issues_banned_users_query, :instance)
+      # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
+      # loading of all banned user IDs for certain queries
+      where_not_exists(Users::BannedUser.where('banned_users.user_id = (issues.author_id + 0)'))
+    else
+      where_not_exists(Users::BannedUser.where('banned_users.user_id = issues.author_id'))
+    end
   }
 
   scope :counts_by_state, -> { reorder(nil).group(:state_id).count }
@@ -357,6 +361,12 @@ class Issue < ApplicationRecord
 
   def self.participant_includes
     [:assignees] + super
+  end
+
+  def work_item_type_id=(input_work_item_type_id)
+    work_item_type = WorkItems::Type.find_by_id_with_fallback(input_work_item_type_id)
+
+    super(work_item_type&.id)
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)

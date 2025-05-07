@@ -1004,13 +1004,6 @@ Migration/AsyncPostMigrateOnly:
     - db/**/*.rb
   EnforcedSince: 20240115115029
 
-Migration/PreventEnablingLockRetriesForTransactionalMigrations:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}db/**/*.rb'
-  Exclude:
-    - '{,ee/,jh/}db/click_house/**/*.rb'
-
 Gitlab/RailsLogger:
   Exclude:
     - 'spec/**/*.rb'
@@ -1336,7 +1329,3 @@ Scalability/RandomCronSchedule:
   Enabled: true
   Include:
     - 'config/initializers/1_settings.rb'
-
-Migration/PreventFeatureFlagsUsage:
-  Enabled: true
-  EnforcedSince: 20250505000000

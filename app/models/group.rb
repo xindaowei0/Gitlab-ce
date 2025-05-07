@@ -1048,6 +1048,10 @@ class Group < Namespace
     ].compact.min
   end
 
+  def work_item_move_and_clone_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_move_and_clone, type: :beta)
+  end
+
   def work_items_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items)
   end
@@ -1182,12 +1186,6 @@ class Group < Namespace
 
   def cluster_agents
     ::Clusters::Agent.for_projects(all_projects)
-  end
-
-  def pending_delete?
-    return false unless deletion_schedule
-
-    deletion_schedule.marked_for_deletion_on.future?
   end
 
   private

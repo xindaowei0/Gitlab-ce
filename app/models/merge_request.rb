@@ -155,7 +155,7 @@ class MergeRequest < ApplicationRecord
     :sha,
     :skip_ci
   ].freeze
-  serialize :merge_params, type: Hash # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :merge_params, Hash # rubocop:disable Cop/ActiveRecordSerialize
 
   before_validation :set_draft_status
 
@@ -958,7 +958,7 @@ class MergeRequest < ApplicationRecord
     if block_given?
       source_project.repository.diffs_by_changed_paths(diff.diff_refs, offset, &)
     else
-      diff.diffs_for_streaming(diff_options)
+      diff.diffs(diff_options)
     end
   end
 
@@ -2536,7 +2536,7 @@ class MergeRequest < ApplicationRecord
 
   def first_diffs_slice(limit, diff_options = {})
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-    diff.paginated_diffs(1, limit, diff_options).diff_files(sorted: true)
+    diff.paginated_diffs(1, limit, diff_options).diff_files
   end
 
   def squash_option

@@ -270,7 +270,7 @@ dependency-scanning:
     ADDITIONAL_SUPPORTED_FILES: "pom.xml,build.gradle,build.gradle.kts,build.sbt,requirements.pip,Pipfile,requires.txt,setup.py"
   stage: !reference [.ds-analyzer, stage]
   image:
-    name: "$SECURE_ANALYZERS_PREFIX/dependency-scanning:v0"
+    name: "$SECURE_ANALYZERS_PREFIX/security-products/dependency-scanning:v0"
   script:
     - /analyzer run
   allow_failure: true
@@ -438,7 +438,7 @@ gitlab-static-reachability:
   stage: !reference [.ds-analyzer, stage]
   variables:
     SEARCH_MAX_DEPTH: 20
-    STATIC_REACHABILITY_ANALYZER_IMAGE_TAG: 2
+    STATIC_REACHABILITY_ANALYZER_IMAGE_TAG: 1
     # For now we are using GLAS as our static reachability analyzer
     STATIC_REACHABILITY_ANALYZER_IMAGE: "$SECURE_ANALYZERS_PREFIX/gitlab-advanced-sast:$STATIC_REACHABILITY_ANALYZER_IMAGE_TAG"
   image:

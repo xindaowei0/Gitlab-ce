@@ -75,15 +75,8 @@ module ApplicationSettingsHelper
   def global_search_settings_checkboxes(form)
     [
       form.gitlab_ui_checkbox_component(
-        :anonymous_searches_allowed,
-        _("Allow unauthenticated users to use search"),
-        checkbox_options: {
-          checked: @application_setting.anonymous_searches_allowed, multiple: false
-        }
-      ),
-      form.gitlab_ui_checkbox_component(
         :global_search_block_anonymous_searches_enabled,
-        _("Restrict global search to authenticated users only"),
+        _("Restrict global search to authenticated users"),
         checkbox_options: {
           checked: @application_setting.global_search_block_anonymous_searches_enabled, multiple: false
         }
@@ -298,7 +291,6 @@ module ApplicationSettingsHelper
       :default_snippet_visibility,
       :default_syntax_highlighting_theme,
       :delete_inactive_projects,
-      :deletion_adjourned_period,
       :deny_all_requests_except_allowed,
       :disable_admin_oauth_scopes,
       :disable_feed_token,
@@ -617,7 +609,6 @@ module ApplicationSettingsHelper
       :vscode_extension_marketplace_enabled,
       :reindexing_minimum_index_size,
       :reindexing_minimum_relative_bloat_size,
-      :anonymous_searches_allowed,
       :git_push_pipeline_limit
     ].tap do |settings|
       unless Gitlab.com?

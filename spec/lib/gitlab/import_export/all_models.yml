@@ -582,6 +582,7 @@ project:
 - catalog_resource_sync_events
 - catalog_resource_versions
 - ci_components
+- ci_component_usages
 - ci_component_last_usages
 - external_status_checks
 - base_tags
@@ -930,7 +931,6 @@ project:
 - project_control_compliance_statuses
 - approval_policies
 - project_requirement_compliance_statuses
-- analyzer_statuses
 award_emoji:
 - awardable
 - user
