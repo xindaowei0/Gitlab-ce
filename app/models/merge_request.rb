@@ -502,6 +502,19 @@ class MergeRequest < ApplicationRecord
     )
   end
 
+  scope :with_valid_or_no_reviewers, ->(states, user) do
+    valid_states_expr = review_states(states, user).arel.constraints.first
+    no_reviewers_expr = no_review_requested.arel.constraints.first
+    only_user_expr = no_review_requested_or_only_user(user).arel.constraints.first
+
+    where(valid_states_expr)
+      .or(where(no_reviewers_expr))
+      .or(
+        where(only_user_expr)
+        .and(where(valid_states_expr.not))
+      )
+  end
+
   scope :review_requested_to, ->(user, states = nil) do
     scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
     scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states)) if states
@@ -682,6 +695,15 @@ class MergeRequest < ApplicationRecord
     MergeRequestReviewer.arel_table
       .project('true')
       .where(Arel::Nodes::SqlLiteral.new("#{to_ability_name}_id = #{to_ability_name}s.id"))
+  end
+
+  def self.review_states_expr(states, ignored_reviewer = nil)
+    reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
+
+    subquery = reviewers_subquery.where(reviewers[:state].in(states))
+    subquery = subquery.where(reviewers[:user_id].not_eq(ignored_reviewer.id)) if ignored_reviewer
+
+    subquery.exists
   end
 
   def rebase_in_progress?

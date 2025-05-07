@@ -92,6 +92,7 @@ class MergeRequestsFinder < IssuableFinder
     items = by_blob_path(items)
     items = by_no_review_requested_or_only_user(items)
     items = by_review_states_or_no_reviewer(items)
+    items = by_valid_or_no_reviewers(items)
 
     by_approved(items)
   end
@@ -302,8 +303,9 @@ class MergeRequestsFinder < IssuableFinder
 
   def by_review_states_or_no_reviewer(items)
     return items unless or_params&.fetch(:reviewer_wildcard, false).present?
-    return items unless or_params[:reviewer_wildcard].to_s.casecmp('NONE') == 0
+    return items unless or_params[:reviewer_wildcard].to_s.casecmp?('NONE')
     return items unless or_params[:review_states]
+    return items if or_params&.fetch(:only_reviewer_username, false).present?
 
     states = or_params[:review_states].map { |state| MergeRequestReviewer.states[state] }
 
@@ -313,13 +315,22 @@ class MergeRequestsFinder < IssuableFinder
   def by_no_review_requested_or_only_user(items)
     return items unless or_params&.fetch(:reviewer_wildcard, false).present?
     return items unless or_params&.fetch(:only_reviewer_username, false).present?
-    return items unless or_params[:reviewer_wildcard].to_s.casecmp('NONE') == 0
+    return items unless or_params[:reviewer_wildcard].to_s.casecmp?('NONE')
+    return items if or_params[:review_states]
+    return items unless or_only_user
 
-    only_user = User.find_by_username(or_params[:only_reviewer_username])
+    items.no_review_requested_or_only_user(or_only_user)
+  end
 
-    return items unless only_user
+  def by_valid_or_no_reviewers(items)
+    return items unless or_params&.fetch(:reviewer_wildcard, false).present?
+    return items unless or_params&.fetch(:only_reviewer_username, false).present?
+    return items unless or_params[:reviewer_wildcard].to_s.casecmp?('NONE')
+    return items unless or_only_user
 
-    items.no_review_requested_or_only_user(only_user)
+    states = or_params[:review_states].map { |state| MergeRequestReviewer.states[state] }
+
+    items.with_valid_or_no_reviewers(states, or_only_user)
   end
 
   def by_assignee_or_reviewer(items)
@@ -362,6 +373,11 @@ class MergeRequestsFinder < IssuableFinder
   def or_params
     params[:or]
   end
+
+  def or_only_user
+    User.find_by_username(or_params[:only_reviewer_username])
+  end
+  strong_memoize_attr :or_only_user
 end
 
 MergeRequestsFinder.prepend_mod_with('MergeRequestsFinder')
