@@ -851,7 +851,7 @@ export default {
         <gl-link
           v-if="issuable.state === $options.STATUS_OPEN && isMergeRequestBroken(issuable)"
           v-gl-tooltip
-          :href="issuable.webPath"
+          :href="issuable.webUrl"
           :title="__('Cannot be merged automatically')"
           data-testid="merge-request-cannot-merge"
         >

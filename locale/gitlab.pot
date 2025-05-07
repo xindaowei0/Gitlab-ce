@@ -3690,9 +3690,6 @@ msgstr ""
 msgid "Add new webhook"
 msgstr ""
 
-msgid "Add optional summary content…"
-msgstr ""
-
 msgid "Add or remove a user."
 msgstr ""
 
@@ -5792,9 +5789,6 @@ msgstr ""
 msgid "AiPowered|Expire conversation based on time conversation was last updated."
 msgstr ""
 
-msgid "AiPowered|Explore GitLab Duo Core"
-msgstr ""
-
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
 msgstr ""
 
@@ -5802,9 +5796,6 @@ msgid "AiPowered|Features are not available and cannot be turned on for any grou
 msgstr ""
 
 msgid "AiPowered|Features are not available. However, any group, subgroup, or project can turn them on."
-msgstr ""
-
-msgid "AiPowered|Get started with GitLab Duo"
 msgstr ""
 
 msgid "AiPowered|Get started with GitLab Duo Core"
@@ -5925,9 +5916,6 @@ msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgro
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
-msgstr ""
-
-msgid "AiPowered|You now have access to GitLab Duo Chat and Code Suggestions in supported IDEs. To start using these features, %{link1Start}install the GitLab extension in your IDE%{link1End}. If you already have this extension installed, %{link2Start}explore what you can do with GitLab Duo Core%{link2End}."
 msgstr ""
 
 msgid "Akismet"
@@ -6474,9 +6462,6 @@ msgstr ""
 msgid "Allow top-level group owners to create Service accounts."
 msgstr ""
 
-msgid "Allow unauthenticated users to use search"
-msgstr ""
-
 msgid "Allow use of licensed EE features"
 msgstr ""
 
@@ -6876,9 +6861,6 @@ msgstr ""
 msgid "An error occurred previewing the blob"
 msgstr ""
 
-msgid "An error occurred restoring this group. Please refresh the page to try again."
-msgstr ""
-
 msgid "An error occurred when trying to display this GLQL view:"
 msgstr ""
 
@@ -7156,9 +7138,6 @@ msgid "An error occurred while searching for labels, please try again."
 msgstr ""
 
 msgid "An error occurred while triggering the job."
-msgstr ""
-
-msgid "An error occurred while trying to enable GitLab Duo Core. Reload the page to try again."
 msgstr ""
 
 msgid "An error occurred while trying to follow this user, please try again."
@@ -15912,9 +15891,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Configure code owners to ensure appropriate review of specific code sections."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Configure code owners to require approval for code changes."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Configure issue tracking to organize and prioritize project work."
 msgstr ""
 
@@ -15948,12 +15924,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Configure push rules to prevent sensitive information from being committed."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Configure push rules to reject unsigned commits."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure push rules to require that all commits are signed."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Configure settings to prevent editing of merge request approval rules."
 msgstr ""
 
@@ -15975,9 +15945,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Configure your project to require all discussions be resolved before merging."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Configure your project to require at least one approval on merge requests to improve code quality and security."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Configure your project to require at least two approvals on merge requests to improve code quality and security."
 msgstr ""
 
@@ -15988,9 +15955,6 @@ msgid "ComplianceStandardsAdherence|Controls whether users can merge changes to 
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Controls whether users can push directly to the default branch."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Create a fork of the project."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Create valid CI configuration"
@@ -16071,10 +16035,10 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Enable stale branch cleanup"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Enforce MFA for contributors"
+msgid "ComplianceStandardsAdherence|Enable version control"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Enforce code owner approval"
+msgid "ComplianceStandardsAdherence|Enforce MFA for contributors"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensure each repository has at least two administrators assigned for redundancy."
@@ -16113,6 +16077,9 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensures a linear commit history by forbidding merge commits."
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|Ensures a minimum number of administrators are assigned to the project."
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Ensures a status page is configured for the project."
 msgstr ""
 
@@ -16147,9 +16114,6 @@ msgid "ComplianceStandardsAdherence|Ensures dependency scanning is configured an
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures error tracking is enabled for the project."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Ensures fewer administrators are assigned to the project than total members."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures fuzz testing is configured and running in the project pipelines."
@@ -16194,28 +16158,10 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensures strict permissions are set for repository access."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures that a Git repository exists for the project."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Ensures that code owners file is configured."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Ensures that merge requests require at least one approval before merging."
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Ensures that merge requests require at least two approvals before merging."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures that project contains protected branches."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Ensures that signed commits are required"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Ensures that the author of a merge request cannot approve their own changes."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Ensures that the project has been forked."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures the GitLab instance is using an Ultimate license level."
@@ -16228,6 +16174,9 @@ msgid "ComplianceStandardsAdherence|Ensures the project has a valid CI/CD config
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures the source branch is up to date with the target branch before merging."
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|Ensures version control functionality is enabled for the project."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures vulnerabilities are addressed within SLO thresholds."
@@ -16387,9 +16336,6 @@ msgid "ComplianceStandardsAdherence|Prevents users who have committed to a merge
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Project"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Project repository exists"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Projects"
@@ -16740,13 +16686,13 @@ msgstr ""
 msgid "Configure runner version management and registration settings."
 msgstr ""
 
-msgid "Configure search access and visibility settings for search scopes."
-msgstr ""
-
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
 msgid "Configure settings for exact code search."
+msgstr ""
+
+msgid "Configure settings for global search."
 msgstr ""
 
 msgid "Configure specific limits for Files API requests that supersede the general user and IP rate limits."
@@ -17565,9 +17511,6 @@ msgstr ""
 msgid "Continue editing"
 msgstr ""
 
-msgid "Continue review"
-msgstr ""
-
 msgid "Continue to the next step"
 msgstr ""
 
@@ -17908,12 +17851,6 @@ msgid "Control whether to display customer experience improvement content and th
 msgstr ""
 
 msgid "Control which projects can use CI/CD job tokens to authenticate with this project."
-msgstr ""
-
-msgid "Convert Jenkins to GitLab CI/CD using Duo"
-msgstr ""
-
-msgid "Convert to GitLab CI/CD"
 msgstr ""
 
 msgid "Converts item to %{type}. Widgets not supported in new type are removed."
@@ -19219,9 +19156,6 @@ msgid "CycleAnalyticsStage|Total"
 msgstr ""
 
 msgid "CycleAnalyticsStage|is not available for the selected group"
-msgstr ""
-
-msgid "CycleAnalytics|%{issuableType} time in stage"
 msgstr ""
 
 msgid "CycleAnalytics|%{selectedLabelsCount} label selected (%{maxLabels} max)"
@@ -22574,9 +22508,6 @@ msgstr ""
 msgid "Disable group runners"
 msgstr ""
 
-msgid "Disable inviting new members to group or project by group/project owners or project maintainers"
-msgstr ""
-
 msgid "Disable password authentication for users with an SSO identity"
 msgstr ""
 
@@ -24528,9 +24459,6 @@ msgstr ""
 msgid "Environment|Healthy"
 msgstr ""
 
-msgid "Environment|Needs attention"
-msgstr ""
-
 msgid "Environment|No Kubernetes clusters configured"
 msgstr ""
 
@@ -24784,9 +24712,6 @@ msgid "Error occurred when fetching sidebar data"
 msgstr ""
 
 msgid "Error occurred when saving reviewers"
-msgstr ""
-
-msgid "Error occurred when starting the workflow"
 msgstr ""
 
 msgid "Error occurred while updating the issue status"
@@ -25248,9 +25173,6 @@ msgid "Everyone can contribute"
 msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using Astro"
-msgstr ""
-
-msgid "Everything you need to create a GitLab Pages site using Docusaurus"
 msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using Hugo"
@@ -28478,6 +28400,9 @@ msgstr ""
 msgid "Global SAML group membership lock"
 msgstr ""
 
+msgid "Global Search"
+msgstr ""
+
 msgid "Global Search is disabled for this scope"
 msgstr ""
 
@@ -31667,9 +31592,6 @@ msgid "ImportAProjectModal|You're importing members to the %{strongStart}%{name}
 msgstr ""
 
 msgid "ImportButtons|Connect repositories from"
-msgstr ""
-
-msgid "ImportHistory|%{groupName} import history"
 msgstr ""
 
 msgid "ImportProjects|%{provider} rate limit exceeded. Try again later"
@@ -41433,6 +41355,9 @@ msgstr ""
 msgid "Number of commits per MR"
 msgstr ""
 
+msgid "Number of employees"
+msgstr ""
+
 msgid "Number of files touched"
 msgstr ""
 
@@ -46069,9 +45994,6 @@ msgstr ""
 msgid "Prevent environment from auto-stopping"
 msgstr ""
 
-msgid "Prevent group/project member invitations"
-msgstr ""
-
 msgid "Prevent outdated deployment jobs"
 msgstr ""
 
@@ -48304,9 +48226,6 @@ msgstr ""
 msgid "ProjectTemplates|Pages/Astro"
 msgstr ""
 
-msgid "ProjectTemplates|Pages/Docusaurus"
-msgstr ""
-
 msgid "ProjectTemplates|Pages/Hugo"
 msgstr ""
 
@@ -49706,9 +49625,6 @@ msgid "RapidDiffs|Diff line"
 msgstr ""
 
 msgid "RapidDiffs|Diff line number"
-msgstr ""
-
-msgid "RapidDiffs|Failed to expand lines, please try again."
 msgstr ""
 
 msgid "RapidDiffs|Original line"
@@ -51258,7 +51174,7 @@ msgstr ""
 msgid "Restrict access by IP address"
 msgstr ""
 
-msgid "Restrict global search to authenticated users only"
+msgid "Restrict global search to authenticated users"
 msgstr ""
 
 msgid "Restrict membership by email domain"
@@ -51322,9 +51238,6 @@ msgid "Review App|View app"
 msgstr ""
 
 msgid "Review App|View latest app"
-msgstr ""
-
-msgid "Review approval"
 msgstr ""
 
 msgid "Review changes"
@@ -53883,7 +53796,7 @@ msgstr ""
 msgid "Secrets|New secret"
 msgstr ""
 
-msgid "Secrets|Please wait while we provision the Secrets Manager for you. Refresh at will."
+msgid "Secrets|Please wait while the Secrets manager is provisioned. It is safe to refresh this page."
 msgstr ""
 
 msgid "Secrets|Provisioning in progress"
@@ -54500,9 +54413,6 @@ msgstr ""
 msgid "SecurityOrchestration|A consultant will show up in the bot comment and developers should ask them for help if needed."
 msgstr ""
 
-msgid "SecurityOrchestration|A new project will be created to be used to store security policies. If a project already exists with security policies, link it via the policy list page."
-msgstr ""
-
 msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxScanExecutionPolicySchedules} scheduled rules per policy. Remove or consolidate rules across policies to reduce the total number of rules."
 msgstr ""
 
@@ -54672,9 +54582,6 @@ msgid "SecurityOrchestration|Create more robust vulnerability rules and apply th
 msgstr ""
 
 msgid "SecurityOrchestration|Create new framework label"
-msgstr ""
-
-msgid "SecurityOrchestration|Create new project with the new policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Create security policy"
@@ -56619,9 +56526,6 @@ msgstr ""
 msgid "Service accounts"
 msgstr ""
 
-msgid "ServiceAccounts|Access Tokens"
-msgstr ""
-
 msgid "ServiceAccounts|Add Service Account"
 msgstr ""
 
@@ -57480,7 +57384,7 @@ msgstr ""
 msgid "Show whitespace changes"
 msgstr ""
 
-msgid "Show wikis in global search results"
+msgid "Show wiki in global search results"
 msgstr ""
 
 msgid "Showing %d project."
@@ -60046,9 +59950,6 @@ msgid "Target branches"
 msgstr ""
 
 msgid "Target project cannot be equal to source project"
-msgstr ""
-
-msgid "Target project must belong to source project organization"
 msgstr ""
 
 msgid "Target roles"
@@ -63958,6 +63859,9 @@ msgstr ""
 msgid "Trial|Privacy Statement"
 msgstr ""
 
+msgid "Trial|Select number of employees"
+msgstr ""
+
 msgid "Trial|Select state or province"
 msgstr ""
 
@@ -65880,16 +65784,10 @@ msgstr ""
 msgid "UserMapping|User ID"
 msgstr ""
 
-msgid "UserMapping|You can assign active users with regular or auditor access only."
-msgstr ""
-
-msgid "UserMapping|You can assign active users with regular, auditor, or administrator access only."
+msgid "UserMapping|You can assign only active users with regular or auditor access. To assign users with administrator access, ask your GitLab administrator to enable the \"Allow contribution mapping to administrators\" setting."
 msgstr ""
 
 msgid "UserMapping|You can assign only users with linked SAML and SCIM identities. Ensure the user has signed into GitLab through your SAML SSO provider and has an active SCIM identity for this group."
-msgstr ""
-
-msgid "UserMapping|You can assign users with regular or auditor access only."
 msgstr ""
 
 msgid "UserMapping|You can assign users with regular, auditor, or administrator access only."
@@ -68420,9 +68318,6 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit} items"
 msgstr ""
 
-msgid "Work item"
-msgstr ""
-
 msgid "Work item not supported"
 msgstr ""
 
@@ -69412,9 +69307,6 @@ msgid "WorkItem|ticket"
 msgstr ""
 
 msgid "Workflow"
-msgstr ""
-
-msgid "Workflow started successfully, pipeline: %{pipelineHref}"
 msgstr ""
 
 msgid "Workspaces"
@@ -72842,9 +72734,6 @@ msgid "must match the bulk import organization's ID"
 msgstr ""
 
 msgid "must match the parent organization's ID"
-msgstr ""
-
-msgid "must match the root project organization's ID"
 msgstr ""
 
 msgid "must not be a placeholder email"

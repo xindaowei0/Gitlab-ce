@@ -694,8 +694,7 @@ class ApplicationSetting < ApplicationRecord
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
 
   jsonb_accessor :group_settings,
-    top_level_group_creation_enabled: [:boolean, { default: true }],
-    disable_invite_members: [:boolean, { default: false }]
+    top_level_group_creation_enabled: [:boolean, { default: true }]
 
   validates :group_settings,
     json_schema: { filename: "application_setting_group_settings" }
