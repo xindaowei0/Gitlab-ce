@@ -7158,6 +7158,9 @@ msgstr ""
 msgid "An error occurred while triggering the job."
 msgstr ""
 
+msgid "An error occurred while trying to enable GitLab Duo Core. Reload the page to try again."
+msgstr ""
+
 msgid "An error occurred while trying to follow this user, please try again."
 msgstr ""
 
@@ -72296,6 +72299,9 @@ msgid "math|This math block exceeds %{maxMathChars} characters, and may cause pe
 msgstr ""
 
 msgid "math|Too many expansions. Consider using multiple math blocks."
+msgstr ""
+
+msgid "max_resources_per_workspace must be an empty hash if shared_namespace is specified"
 msgstr ""
 
 msgid "member"
