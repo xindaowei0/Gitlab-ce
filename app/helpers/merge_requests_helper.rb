@@ -490,7 +490,7 @@ module MergeRequestsHelper
               {
                 id: 'reviews',
                 title: _('Reviewer (Active)'),
-                helpContent: _(''),
+                helpContent: _('These merge requests need a review from you.'),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[UNREVIEWED REVIEW_STARTED UNAPPROVED],
@@ -501,7 +501,10 @@ module MergeRequestsHelper
                 id: 'reviews_inactive',
                 title: _('Reviewer (Inactive)'),
                 hideCount: true,
-                helpContent: _(''),
+                helpContent: _(
+                  "Your reviews you've requested changes for " \
+                    "or commented on."
+                ),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[APPROVED REQUESTED_CHANGES REVIEWED],
@@ -511,7 +514,10 @@ module MergeRequestsHelper
               {
                 id: 'assigned',
                 title: _('Assigned (Active)'),
-                helpContent: _(''),
+                helpContent: _(
+                  "You're assigned to these merge requests, but they don't have reviewers yet," \
+                    "or reviewers have left feedback."
+                ),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   or: {
@@ -525,7 +531,10 @@ module MergeRequestsHelper
                 id: 'assigned_inactive',
                 title: _('Assigned (Inactive)'),
                 hideCount: true,
-                helpContent: _(''),
+                helpContent: _(
+                  "Your merge requests that are waiting for approvals," \
+                    "or been approved by all assigned reviewers."
+                ),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[APPROVED UNAPPROVED UNREVIEWED REVIEW_STARTED],
@@ -547,7 +556,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_reviews',
                 title: _('Reviews'),
-                helpContent: _(''),
+                helpContent: _('Your review requests that have been merged.'),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   state: 'merged',
@@ -558,7 +567,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_assigned',
                 title: _('Assigned'),
-                helpContent: _(''),
+                helpContent: _('Your merge requests that have been merged.'),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   state: 'merged',
