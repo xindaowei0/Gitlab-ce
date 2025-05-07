@@ -350,6 +350,36 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
 
+      context 'when projects is in a subgroup' do
+        let_it_be(:group) { create(:group, developers: [user]) }
+        let_it_be(:subgroup) { create(:group, parent: group) }
+        let_it_be(:project) { create(:project, group: subgroup) }
+
+        before do
+          get api(path, current_user)
+        end
+
+        it 'returns the correct group access', :aggregate_failures do
+          project_response = json_response.find { |p| p['id'] == project.id }
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(project_response['permissions']['group_access']['access_level'])
+            .to eq(Gitlab::Access::DEVELOPER)
+        end
+
+        context 'when user has multiple group membership' do
+          let_it_be(:subgroup_member) { create(:group_member, :planner, group: subgroup, user: user) }
+
+          it 'returns the highest access level', :aggregate_failures do
+            project_response = json_response.find { |p| p['id'] == project.id }
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(project_response['permissions']['group_access']['access_level'])
+              .to eq(Gitlab::Access::DEVELOPER)
+          end
+        end
+      end
+
       it 'includes correct value of container_registry_enabled' do
         project.project_feature.update!(container_registry_access_level: ProjectFeature::DISABLED)
 
