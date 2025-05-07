@@ -2,7 +2,6 @@
 # Cop supports --autocorrect.
 Layout/LineBreakAfterFinalMixin:
   Exclude:
-    - 'app/graphql/resolvers/integrations/exclusions_resolver.rb'
     - 'app/graphql/resolvers/projects/deploy_key_resolver.rb'
     - 'app/policies/project_member_policy.rb'
     - 'app/serializers/cluster_serializer.rb'
