@@ -91,10 +91,6 @@ describe('CreateMenu component', () => {
         expect(findCreateGroupWorkItemModalTrigger().exists()).toBe(true);
       });
 
-      it('does not render the modal by default', () => {
-        expect(findCreateGroupWorkItemModal().exists()).toBe(false);
-      });
-
       it('shows modal when clicking work item dropdown item', async () => {
         findCreateGroupWorkItemModalTrigger().vm.$emit('action');
         await nextTick();
@@ -105,16 +101,24 @@ describe('CreateMenu component', () => {
         expect(findCreateGroupWorkItemModal().props('hideButton')).toBe(true);
       });
 
+      it('does not show `CreateWorkItemModal` when opening the `CreateGroupWorkItemModal`', async () => {
+        findCreateGroupWorkItemModalTrigger().vm.$emit('action');
+        await nextTick();
+
+        expect(findCreateGroupWorkItemModal().props('visible')).toBe(true);
+        expect(findCreateWorkItemModal().props('visible')).toBe(false);
+      });
+
       it('hides modal when hideModal event is emitted', async () => {
         findCreateGroupWorkItemModalTrigger().vm.$emit('action');
         await nextTick();
 
-        expect(findCreateGroupWorkItemModal().exists()).toBe(true);
+        expect(findCreateGroupWorkItemModal().props('visible')).toBe(true);
 
         findCreateGroupWorkItemModal().vm.$emit('hideModal');
         await nextTick();
 
-        expect(findCreateGroupWorkItemModal().exists()).toBe(false);
+        expect(findCreateGroupWorkItemModal().props('visible')).toBe(false);
       });
     });
 
@@ -124,10 +128,6 @@ describe('CreateMenu component', () => {
       });
       it('renders work item menu item correctly', () => {
         expect(findCreateWorkItemModalTrigger().exists()).toBe(true);
-      });
-
-      it('does not render the modal by default', () => {
-        expect(findCreateWorkItemModal().exists()).toBe(false);
       });
 
       it('shows modal when clicking work item dropdown item', async () => {
@@ -140,16 +140,24 @@ describe('CreateMenu component', () => {
         expect(findCreateWorkItemModal().props('hideButton')).toBe(true);
       });
 
+      it('does not show `CreateGroupWorkItemModal` when opening the `CreateWorkItemModal`', async () => {
+        findCreateWorkItemModalTrigger().vm.$emit('action');
+        await nextTick();
+
+        expect(findCreateWorkItemModal().props('visible')).toBe(true);
+        expect(findCreateGroupWorkItemModal().props('visible')).toBe(false);
+      });
+
       it('hides modal when hideModal event is emitted', async () => {
         findCreateWorkItemModalTrigger().vm.$emit('action');
         await nextTick();
 
-        expect(findCreateWorkItemModal().exists()).toBe(true);
+        expect(findCreateWorkItemModal().props('visible')).toBe(true);
 
         findCreateWorkItemModal().vm.$emit('hideModal');
         await nextTick();
 
-        expect(findCreateWorkItemModal().exists()).toBe(false);
+        expect(findCreateWorkItemModal().props('visible')).toBe(false);
       });
     });
 

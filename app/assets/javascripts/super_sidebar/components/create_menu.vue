@@ -127,8 +127,7 @@ export default {
       </template>
     </gl-disclosure-dropdown-group>
     <create-work-item-modal
-      v-if="showCreateGroupWorkItemModal"
-      visible
+      :visible="showCreateGroupWorkItemModal"
       hide-button
       is-group
       data-testid="new-group-work-item-modal"
@@ -136,8 +135,7 @@ export default {
       @hideModal="showCreateGroupWorkItemModal = false"
     />
     <create-work-item-modal
-      v-if="showCreateWorkItemModal"
-      visible
+      :visible="showCreateWorkItemModal"
       hide-button
       data-testid="new-work-item-modal"
       :full-path="fullPath"
