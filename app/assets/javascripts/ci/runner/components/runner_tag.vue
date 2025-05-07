@@ -15,6 +15,11 @@ export default {
       type: String,
       required: true,
     },
+    tooltip: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   data() {
     return {
@@ -22,7 +27,10 @@ export default {
     };
   },
   computed: {
-    tooltip() {
+    computedTooltip() {
+      if (this.tooltip) {
+        return this.tooltip;
+      }
       if (this.overflowing) {
         return this.tag;
       }
@@ -34,15 +42,19 @@ export default {
       const { scrollWidth, offsetWidth } = target;
       this.overflowing = scrollWidth > offsetWidth;
     },
+    onClick() {
+      this.$emit('click');
+    },
   },
   RUNNER_TAG_BADGE_VARIANT,
 };
 </script>
 <template>
   <gl-badge
-    v-gl-tooltip="tooltip"
+    v-gl-tooltip="computedTooltip"
     class="gl-inline-block gl-overflow-hidden"
     :variant="$options.RUNNER_TAG_BADGE_VARIANT"
+    @click="onClick()"
   >
     <span v-gl-resize-observer="onResize" class="gl-truncate">
       {{ tag }}
