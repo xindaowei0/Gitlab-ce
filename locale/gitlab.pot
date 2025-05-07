@@ -37290,6 +37290,9 @@ msgstr ""
 msgid "MemberRole|Failed to save role: %{error}"
 msgstr ""
 
+msgid "MemberRole|Failed to start LDAP sync: %{error}"
+msgstr ""
+
 msgid "MemberRole|Group cn:"
 msgstr ""
 
@@ -37398,6 +37401,9 @@ msgstr ""
 msgid "MemberRole|The Guest role is for users who need visibility into a project or group but should not have the ability to make changes, such as external stakeholders."
 msgstr ""
 
+msgid "MemberRole|The LDAP sync has been scheduled. Refresh the page to view sync status."
+msgstr ""
+
 msgid "MemberRole|The Maintainer role is primarily used for managing code reviews, approvals, and administrative settings for projects. This role can also manage project memberships."
 msgstr ""
 
@@ -37438,6 +37444,9 @@ msgid "MemberRole|To delete custom role, remove role from all users."
 msgstr ""
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
+msgstr ""
+
+msgid "MemberRole|Unknown LDAP server. Please check your configuration."
 msgstr ""
 
 msgid "MemberRole|Update role"
