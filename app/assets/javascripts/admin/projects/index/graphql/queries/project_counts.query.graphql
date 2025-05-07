@@ -1,0 +1,11 @@
+query getProjectCounts {
+  active: projects(archived: EXCLUDE) {
+    count
+  }
+  inactive: projects(archived: ONLY) {
+    count
+  }
+  all: projects {
+    count
+  }
+}

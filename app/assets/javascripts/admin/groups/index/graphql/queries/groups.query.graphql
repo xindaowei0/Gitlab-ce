@@ -1,0 +1,28 @@
+#import "~/organizations/shared/graphql/fragments/group.fragment.graphql"
+#import "~/graphql_shared/fragments/page_info.fragment.graphql"
+
+query getAdminGroups(
+  $first: Int
+  $last: Int
+  $before: String
+  $after: String
+  $sort: String
+  $search: String
+) {
+  groups(
+    allAvailable: true
+    first: $first
+    last: $last
+    before: $before
+    after: $after
+    sort: $sort
+    search: $search
+  ) {
+    nodes {
+      ...Group
+    }
+    pageInfo {
+      ...PageInfo
+    }
+  }
+}
