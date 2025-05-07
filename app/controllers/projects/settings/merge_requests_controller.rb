@@ -11,6 +11,10 @@ module Projects
 
       feature_category :code_review_workflow
 
+      def show
+        @duo_enterprise_enabled = @project.namespace.duo_enterprise_enabled?
+      end
+
       def update
         result = ::Projects::UpdateService.new(@project, current_user, project_params).execute
 
