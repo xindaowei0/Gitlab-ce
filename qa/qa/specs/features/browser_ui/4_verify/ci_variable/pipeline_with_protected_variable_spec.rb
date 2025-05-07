@@ -22,6 +22,8 @@ module QA
         ])
       end
 
+      let(:protected_branch) { 'protected-branch' }
+      let(:unprotected_branch) { 'unprotected-branch' }
       let!(:developer) { create(:user, :with_personal_access_token) }
       let!(:maintainer) { create(:user, :with_personal_access_token) }
 
@@ -41,7 +43,7 @@ module QA
 
         [developer, maintainer].each do |user|
           user_commit_to_protected_branch(user.api_client)
-          go_to_pipeline_job_as(user)
+          go_to_pipeline_job_as(user, source_branch: protected_branch)
           Page::Project::Job::Show.perform do |show|
             expect(show.output).to have_content(protected_value), 'Expect protected variable to be in job log.'
           end
@@ -52,7 +54,7 @@ module QA
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347664' do
         [developer, maintainer].each do |user|
           user_create_merge_request(user.api_client)
-          go_to_pipeline_job_as(user)
+          go_to_pipeline_job_as(user, source_branch: unprotected_branch)
           Page::Project::Job::Show.perform do |show|
             expect(show.output).to have_no_content(protected_value), 'Expect protected variable to NOT be in job log.'
           end
@@ -67,7 +69,7 @@ module QA
 
       def create_protected_branch
         # Using default setups, which allows access for developer and maintainer
-        create(:protected_branch, branch_name: 'protected-branch', project: project)
+        create(:protected_branch, branch_name: protected_branch, project: project)
       end
 
       def user_commit_to_protected_branch(api_client)
@@ -83,7 +85,7 @@ module QA
           create(:commit,
             api_client: api_client,
             project: project,
-            branch: 'protected-branch',
+            branch: protected_branch,
             commit_message: Faker::Lorem.sentence, actions: [
               { action: 'create', file_path: Faker::File.unique.file_name, content: Faker::Lorem.sentence }
             ])
@@ -104,17 +106,20 @@ module QA
             api_client: api_client,
             project: project,
             description: Faker::Lorem.sentence,
+            source_branch: unprotected_branch,
             target_new_branch: false,
             file_name: Faker::File.unique.file_name,
             file_content: Faker::Lorem.sentence)
         end
       end
 
-      def go_to_pipeline_job_as(user)
+      def go_to_pipeline_job_as(user, source_branch:)
         Flow::Login.sign_in(as: user)
         project.visit!
         Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
+        Flow::Pipeline.wait_for_pipeline_to_have_status_by_source_branch(project: project,
+          source_branch: source_branch,
+          status: 'success')
         project.visit_job('job')
       end
     end
