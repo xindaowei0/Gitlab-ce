@@ -195,6 +195,7 @@ class ProjectsController < Projects::ApplicationController
   def destroy
     return access_denied! unless can?(current_user, :remove_project, @project)
 
+    return destroy_immediately unless ::ContainerRegistry::GitlabApiClient.supports_gitlab_api?
     return destroy_immediately unless @project.adjourned_deletion_configured?
     return destroy_immediately if @project.marked_for_deletion_at? && params[:permanently_delete].present?
 

@@ -1195,6 +1195,28 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       expect(flash[:alert]).to include(message)
     end
 
+    context 'when Container Registry is enabled' do
+      before do
+        stub_container_registry_config(enabled: true)
+      end
+
+      context 'when the Container Registry GitlabAPI is not supported' do
+        before do
+          allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
+        end
+
+        include_examples 'deletes project right away'
+      end
+
+      context 'when the Container Registry GitlabAPI is supported' do
+        before do
+          allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
+        end
+
+        include_examples 'marks project for deletion'
+      end
+    end
+
     context 'when instance setting is set to 0 days' do
       it 'deletes project right away' do
         stub_application_setting(deletion_adjourned_period: 0)
