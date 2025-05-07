@@ -6566,7 +6566,13 @@ RSpec.describe User, feature_category: :user_profile do
         create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
         create(:merge_request, source_project: archived_project, author: user, assignees: [user])
 
-        expect(user.assigned_open_merge_requests_count(force: true)).to eq 1
+        mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+
+        mr.merge_request_reviewers.update_all(state: :reviewed)
+        mr2.merge_request_reviewers.update_all(state: :requested_changes)
+
+        expect(user.assigned_open_merge_requests_count(force: true)).to eq 3
       end
     end
   end
@@ -6595,14 +6601,14 @@ RSpec.describe User, feature_category: :user_profile do
         archived_project = create(:project, :public, :archived)
 
         mr = create(:merge_request, source_project: project, author: user, reviewers: [user])
-        mr2 = create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user], reviewers: create_list(:user, 2))
+        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, reviewers: [user])
         create(:merge_request, :closed, source_project: project, author: user, reviewers: [user])
         create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
 
         mr.merge_request_reviewers.update_all(state: :unreviewed)
         mr2.merge_request_reviewers.update_all(state: :requested_changes)
 
-        expect(user.review_requested_open_merge_requests_count(force: true)).to eq 2
+        expect(user.review_requested_open_merge_requests_count(force: true)).to eq 1
       end
     end
   end

@@ -2182,20 +2182,27 @@ class User < ApplicationRecord
 
   def assigned_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      params = { assignee_id: id, state: 'opened', non_archived: true }
-      params[:reviewer_id] = 'none' if merge_request_dashboard_enabled?
+      draft_params = { assignee_id: id, state: 'opened', non_archived: true }
+      draft_params[:or] = { reviewer_wildcard: 'none', only_reviewer_username: ::Users::Internal.duo_code_review_bot.username } if merge_request_dashboard_enabled?
 
-      MergeRequestsFinder.new(self, params).execute.count
+      draft_count = MergeRequestsFinder.new(self, draft_params).execute.count
+
+      if merge_request_dashboard_enabled?
+        active_count = MergeRequestsFinder.new(self, { assignee_id: id, state: 'opened', non_archived: true, review_states: %w[reviewed requested_changes], ignored_reviewer_username: ::Users::Internal.duo_code_review_bot.username }).execute.count
+
+        draft_count + active_count
+      else
+        draft_count
+      end
     end
   end
 
   def review_requested_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      if merge_request_dashboard_enabled?
-        MergeRequestsFinder.new(self, assigned_user_id: id, reviewer_review_states: %w[unreviewed unapproved review_started], assigned_review_states: %w[requested_changes reviewed], state: 'opened', non_archived: true).execute.count
-      else
-        MergeRequestsFinder.new(self, reviewer_id: id, state: 'opened', non_archived: true).execute.count
-      end
+      params = { reviewer_id: id, state: 'opened', non_archived: true }
+      params[:review_states] = %w[unapproved unreviewed review_started] if merge_request_dashboard_enabled?
+
+      MergeRequestsFinder.new(self, params).execute.count
     end
   end
 
