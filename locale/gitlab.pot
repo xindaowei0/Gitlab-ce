@@ -2944,7 +2944,13 @@ msgstr ""
 msgid "AccessDropdown|Users"
 msgstr ""
 
+msgid "AccessTokens|Access token expiration"
+msgstr ""
+
 msgid "AccessTokens|Access token limit reached"
+msgstr ""
+
+msgid "AccessTokens|Access token prefix"
 msgstr ""
 
 msgid "AccessTokens|Access tokens"
@@ -3022,6 +3028,12 @@ msgstr ""
 msgid "AccessTokens|Description"
 msgstr ""
 
+msgid "AccessTokens|Disable access tokens"
+msgstr ""
+
+msgid "AccessTokens|Disable personal, group, project and impersonation tokens. Does not affect personal access tokens for service accounts."
+msgstr ""
+
 msgid "AccessTokens|Enable DPoP"
 msgstr ""
 
@@ -3071,6 +3083,12 @@ msgid "AccessTokens|For example, the application using the token or the purpose 
 msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
+msgstr ""
+
+msgid "AccessTokens|Forces new personal access tokens for service accounts to require an expiration date. Does not affect existing token expiration dates. %{link_start}How does this affect expiration dates?%{link_end}"
+msgstr ""
+
+msgid "AccessTokens|Forces new personal access tokens to require an expiration date. Does not affect existing token expiration dates or personal access tokens for service accounts. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
 msgstr ""
 
 msgid "AccessTokens|Grant access to download Service Ping payload via API when authenticated as an admin user."
@@ -3126,6 +3144,9 @@ msgstr ""
 msgid "AccessTokens|Incoming email token"
 msgstr ""
 
+msgid "AccessTokens|Instance token prefix"
+msgstr ""
+
 msgid "AccessTokens|It cannot be used to access any other data."
 msgstr ""
 
@@ -3159,10 +3180,10 @@ msgstr ""
 msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
-msgid "AccessTokens|Personal / project / group access token expiration"
+msgid "AccessTokens|Personal access tokens"
 msgstr ""
 
-msgid "AccessTokens|Personal access tokens"
+msgid "AccessTokens|Require expiration date for service accounts"
 msgstr ""
 
 msgid "AccessTokens|Revoke"
@@ -3253,9 +3274,6 @@ msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
-msgstr ""
-
-msgid "AccessTokens|When enabled, a user will be required to enter in an expiration date when creating an access token. Changes will not affect existing token expiration dates. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
 msgstr ""
 
 msgid "AccessTokens|You can also use personal access tokens to authenticate against Git over HTTP."
@@ -22577,9 +22595,6 @@ msgstr ""
 msgid "Disable password authentication for users with an SSO identity"
 msgstr ""
 
-msgid "Disable personal access tokens"
-msgstr ""
-
 msgid "Disable two-factor authentication"
 msgstr ""
 
@@ -32536,9 +32551,6 @@ msgid "Instance overview"
 msgstr ""
 
 msgid "Instance runners help link"
-msgstr ""
-
-msgid "Instance token prefix"
 msgstr ""
 
 msgid "Insufficient permission to modify user organizations"
@@ -44101,9 +44113,6 @@ msgid "Personal access token"
 msgstr ""
 
 msgid "Personal access token is required."
-msgstr ""
-
-msgid "Personal access token prefix"
 msgstr ""
 
 msgid "Personal access tokens"
@@ -56605,9 +56614,6 @@ msgid "Service account creation"
 msgstr ""
 
 msgid "Service account generated successfully"
-msgstr ""
-
-msgid "Service account token expiration"
 msgstr ""
 
 msgid "Service account was successfully updated."
