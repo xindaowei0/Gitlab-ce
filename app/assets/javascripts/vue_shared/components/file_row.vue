@@ -82,6 +82,7 @@ export default {
     },
     clickFile() {
       // Manual Action if a tree is selected/opened
+      if (this.isTree) this.$emit('clickTree', this.file.path);
       if (this.isTree && this.hasUrlAtCurrentRoute()) {
         this.toggleTreeOpen(this.file.path);
       }

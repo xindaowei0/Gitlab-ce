@@ -89,7 +89,7 @@ if (viewBlobEl) {
     ...dataset
   } = viewBlobEl.dataset;
   const router = createRouter(projectPath, originalBranch);
-  initFileTreeBrowser(router);
+  initFileTreeBrowser(router, { projectPath, ref: originalBranch });
 
   initHeaderApp({ router, isBlobView: true });
 

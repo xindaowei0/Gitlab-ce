@@ -48,7 +48,7 @@ export default function setupVueRepositoryList() {
     targetBranch,
   } = dataset;
   const router = createRouter(projectPath, escapedRef);
-  initFileTreeBrowser(router);
+  initFileTreeBrowser(router, { projectPath, ref });
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: commitsQuery,
