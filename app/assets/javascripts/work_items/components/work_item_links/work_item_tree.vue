@@ -1,5 +1,5 @@
 <script>
-import { GlAlert } from '@gitlab/ui';
+import { GlAlert, GlButton } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
@@ -16,6 +16,7 @@ import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
   NAME_TO_TEXT_LOWERCASE_MAP,
   NAME_TO_TEXT_MAP,
+  STATE_OPEN,
 } from '../../constants';
 import {
   findHierarchyWidget,
@@ -28,7 +29,6 @@ import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
-import WorkItemToggleClosedItems from '../shared/work_item_toggle_closed_items.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
@@ -46,7 +46,7 @@ export default {
     WorkItemMoreActions,
     WorkItemRolledUpData,
     WorkItemRolledUpCount,
-    WorkItemToggleClosedItems,
+    GlButton,
   },
   inject: ['hasSubepicsFeature'],
   provide() {
@@ -149,6 +149,7 @@ export default {
           id: this.workItemId,
           pageSize: getDefaultHierarchyChildrenCount(),
           endCursor: '',
+          state: this.state,
         };
       },
       skip() {
@@ -269,12 +270,7 @@ export default {
       return this.displayableChildrenCount === 0;
     },
     showClosedItemsButton() {
-      if (this.hasNextPage) return false;
-
       return !this.showClosed && this.children?.length > this.displayableChildrenCount;
-    },
-    closedChildrenCount() {
-      return Math.max(0, this.children.length - this.displayableChildrenCount);
     },
     toggleClosedItemsClasses() {
       return {
@@ -305,6 +301,7 @@ export default {
   mounted() {
     this.showLabels = getToggleFromLocalStorage(this.showLabelsLocalStorageKey);
     this.showClosed = getToggleFromLocalStorage(this.showClosedLocalStorageKey);
+    this.state = !this.showClosed ? { state: STATE_OPEN } : {};
   },
   methods: {
     genericActionItems(workItemType) {
@@ -340,6 +337,8 @@ export default {
     },
     toggleShowClosed() {
       this.showClosed = !this.showClosed;
+      this.state = !this.showClosed ? { state: STATE_OPEN } : {};
+
       saveToggleToLocalStorage(this.showClosedLocalStorageKey, this.showClosed);
     },
     async fetchNextPage() {
@@ -510,14 +509,15 @@ export default {
         {{ $options.i18n.noChildItemsOpen }}
       </div>
 
-      <div>
-        <work-item-toggle-closed-items
+      <div :class="toggleClosedItemsClasses">
+        <gl-button
           v-if="showClosedItemsButton"
-          :class="toggleClosedItemsClasses"
-          data-testid="work-item-show-closed"
-          :number-of-closed-items="closedChildrenCount"
-          @show-closed="toggleShowClosed"
-        />
+          category="tertiary"
+          variant="confirm"
+          @click="toggleShowClosed"
+        >
+          {{ __('Show closed items') }}
+        </gl-button>
       </div>
     </template>
   </crud-component>

@@ -42,7 +42,7 @@ fragment WorkItemHierarchy on WorkItem {
       parent {
         id
       }
-      children(first: $pageSize, after: $endCursor) {
+      children(first: $pageSize, after: $endCursor, state: $state) {
         pageInfo {
           ...PageInfo
         }

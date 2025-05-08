@@ -24,7 +24,6 @@ import {
 } from '../../constants';
 
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
-import WorkItemToggleClosedItems from '../shared/work_item_toggle_closed_items.vue';
 import WorkItemRelationshipList from './work_item_relationship_list.vue';
 import WorkItemAddRelationshipForm from './work_item_add_relationship_form.vue';
 
@@ -38,7 +37,6 @@ export default {
     WorkItemRelationshipList,
     WorkItemAddRelationshipForm,
     WorkItemMoreActions,
-    WorkItemToggleClosedItems,
   },
   provide() {
     return {
@@ -166,9 +164,6 @@ export default {
     },
     hasAllLinkedItemsHidden() {
       return this.displayableLinksCount === 0;
-    },
-    closedItemsCount() {
-      return Math.max(0, this.linkedWorkItemsCount - this.displayableLinksCount);
     },
     countBadgeAriaLabel() {
       const message = sprintf(
@@ -467,15 +462,15 @@ export default {
       >
         {{ $options.i18n.noLinkedItemsOpen }}
       </div>
-
-      <div>
-        <work-item-toggle-closed-items
+      <div :class="toggleClosedItemsClasses">
+        <gl-button
           v-if="showClosedItemsButton"
-          :class="toggleClosedItemsClasses"
-          data-testid="work-item-show-closed"
-          :number-of-closed-items="closedItemsCount"
-          @show-closed="toggleShowClosed"
-        />
+          category="tertiary"
+          variant="confirm"
+          @click="toggleShowClosed"
+        >
+          {{ __('Show closed items') }}
+        </gl-button>
       </div>
     </template>
   </crud-component>

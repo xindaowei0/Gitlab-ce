@@ -37116,6 +37116,9 @@ msgstr ""
 msgid "Maximum number of requests per minute for each raw path (default is 300). Set to 0 to disable throttling."
 msgstr ""
 
+msgid "Maximum number of schedule rules per scan execution policy"
+msgstr ""
+
 msgid "Maximum number of stages per value stream exceeded"
 msgstr ""
 
@@ -57498,9 +57501,6 @@ msgstr ""
 msgid "Should you ever lose your phone or access to your one time password secret, each of these recovery codes can be used one time each to regain access to your account. Please save them in a safe place, or you %{boldStart}will%{boldEnd} lose access to your account."
 msgstr ""
 
-msgid "Show %{count} closed %{itemText}"
-msgstr ""
-
 msgid "Show Pipeline ID"
 msgstr ""
 
@@ -57541,6 +57541,9 @@ msgid "Show changes"
 msgstr ""
 
 msgid "Show closed epics"
+msgstr ""
+
+msgid "Show closed items"
 msgstr ""
 
 msgid "Show code in global search results"
@@ -72380,9 +72383,7 @@ msgid "it's not allowed to add this type of parent item"
 msgstr ""
 
 msgid "item"
-msgid_plural "items"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "key result"
 msgstr ""
