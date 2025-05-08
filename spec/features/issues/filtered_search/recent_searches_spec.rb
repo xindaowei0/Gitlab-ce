@@ -16,7 +16,8 @@ RSpec.describe 'Recent searches', :js, feature_category: :team_planning do
     # TODO: When removing the feature flag,
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(work_item_planning_view_for_groups: false)
+    stub_feature_flags(work_item_planning_view_for_projects: false)
 
     # Visit any fast-loading page so we can clear local storage without a DOM exception
     visit '/404'

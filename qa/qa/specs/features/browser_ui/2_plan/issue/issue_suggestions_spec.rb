@@ -18,6 +18,7 @@ module QA
         page_type = work_item_enabled ? Page::Project::WorkItem::New : Page::Project::Issue::New
 
         page_type.perform do |new_page|
+          new_page.select_type("Issue") if work_item_enabled
           new_page.fill_title("issue")
           expect(new_page).to have_content(issue_title)
 

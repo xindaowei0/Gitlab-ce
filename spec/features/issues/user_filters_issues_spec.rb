@@ -10,7 +10,8 @@ RSpec.describe 'User filters issues', :js, feature_category: :team_planning do
     # TODO: When removing the feature flag,
     # we won't need these tests for issues, since we'll be using
     # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(work_item_planning_view_for_groups: false)
+    stub_feature_flags(work_item_planning_view_for_projects: false)
 
     %w[foobar barbaz].each do |title|
       create(

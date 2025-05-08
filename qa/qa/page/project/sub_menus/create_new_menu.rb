@@ -17,7 +17,12 @@ module QA
 
           def go_to_new_issue
             within_new_item_menu do
-              click_element(:create_menu_item, create_menu_item: 'new_issue')
+              if has_element?(:create_menu_item, create_menu_item: 'new_work_item')
+                click_element(:create_menu_item, create_menu_item: 'new_work_item')
+                click_element("new-work-item-modal-link")
+              else
+                click_element(:create_menu_item, create_menu_item: 'new_issue')
+              end
             end
           end
 

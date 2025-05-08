@@ -48,10 +48,11 @@ RSpec.describe 'Work Items', feature_category: :team_planning do
       end
     end
 
-    context 'when the work_item_planning_view feature flag is disabled' do
+    context 'when the work_item_planning_view_for_groups feature flag is disabled' do
       before do
         sign_in(current_user)
-        stub_feature_flags(work_item_planning_view: false)
+        stub_feature_flags(work_item_planning_view_for_groups: false)
+        stub_feature_flags(work_item_planning_view_for_projects: false)
       end
 
       it 'returns not found' do
@@ -64,7 +65,8 @@ RSpec.describe 'Work Items', feature_category: :team_planning do
     context 'for work_items_client_side_boards feature flag' do
       before do
         sign_in(current_user)
-        stub_feature_flags(work_items_client_side_boards: current_user, work_item_planning_view: true)
+        stub_feature_flags(work_items_client_side_boards: current_user, work_item_planning_view_for_groups: true,
+          work_item_planning_view_for_projects: true)
       end
 
       it 'provides the feature flag set to true' do
@@ -76,7 +78,7 @@ RSpec.describe 'Work Items', feature_category: :team_planning do
 
       context 'when disabled' do
         before do
-          stub_feature_flags(work_items_client_side_boards: false, work_item_planning_view: true)
+          stub_feature_flags(work_items_client_side_boards: false, work_item_planning_view_for_groups: true)
         end
 
         it 'provides the feature flag set to false' do

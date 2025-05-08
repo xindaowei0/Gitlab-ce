@@ -92,9 +92,10 @@ RSpec.describe Projects::IssuesController, feature_category: :team_planning do
       end
     end
 
-    context 'when work_item_planning_view: false' do
+    context 'when work_item_planning_view_for_groups: false' do
       before do
-        stub_feature_flags(work_item_planning_view: false)
+        stub_feature_flags(work_item_planning_view_for_groups: false)
+        stub_feature_flags(work_item_planning_view_for_projects: false)
       end
 
       it 'renders the page' do

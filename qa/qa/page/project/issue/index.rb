@@ -102,7 +102,7 @@ module QA
           end
 
           def work_item_enabled?
-            has_element?('work-item-overview')
+            has_element?('work-item-router-view')
           end
         end
       end

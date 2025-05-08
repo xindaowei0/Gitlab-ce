@@ -43,9 +43,10 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
           expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
         end
 
-        context 'when work_item_planning_view: false' do
+        context 'when work_item_planning_view_for_groups: false' do
           before do
-            stub_feature_flags(work_item_planning_view: false)
+            stub_feature_flags(work_item_planning_view_for_groups: false)
+            stub_feature_flags(work_item_planning_view_for_projects: false)
           end
 
           it 'renders the "index" template' do
@@ -95,9 +96,10 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
       end
 
-      context 'when work_item_planning_view: false' do
+      context 'when work_item_planning_view_for_groups: false' do
         before do
-          stub_feature_flags(work_item_planning_view: false)
+          stub_feature_flags(work_item_planning_view_for_groups: false)
+          stub_feature_flags(work_item_planning_view_for_projects: false)
         end
 
         it "returns index" do

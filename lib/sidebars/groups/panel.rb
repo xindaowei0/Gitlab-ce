@@ -9,7 +9,7 @@ module Sidebars
 
         add_menu(Sidebars::Groups::Menus::GroupInformationMenu.new(context))
 
-        if ::Feature.enabled?(:work_item_planning_view, context.group)
+        if ::Feature.enabled?(:work_item_planning_view_for_groups, context.group)
           add_menu(Sidebars::Groups::Menus::WorkItemsMenu.new(context))
         else
           add_menu(Sidebars::Groups::Menus::IssuesMenu.new(context))

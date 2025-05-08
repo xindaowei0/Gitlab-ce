@@ -17,7 +17,7 @@ class Projects::WorkItemsController < Projects::ApplicationController
     push_force_frontend_feature_flag(:continue_indented_text, !!project&.continue_indented_text_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
     push_frontend_feature_flag(:namespace_level_work_items, project&.group)
-    push_frontend_feature_flag(:work_item_planning_view, project&.group)
+    push_frontend_feature_flag(:work_item_planning_view_for_projects, project&.group)
   end
 
   feature_category :team_planning
@@ -38,7 +38,7 @@ class Projects::WorkItemsController < Projects::ApplicationController
   end
 
   def index
-    not_found unless ::Feature.enabled?(:work_item_planning_view, project&.group, type: :wip)
+    not_found unless ::Feature.enabled?(:work_item_planning_view_for_projects, project&.group, type: :wip)
   end
 
   def show

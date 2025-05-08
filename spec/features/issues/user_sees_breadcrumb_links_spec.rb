@@ -11,7 +11,8 @@ RSpec.describe 'New issue breadcrumb', :js, feature_category: :team_planning do
     # TODO: When removing the feature flag,
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(work_item_planning_view_for_groups: false)
+    stub_feature_flags(work_item_planning_view_for_projects: false)
 
     sign_in(user)
     visit(new_project_issue_path(project))

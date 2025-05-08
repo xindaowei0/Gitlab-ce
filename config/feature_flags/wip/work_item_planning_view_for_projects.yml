@@ -1,0 +1,10 @@
+---
+name: work_item_planning_view_for_projects
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/537389
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189661
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/538801
+milestone: '18.0'
+group: group::product planning
+type: wip
+default_enabled: false

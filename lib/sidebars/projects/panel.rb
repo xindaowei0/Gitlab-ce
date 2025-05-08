@@ -21,7 +21,7 @@ module Sidebars
         add_menu(Sidebars::Projects::Menus::ProjectInformationMenu.new(context))
         add_menu(Sidebars::Projects::Menus::RepositoryMenu.new(context))
 
-        if ::Feature.enabled?(:work_item_planning_view, context.project.group)
+        if ::Feature.enabled?(:work_item_planning_view_for_projects, context.project.group)
           add_menu(Sidebars::Projects::Menus::WorkItemsMenu.new(context))
         else
           add_menu(Sidebars::Projects::Menus::IssuesMenu.new(context))
