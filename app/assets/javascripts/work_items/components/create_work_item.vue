@@ -10,21 +10,19 @@ import {
   GlSprintf,
   GlIcon,
 } from '@gitlab/ui';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { fetchPolicies } from '~/lib/graphql';
 import { s__, sprintf } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
 import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
-import WorkItemDates from 'ee_else_ce/work_items/components/work_item_dates.vue';
 import {
   getDisplayReference,
   getNewWorkItemAutoSaveKey,
@@ -33,9 +31,8 @@ import {
 import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_ERROR_CREATING,
+  sprintfWorkItem,
   i18n,
-  NAME_TO_TEXT_LOWERCASE_MAP,
-  NAME_TO_TEXT_MAP,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
   NEW_WORK_ITEM_IID,
@@ -52,13 +49,11 @@ import {
   WIDGET_TYPE_MILESTONE,
   DEFAULT_EPIC_COLORS,
   WIDGET_TYPE_HIERARCHY,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WIDGET_TYPE_CUSTOM_FIELDS,
-  CUSTOM_FIELDS_TYPE_NUMBER,
-  CUSTOM_FIELDS_TYPE_TEXT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WIDGET_TYPE_STATUS,
+  WORK_ITEM_TYPE_NAME_LOWERCASE_MAP,
+  WORK_ITEM_TYPE_NAME_MAP,
+  WORK_ITEM_TYPE_VALUE_MAP,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -73,6 +68,7 @@ import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemParent from './work_item_parent.vue';
 import WorkItemLoading from './work_item_loading.vue';
 import WorkItemCrmContacts from './work_item_crm_contacts.vue';
+import WorkItemDueDates from './work_item_due_dates.vue';
 
 export default {
   components: {
@@ -95,17 +91,13 @@ export default {
     WorkItemProjectsListbox,
     TitleSuggestions,
     WorkItemParent,
-    WorkItemDates,
+    WorkItemDueDates,
     WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
     WorkItemHealthStatus: () =>
       import('ee_component/work_items/components/work_item_health_status.vue'),
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
-    WorkItemCustomFields: () =>
-      import('ee_component/work_items/components/work_item_custom_fields.vue'),
-    WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
   },
-  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'groupPath'],
   i18n: {
     suggestionTitle: s__('WorkItem|Similar items'),
@@ -158,7 +150,7 @@ export default {
       required: false,
       default: '',
     },
-    preselectedWorkItemType: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: null,
@@ -179,23 +171,13 @@ export default {
       required: false,
       default: false,
     },
-    isModal: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
       isTitleValid: true,
+      workItemTitle: this.title || '',
       isConfidential: false,
       isRelatedToItem: true,
-      localTitle: this.title || '',
       error: null,
       workItemTypes: [],
       selectedProjectFullPath: this.initialSelectedProject(),
@@ -208,7 +190,6 @@ export default {
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
       vulnerabilityId: getParameterByName('vulnerability_id'),
       numberOfDiscussionsResolved: '',
-      selectedParentMilestone: null,
     };
   },
   apollo: {
@@ -225,6 +206,11 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
+        const title = data?.workspace?.workItem?.title;
+
+        if (this.isTitleFilled(title)) {
+          this.updateTitle(title);
+        }
         return data?.workspace?.workItem ?? {};
       },
       result() {
@@ -238,9 +224,12 @@ export default {
       query() {
         return namespaceWorkItemTypesQuery;
       },
+      fetchPolicy() {
+        return this.workItemTypeName ? fetchPolicies.CACHE_ONLY : fetchPolicies.CACHE_FIRST;
+      },
       variables() {
         return {
-          fullPath: this.selectedProjectFullPath,
+          fullPath: this.fullPath,
         };
       },
       update(data) {
@@ -269,7 +258,7 @@ export default {
 
         for await (const workItemType of this.workItemTypes) {
           await setNewWorkItemCache(
-            this.selectedProjectFullPath,
+            this.fullPath,
             workItemType?.widgetDefinitions,
             workItemType.name,
             workItemType.id,
@@ -280,7 +269,7 @@ export default {
         }
 
         const selectedWorkItemType = this.workItemTypes?.find(
-          (workItemType) => workItemType.name === this.preselectedWorkItemType,
+          (workItemType) => WORK_ITEM_TYPE_VALUE_MAP[workItemType.name] === this.workItemTypeName,
         );
 
         if (selectedWorkItemType) {
@@ -298,7 +287,7 @@ export default {
   },
   computed: {
     newWorkItemPath() {
-      return newWorkItemFullPath(this.selectedProjectFullPath, this.selectedWorkItemTypeName);
+      return newWorkItemFullPath(this.fullPath, this.selectedWorkItemTypeName);
     },
     isLoading() {
       return (
@@ -306,16 +295,16 @@ export default {
       );
     },
     skipWorkItemQuery() {
-      return !this.selectedProjectFullPath || !this.selectedWorkItemTypeName;
+      return !this.fullPath || !this.selectedWorkItemTypeName;
     },
     hasWidgets() {
       return this.workItem?.widgets?.length > 0;
     },
     relatedItemReference() {
-      return getDisplayReference(this.selectedProjectFullPath, this.relatedItem.reference);
+      return getDisplayReference(this.fullPath, this.relatedItem.reference);
     },
     relatedItemType() {
-      return NAME_TO_TEXT_LOWERCASE_MAP[this.relatedItem?.type];
+      return WORK_ITEM_TYPE_NAME_LOWERCASE_MAP[this.relatedItem?.type];
     },
     workItemAssignees() {
       return findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem);
@@ -347,16 +336,8 @@ export default {
       // detail view instead. Since the legacy view doesn't support setting a parent
       // we need to hide this attribute here until the migration has been finished.
       // https://gitlab.com/gitlab-org/gitlab/-/issues/502823
-      if (this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_INCIDENT) {
+      if (this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_INCIDENT) {
         return false;
-      }
-
-      // Hide Parent widget on Epic or Issue creation according to license permissions
-      if (
-        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_ISSUE ||
-        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC
-      ) {
-        if (!this.validateAllowedParentTypes(this.selectedWorkItemTypeName).length) return false;
       }
 
       return Boolean(this.workItemHierarchy);
@@ -375,7 +356,7 @@ export default {
 
       return workItemTypes.map((workItemType) => ({
         value: workItemType.id,
-        text: NAME_TO_TEXT_MAP[workItemType.name],
+        text: WORK_ITEM_TYPE_NAME_MAP[workItemType.name],
       }));
     },
     selectedWorkItemType() {
@@ -387,38 +368,38 @@ export default {
     selectedWorkItemTypeIconName() {
       return this.selectedWorkItemType?.iconName;
     },
+    selectedWorkItemTypeEnum() {
+      return WORK_ITEM_TYPE_VALUE_MAP[this.selectedWorkItemTypeName];
+    },
     formOptions() {
       const options = [...this.workItemTypesForSelect];
-      if (!this.preselectedWorkItemType) {
+      if (!this.workItemTypeName) {
         options.unshift({ value: null, text: s__('WorkItem|Select type') });
       }
       return options;
     },
     createErrorText() {
-      return sprintf(I18N_WORK_ITEM_ERROR_CREATING, {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(I18N_WORK_ITEM_ERROR_CREATING, this.selectedWorkItemTypeName);
     },
     createWorkItemText() {
-      return sprintf(s__('WorkItem|Create %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(s__('WorkItem|Create %{workItemType}'), this.selectedWorkItemTypeName);
     },
     makeConfidentialText() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
           'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role',
         ),
-        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName] },
+        this.selectedWorkItemTypeName,
       );
     },
     titleText() {
-      return sprintf(s__('WorkItem|New %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(s__('WorkItem|New %{workItemType}'), this.selectedWorkItemTypeName);
     },
     canUpdate() {
       return this.workItem?.userPermissions?.updateWorkItem;
+    },
+    workItemType() {
+      return this.workItem?.workItemType?.name;
     },
     workItemParticipantNodes() {
       return this.workItemParticipants?.participants?.nodes ?? [];
@@ -439,7 +420,7 @@ export default {
       return weightWidget?.weight ?? null;
     },
     workItemMilestoneId() {
-      return this.workItemMilestone?.milestone?.id || this.selectedParentMilestone?.id || null;
+      return this.workItemMilestone?.milestone?.id || null;
     },
     workItemCrmContactIds() {
       return this.workItemCrmContacts?.contacts?.nodes?.map((item) => item.id) || [];
@@ -455,8 +436,8 @@ export default {
       const healthStatusWidget = findWidget(WIDGET_TYPE_HEALTH_STATUS, this.workItem);
       return healthStatusWidget?.healthStatus || null;
     },
-    workItemTitle() {
-      return this.localTitle || this.workItem?.title || this.title;
+    workItemAuthor() {
+      return this.workItem?.author;
     },
     workItemDescription() {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
@@ -471,14 +452,8 @@ export default {
     workItemId() {
       return this.workItem?.id;
     },
-    workItemStatus() {
-      return findWidget(WIDGET_TYPE_STATUS, this.workItem);
-    },
     workItemIid() {
       return this.workItem?.iid;
-    },
-    workItemStatusId() {
-      return this.workItemStatus?.status?.id;
     },
     shouldIncludeRelatedItem() {
       return (
@@ -499,18 +474,13 @@ export default {
           ? this.$options.i18n.resolveOneThreadText
           : this.$options.i18n.resolveAllThreadsText;
       return sprintf(warning, {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
+        workItemType: this.selectedWorkItemTypeName,
       });
     },
     isFormFilled() {
       const isTitleFilled = Boolean(this.workItemTitle.trim());
       const isDescriptionFilled = Boolean(this.workItemDescription.trim());
       const defaultColorValue = DEFAULT_EPIC_COLORS;
-      const isCustomFieldsFilled = Boolean(
-        this.workItemCustomFields?.find(
-          (field) => field.value != null || field.selectedOptions?.length > 0,
-        ),
-      );
 
       return (
         isTitleFilled ||
@@ -524,19 +494,11 @@ export default {
         Boolean(this.workItemStartDateFixed) ||
         Boolean(this.workItemDueDateIsFixed) ||
         Boolean(this.workItemStartDateIsFixed) ||
-        Boolean(this.workItemIterationId) ||
-        Boolean(this.workItemStatusId) ||
-        isCustomFieldsFilled
+        Boolean(this.workItemIterationId)
       );
     },
     shouldDatesRollup() {
-      return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC;
-    },
-    workItemCustomFields() {
-      return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
-    },
-    showWorkItemStatus() {
-      return this.workItemStatus && this.glFeatures.workItemStatusFeatureFlag;
+      return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_EPIC;
     },
   },
   watch: {
@@ -567,7 +529,6 @@ export default {
 
     this.setNumberOfDiscussionsResolved();
     addShortcutsExtension(ShortcutsWorkItems);
-    new ZenMode(); // eslint-disable-line no-new
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.handleKeydown);
@@ -584,21 +545,20 @@ export default {
         this.createWorkItem();
       }
     },
-    validateAllowedParentTypes(selectedWorkItemType) {
-      return (
-        this.workItemTypes
-          ?.find((type) => type.name === selectedWorkItemType)
-          ?.widgetDefinitions.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)
-          .allowedParentTypes?.nodes || []
-      );
+    isTitleFilled(newValue) {
+      const title = newValue ?? this.workItemTitle;
+      return Boolean(String(title).trim());
+    },
+    updateTitle(newValue) {
+      this.workItemTitle = newValue;
     },
     isWidgetSupported(widgetType) {
       const widgetDefinitions =
         this.selectedWorkItemType?.widgetDefinitions?.flatMap((i) => i.type) || [];
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
-    validate() {
-      this.isTitleValid = Boolean(String(this.workItemTitle).trim());
+    validate(newValue) {
+      this.isTitleValid = this.isTitleFilled(newValue);
     },
     setNumberOfDiscussionsResolved() {
       if (this.discussionToResolve || this.mergeRequestToResolveDiscussionsOf) {
@@ -608,7 +568,7 @@ export default {
     },
     async updateDraftData(type, value) {
       if (type === 'title') {
-        this.localTitle = value;
+        this.workItemTitle = value;
       }
 
       try {
@@ -616,8 +576,8 @@ export default {
           mutation: updateNewWorkItemMutation,
           variables: {
             input: {
-              fullPath: this.selectedProjectFullPath,
-              workItemType: this.selectedWorkItemTypeName,
+              fullPath: this.fullPath,
+              workItemType: this.selectedWorkItemTypeName || this.workItemTypeName,
               [type]: value,
             },
           },
@@ -639,7 +599,7 @@ export default {
       const workItemCreateInput = {
         title: this.workItemTitle,
         workItemTypeId: this.selectedWorkItemTypeId,
-        namespacePath: this.selectedProjectFullPath,
+        namespacePath: this.selectedProjectFullPath || this.fullPath,
         confidential: this.workItem.confidential,
         descriptionWidget: {
           description: this.workItemDescription || '',
@@ -721,12 +681,6 @@ export default {
         };
       }
 
-      if (this.isWidgetSupported(WIDGET_TYPE_STATUS)) {
-        workItemCreateInput.statusWidget = {
-          status: this.workItemStatusId,
-        };
-      }
-
       if (this.shouldIncludeRelatedItem) {
         workItemCreateInput.linkedItemsWidget = {
           workItemsIds: [this.relatedItem.id],
@@ -740,32 +694,6 @@ export default {
         workItemCreateInput.hierarchyWidget = {
           parentId: this.workItemParent?.id ?? this.parentId,
         };
-      }
-
-      if (this.isWidgetSupported(WIDGET_TYPE_CUSTOM_FIELDS)) {
-        const customFieldsMutationInput = this.workItemCustomFields?.map((field) => {
-          if (field.customField.fieldType === CUSTOM_FIELDS_TYPE_NUMBER) {
-            return {
-              customFieldId: field.customField.id,
-              numberValue: field.value,
-            };
-          }
-
-          if (field.customField.fieldType === CUSTOM_FIELDS_TYPE_TEXT) {
-            return {
-              customFieldId: field.customField.id,
-              textValue: field.value,
-            };
-          }
-
-          const selectedOptionsIds = field.selectedOptions?.map(({ id }) => id);
-          return {
-            customFieldId: field.customField.id,
-            selectedOptionIds: selectedOptionsIds,
-          };
-        });
-
-        workItemCreateInput.customFieldsWidget = customFieldsMutationInput;
       }
 
       try {
@@ -807,10 +735,8 @@ export default {
           numberOfDiscussionsResolved: this.numberOfDiscussionsResolved,
         });
 
-        const autosaveKey = getNewWorkItemAutoSaveKey(
-          this.selectedProjectFullPath,
-          this.selectedWorkItemTypeName,
-        );
+        const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
+        const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
         clearDraft(autosaveKey);
       } catch {
         this.error = this.createErrorText;
@@ -830,24 +756,19 @@ export default {
       }
     },
     handleDiscardDraft() {
-      const autosaveKey = getNewWorkItemAutoSaveKey(
-        this.selectedProjectFullPath,
-        this.selectedWorkItemTypeName,
-      );
+      const workItemTypeName = this.selectedWorkItemTypeName || this.workItemTypeName;
+      const autosaveKey = getNewWorkItemAutoSaveKey(this.fullPath, workItemTypeName);
       clearDraft(autosaveKey);
 
       const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
 
       setNewWorkItemCache(
-        this.selectedProjectFullPath,
+        this.fullPath,
         selectedWorkItemWidgets,
         this.selectedWorkItemTypeName,
         this.selectedWorkItemTypeId,
         this.selectedWorkItemTypeIconName,
       );
-    },
-    onParentMilestone(parentMilestone) {
-      this.selectedParentMilestone = parentMilestone;
     },
   },
   NEW_WORK_ITEM_IID,
@@ -857,7 +778,7 @@ export default {
 
 <template>
   <form @submit.prevent="createWorkItem">
-    <work-item-loading v-if="isLoading" class="gl-mt-5" />
+    <work-item-loading v-if="isLoading" />
     <template v-else>
       <gl-alert v-if="error" class="gl-mb-3" variant="danger" @dismiss="error = null">
         {{ error }}
@@ -873,7 +794,6 @@ export default {
             v-model="selectedProjectFullPath"
             :full-path="fullPath"
             :is-group="isGroup"
-            :current-project-name="namespaceFullName"
           />
         </gl-form-group>
 
@@ -889,7 +809,7 @@ export default {
             v-model="selectedWorkItemTypeId"
             data-testid="work-item-types-select"
             :options="formOptions"
-            @change="$emit('changeType', selectedWorkItemTypeName)"
+            @change="$emit('changeType', selectedWorkItemTypeEnum)"
           />
         </gl-form-group>
       </div>
@@ -903,7 +823,7 @@ export default {
           @updateDraft="updateDraftData('title', $event)"
         />
         <title-suggestions
-          :project-path="selectedProjectFullPath"
+          :project-path="fullPath"
           :search="workItemTitle"
           :help-text="$options.i18n.similarWorkItemHelpText"
           :title="$options.i18n.suggestionTitle"
@@ -915,12 +835,11 @@ export default {
               is-create-flow
               :autofocus="false"
               :description="description"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :show-buttons-below-field="false"
-              :hide-fullscreen-markdown-button="isModal"
-              :new-work-item-type="selectedWorkItemTypeName"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
+              :work-item-type-name="selectedWorkItemTypeName"
               @error="updateError = $event"
               @updateDraft="updateDraftData('description', $event)"
             />
@@ -966,26 +885,16 @@ export default {
             class="work-item-overview-right-sidebar gl-px-3"
             :class="{ 'is-modal': true }"
           >
-            <work-item-status
-              v-if="showWorkItemStatus"
-              class="work-item-attributes-item"
-              :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
-              :is-group="isGroup"
-              :work-item-id="workItemId"
-              :work-item-iid="workItemIid"
-              :work-item-type="selectedWorkItemTypeName"
-              @error="$emit('error', $event)"
-            />
             <work-item-assignees
               v-if="workItemAssignees"
               class="js-assignee work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :is-group="isGroup"
               :work-item-id="workItemId"
               :assignees="workItemAssignees.assignees.nodes"
               :participants="workItemParticipantNodes"
+              :work-item-author="workItemAuthor"
               :allows-multiple-assignees="workItemAssignees.allowsMultipleAssignees"
               :work-item-type="selectedWorkItemTypeName"
               :can-invite-members="workItemAssignees.canInviteMembers"
@@ -995,7 +904,7 @@ export default {
               v-if="workItemLabels"
               class="js-labels work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :is-group="isGroup"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
@@ -1005,7 +914,7 @@ export default {
             <work-item-iteration
               v-if="workItemIteration"
               class="work-item-attributes-item"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :is-group="isGroup"
               :iteration="workItemIteration.iteration"
               :can-update="canUpdate"
@@ -1018,31 +927,30 @@ export default {
               v-if="workItemMilestone"
               class="js-milestone work-item-attributes-item"
               :is-group="isGroup"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
-              :work-item-milestone="workItemMilestone.milestone || selectedParentMilestone"
+              :work-item-milestone="workItemMilestone.milestone"
               :work-item-type="selectedWorkItemTypeName"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
-              @parentMilestone="onParentMilestone"
             />
             <work-item-weight
               v-if="workItemWeight"
               class="work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :widget="workItemWeight"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type="selectedWorkItemTypeName"
               @error="$emit('error', $event)"
             />
-            <work-item-dates
+            <work-item-due-dates
               v-if="workItemStartAndDueDate"
               class="work-item-attributes-item"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :start-date="workItemStartAndDueDate.startDate"
               :due-date="workItemStartAndDueDate.dueDate"
               :is-fixed="workItemStartAndDueDate.isFixed"
@@ -1057,23 +965,14 @@ export default {
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type="selectedWorkItemTypeName"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               @error="$emit('error', $event)"
             />
             <work-item-color
               v-if="workItemColor"
               class="work-item-attributes-item"
               :work-item="workItem"
-              :full-path="selectedProjectFullPath"
-              :can-update="canUpdate"
-              @error="$emit('error', $event)"
-            />
-            <work-item-custom-fields
-              v-if="workItemCustomFields"
-              :work-item-id="workItemId"
-              :work-item-type="selectedWorkItemTypeName"
-              :custom-fields="workItemCustomFields"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />
@@ -1084,16 +983,15 @@ export default {
               :work-item-id="workItemId"
               :work-item-type="selectedWorkItemTypeName"
               :group-path="groupPath"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :parent="workItemParent"
               :is-group="isGroup"
               @error="$emit('error', $event)"
-              @parentMilestone="onParentMilestone"
             />
             <work-item-crm-contacts
               v-if="workItemCrmContacts"
               class="work-item-attributes-item"
-              :full-path="selectedProjectFullPath"
+              :full-path="fullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type="selectedWorkItemTypeName"

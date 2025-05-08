@@ -12,8 +12,8 @@ module ActiveContext
         # @return [Hash] The Opensearch query DSL
         # @example
         #   Processor.transform(ActiveContext::Query.filter(status: 'active'))
-        def self.transform(collection:, node:, user:)
-          new(collection: collection, user: user).process(node)
+        def self.transform(node)
+          new.process(node)
         end
 
         # Processes KNN query, combining with optional filter conditions
@@ -85,12 +85,13 @@ module ActiveContext
         #   #      }
         #   #    }
         def extract_knn_params(node)
-          values = knn_node_values(node)
+          knn_params = node.value
+          k = knn_params[:limit]
 
           {
-            values[:field] => {
-              k: values[:k],
-              vector: values[:vector]
+            knn_params[:target] => {
+              k: k,
+              vector: knn_params[:vector]
             }
           }
         end

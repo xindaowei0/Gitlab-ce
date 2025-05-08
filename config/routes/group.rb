@@ -12,6 +12,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       get :issues, as: :issues_group_calendar, action: :issues_calendar, constraints: ->(req) { req.format == :ics }
       get :issues, as: :issues_group
       get :merge_requests, as: :merge_requests_group
+      get :projects, as: :projects_group, to: redirect('%{id}')
       get :details, as: :details_group
       get :activity, as: :activity_group
       put :transfer, as: :transfer_group
@@ -76,9 +77,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       resource :packages_and_registries, only: [:show]
     end
 
-    resource :usage_quotas do
-      get '/', to: 'usage_quotas#root'
-    end
+    resources :usage_quotas, only: [:index]
 
     resource :variables, only: [:show, :update]
 
@@ -180,11 +179,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
 
     resources :work_items, only: [:index, :show], param: :iid
 
-    resource :import_history, only: [:show]
-
     post :preview_markdown
-
-    post '/restore' => '/groups#restore', as: :restore
   end
 
   scope(

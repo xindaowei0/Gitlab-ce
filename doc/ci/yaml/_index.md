@@ -23,12 +23,9 @@ This file is where you define the CI/CD jobs that make up your pipeline.
   [`.gitlab-ci.yml` file for `gitlab`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab-ci.yml).
 
 When you are editing your `.gitlab-ci.yml` file, you can validate it with the
-[CI Lint](lint.md) tool.
+[CI Lint](../yaml/lint.md) tool.
 
-<!--
-If you are editing content on this page, follow the instructions for documenting keywords:
-https://docs.gitlab.com/development/cicd/cicd_reference_documentation_guide/
--->
+If you are editing content on this page, follow the [instructions for documenting keywords](../../development/cicd/cicd_reference_documentation_guide.md).
 
 ## Keywords
 
@@ -36,12 +33,12 @@ A GitLab CI/CD pipeline configuration includes:
 
 - [Global keywords](#global-keywords) that configure pipeline behavior:
 
-  | Keyword                 | Description |
-  |-------------------------|:------------|
-  | [`default`](#default)   | Custom default values for job keywords. |
-  | [`include`](#include)   | Import configuration from other YAML files. |
-  | [`stages`](#stages)     | The names and order of the pipeline stages. |
-  | [`workflow`](#workflow) | Control what types of pipeline run. |
+  | Keyword                   | Description |
+  |---------------------------|:------------|
+  | [`default`](#default)     | Custom default values for job keywords. |
+  | [`include`](#include)     | Import configuration from other YAML files. |
+  | [`stages`](#stages)       | The names and order of the pipeline stages. |
+  | [`workflow`](#workflow)   | Control what types of pipeline run. |
 
 - [Header keywords](#header-keywords)
 
@@ -51,39 +48,39 @@ A GitLab CI/CD pipeline configuration includes:
 
 - [Jobs](../jobs/_index.md) configured with [job keywords](#job-keywords):
 
-  | Keyword                                       | Description |
-  |:----------------------------------------------|:------------|
-  | [`after_script`](#after_script)               | Override a set of commands that are executed after job. |
-  | [`allow_failure`](#allow_failure)             | Allow job to fail. A failed job does not cause the pipeline to fail. |
-  | [`artifacts`](#artifacts)                     | List of files and directories to attach to a job on success. |
-  | [`before_script`](#before_script)             | Override a set of commands that are executed before job. |
-  | [`cache`](#cache)                             | List of files that should be cached between subsequent runs. |
-  | [`coverage`](#coverage)                       | Code coverage settings for a given job. |
-  | [`dast_configuration`](#dast_configuration)   | Use configuration from DAST profiles on a job level. |
-  | [`dependencies`](#dependencies)               | Restrict which artifacts are passed to a specific job by providing a list of jobs to fetch artifacts from. |
-  | [`environment`](#environment)                 | Name of an environment to which the job deploys. |
-  | [`extends`](#extends)                         | Configuration entries that this job inherits from. |
-  | [`identity`](#identity)                       | Authenticate with third party services using identity federation. |
-  | [`image`](#image)                             | Use Docker images. |
-  | [`inherit`](#inherit)                         | Select which global defaults all jobs inherit. |
-  | [`interruptible`](#interruptible)             | Defines if a job can be canceled when made redundant by a newer run. |
+  | Keyword                                       | Description                                                                                                 |
+  |:----------------------------------------------|:------------------------------------------------------------------------------------------------------------|
+  | [`after_script`](#after_script)               | Override a set of commands that are executed after job.                                                     |
+  | [`allow_failure`](#allow_failure)             | Allow job to fail. A failed job does not cause the pipeline to fail.                                        |
+  | [`artifacts`](#artifacts)                     | List of files and directories to attach to a job on success.                                                |
+  | [`before_script`](#before_script)             | Override a set of commands that are executed before job.                                                    |
+  | [`cache`](#cache)                             | List of files that should be cached between subsequent runs.                                                |
+  | [`coverage`](#coverage)                       | Code coverage settings for a given job.                                                                     |
+  | [`dast_configuration`](#dast_configuration)   | Use configuration from DAST profiles on a job level.                                                        |
+  | [`dependencies`](#dependencies)               | Restrict which artifacts are passed to a specific job by providing a list of jobs to fetch artifacts from.  |
+  | [`environment`](#environment)                 | Name of an environment to which the job deploys.                                                            |
+  | [`extends`](#extends)                         | Configuration entries that this job inherits from.                                                          |
+  | [`identity`](#identity)                       | Authenticate with third party services using identity federation.                                           |
+  | [`image`](#image)                             | Use Docker images.                                                                                          |
+  | [`inherit`](#inherit)                         | Select which global defaults all jobs inherit.                                                              |
+  | [`interruptible`](#interruptible)             | Defines if a job can be canceled when made redundant by a newer run.                                        |
   | [`manual_confirmation`](#manual_confirmation) | Define a custom confirmation message for a manual job. |
-  | [`needs`](#needs)                             | Execute jobs earlier than the stage ordering. |
-  | [`pages`](#pages)                             | Upload the result of a job to use with GitLab Pages. |
-  | [`parallel`](#parallel)                       | How many instances of a job should be run in parallel. |
-  | [`release`](#release)                         | Instructs the runner to generate a [release](../../user/project/releases/_index.md) object. |
-  | [`resource_group`](#resource_group)           | Limit job concurrency. |
-  | [`retry`](#retry)                             | When and how many times a job can be auto-retried in case of a failure. |
+  | [`needs`](#needs)                             | Execute jobs earlier than the stage ordering.                                                               |
+  | [`pages`](#pages)                             | Upload the result of a job to use with GitLab Pages.                                                        |
+  | [`parallel`](#parallel)                       | How many instances of a job should be run in parallel.                                                      |
+  | [`release`](#release)                         | Instructs the runner to generate a [release](../../user/project/releases/_index.md) object.                  |
+  | [`resource_group`](#resource_group)           | Limit job concurrency.                                                                                      |
+  | [`retry`](#retry)                             | When and how many times a job can be auto-retried in case of a failure.                                     |
   | [`rules`](#rules)                             | List of conditions to evaluate and determine selected attributes of a job, and whether or not it's created. |
-  | [`script`](#script)                           | Shell script that is executed by a runner. |
-  | [`run`](#run)                                 | Run configuration that is executed by a runner. |
-  | [`secrets`](#secrets)                         | The CI/CD secrets the job needs. |
-  | [`services`](#services)                       | Use Docker services images. |
-  | [`stage`](#stage)                             | Defines a job stage. |
-  | [`tags`](#tags)                               | List of tags that are used to select a runner. |
-  | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting. |
-  | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger. |
-  | [`when`](#when)                               | When to run job. |
+  | [`script`](#script)                           | Shell script that is executed by a runner.                                                                  |
+  | [`run`](#run)                                 | Run configuration that is executed by a runner.                                                             |
+  | [`secrets`](#secrets)                         | The CI/CD secrets the job needs.                                                                            |
+  | [`services`](#services)                       | Use Docker services images.                                                                                 |
+  | [`stage`](#stage)                             | Defines a job stage.                                                                                        |
+  | [`tags`](#tags)                               | List of tags that are used to select a runner.                                                              |
+  | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting.                      |
+  | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger.                                                                      |
+  | [`when`](#when)                               | When to run job.                                                                                            |
 
 - [CI/CD variables](#variables)
 
@@ -205,7 +202,7 @@ And optionally:
     pipeline run, the new pipeline uses the changed configuration.
 - You can have up to 150 includes per pipeline by default, including [nested](includes.md#use-nested-includes). Additionally:
   - In [GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/207270) users on GitLab Self-Managed can
-    change the [maximum includes](../../administration/settings/continuous_integration.md#set-maximum-includes) value.
+    change the [maximum includes](../../administration/settings/continuous_integration.md#maximum-includes) value.
   - In [GitLab 15.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/367150) you can have up to 150 includes.
     In nested includes, the same file can be included multiple times, but duplicated includes
     count towards the limit.
@@ -440,7 +437,7 @@ In this example:
 
 **Related topics**:
 
-- [Set input values when using `include`](../inputs/_index.md#for-configuration-added-with-include).
+- [Set input values when using `include`](inputs.md#set-input-values-when-using-include).
 
 #### `include:rules`
 
@@ -914,17 +911,16 @@ with `---`.
 Add a `spec` section to the header of a YAML file to configure the behavior of a pipeline
 when a configuration is added to the pipeline with the `include` keyword.
 
-Specs must be declared at the top of a configuration file, in a header section separated
-from the rest of the configuration with `---`.
-
 #### `spec:inputs`
 
-You can use `spec:inputs` to define [inputs](inputs.md) for the CI/CD configuration.
+You can use `spec:inputs` to define input parameters for the CI/CD configuration you intend to add
+to a pipeline with `include`. Use `include:inputs` to define the values to use when the pipeline runs.
+
+Use the inputs to customize the behavior of the configuration when included in CI/CD configuration.
 
 Use the interpolation format `$[[ inputs.input-id ]]` to reference the values outside of the header section.
-Inputs are evaluated and interpolated when the configuration is fetched during pipeline creation.
-When using `inputs`, interpolation completes before the configuration is merged
-with the contents of the `.gitlab-ci.yml` file.
+Inputs are evaluated and interpolated when the configuration is fetched during pipeline creation, but before the
+configuration is merged with the contents of the `.gitlab-ci.yml` file.
 
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
@@ -948,17 +944,15 @@ scan-website:
 **Additional details**:
 
 - Inputs are mandatory unless you use [`spec:inputs:default`](#specinputsdefault)
-  to set a default value. Avoid mandatory inputs unless you only use inputs with
-  [`include:inputs`](#includeinputs).
+  to set a default value.
 - Inputs expect strings unless you use [`spec:inputs:type`](#specinputstype) to set a
   different input type.
 - A string containing an interpolation block must not exceed 1 MB.
 - The string inside an interpolation block must not exceed 1 KB.
-- You can define input values [when running a new pipeline](../inputs/_index.md#for-a-pipeline).
 
 **Related topics**:
 
-- [Define input parameters with `spec:inputs`](../inputs/_index.md#define-input-parameters-with-specinputs).
+- [Define input parameters with `spec:inputs`](inputs.md#define-input-parameters-with-specinputs).
 
 ##### `spec:inputs:default`
 
@@ -1096,7 +1090,7 @@ in a header section.
 spec:
   inputs:
     version:
-      regex: ^v\d\.\d+(\.\d+)?$
+      regex: ^v\d\.\d+(\.\d+)$
 title: The pipeline configuration would follow...
 ---
 ```
@@ -1122,7 +1116,7 @@ in a header section.
 
 **Supported values**: Can be one of:
 
-- `array`, to accept an [array](../inputs/_index.md#array-type) of inputs.
+- `array`, to accept an [array](../yaml/inputs.md#array-type) of inputs.
 - `string`, to accept string inputs (default when not defined).
 - `number`, to only accept numeric inputs.
 - `boolean`, to only accept `true` or `false` inputs.
@@ -1325,7 +1319,7 @@ attached to the job when it [succeeds, fails, or always](#artifactswhen).
 
 The artifacts are sent to GitLab after the job finishes. They are
 available for download in the GitLab UI if the size is smaller than the
-[maximum artifact size](../../user/gitlab_com/_index.md#cicd).
+[maximum artifact size](../../user/gitlab_com/_index.md#gitlab-cicd).
 
 By default, jobs in later stages automatically download all the artifacts created
 by jobs in earlier stages. You can control artifact download behavior in jobs with
@@ -1350,13 +1344,17 @@ link outside it.
 **Supported values**:
 
 - An array of file paths, relative to the project directory.
-- You can use Wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming)) patterns and [`doublestar.Glob`](https://pkg.go.dev/github.com/bmatcuk/doublestar@v1.2.2?tab=doc#Match) patterns.
+- You can use Wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming))
+  patterns and:
+  - In [GitLab Runner 13.0 and later](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/2620),
+    [`doublestar.Glob`](https://pkg.go.dev/github.com/bmatcuk/doublestar@v1.2.2?tab=doc#Match).
+  - In GitLab Runner 12.10 and earlier, [`filepath.Match`](https://pkg.go.dev/path/filepath#Match).
 - For [GitLab Pages job](#pages):
   - In [GitLab 17.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/428018),
-    the [`pages.publish`](#pagespublish) path is automatically appended to `artifacts:paths`,
+    the [`pages:pages.publish`](#pagespagespublish) path is automatically appended to `artifacts:paths`,
     so you don't need to specify it again.
   - In [GitLab 17.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/428018),
-    when the [`pages.publish`](#pagespublish) path is not specified,
+    when the [`pages:pages.publish`](#pagespagespublish) path is not specified,
     the `public` directory is automatically appended to `artifacts:paths`.
 
 CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
@@ -1426,7 +1424,7 @@ they expire and are deleted. The `expire_in` setting does not affect:
 
 - Artifacts from the latest job, unless keeping the latest job artifacts is disabled
   [at the project level](../jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs)
-  or [instance-wide](../../administration/settings/continuous_integration.md#keep-artifacts-from-latest-successful-pipelines).
+  or [instance-wide](../../administration/settings/continuous_integration.md#keep-the-latest-artifacts-for-all-jobs-in-the-latest-successful-pipelines).
 
 After their expiry, artifacts are deleted hourly by default (using a cron job), and are not
 accessible anymore.
@@ -1458,7 +1456,7 @@ job:
 **Additional details**:
 
 - The expiration time period begins when the artifact is uploaded and stored on GitLab.
-  If the expiry time is not defined, it defaults to the [instance wide setting](../../administration/settings/continuous_integration.md#set-default-artifacts-expiration).
+  If the expiry time is not defined, it defaults to the [instance wide setting](../../administration/settings/continuous_integration.md#default-artifacts-expiration).
 - To override the expiration date and protect artifacts from being automatically deleted:
   - Select **Keep** on the job page.
   - Set the value of `expire_in` to `never`.
@@ -1467,7 +1465,7 @@ job:
   them fail with a [`could not retrieve the needed artifacts` error](../jobs/job_artifacts_troubleshooting.md#error-message-this-job-could-not-start-because-it-could-not-retrieve-the-needed-artifacts).
   Set the expiry time to be longer, or use [`dependencies`](#dependencies) in later jobs
   to ensure they don't try to fetch expired artifacts.
-- `artifacts:expire_in` doesn't affect GitLab Pages deployments. To configure Pages deployments' expiry, use [`pages.expire_in`](#pagesexpire_in).
+- `artifacts:expire_in` doesn't affect GitLab Pages deployments. To configure Pages deployments' expiry, use [`pages:pages.expire_in`](#pagespagesexpire_in).
 
 #### `artifacts:expose_as`
 
@@ -1789,8 +1787,12 @@ Use the `cache:paths` keyword to choose which files or directories to cache.
 **Supported values**:
 
 - An array of paths relative to the project directory (`$CI_PROJECT_DIR`).
-  You can use wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming)) and
-  [`doublestar.Glob`](https://pkg.go.dev/github.com/bmatcuk/doublestar@v1.2.2?tab=doc#Match) patterns.
+  You can use wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming))
+  patterns:
+  - In [GitLab Runner 13.0 and later](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/2620),
+    [`doublestar.Glob`](https://pkg.go.dev/github.com/bmatcuk/doublestar@v1.2.2?tab=doc#Match).
+  - In GitLab Runner 12.10 and earlier,
+    [`filepath.Match`](https://pkg.go.dev/path/filepath#Match).
 
 [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file) are supported.
 
@@ -1872,7 +1874,7 @@ cache-job:
 
 ##### `cache:key:files`
 
-Use the `cache:key:files` keyword to generate a new key when files matching either of the defined paths or patterns
+Use the `cache:key:files` keyword to generate a new key when one or two specific files
 change. `cache:key:files` lets you reuse some caches, and rebuild them less often,
 which speeds up subsequent pipeline runs.
 
@@ -1881,7 +1883,7 @@ which speeds up subsequent pipeline runs.
 
 **Supported values**:
 
-- An array of up to two file paths or patterns.
+- An array of one or two file paths.
 
 CI/CD variables are not supported.
 
@@ -1912,8 +1914,6 @@ use the new cache, instead of rebuilding the dependencies.
 - The cache `key` is a SHA computed from the most recent commits
   that changed each listed file.
   If neither file is changed in any commits, the fallback key is `default`.
-- Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
-  exists to increase the number of paths or patterns allowed for a cache key.
 
 ##### `cache:key:prefix`
 
@@ -2247,9 +2247,6 @@ from. The specified jobs must all be in earlier stages. You can also set a job t
 When `dependencies` is not defined in a job, all jobs in earlier stages are considered dependent
 and the job fetches all artifacts from those jobs.
 
-To fetch artifacts from a job in the same stage, you must use [`needs:artifacts`](#needsartifacts).
-You should not combine `dependencies` with `needs` in the same job.
-
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
@@ -2304,6 +2301,8 @@ the [stage](#stages) precedence.
 - The job status does not matter. If a job fails or it's a manual job that isn't triggered, no error occurs.
 - If the artifacts of a dependent job are [expired](#artifactsexpire_in) or
   [deleted](../jobs/job_artifacts.md#delete-job-log-and-artifacts), then the job fails.
+- To fetch artifacts from a job in the same stage, you must use [`needs:artifacts`](#needsartifacts).
+  You should not combine `dependencies` with `needs` in the same job.
 
 ### `environment`
 
@@ -2889,7 +2888,7 @@ test-job:
 
 {{< /history >}}
 
-Use `image:docker` to pass options to the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html) and the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/).
+Use `image:docker` to pass options to the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html)
 runner. This keyword does not work with other executor types.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
@@ -2919,50 +2918,6 @@ arm-sql-job:
 
 - `image:docker:platform` maps to the [`docker pull --platform` option](https://docs.docker.com/reference/cli/docker/image/pull/#options).
 - `image:docker:user` maps to the [`docker run --user` option](https://docs.docker.com/reference/cli/docker/container/run/#options).
-
-#### `image:kubernetes`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/38451) in GitLab 18.0. Requires GitLab Runner 17.11 or later.
-- `user` input option [introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5469) in GitLab Runner 17.11.
-- `user` input option [extended to support `uid:gid` format](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5540) in GitLab 18.0.
-
-{{< /history >}}
-
-Use `image:kubernetes` to pass options to the GitLab Runner [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/).
-This keyword does not work with other executor types.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the
-[`default` section](#default).
-
-**Supported values**:
-
-A hash of options for the Kubernetes executor, which can include:
-
-- `user`: Specify the username or UID to use when the container runs. You can also use it to set GID by using the `UID:GID` format.
-
-**Example of `image:kubernetes` with only UID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image:
-    name: super/sql:experimental
-    kubernetes:
-      user: "1001"
-```
-
-**Example of `image:kubernetes` with both UID and GID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image:
-    name: super/sql:experimental
-    kubernetes:
-      user: "1001:1001"
-```
 
 #### `image:pull_policy`
 
@@ -3205,7 +3160,7 @@ In this example, a new pipeline causes a running pipeline to cancel `step-1` and
 ### `needs`
 
 Use `needs` to execute jobs out-of-order. Relationships between jobs
-that use `needs` can be visualized as a [directed acyclic graph](needs.md).
+that use `needs` can be visualized as a [directed acyclic graph](../yaml/needs.md).
 
 You can ignore stage ordering and run some jobs without waiting for others to complete.
 Jobs in multiple stages can run concurrently.
@@ -3400,7 +3355,7 @@ build_job:
   or the group/project must have public visibility.
 - You can't use `needs:project` in the same job as [`trigger`](#trigger).
 - When using `needs:project` to download artifacts from another pipeline, the job does not wait for
-  the needed job to complete. [Using `needs` to wait for jobs to complete](needs.md)
+  the needed job to complete. [Using `needs` to wait for jobs to complete](../yaml/needs.md)
   is limited to jobs in the same pipeline. Make sure that the needed job in the other
   pipeline completes before the job that needs it tries to download the artifacts.
 - You can't download artifacts from jobs that run in [`parallel`](#parallel).
@@ -3413,8 +3368,8 @@ build_job:
 
 #### `needs:pipeline:job`
 
-A [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines) can download artifacts from a
-successfully finished job in its parent pipeline or another child pipeline in the same parent-child pipeline hierarchy.
+A [child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines) can download artifacts from a job in
+its parent pipeline or another child pipeline in the same parent-child pipeline hierarchy.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -3428,10 +3383,6 @@ successfully finished job in its parent pipeline or another child pipeline in th
 - Parent pipeline (`.gitlab-ci.yml`):
 
   ```yaml
-  stages:
-    - build
-    - test
-
   create-artifact:
     stage: build
     script: echo "sample artifact" > artifact.txt
@@ -3461,8 +3412,6 @@ In this example, the `create-artifact` job in the parent pipeline creates some a
 The `child-pipeline` job triggers a child pipeline, and passes the `CI_PIPELINE_ID`
 variable to the child pipeline as a new `PARENT_PIPELINE_ID` variable. The child pipeline
 can use that variable in `needs:pipeline` to download artifacts from the parent pipeline.
-Having the `create-artifact` and `child-pipeline` jobs in subsequent stages ensures that
-the `use-artifact` job only executes when `create-artifact` has successfully finished.
 
 **Additional details**:
 
@@ -3471,9 +3420,6 @@ the `use-artifact` job only executes when `create-artifact` has successfully fin
 - You cannot use `needs:pipeline:job` in a [trigger job](#trigger), or to fetch artifacts
   from a [multi-project pipeline](../pipelines/downstream_pipelines.md#multi-project-pipelines).
   To fetch artifacts from a multi-project pipeline use [`needs:project`](#needsproject).
-- The job listed in `needs:pipeline:job` must complete with a status of `success`
-  or the artifacts can't be fetched. [Issue 367229](https://gitlab.com/gitlab-org/gitlab/-/issues/367229)
-  proposes to allow fetching artifacts from any job with artifacts.
 
 #### `needs:optional`
 
@@ -3646,57 +3592,13 @@ uploads static content to GitLab. The content is then published as a website.
 
 You must:
 
-- Define `pages: true` to publish a directory named `public`
-- Alternatively, define [`pages.publish`](#pagespublish) if want to use a different content directory.
+- Define [`artifacts`](#artifacts) with a path to the content directory, which is
+  `public` by default.
+- Use [`pages.publish`](#pagespagespublish) if want to use a different content directory.
 
-**Keyword type**: Job keyword or Job name (deprecated). You can use it only as part of a job.
-
-**Supported Values**:
-
-- A boolean. Uses the default configuration when set to `true`
-- A hash of configuration options, see the following sections for details.
+**Keyword type**: Job name.
 
 **Example of `pages`**:
-
-```yaml
-create-pages:
-  stage: deploy
-  script:
-    - mv my-html-content public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  environment: production
-```
-
-This example renames the `my-html-content/` directory to `public/`.
-This directory is exported as an artifact and published with GitLab Pages.
-
-**Example using a configuration hash**:
-
-```yaml
-create-pages:
-  stage: deploy
-  script:
-    - echo "nothing to do here"
-  pages:  # specifies that this is a Pages job and publishes the default public directory
-    publish: my-html-content
-    expire_in: "1 week"
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  environment: production
-```
-
-This example does not move the directory, but uses the `publish` property directly.
-It also configures the pages deployment to be unpublished after a week.
-
-**Deprecated: Use `pages` as a job name**
-
-Using `pages` as a job name results in the same behavior as specifying
-the Pages property `pages: true`. This method is available for backwards compatibility,
-but might not receive all future improvements to the Pages job configuration.
-
-**Example using `pages` as a job name**:
 
 ```yaml
 pages:  # specifies that this is a Pages job and publishes the default public directory
@@ -3708,28 +3610,17 @@ pages:  # specifies that this is a Pages job and publishes the default public di
   environment: production
 ```
 
-To use `pages` as a job name without triggering a Pages deployment, set the `pages`
-property to false:
+This example renames the `my-html-content/` directory to `public/`.
+This directory is exported as an artifact and published with GitLab Pages.
 
-```yaml
-pages:
-  stage: deploy
-  script:
-    - mv my-html-content public
-  pages: false # this job will not trigger a Pages deployment
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  environment: production
-```
-
-#### `pages.publish`
+#### `pages:pages.publish`
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415821) in GitLab 16.1.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
-- [Appended](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `pages.publish` path automatically to `artifacts:paths` in GitLab 17.10.
+- [Appended](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `pages:pages.publish` path automatically to `artifacts:paths` in GitLab 17.10.
 
 {{< /history >}}
 
@@ -3746,7 +3637,7 @@ this path is automatically appended to [`artifacts:paths`](#artifactspaths).
 **Example of `pages.publish`**:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - npx @11ty/eleventy --input=path/to/eleventy/root --output=dist
@@ -3764,7 +3655,7 @@ as an artifact and published with GitLab Pages.
 It is also possible to use variables in the `pages.publish` field. For example:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - mkdir -p $CUSTOM_FOLDER/$CUSTOM_PATH
@@ -3778,9 +3669,7 @@ create-pages:
     CUSTOM_SUBFOLDER: "custom_subfolder"
 ```
 
-The publish path specified must be relative to the build root.
-
-#### `pages.path_prefix`
+#### `pages:pages.path_prefix`
 
 {{< details >}}
 
@@ -3816,7 +3705,7 @@ Leading and trailing hyphens or periods are not permitted.
 **Example of `pages.path_prefix`**:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
@@ -3826,7 +3715,7 @@ create-pages:
 
 In this example, a different pages deployment is created for each branch.
 
-#### `pages.expire_in`
+#### `pages:pages.expire_in`
 
 {{< details >}}
 
@@ -3837,8 +3726,7 @@ In this example, a different pages deployment is created for each branch.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/456478) in GitLab 17.4.
-- Support for variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/492289) in GitLab 17.11.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/456478) in GitLab 17.4
 
 {{< /history >}}
 
@@ -3853,7 +3741,7 @@ To disable this behavior, set the value to `never`.
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
 **Supported values**: The expiry time. If no unit is provided, the time is in seconds.
-Variables are also supported. Valid values include:
+Valid values include:
 
 - `'42'`
 - `42 seconds`
@@ -3864,12 +3752,11 @@ Variables are also supported. Valid values include:
 - `47 yrs 6 mos and 4d`
 - `3 weeks and 2 days`
 - `never`
-- `$DURATION`
 
-**Example of `pages.expire_in`**:
+**Example of `pages:pages.expire_in`**:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - echo "Pages accessible through ${CI_PAGES_URL}"
@@ -4002,7 +3889,7 @@ deploystacks: [vultr, processing]
           PROVIDER: [aws, gcp]
   ```
 
-  - There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using [`!reference` tags](yaml_optimization.md#reference-tags) with `parallel:matrix`.
+  - There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using [`!reference` tags](../yaml/yaml_optimization.md#reference-tags) with `parallel:matrix`.
 
 **Related topics**:
 
@@ -4200,7 +4087,7 @@ job:
   You can use CI/CD variables to define the description, but some shells
   [use different syntax](../variables/_index.md#use-cicd-variables-in-job-scripts)
   to reference variables. Similarly, some shells might require special characters
-  to be escaped. For example, backticks (`` ` ``) might need to be escaped with a backslash (` \ `).
+  to be escaped. For example, backticks (`` ` ``) might need to be escaped with a backslash (<code>&#92;</code>).
 
 #### `release:ref`
 
@@ -5105,7 +4992,7 @@ In this example, the job has two steps:
 **Additional details**:
 
 - A step can have either a `script` or a `step` key, but not both.
-- A `run` configuration cannot be used together with existing [`script`](#script), [`after_script`](#after_script) or [`before_script`](#before_script) keywords.
+- A `run` configuration cannot be used together with existing [`script`](#script) keyword.
 - Multi-line scripts can be defined using [YAML block scalar syntax](script.md#split-long-commands).
 
 ### `script`
@@ -5322,7 +5209,7 @@ job:
 
 {{< /history >}}
 
-Use `secrets:token` to explicitly select a token to use when authenticating with the external secrets provider by referencing the token's CI/CD variable.
+Use `secrets:token` to explicitly select a token to use when authenticating with Vault by referencing the token's CI/CD variable.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -5347,9 +5234,7 @@ job:
 
 **Additional details**:
 
-- When the `token` keyword is not set and there is only one token defined, the defined token will automatically be used.
-- If there is more than one token defined, you should specify which token to use by setting the `token` keyword.
-  If you do not specify which token to use, it is not possible to predict which token is used each time the job runs.
+- When the `token` keyword is not set, the first ID token is used to authenticate.
 
 ### `services`
 
@@ -5393,7 +5278,7 @@ In this example, GitLab launches two containers for the job:
 
 - A Ruby container that runs the `script` commands.
 - A PostgreSQL container. The `script` commands in the Ruby container can connect to
-  the PostgreSQL database at the `db-postgres` hostname.
+  the PostgreSQL database at the `db-postgrest` hostname.
 
 **Related topics**:
 
@@ -5441,51 +5326,6 @@ arm-sql-job:
 
 - `services:docker:platform` maps to the [`docker pull --platform` option](https://docs.docker.com/reference/cli/docker/image/pull/#options).
 - `services:docker:user` maps to the [`docker run --user` option](https://docs.docker.com/reference/cli/docker/container/run/#options).
-
-#### `services:kubernetes`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/38451) in GitLab 18.0. Requires GitLab Runner 17.11 or later.
-- `user` input option [introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5469) in GitLab Runner 17.11.
-- `user` input option [extended to support `uid:gid` format](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5540) in GitLab 18.0.
-
-{{< /history >}}
-
-Use `services:kubernetes` to pass options to the GitLab Runner [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/).
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the
-[`default` section](#default).
-
-**Supported values**:
-
-A hash of options for the Kubernetes executor, which can include:
-
-- `user`: Specify the username or UID to use when the container runs. You can also use it to set GID by using the `UID:GID` format.
-
-**Example of `services:kubernetes` with only UID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image: ruby:2.6
-  services:
-    - name: super/sql:experimental
-      kubernetes:
-        user: "1001"
-```
-
-**Example of `services:kubernetes` with both UID and GID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image: ruby:2.6
-  services:
-    - name: super/sql:experimental
-      kubernetes:
-        user: "1001:1001"
-```
 
 #### `services:pull_policy`
 
@@ -5805,26 +5645,6 @@ trigger-multi-project-pipeline:
   to authenticate with the [pipeline triggers API](../../api/pipeline_triggers.md).
   The trigger token is different than the `trigger` keyword.
 
-#### `trigger:inputs`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
-
-{{</history >}}
-
-Use `trigger:inputs` to set the [inputs](../inputs/_index.md) for a multi-project pipeline
-when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).
-
-**Example of `trigger:inputs`**:
-
-```yaml
-trigger:
-  - project: 'my-group/my-project'
-    inputs:
-      website: "My website"
-```
-
 #### `trigger:include`
 
 Use `trigger:include` to declare that a job is a "trigger job" which starts a
@@ -5833,7 +5653,7 @@ Use `trigger:include` to declare that a job is a "trigger job" which starts a
 Additionally, use:
 
 - `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
-- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
+- `trigger:include:inputs` to set the [inputs](inputs.md) when the downstream pipeline configuration
   uses [`spec:inputs`](#specinputs).
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
@@ -5853,28 +5673,6 @@ trigger-child-pipeline:
 **Related topics**:
 
 - [Child pipeline configuration examples](../pipelines/downstream_pipelines.md#trigger-a-downstream-pipeline-from-a-job-in-the-gitlab-ciyml-file).
-
-#### `trigger:include:inputs`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
-
-{{</history >}}
-
-Use `trigger:include:inputs` to set the [inputs](../inputs/_index.md) for a child pipeline
-when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).
-
-**Example of `trigger:inputs`**:
-
-```yaml
-trigger-job:
-  trigger:
-    include:
-      - local: path/to/child-pipeline.yml
-        inputs:
-          website: "My website"
-```
 
 #### `trigger:project`
 
@@ -5949,6 +5747,26 @@ successfully complete before starting.
   jobs in later stages do not start until the trigger job completes.
 - If the downstream pipeline has a failed job, but the job uses [`allow_failure: true`](#allow_failure),
   the downstream pipeline is considered successful and the trigger job shows **success**.
+
+#### `trigger:inputs`
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11 [with a flag](../../administration/feature_flags.md) named `ci_inputs_for_pipelines`. Disabled by default.
+
+{{</history >}}
+
+Use `trigger:inputs` to set the [inputs](inputs.md) when the downstream pipeline configuration
+uses [`spec:inputs`](#specinputs).
+
+**Example of `trigger:inputs`**:
+
+```yaml
+trigger:
+  - project: 'my-group/my-project'
+    inputs:
+      website: "My website"
+```
 
 #### `trigger:forward`
 
@@ -6235,7 +6053,7 @@ The description displays with [the prefilled variable name when running a pipeli
 
 **Supported values**:
 
-- A string. You can use Markdown.
+- A string.
 
 **Example of `variables:description`**:
 

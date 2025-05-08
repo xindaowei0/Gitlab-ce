@@ -21,7 +21,6 @@ module API
 
       params :group_list_params do
         use :statistics_params
-        optional :archived, type: Boolean, desc: 'Limit by archived status'
         optional :skip_groups, type: Array[Integer], coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce, desc: 'Array of group ids to exclude from list'
         optional :all_available, type: Boolean, desc: 'When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member.'
         optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values,
@@ -32,8 +31,6 @@ module API
         optional :sort, type: String, values: %w[asc desc], default: 'asc', desc: 'Sort by asc (ascending) or desc (descending)'
         optional :min_access_level, type: Integer, values: Gitlab::Access.all_values, desc: 'Minimum access level of authenticated user'
         optional :top_level_only, type: Boolean, desc: 'Only include top-level groups'
-        optional :marked_for_deletion_on, type: Date, desc: 'Return groups that are marked for deletion on this date'
-        optional :active, type: Boolean, desc: 'Limit by groups that are not archived and not marked for deletion'
         use :optional_group_list_params_ee
         use :pagination
       end
@@ -62,8 +59,7 @@ module API
         [:all_available,
           :custom_attributes,
           :owned, :min_access_level,
-          :include_parent_descendants, :search, :visibility, :archived,
-          :active, :marked_for_deletion_on]
+          :include_parent_descendants, :search, :visibility]
       end
 
       # This is a separate method so that EE can extend its behaviour, without
@@ -171,42 +167,12 @@ module API
         present paginate_with_strategies(groups), options
       end
 
-      def immediately_delete_subgroup_error(group)
-        if !group.subgroup?
-          '`permanently_remove` option is only available for subgroups.'
-        elsif !group.marked_for_deletion_on.present?
-          'Group must be marked for deletion first.'
-        elsif group.full_path != params[:full_path]
-          '`full_path` is incorrect. You must enter the complete path for the subgroup.'
-        end
-      end
-
       def delete_group(group)
-        permanently_remove = ::Gitlab::Utils.to_boolean(params[:permanently_remove])
-
-        if permanently_remove && group.adjourned_deletion?
-          error = immediately_delete_subgroup_error(group)
-
-          render_api_error!(error, 400) if error
+        destroy_conditionally!(group) do |group|
+          ::Groups::DestroyService.new(group, current_user).async_execute
         end
 
-        if permanently_remove || !group.adjourned_deletion?
-          destroy_conditionally!(group) do
-            ::Groups::DestroyService.new(group, current_user).async_execute
-          end
-
-          return accepted!
-        end
-
-        result = destroy_conditionally!(group) do |group|
-          ::Groups::MarkForDeletionService.new(group, current_user).execute
-        end
-
-        if result[:status] == :success
-          accepted!
-        else
-          render_api_error!(result[:message], 400)
-        end
+        accepted!
       end
 
       def reorder_projects_with_order_support(projects, group, order_by)
@@ -292,7 +258,7 @@ module API
         requires :name, type: String, desc: 'The name of the group'
         requires :path, type: String, desc: 'The path of the group'
         optional :parent_id, type: Integer, desc: 'The parent group id for creating nested group'
-        optional :organization_id, type: Integer, default: -> { Current.organization.id },
+        optional :organization_id, type: Integer, default: -> { Current.organization_id },
           desc: 'The organization id for the group'
 
         use :optional_params
@@ -352,56 +318,6 @@ module API
         end
       end
 
-      desc 'Archive a group' do
-        success code: 200, model: Entities::Group
-        failure [
-          { code: 403, message: 'Unauthenticated' }
-        ]
-        tags %w[groups]
-      end
-      post ':id/archive', feature_category: :groups_and_projects do
-        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
-          check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
-        end
-
-        group = find_group!(params[:id])
-        authorize!(:archive_group, group)
-
-        response = ::Namespaces::Groups::ArchiveService.new(group, current_user).execute
-
-        if response.success?
-          status 200
-          present_group_details(params, group, with_projects: params[:with_projects])
-        else
-          render_api_error!(response.message, 422)
-        end
-      end
-
-      desc 'Unarchive a group' do
-        success code: 200, model: Entities::Group
-        failure [
-          { code: 403, message: 'Unauthenticated' }
-        ]
-        tags %w[groups]
-      end
-      post ':id/unarchive', feature_category: :groups_and_projects do
-        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
-          check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
-        end
-
-        group = find_group!(params[:id])
-        authorize!(:archive_group, group)
-
-        response = ::Namespaces::Groups::UnarchiveService.new(group, current_user).execute
-
-        if response.success?
-          status 200
-          present_group_details(params, group, with_projects: params[:with_projects])
-        else
-          render_api_error!(response.message, 422)
-        end
-      end
-
       desc 'Get a single group, with containing projects.' do
         success Entities::GroupDetail
         tags %w[groups]
@@ -431,21 +347,6 @@ module API
         check_subscription! group
 
         delete_group(group)
-      end
-
-      desc 'Restore a group.'
-      post ':id/restore', feature_category: :groups_and_projects do
-        authorize! :remove_group, user_group
-        break not_found! unless user_group.adjourned_deletion?
-
-        result = ::Groups::RestoreService.new(user_group, current_user).execute
-        user_group.preload_shared_group_links
-
-        if result[:status] == :success
-          present user_group, with: ::API::Entities::GroupDetail, current_user: current_user
-        else
-          render_api_error!(result[:message], 400)
-        end
       end
 
       desc 'Get a list of shared groups this group was invited to' do

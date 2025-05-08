@@ -9,21 +9,19 @@ module Types
 
         value 'CONAN',
           value: 'conan',
-          description: 'Packages of the Conan format.'
+          experiment: { milestone: '17.6' },
+          description: 'Packages of the Conan format. ' \
+            'Available only when feature flag `packages_protected_packages_conan` is enabled.'
 
         value 'MAVEN',
           value: 'maven',
-          description: 'Packages of the Maven format.'
+          experiment: { milestone: '17.9' },
+          description: 'Packages of the Maven format. ' \
+            'Available only when feature flag `packages_protected_packages_maven` is enabled.'
 
         value 'NPM',
           value: 'npm',
           description: 'Packages of the npm format.'
-
-        value 'NUGET',
-          value: 'nuget',
-          experiment: { milestone: '18.0' },
-          description: 'Packages of the NuGet format. ' \
-            'Available only when feature flag `packages_protected_packages_nuget` is enabled.'
 
         value 'PYPI',
           value: 'pypi',

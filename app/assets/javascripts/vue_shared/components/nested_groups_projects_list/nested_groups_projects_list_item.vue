@@ -1,18 +1,19 @@
 <script>
-import { GlButton, GlLink } from '@gitlab/ui';
-import { sprintf, s__, n__ } from '~/locale';
+import { GlButton } from '@gitlab/ui';
+import { sprintf, s__ } from '~/locale';
 import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import ProjectsListItem from '../projects_list/projects_list_item.vue';
 import GroupsListItem from '../groups_list/groups_list_item.vue';
-import { LIST_ITEM_TYPE_PROJECT, MAX_CHILDREN_COUNT } from './constants';
+import NestedGroupsProjectsList from './nested_groups_projects_list.vue';
+import { LIST_ITEM_TYPE_PROJECT } from './constants';
 
 export default {
   components: {
     GlButton,
-    GlLink,
+    NestedGroupsProjectsList,
   },
   props: {
     item: {
@@ -27,15 +28,10 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    initialExpanded: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      isExpanded: this.initialExpanded,
+      isExpanded: false,
     };
   },
   computed: {
@@ -44,15 +40,6 @@ export default {
     },
     nestedItemsContainerId() {
       return `nested-items-container-${this.item.id}`;
-    },
-    nestedItemsContainerClasses() {
-      const baseClasses = ['gl-pl-6'];
-
-      if (!this.showChildren) {
-        return [...baseClasses, 'gl-hidden'];
-      }
-
-      return baseClasses;
     },
     itemProps() {
       const sharedProps = {
@@ -75,16 +62,6 @@ export default {
     showChildren() {
       return this.isExpanded && this.item.children?.length;
     },
-    hasMoreChildren() {
-      return this.item.childrenCount > MAX_CHILDREN_COUNT;
-    },
-    moreChildrenLinkText() {
-      return n__(
-        'One more item',
-        '%d more items',
-        this.item.childrenCount - this.item.children.length,
-      );
-    },
     expandButtonProps() {
       return {
         'aria-label': sprintf(s__('Groups|Show children of %{avatarLabel}'), {
@@ -98,7 +75,11 @@ export default {
       };
     },
     nestedGroupsProjectsListItems() {
-      return this.item.children;
+      if (this.showChildren) {
+        return this.item.children;
+      }
+
+      return [];
     },
   },
   methods: {
@@ -109,37 +90,23 @@ export default {
         this.$emit('load-children', this.item.id);
       }
     },
-    onRefetch() {
-      this.$emit('refetch');
-    },
   },
 };
 </script>
 
 <template>
-  <component :is="itemComponent" v-bind="itemProps" @refetch="onRefetch">
+  <component :is="itemComponent" v-bind="itemProps">
     <template v-if="item.hasChildren" #children-toggle>
       <gl-button v-bind="expandButtonProps" @click="onNestedItemsToggleClick" />
     </template>
     <template v-if="item.hasChildren" #children>
-      <!-- eslint-disable-next-line vue/no-undef-components -->
       <nested-groups-projects-list
         :id="nestedItemsContainerId"
         :items="nestedGroupsProjectsListItems"
         :timestamp-type="timestampType"
-        :initial-expanded="initialExpanded"
-        :class="nestedItemsContainerClasses"
+        class="gl-pl-6"
         @load-children="$emit('load-children', $event)"
-        @refetch="onRefetch"
-      >
-        <li v-if="hasMoreChildren" class="gl-border-b gl-py-4 gl-pl-3">
-          <div class="gl-flex gl-h-7 gl-items-center">
-            <gl-link :href="item.webUrl" data-testid="more-children-link">
-              {{ moreChildrenLinkText }}
-            </gl-link>
-          </div>
-        </li>
-      </nested-groups-projects-list>
+      />
     </template>
   </component>
 </template>

@@ -12,74 +12,24 @@ module ActiveContext
       BATCH_SIZE = 100
 
       class_methods do
-        def apply_embeddings(
-          refs:,
-          content_field: :content,
-          content_method: nil,
-          remove_content: true
-        )
-          with_batch_handling(refs) do
-            docs_to_process = refs.flat_map do |ref|
-              next [] unless ref.embedding_versions.any?
+        def bulk_embeddings(refs)
+          unless respond_to?(:embedding_content)
+            raise IndexingError, "#{self} should implement :embedding_content method"
+          end
 
-              initialize_documents!(ref, content_method, content_field)
+          refs.each_slice(BATCH_SIZE) do |batch|
+            contents = batch.map { |ref| embedding_content(ref) }
+            embeddings = ActiveContext::Embeddings.generate_embeddings(contents)
 
-              # Create a mapping of reference, document, and embedding versions for processing
-              ref.documents.map do |doc|
-                {
-                  ref: ref,
-                  doc: doc,
-                  versions: ref.embedding_versions
-                }
-              end
+            batch.each_with_index do |ref, index|
+              ref.embedding = embeddings[index]
             end
-
-            # Process documents in batches to avoid rate limits
-            docs_to_process.each_slice(BATCH_SIZE) do |batch|
-              # Group documents by their embedding version configuration
-              # This allows processing similar documents together with the same embedding model
-              version_groups = batch.group_by { |item| item[:versions].map { |v| [v[:field], v[:model]] }.sort }
-
-              version_groups.each_value do |items|
-                versions = items.first[:versions]
-                contents = items.map { |item| item[:doc][content_field] }
-
-                embeddings_by_version = generate_embeddings_for_each_version(versions, contents)
-
-                # Apply the generated embeddings back to each document
-                items.each.with_index do |item, index|
-                  versions.each do |version|
-                    item[:doc][version[:field]] = embeddings_by_version[version[:field]][index]
-                  end
-
-                  item[:doc].delete(content_field) if remove_content
-                end
-              end
-            end
-
-            refs
           end
-        end
 
-        # Initializes the documents for a reference if they don't exist
-        # and populates the content field if a content_method is provided
-        def initialize_documents!(ref, content_method, content_field)
-          return unless content_method && ref.respond_to?(content_method)
-
-          ref.documents << {} if ref.documents.empty?
-
-          ref.documents.each do |doc|
-            next if doc.key?(content_field)
-
-            doc[content_field] = ref.send(content_method) # rubocop: disable GitlabSecurity/PublicSend -- method is defined elsewhere
-          end
-        end
-
-        def generate_embeddings_for_each_version(versions, contents)
-          versions.each_with_object({}) do |version, embeddings_by_version|
-            embedding = ActiveContext::Embeddings.generate_embeddings(contents, model: version[:model])
-            embeddings_by_version[version[:field]] = embedding
-          end
+          refs
+        rescue StandardError => e
+          ::ActiveContext::Logger.exception(e)
+          refs # we will generate each embedding on the fly if bulk fails
         end
       end
     end

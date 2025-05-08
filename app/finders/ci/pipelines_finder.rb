@@ -3,8 +3,6 @@
 module Ci
   class PipelinesFinder
     include UpdatedAtFilter
-    include CreatedAtFilter
-    include PipelineRefFilterIncludingReservedRefNames
 
     attr_reader :project, :pipelines, :params, :current_user
 
@@ -37,7 +35,6 @@ module Ci
       items = by_username(items)
       items = by_yaml_errors(items)
       items = by_updated_at(items)
-      items = by_created_at(items)
       items = by_source(items)
       items = by_name(items)
 
@@ -135,11 +132,13 @@ module Ci
       end
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def by_status(items)
       return items unless Ci::HasStatus::AVAILABLE_STATUSES.include?(params[:status])
 
-      items.for_status(params[:status])
+      items.where(status: params[:status])
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def by_source(items)
       return items unless ::Ci::Pipeline.sources.key?(params[:source])
@@ -147,27 +146,36 @@ module Ci
       items.with_pipeline_source(params[:source])
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def by_ref(items)
-      return items unless params[:ref].present?
-
-      refs = ref_and_associated_reserved_refs(project, params[:ref], params[:source])
-      items.for_ref(refs)
+      if params[:ref].present?
+        items.where(ref: params[:ref])
+      else
+        items
+      end
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def by_sha(items)
-      return items unless params[:sha].present?
-
-      items.for_sha(params[:sha])
+      if params[:sha].present?
+        items.where(sha: params[:sha])
+      else
+        items
+      end
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def by_username(items)
       return items unless params[:username].present?
 
       user_id = User.by_username(params[:username]).pluck_primary_key.first
       return Ci::Pipeline.none unless user_id
 
-      items.for_user(user_id)
+      items.where(user_id: user_id)
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def by_yaml_errors(items)

@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 Lint/AssignmentInCondition:
   Exclude:
+    - 'app/controllers/concerns/uploads_actions.rb'
     - 'app/controllers/concerns/verifies_with_email.rb'
     - 'app/controllers/omniauth_callbacks_controller.rb'
     - 'app/controllers/projects/commit_controller.rb'
@@ -102,6 +103,8 @@ Lint/AssignmentInCondition:
     - 'ee/app/services/deployments/approval_service.rb'
     - 'ee/app/services/dora/aggregate_metrics_service.rb'
     - 'ee/app/services/ee/application_settings/update_service.rb'
+    - 'ee/app/services/ee/issues/clone_service.rb'
+    - 'ee/app/services/ee/issues/move_service.rb'
     - 'ee/app/services/ee/projects/operations/update_service.rb'
     - 'ee/app/services/gitlab_subscriptions/fetch_subscription_plans_service.rb'
     - 'ee/app/services/incident_management/issuable_resource_links/zoom_link_service.rb'
