@@ -14,7 +14,7 @@ RSpec.describe Tooling::API::Request, feature_category: :tooling do
 
     context 'when the response is successful' do
       before do
-        stub_request(:get, base_url).to_return(status: 200, body: body)
+        stub_request(:get, base_url).to_return(status: 211, body: body)
       end
 
       it { expect(response.body).to eq(body) }
