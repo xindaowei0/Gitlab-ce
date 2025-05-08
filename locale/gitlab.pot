@@ -44568,7 +44568,13 @@ msgstr ""
 msgid "PipelineScheduleIntervalPattern|Custom"
 msgstr ""
 
+msgid "PipelineScheduleIntervalPattern|Learn more."
+msgstr ""
+
 msgid "PipelineScheduleIntervalPattern|Set a custom interval with Cron syntax."
+msgstr ""
+
+msgid "PipelineScheduleIntervalPattern|The interval can only be respected to the granularity set for the pipelines schedule worker."
 msgstr ""
 
 msgid "PipelineScheduleIntervalPattern|What is Cron syntax?"
