@@ -479,7 +479,7 @@ module Gitlab
               example: "/builds/project/urls.txt",
               name: s_("DastProfiles|Target paths file"),
               description: s_(
-                "DastProfiles|Ensures that the provided paths are always scanned. " \
+                "DastProfiles|Crawl on these paths instead of spidering the site. " \
                   "Set to a file path containing a list of URL paths relative to `DAST_TARGET_URL`. " \
                   "The file must be plain text with one path per line."
               )
@@ -490,7 +490,7 @@ module Gitlab
               example: "/page1.html,/category1/page3.html",
               name: s_("DastProfiles|Target paths"),
               description: s_(
-                "DastProfiles|Ensures that the provided paths are always scanned. " \
+                "DastProfiles|Crawl only these paths instead of spidering the site. " \
                   "Set to a comma-separated list of URL paths relative to `DAST_TARGET_URL`."
               )
             },
