@@ -1,0 +1,10 @@
+---
+name: reduce_lock_usage_during_partition_creation
+description:
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '18.0'
+group: group::database frameworks
+type: gitlab_com_derisk
+default_enabled: false

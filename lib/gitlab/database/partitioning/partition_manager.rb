@@ -85,12 +85,24 @@ module Gitlab
           # with_lock_retries starts a requires_new transaction most of the time, but not on the last iteration
           with_lock_retries do
             connection.transaction(requires_new: false) do # so we open a transaction here if not already in progress
-              # Partitions might not get created (IF NOT EXISTS) so explicit locking will not happen.
-              # This LOCK TABLE ensures to have exclusive lock as the first step.
-              connection.execute "LOCK TABLE #{connection.quote_table_name(model.table_name)} IN ACCESS EXCLUSIVE MODE"
+              # Creates all partition tables without attaching them, this doesn't take any lock on the parent table
+              if Feature.enabled?(:reduce_lock_usage_during_partition_creation)
+                partitions.each { |partition| connection.execute(partition.to_create_sql) }
+              else
+                # Partitions might not get created (IF NOT EXISTS) so explicit locking will not happen.
+                # This LOCK TABLE ensures to have exclusive lock as the first step.
+                connection.execute(
+                  "LOCK TABLE #{connection.quote_table_name(model.table_name)} IN ACCESS EXCLUSIVE MODE"
+                )
+              end
 
               partitions.each do |partition|
-                connection.execute partition.to_sql
+                if Feature.enabled?(:reduce_lock_usage_during_partition_creation)
+                  # This only takes a SHARE UPDATE EXCLUSIVE lock on the parent table
+                  connection.execute(partition.to_attach_sql)
+                else
+                  connection.execute(partition.to_sql)
+                end
 
                 Gitlab::AppLogger.info(message: "Created partition",
                   partition_name: partition.partition_name,
