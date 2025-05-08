@@ -2,14 +2,13 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Import and export settings
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -147,7 +146,7 @@ This setting applies only to repositories
 [imported from a GitLab export file](../../user/project/settings/import_export.md#import-a-project-and-its-data).
 
 If you choose a size larger than the configured value for the web server,
-you may receive errors. See the [troubleshooting section](account_and_limit_settings.md#troubleshooting) for more
+you may receive errors. See the [troubleshooting section](../settings/account_and_limit_settings.md#troubleshooting) for more
 details.
 
 For GitLab.com repository size limits, read [accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
@@ -167,7 +166,7 @@ To modify this setting:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **Import and export settings**.
-1. In **Maximum import remote file size (MiB)**, enter a value. Set to `0` for no file size limit.
+1. Increase or decrease by changing the value in **Maximum import remote file size (MiB)**. Set to `0` to set no file size limit.
 
 ## Maximum download file size for imports by direct transfer
 
@@ -184,7 +183,7 @@ To modify this setting:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **Import and export settings**.
-1. In **Maximum download file size (MiB)**, enter a value. Set to `0` for no file size limit.
+1. Increase or decrease by changing the value in **Direct transfer maximum download file size (MiB)**. Set to `0` to set no download file size limit.
 
 ## Maximum decompressed file size for imported archives
 

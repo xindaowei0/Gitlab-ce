@@ -68,7 +68,7 @@ Both of these instances are connected to Sentry so make sure you check the proje
 there for any exceptions while testing your feature after enabling the feature flag.
 
 For these pre-production environments, it's strongly encouraged to run the command in
-`#staging`, `#production`, or `#chat-ops-test`, for improved visibility.
+`#staging`, `#production`, or `#chatops-ops-test`, for improved visibility.
 
 #### Enabling the feature flag for a given percentage of actors
 
@@ -427,7 +427,7 @@ After turning on the feature flag, you need to [monitor the relevant graphs](htt
 
 In this illustration, you can see that the Apdex score started to decline after the feature flag was enabled at `09:46`. The feature flag was then deactivated at `10:31`, and the service returned to the original value:
 
-![A line graph showing the decline and recovery of the Apdex score](../img/feature-flag-metrics_v15_8.png)
+![Feature flag metrics](../img/feature-flag-metrics_v15_8.png)
 
 Certain features necessitate extensive monitoring over multiple days, particularly those that are high-risk and critical to business operations. In contrast, other features may only require a 24-hour monitoring period before continuing with the rollout.
 
@@ -515,7 +515,7 @@ You can use the following ChatOps command to see a feature flag's current state:
 
 Since this is a read-only command, you can avoid cluttering the production channels by either:
 
-- Running it in the `#chat-ops-test` Slack channel
+- Running it in the `#chatops-ops-test` Slack channel
 - Sending it as a direct message to the ChatOps bot
 
 The result of this command will display:

@@ -293,6 +293,9 @@ export default {
   [types.TREE_ENTRY_DIFF_LOADING]({ path, loading = true }) {
     this.treeEntries[path].diffLoading = loading;
   },
+  [types.SET_SHOW_TREE_LIST](showTreeList) {
+    this.showTreeList = showTreeList;
+  },
   [types.SET_CURRENT_DIFF_FILE](fileId) {
     this.currentDiffFileId = fileId;
   },
@@ -404,7 +407,7 @@ export default {
     this.mrReviews = newReviews;
   },
   [types.DISABLE_VIRTUAL_SCROLLING]() {
-    this.virtualScrollerDisabled = true;
+    this.disableVirtualScroller = true;
   },
   [types.TOGGLE_FILE_COMMENT_FORM](filePath) {
     const file = findDiffFile(this.diffFiles, filePath, 'file_path');

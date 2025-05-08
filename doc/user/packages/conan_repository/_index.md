@@ -23,7 +23,7 @@ work and timelines to make it production ready.
 
 {{< alert type="note" >}}
 
-The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../../development/fips_gitlab.md) is enabled.
 
 {{< /alert >}}
 
@@ -37,8 +37,7 @@ Then you can run `conan` commands and publish your package to the
 package registry.
 
 For documentation of the specific API endpoints that the Conan package manager
-For information of the specific API endpoints used by the Conan package manager
-client, see [Conan v1 API](../../../api/packages/conan_v1.md) or [Conan v2 API](../../../api/packages/conan_v2.md).
+client uses, see the [Conan API documentation](../../../api/packages/conan.md).
 
 Learn how to [build a Conan package](../workflows/build_packages.md#conan).
 
@@ -203,7 +202,7 @@ Prerequisites:
 - A local [Conan package](https://docs.conan.io/en/latest/creating_packages/getting_started.html)
   must exist.
   - For an instance remote, the package must meet the [naming convention](#package-recipe-naming-convention-for-instance-remotes).
-- You must have the project ID, which is displayed on the [project overview page](../../project/working_with_projects.md#find-the-project-id).
+- You must have the project ID, which is displayed on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id).
 
 To publish the package, use the `conan upload` command:
 
@@ -308,14 +307,14 @@ There are two ways to remove a Conan package from the GitLab package registry.
 
   {{< alert type="note" >}}
 
-  This command removes all recipe and binary package files from the
+This command removes all recipe and binary package files from the
   package registry.
 
   {{< /alert >}}
 
 - From the GitLab user interface:
 
-  Go to your project's **Deploy > Package registry**. Remove the
+  Go to your project's **Deploy > Package Registry**. Remove the
   package by selecting **Remove repository** ({{< icon name="remove" >}}).
 
 ## Search for Conan packages in the package registry

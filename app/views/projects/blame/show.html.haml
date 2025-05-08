@@ -37,7 +37,8 @@
         %span.right-label
           = s_("Blame|Older")
 
-      #js-blame-preferences{ data: blame_preferences(@project) }
+      - if Feature.enabled?(:blame_ignore_revs, @project)
+        #js-blame-preferences
 
     .table-responsive.blame-table
       .blame-table-wrapper

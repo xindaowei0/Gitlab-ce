@@ -5,6 +5,7 @@
  */
 import ChangedFileIcon from '~/vue_shared/components/changed_file_icon.vue';
 import FileRow from '~/vue_shared/components/file_row.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import FileRowStats from './file_row_stats.vue';
 
 export default {
@@ -14,6 +15,7 @@ export default {
     FileRowStats,
     ChangedFileIcon,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     file: {
       type: Object,
@@ -54,7 +56,7 @@ export default {
   <file-row
     :file="file"
     v-bind="$attrs"
-    :class="{ 'is-active': isActive, 'is-loading': file.loading }"
+    :class="{ 'is-active': isActive }"
     class="diff-file-row"
     truncate-middle
     :file-classes="fileClasses"

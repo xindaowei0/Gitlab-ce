@@ -12,12 +12,9 @@ title: Members of a project
 
 {{< /details >}}
 
-Members are the users and groups who have access to your project. Members can be added directly to your
-project or inherit access through groups.
+Members are the users and groups who have access to your project.
 
-Each member has a role that determines what they can do in the project. Project members with the
-appropriate role can add users to projects, remove users from projects, and manage access requests to
-control access to project resources.
+Each member gets a role, which determines what they can do in the project.
 
 ## Membership types
 
@@ -37,7 +34,7 @@ Indirect membership can be inherited, shared, or inherited shared.
 | Direct | The user is added directly to the current group or project. |
 | Inherited | The user is a member of a parent group that contains the current group or project. |
 | [Shared](sharing_projects_groups.md) | The user is a member of a group invited to the current group or project. |
-| [Inherited shared](sharing_projects_groups.md#invite-a-group-to-a-group) | The user is a member of a group invited to an ancestor of the current group or project. |
+| [Inherited shared](../members/sharing_projects_groups.md#invite-a-group-to-a-group) | The user is a member of a group invited to an ancestor of the current group or project. |
 | Indirect | An umbrella term for inherited, shared, or inherited shared members. |
 
 ```mermaid
@@ -94,10 +91,8 @@ Prerequisites:
 
 - You must have the Owner or Maintainer role.
 - [Group membership lock](../../group/access_and_permissions.md#prevent-members-from-being-added-to-projects-in-a-group) must be disabled.
-- For GitLab Self-Managed instances:
-  - If [user sign-ups are disabled](../../../administration/settings/sign_up_restrictions.md#disable-new-sign-ups), an administrator must add the user.
-  - If [user invitations are disabled](../../../administration/settings/visibility_and_access_controls.md#disable-user-invitations), an administrator must add the user.
-  - If [administrator approval is enabled](../../../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions), an administrator must approve the invitation.
+- If [sign-up is disabled](../../../administration/settings/sign_up_restrictions.md#disable-new-sign-ups), an administrator must add the user by email first.
+- If [approval for role promotion](../../../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is enabled, an administrator must approve the invite.
 
 To add a user to a project:
 
@@ -109,7 +104,7 @@ To add a user to a project:
    - Has a GitLab account, enter their username.
    - Doesn't have a GitLab account, enter their email address.
 
-1. Select a [default role](../../permissions.md) or [custom role](../../custom_roles/_index.md).
+1. Select a [default role](../../permissions.md) or [custom role](../../custom_roles.md).
 1. Optional. Select an **Access expiration date**.
    From that date onward, the user can no longer access the project.
 
@@ -177,7 +172,7 @@ Only direct members of a project are imported. Inherited or shared members of a 
 
 Prerequisites:
 
-- You must have at least the Maintainer role.
+- You must have the Maintainer or Owner role.
 
 If the importing member's role for the target project is:
 

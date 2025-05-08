@@ -3,7 +3,7 @@
 require 'json'
 require 'zlib'
 
-module Database
+class Database
   class QueryAnalyzers
     class Base
       attr_accessor :output

@@ -89,7 +89,6 @@ describe('Tracking', () => {
 
   describe('initDefaultTrackers', () => {
     beforeEach(() => {
-      window.gl.onlySendDuoEvents = false;
       bindDocumentSpy = jest.spyOn(Tracking, 'bindDocument').mockImplementation(() => null);
       trackLoadEventsSpy = jest.spyOn(Tracking, 'trackLoadEvents').mockImplementation(() => null);
       enableFormTracking = jest
@@ -130,10 +129,7 @@ describe('Tracking', () => {
 
       initDefaultTrackers();
       expect(enableFormTracking).toHaveBeenCalledWith(window.snowplowOptions.formTrackingConfig);
-      expect(snowplowSpy).toHaveBeenCalledWith('enableLinkClickTracking', {
-        pseudoClicks: true,
-        context: [standardContext],
-      });
+      expect(snowplowSpy).toHaveBeenCalledWith('enableLinkClickTracking');
     });
 
     it('binds the document event handling', () => {
@@ -234,54 +230,6 @@ describe('Tracking', () => {
       expect(setAnonymousUrlsSpy.mock.invocationCallOrder[0]).toBeLessThan(
         snowplowSpy.mock.invocationCallOrder[0],
       );
-    });
-
-    it('does not initialize snowplow default trackers if `onlySendDuoEvents` is true', () => {
-      window.gl.onlySendDuoEvents = true;
-
-      initDefaultTrackers();
-
-      expect(snowplowSpy).not.toHaveBeenCalledWith('enableActivityTracking', expect.anything());
-      expect(snowplowSpy).not.toHaveBeenCalledWith('trackPageView', expect.anything());
-      expect(snowplowSpy).not.toHaveBeenCalledWith('setDocumentTitle', expect.anything());
-      expect(enableFormTracking).not.toHaveBeenCalled();
-      expect(snowplowSpy).not.toHaveBeenCalledWith('enableLinkClickTracking', expect.anything());
-
-      expect(bindDocumentSpy).toHaveBeenCalled();
-      expect(trackLoadEventsSpy).toHaveBeenCalled();
-      expect(bindInternalEventDocumentSpy).toHaveBeenCalled();
-      expect(trackInternalLoadEventsSpy).toHaveBeenCalled();
-      expect(initBrowserSDKSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('when there are experiment contexts', () => {
-    const experimentContexts = [
-      {
-        schema: TRACKING_CONTEXT_SCHEMA,
-        data: { experiment: 'experiment1', variant: 'control' },
-      },
-      {
-        schema: TRACKING_CONTEXT_SCHEMA,
-        data: { experiment: 'experiment_two', variant: 'candidate' },
-      },
-    ];
-
-    beforeEach(() => {
-      window.gl.onlySendDuoEvents = false;
-      getAllExperimentContexts.mockReturnValue(experimentContexts);
-      window.snowplowOptions = {
-        ...window.snowplowOptions,
-        linkClickTracking: true,
-      };
-    });
-
-    it('includes contexts in link click tracking', () => {
-      initDefaultTrackers();
-      expect(snowplowSpy).toHaveBeenCalledWith('enableLinkClickTracking', {
-        pseudoClicks: true,
-        context: [standardContext, ...experimentContexts],
-      });
     });
   });
 });

@@ -97,7 +97,7 @@ for production. However, instructions on how to upgrade such an environment are 
 {{< tab title="Docker" >}}
 
 GitLab provides official Docker images for both Community and Enterprise
-editions, and they are based on the Linux package. See how to
+editions, and they are based on the Omnibus package. See how to
 [install GitLab using Docker](../install/docker/_index.md).
 
 {{< /tab >}}
@@ -171,7 +171,7 @@ To address the above two scenarios, it is advised to do the following prior to u
 1. Pause your runners, or block new jobs from starting by adding the following to your `/etc/gitlab/gitlab.rb`:
 
    ```ruby
-   nginx['custom_gitlab_server_config'] = "location = /api/v4/jobs/request {\n deny all;\n return 503;\n}\n"
+   nginx['custom_gitlab_server_config'] = "location ^~ /api/v4/jobs/request {\n deny all;\n return 503;\n}\n"
    ```
 
    And reconfigure GitLab with:
@@ -209,7 +209,7 @@ Edition, follow the guides below based on the installation method:
   to a version upgrade: stop the server, get the code, update configuration files for
   the new functionality, install libraries and do migrations, update the init
   script, start the application and check its status.
-- [Linux package CE to EE](package/convert_to_ee.md) - Follow this guide to upgrade your Linux package
+- [Omnibus CE to EE](package/convert_to_ee.md) - Follow this guide to upgrade your Omnibus
   GitLab Community Edition to the Enterprise Edition.
 - [Docker CE to EE](../install/docker/upgrade.md#convert-community-edition-to-enterprise-edition) -
   Follow this guide to upgrade your GitLab Community Edition container to an Enterprise Edition container.
@@ -250,7 +250,7 @@ If you have Kubernetes clusters connected with GitLab, [upgrade your GitLab agen
 ### Elasticsearch
 
 Before updating GitLab, confirm advanced search migrations are complete by
-[checking for pending migrations](background_migrations.md#check-for-pending-migrations).
+[checking for pending advanced search migrations](background_migrations.md#check-for-pending-advanced-search-migrations).
 
 After updating GitLab, you may have to upgrade
 [Elasticsearch if the new version breaks compatibility](../integration/advanced_search/elasticsearch.md#version-requirements).

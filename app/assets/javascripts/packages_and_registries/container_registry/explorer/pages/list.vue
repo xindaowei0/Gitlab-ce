@@ -16,13 +16,8 @@ import { fetchPolicies } from '~/lib/graphql';
 import Tracking from '~/tracking';
 import PersistedPagination from '~/packages_and_registries/shared/components/persisted_pagination.vue';
 import PersistedSearch from '~/packages_and_registries/shared/components/persisted_search.vue';
-import MetadataDatabaseBanner from '~/packages_and_registries/shared/components/container_registry_metadata_database_banner.vue';
+import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
-import {
-  getPageParams,
-  getNextPageParams,
-  getPreviousPageParams,
-} from '~/packages_and_registries/shared/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import DeleteImage from '../components/delete_image.vue';
 import RegistryHeader from '../components/list_page/registry_header.vue';
@@ -41,6 +36,7 @@ import {
   SETTINGS_TEXT,
 } from '../constants/index';
 import getContainerRepositoriesDetails from '../graphql/queries/get_container_repositories_details.query.graphql';
+import { getPageParams, getNextPageParams, getPreviousPageParams } from '../utils';
 
 export default {
   name: 'RegistryListPage',
@@ -70,7 +66,7 @@ export default {
     GlSkeletonLoader,
     RegistryHeader,
     DeleteImage,
-    MetadataDatabaseBanner,
+    MetadataDatabaseAlert,
     PersistedPagination,
     PersistedSearch,
   },
@@ -252,7 +248,7 @@ export default {
 
 <template>
   <div>
-    <metadata-database-banner v-if="!config.isMetadataDatabaseEnabled" />
+    <metadata-database-alert v-if="!config.isMetadataDatabaseEnabled" />
     <gl-alert
       v-if="showDeleteAlert"
       :variant="deleteAlertType"

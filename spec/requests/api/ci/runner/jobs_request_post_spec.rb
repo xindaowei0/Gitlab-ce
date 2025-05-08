@@ -8,7 +8,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   include WorkhorseHelpers
 
   before do
-    stub_application_setting(ci_job_live_trace_enabled: true)
+    stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
     allow(Ci::Build).to receive(:find_by!).and_call_original
@@ -20,10 +20,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
     let_it_be(:user) { create(:user) }
 
     let(:project) do
-      create(:project, *project_traits, namespace: group, shared_runners_enabled: false).tap(&:track_project_repository)
+      create(:project, :empty_repo, namespace: group, shared_runners_enabled: false).tap(&:track_project_repository)
     end
-
-    let(:project_traits) { :empty_repo }
 
     let(:runner) { create(:ci_runner, :project, projects: [project]) }
     let(:pipeline) { create(:ci_pipeline, project: project, ref: 'master') }
@@ -149,6 +147,70 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               expect(runner_manager.system_xid).to eq args[:system_id]
               expect(runner_manager.runner).to eq runner
               expect(runner_manager.contacted_at).to eq Time.current
+            end
+
+            # TODO: Remove in https://gitlab.com/gitlab-org/gitlab/-/issues/504963 (when ci_runners is swapped)
+            # This is because the new table will have check constraints for these scenarios, and therefore
+            # any orphaned runners will be missing
+            context 'when runner is missing sharding_key_id', :aggregate_failures do
+              let(:connection) { Ci::ApplicationRecord.connection }
+              let(:params) { { token: 'foo' } }
+              let(:non_partitioned_runner) do
+                connection.execute(<<~SQL)
+                  INSERT INTO ci_runners(created_at, runner_type, token, sharding_key_id)
+                    VALUES(NOW(), #{runner_type}, '#{params[:token]}', NULL);
+                SQL
+
+                Ci::Runner.where(runner_type: runner_type).last
+              end
+
+              before do
+                # Allow creating orphaned runners that are not present in the partitioned table and
+                # are not associated with any group or project (created when FK was not present)
+                connection.transaction do
+                  connection.execute(<<~SQL)
+                    ALTER TABLE ci_runners DISABLE TRIGGER ALL;
+                  SQL
+
+                  non_partitioned_runner
+
+                  connection.execute(<<~SQL)
+                    ALTER TABLE ci_runners ENABLE TRIGGER ALL;
+                  SQL
+                end
+              end
+
+              context 'when group runner is missing sharding_key_id' do
+                let(:runner_type) { 2 }
+                let(:runner) { non_partitioned_runner }
+
+                it 'returns forbidden status code', :aggregate_failures do
+                  expect { request }.not_to change { Ci::RunnerManager.count }.from(0)
+                  expect(response).to have_gitlab_http_status(:forbidden)
+                  expect(response.body).to eq({ message: '403 Forbidden - Runner is orphaned' }.to_json)
+                end
+              end
+
+              context 'when project runner is missing sharding_key_id' do
+                let(:runner_type) { 3 }
+                let(:runner) { non_partitioned_runner }
+
+                it 'returns forbidden status code', :aggregate_failures do
+                  expect { request }.not_to change { Ci::RunnerManager.count }.from(0)
+                  expect(response).to have_gitlab_http_status(:forbidden)
+                  expect(response.body).to eq({ message: '403 Forbidden - Runner is orphaned' }.to_json)
+                end
+              end
+
+              private
+
+              def partitioned_runner_exists?(runner)
+                result = connection.execute(<<~SQL)
+                  SELECT COUNT(*) FROM ci_runners_e59bb2812d WHERE id = #{runner.id};
+                SQL
+
+                result.first['count'].positive?
+              end
             end
           end
 
@@ -431,7 +493,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
                 expect(response).to have_gitlab_http_status(:created)
                 expect(response.headers).not_to have_key('X-GitLab-Last-Update')
-                expect(json_response['steps']).to match_array(
+                expect(json_response['steps']).to eq(
                   [
                     {
                       "name" => "script",
@@ -442,42 +504,13 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                     },
                     {
                       "name" => "release",
-                      "script" => [a_string_including("glab -R $CI_PROJECT_PATH release create")],
+                      "script" =>
+                      ["release-cli create --name \"Release $CI_COMMIT_SHA\" --description \"Created using the release-cli $EXTRA_DESCRIPTION\" --tag-name \"release-$CI_COMMIT_SHA\" --ref \"$CI_COMMIT_SHA\" --assets-link \"{\\\"name\\\":\\\"asset1\\\",\\\"url\\\":\\\"https://example.com/assets/1\\\"}\""],
                       "timeout" => 3600,
                       "when" => "on_success",
                       "allow_failure" => false
                     }
                   ])
-              end
-
-              context 'when the FF ci_glab_for_release is disabled' do
-                before do
-                  stub_feature_flags(ci_glab_for_release: false)
-                end
-
-                it 'exposes release info' do
-                  request_job info: { features: { multi_build_steps: true } }
-
-                  expect(response).to have_gitlab_http_status(:created)
-                  expect(response.headers).not_to have_key('X-GitLab-Last-Update')
-                  expect(json_response['steps']).to match_array(
-                    [
-                      {
-                        "name" => "script",
-                        "script" => ["make changelog | tee release_changelog.txt"],
-                        "timeout" => 3600,
-                        "when" => "on_success",
-                        "allow_failure" => false
-                      },
-                      {
-                        "name" => "release",
-                        "script" => [a_string_including("release-cli create --name ")],
-                        "timeout" => 3600,
-                        "when" => "on_success",
-                        "allow_failure" => false
-                      }
-                    ])
-                end
               end
             end
 
@@ -491,7 +524,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           end
 
           context 'when job is made for merge request' do
-            let(:project_traits) { :repository }
             let(:pipeline) { create(:ci_pipeline, source: :merge_request_event, project: project, ref: 'feature', merge_request: merge_request) }
             let!(:job) { create(:ci_build, :pending, :queued, pipeline: pipeline, name: 'spinach', ref: 'feature', stage: 'test', stage_idx: 0) }
 
@@ -662,8 +694,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             end
 
             describe 'preloading job_artifacts_archive' do
-              let(:project_traits) { :repository }
-
               it 'queries the ci_job_artifacts table once only' do
                 expect { request_job }.not_to exceed_all_query_limit(1).for_model(::Ci::JobArtifact)
               end
@@ -826,7 +856,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             end
 
             let(:trigger) { create(:ci_trigger, project: project) }
-            let(:pipeline) { create(:ci_pipeline, trigger: trigger, project: project, ref: 'master') }
+            let!(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline, builds: [job], trigger: trigger) }
 
             before do
               project.variables << ::Ci::Variable.new(key: 'SECRET_KEY', value: 'secret_value')
@@ -1075,41 +1105,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           end
         end
 
-        context 'when image has kubernetes options' do
-          let(:job) { create(:ci_build, :pending, :queued, pipeline: pipeline, options: options) }
-
-          let(:options) do
-            {
-              image: {
-                name: 'ruby',
-                executor_opts: {
-                  kubernetes: {
-                    user: '1001'
-                  }
-                }
-              }
-            }
-          end
-
-          it 'returns the image with docker options' do
-            request_job
-
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response).to include(
-              'id' => job.id,
-              'image' => { 'name' => 'ruby',
-                           'executor_opts' => {
-                             'kubernetes' => {
-                               'user' => '1001'
-                             }
-                           },
-                           'pull_policy' => nil,
-                           'entrypoint' => nil,
-                           'ports' => [] }
-            )
-          end
-        end
-
         context 'when image has pull_policy' do
           let(:job) { create(:ci_build, :pending, :queued, pipeline: pipeline, options: options) }
 
@@ -1236,7 +1231,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               let(:expected_params) { { root_namespace: group.full_path_components.first, client_id: "runner/#{runner.id}" } }
             end
 
-            it_behaves_like 'not executing any extra queries for the application context', 3 do
+            it_behaves_like 'not executing any extra queries for the application context', 2 do
               # Extra queries: Group, Route
               let(:subject_proc) { proc { request_job } }
             end

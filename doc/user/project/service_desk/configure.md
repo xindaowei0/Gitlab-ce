@@ -576,7 +576,7 @@ In [Microsoft 365 admin center](https://admin.microsoft.com/Adminportal/Home#/ho
       Set-TransportConfig -AllowLegacyTLSClients $true
       ```
 
-   1. If you want to forward to an external recipient, see this guide on how to enable
+   1. If you want to forward to an external recipient, please see this guide on how to enable
       [external email forwarding](https://learn.microsoft.com/en-gb/defender-office-365/outbound-spam-policies-external-email-forwarding).
       You might also want to [create an outbound anti-spam policy](https://security.microsoft.com/antispam)
       to allow forwarding to external recipients only for users who need it.
@@ -1206,7 +1206,7 @@ or completely separately.
    gitlab_rails['service_desk_email_address'] = "project_contact+%{key}@example.com"
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -1254,7 +1254,7 @@ or completely separately.
 
       {{< /tabs >}}
 
-   1. [Deprecated in GitLab 16.0 and planned for removal in 19.0](../../../update/deprecations.md#sidekiq-delivery-method-for-incoming_email-and-service_desk_email-is-deprecated):
+   1. [Deprecated in GitLab 16.0 and planned for removal in 19.0)](../../../update/deprecations.md#sidekiq-delivery-method-for-incoming_email-and-service_desk_email-is-deprecated):
       If you experience issues with the `webhook` setup, use `sidekiq` to deliver the email payload directly to GitLab Sidekiq using Redis.
 
       {{< tabs >}}

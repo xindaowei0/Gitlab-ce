@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# For information on how to update TW codeowners, see: https://docs.gitlab.com/development/documentation/metadata/#update-the-codeowners-file
-
 namespace :tw do
   desc 'Generates a list of codeowners for documentation pages.'
   task :codeowners do
@@ -50,7 +48,7 @@ namespace :tw do
       CodeOwnerRule.new('Dynamic Analysis', '@phillipwells'),
       CodeOwnerRule.new('Editor Extensions', '@aqualls'),
       CodeOwnerRule.new('Environment Automation', '@emily.sahlani'),
-      CodeOwnerRule.new('Environments', '@z_painter'),
+      CodeOwnerRule.new('Environments', '@phillipwells'),
       # CodeOwnerRule.new('Fulfillment Platform', ''),
       CodeOwnerRule.new('Fuzz Testing', '@rdickenson'),
       CodeOwnerRule.new('Geo', '@axil'),
@@ -64,7 +62,7 @@ namespace :tw do
       CodeOwnerRule.new('Optimize', '@lciutacu'),
       CodeOwnerRule.new('Organizations', '@emily.sahlani'),
       CodeOwnerRule.new('Organization', '@lciutacu'),
-      CodeOwnerRule.new('Package Registry', '@z_painter'),
+      CodeOwnerRule.new('Package Registry', '@phillipwells'),
       CodeOwnerRule.new('Personal Productivity', '@sselhorn'),
       CodeOwnerRule.new('Pipeline Authoring', '@marcel.amirault'),
       CodeOwnerRule.new('Pipeline Execution', '@lyspin'),
@@ -81,13 +79,13 @@ namespace :tw do
       CodeOwnerRule.new('Security Policies', '@rlehmann1'),
       CodeOwnerRule.new('Secret Detection', '@phillipwells'),
       CodeOwnerRule.new('Security Insights', '@rlehmann1'),
-      CodeOwnerRule.new('Solutions Architecture', '@jfullam @Darwinjs @sbrightwell'),
+      CodeOwnerRule.new('Solutions Architecture', '@jfullam @brianwald @Darwinjs'),
       CodeOwnerRule.new('Source Code', '@brendan777'),
       CodeOwnerRule.new('Static Analysis', '@rdickenson'),
       # CodeOwnerRule.new('Subscription Management', ''),
       CodeOwnerRule.new('Switchboard', '@emily.sahlani'),
       CodeOwnerRule.new('Testing', '@eread'),
-      CodeOwnerRule.new('Tutorials', '@gl-docsteam'),
+      CodeOwnerRule.new('Tutorials', '@kpaizee'),
       CodeOwnerRule.new('US Public Sector Services', '@emily.sahlani'),
       CodeOwnerRule.new('Utilization', '@lciutacu')
       # CodeOwnerRule.new('Vulnerability Research', '')
@@ -107,9 +105,9 @@ namespace :tw do
       CodeOwnerRule.new('Composition Analysis',
         '@gitlab-org/secure/composition-analysis-be @gitlab-org/secure/static-analysis'),
       CodeOwnerRule.new('Distribution', '@gitlab-org/distribution'),
-      CodeOwnerRule.new('Documentation Guidelines', '@fneill @sselhorn'),
+      CodeOwnerRule.new('Documentation Guidelines', '@fneill'),
       CodeOwnerRule.new('Duo Workflow', '@gitlab-org/ai-powered'),
-      CodeOwnerRule.new('Engineering Productivity', '@gl-dx/pipeline-maintainers'),
+      CodeOwnerRule.new('Engineering Productivity', '@gl-dx/eng-prod'),
       CodeOwnerRule.new('Personal Productivity', '@gitlab-org/foundations/engineering'),
       CodeOwnerRule.new('Gitaly', '@proglottis @toon'),
       CodeOwnerRule.new('Global Search', '@gitlab-org/search-team/migration-maintainers'),

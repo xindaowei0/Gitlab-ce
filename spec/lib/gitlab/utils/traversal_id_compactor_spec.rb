@@ -25,10 +25,10 @@ RSpec.describe Gitlab::Utils::TraversalIdCompactor, feature_category: :secrets_m
       result = compactor.compact(traversal_ids, 4)
 
       expect(result).to eq([
+        [1, 21],
         [1, 2],
         [1, 6],
-        [9, 10, 11],
-        [1, 21]
+        [9, 10, 11]
       ])
     end
 

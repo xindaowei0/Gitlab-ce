@@ -3,12 +3,7 @@ import organizationProjectsGraphQlResponse from 'test_fixtures/graphql/organizat
 import { formatGroups, formatProjects, timestampType } from '~/organizations/shared/utils';
 import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
 import { SORT_CREATED_AT, SORT_UPDATED_AT, SORT_NAME } from '~/organizations/shared/constants';
-import {
-  ACTION_EDIT,
-  ACTION_DELETE,
-  ACTION_LEAVE,
-  ACTION_RESTORE,
-} from '~/vue_shared/components/list_actions/constants';
+import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
@@ -34,7 +29,7 @@ const {
 } = organizationProjectsGraphQlResponse;
 
 describe('formatGroups', () => {
-  it('correctly formats the groups with edit, delete, and leave permissions', () => {
+  it('correctly formats the groups with edit and delete permissions', () => {
     const [firstMockGroup] = organizationGroups;
     const formattedGroups = formatGroups(organizationGroups);
     const [firstFormattedGroup] = formattedGroups;
@@ -48,15 +43,15 @@ describe('formatGroups', () => {
       accessLevel: {
         integerValue: 50,
       },
-      availableActions: [ACTION_EDIT, ACTION_RESTORE, ACTION_LEAVE, ACTION_DELETE],
-      children: [],
-      childrenLoading: false,
-      hasChildren: false,
+      availableActions: [ACTION_EDIT, ACTION_DELETE],
+      actionLoadingStates: {
+        [ACTION_DELETE]: false,
+      },
     });
     expect(formattedGroups.length).toBe(organizationGroups.length);
   });
 
-  it('correctly formats the groups without edit, delete, and leave permissions', () => {
+  it('correctly formats the groups without edit or delete permissions', () => {
     const nonDeletableGroup = organizationGroups[1];
     const formattedGroups = formatGroups(organizationGroups);
     const nonDeletableFormattedGroup = formattedGroups[1];
@@ -71,6 +66,9 @@ describe('formatGroups', () => {
         integerValue: 0,
       },
       availableActions: [],
+      actionLoadingStates: {
+        [ACTION_DELETE]: false,
+      },
     });
 
     expect(formattedGroups.length).toBe(organizationGroups.length);

@@ -31,6 +31,11 @@ export default {
       required: false,
       default: null,
     },
+    updateInProgress: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     createdAt() {
@@ -48,14 +53,8 @@ export default {
     workItemType() {
       return this.workItem?.workItemType?.name;
     },
-    workItemMovedToWorkItemUrl() {
-      return this.workItem?.movedToWorkItemUrl;
-    },
-    workItemDuplicatedToWorkItemUrl() {
-      return this.workItem?.duplicatedToWorkItemUrl;
-    },
-    workItemPromotedToEpicUrl() {
-      return this.workItem?.promotedToEpicUrl;
+    workItemIconName() {
+      return this.workItem?.workItemType?.iconName;
     },
     isDiscussionLocked() {
       return findNotesWidget(this.workItem)?.discussionLocked;
@@ -93,14 +92,9 @@ export default {
   <div v-if="isLoading">
     <gl-loading-icon inline />
   </div>
-  <div v-else class="gl-my-2 gl-text-subtle">
-    <work-item-state-badge
-      v-if="workItemState"
-      :work-item-state="workItemState"
-      :duplicated-to-work-item-url="workItemDuplicatedToWorkItemUrl"
-      :moved-to-work-item-url="workItemMovedToWorkItemUrl"
-      :promoted-to-epic-url="workItemPromotedToEpicUrl"
-    />
+  <div v-else class="gl-mb-3 gl-mt-3 gl-text-subtle">
+    <work-item-state-badge v-if="workItemState" :work-item-state="workItemState" />
+    <gl-loading-icon v-if="updateInProgress" inline />
     <confidentiality-badge
       v-if="isWorkItemConfidential"
       class="gl-align-middle"
@@ -110,8 +104,8 @@ export default {
     />
     <locked-badge v-if="isDiscussionLocked" class="gl-align-middle" :issuable-type="workItemType" />
     <work-item-type-icon
-      v-if="workItemType"
       class="gl-align-middle"
+      :work-item-icon-name="workItemIconName"
       :work-item-type="workItemType"
       show-text
       icon-class="gl-fill-icon-subtle"
@@ -127,7 +121,6 @@ export default {
             :title="author.name"
             :data-user-id="authorId"
             :href="author.webUrl"
-            data-testid="work-item-author"
           >
             {{ author.name }}
           </gl-avatar-link>

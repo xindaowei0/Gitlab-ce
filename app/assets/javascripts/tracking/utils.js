@@ -1,7 +1,6 @@
 import { omitBy, isUndefined } from 'lodash';
 import { TRACKING_CONTEXT_SCHEMA } from '~/experimentation/constants';
 import { getExperimentData } from '~/experimentation/utils';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import {
   ACTION_ATTR_SELECTOR,
   LOAD_ACTION_ATTR_SELECTOR,
@@ -190,12 +189,6 @@ export const validateAdditionalProperties = (additionalProperties) => {
   });
 };
 
-export const validateEvent = (event) => {
-  if (event && /\s/.test(event)) {
-    Sentry.captureException(new Error(`Event name should not contain whitespace: ${event}`));
-  }
-};
-
 function filterProperties(additionalProperties, predicate) {
   return Object.keys(additionalProperties).reduce((acc, key) => {
     if (predicate(key)) {
@@ -216,19 +209,4 @@ export function getBaseAdditionalProperties(additionalProperties) {
   return filterProperties(additionalProperties, (key) =>
     Object.keys(BASE_ADDITIONAL_PROPERTIES).includes(key),
   );
-}
-
-/**
- * Determines if an event should be tracked based on snowplow enabled, product usage data settings and duo event eligibility.
- *
- * @param {string} action - The action/event name to check
- * @returns {boolean} - Whether the event should be tracked
- */
-export function isEventEligible(action) {
-  if (!action) return false;
-
-  if (!window.gl?.onlySendDuoEvents) {
-    return true;
-  }
-  return window.gl?.duoEvents?.includes(action);
 }

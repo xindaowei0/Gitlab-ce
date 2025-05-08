@@ -1,7 +1,7 @@
 ---
 stage: Plan
 group: Project Management
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Filtering by label
 ---
 
@@ -37,10 +37,10 @@ ORDER BY
 LIMIT 20 OFFSET 0
 ```
 
-Specifically:
+In particular, note that:
 
-1. `GROUP BY issues.id` groups the results by issues.
-1. `HAVING (COUNT(DISTINCT labels.title) = 2)` ensures that
+1. We `GROUP BY issues.id` so that we can ...
+1. Use the `HAVING (COUNT(DISTINCT labels.title) = 2)` condition to ensure that
    all matched issues have both labels.
 
 This is more complicated than is ideal. It makes the query construction more

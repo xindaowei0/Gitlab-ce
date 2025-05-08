@@ -257,7 +257,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       let_it_be(:locked_user) { create(:user, locked_at: DateTime.parse('2020-02-25 10:30:00 -0700')) }
 
       it "displays `Locked` badge next to user" do
-        expect(page).to have_content("#{locked_user.name} #{locked_user.email} Locked")
+        expect(page).to have_content("#{locked_user.name} Locked")
       end
 
       it 'allows a user to be unlocked from the `User administration dropdown', :js do
@@ -605,13 +605,13 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       ])
     end
 
-    describe 'Update user', :js do
+    describe 'Update user' do
       before do
         fill_in 'user_name', with: 'Big Bang'
         fill_in 'user_email', with: 'bigbang@mail.com'
         fill_in 'user_password', with: 'AValidPassword1'
         fill_in 'user_password_confirmation', with: 'AValidPassword1'
-        choose 'Administrator'
+        choose 'user_access_level_admin'
         check 'Private profile'
       end
 
@@ -632,7 +632,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
         expect(user.private_profile).to eq(true)
       end
 
-      context 'when updating the organization access level' do
+      context 'when updating the organization access level', :js do
         it 'updates the user organization access level' do
           organization_user = Organizations::OrganizationUser
             .find_by(user_id: user.id, organization_id: current_organization.id)

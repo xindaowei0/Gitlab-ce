@@ -24,9 +24,6 @@ that triggered them.
 You can sometimes use parent-child pipelines and multi-project pipelines for similar purposes,
 but there are [key differences](pipeline_architectures.md).
 
-A pipeline hierarchy can contain up to 1000 downstream pipelines by default.
-For more information about this limit and how to change it, see [Limit pipeline hierarchy size](../../administration/instance_limits.md#limit-pipeline-hierarchy-size).
-
 ## Parent-child pipelines
 
 A parent pipeline is a pipeline that triggers a downstream pipeline in the same project.
@@ -188,7 +185,7 @@ You can trigger a child pipeline from a YAML file generated in a job, instead of
 static file saved in your project. This technique can be very powerful for generating pipelines
 targeting content that changed or to build a matrix of targets and architectures.
 
-The artifact containing the generated YAML file must be within [instance limits](../../administration/instance_limits.md#maximum-size-of-the-ci-artifacts-archive).
+The artifact containing the generated YAML file must not be [larger than 5 MB](https://gitlab.com/gitlab-org/gitlab/-/issues/249140).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Create child pipelines using dynamically generated configurations](https://youtu.be/nMdfus2JWHM).
@@ -233,7 +230,7 @@ with the CI/CD configuration in that file.
 The artifact path is parsed by GitLab, not the runner, so the path must match the
 syntax for the OS running GitLab. If GitLab is running on Linux but using a Windows
 runner for testing, the path separator for the trigger job is `/`. Other CI/CD
-configuration for jobs that use the Windows runner, like scripts, use ` \ `.
+configuration for jobs that use the Windows runner, like scripts, use <code>&#92;</code>.
 
 You cannot use CI/CD variables in an `include` section in a dynamic child pipeline's configuration.
 [Issue 378717](https://gitlab.com/gitlab-org/gitlab/-/issues/378717) proposes fixing
@@ -627,59 +624,6 @@ pass `CI_MERGE_REQUEST_REF_PATH` to the downstream pipeline using [variable inhe
 You can use this method to fetch artifacts from upstream merge request pipelines,
 but not from [merged results pipelines](merged_results_pipelines.md).
 
-## Pass inputs to a downstream pipeline
-
-You can use the [`inputs`](../yaml/inputs.md) keyword to pass input values to downstream pipelines.
-Inputs provide advantages over variables including type checking, validation through options,
-descriptions, and default values.
-
-First, define input parameters in the target configuration file using `spec:inputs`:
-
-```yaml
-# Target pipeline configuration
-spec:
-  inputs:
-    environment:
-      description: "Deployment environment"
-      options: [staging, production]
-    version:
-      type: string
-      description: "Application version"
-```
-
-Then provide values when triggering the pipeline:
-
-{{< tabs >}}
-
-{{< tab title="Parent-child pipeline" >}}
-
-```yaml
-staging:
-  trigger:
-    include:
-      - local: path/to/child-pipeline.yml
-        inputs:
-          environment: staging
-          version: "1.0.0"
-```
-
-{{< /tab >}}
-
-{{< tab title="Multi-project pipeline" >}}
-
-```yaml
-staging:
-  trigger:
-    project: my-group/my-deployment-project
-    inputs:
-      environment: staging
-      version: "1.0.0"
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ## Pass CI/CD variables to a downstream pipeline
 
 You can pass [CI/CD variables](../variables/_index.md) to a downstream pipeline with
@@ -687,10 +631,8 @@ a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
-_Note: Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility._
-
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
-These variables are pipeline variables for [variable precedence](../variables/_index.md#cicd-variable-precedence).
+These variables are "trigger variables" for [variable precedence](../variables/_index.md#cicd-variable-precedence).
 
 For example:
 
@@ -738,8 +680,7 @@ all jobs in a pipeline, including trigger jobs, inherit [default `variables`](..
 #### Prevent default variables from being passed
 
 You can stop default CI/CD variables from reaching the downstream pipeline with
-[`inherit:variables`](../yaml/_index.md#inheritvariables). You can list specific variables to inherit,
-or block all default variables.
+[`inherit:variables:false`](../yaml/_index.md#inheritvariables).
 
 For example:
 

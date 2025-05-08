@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo failover
@@ -71,7 +71,7 @@ is displayed if you attempt to run this command on a primary site.
 
 If you notice for some reason there are more artifacts on the Geo
 **secondary** site than on the Geo **primary** site, you can use the Rake task
-to [cleanup orphan artifact files](../../raketasks/cleanup.md#remove-orphan-artifact-files)
+to [cleanup orphan artifact files](../../../raketasks/cleanup.md#remove-orphan-artifact-files)
 
 On a Geo **secondary** site, this command also cleans up all Geo
 registry record related to the orphan files on disk.

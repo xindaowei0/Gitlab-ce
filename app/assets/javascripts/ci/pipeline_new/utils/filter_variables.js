@@ -7,9 +7,10 @@
 export default (variables) => {
   return variables
     .filter(({ key }) => key !== '')
-    .map(({ key, value, variableType }) => ({
+    .map(({ key, value, variable_type: variableType }) => ({
       key,
       value,
-      variableType,
+      // CiVariableType must be all caps
+      variableType: variableType.toUpperCase(),
     }));
 };

@@ -91,7 +91,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
   def validate_standard_context(standard_context, expected_namespace, extra)
     namespace = expected_namespace || project&.namespace
     expect(standard_context).not_to eq(nil)
-    expect(standard_context[:data][:user_id]).to eq(Gitlab::CryptoHelper.sha256(user&.id)) if user
+    expect(standard_context[:data][:user_id]).to eq(user&.id)
     expect(standard_context[:data][:namespace_id]).to eq(namespace&.id)
     expect(standard_context[:data][:project_id]).to eq(project&.id)
     expect(standard_context[:data][:extra]).to eq(extra)
@@ -768,20 +768,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     context 'when custom classes are defined' do
       before do
         allow(event_definition).to receive(:extra_tracking_classes).and_return([custom_tracking_class])
-      end
-
-      context 'when event is not defined' do
-        let(:event_name) { 'an_event_that_does_not_exist' }
-
-        before do
-          allow(Gitlab::Tracking::EventDefinition).to receive(:find).with(event_name).and_return(nil)
-        end
-
-        it 'does not call custom classes' do
-          expect(custom_tracking_class).not_to receive(:track_event)
-
-          described_class.track_event(event_name, user: user, project: project)
-        end
       end
 
       it 'calls the custom classes' do

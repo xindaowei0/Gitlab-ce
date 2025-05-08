@@ -25,6 +25,8 @@ import {
 import fluxKustomizationQuery from '~/environments/graphql/queries/flux_kustomization.query.graphql';
 import fluxHelmReleaseQueryStatus from '~/environments/graphql/queries/flux_helm_release.query.graphql';
 import {
+  CLUSTER_HEALTH_SUCCESS,
+  CLUSTER_HEALTH_ERROR,
   HELM_RELEASES_RESOURCE_TYPE,
   KUSTOMIZATIONS_RESOURCE_TYPE,
   FLUX_RECONCILE_ACTION,
@@ -126,9 +128,11 @@ export default {
   data() {
     return {
       error: null,
+      failedState: {},
+      podsLoading: false,
       activeTab: k8sResourceType.k8sPods,
-      clusterHealthStatus: '',
       fluxApiError: '',
+      focusedElement: null,
       podToDelete: {},
       fluxHelmRelease: {},
       fluxKustomization: {},
@@ -144,17 +148,20 @@ export default {
         gitlabAgentId: this.gitlabAgentId,
       });
     },
+    clusterHealthStatus() {
+      if (this.podsLoading) {
+        return '';
+      }
+      return this.hasFailedState ? CLUSTER_HEALTH_ERROR : CLUSTER_HEALTH_SUCCESS;
+    },
+    hasFailedState() {
+      return Object.values(this.failedState).some((item) => item);
+    },
     fluxResourceStatus() {
       const conditions = this.fluxKustomization.conditions || this.fluxHelmRelease.conditions || [];
       const spec = this.fluxKustomization.spec || this.fluxHelmRelease.spec || false;
 
       return { conditions, suspend: spec?.suspend };
-    },
-    hasFluxResourceAnnotations() {
-      const metadata = this.fluxKustomization.metadata || this.fluxHelmRelease.metadata || {};
-      const { annotations } = metadata;
-
-      return !isEmpty(annotations);
     },
     fluxNamespace() {
       return (
@@ -173,6 +180,12 @@ export default {
         },
       });
       this.error = message;
+    },
+    handleFailedState(event) {
+      this.failedState = {
+        ...this.failedState,
+        ...event,
+      };
     },
     transformFluxResourceData(item) {
       return {
@@ -241,14 +254,7 @@ export default {
         });
     },
     onFluxReconcile() {
-      const updateData = !this.hasFluxResourceAnnotations
-        ? {
-            path: '/metadata/annotations',
-            value: { 'reconcile.fluxcd.io/requestedAt': new Date() },
-          }
-        : undefined;
-
-      this.onFluxEvent({ updateData, trackingEvent: 'click_trigger_flux_reconciliation' });
+      this.onFluxEvent({ trackingEvent: 'click_trigger_flux_reconciliation' });
     },
     onFluxSuspend() {
       this.onFluxEvent({
@@ -329,7 +335,8 @@ export default {
       :flux-kustomization="fluxKustomization"
       class="gl-mb-5"
       @cluster-error="handleError"
-      @update-cluster-state="clusterHealthStatus = $event"
+      @loading="podsLoading = $event"
+      @update-failed-state="handleFailedState"
       @select-item="toggleDetailsDrawer"
       @remove-selection="closeDetailsDrawer"
       @delete-pod="onDeletePod"

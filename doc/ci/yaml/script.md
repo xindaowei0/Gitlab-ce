@@ -31,7 +31,7 @@ For example, this script uses a colon:
 ```yaml
 job:
   script:
-    - curl --request POST --header 'Content-Type: application/json' "https://gitlab.example.com/api/v4/projects"
+    - curl --request POST --header 'Content-Type: application/json' "https://gitlab/api/v4/projects"
 ```
 
 To be considered valid YAML, you must wrap the entire command in single quotes. If
@@ -41,10 +41,10 @@ if possible:
 ```yaml
 job:
   script:
-    - 'curl --request POST --header "Content-Type: application/json" "https://gitlab.example.com/api/v4/projects"'
+    - 'curl --request POST --header "Content-Type: application/json" "https://gitlab/api/v4/projects"'
 ```
 
-You can verify the syntax is valid with the [CI Lint](lint.md) tool.
+You can verify the syntax is valid with the [CI Lint](../yaml/lint.md) tool.
 
 Be careful when using these characters as well:
 
@@ -209,7 +209,7 @@ lines to form the command. Make sure the lines can run when concatenated.
 <!-- vale gitlab_base.MeaningfulLinkWords = NO -->
 
 [Shell here documents](https://en.wikipedia.org/wiki/Here_document) work with the
-`|` and `>` operators as well. The example below transliterates lowercase letters
+`|` and `>` operators as well. The example below transliterates lower case letters
 to upper case:
 
 <!-- vale gitlab_base.MeaningfulLinkWords = YES -->

@@ -13,11 +13,10 @@ RSpec.describe Gitlab::UsageDataCounters do
   describe '.count' do
     subject { described_class.count(event_name) }
 
-    let(:event_name) { 'i_code_review_merge_request_widget_code_quality_count_view' }
+    let(:event_name) { 'diff_searches' }
 
     it 'increases a searches counter' do
-      expect(Gitlab::UsageDataCounters::MergeRequestWidgetExtensionCounter)
-        .to receive(:count).with('code_quality_count_view')
+      expect(Gitlab::UsageDataCounters::DiffsCounter).to receive(:count).with('searches')
 
       subject
     end
