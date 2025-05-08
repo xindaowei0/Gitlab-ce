@@ -33581,9 +33581,6 @@ msgstr ""
 msgid "Issue published on status page."
 msgstr ""
 
-msgid "Issue type"
-msgstr ""
-
 msgid "Issue types"
 msgstr ""
 
@@ -37114,6 +37111,9 @@ msgid "Maximum number of requests per minute for an unauthenticated IP address"
 msgstr ""
 
 msgid "Maximum number of requests per minute for each raw path (default is 300). Set to 0 to disable throttling."
+msgstr ""
+
+msgid "Maximum number of schedule rules per scan execution policy"
 msgstr ""
 
 msgid "Maximum number of stages per value stream exceeded"
@@ -66892,6 +66892,9 @@ msgstr ""
 msgid "VirtualRegistry|Create registry"
 msgstr ""
 
+msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
+msgstr ""
+
 msgid "VirtualRegistry|Get started with virtual registries"
 msgstr ""
 
@@ -66901,7 +66904,7 @@ msgstr ""
 msgid "VirtualRegistry|Maven"
 msgstr ""
 
-msgid "VirtualRegistry|Maven virtual registries"
+msgid "VirtualRegistry|Maven virtual registry"
 msgstr ""
 
 msgid "VirtualRegistry|New maven virtual registry"
@@ -66911,6 +66914,12 @@ msgid "VirtualRegistry|No upstreams yet"
 msgstr ""
 
 msgid "VirtualRegistry|Registry types"
+msgstr ""
+
+msgid "VirtualRegistry|There are no maven virtual registries yet"
+msgstr ""
+
+msgid "VirtualRegistry|Updated %{date}"
 msgstr ""
 
 msgid "VirtualRegistry|Upstreams"

@@ -1,5 +1,5 @@
-import { GlButton, GlDisclosureDropdown } from '@gitlab/ui';
-import { mount, shallowMount } from '@vue/test-utils';
+import { GlButton, GlDisclosureDropdown, GlDisclosureDropdownGroup } from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import AxiosMockAdapter from 'axios-mock-adapter';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
@@ -13,7 +13,7 @@ import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time
 import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
-import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
@@ -39,7 +39,7 @@ import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_a
 import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import IssuesListApp from '~/issues/list/components/issues_list_app.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
+import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
   CREATED_DESC,
@@ -61,10 +61,15 @@ import {
   removeParams,
 } from '~/lib/utils/url_utility';
 import {
+  DETAIL_VIEW_QUERY_PARAM_NAME,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_TASK,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
+  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_NAME_INCIDENT,
+  WORK_ITEM_TYPE_NAME_KEY_RESULT,
+  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_NAME_TASK,
 } from '~/work_items/constants';
 import {
   TOKEN_TYPE_ASSIGNEE,
@@ -136,7 +141,6 @@ describe('CE IssuesListApp component', () => {
     isProject: true,
     isPublicVisibilityRestricted: false,
     isSignedIn: true,
-    newIssuePath: 'new/issue/path',
     newProjectPath: 'new/project/path',
     releasesPath: 'releases/path',
     rssPath: 'rss/path',
@@ -163,18 +167,17 @@ describe('CE IssuesListApp component', () => {
   const mockIssuesQueryResponse = jest.fn().mockResolvedValue(defaultQueryResponse);
   const mockIssuesCountsQueryResponse = jest.fn().mockResolvedValue(getIssuesCountsQueryResponse);
 
+  const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
   const findCsvImportExportButtons = () => wrapper.findComponent(CsvImportExportButtons);
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
+  const findDropdownGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
   const findIssuableByEmail = () => wrapper.findComponent(IssuableByEmail);
   const findGlButton = () => wrapper.findComponent(GlButton);
   const findGlButtons = () => wrapper.findAllComponents(GlButton);
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findListViewTypeBtn = () => wrapper.findByTestId('list-view-type');
-  const findGridtViewTypeBtn = () => wrapper.findByTestId('grid-view-type');
+  const findGridViewTypeBtn = () => wrapper.findByTestId('grid-view-type');
   const findViewTypeLocalStorageSync = () => wrapper.findAllComponents(LocalStorageSync).at(0);
-  const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
-  const findCalendarButton = () => wrapper.findByTestId('subscribe-calendar');
-  const findRssButton = () => wrapper.findByTestId('subscribe-rss');
   const findWorkItemDrawer = () => wrapper.findComponent(WorkItemDrawer);
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
@@ -191,7 +194,7 @@ describe('CE IssuesListApp component', () => {
     issuesCountsQueryResponse = mockIssuesCountsQueryResponse,
     sortPreferenceMutationResponse = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse),
     stubs = {},
-    mountFn = shallowMount,
+    mountFn = shallowMountExtended,
   } = {}) => {
     const requestHandlers = [
       [getIssuesQuery, issuesQueryResponse],
@@ -228,7 +231,10 @@ describe('CE IssuesListApp component', () => {
       data() {
         return data;
       },
-      stubs,
+      stubs: {
+        CreateWorkItemModal: true,
+        ...stubs,
+      },
     });
   };
 
@@ -283,7 +289,7 @@ describe('CE IssuesListApp component', () => {
   describe('header action buttons', () => {
     describe('actions dropdown', () => {
       it('renders', () => {
-        wrapper = mountComponent({ mountFn: mount });
+        wrapper = mountComponent();
 
         expect(findDropdown().props()).toMatchObject({
           category: 'tertiary',
@@ -300,7 +306,6 @@ describe('CE IssuesListApp component', () => {
 
             wrapper = mountComponent({
               provide: { initialSortBy: CREATED_DESC, isSignedIn: true },
-              mountFn: mount,
             });
 
             return waitForPromises();
@@ -316,7 +321,7 @@ describe('CE IssuesListApp component', () => {
 
         describe('when user is not signed in', () => {
           it('does not render', () => {
-            wrapper = mountComponent({ provide: { isSignedIn: false }, mountFn: mount });
+            wrapper = mountComponent({ provide: { isSignedIn: false } });
 
             expect(findCsvImportExportButtons().exists()).toBe(false);
           });
@@ -324,41 +329,48 @@ describe('CE IssuesListApp component', () => {
 
         describe('when in a group context', () => {
           it('does not render', () => {
-            wrapper = mountComponent({ provide: { isProject: false }, mountFn: mount });
+            wrapper = mountComponent({ provide: { isProject: false } });
 
             expect(findCsvImportExportButtons().exists()).toBe(false);
           });
         });
       });
 
-      it('renders RSS button link', () => {
-        wrapper = mountComponent({ mountFn: mountExtended });
+      it('renders RSS and calendar links', () => {
+        wrapper = mountComponent();
 
-        expect(findRssButton().attributes('href')).toBe(defaultProvide.rssPath);
-      });
-
-      it('renders calendar button link', () => {
-        wrapper = mountComponent({ mountFn: mountExtended });
-
-        expect(findCalendarButton().attributes('href')).toBe(defaultProvide.calendarPath);
+        expect(findDropdownGroup().props('group')).toEqual({
+          items: [
+            {
+              text: 'Subscribe to RSS feed',
+              href: 'rss/path',
+              extraAttrs: { 'data-testid': 'subscribe-rss' },
+            },
+            {
+              text: 'Subscribe to calendar',
+              href: 'calendar/path',
+              extraAttrs: { 'data-testid': 'subscribe-calendar' },
+            },
+          ],
+        });
       });
     });
 
     describe('bulk edit button', () => {
       it('renders when user has permissions', () => {
-        wrapper = mountComponent({ provide: { canBulkUpdate: true }, mountFn: mount });
+        wrapper = mountComponent({ provide: { canBulkUpdate: true } });
 
         expect(findGlButton().text()).toBe('Bulk edit');
       });
 
       it('does not render when user does not have permissions', () => {
-        wrapper = mountComponent({ provide: { canBulkUpdate: false }, mountFn: mount });
+        wrapper = mountComponent({ provide: { canBulkUpdate: false } });
 
         expect(findGlButtons().filter((button) => button.text() === 'Bulk edit')).toHaveLength(0);
       });
 
       it('emits "issuables:enableBulkEdit" event to legacy bulk edit class', async () => {
-        wrapper = mountComponent({ provide: { canBulkUpdate: true }, mountFn: mount });
+        wrapper = mountComponent({ provide: { canBulkUpdate: true } });
         jest.spyOn(eventHub, '$emit');
 
         findGlButton().vm.$emit('click');
@@ -368,32 +380,48 @@ describe('CE IssuesListApp component', () => {
       });
     });
 
-    describe('new issue button', () => {
+    describe('"New item" button', () => {
       it('renders when user has permissions', () => {
-        wrapper = mountComponent({ provide: { showNewIssueLink: true }, mountFn: mount });
+        wrapper = mountComponent({ provide: { showNewIssueLink: true } });
 
-        expect(findGlButton().text()).toBe('New issue');
-        expect(findGlButton().attributes('href')).toBe(defaultProvide.newIssuePath);
+        expect(findCreateWorkItemModal().props('preselectedWorkItemType')).toBe(
+          WORK_ITEM_TYPE_NAME_ISSUE,
+        );
       });
 
       it('does not render when user does not have permissions', () => {
-        wrapper = mountComponent({ provide: { showNewIssueLink: false }, mountFn: mount });
+        wrapper = mountComponent({ provide: { showNewIssueLink: false } });
 
-        expect(findGlButtons().filter((button) => button.text() === 'New issue')).toHaveLength(0);
-      });
-    });
-
-    describe('new issue split dropdown', () => {
-      it('does not render in a project context', () => {
-        wrapper = mountComponent({ provide: { isProject: true }, mountFn: mount });
-
-        expect(findNewResourceDropdown().exists()).toBe(false);
+        expect(findCreateWorkItemModal().exists()).toBe(false);
       });
 
-      it('renders in a group context', () => {
-        wrapper = mountComponent({ provide: { isProject: false }, mountFn: mount });
+      it('includes Incidents, Issues, and Tasks by default', () => {
+        wrapper = mountComponent();
 
-        expect(findNewResourceDropdown().exists()).toBe(true);
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+        ]);
+      });
+
+      it('includes Objectives and Key Results when okrs are enabled', () => {
+        wrapper = mountComponent({
+          provide: {
+            hasOkrsFeature: true,
+            glFeatures: {
+              okrsMvc: true,
+            },
+          },
+        });
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        ]);
       });
     });
   });
@@ -401,7 +429,6 @@ describe('CE IssuesListApp component', () => {
   describe('header action buttons with the grid view enabled', () => {
     beforeEach(() => {
       wrapper = mountComponent({
-        mountFn: shallowMountExtended,
         provide: {
           glFeatures: {
             issuesGridView: true,
@@ -416,7 +443,7 @@ describe('CE IssuesListApp component', () => {
     });
 
     it('switch between list and grid', async () => {
-      findGridtViewTypeBtn().vm.$emit('click');
+      findGridViewTypeBtn().vm.$emit('click');
       await nextTick();
 
       expect(findIssuableList().props('isGridView')).toBe(true);
@@ -599,7 +626,6 @@ describe('CE IssuesListApp component', () => {
         beforeEach(() => {
           wrapper = mountComponent({
             provide: { hasAnyIssues: true },
-            mountFn: mount,
             issuesQueryResponse: jest.fn().mockResolvedValue(getIssuesQueryEmptyResponse),
           });
           return waitForPromises();

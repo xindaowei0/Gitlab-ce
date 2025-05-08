@@ -340,7 +340,6 @@ export const setNewWorkItemCache = async (
 
   const workItemTitleCase = convertEachWordToTitleCase(workItemType.split('_').join(' '));
   const availableWidgets = widgetDefinitions?.flatMap((i) => i.type) || [];
-  const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
   const baseURL = getBaseURL();
   const isValidWorkItemTitle = workItemTitle.trim().length > 0;
   const isValidWorkItemDescription = workItemDescription.trim().length > 0;
@@ -610,15 +609,17 @@ export const setNewWorkItemCache = async (
             webUrl: newWorkItemPath,
             __typename: 'Namespace',
           },
-          author: {
-            id: currentUserId,
-            avatarUrl: gon?.current_user_avatar_url,
-            username: gon?.current_username,
-            name: gon?.current_user_fullname,
-            webUrl: `${baseURL}/${gon?.current_username}`,
-            webPath: `/${gon?.current_username}`,
-            __typename: 'UserCore',
-          },
+          author: gon?.current_user_id
+            ? {
+                id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
+                avatarUrl: gon.current_user_avatar_url,
+                username: gon.current_username,
+                name: gon.current_user_fullname,
+                webUrl: `${baseURL}/${gon.current_username}`,
+                webPath: `/${gon.current_username}`,
+                __typename: 'UserCore',
+              }
+            : null,
           workItemType: {
             id: workItemTypeId || 'mock-work-item-type-id',
             name: workItemTitleCase,

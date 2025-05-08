@@ -91,12 +91,16 @@ import {
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  BASE_ALLOWED_CREATE_TYPES,
   DETAIL_VIEW_QUERY_PARAM_NAME,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_NAME_KEY_RESULT,
+  WORK_ITEM_TYPE_NAME_OBJECTIVE,
 } from '~/work_items/constants';
+import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import { makeDrawerUrlParam } from '~/work_items/utils';
 import {
@@ -121,7 +125,6 @@ import eventHub from '../eventhub';
 import reorderIssuesMutation from '../queries/reorder_issues.mutation.graphql';
 import searchLabelsQuery from '../queries/search_labels.query.graphql';
 import setSortPreferenceMutation from '../queries/set_sort_preference.mutation.graphql';
-import { hasNewIssueDropdown } from '../has_new_issue_dropdown_mixin';
 import EmptyStateWithAnyIssues from './empty_state_with_any_issues.vue';
 import EmptyStateWithoutAnyIssues from './empty_state_without_any_issues.vue';
 
@@ -148,7 +151,9 @@ export default {
   ISSUES_VIEW_TYPE_KEY,
   ISSUES_GRID_VIEW_KEY,
   ISSUES_LIST_VIEW_KEY,
+  WORK_ITEM_TYPE_NAME_ISSUE,
   components: {
+    CreateWorkItemModal,
     CsvImportExportButtons,
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
@@ -160,14 +165,13 @@ export default {
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
-    NewResourceDropdown,
     LocalStorageSync,
     WorkItemDrawer,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin(), hasNewIssueDropdown()],
+  mixins: [glFeatureFlagMixin()],
   provide: {
     [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
   },
@@ -196,11 +200,9 @@ export default {
     'isProject',
     'isPublicVisibilityRestricted',
     'isSignedIn',
-    'newIssuePath',
     'releasesPath',
     'rssPath',
     'showNewIssueLink',
-    'groupId',
     'commentTemplatePaths',
   ],
   props: {
@@ -294,6 +296,17 @@ export default {
     },
   },
   computed: {
+    // TODO: delete once https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185081 is merged
+    allowedWorkItemTypes() {
+      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
+        return BASE_ALLOWED_CREATE_TYPES.concat(
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        );
+      }
+
+      return BASE_ALLOWED_CREATE_TYPES;
+    },
     queryVariables() {
       const isIidSearch = ISSUE_REFERENCE.test(this.searchQuery);
       return {
@@ -1100,22 +1113,14 @@ export default {
           >
             {{ __('Bulk edit') }}
           </gl-button>
-          <slot name="new-issuable-button">
-            <gl-button
-              v-if="showNewIssueLink"
-              :href="newIssuePath"
-              variant="confirm"
-              class="gl-grow"
-            >
-              {{ __('New issue') }}
-            </gl-button>
-          </slot>
-          <new-resource-dropdown
-            v-if="showNewIssueDropdown"
-            :query="$options.searchProjectsQuery"
-            :query-variables="newIssueDropdownQueryVariables"
-            :extract-projects="extractProjects"
-            :group-id="groupId"
+          <create-work-item-modal
+            v-if="showNewIssueLink"
+            :allowed-work-item-types="allowedWorkItemTypes"
+            always-show-work-item-type-select
+            :is-group="!isProject"
+            :preselected-work-item-type="$options.WORK_ITEM_TYPE_NAME_ISSUE"
+            :show-project-selector="!isProject"
+            @workItemCreated="refetchIssuables"
           />
           <gl-disclosure-dropdown
             v-gl-tooltip.hover="$options.i18n.actionsLabel"
@@ -1155,10 +1160,6 @@ export default {
 
       <template #empty-state>
         <empty-state-with-any-issues :has-search="hasSearch" :is-open-tab="isOpenTab" />
-      </template>
-
-      <template #list-body>
-        <slot name="list-body"></slot>
       </template>
 
       <template #title-icons="{ issuable }">
