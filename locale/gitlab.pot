@@ -724,9 +724,6 @@ msgstr ""
 msgid "%{completed} of %{total} weight completed"
 msgstr ""
 
-msgid "%{completed}/%{total} completed"
-msgstr ""
-
 msgid "%{component} is not an allowed sub claim component"
 msgstr ""
 
@@ -4841,7 +4838,7 @@ msgstr ""
 msgid "AdminSettings|Size and domain settings for Pages static sites."
 msgstr ""
 
-msgid "AdminSettings|Skip confirmation when reassigning placeholder users"
+msgid "AdminSettings|Skip confirmation when reassigning placeholder users %{link_start}%{icon}%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|The URL of your Cube instance."
@@ -5939,12 +5936,6 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Turn on prompt caching"
-msgstr ""
-
-msgid "AiPowered|Turn on prompt caching to improve Duo performance. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AiPowered|Unlock advanced AI-powered capabilities with the Premium or Ultimate tier designed for your development needs."
 msgstr ""
 
@@ -5964,9 +5955,6 @@ msgid "AiPowered|What is this service account?"
 msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
-msgstr ""
-
-msgid "AiPowered|When GitLab Duo is not available, prompt caching cannot be turned on."
 msgstr ""
 
 msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in supported IDEs."
@@ -23490,6 +23478,9 @@ msgstr ""
 msgid "Each project can also have an issue tracker and a wiki."
 msgstr ""
 
+msgid "Eclipse"
+msgstr ""
+
 msgid "Edit"
 msgstr ""
 
@@ -23671,9 +23662,6 @@ msgid "Edited %{timeago} by %{author}"
 msgstr ""
 
 msgid "Editing"
-msgstr ""
-
-msgid "Editing this file is not supported"
 msgstr ""
 
 msgid "Editor toolbar"
@@ -27851,34 +27839,7 @@ msgstr ""
 msgid "Get started!"
 msgstr ""
 
-msgid "GetStarted|Add code owners"
-msgstr ""
-
-msgid "GetStarted|Add code to a repository"
-msgstr ""
-
-msgid "GetStarted|Analyze your application for vulnerabilities with DAST"
-msgstr ""
-
-msgid "GetStarted|Assign a GitLab Duo seat to your colleagues"
-msgstr ""
-
-msgid "GetStarted|Complete these tasks first so you can enjoy GitLab's features to their fullest."
-msgstr ""
-
-msgid "GetStarted|Configure a project"
-msgstr ""
-
-msgid "GetStarted|Create a repository"
-msgstr ""
-
-msgid "GetStarted|Create a workflow, and learn how GitLab features work together."
-msgstr ""
-
-msgid "GetStarted|Create an issue"
-msgstr ""
-
-msgid "GetStarted|Enable require merge approvals"
+msgid "GetStarted|Download the extension to access GitLab features and GitLab Duo AI capabilities to handle everyday tasks."
 msgstr ""
 
 msgid "GetStarted|Follow these steps to get familiar with the GitLab workflow."
@@ -27887,52 +27848,10 @@ msgstr ""
 msgid "GetStarted|Get started"
 msgstr ""
 
-msgid "GetStarted|GitLab University"
-msgstr ""
-
-msgid "GetStarted|Included in trial"
-msgstr ""
-
-msgid "GetStarted|Included in trial. Use GitLab to deploy your application, monitor its health, and keep it secure."
-msgstr ""
-
-msgid "GetStarted|Invite your colleagues"
-msgstr ""
-
-msgid "GetStarted|Plan and execute work together"
-msgstr ""
-
 msgid "GetStarted|Quick start"
 msgstr ""
 
-msgid "GetStarted|Scan dependencies for licenses"
-msgstr ""
-
-msgid "GetStarted|Scan dependencies for vulnerabilities"
-msgstr ""
-
-msgid "GetStarted|Secure your deployment"
-msgstr ""
-
-msgid "GetStarted|Set up your code"
-msgstr ""
-
-msgid "GetStarted|Set up your first project's CI/CD"
-msgstr ""
-
-msgid "GetStarted|Start a free trial of GitLab Ultimate"
-msgstr ""
-
-msgid "GetStarted|Submit a merge request (MR)"
-msgstr ""
-
-msgid "GetStarted|Use the Web IDE or upload code using your preferred method."
-msgstr ""
-
-msgid "GetStarted|You don't have sufficient access to perform this action"
-msgstr ""
-
-msgid "GetStarted|You don't have sufficient access to perform this action: "
+msgid "GetStarted|Use GitLab Duo locally"
 msgstr ""
 
 msgid "GiB"
@@ -28065,6 +27984,9 @@ msgid "GitLab Advanced SAST"
 msgstr ""
 
 msgid "GitLab Billing Team."
+msgstr ""
+
+msgid "GitLab CLI"
 msgstr ""
 
 msgid "GitLab Community Edition"
@@ -34041,6 +33963,9 @@ msgstr ""
 msgid "Japanese language support using"
 msgstr ""
 
+msgid "Jetbrains"
+msgstr ""
+
 msgid "Jira display name"
 msgstr ""
 
@@ -36196,6 +36121,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Line changes"
+msgstr ""
+
+msgid "Line number %{number}"
 msgstr ""
 
 msgid "Link"
@@ -40021,6 +39949,9 @@ msgid "Needs attention"
 msgstr ""
 
 msgid "Neither gitlab_instance_uid or sub found on Cloud Connector token"
+msgstr ""
+
+msgid "Neovim"
 msgstr ""
 
 msgid "Network"
@@ -49101,9 +49032,6 @@ msgstr ""
 msgid "Promotions|You can restrict access to protected branches by choosing a role (Maintainers, Developers) as well as certain users."
 msgstr ""
 
-msgid "Prompt Cache"
-msgstr ""
-
 msgid "Prompt users to upload SSH keys"
 msgstr ""
 
@@ -49218,9 +49146,6 @@ msgstr ""
 msgid "ProtectedBranch|Giving merge rights to a protected branch also gives elevated permissions for certain CI/CD features."
 msgstr ""
 
-msgid "ProtectedBranch|How do I use branch rules?"
-msgstr ""
-
 msgid "ProtectedBranch|Inherited - This setting can be changed at the group level"
 msgstr ""
 
@@ -49258,9 +49183,6 @@ msgid "ProtectedBranch|Protected branch was successfully created"
 msgstr ""
 
 msgid "ProtectedBranch|Protected branches"
-msgstr ""
-
-msgid "ProtectedBranch|Protected branches is moving to %{branch_rules_link_start}Branch rules%{branch_rules_link_end}."
 msgstr ""
 
 msgid "ProtectedBranch|Reject code pushes that change files listed in the CODEOWNERS file."
@@ -49309,9 +49231,6 @@ msgid "ProtectedBranch|What are the security implications?"
 msgstr ""
 
 msgid "ProtectedBranch|You can add only groups that have this project shared. %{learn_more_link}"
-msgstr ""
-
-msgid "ProtectedBranch|You can now manage branch protections, approval rules, and status checks in one place."
 msgstr ""
 
 msgid "ProtectedBranch|default"
@@ -49849,9 +49768,6 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
-msgid "RapidDiffs|Added line %d"
-msgstr ""
-
 msgid "RapidDiffs|Diff line"
 msgstr ""
 
@@ -49861,19 +49777,10 @@ msgstr ""
 msgid "RapidDiffs|Failed to expand lines, please try again."
 msgstr ""
 
-msgid "RapidDiffs|File moved from %{old} to %{new}"
-msgstr ""
-
-msgid "RapidDiffs|Line %d"
-msgstr ""
-
 msgid "RapidDiffs|Original line"
 msgstr ""
 
 msgid "RapidDiffs|Original line number"
-msgstr ""
-
-msgid "RapidDiffs|Removed line %d"
 msgstr ""
 
 msgid "RapidDiffs|Show hidden lines"
@@ -49883,9 +49790,6 @@ msgid "RapidDiffs|Show lines after"
 msgstr ""
 
 msgid "RapidDiffs|Show lines before"
-msgstr ""
-
-msgid "RapidDiffs|Show options"
 msgstr ""
 
 msgid "Rate Limits"
@@ -51925,9 +51829,6 @@ msgstr ""
 msgid "Runners|Copy registration token"
 msgstr ""
 
-msgid "Runners|Create"
-msgstr ""
-
 msgid "Runners|Create a %{codeStart}main.tf%{codeEnd} file with the following Terraform configuration. Save this file in the directory most suitable to your Terraform environment. If you don't have a directory, create a new project, and then follow the guidelines to %{linkStart}set up Terraform with GitLab%{linkEnd}."
 msgstr ""
 
@@ -51947,15 +51848,6 @@ msgid "Runners|Create an instance runner"
 msgstr ""
 
 msgid "Runners|Create an instance runner to generate a command that registers the runner with all its configurations."
-msgstr ""
-
-msgid "Runners|Create group runner"
-msgstr ""
-
-msgid "Runners|Create instance runner"
-msgstr ""
-
-msgid "Runners|Create project runner"
 msgstr ""
 
 msgid "Runners|Create runner"
@@ -52218,13 +52110,28 @@ msgstr ""
 msgid "Runners|Never expires"
 msgstr ""
 
+msgid "Runners|New"
+msgstr ""
+
+msgid "Runners|New group runner"
+msgstr ""
+
 msgid "Runners|New group runners can be registered"
+msgstr ""
+
+msgid "Runners|New instance runner"
+msgstr ""
+
+msgid "Runners|New project runner"
 msgstr ""
 
 msgid "Runners|New project runners can be registered"
 msgstr ""
 
 msgid "Runners|New registration token generated!"
+msgstr ""
+
+msgid "Runners|New runner"
 msgstr ""
 
 msgid "Runners|No description"
@@ -56602,9 +56509,6 @@ msgid "Select source project"
 msgstr ""
 
 msgid "Select start date"
-msgstr ""
-
-msgid "Select state"
 msgstr ""
 
 msgid "Select status"
@@ -66366,6 +66270,9 @@ msgstr ""
 msgid "Using required encryption strategy when encrypted field is missing!"
 msgstr ""
 
+msgid "VS Code"
+msgstr ""
+
 msgid "VS Code Extension Marketplace"
 msgstr ""
 
@@ -66992,6 +66899,9 @@ msgid "VisibilityLevel|Unknown"
 msgstr ""
 
 msgid "Visit new homepage"
+msgstr ""
+
+msgid "Visual Studio"
 msgstr ""
 
 msgid "Visual Studio Code"

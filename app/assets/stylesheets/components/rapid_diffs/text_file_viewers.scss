@@ -12,20 +12,6 @@
   font-size: constants.$code-font-size;
 }
 
-// we can only use gl-dark for now because prefers-color-scheme can be overridden by user setting
-// light-dark() also doesn't work because it always returns a color and can never be 'initial'
-// stylelint-disable-next-line gitlab/no-gl-class
-:root.gl-dark .rd-text-view-root {
-  // disable side borders when light theme is used in dark mode
-  --rd-disable-border-colors: var(--code-light-theme);
-}
-
-// stylelint-disable-next-line gitlab/no-gl-class
-:root:not(.gl-dark) .rd-text-view-root {
-  // disable side borders when light theme is used in dark mode
-  --rd-disable-border-colors: var(--code-dark-theme);
-}
-
 .rd-text-view-root,
 .rd-text-view-content {
   display: block;
@@ -36,29 +22,21 @@
   display: grid;
 }
 
-.rd-text-view-content tr:last-child {
-  --rd-row-bottom-left-radius: var(--rd-diff-file-border-radius);
-  --rd-row-bottom-right-radius: var(--rd-diff-file-border-radius);
+.rd-hunk-lines:last-child > :first-child {
+  border-bottom-left-radius: var(--rd-diff-file-border-radius);
 }
 
-.rd-text-view-content tr:last-child td:not(:last-child) {
-  --rd-row-bottom-right-radius: 0;
-}
-
-.rd-text-view-content tr:last-child td:not(:first-child) {
-  --rd-row-bottom-left-radius: 0;
+.rd-hunk-lines:last-child > :last-child {
+  border-bottom-right-radius: var(--rd-diff-file-border-radius);
 }
 
 .rd-hunk-header {
-  position: relative;
-  // overlap line numbers
-  z-index: 2;
   // this is used when a hunk header doesn't have any text, only expand buttons
   min-height: calc(1em * $code-line-height);
+  border-top: 1px solid var(--diff-expansion-background-color, var(--gl-border-color-default));
+  border-bottom: 1px solid var(--diff-expansion-background-color, var(--gl-border-color-default));
   background-color: var(--code-diff-hunk-header-background-color, $gray-50);
   color: var(--code-diff-hunk-header-color, $gray-400);
-  border-radius: 0 0 var(--rd-row-bottom-right-radius) var(--rd-row-bottom-left-radius);
-  outline: 1px solid var(--diff-expansion-background-color, var(--gl-border-color-default));
 
   &:first-child {
     border-top: 0;
@@ -111,7 +89,6 @@
 
   background-color: var(--code-diff-expand-button-background-color, $gray-100);
   color: var(--code-diff-expand-button-color, var(--gl-text-color-subtle));
-  border-radius: 0 0 var(--rd-row-bottom-right-radius) var(--rd-row-bottom-left-radius);
 
   &:hover,
   &:focus {
@@ -193,13 +170,11 @@
 }
 
 .rd-line-number:first-child {
-  box-shadow: var(--rd-disable-border-colors, -1px 0 var(--rd-line-border-color));
-  border-bottom-left-radius: var(--rd-row-bottom-left-radius);
+  box-shadow: -1px 0 var(--rd-line-border-color);
 }
 
 .rd-line-content:last-child {
-  box-shadow: var(--rd-disable-border-colors, 1px 0 var(--rd-line-border-color));
-  border-bottom-right-radius: var(--rd-row-bottom-right-radius);
+  box-shadow: 1px 0 var(--rd-line-border-color);
 }
 
 .rd-line-link {
@@ -244,8 +219,7 @@
   background-color: var(--rd-line-background-color);
 
   &::before {
-    // / "" allows us to not announce this with screen readers
-    content: "−" / "";
+    content: "-";
     color: var(--code-old-diff-sign-color, scale-color($line-number-old, $red: -30%, $green: -30%, $blue: -30%));
   }
 }
@@ -255,8 +229,7 @@
   background-color: var(--rd-line-background-color);
 
   &::before {
-    // / "" allows us to not announce this with screen readers
-    content: "+" / "";
+    content: "+";
     color: var(--code-new-diff-sign-color, scale-color($line-number-new, $red: -30%, $green: -30%, $blue: -30%));
   }
 }
