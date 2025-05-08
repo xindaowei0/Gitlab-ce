@@ -14317,8 +14317,9 @@ CREATE TABLE events (
     target_id bigint,
     imported_from smallint DEFAULT 0 NOT NULL,
     personal_namespace_id bigint,
+    CONSTRAINT check_1748c2bca1 CHECK ((num_nonnulls(group_id, project_id) = 1)),
     CONSTRAINT check_97e06e05ad CHECK ((octet_length(fingerprint) <= 128)),
-    CONSTRAINT check_events_sharding_key_is_not_null CHECK (((group_id IS NOT NULL) OR (project_id IS NOT NULL) OR (personal_namespace_id IS NOT NULL)))
+    CONSTRAINT check_events_project_or_group_not_null CHECK ((num_nonnulls(group_id, project_id) >= 1))
 );
 
 CREATE SEQUENCE events_id_seq
