@@ -100,4 +100,38 @@ RSpec.describe 'getting a WorkItem description template and content', feature_ca
       expect(graphql_errors).to be_nil
     end
   end
+
+  context 'when the requesting user is not a member of the project' do
+    let(:query) do
+      graphql_query_for(:workItemDescriptionTemplateContent,
+        { templateContentInput: { projectId: project.id, name: "project_issues_template_a" } })
+    end
+
+    let_it_be(:non_member_user) { create(:user) }
+
+    it 'returns expected template if project does not have restricted repository access' do
+      post_graphql(query, current_user: non_member_user)
+
+      expect(expected_graphql_data["projectId"]).to eq(project.id)
+      expect(expected_graphql_data["name"]).to eq("project_issues_template_a")
+      expect(expected_graphql_data["category"]).to be_nil
+      expect(expected_graphql_data["content"]).to eq("project_issues_template_a content")
+
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(graphql_errors).to be_nil
+    end
+
+    context 'and the project has limited repository access' do
+      before do
+        # rubocop:disable RSpec/AnyInstanceOf -- Project that we check is not the next instance
+        allow_any_instance_of(Project).to receive(:repository_access_level).and_return(10)
+        # rubocop:enable RSpec/AnyInstanceOf
+      end
+
+      it 'returns nil' do
+        post_graphql(query, current_user: non_member_user)
+        expect(expected_graphql_data).to be_nil
+      end
+    end
+  end
 end

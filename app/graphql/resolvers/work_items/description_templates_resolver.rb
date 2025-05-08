@@ -21,7 +21,7 @@ module Resolvers
 
       def resolve(**_args)
         project = fetch_root_templates_project(namespace)
-        return unless project
+        return unless project && user_project_member?(project)
 
         templates = Array.wrap(::TemplateFinder.new(:issues, project).execute)
 
@@ -35,6 +35,12 @@ module Resolvers
       end
 
       private
+
+      def user_project_member?(project)
+        return true unless project.repository_access_level <= 10
+
+        project.member(current_user) || project.group.member(current_user)
+      end
 
       # When we are at project level we return the project itself to fetch the description templates.
       # When we are at group level we fetch first found file_template_project_id from the namespace or its ancestors
