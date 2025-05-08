@@ -19,7 +19,12 @@ module MergeRequests
       merge_request.mark_as_merged
 
       create_event(merge_request)
-      todo_service.merge_merge_request(merge_request, current_user)
+
+      if Feature.enabled?(:feature_cool_avatars, current_user)
+        create_pub_sub_event(merge_request, current_user)
+      else
+        todo_service.merge_merge_request(merge_request, current_user)
+      end
 
       merge_request_activity_counter.track_merge_mr_action(user: current_user)
 
@@ -100,6 +105,12 @@ module MergeRequests
         merge_event = create_merge_event(merge_request, current_user)
         merge_request_metrics_service(merge_request).merge(merge_event)
       end
+    end
+
+    def create_pub_sub_event(merge_request, current_user)
+      Gitlab::EventStore.publish(
+        MergeRequests::MergedEvent.new(data: { current_user_id: current_user.id, merge_request_id: merge_request.id })
+      )
     end
 
     def cancel_auto_merges_targeting_source_branch(merge_request)

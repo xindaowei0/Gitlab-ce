@@ -4211,6 +4211,16 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
+- :name: merge_requests_handle_notifications_after_merge
+  :worker_name: MergeRequests::HandleNotificationsAfterMergeWorker
+  :feature_category: :code_review_workflow
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: merge_requests_mergeability_check_batch
   :worker_name: MergeRequests::MergeabilityCheckBatchWorker
   :feature_category: :code_review_workflow
