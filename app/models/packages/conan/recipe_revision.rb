@@ -13,6 +13,7 @@ module Packages
       has_many :conan_package_references, inverse_of: :recipe_revision,
         class_name: 'Packages::Conan::PackageReference'
       has_many :file_metadata, inverse_of: :recipe_revision, class_name: 'Packages::Conan::FileMetadatum'
+      has_many :package_files, through: :file_metadata
 
       validates :package, :project, presence: true
       validates :revision, presence: true, format: { with: ::Gitlab::Regex.conan_revision_regex_v2 }
