@@ -181,6 +181,17 @@ export default {
       });
     },
     handleClose(isClickedOutside) {
+      /* Do not close when a modal or Duo is open, or when the user is focused in an editor.
+         Modal use case prevents a click or escape to close the modal from closing the drawer.
+         Editor use case allows escape to be used to cancel autosuggest without triggering drawer close.
+      */
+      if (
+        document.querySelector('.modal') ||
+        document.activeElement.classList.contains('js-gfm-input')
+      ) {
+        return;
+      }
+
       updateHistory({
         url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME, DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME]),
       });
@@ -243,6 +254,9 @@ export default {
     '.modal-content',
     '#create-merge-request-modal',
     '#b-toaster-bottom-left',
+    '.js-tanuki-bot-chat-toggle',
+    '#super-sidebar-search',
+    '[data-testid="chat-close-button"]',
   ],
 };
 </script>
