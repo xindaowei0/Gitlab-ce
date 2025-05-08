@@ -412,7 +412,8 @@ class IssuableFinder
     strong_memoize(:label_filter) do
       Issuables::LabelFilter.new(
         params: original_params,
-        parent: params.parent
+        project: params.project,
+        group: params.group
       )
     end
   end
@@ -426,12 +427,10 @@ class IssuableFinder
     elsif params.filter_by_any_milestone?
       items.any_milestone
     elsif params.filter_by_upcoming_milestone?
-      upcoming_ids = Milestone.upcoming_ids(params.projects, params.related_groups,
-        legacy_filtering_logic: use_legacy_milestone_filtering?)
+      upcoming_ids = Milestone.upcoming_ids(params.projects, params.related_groups)
       items.left_joins_milestones.where(milestone_id: upcoming_ids)
     elsif params.filter_by_started_milestone?
-      items.left_joins_milestones
-           .merge(Milestone.started(legacy_filtering_logic: use_legacy_milestone_filtering?))
+      items.left_joins_milestones.merge(Milestone.started)
     else
       items.with_milestone(params[:milestone_title])
     end
@@ -443,8 +442,7 @@ class IssuableFinder
     return items unless not_params.milestones?
 
     if not_params.filter_by_upcoming_milestone?
-      items.joins(:milestone)
-           .merge(Milestone.not_upcoming(legacy_filtering_logic: use_legacy_milestone_filtering?))
+      items.joins(:milestone).merge(Milestone.not_upcoming)
     elsif not_params.filter_by_started_milestone?
       items.joins(:milestone).merge(Milestone.not_started)
     else
@@ -495,19 +493,15 @@ class IssuableFinder
   end
 
   def by_crm_contact(items)
-    Issuables::CrmContactFilter.new(
-      params: original_params,
-      parent: params.parent,
-      current_user: current_user
-    ).filter(items)
+    return items unless can_filter_by_crm_contact?
+
+    Issuables::CrmContactFilter.new(params: original_params).filter(items)
   end
 
   def by_crm_organization(items)
-    Issuables::CrmOrganizationFilter.new(
-      params: original_params,
-      parent: params.parent,
-      current_user: current_user
-    ).filter(items)
+    return items unless can_filter_by_crm_organization?
+
+    Issuables::CrmOrganizationFilter.new(params: original_params).filter(items)
   end
 
   def by_subscribed(items)
@@ -523,9 +517,17 @@ class IssuableFinder
     end
   end
 
-  def use_legacy_milestone_filtering?
-    strong_memoize(:use_legacy_milestone_filtering) do
-      params[:use_legacy_milestone_filtering].present?
+  def can_filter_by_crm_contact?
+    current_user&.can?(:read_crm_contact, crm_group)
+  end
+
+  def can_filter_by_crm_organization?
+    current_user&.can?(:read_crm_organization, crm_group)
+  end
+
+  def crm_group
+    strong_memoize(:crm_group) do
+      params.group&.crm_group || params.project&.crm_group
     end
   end
 end

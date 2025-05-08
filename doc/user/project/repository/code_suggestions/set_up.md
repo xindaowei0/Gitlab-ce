@@ -34,7 +34,7 @@ Follow these steps for your IDE:
 
 ## Turn on Code Suggestions
 
-If you are assigned a seat, GitLab Duo AI-native features are turned on by default.
+If you are assigned a seat, GitLab Duo AI-powered features are turned on by default.
 However, you can confirm that Code Suggestions is turned on.
 
 ### VS Code
@@ -175,4 +175,4 @@ For more information, see the [JetBrains product documentation](https://www.jetb
 
 ### Turn off GitLab Duo
 
-Alternatively, you can [turn off GitLab Duo](../../../gitlab_duo/turn_on_off.md) (which includes Code Suggestions) completely for a group, project, or instance.
+Alternatively, you can [turn off GitLab Duo](../../../gitlab_duo/turn_on_off.md#turn-off-gitlab-duo-features) (which includes Code Suggestions) completely for a group, project, or instance.

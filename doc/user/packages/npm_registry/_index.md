@@ -37,7 +37,7 @@ To authenticate, you can use:
 
 If your organization uses two-factor authentication (2FA), you must use a personal access token with the scope set to `api`.
 If you want to publish a package with a CI/CD pipeline, you must use a CI/CD job token.
-For more information, review the [guidance on tokens](../package_registry/supported_functionality.md#authenticate-with-the-registry).
+For more information, review the [guidance on tokens](../package_registry/_index.md#authenticate-with-the-registry).
 
 Do not use authentication methods other than the methods documented here. Undocumented authentication methods might be removed in the future.
 
@@ -632,7 +632,7 @@ In this case, the request body contains information about all packages in your p
 
 To ensure your private package information stays within GitLab, always make sure to specify the GitLab registry when running `npm audit` commands.
 
-#### Known issues
+#### Limitations
 
 - Audit results depend on [package forwarding](#package-forwarding-to-npmjscom) being enabled. If forwarding is disabled by an administrator or group Owner, `npm audit` does not return vulnerability information.
 - The audit request includes information about all packages in your project, including private packages.

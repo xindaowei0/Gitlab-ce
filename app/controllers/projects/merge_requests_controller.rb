@@ -13,7 +13,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   include Gitlab::Cache::Helpers
   include MergeRequestsHelper
   include ParseCommitDate
-  include RapidDiffs::Resource
+  include RapidDiffsResource
 
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
   skip_before_action :merge_request, only: [:index, :bulk_update, :export_csv]
@@ -106,13 +106,12 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def rapid_diffs
-    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_mr_show, current_user, type: :wip)
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
     streaming_offset = 5
     @reload_stream_url = diffs_stream_url(@merge_request)
     @stream_url = diffs_stream_url(@merge_request, streaming_offset, diff_view)
-    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset, diff_options)
+    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset)
     @diff_files_endpoint = diff_files_metadata_namespace_project_merge_request_path
     @diffs_stats_endpoint = diffs_stats_namespace_project_merge_request_path
 
@@ -710,11 +709,11 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def complete_diff_path
-    merge_request_path(merge_request, format: :diff)
+    merge_request_path(merge_request, format: :patch)
   end
 
   def email_format_path
-    merge_request_path(merge_request, format: :patch)
+    merge_request_path(merge_request, format: :diff)
   end
 end
 
