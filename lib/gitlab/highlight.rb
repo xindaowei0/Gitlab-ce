@@ -67,13 +67,12 @@ module Gitlab
     end
 
     def highlight_plain(text)
-      @formatter.format(Rouge::Lexers::PlainText.lex(text), **context).html_safe
+      @formatter.format(Rouge::Lexers::PlainText.lex(text), **context, skip_id: true).html_safe
     end
 
     def highlight_rich(text, continue: true)
-      tag = lexer.tag
       tokens = lexer.lex(text, continue: continue)
-      Gitlab::RenderTimeout.timeout { @formatter.format(tokens, **context, tag: tag).html_safe }
+      Gitlab::RenderTimeout.timeout { @formatter.format(tokens, **context, skip_id: true).html_safe }
     rescue Timeout::Error => e
       Gitlab::ErrorTracking.track_and_raise_for_dev_exception(e)
       highlight_plain(text)

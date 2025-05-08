@@ -12,6 +12,7 @@ module Rouge
       def initialize(options = {})
         @tag = options[:tag]
         @line_number = options[:line_number] || 1
+        @skip_id = options[:skip_id]
         @ellipsis_indexes = options[:ellipsis_indexes] || []
         @ellipsis_svg = options[:ellipsis_svg]
       end
@@ -22,7 +23,9 @@ module Rouge
           yield "\n" unless is_first
           is_first = false
 
-          yield %(<span id="LC#{@line_number}" class="line" lang="#{@tag}">)
+          id = " id=\"LC#{@line_number}\"" unless @skip_id
+
+          yield %(<span#{id} class="line" lang="#{@tag}">)
 
           line.each do |token, value|
             value = value.chomp! || value
