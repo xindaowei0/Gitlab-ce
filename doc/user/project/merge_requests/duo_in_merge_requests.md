@@ -63,6 +63,7 @@ Data usage: The diff of changes between the source branch's head and the target 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14825) in GitLab 17.5 as an [experiment](../../../policy/development_stages_support.md#experiment) behind two feature flags named [`ai_review_merge_request`](https://gitlab.com/gitlab-org/gitlab/-/issues/456106) and [`duo_code_review_chat`](https://gitlab.com/gitlab-org/gitlab/-/issues/508632), both disabled by default.
 - Feature flags [`ai_review_merge_request`](https://gitlab.com/gitlab-org/gitlab/-/issues/456106) and [`duo_code_review_chat`](https://gitlab.com/gitlab-org/gitlab/-/issues/508632) enabled by default on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in 17.10.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/516234) to beta in GitLab 17.10.
+- Feature flag `ai_review_merge_request` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190639) in GitLab 18.0.
 
 {{< /history >}}
 
@@ -87,8 +88,10 @@ Provide feedback on this feature in issue [517386](https://gitlab.com/gitlab-org
 
 Data usage: When you use this feature, the following data is sent to the large language model:
 
-- Contents of the file
-- The filename
+- Contents of the changed files
+- Filenames
+- Merge request title
+- Merge request description
 
 ### Interact with GitLab Duo in reviews
 
