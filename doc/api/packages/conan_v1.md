@@ -30,7 +30,7 @@ and are not meant for manual consumption.
 - These endpoints do not adhere to the standard API authentication methods.
 See each route for details on how credentials are expected to be passed. Undocumented authentication methods might be removed in the future.
 
-- The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+- The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../development/fips_gitlab.md) is enabled.
 These endpoints all return `404 Not Found`.
 
 {{< /alert >}}
@@ -426,7 +426,7 @@ The payload must include both the name and size of the file.
   "conan_package.tgz": 5412,
   "conanmanifest.txt": 130,
   "conaninfo.txt": 210
-}
+  }
 ```
 
 ```shell

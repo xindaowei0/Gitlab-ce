@@ -1,7 +1,7 @@
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 
-describe('Settings section', () => {
+describe('Settings Block', () => {
   let wrapper;
 
   const mountComponent = (propsData) => {
@@ -15,7 +15,6 @@ describe('Settings section', () => {
     });
   };
 
-  const findSection = () => wrapper.findByTestId('settings-section');
   const findDefaultSlot = () => wrapper.findByTestId('default-slot');
   const findHeadingSlot = () => wrapper.findByTestId('heading-slot');
   const findHeading = () => wrapper.findByTestId('settings-section-heading');
@@ -54,11 +53,5 @@ describe('Settings section', () => {
     expect(findDescription().classes()).toEqual(
       expect.arrayContaining(['gl-text-subtle', 'gl-mb-3']),
     );
-  });
-
-  it('option "noBottomBorder" has been set', () => {
-    mountComponent({ noBottomBorder: true });
-
-    expect(findSection().classes()).toContain('settings-section-no-bottom');
   });
 });

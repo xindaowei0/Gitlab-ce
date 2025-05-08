@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: AI-Powered
 group: Custom Models
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Configure your GitLab instance to use GitLab Duo Self-Hosted.
@@ -8,7 +8,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab Self-Managed
 
@@ -21,8 +21,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 - Feature flag `ai_custom_model` removed in GitLab 17.8
 - Ability to set AI gateway URL using UI [added](https://gitlab.com/gitlab-org/gitlab/-/issues/473143) in GitLab 17.9.
-- Generally available in GitLab 17.9.
-- Changed to include Premium in GitLab 18.0.
+- Generally available in GitLab 17.9
 
 {{< /history >}}
 
@@ -84,27 +83,9 @@ To configure a self-hosted model:
      | Bedrock | `bedrock/<model ID of the model>` | `bedrock/mistral.mixtral-8x7b-instruct-v0:1` |
      | Azure OpenAI | `azure/<model ID of the model>` | `azure/gpt-35-turbo` |
 
-     - For Amazon Bedrock models:
-
-       1. Set your `AWS_REGION` and make sure you have access to models in that region in your AI gateway Docker configuration.
-       1. Add the appropriate region prefix to the model's inference profile ID
-          for cross-region inferencing.
-       1. Enter the region prefix and model inference profile ID in the **Model identifier**
-          field, with the `bedrock/` prefix.
-
-       For example, for the Anthropic Claude 3.5 v2 model in the Tokyo region:
-
-       - The `AWS_REGION` is `ap-northeast-1`.
-       - The cross-region inferencing prefix is `apac.`.
-       - The model identifier is `bedrock/apac.anthropic.claude-3-5-sonnet-20241022-v2:0`
+     For more information about configuring the model identifier for models deployed through vLLM, see the [vLLM documentation](supported_llm_serving_platforms.md#finding-the-model-name).
 
 1. Select **Create self-hosted model**.
-
-For more information about:
-
-- Configuring the model identifier for models deployed through vLLM, see the [vLLM documentation](supported_llm_serving_platforms.md#finding-the-model-name).
-- Configuring Amazon Bedrock models with cross-region inferencing, see the
-  [Amazon supported regions and models for inference profiles documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html)
 
 ## Configure self-hosted beta models and features
 
@@ -158,7 +139,7 @@ Configure the GitLab Duo feature and sub-feature to send queries to the configur
 1. Select the **AI-powered features** tab.
 1. For the feature and sub-feature you want to configure, from the dropdown list, choose the self-hosted model you want to use.
 
-   For example, for the code generation sub-feature under GitLab Duo Code Suggestions, you can select **Claude-3 on Bedrock deployment (Claude 3)**.
+   For example, for the code generation sub-feature under GitLab Duo Code Suggestions, you can select **claude sonnet on bedrock (Claude 3)**.
 
    ![GitLab Duo Self-Hosted Feature Configuration](../img/gitlab_duo_self_hosted_feature_configuration_v17_11.png)
 

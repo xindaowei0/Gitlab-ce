@@ -33,11 +33,6 @@ export default {
     GlButton,
     GlCollapsibleListbox,
   },
-  inject: {
-    allowInactivePlaceholderReassignment: {
-      default: false,
-    },
-  },
   props: {
     sourceUser: {
       type: Object,
@@ -79,14 +74,12 @@ export default {
 
   computed: {
     queryVariables() {
-      const query = {
+      return {
         first: USERS_PER_PAGE,
-        ...(this.allowInactivePlaceholderReassignment ? {} : { active: true }),
+        active: true,
         humans: true,
         search: this.search,
       };
-
-      return query;
     },
 
     hasNextPage() {
