@@ -7,7 +7,6 @@ RSpec.describe 'layouts/project', feature_category: :groups_and_projects do
   let(:user) { build_stubbed(:user) }
 
   before do
-    allow(view).to receive(:can_admin_project_member?).and_return(invite_member)
     assign(:project, build_stubbed(:project))
     allow(view).to receive(:current_user_mode).and_return(Gitlab::Auth::CurrentUserMode.new(user))
     allow(view).to receive(:current_user).and_return(user)
