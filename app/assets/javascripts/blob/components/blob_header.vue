@@ -108,11 +108,6 @@ export default {
       required: false,
       default: 'confirm',
     },
-    isUsingLfs: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -179,7 +174,6 @@ export default {
       <slot name="ee-duo-workflow-action" data-test-id="ee-duo-workflow-action"></slot>
       <web-ide-link
         v-if="!glFeatures.blobOverflowMenu && showWebIdeLink"
-        :disabled="isUsingLfs"
         :show-edit-button="!isBinary"
         :button-variant="editButtonVariant"
         class="sm:!gl-ml-0"
