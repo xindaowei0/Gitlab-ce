@@ -1,0 +1,15 @@
+---
+migration_job_name: UpdateMissingImageNamesInContainerScanningFindings
+description: >
+  This migration fixes the data issue described in
+  https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188540
+  by updating missing image names in vulnerability occurrences. It looks 
+  for container scanning findings (report_type=2) with names matching the pattern 
+  'CVE-%in :%' and updates them to include the image name extracted from the location 
+  field, changing the format to 'CVE-% in <image>:%'. It also updates the fingerprint 
+  and UUID to reflect these changes.
+feature_category: software_composition_analysis
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190390
+milestone: '18.0'
+queued_migration_version: 20250505103015
+finalized_by: # version of the migration that finalized this BBM
