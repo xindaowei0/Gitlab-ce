@@ -11,15 +11,16 @@ REST API resources are documented in Markdown under
 resource has its own Markdown file, which is linked from
 [`api_resources.md`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/api/api_resources.md).
 
-When modifying the Markdown or API code, also update the corresponding
-[OpenAPI definition](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc/api/openapi), by running `bin/rake gitlab:openapi:generate`.
-To check if the OpenAPI definition needs to be updated, you can run `bin/rake gitlab:openapi:check_docs`.
-This is also checked by the `openapi-doc-check` CI/CD job that runs for commits that modify API code or documentation.
+When modifying the Markdown, also update the corresponding
+[OpenAPI definition](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc/api/openapi)
+if one exists for the resource. If not, consider creating one. Match the latest
+[OpenAPI 3.0.x specification](https://swagger.io/specification/). (For more
+information, see the discussion in this
+[issue](https://gitlab.com/gitlab-org/gitlab/-/issues/16023#note_370901810).)
 
-In the Markdown doc for a resource (the API endpoint):
+In the Markdown doc for a resource (AKA endpoint):
 
-- Every method must have the REST API request. The request should include the HTTP method
-(like GET, PUT, DELETE) followed by the request path. The path should always start with a `/`. For example:
+- Every method must have the REST API request. For example:
 
   ```plaintext
   GET /api/v4/projects/:id/repository/branches
@@ -103,7 +104,7 @@ Example response:
 
 ## History
 
-Add [history](styleguide/availability_details.md#history)
+Add [history](../documentation/styleguide/availability_details.md#history)
 to describe new or updated API calls.
 
 To add history for an individual attribute, include it in the history
@@ -125,7 +126,7 @@ If the API or attribute is deployed behind a feature flag,
 ## Deprecations
 
 To document the deprecation of an API endpoint, follow the steps to
-[deprecate a page or topic](styleguide/deprecations_and_removals.md).
+[deprecate a page or topic](../documentation/styleguide/deprecations_and_removals.md).
 
 To deprecate an attribute:
 
@@ -241,7 +242,7 @@ For information about writing attribute descriptions, see the [GraphQL API descr
 - Declare URLs with the `--url` parameter, and wrap the URL in double quotes (`"`).
 - Prefer to use examples using the personal access token and don't pass data of
   username and password.
-- For legibility, use the ` \ ` character and indentation to break long single-line
+- For legibility, use the <code>&#92;</code> character and indentation to break long single-line
   commands apart into multiple lines.
 
 | Methods                                         | Description                                            |

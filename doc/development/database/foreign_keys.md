@@ -5,15 +5,8 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: Foreign keys and associations
 ---
 
-When adding an association to a model you must also add a foreign key. When
-adding a foreign key you must always add an [index](#indexes) first.
-
-If the [index must be created async](adding_database_indexes.md#create-indexes-asynchronously)
-due to duration reasons, you must avoid adding the foreign key until the index
-gets created. To ensure data consistency, you must avoid using the new
-association in rails until the foreign key and index both get created.
-
-For example, say you have the following model:
+When adding an association to a model you must also add a foreign key. For
+example, say you have the following model:
 
 ```ruby
 class User < ActiveRecord::Base
@@ -84,7 +77,7 @@ end up with a deadlock on both transactions in Postgres. Here is how it happens:
 1. `Todo.create` attempts to acquire a row lock on `todos` but this blocks on the other transaction which has a table lock on `todos`
 
 This illustrates how both transactions can be stuck waiting for each other to
-finish and they will both timeout. We usually have transaction retries in our
+finish and they will both timeout. We normally have transaction retries in our
 migrations so it is usually OK but the application code might also timeout and
 there might be an error for that user. If this application code is running very
 frequently it's possible that we will be constantly timing out the migration
@@ -157,25 +150,8 @@ this should be set to `CASCADE`.
 ## Indexes
 
 When adding a foreign key in PostgreSQL the column is not indexed automatically,
-thus you must also add a concurrent index. Indexes are required for all foreign
-keys and they must be added before the foreign key. This can mean that they are
-an earlier step in the same migration or they are added in an earlier migration
-than the migration adding the foreign key. For the same reasons, foreign keys
-must be removed before removing indexes supporting these foreign keys.
-
-Without an index on the foreign key it forces Postgres to do a full table scan
-every time a record is deleted from the referenced table. In the past this has
-led to incidents where deleting `projects` and `namespaces` times out.
-
-It is also ok to have a composite index which covers this foreign key so long
-as the foreign key is in the first position of the composite index. For example
-if you have a foreign key `project_id` then it is OK to have a composite index
-like `BTREE (project_id, user_id)` but it is not OK to have an index like
-`BTREE (user_id, project_id)`. The latter does not allow efficient lookups by
-`project_id` alone and therefore would not prevent the cascade deletes from
-timing out. Partial indexes like `BTREE (project_id) WHERE user_id IS NULL`
-can never be used for cascading deletes and are not OK for serving as an index
-for the foreign key.
+thus you must also add a concurrent index. Not doing so results in cascading
+deletes being very slow.
 
 ## Naming foreign keys
 

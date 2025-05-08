@@ -181,7 +181,6 @@ module Projects
       destroy_mr_diff_relations!
 
       destroy_merge_request_diffs!
-      delete_environments
 
       # Rails attempts to load all related records into memory before
       # destroying: https://github.com/rails/rails/issues/22510
@@ -269,17 +268,7 @@ module Projects
         ::Ci::DestroySecureFileService.new(project, current_user).execute(secure_file)
       end
 
-      delete_commit_statuses
-    end
-
-    def delete_commit_statuses
-      deleted_count = 0
-
-      loop do
-        deleted_rows = ::CommitStatus.for_project(project).limit(BATCH_SIZE).delete_all
-        deleted_count += deleted_rows
-        break if deleted_rows < BATCH_SIZE
-      end
+      deleted_count = ::CommitStatus.for_project(project).delete_all
 
       Gitlab::AppLogger.info(
         class: self.class.name,
@@ -293,23 +282,6 @@ module Projects
       project.deployments.each_batch(of: BATCH_SIZE) do |deployments|
         deployments.fast_destroy_all
       end
-    end
-
-    def delete_environments
-      deleted_count = 0
-
-      loop do
-        deleted_rows = ::Environment.for_project(project).limit(BATCH_SIZE).delete_all
-        deleted_count += deleted_rows
-        break if deleted_rows < BATCH_SIZE
-      end
-
-      Gitlab::AppLogger.info(
-        class: self.class.name,
-        project_id: project.id,
-        message: 'Deleting environments completed',
-        deleted_environment_count: deleted_count
-      )
     end
 
     # The project can have multiple webhooks with hundreds of thousands of web_hook_logs.
@@ -345,7 +317,6 @@ module Projects
 
     def remove_registry_tags
       return true unless Gitlab.config.registry.enabled
-      return false if protected_by_tag_protection_rules?
       return false unless remove_legacy_registry_tags
 
       results = []
@@ -354,19 +325,6 @@ module Projects
       end
 
       results.all?
-    end
-
-    def protected_by_tag_protection_rules?
-      return false if current_user.can_admin_all_resources?
-
-      return false unless project.has_container_registry_protected_tag_rules?(
-        action: 'delete',
-        access_level: project.team.max_member_access(current_user.id)
-      )
-
-      return false unless project.has_container_registry_tags?
-
-      true
     end
 
     ##

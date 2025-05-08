@@ -83,7 +83,6 @@ export async function mountIssuesListApp() {
     hasAnyIssues,
     hasAnyProjects,
     hasBlockedIssuesFeature,
-    hasCustomFieldsFeature,
     hasIssuableHealthStatusFeature,
     hasIssueDateFilterFeature,
     hasIssueWeightsFeature,
@@ -115,8 +114,6 @@ export async function mountIssuesListApp() {
     wiReportAbusePath,
     wiNewCommentTemplatePaths,
     hasLinkedItemsEpicsFeature,
-    timeTrackingLimitToHours,
-    hasSubepicsFeature,
   } = el.dataset;
 
   return new Vue({
@@ -160,7 +157,6 @@ export async function mountIssuesListApp() {
       hasAnyIssues: parseBoolean(hasAnyIssues),
       hasAnyProjects: parseBoolean(hasAnyProjects),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
-      hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
@@ -201,10 +197,9 @@ export async function mountIssuesListApp() {
       issuesListPath: wiIssuesListPath,
       labelsManagePath: wiLabelsManagePath,
       reportAbusePath: wiReportAbusePath,
-      hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
+      hasSubepicsFeature: false,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
       commentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
-      timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });
