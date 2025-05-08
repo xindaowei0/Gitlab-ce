@@ -46,6 +46,12 @@ module Notes
       ::Discussion.build([self], noteable)
     end
 
+    # Set the discussion manually.
+    # This is used to setup the inverse relationship between the note and its discussion
+    def discussion=(discussion)
+      @discussion = discussion # rubocop:disable Gitlab/ModuleWithInstanceVariables -- Overriding a memoized value below
+    end
+
     # Returns the entire discussion this note is part of.
     # Consider using `#to_discussion` if we do not need to render the discussion
     # and all its notes and if we don't care about the discussion's resolvability status.

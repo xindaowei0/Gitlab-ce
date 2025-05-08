@@ -903,6 +903,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                             }
                           }
                         }
+                        discussion {
+                          id
+                        }
                       }
                     }
                   }
@@ -1032,8 +1035,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           note_with_different_user = create(:note, project: note.project, noteable: work_item, author: another_user)
           create(:award_emoji, awardable: note_with_different_user, name: 'star', user: developer)
 
-          # TODO: Fix existing N+1 queries in https://gitlab.com/gitlab-org/gitlab/-/issues/414747
-          expect { post_graphql(query, current_user: developer) }.not_to exceed_query_limit(control).with_threshold(4)
+          expect { post_graphql(query, current_user: developer) }.not_to exceed_query_limit(control)
           expect_graphql_errors_to_be_empty
         end
       end

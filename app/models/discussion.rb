@@ -111,6 +111,8 @@ class Discussion
   def initialize(notes, context_noteable = nil)
     @notes = notes
     @context_noteable = context_noteable
+
+    notes.each { |n| n.discussion = self }
   end
 
   def on_image?
