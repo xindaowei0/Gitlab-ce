@@ -20,7 +20,13 @@ class Projects::AutocompleteSourcesController < Projects::ApplicationController
   end
 
   def issues
-    render json: autocomplete_service.issues
+    if @project.group.namespace_work_items_enabled?
+      render json: issues_serializer.represent(
+        autocomplete_service.issues
+      )
+    else
+      render json: autocomplete_service.issues
+    end
   end
 
   def merge_requests
@@ -55,6 +61,10 @@ class Projects::AutocompleteSourcesController < Projects::ApplicationController
 
   def autocomplete_service
     @autocomplete_service ||= ::Projects::AutocompleteService.new(@project, current_user, params)
+  end
+
+  def issues_serializer
+    ProjectIssuableAutocompleteSerializer.new
   end
 
   def target

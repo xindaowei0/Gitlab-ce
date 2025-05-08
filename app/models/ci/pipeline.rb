@@ -83,10 +83,6 @@ module Ci
     has_many :stages, ->(pipeline) { in_partition(pipeline).order(position: :asc) },
       partition_foreign_key: :partition_id, inverse_of: :pipeline
 
-    has_one :workload, ->(pipeline) { in_partition(pipeline) },
-      class_name: "Ci::Workloads::Workload",
-      partition_foreign_key: :partition_id, inverse_of: :pipeline
-
     #
     # In https://gitlab.com/groups/gitlab-org/-/epics/9991, we aim to convert all CommitStatus related models to
     # Ci::Job models. With that epic, we aim to replace `statuses` with `jobs`.
@@ -201,15 +197,15 @@ module Ci
 
     # We use `Enums::Ci::Pipeline.sources` here so that EE can more easily extend
     # this `Hash` with new values.
-    enum :source, Enums::Ci::Pipeline.sources
+    enum source: Enums::Ci::Pipeline.sources
 
-    enum :config_source, Enums::Ci::Pipeline.config_sources
+    enum config_source: Enums::Ci::Pipeline.config_sources
 
     # We use `Enums::Ci::Pipeline.failure_reasons` here so that EE can more easily
     # extend this `Hash` with new values.
-    enum :failure_reason, Enums::Ci::Pipeline.failure_reasons
+    enum failure_reason: Enums::Ci::Pipeline.failure_reasons
 
-    enum :locked, { unlocked: 0, artifacts_locked: 1 }
+    enum locked: { unlocked: 0, artifacts_locked: 1 }
 
     state_machine :status, initial: :created do
       event :enqueue do

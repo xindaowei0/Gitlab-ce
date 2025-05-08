@@ -513,6 +513,8 @@ Gitlab/NamespacedClass:
     - 'app/serializers/group_child_serializer.rb'
     - 'app/serializers/group_deploy_key_entity.rb'
     - 'app/serializers/group_deploy_key_serializer.rb'
+    - 'app/serializers/project_issuable_autocomplete_serializer.rb'
+    - 'app/serializers/project_issuable_autocomplete_entity.rb'
     - 'app/serializers/group_deploy_keys_group_entity.rb'
     - 'app/serializers/group_entity.rb'
     - 'app/serializers/group_issuable_autocomplete_entity.rb'

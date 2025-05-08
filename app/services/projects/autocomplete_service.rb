@@ -8,13 +8,18 @@ module Projects
     SEARCH_LIMIT = 5
 
     def issues
-      relation = IssuesFinder.new(current_user, project_id: project.id, state: 'opened').execute
+      relation = if project.group.namespace_work_items_enabled?
+                   WorkItems::WorkItemsFinder.new(current_user, group_id: project.group.id, state: 'opened',
+                     include_descendants: true).execute
+                 else
+                   IssuesFinder.new(current_user, project_id: project.id, state: 'opened').execute
+                 end
 
       relation = relation.gfm_autocomplete_search(params[:search]).limit(SEARCH_LIMIT) if params[:search]
 
       relation
         .with_work_item_type
-        .select([:iid, :title, 'work_item_types.icon_name'])
+        .select([:iid, :title, :namespace_id, 'work_item_types.icon_name'])
     end
 
     def milestones
