@@ -57,6 +57,107 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
       end
     end
 
+    it 'includes job_source claim' do
+      allow(pipeline).to receive(:source).and_return('push')
+      expect(payload[:job_source]).to eq('push')
+    end
+
+    context 'when pipeline is from scan execution policy' do
+      let(:security_policy_project) { build_stubbed(:project, path: 'security-policy-project', namespace: namespace) }
+      let(:security_policy_configuration) do
+        # rubocop:disable RSpec/VerifiedDoubles -- Security policy class not loaded in the test environment
+        double(
+          security_policy_management_project: security_policy_project,
+          policy_path: 'security-scan.yml',
+          policy_configuration_ref_path: 'refs/heads/main',
+          policy_configuration_sha: 'abcdef1234567890'
+        )
+        # rubocop:enable RSpec/VerifiedDoubles
+      end
+
+      before do
+        allow(pipeline).to receive_messages(
+          source: 'scan_execution_policy',
+          security_policy_configuration: security_policy_configuration
+        )
+      end
+
+      it 'includes job_policy_ref_uri claim' do
+        expected_uri = "#{Gitlab.config.gitlab.url}/#{security_policy_project.full_path}/security-scan.yml@" \
+          "refs/heads/main"
+        expect(payload[:job_policy_ref_uri]).to eq(expected_uri)
+      end
+
+      it 'includes job_policy_ref_sha claim' do
+        expect(payload[:job_policy_ref_sha]).to eq('abcdef1234567890')
+      end
+    end
+
+    context 'when pipeline is from pipeline execution policy' do
+      let(:security_policy_project) { build_stubbed(:project, path: 'security-policy-project', namespace: namespace) }
+      let(:security_policy_configuration) do
+        # rubocop:disable RSpec/VerifiedDoubles -- Security policy class not loaded in the test environment
+        double(
+          security_policy_management_project: security_policy_project,
+          policy_path: 'pipeline-policy.yml',
+          policy_configuration_ref_path: 'refs/heads/main',
+          policy_configuration_sha: '0987654321fedcba'
+        )
+        # rubocop:enable RSpec/VerifiedDoubles
+      end
+
+      before do
+        allow(pipeline).to receive_messages(
+          source: 'pipeline_execution_policy',
+          security_policy_configuration: security_policy_configuration
+        )
+      end
+
+      it 'includes job_policy_ref_uri claim' do
+        expected_uri = "#{Gitlab.config.gitlab.url}/#{security_policy_project.full_path}/pipeline-policy.yml@" \
+          "refs/heads/main"
+        expect(payload[:job_policy_ref_uri]).to eq(expected_uri)
+      end
+
+      it 'includes job_policy_ref_sha claim' do
+        expect(payload[:job_policy_ref_sha]).to eq('0987654321fedcba')
+      end
+    end
+
+    context 'when pipeline is not from a security policy' do
+      before do
+        allow(pipeline).to receive_messages(
+          source: 'push',
+          security_policy_configuration: nil
+        )
+      end
+
+      it 'does not include job_policy_ref_uri claim' do
+        expect(payload[:job_policy_ref_uri]).to be_nil
+      end
+
+      it 'does not include job_policy_ref_sha claim' do
+        expect(payload[:job_policy_ref_sha]).to be_nil
+      end
+    end
+
+    context 'when pipeline is from security policy but has no policy configuration' do
+      before do
+        allow(pipeline).to receive_messages(
+          source: 'scan_execution_policy',
+          security_policy_configuration: nil
+        )
+      end
+
+      it 'does not include job_policy_ref_uri claim' do
+        expect(payload[:job_policy_ref_uri]).to be_nil
+      end
+
+      it 'does not include job_policy_ref_sha claim' do
+        expect(payload[:job_policy_ref_sha]).to be_nil
+      end
+    end
+
     describe 'when only project_path provided' do
       let(:sub_components) { [:project_path] }
 

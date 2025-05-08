@@ -51,12 +51,40 @@ module Gitlab
           sha: pipeline.sha,
           project_visibility: Gitlab::VisibilityLevel.string_level(project.visibility_level),
           user_identities: user_identities,
-          target_audience: target_audience
+          target_audience: target_audience,
+          job_source: pipeline.source,
+          job_policy_ref_uri: job_policy_ref_uri,
+          job_policy_ref_sha: job_policy_ref_sha
         }.compact
 
         mapper = ClaimMapper.new(project_config, pipeline)
 
         super.merge(additional_custom_claims).merge(mapper.to_h)
+      end
+
+      def job_policy_ref_uri
+        return unless from_security_policy?
+
+        policy_config = pipeline.security_policy_configuration
+        return unless policy_config
+
+        policy_project = policy_config.security_policy_management_project
+        policy_file_path = policy_config.policy_path || '.gitlab-ci.yml'
+        policy_ref = policy_config.policy_configuration_ref_path
+
+        "#{Gitlab.config.gitlab.url}/#{policy_project.full_path}/#{policy_file_path}@#{policy_ref}"
+      end
+
+      def job_policy_ref_sha
+        return unless from_security_policy?
+
+        pipeline.security_policy_configuration&.policy_configuration_sha
+      end
+
+      def from_security_policy?
+        (pipeline.source == 'scan_execution_policy' ||
+         pipeline.source == 'pipeline_execution_policy') &&
+          pipeline.security_policy_configuration.present?
       end
 
       def user_identities
