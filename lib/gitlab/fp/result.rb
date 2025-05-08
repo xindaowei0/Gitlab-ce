@@ -51,6 +51,7 @@ module Gitlab
         @ok = err_value.nil?
         @value = ok? ? ok_value : err_value
       end
+
       private :initialize
 
       # "#unwrap" corresponds to "unwrap" in Rust.
@@ -164,6 +165,95 @@ module Gitlab
         Result.ok(mapped_value)
       end
 
+      # `map_err` is the inverse of `map`. It behaves identically, but it only processes `err` values
+      # instead of `ok` values.
+      #
+      # "#map_err" corresponds to "map_err" in Rust: https://doc.rust-lang.org/std/result/enum.Result.html#method.map_err
+      #
+      # @param [Proc, Method] lambda_or_singleton_method
+      # @return [Result]
+      # @raise [TypeError]
+      def map_err(lambda_or_singleton_method)
+        validate_lambda_or_singleton_method(lambda_or_singleton_method)
+
+        # Return/passthrough the Result itself if it is an ok
+        return self if ok?
+
+        # If the Result is err, call the lambda or singleton method with the contained value
+        mapped_value = lambda_or_singleton_method.call(value)
+
+        if mapped_value.is_a?(Result)
+          err_msg = "'Result##{__method__}' expects a lambda or singleton method object which returns an unwrapped " \
+            "value, not a 'Result', but instead received '#{lambda_or_singleton_method.inspect}' which returned " \
+            "a 'Result'."
+          raise(TypeError, err_msg)
+        end
+
+        # wrap the returned mapped_value in an "err" Result.
+        Result.err(mapped_value)
+      end
+
+      # `inspect_ok` is similar to `map`, becuase it receives the wrapped `ok` value, but it does not allow modification
+      # of the value like `map`. The original result is always returned from `inspect_ok`.
+      #
+      # The passed lambda or singleton method must return, `nil`, to enforce the fact that the return value is ignored,
+      # and the original Result is always returned. This corresponds to the `void` type in YARD/RBS type annotations,
+      # and the `unit` type in Rust (https://doc.rust-lang.org/std/primitive.unit.html).
+      #
+      # If the passed method does not return `nil`, an error will be raised.
+      #
+      # "#inspect_ok" corresponds to "inspect" in Rust: https://doc.rust-lang.org/std/result/enum.Result.html#method.inspect
+      #
+      # But note that we could not call it `inspect` here, because that would conflict with the
+      # Kernel#inspect method in Ruby.
+      #
+      # @param [Proc, Method] lambda_or_singleton_method
+      # @return [Result]
+      # @raise [TypeError]
+      def inspect_ok(lambda_or_singleton_method)
+        validate_lambda_or_singleton_method(lambda_or_singleton_method)
+
+        # Return/passthrough the Result itself if it is an err
+        return self if err?
+
+        # If the Result is ok, call the lambda or singleton method with the contained value
+        return_value = lambda_or_singleton_method.call(value)
+
+        validate_return_value_is_void(return_value)
+
+        # Return/passthrough the original Result
+        self
+      end
+
+      # `inspect_err` is the inverse of `inspect_ok`. It behaves identically, but it only processes `err` values
+      # instead of `ok` values.
+      #
+      # The passed lambda or singleton method must return, `nil`, to enforce the fact that the return value is ignored,
+      # and the original Result is always returned. This corresponds to the `void` type in YARD/RBS type annotations,
+      # and the `unit` type in Rust (https://doc.rust-lang.org/std/primitive.unit.html).
+      #
+      # If the passed method does not return `nil`, an error will be raised.
+      #
+      # "#inspect_err" corresponds to "inspect_err" in Rust: https://doc.rust-lang.org/std/result/enum.Result.html#method.inspect_err
+      #
+      # @param [Proc, Method] lambda_or_singleton_method
+      # @return [Result]
+      # @raise [TypeError]
+      def inspect_err(lambda_or_singleton_method)
+        validate_lambda_or_singleton_method(lambda_or_singleton_method)
+
+        # Return/passthrough the Result itself if it is an ok
+        return self if ok?
+
+        # If the Result is err, call the lambda or singleton method with the contained value
+        return_value = lambda_or_singleton_method.call(value)
+
+        validate_return_value_is_void(return_value)
+
+        # Return/passthrough the original Result
+        self
+      end
+
       # `to_h` supports destructuring of a result object, for example: `result => { ok: }; puts ok`
       #
       # @return [Hash]
@@ -227,6 +317,18 @@ module Gitlab
         err_msg = "'Result##{__method__}' expects a lambda or singleton method object with a single argument " \
           "(arity of 1), but instead received '#{lambda_or_singleton_method.inspect}' with an arity of #{arity}."
         raise(ArgumentError, err_msg)
+      end
+
+      # @param [Proc, Method] return_value
+      # @return [void]
+      # @raise [TypeError]
+      def validate_return_value_is_void(return_value)
+        return if return_value.nil?
+
+        err_msg = "The method passed to 'Result##{__method__}' must always return 'nil' (void). This enforces that " \
+          "the return value is never used. The existing 'Result' object is always passed along the chain unchanged. " \
+          "The return value received was '#{return_value.inspect}' instead of 'nil'."
+        raise(TypeError, err_msg)
       end
     end
   end

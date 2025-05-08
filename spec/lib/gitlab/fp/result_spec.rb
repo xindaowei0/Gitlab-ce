@@ -6,9 +6,14 @@ require 'fast_spec_helper'
 #       This spec is intended to serve as documentation examples of idiomatic usage for the `Result` type.
 #       These examples can be executed as-is in a Rails console to see the results.
 #
-#       To support this, we have intentionally used some `rubocop:disable` comments to allow for more
-#       explicit and readable examples.
+#       To support this, we have intentionally used some `rubocop:disable` and RubyMine `noinspection` comments
+#       to allow for more explicit and readable examples.
+#
+#       There is also not much attempt to DRY up the examples. There is some duplication, but this is intentional to
+#       support easily understandable and readable examples.
+#
 # rubocop:disable RSpec/DescribedClass, Lint/ConstantDefinitionInBlock, RSpec/LeakyConstantDeclaration -- intentionally disabled per comment above
+# noinspection MissingYardReturnTag, MissingYardParamTag - intentionally disabled per comment above
 RSpec.describe Gitlab::Fp::Result, feature_category: :shared do
   describe 'usage of Gitlab::Fp::Result.ok and Gitlab::Fp::Result.err' do
     context 'when checked with .ok? and .err?' do
@@ -274,6 +279,273 @@ RSpec.describe Gitlab::Fp::Result, feature_category: :shared do
           expect do
             Gitlab::Fp::Result.ok(1).map(->(a) { Gitlab::Fp::Result.ok(a + 1) })
           end.to raise_error(TypeError, /expects .* which returns an unwrapped value, not a 'Result'/)
+        end
+      end
+    end
+  end
+
+  describe 'usage of #map_err' do
+    context 'when passed a proc' do
+      it 'ignores ok values in successful chain' do
+        initial_result = Gitlab::Fp::Result.ok(1)
+        final_result =
+          initial_result
+            .map_err(->(value) { value + 1 })
+
+        expect(final_result.ok?).to be(true)
+        expect(final_result.unwrap).to eq(1)
+      end
+
+      it 'returns first err value in failed chain' do
+        initial_result = Gitlab::Fp::Result.ok(1)
+        final_result =
+          initial_result
+            .and_then(->(value) { Gitlab::Fp::Result.err("invalid: #{value}") })
+            .map_err(->(value) { "#{value}, with map_err" })
+
+        expect(final_result.err?).to be(true)
+        expect(final_result.unwrap_err).to eq('invalid: 1, with map_err')
+      end
+    end
+
+    context 'when passed a module or class (singleton) method object' do
+      module MyModuleNotUsingResult
+        def self.double(value)
+          value * 2
+        end
+
+        class MyClassNotUsingResult
+          def self.triple(value)
+            value * 3
+          end
+        end
+      end
+
+      it 'processes the err value in failed chain' do
+        initial_result = Gitlab::Fp::Result.err(1)
+        final_result =
+          initial_result
+            .map_err(::MyModuleNotUsingResult.method(:double))
+            .map_err(::MyModuleNotUsingResult::MyClassNotUsingResult.method(:triple))
+
+        expect(final_result.err?).to be(true)
+        expect(final_result.unwrap_err).to eq(6)
+      end
+    end
+
+    describe 'type checking validation' do
+      describe 'enforcement of argument type' do
+        it 'raises TypeError if passed anything other than a lambda or singleton method object' do
+          ex = TypeError
+          msg = /expects a lambda or singleton method object/
+          # noinspection RubyMismatchedArgumentType -- intentionally passing invalid types
+          expect { Gitlab::Fp::Result.ok(1).map('string') }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(proc { 1 }) }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(1.method(:to_s)) }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(Integer.method(:to_s)) }.to raise_error(ex, msg)
+        end
+      end
+
+      describe 'enforcement of argument arity' do
+        it 'raises ArgumentError if passed lambda or singleton method object with an arity other than 1' do
+          expect do
+            Gitlab::Fp::Result.ok(1).map(->(a, b) { a + b })
+          end.to raise_error(ArgumentError, /expects .* with a single argument \(arity of 1\)/)
+        end
+      end
+
+      describe 'enforcement that passed lambda or method does not return a Result type' do
+        it 'raises TypeError if passed lambda or singleton method object which returns non-Result type' do
+          expect do
+            Gitlab::Fp::Result.ok(1).map(->(a) { Gitlab::Fp::Result.ok(a + 1) })
+          end.to raise_error(TypeError, /expects .* which returns an unwrapped value, not a 'Result'/)
+        end
+      end
+    end
+  end
+
+  describe 'usage of #inspect_ok' do
+    let(:logger) { instance_double(Object, :info) }
+
+    context 'when passed a proc' do
+      it 'returns last ok value in successful chain and performs side effect' do
+        expect(logger).to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.ok({ logger: logger })
+        final_result =
+          initial_result
+            .inspect_ok(->(context) { context[:logger].info })
+
+        expect(final_result.ok?).to be(true)
+        expect(final_result.unwrap).to eq({ logger: logger })
+      end
+
+      it 'returns first err value in failed chain and does not perform side effect' do
+        expect(logger).not_to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.ok({ logger: logger })
+        final_result =
+          initial_result
+            .and_then(->(value) { Gitlab::Fp::Result.err("invalid: #{value}") })
+            .inspect_ok(->(context) { context[:logger].info })
+
+        expect(final_result.err?).to be(true)
+        expect(final_result.unwrap_err).to eq("invalid: {:logger=>#<Double :info>}")
+      end
+    end
+
+    context 'when passed a module or class (singleton) method object' do
+      module MyModuleNotUsingResult
+        def self.observe(context)
+          context[:logger].info
+        end
+      end
+
+      it 'returns last ok value in successful chain and performs side effect' do
+        expect(logger).to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.ok({ logger: logger })
+        final_result =
+          initial_result
+            .inspect_ok(::MyModuleNotUsingResult.method(:observe))
+
+        expect(final_result.ok?).to be(true)
+        expect(final_result.unwrap).to eq({ logger: logger })
+      end
+
+      it 'returns first err value in failed chain and does not perform side effect' do
+        expect(logger).not_to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.ok({ logger: logger })
+        final_result =
+          initial_result
+            .and_then(->(value) { Gitlab::Fp::Result.err("invalid: #{value}") })
+            .inspect_ok(::MyModuleNotUsingResult.method(:observe))
+
+        expect(final_result.err?).to be(true)
+        expect(final_result.unwrap_err).to eq("invalid: {:logger=>#<Double :info>}")
+      end
+    end
+
+    describe 'type checking validation' do
+      describe 'enforcement of argument type' do
+        it 'raises TypeError if passed anything other than a lambda or singleton method object' do
+          ex = TypeError
+          msg = /expects a lambda or singleton method object/
+          # noinspection RubyMismatchedArgumentType -- intentionally passing invalid types
+          expect { Gitlab::Fp::Result.ok(1).map('string') }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(proc { 1 }) }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(1.method(:to_s)) }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(Integer.method(:to_s)) }.to raise_error(ex, msg)
+        end
+      end
+
+      describe 'enforcement of argument arity' do
+        it 'raises ArgumentError if passed lambda or singleton method object with an arity other than 1' do
+          expect do
+            Gitlab::Fp::Result.ok(1).map(->(a, b) { a + b })
+          end.to raise_error(ArgumentError, /expects .* with a single argument \(arity of 1\)/)
+        end
+      end
+
+      describe 'enforcement that passed lambda or method returns nil (void)' do
+        it 'raises TypeError if passed lambda or singleton method object which does not return nil' do
+          expect do
+            Gitlab::Fp::Result.ok(1).inspect_ok(->(_) { "not nil" })
+          end.to raise_error(TypeError, /must always return 'nil'/)
+        end
+      end
+    end
+  end
+
+  describe 'usage of #inspect_err' do
+    let(:logger) { instance_double(Object, :info) }
+
+    context 'when passed a proc' do
+      it 'returns last ok value in successful chain and does not performs side effect' do
+        expect(logger).not_to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.ok({ logger: logger })
+        final_result =
+          initial_result
+            .inspect_err(->(context) { context[:logger].info })
+
+        expect(final_result.ok?).to be(true)
+        expect(final_result.unwrap).to eq({ logger: logger })
+      end
+
+      it 'returns first err value in failed chain and performs side effect' do
+        expect(logger).to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.err({ logger: logger })
+        final_result =
+          initial_result
+            .inspect_err(->(context) { context[:logger].info })
+
+        expect(final_result.err?).to be(true)
+        expect(final_result.unwrap_err).to eq({ logger: logger })
+      end
+    end
+
+    context 'when passed a module or class (singleton) method object' do
+      module MyModuleNotUsingResult
+        def self.observe(context)
+          context[:logger].info
+        end
+      end
+
+      it 'returns last ok value in successful chain and does not perform side effect' do
+        expect(logger).not_to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.ok({ logger: logger })
+        final_result =
+          initial_result
+            .inspect_err(::MyModuleNotUsingResult.method(:observe))
+
+        expect(final_result.ok?).to be(true)
+        expect(final_result.unwrap).to eq({ logger: logger })
+      end
+
+      it 'returns first err value in failed chain and performs side effect' do
+        expect(logger).to receive(:info)
+
+        initial_result = Gitlab::Fp::Result.ok({ logger: logger })
+        final_result =
+          initial_result
+            .and_then(->(value) { Gitlab::Fp::Result.err(value) })
+            .inspect_err(::MyModuleNotUsingResult.method(:observe))
+
+        expect(final_result.err?).to be(true)
+        expect(final_result.unwrap_err).to eq({ logger: logger })
+      end
+    end
+
+    describe 'type checking validation' do
+      describe 'enforcement of argument type' do
+        it 'raises TypeError if passed anything other than a lambda or singleton method object' do
+          ex = TypeError
+          msg = /expects a lambda or singleton method object/
+          # noinspection RubyMismatchedArgumentType -- intentionally passing invalid types
+          expect { Gitlab::Fp::Result.ok(1).map('string') }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(proc { 1 }) }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(1.method(:to_s)) }.to raise_error(ex, msg)
+          expect { Gitlab::Fp::Result.ok(1).map(Integer.method(:to_s)) }.to raise_error(ex, msg)
+        end
+      end
+
+      describe 'enforcement of argument arity' do
+        it 'raises ArgumentError if passed lambda or singleton method object with an arity other than 1' do
+          expect do
+            Gitlab::Fp::Result.err(1).map(->(a, b) { a + b })
+          end.to raise_error(ArgumentError, /expects .* with a single argument \(arity of 1\)/)
+        end
+      end
+
+      describe 'enforcement that passed lambda or method returns nil (void)' do
+        it 'raises TypeError if passed lambda or singleton method object which does not return nil' do
+          expect do
+            Gitlab::Fp::Result.err(1).inspect_err(->(_) { "not nil" })
+          end.to raise_error(TypeError, /must always return 'nil'/)
         end
       end
     end
