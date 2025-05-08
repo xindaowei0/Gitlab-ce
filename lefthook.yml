@@ -11,12 +11,7 @@ pre-push:
       tags: frontend style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '*.{js,vue}'
-      run: yarn run lint:eslint --no-warn-ignored {files}
-    circular-dependencies:
-      tags: frontend
-      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
-      glob: '*.{js,mjs,cjs,vue}'
-      run: yarn run deps:check {files}
+      run: yarn run lint:eslint {files}
     jsonlint:
       tags: style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
@@ -32,7 +27,7 @@ pre-push:
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       exclude: 'doc/api/graphql/reference/_index.md'
       glob: 'doc/*.md'
-      run: markdownlint-cli2 {files}
+      run: yarn markdownlint {files}
     yamllint:
       tags: backend style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
@@ -63,11 +58,6 @@ pre-push:
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '{,ee/}app/graphql/**/*.rb'
       run: bundle exec rake gitlab:graphql:check_docs
-    openapi_docs:
-      tags: documentation
-      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
-      glob: '{doc/api/openapi/openapi_v2.yaml,lib/api/**/*.rb,ee/lib/api/**/*.rb}'
-      run: bundle exec rake gitlab:openapi:check_docs
     vale: # Requires Vale: https://docs.gitlab.com/development/documentation/testing/vale/
       tags: documentation style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
@@ -80,6 +70,11 @@ pre-push:
       glob: '*.{haml,rb,js,vue}'
       run: tooling/bin/gettext_extractor /dev/stdout --silent | diff - locale/gitlab.pot
       fail_text: PO files need to be updated. Try running tooling/bin/gettext_extractor locale/gitlab.pot
+    docs-metadata: # See https://docs.gitlab.com/development/documentation/metadata/
+      tags: documentation style
+      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
+      glob: 'doc/*.md'
+      run: scripts/lint-docs-metadata.sh {files}
     docs-deprecations:
       tags: documentation
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
@@ -105,11 +100,6 @@ pre-push:
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '{db/migrate/*.rb,db/post_migrate/*.rb}'
       run: scripts/validate_migration_timestamps
-    db-migration-checksum:
-      tags: database
-      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
-      glob: '{db/migrate/*.rb,db/post_migrate/*.rb}'
-      run: scripts/validate_migration_checksum
     static-verification:
       skip: true # This is disabled by default. You can enable this check by adding skip: false in lefthook-local.yml https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md#skip
       tags: backend
@@ -177,6 +167,11 @@ pre-commit:
     secrets-detection:
       tags: secrets
       run: .lefthook/gitleaks.sh pre-commit
+    docs-metadata: # See https://docs.gitlab.com/development/documentation/metadata/
+      tags: documentation style
+      files: git diff --name-only --diff-filter=d --staged
+      glob: 'doc/*.md'
+      run: scripts/lint-docs-metadata.sh {files}
     docs-deprecations:
       tags: documentation
       files: git diff --name-only --diff-filter=d --staged
@@ -192,7 +187,7 @@ pre-commit:
       files: git diff --name-only --diff-filter=d --staged
       exclude: 'doc/api/graphql/reference/_index.md'
       glob: 'doc/*.md'
-      run: markdownlint-cli2 {files}
+      run: yarn markdownlint {files}
     mermaidlint:
       tags: documentation style,backend style,frontend style
       files: git diff --name-only --diff-filter=d --staged

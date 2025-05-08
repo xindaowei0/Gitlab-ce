@@ -1,7 +1,7 @@
 ---
 stage: Foundations
 group: Global Search
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Advanced search development guidelines
 ---
 
@@ -31,7 +31,7 @@ In August 2020, a second Deep Dive was hosted, focusing on
 [slides](https://lulalala.gitlab.io/gitlab-elasticsearch-deepdive/) are available.
 Everything covered in this deep dive was accurate as of GitLab 13.3.
 
-In July 2024, Terri Chu hosted a Lunch and Learn on Advanced search basics, integration, indexing, and search. The [Google Slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only) and
+In July 2024, Terri Chu hosted a Lunch and Learn on Advanced search basics, integration, indexing and search. The [Google Slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only) and
  <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>[recording on YouTube](https://youtu.be/5OXK1isDaks) (GitLab team members only) are available.
 Everything covered in this deep dive was accurate as of GitLab 17.0.
 
@@ -41,39 +41,9 @@ See [Version Requirements](../integration/advanced_search/elasticsearch.md#versi
 
 Developers making significant changes to Elasticsearch queries should test their features against all our supported versions.
 
-## Setting up your development environment
+## Setting up development environment
 
-- See the [Elasticsearch GDK setup instructions](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/elasticsearch.md)
-
-- Ensure [Elasticsearch is running](#setting-up-your-development-environment):
-
-  ```shell
-  curl "http://localhost:9200"
-  ```
-
-<!-- vale gitlab_base.Spelling = NO -->
-
-- [Run Kibana](https://www.elastic.co/guide/en/kibana/current/install.html#_install_kibana_yourself) to interact
-  with your local Elasticsearch cluster. Alternatively, you can use [Cerebro](https://github.com/lmenezes/cerebro) or a
-  similar tool.
-
-<!-- vale gitlab_base.Spelling = YES -->
-
-- To tail the logs for Elasticsearch, run this command:
-
-  ```shell
-  tail -f log/elasticsearch.log
-  ```
-
-## Development tips
-
-- [Creating indices from scratch](advanced_search/tips.md#creating-all-indices-from-scratch-and-populating-with-local-data)
-- [Index data](advanced_search/tips.md#index-data)
-- [Updating dependent associations in the index](advanced_search/tips.md#dependent-association-index-updates)
-- [Kibana](advanced_search/tips.md#kibana)
-- [Running tests with Elasticsearch](advanced_search/tips.md#testing)
-- [Testing migrations](advanced_search/tips.md#advanced-search-migrations)
-- [Viewing index status](advanced_search/tips.md#viewing-index-status)
+See the [Elasticsearch GDK setup instructions](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/elasticsearch.md)
 
 ## Helpful Rake tasks
 
@@ -148,33 +118,28 @@ during indexing and searching operations. Some of the benefits and tradeoffs to 
 
 <!-- vale gitlab_base.Spelling = NO -->
 
-## Search DSL
-
-This section covers the Search DSL (Domain Specific Language) supported by GitLab, which is compatible with both
-Elasticsearch and OpenSearch implementations.
-
-### Existing analyzers and tokenizers
+## Existing analyzers and tokenizers
 
 The following analyzers and tokenizers are defined in
 [`ee/lib/elastic/latest/config.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/elastic/latest/config.rb).
 
 <!-- vale gitlab_base.Spelling = YES -->
 
-#### Analyzers
+### Analyzers
 
-##### `path_analyzer`
+#### `path_analyzer`
 
 Used when indexing blobs' paths. Uses the `path_tokenizer` and the `lowercase` and `asciifolding` filters.
 
 See the `path_tokenizer` explanation below for an example.
 
-##### `sha_analyzer`
+#### `sha_analyzer`
 
 Used in blobs and commits. Uses the `sha_tokenizer` and the `lowercase` and `asciifolding` filters.
 
 See the `sha_tokenizer` explanation later below for an example.
 
-##### `code_analyzer`
+#### `code_analyzer`
 
 Used when indexing a blob's filename and content. Uses the `whitespace` tokenizer
 and the [`word_delimiter_graph`](https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-word-delimiter-graph-tokenfilter.html),
@@ -184,9 +149,9 @@ The `whitespace` tokenizer was selected to have more control over how tokens are
 
 See the `code` filter for an explanation on how tokens are split.
 
-#### Tokenizers
+### Tokenizers
 
-##### `sha_tokenizer`
+#### `sha_tokenizer`
 
 This is a custom tokenizer that uses the
 [`edgeNGram` tokenizer](https://www.elastic.co/guide/en/elasticsearch/reference/5.5/analysis-edgengram-tokenizer.html)
@@ -203,7 +168,7 @@ Example:
 - `240c29dc7`
 - `240c29dc7e`
 
-##### `path_tokenizer`
+#### `path_tokenizer`
 
 This is a custom tokenizer that uses the
 [`path_hierarchy` tokenizer](https://www.elastic.co/guide/en/elasticsearch/reference/5.5/analysis-pathhierarchy-tokenizer.html)
@@ -218,7 +183,7 @@ Example:
 - `'path/application.js'`
 - `'application.js'`
 
-### Gotchas
+## Gotchas
 
 - Searches can have their own analyzers. Remember to check when editing analyzers.
 - `Character` filters (as opposed to token filters) always replace the original character. These filters can hinder exact searches.
@@ -227,20 +192,28 @@ Example:
 
 If data cannot be added to one of the [existing indices in Elasticsearch](../integration/advanced_search/elasticsearch.md#advanced-search-index-scopes), follow these instructions to set up a new index and populate it.
 
-### Recommended process for adding a new document type
+### Recommendations
 
-Create the following MRs and have them reviewed by a member of the Global Search team:
+- Ensure [Elasticsearch is running](#setting-up-development-environment):
 
-1. [Setup your development environment](#setting-up-your-development-environment)
-1. [Create the index](#create-the-index).
-1. [Create a new Elasticsearch reference](#create-a-new-elastic-reference).
-1. Perform [continuous updates](#continuous-updates) behind a feature flag. Enable the flag fully before the backfill.
-1. [Backfill the data](#backfilling-data).
+  ```shell
+  curl "http://localhost:9200"
+  ```
+<!-- vale gitlab_base.Spelling = NO -->
+- [Run Kibana](https://www.elastic.co/guide/en/kibana/current/install.html#_install_kibana_yourself) to interact
+  with your local Elasticsearch cluster. Alternatively, you can use [Cerebro](https://github.com/lmenezes/cerebro) or a similar tool.
+<!-- vale gitlab_base.Spelling = YES -->
+- To tail the logs for Elasticsearch, run this command:
 
-After indexing is done, the index is ready for search.
+  ```shell
+  tail -f log/elasticsearch.log`
+  ```
+
+See [Recommended process for adding a new document type](#recommended-process-for-adding-a-new-document-type) for how to structure the rollout.
 
 ### Create the index
 
+NOTE
 All new indexes must have:
 
 - `project_id` and `namespace_id` fields (if available). One of the fields must be used for routing.
@@ -260,7 +233,7 @@ All new indexes must have:
 1. Add a new [advanced search migration](search/advanced_search_migration_styleguide.md) to create the index
    by executing `scripts/elastic-migration` and following the instructions.
    The migration name must be in the format `Create<Name>Index`.
-1. Use the [`Search::Elastic::MigrationCreateIndexHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationcreateindexhelper)
+1. Use the [`Elastic::MigrationCreateIndex`](search/advanced_search_migration_styleguide.md#elasticmigrationcreateindex)
    helper and the `'migration creates a new index'` shared example for the specification file created.
 1. Add the target class to `Gitlab::Elastic::Helper::ES_SEPARATE_CLASSES`.
 1. To test the index creation, run `Elastic::MigrationWorker.new.perform` in a console and check that the index
@@ -366,7 +339,7 @@ The continuous update is done by calling `Elastic::ProcessBookkeepingService.tra
 
 Add a new [Advanced Search migration](search/advanced_search_migration_styleguide.md) to backfill data by executing `scripts/elastic-migration` and following the instructions.
 
-Use the [`MigrationDatabaseBackfillHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationdatabasebackfillhelper). The [`BackfillWorkItems` migration](https://gitlab.com/gitlab-org/search-team/migration-graveyard/-/blob/09354f497698037fc21f5a65e5c2d0a70edd81eb/lib/migrate/20240816132114_backfill_work_items.rb) can be used as an example.
+The backfill should execute `Elastic::ProcessInitialBookkeepingService.track!()` with an instance of the `Search::Elastic::Reference` created before for every document that should be indexed. The `BackfillEpics` migration can be used as an example.
 
 To test the backfill, run `Elastic::MigrationWorker.new.perform` in a console a couple of times and see that the index was populated.
 
@@ -393,26 +366,24 @@ Indexes that contain a `project_id` field must use the [`Search::Elastic::Delete
 1. Add the indexed class to `excluded_classes` in [`ElasticDeleteProjectWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/elastic_delete_project_worker.rb)
 1. Update the worker to remove documents from the index
 
-## Implementing search for a new document type
-
-Search data is available in [`SearchController`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/controllers/search_controller.rb) and
-[Search API](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/api/search.rb). Both use the [`SearchService`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search_service.rb) to return results.
-The `SearchService` can be used to return results outside the `SearchController` and `Search API`.
-
-### Recommended process for implementing search for a new document type
+### Recommended process for adding a new document type
 
 Create the following MRs and have them reviewed by a member of the Global Search team:
 
-1. [Enable the new scope](#search-scopes).
-1. Create a [query builder](#building-a-query).
-1. Implement all [model requirements](#model-requirements).
-1. [Add the new scope to `Gitlab::Elastic::SearchResults`](#results-classes) behind a feature flag.
-1. Add specs which must include [permissions tests](#permissions-tests)
-1. [Test the new scope](#testing-scopes)
-1. Update documentation for [Advanced search](../user/search/advanced_search.md), [Search API](../api/search.md) and,
-   [Roles and permissions](../user/permissions.md) (if applicable)
+1. [Create the index](#create-the-index).
+1. [Create a new Elasticsearch reference](#create-a-new-elastic-reference).
+1. Perform [continuous updates](#continuous-updates) behind a feature flag. Enable the flag fully before the backfill.
+1. [Backfill the data](#backfilling-data).
 
-### Search scopes
+After indexing is done, the index is ready for search.
+
+### Adding a new scope to search service
+
+Search data is available in [`SearchController`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/controllers/search_controller.rb) and
+[Search API](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/api/search.rb). Both use the [`SearchService`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search_service.rb) to return results.
+The `SearchService` can be used to return results outside of the `SearchController` and `Search API`.
+
+#### Search scopes
 
 The `SearchService` exposes searching at [global](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search/global_service.rb),
 [group](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search/group_service.rb), and [project](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search/project_service.rb) levels.
@@ -434,7 +405,7 @@ Global search can be disabled for a scope. You can do the following changes for 
 1. Add the setting checkbox in the Admin UI by creating an entry in `global_search_settings_checkboxes` method in [`ApplicationSettingsHelper`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/helpers/application_settings_helper.rb`).
 1. Add it to the `global_search_enabled_for_scope?` method in [`SearchService`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search_service.rb).
 
-### Results classes
+#### Results classes
 
 The search results class available are:
 
@@ -468,18 +439,9 @@ New scopes must add support to these methods within `Gitlab::Elastic::SearchResu
 - `failed?`
 - `error`
 
-## Query framework
-
-The query builder framework is used to build Elasticsearch queries. We also support a legacy query framework implemented
-in the `Elastic::Latest::ApplicationClassProxy` class and classes that inherit it.
-
-{{< alert type="note" >}}
-
-New document types must use the query builder framework.
-
-{{< /alert >}}
-
 ### Building a query
+
+The query builder framework is used to build Elasticsearch queries.
 
 A query is built using:
 
@@ -490,271 +452,10 @@ A query is built using:
 
 New scopes must create a new query builder class that inherits from `Search::Elastic::QueryBuilder`.
 
-#### Understanding Queries vs Filters
+#### Filters
 
-Queries in Elasticsearch serve two key purposes: filtering documents and calculating relevance scores. When building
-search functionality:
-
-- **Queries** are essential when relevance scoring is required to rank results by how well they match search criteria.
-  They use the Boolean query's `must`, `should`, and `must_not` clauses, all of which influence the document's final
-  relevance score.
-
-- **Filters** (within query context) determine whether documents appear in search results without affecting their score.
-  For search operations where results only need to be included/excluded without ranking by relevance, using filters
-  alone is more efficient and performs better at scale.
-
-Choose the appropriate approach based on your search requirements - use queries with scoring clauses for ranked results,
-and rely on filters for simple inclusion/exclusion logic.
-
-#### Available Queries
-
-All query builders must return a standardized `query_hash` structure that conforms to Elasticsearch's Boolean query
-syntax. The `Search::Elastic::BoolExpr` class provides an interface for constructing Boolean queries.
-
-The required query hash structure is:
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [],
-      "must_not": [],
-      "should": [],
-      "filters": [],
-      "minimum_should_match": null
-    }
-  }
-}
-```
-
-##### `by_iid`
-
-Query by `iid` field and document type. Requires `type` and `iid` fields.
-
-```json
-{
-  "query": {
-    "bool": {
-      "filter": [
-        {
-          "term": {
-            "iid": {
-              "_name": "milestone:related:iid",
-              "value": 1
-            }
-          }
-        },
-        {
-          "term": {
-            "type": {
-              "_name": "doc:is_a:milestone",
-              "value": "milestone"
-            }
-          }
-        }
-      ]
-    }
-  }
-}
-```
-
-##### `by_full_text`
-
-Performs a full text search. This query will use `by_multi_match_query` or `by_simple_query_string` if Advanced search syntax is used in the query string. `by_multi_match_query` is behind the `search_uses_match_queries` feature flag.
-
-##### `by_multi_match_query`
-
-Uses `multi_match` Elasticsearch API. Can be customized with the following options:
-
-- `count_only` - uses the Boolean query clause `filter`. Scoring and highlighting are not performed.
-- `query` - if no query is passed, uses `match_all` Elasticsearch API
-- `keyword_match_clause` - if `:should` is passed, uses the Boolean query clause `should`. Default: `must` clause 
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [
-        {
-          "bool": {
-            "must": [],
-            "must_not": [],
-            "should": [
-              {
-                "multi_match": {
-                  "_name": "project:multi_match:and:search_terms",
-                  "fields": [
-                    "name^10",
-                    "name_with_namespace^2",
-                    "path_with_namespace",
-                    "path^9",
-                    "description"
-                  ],
-                  "query": "search",
-                  "operator": "and",
-                  "lenient": true
-                }
-              },
-              {
-                "multi_match": {
-                  "_name": "project:multi_match_phrase:search_terms",
-                  "type": "phrase",
-                  "fields": [
-                    "name^10",
-                    "name_with_namespace^2",
-                    "path_with_namespace",
-                    "path^9",
-                    "description"
-                  ],
-                  "query": "search",
-                  "lenient": true
-                }
-              }
-            ],
-            "filter": [],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "must_not": [],
-      "should": [],
-      "filter": [],
-      "minimum_should_match": null
-    }
-  }
-}
-```
-
-##### `by_simple_query_string`
-
-Uses `simple_query_string` Elasticsearch API. Can be customized with the following options:
-
-- `count_only` - uses the Boolean query clause `filter`. Scoring and highlighting are not performed.
-- `query` - if no query is passed, uses `match_all` Elasticsearch API
-- `keyword_match_clause` - if `:should` is passed, uses the Boolean query clause `should`. Default: `must` clause
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [
-        {
-          "simple_query_string": {
-            "_name": "project:match:search_terms",
-            "fields": [
-              "name^10",
-              "name_with_namespace^2",
-              "path_with_namespace",
-              "path^9",
-              "description"
-            ],
-            "query": "search",
-            "lenient": true,
-            "default_operator": "and"
-          }
-        }
-      ],
-      "must_not": [],
-      "should": [],
-      "filter": [],
-      "minimum_should_match": null
-    }
-  }
-}
-```
-
-##### `by_knn`
-
-Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
-
-Performs a hybrid search using embeddings. Uses `full_text_search` unless embeddings are supported.
-
-{{< alert type="warning" >}}
-
-Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this query must be used with the `by_knn` filter.
-
-{{< /alert >}}
-
-The example below is for Elasticsearch.
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [
-        {
-          "bool": {
-            "must": [],
-            "must_not": [],
-            "should": [
-              {
-                "multi_match": {
-                  "_name": "work_item:multi_match:and:search_terms",
-                  "fields": [
-                    "iid^50",
-                    "title^2",
-                    "description"
-                  ],
-                  "query": "test",
-                  "operator": "and",
-                  "lenient": true
-                }
-              },
-              {
-                "multi_match": {
-                  "_name": "work_item:multi_match_phrase:search_terms",
-                  "type": "phrase",
-                  "fields": [
-                    "iid^50",
-                    "title^2",
-                    "description"
-                  ],
-                  "query": "test",
-                  "lenient": true
-                }
-              }
-            ],
-            "filter": [],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "must_not": [],
-      "should": [],
-      "filter": [],
-      "minimum_should_match": null
-    }
-  },
-  "knn": {
-    "field": "embedding_0",
-    "query_vector": [
-      0.030752448365092278,
-      -0.05360432341694832
-    ],
-    "boost": 5,
-    "k": 25,
-    "num_candidates": 100,
-    "similarity": 0.6,
-    "filter": []
-  }
-}
-```
-
-#### Available Filters
-
-The query builder framework provides a collection of pre-built filters to handle common search scenarios. These filters
-simplify the process of constructing complex query conditions without having to write raw Elasticsearch query DSL.
-
-#### Filter Requirements and Usage
-
-To use any filter:
-
-1. The index mapping must include all required fields specified in each filter's documentation
-1. Pass the appropriate parameters via the `options` hash when calling the filter
-1. Each filter will generate the appropriate JSON structure and add it to your `query_hash`
-
-Filters can be composed together to create sophisticated search queries while maintaining readable and maintainable
-code. The following sections detail each available filter, its required fields, supported options, and example output.
+The filters below may be used to build Elasticsearch queries. To use a filter, the index must
+have the required fields in the mapping. Filters use the `options` hash to build JSON which is added to the `query_hash`
 
 ##### `by_type`
 
@@ -1043,20 +744,14 @@ Requires `source_branch` field. Query with `source_branch` or `not_source_branch
 }
 ```
 
-##### `by_search_level_and_group_membership`
+##### `by_group_level_authorization`
 
 Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
-filter on `namespace_visibility_level` based on permissions user has for each group. 
+filter on `namespace_visibility_level` based on permissions user has for each group.
 
 {{< alert type="note" >}}
 
-This filter can be used in place of `by_search_level_and_membership` if the data being searched does not contain the `project_id` field. 
-
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-Examples are shown for an authenticated user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
 
 {{< /alert >}}
 
@@ -1219,7 +914,7 @@ Examples are shown for an authenticated user. The JSON may be different for user
 
 ##### `by_search_level_and_membership`
 
-Requires `project_id`, `traversal_id` and project visibility (defaulting to `visibility_level` but can set with the `project_visibility_level_field` option) fields. Supports feature `*_access_level` fields. Query with `search_level`
+Requires `project_id` and `traversal_id` fields. Supports feature `*_access_level` fields. Query with `search_level`
  and optionally `project_ids`, `group_ids`, `features`, and `current_user` in options.
 
 Filtering is applied for:
@@ -1490,72 +1185,6 @@ Examples are shown for a logged in user. The JSON may be different for users wit
 ]
 ```
 
-##### `by_knn`
-
-Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
-
-{{< alert type="warning" >}}
-
-Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this filter must be used with the
-`by_knn` query.
-
-{{< /alert >}}
-
-##### `by_noteable_type`
-
-Requires `noteable_type` field. Query with `noteable_type` in options. Sets `_source` to only return `noteable_id` field.
-
-```json
-{
-  "term": {
-    "noteable_type": {
-      "_name": "filters:related:issue",
-      "value": "Issue"
-    }
-  }
-}
-```
-
-### Creating a filter
-
-Filters are essential components in building effective Elasticsearch queries. They help narrow down search results
-without affecting the relevance scoring.
-
-- All filters must be documented.
-- Filters are created as class level methods in `Search::Elastic::Filters` 
-- The method should start with `by_`.
-- The method must take `query_hash` and `options` parameters only.
-- `query_hash` is expected to contain a hash with this format.
-
-  ```json
-   { "query": 
-     { "bool": 
-       {
-         "must": [],
-         "must_not": [],
-         "should": [],  
-         "filters": [],
-         "minimum_should_match": null    
-       }
-     }
-   }
-  ```
-
-- Use `add_filter` to add the filter to the query hash. Filters should add to the `filters` to avoid calculating score. The score calculation is done by the query itself. 
-- Use `context.name(:filters)` around the filter to add a name to the filter. This helps identify which part of a query and filter have allowed a result to be returned by the search
-
-  ```ruby
-    def by_new_filter_type(query_hash:, options:)
-        filter_selected_value = options[:field_value]
-
-        context.name(:filters) do
-          add_filter(query_hash, :query, :bool, :filter) do
-            { term: { field_name: { _name: context.name(:field_name), value: filter_selected_value } } }
-          end
-        end
-    end
-  ```
-
 ### Sending queries to Elasticsearch
 
 The queries are sent to `::Gitlab::Search::Client` from `Gitlab::Elastic::SearchResults`.
@@ -1564,119 +1193,11 @@ the response from Elasticsearch.
 
 #### Model requirements
 
-The model must respond to the `to_ability_name` method so that the redaction logic can check if it has
+The model must response to the `to_ability_name` method so that the redaction logic can check if it has
 `Ability.allowed?(current_user, :"read_#{object.to_ability_name}", object)?`. The method must be added if
 it does not exist.
 
 The model must define a `preload_search_data` scope to avoid N+1s.
-
-## Updating an existing scope
-
-Updates may include adding and removing document fields or changes to authorization. To update an existing
-scope, find the code used to generate queries and JSON for indexing.
-
-- Queries are generated in `QueryBuilder` classes
-- Indexed documents are built in `Reference` classes
-
-We also support a legacy `Proxy` framework:
-
-- Queries are generated in `ClassProxy` classes
-- Indexed documents are built in `InstanceProxy` classes
-
-Always aim to create new search filters in the `QueryBuilder` framework, even if they are used in the legacy framework.
-
-### Adding a field
-
-#### Add the field to the index
-
-1. Add the field to the index mapping to add it newly created indices
-1. Create a migration to add the field to existing indices. Use the [`MigrationUpdateMappingsHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationupdatemappingshelper)
-1. Populate the new field in the document JSON. The code must check the migration is complete using `::Elastic::DataMigrationService.migration_has_finished?`
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYYYWW`
-1. Create a migration to backfill the field in the index. Use the [`MigrationBackfillHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationbackfillhelper)
-
-#### If the new field is an associated record
-
-1. Update specs for [`Elastic::ProcessBookkeepingService`](https://gitlab.com/gitlab-org/gitlab/blob/8ce9add3bc412a32e655322bfcd9dcc996670f82/ee/spec/services/elastic/process_bookkeeping_service_spec.rb) create associated records
-1. Update N+1 specs for `preload_search_data` to create associated data records
-1. Review [Updating dependent associations in the index](advanced_search/tips.md#dependent-association-index-updates) 
-
-#### Expose the field to the search service
-
-1. Add the filter to the [`Search::Filter` concern](https://gitlab.com/gitlab-org/gitlab/-/blob/21bc3a986d27194c2387f4856ec1c5d5ef6fb4ff/app/services/concerns/search/filter.rb). The concern is used in the `Search::GlobalService`, `Search::GroupService` and `Search::ProjectService`.
-1. Pass the field for the scope by updating the `scope_options` method. The method is defined in `Gitlab::Elastic::SearchResults` with overrides in `Gitlab::Elastic::GroupSearchResults` and `Gitlab::Elastic::ProjectSearchResults`.
-1. Use the field in the [query builder](#building-a-query) by adding [an existing filter](#available-filters)
-   or [creating a new one](#creating-a-filter).
-1. Track the filter usage in searches in the [`SearchController`](https://gitlab.com/gitlab-org/gitlab/-/blob/21bc3a986d27194c2387f4856ec1c5d5ef6fb4ff/app/controllers/search_controller.rb#L277)
-
-### Changing mapping of an existing field
-
-1. Update the field type in the index mapping to change it for newly created indices
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYYYWW`
-1. Create a migration to reindex all documents using [Zero downtime reindexing](search/advanced_search_migration_styleguide.md#zero-downtime-reindex-migration).
-   Use the [`Search::Elastic::MigrationReindexTaskHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationreindextaskhelper)
-
-### Changing field content
-
-1. Update the field content in the document JSON
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYYYWW`
-1. Create a migration to update documents. Use the [`MigrationReindexBasedOnSchemaVersion`](search/advanced_search_migration_styleguide.md#searchelasticmigrationreindexbasedonschemaversion) 
-
-### Cleaning up documents from an index
-
-This may be used if documents are split from one index into separate indices or to remove data left in the index due to bugs.
-
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYYYWW`
-1. Create a migration to index all records. Use the [`MigrationDatabaseBackfillHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationdatabasebackfillhelper)
-1. Create a migration to remove all documents with the previous `SCHEMA_VERSION`. Use the [`MigrationDeleteBasedOnSchemaVersion`](search/advanced_search_migration_styleguide.md#searchelasticmigrationdeletebasedonschemaversion)
-
-### Removing a field
-
-The removal must be split across multiple milestones to support [multi-version compatibility](search/advanced_search_migration_styleguide.md#multi-version-compatibility).
-To avoid dynamic mapping errors, the field must be removed from all documents before a [Zero downtime reindexing](search/advanced_search_migration_styleguide.md#zero-downtime-reindex-migration).
-
-Milestone `M`:
-
-1. Remove the field from the index mapping to remove it from newly created indices
-1. Stop populating the field in the document JSON
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYYYWW`
-1. Remove any [filters which use the field](#available-filters) from the [query builder](#building-a-query)
-1. Update the `scope_options` method to remove the field for the scope you are updating. The method is defined in
-   `Gitlab::Elastic::SearchResults` with overrides in `Gitlab::Elastic::GroupSearchResults` and
-   `Gitlab::Elastic::ProjectSearchResults`.
-
-If the field is not used by other scopes:
-
-1. Remove the field from the [`Search::Filter` concern](https://gitlab.com/gitlab-org/gitlab/-/blob/21bc3a986d27194c2387f4856ec1c5d5ef6fb4ff/app/services/concerns/search/filter.rb). 
-   The concern is used in the `Search::GlobalService`, `Search::GroupService`, and `Search::ProjectService`.
-1. Remove filter tracking in searches in the [`SearchController`](https://gitlab.com/gitlab-org/gitlab/-/blob/21bc3a986d27194c2387f4856ec1c5d5ef6fb4ff/app/controllers/search_controller.rb#L277)
-
-Milestone `M+1`:
-
-1. Create a migration to remove the field from all documents in the index. Use the [`MigrationRemoveFieldsHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationremovefieldshelper)
-1. Create a migration to reindex all documents with the field removed using [Zero downtime reindexing](search/advanced_search_migration_styleguide.md#zero-downtime-reindex-migration).
-   Use the [`Search::Elastic::MigrationReindexTaskHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationreindextaskhelper)
-
-### Updating authorization
-
-In the `QueryBuilder` framework, authorization is handled at the project level with the
-[`by_search_level_and_membership` filter](#by_search_level_and_membership) and at the group level
-with the [`by_search_level_and_group_membership` filter](#by_search_level_and_group_membership). 
-
-In the legacy `Proxy` framework, the authorization is handled inside the class.
-
-Both frameworks use `Search::GroupsFinder` and `Search::ProjectsFinder` to query the groups and projects a user
-has direct access to search. Search relies upon group and project visibility level and feature access level settings
-for each scope. See [roles and permissions documentation](../user/permissions.md) for more information.
-
-## Testing scopes
-
-Test any scope in the Rails console
-
-```ruby
-search_service = ::SearchService.new(User.first, { search: 'foo', scope: 'SCOPE_NAME' })
-search_service.search_objects
-```
 
 ### Permissions tests
 
@@ -1692,6 +1213,27 @@ in the EE specs:
 - `ee/spec/services/search/group_service_spec.rb`
 - `ee/spec/services/search/project_service_spec.rb`
 
+### Testing the new scope
+
+Test your new scope in the Rails console
+
+```ruby
+search_service = ::SearchService.new(User.first, { search: 'foo', scope: 'SCOPE_NAME' })
+search_service.search_objects
+```
+
+### Recommended process for implementing search for a new document type
+
+Create the following MRs and have them reviewed by a member of the Global Search team:
+
+1. [Enable the new scope](#search-scopes).
+1. Create a [query builder](#building-a-query).
+1. Implement all [model requirements](#model-requirements).
+1. [Add the new scope to `Gitlab::Elastic::SearchResults`](#results-classes) behind a feature flag.
+1. Add specs which must include [permissions tests](#permissions-tests)
+1. [Test the new scope](#testing-the-new-scope)
+1. Update documentation for [Advanced search](../user/search/advanced_search.md) and [Search API](../api/search.md) (if applicable)
+
 ## Zero-downtime reindexing with multiple indices
 
 {{< alert type="note" >}}
@@ -1700,7 +1242,7 @@ This is not applicable yet as multiple indices functionality is not fully implem
 
 {{< /alert >}}
 
-Currently, GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
+Currently GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
 
 To avoid downtime, GitLab is working to support multiple indices that
 can function at the same time. Whenever the schema changes, the administrator
@@ -1712,7 +1254,7 @@ index.
 
 This is also helpful for migrating to new servers, for example, moving to/from AWS.
 
-Currently, we are on the process of migrating to this new design. Everything is hardwired to work with one single version for now.
+Currently we are on the process of migrating to this new design. Everything is hardwired to work with one single version for now.
 
 ## Performance Monitoring
 
@@ -1727,12 +1269,12 @@ is impacting overall performance relative to the time spent doing other things.
 
 GitLab also exports [Prometheus metrics](../administration/monitoring/prometheus/gitlab_metrics.md)
 for indexing queues, which can help diagnose performance bottlenecks and determine
-whether your GitLab instance or Elasticsearch server can keep up with
+whether or not your GitLab instance or Elasticsearch server can keep up with
 the volume of updates.
 
 ### Logs
 
-All indexing happens in Sidekiq, so much of the relevant logs for the
+All of the indexing happens in Sidekiq, so much of the relevant logs for the
 Elasticsearch integration can be found in
 [`sidekiq.log`](../administration/logs/_index.md#sidekiqlog). In particular, all
 Sidekiq workers that make requests to Elasticsearch in any way will log the

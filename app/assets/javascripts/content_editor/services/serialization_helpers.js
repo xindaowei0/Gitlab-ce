@@ -1,4 +1,4 @@
-import { identity, isFunction } from 'lodash';
+import { isFunction } from 'lodash';
 
 const defaultAttrs = {
   td: { colspan: 1, rowspan: 1, colwidth: null, align: 'left' },
@@ -194,11 +194,10 @@ export function preserveUnchanged(configOrRender) {
   };
 }
 
-export function preserveUnchangedMark({ open, close, escape = true, ...restConfig }) {
+export function preserveUnchangedMark({ open, close, ...restConfig }) {
   // use a buffer to replace the content of the serialized mark with the sourceMarkdown
   // when the mark is unchanged
   let bufferStartPos = -1;
-  let esc;
 
   function startBuffer(state) {
     bufferStartPos = state.out.length;
@@ -209,8 +208,7 @@ export function preserveUnchangedMark({ open, close, escape = true, ...restConfi
   }
 
   function endBuffer(state, replace) {
-    const whitespace = state.out.substring(bufferStartPos).match(/^\s+/m)?.[0] || '';
-    state.out = state.out.substring(0, bufferStartPos) + whitespace + replace;
+    state.out = state.out.substring(0, bufferStartPos) + replace;
     bufferStartPos = -1;
   }
 
@@ -218,11 +216,6 @@ export function preserveUnchangedMark({ open, close, escape = true, ...restConfi
     ...restConfig,
     // eslint-disable-next-line max-params
     open: (state, mark, parent, index) => {
-      if (!escape) {
-        esc = state.esc;
-        state.esc = identity;
-      }
-
       const same = state.options.changeTracker.get(mark);
 
       if (same) {
@@ -234,10 +227,6 @@ export function preserveUnchangedMark({ open, close, escape = true, ...restConfi
     },
     // eslint-disable-next-line max-params
     close: (state, mark, parent, index) => {
-      if (!escape) {
-        state.esc = esc;
-      }
-
       const { sourceMarkdown } = mark.attrs;
 
       if (bufferStarted()) {

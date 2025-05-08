@@ -13,20 +13,16 @@ title: Revert changes
 
 {{< /details >}}
 
-Mistakes happen in code. Version control makes it possible to fix those mistakes by reverting them.
+You can revert individual commits or an entire merge request in GitLab.
 
-When you revert a commit, you create a new commit (a revert commit) that reverses the
-bad change, rather than erasing the existence of the problem from your project's history. Revert commits
-provide a clear audit trail, rather than a gap where the previous commit was. The revert commit
-follows your project's access controls and processes, and:
+When you revert a commit in Git, you create a new commit that reverses all actions
+taken in the original commit. The new commit:
 
 - Removes the lines added in the original commit.
 - Restores the lines removed in the original commit.
 - Restores the lines modified in the original commit to their previous state.
 
-Reverts are not limited to just commits. If the bad change spans more than one commit, consider
-reverting all changes from the merge request, rather than reverting commit by commit. This approach
-provides a cleaner audit trail.
+Your **revert commit** is still subject to your project's access controls and processes.
 
 ## Revert a merge request
 
@@ -124,7 +120,7 @@ Replaces a list of strings with `***REMOVED***`.
 
 {{< alert type="warning" >}}
 
-This action is irreversible.
+**This action is irreversible.**
 After rewriting history and running housekeeping, the changes are permanent.
 Be aware of the following impacts when redacting text from your repository:
 

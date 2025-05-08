@@ -5,19 +5,9 @@ module ActiveContext
     module Collection
       extend ActiveSupport::Concern
 
-      MODELS = {}.freeze
-
       class_methods do
         def track!(*objects)
           ActiveContext::Tracker.track!(objects, collection: self)
-        end
-
-        def search(user:, query:)
-          ActiveContext.adapter.search(query: query, user: user, collection: self)
-        end
-
-        def collection_name
-          raise NotImplementedError
         end
 
         def queue
@@ -25,10 +15,6 @@ module ActiveContext
         end
 
         def routing(_)
-          raise NotImplementedError
-        end
-
-        def ids_to_objects(_)
           raise NotImplementedError
         end
 
@@ -41,37 +27,6 @@ module ActiveContext
         def reference_klass
           nil
         end
-
-        def collection_record
-          ActiveContext::CollectionCache.fetch(collection_name)
-        end
-
-        def redact_unauthorized_results!(result)
-          objects = ids_to_objects(result.ids)
-          id_to_object_map = objects.index_by { |object| object.id.to_s }
-
-          authorized_ids = Set.new(objects.select do |object|
-            authorized_to_see_object?(result.user, object)
-          end.map(&:id).map(&:to_s))
-
-          result.ids
-            .select { |id| authorized_ids.include?(id.to_s) }
-            .map { |id| id_to_object_map[id.to_s] }
-        end
-
-        def authorized_to_see_object?(user, object)
-          return true unless object.respond_to?(:to_ability_name) && DeclarativePolicy.has_policy?(object)
-
-          Ability.allowed?(user, :"read_#{object.to_ability_name}", object)
-        end
-
-        def current_search_embedding_version
-          self::MODELS[collection_record.search_embedding_version] || {}
-        end
-
-        def current_indexing_embedding_versions
-          collection_record.indexing_embedding_versions&.filter_map { |version| self::MODELS[version] } || []
-        end
       end
 
       attr_reader :object
@@ -83,10 +38,9 @@ module ActiveContext
       def references
         reference_klasses = Array.wrap(self.class.reference_klasses)
         routing = self.class.routing(object)
-        collection_id = self.class.collection_record.id
 
         reference_klasses.map do |reference_klass|
-          reference_klass.serialize(collection_id: collection_id, routing: routing, data: object)
+          reference_klass.serialize(object, routing)
         end
       end
     end

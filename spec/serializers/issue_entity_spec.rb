@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe IssueEntity, feature_category: :team_planning do
+RSpec.describe IssueEntity do
   include Gitlab::Routing.url_helpers
 
   let(:project)  { create(:project) }
@@ -58,9 +58,7 @@ RSpec.describe IssueEntity, feature_category: :team_planning do
     before do
       project.add_developer(member)
       public_project.add_developer(member)
-      ::WorkItems::DataSync::MoveService.new(
-        work_item: issue, current_user: member, target_namespace: project.project_namespace
-      ).execute
+      Issues::MoveService.new(container: public_project, current_user: member).execute(issue, project)
     end
 
     context 'when user cannot read target project' do
@@ -137,7 +135,7 @@ RSpec.describe IssueEntity, feature_category: :team_planning do
       it 'returns nil for archived project doc' do
         response = described_class.new(resource, request: request).as_json
 
-        expect(response[:archived_project_docs_path]).to be_nil
+        expect(response[:archived_project_docs_path]).to be nil
       end
     end
 

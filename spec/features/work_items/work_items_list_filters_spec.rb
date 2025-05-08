@@ -3,13 +3,16 @@
 require 'spec_helper'
 
 RSpec.describe 'Work items list filters', :js, feature_category: :team_planning do
+  include WorkItemFeedbackHelpers
   include FilteredSearchHelpers
 
   let_it_be(:user1) { create(:user) }
   let_it_be(:user2) { create(:user) }
 
   let_it_be(:group) { create(:group) }
+  let_it_be(:sub_group) { create(:group, parent: group) }
   let_it_be(:project) { create(:project, :public, group: group, developers: [user1, user2]) }
+  let_it_be(:sub_group_project) { create(:project, :public, group: sub_group, developers: [user1, user2]) }
 
   let_it_be(:label1) { create(:label, project: project) }
   let_it_be(:label2) { create(:label, project: project) }
@@ -34,7 +37,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
   end
 
   let_it_be(:task) do
-    create(:work_item, :task, project: project,
+    create(:work_item, :task, project: sub_group_project,
       assignees: [user2],
       author: user2,
       confidential: true,
@@ -47,6 +50,8 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
     before do
       sign_in(user1)
       visit group_work_items_path(group)
+
+      close_work_item_feedback_popover_if_present
     end
 
     describe 'assignee' do
@@ -129,6 +134,15 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
         expect(page).to have_css('.issue', count: 2)
         expect(page).to have_link(incident.title)
         expect(page).to have_link(issue.title)
+      end
+    end
+
+    describe 'group' do
+      it 'filters', :aggregate_failures do
+        select_tokens 'Group', sub_group.name, submit: true
+
+        expect(page).to have_css('.issue', count: 1)
+        expect(page).to have_link(task.title)
       end
     end
 
@@ -220,14 +234,14 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
     describe 'my-reaction' do
       it 'filters', :aggregate_failures do
-        select_tokens 'My reaction', '=', AwardEmoji::THUMBS_UP, submit: true
+        select_tokens 'My-Reaction', '=', AwardEmoji::THUMBS_UP, submit: true
 
         expect(page).to have_css('.issue', count: 1)
         expect(page).to have_link(issue.title)
 
         click_button 'Clear'
 
-        select_tokens 'My reaction', '!=', AwardEmoji::THUMBS_UP, submit: true
+        select_tokens 'My-Reaction', '!=', AwardEmoji::THUMBS_UP, submit: true
 
         expect(page).to have_css('.issue', count: 2)
         expect(page).to have_link(incident.title)
@@ -235,7 +249,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
         click_button 'Clear'
 
-        select_tokens 'My reaction', '=', 'None', submit: true
+        select_tokens 'My-Reaction', '=', 'None', submit: true
 
         expect(page).to have_css('.issue', count: 2)
         expect(page).to have_link(incident.title)
@@ -243,7 +257,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
         click_button 'Clear'
 
-        select_tokens 'My reaction', '=', 'Any', submit: true
+        select_tokens 'My-Reaction', '=', 'Any', submit: true
 
         expect(page).to have_css('.issue', count: 1)
         expect(page).to have_link(issue.title)
@@ -252,7 +266,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
     describe 'search within' do
       it 'filters', :aggregate_failures do
-        select_tokens 'Search within', 'Titles'
+        select_tokens 'Search Within', 'Titles'
         send_keys 'eee', :enter, :enter
 
         expect(page).to have_css('.issue', count: 1)
@@ -260,7 +274,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
         click_button 'Clear'
 
-        select_tokens 'Search within', 'Descriptions'
+        select_tokens 'Search Within', 'Descriptions'
         send_keys 'aaa', :enter, :enter
 
         expect(page).to have_css('.issue', count: 1)

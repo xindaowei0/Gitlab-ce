@@ -74,7 +74,7 @@ export default {
     </template>
 
     <clipboard-button
-      v-if="!glFeatures.directoryCodeDropdownUpdates"
+      v-if="!glFeatures.blobOverflowMenu"
       :text="blob.path"
       :gfm="gfmCopyText"
       :title="__('Copy file path')"

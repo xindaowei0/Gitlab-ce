@@ -25,7 +25,7 @@ import {
   workItemByIidResponseFactory,
   workItemHierarchyTreeResponse,
   mockMoveWorkItemMutationResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../../mock_data';
 
 jest.mock('~/lib/utils/common_utils');
 
@@ -42,7 +42,7 @@ describe('WorkItemChildrenWrapper', () => {
   const getWorkItemTreeQueryHandler = jest.fn().mockResolvedValue(workItemHierarchyTreeResponse);
   const moveWorkItemMutationSuccessHandler = jest
     .fn()
-    .mockResolvedValue(mockMoveWorkItemMutationResponse());
+    .mockResolvedValue(mockMoveWorkItemMutationResponse);
   const moveWorkItemMutationFailureHandler = jest
     .fn()
     .mockResolvedValue(mockMoveWorkItemMutationResponse({ error: 'Error' }));
@@ -92,6 +92,7 @@ describe('WorkItemChildrenWrapper', () => {
         fullPath: 'test/project',
         workItemType,
         workItemId: 'gid://gitlab/WorkItem/515',
+        workItemIid: '1',
         confidential,
         children,
         isTopLevel,
@@ -127,7 +128,6 @@ describe('WorkItemChildrenWrapper', () => {
     createComponent();
     const event = {
       childItem: 'gid://gitlab/WorkItem/2',
-      stopPropagation: jest.fn(),
     };
 
     findFirstWorkItemLinkChildItem().vm.$emit('click', event);
@@ -137,14 +137,11 @@ describe('WorkItemChildrenWrapper', () => {
 
   it('emits `click` event when clicking on nested child', () => {
     createComponent({ isTopLevel: false });
-    const event = {
-      childItem: 'gid://gitlab/WorkItem/2',
-      stopPropagation: jest.fn(),
-    };
+    const event = expect.anything();
 
     findFirstWorkItemLinkChildItem().vm.$emit('click', event);
 
-    expect(wrapper.emitted('click')).toEqual([[event]]);
+    expect(wrapper.emitted('click')).toEqual([[{ event, childItem: 'gid://gitlab/WorkItem/2' }]]);
   });
 
   it.each`

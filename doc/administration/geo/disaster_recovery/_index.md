@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Disaster Recovery (Geo)
@@ -284,7 +284,7 @@ changing Git remotes and API URLs.
 
    {{< alert type="note" >}}
 
-   Changing `external_url` does not prevent access through the old secondary URL, as
+Changing `external_url` does not prevent access through the old secondary URL, as
    long as the secondary DNS records are still intact.
 
    {{< /alert >}}
@@ -343,8 +343,6 @@ sudo rm -rf /var/opt/gitlab/geo-postgresql
 If you have any `geo_secondary[]` configuration options enabled in your `gitlab.rb`
 file, comment them out or remove them, and then [reconfigure GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation)
 for the changes to take effect.
-
-At this point, your promoted site is a normal GitLab site without Geo configured. Optionally, you can [bring the old site back as a secondary](bring_primary_back.md#configure-the-former-primary-site-to-be-a-secondary-site).
 
 ## Promoting secondary Geo replica in multi-secondary configurations
 
@@ -462,7 +460,7 @@ must disable the **primary** site:
 
 {{< alert type="warning" >}}
 
-If the secondary site [has been paused](../_index.md#pausing-and-resuming-replication), this performs
+If the secondary site [has been paused](../../geo/_index.md#pausing-and-resuming-replication), this performs
 a point-in-time recovery to the last known state.
 Data that was created on the primary while the secondary was paused is lost.
 

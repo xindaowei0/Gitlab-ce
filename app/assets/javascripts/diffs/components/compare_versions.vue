@@ -1,28 +1,36 @@
 <script>
-import { GlTooltipDirective, GlIcon, GlLink, GlButtonGroup, GlButton, GlSprintf } from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+import {
+  GlTooltipDirective,
+  GlIcon,
+  GlLink,
+  GlButtonGroup,
+  GlButton,
+  GlSprintf,
+  GlAnimatedSidebarIcon,
+} from '@gitlab/ui';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { __ } from '~/locale';
 import { setUrlParams } from '~/lib/utils/url_utility';
 import {
   keysFor,
   MR_COMMITS_NEXT_COMMIT,
   MR_COMMITS_PREVIOUS_COMMIT,
+  MR_TOGGLE_FILE_BROWSER,
 } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { sanitize } from '~/lib/dompurify';
-import FileBrowserToggle from '~/diffs/components/file_browser_toggle.vue';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import CompareDropdownLayout from './compare_dropdown_layout.vue';
 
 export default {
   components: {
-    FileBrowserToggle,
     CompareDropdownLayout,
     GlIcon,
     GlLink,
     GlButtonGroup,
     GlButton,
     GlSprintf,
+    GlAnimatedSidebarIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -35,13 +43,24 @@ export default {
     },
   },
   computed: {
-    ...mapState(useLegacyDiffs, [
-      'commit',
-      'startVersion',
-      'latestVersionPath',
+    ...mapGetters('diffs', [
       'diffCompareDropdownTargetVersions',
       'diffCompareDropdownSourceVersions',
     ]),
+    ...mapState('diffs', ['commit', 'showTreeList', 'startVersion', 'latestVersionPath']),
+    toggleFileBrowserShortcutKey() {
+      return shouldDisableShortcuts() ? null : keysFor(MR_TOGGLE_FILE_BROWSER)[0];
+    },
+    toggleFileBrowserTitle() {
+      return this.showTreeList ? __('Hide file browser') : __('Show file browser');
+    },
+    toggleFileBrowserTooltip() {
+      const description = this.toggleFileBrowserTitle;
+      const key = this.toggleFileBrowserShortcutKey;
+      return shouldDisableShortcuts()
+        ? description
+        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
+    },
     hasSourceVersions() {
       return this.diffCompareDropdownSourceVersions.length > 0;
     },
@@ -94,7 +113,8 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, ['moveToNeighboringCommit']),
+    ...mapActions('diffs', ['setShowTreeList']),
+    ...mapActions('diffs', ['moveToNeighboringCommit']),
   },
 };
 </script>
@@ -102,7 +122,19 @@ export default {
 <template>
   <div class="mr-version-controls">
     <div class="mr-version-menus-container gl-px-5 gl-pb-2 gl-pt-3">
-      <file-browser-toggle v-if="toggleFileTreeVisible" />
+      <gl-button
+        v-if="toggleFileTreeVisible"
+        v-gl-tooltip.html="toggleFileBrowserTooltip"
+        variant="default"
+        class="js-toggle-tree-list btn-icon gl-mr-3"
+        data-testid="file-tree-button"
+        :aria-label="toggleFileBrowserTitle"
+        :aria-keyshortcuts="toggleFileBrowserShortcutKey"
+        :selected="showTreeList"
+        @click="setShowTreeList({ showTreeList: !showTreeList })"
+      >
+        <gl-animated-sidebar-icon :is-on="showTreeList" />
+      </gl-button>
       <div v-if="commit">
         {{ __('Viewing commit') }}
         <gl-link :href="commit.commit_url" class="monospace">{{ commit.short_id }}</gl-link>

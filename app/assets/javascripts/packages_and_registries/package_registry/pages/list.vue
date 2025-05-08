@@ -27,13 +27,7 @@ import {
   getPageParams,
   getNextPageParams,
   getPreviousPageParams,
-} from '~/packages_and_registries/shared/utils';
-import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
-import { getStorageValue, saveStorageValue } from '~/lib/utils/local_storage';
-import { mergeUrlParams, updateHistory } from '~/lib/utils/url_utility';
-import { smoothScrollTop } from '~/behaviors/smooth_scroll';
-
-const PAGE_SIZE_KEY = 'packages_page_size';
+} from '~/packages_and_registries/package_registry/utils';
 
 export default {
   components: {
@@ -47,7 +41,6 @@ export default {
     PackageSearch,
     PersistedPagination,
     DeletePackages,
-    PageSizeSelector,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -60,7 +53,6 @@ export default {
       filters: {},
       isDeleteInProgress: false,
       pageParams: {},
-      pageSize: GRAPHQL_PAGE_SIZE,
       groupSettings: {},
     };
   },
@@ -109,7 +101,7 @@ export default {
         fullPath: this.fullPath,
         sort: this.isGroupPage ? undefined : this.sort,
         groupSort: this.isGroupPage ? this.sort : undefined,
-        first: this.pageSize,
+        first: GRAPHQL_PAGE_SIZE,
         ...this.packageParams,
         ...this.pageParams,
       };
@@ -168,14 +160,6 @@ export default {
       ];
     },
   },
-  created() {
-    const localStoragePageSize = getStorageValue(PAGE_SIZE_KEY);
-    if (localStoragePageSize.exists) {
-      this.pageSize = localStoragePageSize.value;
-    } else {
-      this.savePageSizeToLocalStorage(this.pageSize);
-    }
-  },
   mounted() {
     this.checkDeleteAlert();
   },
@@ -189,35 +173,16 @@ export default {
         historyReplaceState(cleanUrl);
       }
     },
-    handlePageSizeChange(value) {
-      this.pageSize = value;
-      this.savePageSizeToLocalStorage(value);
-      this.pageParams = {
-        after: undefined,
-        before: undefined,
-      };
-
-      const url = mergeUrlParams(this.pageParams, window.location.search, { spreadArrays: true });
-      updateHistory({
-        url,
-      });
-      smoothScrollTop();
-    },
     handleSearchUpdate({ sort, filters, pageInfo }) {
-      this.pageParams = getPageParams(pageInfo, this.pageSize);
+      this.pageParams = getPageParams(pageInfo);
       this.sort = sort;
       this.filters = { ...filters };
     },
     fetchNextPage() {
-      this.pageParams = getNextPageParams(this.pageInfo.endCursor, this.pageSize);
-      smoothScrollTop();
+      this.pageParams = getNextPageParams(this.pageInfo.endCursor);
     },
     fetchPreviousPage() {
-      this.pageParams = getPreviousPageParams(this.pageInfo.startCursor, this.pageSize);
-      smoothScrollTop();
-    },
-    savePageSizeToLocalStorage(value) {
-      saveStorageValue(PAGE_SIZE_KEY, value);
+      this.pageParams = getPreviousPageParams(this.pageInfo.startCursor);
     },
   },
   i18n: {
@@ -238,11 +203,7 @@ export default {
 
 <template>
   <div>
-    <package-title
-      :help-url="$options.links.PACKAGE_HELP_URL"
-      :count="packagesCount"
-      :is-loading="isLoading"
-    >
+    <package-title :help-url="$options.links.PACKAGE_HELP_URL" :count="packagesCount">
       <template v-if="settingsPath" #settings-link>
         <gl-button
           v-gl-tooltip="$options.i18n.settingsText"
@@ -297,12 +258,6 @@ export default {
         :pagination="pageInfo"
         @prev="fetchPreviousPage"
         @next="fetchNextPage"
-      />
-      <page-size-selector
-        v-if="packagesCount"
-        :value="pageSize"
-        class="gl-relative gl-right-5 md:gl-absolute"
-        @input="handlePageSizeChange"
       />
     </div>
   </div>

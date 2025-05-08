@@ -7,7 +7,6 @@ module Ci
   module JobToken
     class ProjectScopeLink < Ci::ApplicationRecord
       include BulkInsertSafe
-      include ExpandedJobTokenPolicies
 
       self.table_name = 'ci_job_token_project_scope_links'
 
@@ -32,7 +31,7 @@ module Ci
 
       # When outbound the target project is allowed to be accessed by the source job token.
       # When inbound the source project is allowed to be accessed by the target job token.
-      enum :direction, {
+      enum direction: {
         outbound: 0,
         inbound: 1
       }

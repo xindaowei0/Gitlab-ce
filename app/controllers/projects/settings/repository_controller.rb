@@ -9,6 +9,7 @@ module Projects
 
       before_action do
         push_frontend_feature_flag(:edit_branch_rules, @project)
+        push_frontend_feature_flag(:branch_rule_squash_settings, @project)
         push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
         push_frontend_ability(ability: :admin_protected_branch, resource: @project, user: current_user)
       end
@@ -112,18 +113,7 @@ module Projects
       end
 
       def deploy_token_params
-        params.require(:deploy_token).permit(
-          :name,
-          :expires_at,
-          :read_repository,
-          :read_registry,
-          :write_registry,
-          :read_virtual_registry,
-          :write_virtual_registry,
-          :read_package_registry,
-          :write_package_registry,
-          :username
-        )
+        params.require(:deploy_token).permit(:name, :expires_at, :read_repository, :read_registry, :write_registry, :read_package_registry, :write_package_registry, :username)
       end
 
       def project_params

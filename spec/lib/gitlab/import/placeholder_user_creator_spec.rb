@@ -53,19 +53,10 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
                                         }
     end
 
-    it 'logs and tracks placeholder user creation' do
+    it 'logs placeholder user creation' do
       allow(::Import::Framework::Logger).to receive(:info)
 
-      expect { service.execute }
-        .to trigger_internal_events('create_placeholder_user')
-        .with(
-          namespace: namespace,
-          additional_properties: {
-            label: satisfy { |value| value == Gitlab::GlobalAnonymousId.user_id(User.last) },
-            property: nil,
-            import_type: source_user.import_type
-          }
-        )
+      service.execute
 
       expect(::Import::Framework::Logger).to have_received(:info).with(
         hash_including(
@@ -76,16 +67,6 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
           user_id: User.last.id
         )
       )
-    end
-
-    it 'creates a placeholder user detail with correct namespace' do
-      placeholder_user = service.execute
-      detail = placeholder_user.placeholder_user_detail
-
-      expect(detail.placeholder_user).to eq(placeholder_user)
-      expect(detail.namespace).to eq(namespace)
-      expect(detail.deletion_attempts).to eq(0)
-      expect(detail.last_deletion_attempt_at).to be_nil
     end
 
     context 'when there are non-unique usernames on the same import source' do

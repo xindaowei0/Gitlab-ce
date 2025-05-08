@@ -20,7 +20,7 @@ GraphQL data is arranged in types, so your client can use
 [client-side GraphQL libraries](https://graphql.org/community/tools-and-libraries/)
 to consume the API and avoid manual parsing.
 
-The GraphQL API is [versionless](https://graphql.org/learn/schema-design/#versioning).
+The GraphQL API is [versionless](https://graphql.org/learn/best-practices/#versioning).
 
 ## Getting started
 
@@ -211,6 +211,8 @@ To avoid having a breaking change affect your integrations, you should:
 - Familiarize yourself with the [deprecation and removal process](#deprecation-and-removal-process).
 - Frequently [verify your API calls against the future breaking-change schema](#verify-against-the-future-breaking-change-schema).
 
+For more information, see [Deprecating GitLab features](../../development/deprecation_guidelines/_index.md).
+
 For GitLab Self-Managed, [downgrading](../../downgrade_ee_to_ce/_index.md) from an EE instance to CE causes breaking changes.
 
 ### Breaking change exemptions
@@ -289,7 +291,7 @@ The following limits apply to the GitLab GraphQL API.
 | Maximum page size                                     | 100 records (nodes) per page. Applies to most connections in the API. Particular connections may have different max page size limits that are higher or lower. |
 | [Maximum query complexity](#maximum-query-complexity) | 200 for unauthenticated requests and 250 for authenticated requests. |
 | Maximum query size                                    | 10,000 characters per query or mutation. If this limit is reached, use [variables](https://graphql.org/learn/queries/#variables) and [fragments](https://graphql.org/learn/queries/#fragments) to reduce the query or mutation size. Remove white spaces as last resort. |
-| Rate limits | For GitLab.com, see [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#rate-limits-on-gitlabcom). |
+| Rate limits | For GitLab.com, see [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#gitlabcom-specific-rate-limits). |
 | Request timeout                                       | 30 seconds. |
 
 ### Maximum query complexity

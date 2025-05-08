@@ -12,23 +12,12 @@ title: Milestones
 
 {{< /details >}}
 
-Milestones help track and organize work in GitLab.
-Milestones:
+Milestones in GitLab are a way to track issues and merge requests created to achieve a broader goal
+in a certain period of time, such as a program increment or upcoming release.
+When you use milestones together with [iterations](../../group/iterations/_index.md), you can track
+work across two concurrent timeboxes with different start and end dates.
 
-- Group related issues and merge requests to track progress toward a goal.
-- Support time-based planning with optional start and due dates.
-- Work alongside iterations to track concurrent timeboxes.
-- Track releases and generate release evidence.
-- Apply to projects and groups.
-
-Milestones can belong to a [project](../_index.md) or [group](../../group/_index.md).
-Project milestones apply to issues and merge requests in that project only.
-Group milestones apply to any issue or merge request in that group's projects.
-
-For information about project and group milestones API, see:
-
-- [Project Milestones API](../../../api/milestones.md)
-- [Group Milestones API](../../../api/group_milestones.md)
+Milestones allow you to organize issues and merge requests into a cohesive group, with an optional start date and an optional due date.
 
 ## Milestones as releases
 
@@ -302,25 +291,37 @@ From [group issue boards](../issue_board.md#group-issue-boards), you can filter 
 
 ### Special milestone filters
 
-{{< history >}}
-
-- Logic for **Started** and **Upcoming** filters [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/429728) in GitLab 18.0.
-
-{{< /history >}}
-
 When filtering by milestone, in addition to choosing a specific project milestone or group milestone, you can choose a special milestone filter.
 
 - **None**: Show issues or merge requests with no assigned milestone.
-- **Any**: Show issues or merge requests with an assigned milestone.
-- **Upcoming**: Show issues or merge requests with an open assigned milestone starting in the future.
+- **Any**: Show issues or merge requests that have an assigned milestone.
+- **Upcoming**: Show issues or merge requests that have been assigned the open milestone and has the nearest due date in the future.
+- **Started**: Show issues or merge requests that have an open assigned milestone with a start date that is before today.
 
-  In GitLab 17.11 and earlier, this filter showed items with an open assigned milestone that had the nearest due date in
-  the future. The GitLab REST API continues to use the filtering
-  logic from GitLab 17.11 and earlier to avoid introducing a breaking change.
+<!--- When Upcoming and Started milestones change in GitLab 18.0, integrate the contents
+of the below topic into "Special milestone filters" -->
 
-- **Started**: Show issues or merge requests with an open assigned milestone that overlaps with the current date. The
-  list excludes milestones without a defined start and due date.
+#### "Upcoming" and "Started" filters (deprecated)
 
-  In GitLab 17.11 and earlier, this filter showed items that had an open assigned milestone with a start date that was
-  before today. The GitLab REST API continues to use the filtering
-  logic from GitLab 17.11 and earlier to avoid introducing a breaking change.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/501294) in GitLab 17.7
+and is [planned for change](https://gitlab.com/gitlab-org/gitlab/-/issues/429728) in 18.0.
+
+{{< /alert >}}
+
+The behavior of "Upcoming" and "Started" special filters is planned to change in upcoming GitLab major release 18.0.
+The new behavior of both the filters is outlined in
+[issue 429728](https://gitlab.com/gitlab-org/gitlab/-/issues/429728#proposed-issue-filter-logic-for-upcoming-and-started-milestones).
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

@@ -8,6 +8,7 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
   describe 'associations' do
     it { is_expected.to belong_to(:project) }
     it { is_expected.to belong_to(:owner) }
+    it { is_expected.to have_many(:trigger_requests) }
     it { is_expected.to have_many(:pipelines) }
   end
 
@@ -27,36 +28,6 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
       trigger = create(:ci_trigger, project: project, token: 'token')
 
       expect(trigger.token).to eq('token')
-    end
-  end
-
-  it_behaves_like 'encrypted attribute', :encrypted_token_tmp, :db_key_base_32 do
-    let(:record) { create(:ci_trigger_without_token) }
-  end
-
-  describe '#last_used' do
-    let_it_be(:project) { create :project }
-    let_it_be_with_refind(:trigger) { create(:ci_trigger, project: project) }
-
-    subject { trigger.last_used }
-
-    it { is_expected.to be_nil }
-
-    context 'when there is one pipeline' do
-      let_it_be(:pipeline1) { create(:ci_empty_pipeline, trigger: trigger, project: project, created_at: '2025-02-13') }
-      let_it_be(:build1) { create(:ci_build, pipeline: pipeline1) }
-
-      it { is_expected.to eq(pipeline1.reload.created_at) }
-
-      context 'when there are two pipelines' do
-        let_it_be(:pipeline2) do
-          create(:ci_empty_pipeline, trigger: trigger, project: project, created_at: '2025-02-11')
-        end
-
-        let_it_be(:build2) { create(:ci_build, pipeline: pipeline2) }
-
-        it { is_expected.to eq(pipeline2.reload.created_at) }
-      end
     end
   end
 

@@ -29,16 +29,12 @@ exports[`packages_list_row renders 1`] = `
             class="gl-flex gl-gap-3 gl-items-center gl-min-w-0 gl-mr-5"
             data-testid="package-name"
           >
-            <div
-              class="gl-gap-2 sm:gl-flex"
+            <a
+              class="gl-break-all gl-min-w-0 gl-text-default"
+              data-testid="details-link"
             >
-              <a
-                class="gl-break-all gl-min-w-0 gl-text-default"
-                data-testid="details-link"
-              >
-                @gitlab-org/package-15
-              </a>
-            </div>
+              @gitlab-org/package-15
+            </a>
           </div>
         </div>
         <div
@@ -64,7 +60,7 @@ exports[`packages_list_row renders 1`] = `
         </div>
       </div>
       <div
-        class="gl-flex gl-flex-col gl-justify-center gl-shrink-0 gl-text-subtle sm:gl-items-end"
+        class="gl-flex gl-flex-col gl-justify-between gl-shrink-0 gl-text-subtle sm:gl-items-end"
       >
         <div
           class="gl-flex gl-items-center gl-min-h-6 sm:gl-text-default"
@@ -103,9 +99,12 @@ exports[`packages_list_row renders 1`] = `
       >
         <gl-disclosure-dropdown-item-stub
           data-testid="action-delete"
-          variant="danger"
         >
-          Delete package
+          <span
+            class="gl-text-red-500"
+          >
+            Delete package
+          </span>
         </gl-disclosure-dropdown-item-stub>
       </gl-disclosure-dropdown-stub>
     </div>

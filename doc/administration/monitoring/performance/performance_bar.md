@@ -2,21 +2,18 @@
 stage: Systems
 group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Performance bar
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
-The performance bar displays real-time metrics directly in your browser, giving you insights without
-making you look through logs or run separate profiling tools.
-
-For development teams, the performance bar simplifies debugging by showing exactly where they should focus their efforts.
+You can display the performance bar to see statistics for the performance of a GitLab UI page.
+For example:
 
 ![Performance bar](img/performance_bar_v14_4.png)
 
@@ -73,9 +70,9 @@ From left to right, the performance bar displays:
   its `X-Request-Id` header.
 - **Download**: a link to download the raw JSON used to generate the Performance Bar reports.
 - **Memory Report**: a link that generates a
-  memory profiling
+  [memory profiling](../../../development/performance.md#using-memory-profiler)
   report of the current URL.
-- **Flamegraph** with mode: a link to generate a flamegraph
+- **Flamegraph** with mode: a link to generate a [flamegraph](../../../development/profiling.md#speedscope-flamegraphs)
   of the current URL with the selected [Stackprof mode](https://github.com/tmm1/stackprof#sampling):
   - The **Wall** mode samples every *interval* of the time on a clock on a wall. The interval is set to `10100` microseconds.
   - The **CPU** mode samples every *interval* of CPU activity. The interval is set to `10100` microseconds.

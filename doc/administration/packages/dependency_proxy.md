@@ -19,13 +19,10 @@ title: GitLab Dependency Proxy administration
 
 {{< /history >}}
 
-You can use GitLab as a dependency proxy for frequently-accessed upstream artifacts, including container images and packages.
+GitLab can be used as a dependency proxy for your frequently-accessed upstream images.
 
-This is the administration documentation. To learn how to use the
-dependency proxies, see:
-
-- The [dependency proxy for container images](../../user/packages/dependency_proxy/_index.md) user guide
-- The [virtual registry](../../user/packages/virtual_registry/_index.md) user guide
+This is the administration documentation. If you want to learn how to use the
+dependency proxies, see the [user guide](../../user/packages/dependency_proxy/_index.md).
 
 The GitLab Dependency Proxy:
 
@@ -63,9 +60,9 @@ global:
     dependencyProxy:
       enabled: false
       bucket: gitlab-dependency-proxy
-      connection:
-        secret:
-        key:
+      connection: {}
+       secret:
+       key:
 ```
 
 For more information, see [Configure Charts using Globals](https://docs.gitlab.com/charts/charts/globals.html#configure-appconfig-settings).

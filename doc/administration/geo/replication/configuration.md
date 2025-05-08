@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure a new **secondary** site
@@ -181,7 +181,7 @@ In the following steps, replace `<ssh_host_key_path>` with the one you're using:
 
    {{< alert type="note" >}}
 
-   The output for private keys and public keys command should generate the same fingerprint.
+The output for private keys and public keys command should generate the same fingerprint.
 
    {{< /alert >}}
 

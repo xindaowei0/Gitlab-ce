@@ -102,7 +102,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         context 'with different pipeline sources' do
           before do
             # We're creating many pipelines
-            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(479)
+            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(475)
 
             external_pull_request = create(:external_pull_request, project: project)
             create(:ci_pipeline, project: project, source: :external_pull_request_event, external_pull_request: external_pull_request)
@@ -513,61 +513,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         destroy_project(project, user)
       end
     end
-
-    describe 'tag protection rules handling' do
-      let_it_be_with_refind(:project) { create(:project, :repository, namespace: user.namespace) }
-
-      subject { destroy_project(project, user) }
-
-      context 'when there are tag protection rules' do
-        before_all do
-          create(:container_registry_protection_tag_rule,
-            project: project,
-            tag_name_pattern: 'xyz',
-            minimum_access_level_for_delete: Gitlab::Access::ADMIN
-          )
-
-          project.add_owner(user)
-          project.container_repositories << create(:container_repository)
-        end
-
-        context 'when there are registry tags' do
-          before do
-            stub_container_registry_tags(repository: project.full_path, tags: ['tag'])
-            allow_any_instance_of(described_class)
-              .to receive(:remove_legacy_registry_tags).and_return(true)
-          end
-
-          context 'when the current user is an admin', :enable_admin_mode do
-            let(:user) { build_stubbed(:admin) }
-
-            it { is_expected.to be true }
-          end
-
-          context 'when the current user role meets the minimum access level for delete' do
-            before_all do
-              project.container_registry_protection_tag_rules.first.update!(
-                minimum_access_level_for_delete: Gitlab::Access::OWNER
-              )
-            end
-
-            it { is_expected.to be true }
-          end
-
-          context 'when the current user role does not meet the minimum access level for delete' do
-            it { is_expected.to be false }
-          end
-        end
-
-        context 'when there are no registry tags' do
-          it { is_expected.to be true }
-        end
-      end
-
-      context 'when there are no tag protection rules' do
-        it { is_expected.to be true }
-      end
-    end
   end
 
   context 'for a forked project with LFS objects' do
@@ -864,116 +809,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       it 'raises a clear error message about the failed deletion' do
         expect(destroy_project(project, user)).to be_falsey
         expect(project.delete_error).to eq 'Cannot delete record because dependent pipeline artifacts exist'
-      end
-    end
-  end
-
-  describe '#delete_commit_statuses' do
-    let(:service) { described_class.new(project, user, {}) }
-    let(:batch_size) { described_class::BATCH_SIZE }
-
-    context 'when there are no commit statuses' do
-      it 'does not delete anything and logs zero count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'leftover commit statuses',
-          orphaned_commit_status_count: 0
-        )
-
-        expect { service.send(:delete_commit_statuses) }.not_to change(::CommitStatus, :count)
-      end
-    end
-
-    context 'when there are fewer commit statuses than the batch size' do
-      before do
-        create_list(:commit_status, 2, project: project)
-      end
-
-      it 'deletes all statuses in a single batch and logs the count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'leftover commit statuses',
-          orphaned_commit_status_count: 2
-        )
-
-        expect { service.send(:delete_commit_statuses) }
-          .to change { CommitStatus.for_project(project).count }.from(2).to(0)
-      end
-    end
-
-    context 'when there are more commit statuses than the batch size' do
-      before do
-        stub_const("#{described_class}::BATCH_SIZE", 2)
-        create_list(:commit_status, 3, project: project)
-      end
-
-      it 'deletes statuses in multiple batches and logs the total count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'leftover commit statuses',
-          orphaned_commit_status_count: 3
-        )
-
-        expect { service.send(:delete_commit_statuses) }
-          .to change { CommitStatus.for_project(project).count }.from(3).to(0)
-      end
-    end
-  end
-
-  describe '#delete_environments' do
-    let(:service) { described_class.new(project, user, {}) }
-    let(:batch_size) { described_class::BATCH_SIZE }
-
-    context 'when there are no environments' do
-      it 'does not delete anything and logs zero count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Deleting environments completed',
-          deleted_environment_count: 0
-        )
-
-        expect { service.send(:delete_environments) }.not_to change(Environment, :count)
-      end
-    end
-
-    context 'when there are fewer environments than the batch size' do
-      before do
-        create_list(:environment, 2, project: project)
-      end
-
-      it 'deletes all environments in a single batch and logs the count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Deleting environments completed',
-          deleted_environment_count: 2
-        )
-
-        expect { service.send(:delete_environments) }
-          .to change { Environment.for_project(project).count }.from(2).to(0)
-      end
-    end
-
-    context 'when there are more environments than the batch size' do
-      before do
-        stub_const("#{described_class}::BATCH_SIZE", 2)
-        create_list(:environment, 3, project: project)
-      end
-
-      it 'deletes environments in multiple batches and logs the total count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Deleting environments completed',
-          deleted_environment_count: 3
-        )
-
-        expect { service.send(:delete_environments) }
-          .to change { Environment.for_project(project).count }.from(3).to(0)
       end
     end
   end

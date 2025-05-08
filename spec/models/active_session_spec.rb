@@ -185,8 +185,7 @@ RSpec.describe ActiveSession, :clean_gitlab_redis_sessions, feature_category: :s
       before do
         store = ActiveSupport::Cache::RedisCacheStore.new(
           namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE,
-          redis: Gitlab::Redis::Sessions,
-          coder: Gitlab::Sessions::CacheStoreCoder
+          redis: Gitlab::Redis::Sessions
         )
         # ActiveSupport::Cache::RedisCacheStore wraps the data in ActiveSupport::Cache::Entry
         # https://github.com/rails/rails/blob/v7.0.8.6/activesupport/lib/active_support/cache.rb#L506
@@ -198,10 +197,6 @@ RSpec.describe ActiveSession, :clean_gitlab_redis_sessions, feature_category: :s
       end
     end
 
-    # Historically, sessions were written by Gitlab::Sessions::RedisStore in a different format
-    # than the current Gitlab::Sessions::CacheStore.
-    # The RedisStore is removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181637,
-    # but we'll keep this specs to ensure backwards compatibility.
     context 'with old session format from Gitlab::Sessions::RedisStore' do
       it 'uses the ActiveSession lookup to return original sessions' do
         Gitlab::Redis::Sessions.with do |redis|

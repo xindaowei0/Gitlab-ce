@@ -1,31 +1,8 @@
 import { mount } from '@vue/test-utils';
-import VirtualList from 'vue-virtual-scroll-list';
 import SmartVirtualScrollList from '~/vue_shared/components/smart_virtual_list.vue';
 
-// Mock the VirtualList component for Vue 3 compatibility
-jest.mock('vue-virtual-scroll-list', () => {
-  return {
-    __esModule: true,
-    default: {
-      name: 'VirtualList',
-      render(createElement) {
-        return createElement(this.rtag, { class: 'js-virtual-list' }, [
-          createElement(this.wtag, { class: this.wclass }, this.$slots.default),
-        ]);
-      },
-      props: {
-        size: Number,
-        remain: Number,
-        rtag: String,
-        wtag: String,
-        wclass: String,
-      },
-    },
-  };
-});
-
-describe('Smart Virtual List', () => {
-  let wrapper;
+describe('Toggle Button', () => {
+  let vm;
 
   const createComponent = ({ length, remain }) => {
     const smartListProperties = {
@@ -38,50 +15,45 @@ describe('Smart Virtual List', () => {
       remain,
     };
 
-    const items = Array(length).fill(1);
-
-    // Use Vue 2 compatible approach for defining data
     const Component = {
       components: {
         SmartVirtualScrollList,
       },
-      data() {
-        return {
-          smartListProperties,
-          items,
-        };
-      },
+      smartListProperties,
+      items: Array(length).fill(1),
       template: `
-      <smart-virtual-scroll-list v-bind="smartListProperties">
-        <li v-for="(val, key) in items" :key="key">{{ key + 1 }}</li>
+      <smart-virtual-scroll-list v-bind="$options.smartListProperties">
+        <li v-for="(val, key) in $options.items" :key="key">{{ key + 1 }}</li>
       </smart-virtual-scroll-list>`,
     };
 
-    return mount(Component);
+    return mount(Component).vm;
   };
 
-  const findVirtualScrollList = () => wrapper.findComponent(SmartVirtualScrollList);
-  const findVirtualListItem = () => wrapper.findComponent(VirtualList);
+  afterEach(() => {
+    vm.$destroy();
+  });
 
   describe('if the list is shorter than the maximum shown elements', () => {
     const listLength = 10;
 
     beforeEach(() => {
-      wrapper = createComponent({ length: listLength, remain: 20 });
+      vm = createComponent({ length: listLength, remain: 20 });
     });
 
     it('renders without the vue-virtual-scroll-list component', () => {
-      expect(findVirtualListItem().exists()).toBe(false);
+      expect(vm.$el.classList).not.toContain('js-virtual-list');
+      expect(vm.$el.classList).toContain('js-plain-element');
     });
 
     it('renders list with provided tags and classes for the wrapper elements', () => {
-      expect(wrapper.element.tagName).toEqual('SECTION');
-      expect(wrapper.element.firstChild.tagName).toEqual('UL');
-      expect(wrapper.element.firstChild.classList.contains('test-class')).toBe(true);
+      expect(vm.$el.tagName).toEqual('SECTION');
+      expect(vm.$el.firstChild.tagName).toEqual('UL');
+      expect(vm.$el.firstChild.classList).toContain('test-class');
     });
 
     it('renders all children list elements', () => {
-      expect(wrapper.findAll('li').length).toEqual(listLength);
+      expect(vm.$el.querySelectorAll('li').length).toEqual(listLength);
     });
   });
 
@@ -89,23 +61,22 @@ describe('Smart Virtual List', () => {
     const maxItemsShown = 20;
 
     beforeEach(() => {
-      wrapper = createComponent({ length: 1000, remain: maxItemsShown });
+      vm = createComponent({ length: 1000, remain: maxItemsShown });
     });
 
     it('uses the vue-virtual-scroll-list component', () => {
-      expect(findVirtualListItem().exists()).toBe(true);
+      expect(vm.$el.classList).toContain('js-virtual-list');
+      expect(vm.$el.classList).not.toContain('js-plain-element');
     });
 
     it('renders list with provided tags and classes for the wrapper elements', () => {
-      expect(findVirtualScrollList().props('rtag')).toEqual('section');
-      expect(findVirtualScrollList().props('wtag')).toEqual('ul');
-      expect(findVirtualScrollList().props('wclass')).toEqual('test-class');
+      expect(vm.$el.tagName).toEqual('SECTION');
+      expect(vm.$el.firstChild.tagName).toEqual('UL');
+      expect(vm.$el.firstChild.classList).toContain('test-class');
     });
 
-    it('renders at least some list elements', () => {
-      // In our mocked version we can't reliably test exact counts
-      // since the virtualization logic is mocked
-      expect(wrapper.findAll('li').length).toBeGreaterThan(0);
+    it('renders at max twice the maximum shown elements', () => {
+      expect(vm.$el.querySelectorAll('li').length).toBeLessThanOrEqual(2 * maxItemsShown);
     });
   });
 });

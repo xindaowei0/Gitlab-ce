@@ -21,7 +21,7 @@ module CachedIntrospectionQuery
             name
             description
             locations
-            args(includeDeprecated: true) {
+            args {
               ...InputValue
             }
           }
@@ -35,7 +35,7 @@ module CachedIntrospectionQuery
         fields(includeDeprecated: true) {
           name
           description
-          args(includeDeprecated: true) {
+          args {
             ...InputValue
           }
           type {
@@ -44,7 +44,7 @@ module CachedIntrospectionQuery
           isDeprecated
           deprecationReason
         }
-        inputFields(includeDeprecated: true) {
+        inputFields {
           ...InputValue
         }
         interfaces {
@@ -68,8 +68,6 @@ module CachedIntrospectionQuery
           ...TypeRef
         }
         defaultValue
-        isDeprecated
-        deprecationReason
       }
 
       fragment TypeRef on __Type {

@@ -22,14 +22,6 @@ Some features in the plugin are in experiment or beta status. To use them, you m
 1. Select **Enable Experiment or BETA features**.
 1. To apply the changes, restart your IDE.
 
-## Update the extension
-
-To update your extension to the latest version:
-
-1. In your JetBrains IDE, go to **Settings > Plugins**.
-1. From **Marketplace**, select **GitLab Duo** published by **GitLab, Inc.**.
-1. Select **Update** to update to the latest plugin version.
-
 ## Integrate with 1Password CLI
 
 {{< details >}}
@@ -77,7 +69,7 @@ From the IDE:
 ## Report issues with the plugin
 
 You can report any issues, bugs, or feature requests in the
-[`gitlab-jetbrains-plugin` issue tracker](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues).
+[`gitlab-jetbrains-plugin` issue queue](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues).
 Use the `Bug` or `Feature Proposal` template.
 
 If you encounter an error while using GitLab Duo, you can also report it with your IDE's
