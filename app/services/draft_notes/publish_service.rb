@@ -14,7 +14,11 @@ module DraftNotes
         merge_request_activity_counter.track_publish_review_action(user: current_user)
       end
 
-      todo_service.new_review(merge_request, current_user)
+      if Feature.enabled?(:notification_event_store_migration_draft_published, current_user)
+        create_draft_published_event(merge_request, current_user)
+      else
+        todo_service.new_review(merge_request, current_user)
+      end
 
       success
     rescue ActiveRecord::RecordInvalid => e
@@ -118,6 +122,14 @@ module DraftNotes
 
         assignee.invalidate_merge_request_cache_counts
       end
+    end
+
+    def create_draft_published_event(merge_request, current_user)
+      Gitlab::EventStore.publish(
+        MergeRequests::DraftNotePublishedEvent.new(
+          data: { current_user_id: current_user.id, merge_request_id: merge_request.id }
+        )
+      )
     end
   end
 end
