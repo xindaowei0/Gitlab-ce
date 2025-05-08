@@ -1,7 +1,6 @@
 <script>
 import { GlButton } from '@gitlab/ui';
 import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/dist/utils';
-import ExtraInfo from 'jh_else_ce/super_sidebar/components/extra_info.vue';
 import { Mousetrap } from '~/lib/mousetrap';
 import { TAB_KEY_CODE } from '~/lib/utils/keycodes';
 import { keysFor, TOGGLE_SUPER_SIDEBAR } from '~/behaviors/shortcuts/keybindings';
@@ -29,7 +28,6 @@ export default {
     GlButton,
     UserBar,
     HelpCenter,
-    ExtraInfo,
     SidebarMenu,
     SidebarPeekBehavior,
     SidebarHoverPeekBehavior,
@@ -248,20 +246,19 @@ export default {
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
         </div>
-        <div class="gl-p-2">
-          <help-center ref="helpCenter" :sidebar-data="sidebarData" />
+        <div class="gl-flex gl-flex-col gl-justify-start gl-gap-1 gl-p-4">
           <gl-button
             v-if="isAdmin"
             ref="adminAreaLink"
-            class="gl-fixed gl-right-0 gl-mr-3 gl-mt-2"
+            category="tertiary"
+            class="gl-w-auto !gl-justify-start gl-gap-3 !gl-text-[13px]"
             data-testid="sidebar-admin-link"
             :href="sidebarData.admin_url"
             icon="admin"
-            size="small"
           >
             {{ $options.i18n.adminArea }}
           </gl-button>
-          <extra-info />
+          <help-center ref="helpCenter" :sidebar-data="sidebarData" />
         </div>
       </div>
     </nav>

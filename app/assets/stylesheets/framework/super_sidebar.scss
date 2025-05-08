@@ -21,29 +21,25 @@ $command-palette-spacing: px-to-rem(14px);
 }
 
 .super-sidebar {
-  --super-sidebar-bg: var(--gl-background-color-subtle);
-  --super-sidebar-border-color: var(--gl-color-alpha-dark-8);
+  --super-sidebar-bg: var(--gl-background-color-strong);
   --super-sidebar-context-header-color: var(--gl-text-color-default);
   --super-sidebar-accent-color: #{$blue-500};
-  --super-sidebar-user-bar-bg: var(--gl-color-alpha-dark-4);
 
   --super-sidebar-user-bar-button-bg: var(--gl-background-color-subtle);
   --super-sidebar-user-bar-button-color: var(--gl-text-color-default);
-  --super-sidebar-user-bar-button-border-color: var(--gl-color-alpha-dark-16);
+  --super-sidebar-user-bar-button-border-color: var(--gl-color-alpha-dark-24);
   --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-dark-8);
   --super-sidebar-user-bar-button-hover-color: var(--gl-text-color-default);
   --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-dark-16);
 
   --super-sidebar-nav-item-hover-bg: var(--gl-color-alpha-dark-8);
   --super-sidebar-nav-item-active-bg: var(--gl-color-alpha-dark-16);
-  --super-sidebar-nav-item-current-bg: var(--gl-color-alpha-dark-8);
+  --super-sidebar-nav-item-current-fg: var(--gl-color-blue-800);
+  --super-sidebar-nav-item-current-bg: var(--gl-color-blue-100);
 
   --super-sidebar-hr-mix-blend-mode: multiply;
 
   .gl-dark & {
-    --super-sidebar-border-color: var(--gl-border-color-section);
-    --super-sidebar-user-bar-bg: var(--gl-color-alpha-light-4);
-
     --super-sidebar-user-bar-button-bg: var(--gl-color-alpha-light-16);
     --super-sidebar-user-bar-button-border-color: transparent;
     --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-light-24);
@@ -51,7 +47,8 @@ $command-palette-spacing: px-to-rem(14px);
 
     --super-sidebar-nav-item-hover-bg: var(--gl-color-alpha-light-8);
     --super-sidebar-nav-item-active-bg: var(--gl-color-alpha-light-16);
-    --super-sidebar-nav-item-current-bg: var(--gl-color-alpha-light-8);
+    --super-sidebar-nav-item-current-fg: var(--gl-color-blue-100);
+    --super-sidebar-nav-item-current-bg: var(--gl-color-blue-800);
 
     --super-sidebar-hr-mix-blend-mode: screen;
   }
@@ -63,19 +60,14 @@ $command-palette-spacing: px-to-rem(14px);
   $user-bar-button-color,
   $context-header,
   $accent-color,
+  $active-color,
 ) {
   .super-sidebar {
-    --super-sidebar-bg: #{$background};
-    --super-sidebar-user-bar-bg: #{$user-bar-background};
+    // --super-sidebar-bg: #{$background};
     --super-sidebar-context-header-color: #{$context-header};
     --super-sidebar-accent-color: #{$accent-color};
-
-    --super-sidebar-user-bar-button-bg: var(--gl-color-alpha-light-16);
-    --super-sidebar-user-bar-button-color: #{$user-bar-button-color};
-    --super-sidebar-user-bar-button-border-color: transparent;
-    --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-light-24);
-    --super-sidebar-user-bar-button-hover-color: #{$user-bar-button-color};
-    --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-light-36);
+    --super-sidebar-nav-item-current-fg: #{$accent-color};
+    --super-sidebar-nav-item-current-bg: #{$active-color};
   }
 }
 
@@ -86,6 +78,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-blue-50),
     $context-header: var(--gl-color-theme-blue-900),
     $accent-color: var(--gl-color-theme-blue-900),
+    $active-color: var(--gl-color-theme-blue-100),
   );
 
   &.gl-dark {
@@ -94,7 +87,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-blue-900),
       $user-bar-button-color: var(--gl-color-theme-blue-50),
       $context-header: var(--gl-color-theme-blue-300),
-      $accent-color: var(--gl-color-theme-blue-500),
+      $accent-color: var(--gl-color-theme-blue-200),
+      $active-color: var(--gl-color-theme-blue-900),
     );
   }
 }
@@ -106,6 +100,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-neutral-50),
     $context-header: var(--gl-color-neutral-900),
     $accent-color: var(--gl-color-neutral-900),
+    $active-color: var(--gl-color-neutral-100),
   );
 
   &.gl-dark {
@@ -114,7 +109,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-neutral-800),
       $user-bar-button-color: var(--gl-color-neutral-50),
       $context-header: var(--gl-color-neutral-300),
-      $accent-color: var(--gl-color-neutral-500),
+      $accent-color: var(--gl-color-neutral-200),
+      $active-color: var(--gl-color-neutral-900),
     );
   }
 }
@@ -126,6 +122,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-green-50),
     $context-header: var(--gl-color-theme-green-900),
     $accent-color: var(--gl-color-theme-green-900),
+    $active-color: var(--gl-color-theme-green-100),
   );
 
   &.gl-dark {
@@ -134,7 +131,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-green-900),
       $user-bar-button-color: var(--gl-color-theme-green-50),
       $context-header: var(--gl-color-theme-green-300),
-      $accent-color: var(--gl-color-theme-green-500),
+      $accent-color: var(--gl-color-theme-green-200),
+      $active-color: var(--gl-color-theme-green-950),
     );
   }
 }
@@ -146,6 +144,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-indigo-50),
     $context-header: var(--gl-color-theme-indigo-900),
     $accent-color: var(--gl-color-theme-indigo-900),
+    $active-color: var(--gl-color-theme-indigo-100),
   );
 
   &.gl-dark {
@@ -154,7 +153,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-indigo-900),
       $user-bar-button-color: var(--gl-color-theme-indigo-50),
       $context-header: var(--gl-color-theme-indigo-300),
-      $accent-color: var(--gl-color-theme-indigo-500),
+      $accent-color: var(--gl-color-theme-indigo-200),
+      $active-color: var(--gl-color-theme-indigo-950),
     );
   }
 }
@@ -166,6 +166,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-light-blue-50),
     $context-header: var(--gl-color-theme-light-blue-900),
     $accent-color: var(--gl-color-theme-light-blue-900),
+    $active-color: var(--gl-color-theme-light-blue-100),
   );
 
   &.gl-dark {
@@ -174,7 +175,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-light-blue-800),
       $user-bar-button-color: var(--gl-color-theme-light-blue-50),
       $context-header: var(--gl-color-theme-light-blue-300),
-      $accent-color: var(--gl-color-theme-light-blue-500),
+      $accent-color: var(--gl-color-theme-light-blue-200),
+      $active-color: var(--gl-color-theme-light-blue-950),
     );
   }
 }
@@ -186,6 +188,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-green-50),
     $context-header: var(--gl-color-theme-green-900),
     $accent-color: var(--gl-color-theme-green-900),
+    $active-color: var(--gl-color-theme-green-100),
   );
 
   &.gl-dark {
@@ -194,7 +197,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-green-800),
       $user-bar-button-color: var(--gl-color-theme-green-50),
       $context-header: var(--gl-color-theme-green-300),
-      $accent-color: var(--gl-color-theme-green-500),
+      $accent-color: var(--gl-color-theme-green-200),
+      $active-color: var(--gl-color-theme-green-950),
     );
   }
 }
@@ -206,6 +210,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-indigo-50),
     $context-header: var(--gl-color-theme-indigo-900),
     $accent-color: var(--gl-color-theme-indigo-900),
+    $active-color: var(--gl-color-theme-indigo-100),
   );
 
   &.gl-dark {
@@ -214,7 +219,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-indigo-700),
       $user-bar-button-color: var(--gl-color-theme-indigo-50),
       $context-header: var(--gl-color-theme-indigo-300),
-      $accent-color: var(--gl-color-theme-indigo-500),
+      $accent-color: var(--gl-color-theme-indigo-200),
+      $active-color: var(--gl-color-theme-indigo-950),
     );
   }
 }
@@ -226,6 +232,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-light-red-50),
     $context-header: var(--gl-color-theme-light-red-900),
     $accent-color: var(--gl-color-theme-light-red-900),
+    $active-color: var(--gl-color-theme-light-red-100),
   );
 
   &.gl-dark {
@@ -234,7 +241,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-light-red-700),
       $user-bar-button-color: var(--gl-color-theme-light-red-50),
       $context-header: var(--gl-color-theme-light-red-300),
-      $accent-color: var(--gl-color-theme-light-red-500),
+      $accent-color: var(--gl-color-theme-light-red-200),
+      $active-color: var(--gl-color-theme-light-red-950),
     );
   }
 }
@@ -246,6 +254,7 @@ $command-palette-spacing: px-to-rem(14px);
     $user-bar-button-color: var(--gl-color-theme-red-50),
     $context-header: var(--gl-color-theme-red-900),
     $accent-color: var(--gl-color-theme-red-900),
+    $active-color: var(--gl-color-theme-red-100),
   );
 
   &.gl-dark {
@@ -254,7 +263,8 @@ $command-palette-spacing: px-to-rem(14px);
       $user-bar-background: var(--gl-color-theme-red-900),
       $user-bar-button-color: var(--gl-color-theme-red-50),
       $context-header: var(--gl-color-theme-red-300),
-      $accent-color: var(--gl-color-theme-red-500),
+      $accent-color: var(--gl-color-theme-red-200),
+      $active-color: var(--gl-color-theme-red-950),
     );
   }
 }
@@ -267,7 +277,6 @@ $command-palette-spacing: px-to-rem(14px);
   bottom: $calc-application-footer-height;
   left: 0;
   background-color: var(--super-sidebar-bg);
-  border-right: 1px solid var(--super-sidebar-border-color);
   transform: translate3d(0, 0, 0);
   width: $super-sidebar-width;
   z-index: $super-sidebar-z-index;
@@ -286,8 +295,6 @@ $command-palette-spacing: px-to-rem(14px);
   }
 
   .user-bar {
-    background-color: var(--super-sidebar-user-bar-bg);
-
     @media (forced-colors: active) {
       border-bottom: 1px solid;
     }
@@ -350,9 +357,13 @@ $command-palette-spacing: px-to-rem(14px);
       mix-blend-mode: normal;
     }
 
-    .user-bar-button {
+    #super-sidebar-search {
       background-color: var(--super-sidebar-user-bar-button-bg);
       border: 1px solid var(--super-sidebar-user-bar-button-border-color);
+    }
+
+    .user-bar-button {
+      border: 1px solid transparent;
 
       &[aria-expanded='true'] {
         background-color: var(--super-sidebar-user-bar-button-hover-bg);
@@ -375,12 +386,36 @@ $command-palette-spacing: px-to-rem(14px);
 
     &.super-sidebar-nav-item-current {
       background-color: var(--super-sidebar-nav-item-current-bg);
+
+      [data-testid="nav-item-link-label"] {
+        @apply gl-font-semibold;
+        color: var(--super-sidebar-nav-item-current-fg) !important;
+      }
+
+      [data-testid="preferences-icon"] {
+        color: var(--super-sidebar-nav-item-current-fg);
+      }
+
+      .badge {
+        @apply gl-bg-default;
+
+        .gl-dark & {
+          color: var(--super-sidebar-nav-item-current-bg);
+          background: var(--super-sidebar-nav-item-current-fg);
+        }
+      }
     }
 
     &:active,
     &:focus:active {
       background-color: var(--super-sidebar-nav-item-active-bg);
     }
+  }
+
+  .super-sidebar-active-count {
+    color: var(--super-sidebar-nav-item-current-fg);
+    background: var(--super-sidebar-nav-item-current-bg);
+    border: 2px solid var(--super-sidebar-bg);
   }
 
   hr {

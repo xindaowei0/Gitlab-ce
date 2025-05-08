@@ -211,6 +211,7 @@ export default {
 <template>
   <gl-disclosure-dropdown
     :dropdown-offset="$options.dropdownOffset"
+    block
     @shown="trackDropdownToggle(true)"
     @hidden="trackDropdownToggle(false)"
   >
@@ -218,7 +219,7 @@ export default {
       <gl-button
         category="tertiary"
         icon="question-o"
-        class="super-sidebar-help-center-toggle btn-with-notification"
+        class="super-sidebar-help-center-toggle btn-with-notification gl-w-full !gl-justify-start gl-gap-3 !gl-text-[13px]"
         data-testid="sidebar-help-button"
       >
         <span

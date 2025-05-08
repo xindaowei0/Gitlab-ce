@@ -53746,9 +53746,6 @@ msgstr ""
 msgid "Search or filter results…"
 msgstr ""
 
-msgid "Search or go to…"
-msgstr ""
-
 msgid "Search page"
 msgstr ""
 
@@ -53886,6 +53883,9 @@ msgid "SearchToken|Reviewer"
 msgstr ""
 
 msgid "Searching by both author and message is currently not supported."
+msgstr ""
+
+msgid "Search…"
 msgstr ""
 
 msgid "Seat control"
