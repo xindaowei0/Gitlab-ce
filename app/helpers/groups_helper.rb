@@ -302,6 +302,15 @@ module GroupsHelper
     MergeRequestsFinder.new(current_user, group_id: group.id, include_subgroups: true, non_archived: true).execute
   end
 
+  def group_observability_path(group, path = nil)
+    path_suffix = path ? "/#{path}" : ''
+    group_observability_url(group, path_suffix)
+  end
+
+  def group_observability_url(group, path_suffix = '')
+    "#{group_path(group)}/-/observability#{path_suffix}"
+  end
+
   private
 
   def group_title_link(group, hidable: false, show_avatar: false)
