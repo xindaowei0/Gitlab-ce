@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: AI-Powered
 group: Custom Models
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Configure your GitLab instance to use GitLab Duo Self-Hosted.
@@ -8,7 +8,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab Self-Managed
 
@@ -21,8 +21,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 - Feature flag `ai_custom_model` removed in GitLab 17.8
 - Ability to set AI gateway URL using UI [added](https://gitlab.com/gitlab-org/gitlab/-/issues/473143) in GitLab 17.9.
-- Generally available in GitLab 17.9.
-- Changed to include Premium in GitLab 18.0.
+- Generally available in GitLab 17.9
 
 {{< /history >}}
 
@@ -62,9 +61,8 @@ Prerequisites:
 To configure a self-hosted model:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Configure GitLab Duo Self-Hosted**.
-   - If the **Configure GitLab Duo Self-Hosted** button is not available, synchronize your
+1. Select **GitLab Duo Self-Hosted**.
+   - If the **GitLab Duo Self-Hosted** menu item is not available, synchronize your
      subscription after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
@@ -142,9 +140,8 @@ Prerequisites:
 ### View configured features
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Configure GitLab Duo Self-Hosted**.
-   - If the **Configure GitLab Duo Self-Hosted** button is not available, synchronize your
+1. Select **GitLab Duo Self-Hosted**.
+   - If the **GitLab Duo Self-Hosted** menu item is not available, synchronize your
      subscription after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
@@ -156,8 +153,7 @@ Prerequisites:
 Configure the GitLab Duo feature and sub-feature to send queries to the configured self-hosted model:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Configure GitLab Duo Self-Hosted**.
+1. Select **GitLab Duo Self-Hosted**.
 1. Select the **AI-powered features** tab.
 1. For the feature and sub-feature you want to configure, from the dropdown list, choose the self-hosted model you want to use.
 
@@ -183,8 +179,7 @@ To disable a feature, you must explicitly select **Disabled** when configuring a
 To disable a GitLab Duo feature or sub-feature:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Configure GitLab Duo Self-Hosted**.
+1. Select **GitLab Duo Self-Hosted**.
 1. Select the **AI-powered features** tab.
 1. For the feature or sub-feature you want to disable, from the dropdown list, select **Disabled**.
 

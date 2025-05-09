@@ -25,10 +25,7 @@ This file is where you define the CI/CD jobs that make up your pipeline.
 When you are editing your `.gitlab-ci.yml` file, you can validate it with the
 [CI Lint](lint.md) tool.
 
-<!--
-If you are editing content on this page, follow the instructions for documenting keywords:
-https://docs.gitlab.com/development/cicd/cicd_reference_documentation_guide/
--->
+If you are editing content on this page, follow the [instructions for documenting keywords](../../development/cicd/cicd_reference_documentation_guide.md).
 
 ## Keywords
 
@@ -205,7 +202,7 @@ And optionally:
     pipeline run, the new pipeline uses the changed configuration.
 - You can have up to 150 includes per pipeline by default, including [nested](includes.md#use-nested-includes). Additionally:
   - In [GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/207270) users on GitLab Self-Managed can
-    change the [maximum includes](../../administration/settings/continuous_integration.md#set-maximum-includes) value.
+    change the [maximum includes](../../administration/settings/continuous_integration.md#maximum-includes) value.
   - In [GitLab 15.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/367150) you can have up to 150 includes.
     In nested includes, the same file can be included multiple times, but duplicated includes
     count towards the limit.
@@ -1096,7 +1093,7 @@ in a header section.
 spec:
   inputs:
     version:
-      regex: ^v\d\.\d+(\.\d+)?$
+      regex: ^v\d\.\d+(\.\d+)$
 title: The pipeline configuration would follow...
 ---
 ```
@@ -2889,7 +2886,7 @@ test-job:
 
 {{< /history >}}
 
-Use `image:docker` to pass options to the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html) and the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/).
+Use `image:docker` to pass options to the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html)
 runner. This keyword does not work with other executor types.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
@@ -2919,50 +2916,6 @@ arm-sql-job:
 
 - `image:docker:platform` maps to the [`docker pull --platform` option](https://docs.docker.com/reference/cli/docker/image/pull/#options).
 - `image:docker:user` maps to the [`docker run --user` option](https://docs.docker.com/reference/cli/docker/container/run/#options).
-
-#### `image:kubernetes`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/38451) in GitLab 18.0. Requires GitLab Runner 17.11 or later.
-- `user` input option [introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5469) in GitLab Runner 17.11.
-- `user` input option [extended to support `uid:gid` format](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5540) in GitLab 18.0.
-
-{{< /history >}}
-
-Use `image:kubernetes` to pass options to the GitLab Runner [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/).
-This keyword does not work with other executor types.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the
-[`default` section](#default).
-
-**Supported values**:
-
-A hash of options for the Kubernetes executor, which can include:
-
-- `user`: Specify the username or UID to use when the container runs. You can also use it to set GID by using the `UID:GID` format.
-
-**Example of `image:kubernetes` with only UID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image:
-    name: super/sql:experimental
-    kubernetes:
-      user: "1001"
-```
-
-**Example of `image:kubernetes` with both UID and GID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image:
-    name: super/sql:experimental
-    kubernetes:
-      user: "1001:1001"
-```
 
 #### `image:pull_policy`
 
@@ -5105,7 +5058,7 @@ In this example, the job has two steps:
 **Additional details**:
 
 - A step can have either a `script` or a `step` key, but not both.
-- A `run` configuration cannot be used together with existing [`script`](#script), [`after_script`](#after_script) or [`before_script`](#before_script) keywords.
+- A `run` configuration cannot be used together with existing [`script`](#script) keyword.
 - Multi-line scripts can be defined using [YAML block scalar syntax](script.md#split-long-commands).
 
 ### `script`
@@ -5441,51 +5394,6 @@ arm-sql-job:
 
 - `services:docker:platform` maps to the [`docker pull --platform` option](https://docs.docker.com/reference/cli/docker/image/pull/#options).
 - `services:docker:user` maps to the [`docker run --user` option](https://docs.docker.com/reference/cli/docker/container/run/#options).
-
-#### `services:kubernetes`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/38451) in GitLab 18.0. Requires GitLab Runner 17.11 or later.
-- `user` input option [introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5469) in GitLab Runner 17.11.
-- `user` input option [extended to support `uid:gid` format](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5540) in GitLab 18.0.
-
-{{< /history >}}
-
-Use `services:kubernetes` to pass options to the GitLab Runner [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/).
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the
-[`default` section](#default).
-
-**Supported values**:
-
-A hash of options for the Kubernetes executor, which can include:
-
-- `user`: Specify the username or UID to use when the container runs. You can also use it to set GID by using the `UID:GID` format.
-
-**Example of `services:kubernetes` with only UID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image: ruby:2.6
-  services:
-    - name: super/sql:experimental
-      kubernetes:
-        user: "1001"
-```
-
-**Example of `services:kubernetes` with both UID and GID**:
-
-```yaml
-arm-sql-job:
-  script: echo "Run sql tests"
-  image: ruby:2.6
-  services:
-    - name: super/sql:experimental
-      kubernetes:
-        user: "1001:1001"
-```
 
 #### `services:pull_policy`
 

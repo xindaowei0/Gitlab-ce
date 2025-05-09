@@ -35,10 +35,6 @@ approval_merge_request_rules:
   - table: approval_policy_rules
     column: approval_policy_rule_id
     on_delete: async_nullify
-ci_build_needs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 ci_build_report_results:
   - table: projects
     column: project_id
@@ -185,7 +181,7 @@ ci_running_builds:
     on_delete: async_delete
   - table: ci_runners
     column: runner_id
-    on_delete: async_delete
+    on_delete: async_nullify
 ci_secure_files:
   - table: projects
     column: project_id
@@ -325,10 +321,6 @@ deployment_approvals:
 deployment_clusters:
   - table: clusters
     column: cluster_id
-    on_delete: async_delete
-duo_workflows_workloads:
-  - table: p_ci_workloads
-    column: workload_id
     on_delete: async_delete
 events:
   - table: users
@@ -499,10 +491,6 @@ p_ci_runner_machine_builds:
     column: project_id
     on_delete: async_delete
 p_ci_stages:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_workloads:
   - table: projects
     column: project_id
     on_delete: async_delete

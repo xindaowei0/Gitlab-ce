@@ -2,10 +2,9 @@
 
 module QA
   RSpec.describe 'Verify', product_group: :pipeline_authoring,
-    quarantine: {
-      issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424903',
-      type: :bug
-    } do
+    only: { pipeline: 'staging-canary' } do
+    # Runs this test only in staging-canary to debug flakiness https://gitlab.com/gitlab-org/gitlab/-/issues/424903
+    # We need to collect failure data, please don't quarantine for the time being
     describe 'Pipeline with file variables and downstream pipelines' do
       let(:random_string) { Faker::Alphanumeric.alphanumeric(number: 8) }
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }

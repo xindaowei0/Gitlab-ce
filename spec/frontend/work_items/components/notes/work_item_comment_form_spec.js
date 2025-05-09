@@ -5,7 +5,6 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { createMockDirective } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
-import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import * as autosave from '~/lib/utils/autosave';
 import { ESC_KEY, ENTER_KEY } from '~/lib/utils/keys';
 import { STATE_OPEN, i18n } from '~/work_items/constants';
@@ -36,11 +35,6 @@ jest.mock('~/lib/utils/autosave', () => ({
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal', () => ({
   confirmAction: jest.fn().mockResolvedValue(true),
 }));
-jest.mock('~/lib/utils/secret_detection', () => {
-  return {
-    detectAndConfirmSensitiveTokens: jest.fn(() => Promise.resolve(true)),
-  };
-});
 
 const workItemId = 'gid://gitlab/WorkItem/1';
 const fullPath = 'test-path';
@@ -59,14 +53,6 @@ describe('Work item comment form component', () => {
     .fn()
     .mockResolvedValue(workItemEmailParticipantsEmptyResponse);
   const errorHandler = jest.fn().mockRejectedValue('Error');
-
-  beforeEach(() => {
-    detectAndConfirmSensitiveTokens.mockReturnValue(true);
-  });
-
-  afterEach(() => {
-    detectAndConfirmSensitiveTokens.mockReset();
-  });
 
   const findCommentFieldLayout = () => wrapper.findComponent(CommentFieldLayout);
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
@@ -166,9 +152,12 @@ describe('Work item comment form component', () => {
       withAlertContainer: false,
       noteableData: {
         confidential: false,
+        confidential_issues_docs_path: '/help/user/tasks.html#confidential-tasks',
         discussion_locked: false,
+        locked_discussion_docs_path: '/help/user/tasks.html#lock-discussion',
         issue_email_participants: [],
       },
+      noteableType: 'Task',
     });
   });
 
@@ -311,38 +300,17 @@ describe('Work item comment form component', () => {
     });
   });
 
-  describe('keydown with `Up` arrow key', () => {
-    const triggerKeydown = async (commentText) => {
-      findMarkdownEditor().vm.$emit('input', commentText);
+  it('emits edit-current-user-last-note on `up` keypress', async () => {
+    await createComponent();
 
-      await nextTick();
+    jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
 
-      findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-    };
+    findMarkdownEditor().vm.$emit('keydown', new KeyboardEvent('keydown', { key: 'ArrowUp' }));
 
-    beforeEach(async () => {
-      await createComponent();
-
-      jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
-    });
-
-    it('emits edit-current-user-last-note on `up` keypress when comment body is empty', async () => {
-      await triggerKeydown('');
-
-      expect(gfmEventHub.$emit).toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
-
-    it('does not emit edit-current-user-last-note on `up` keypress when comment body not empty', async () => {
-      await triggerKeydown('comment text');
-
-      expect(gfmEventHub.$emit).not.toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        expect.any(Object),
-      );
-    });
+    expect(gfmEventHub.$emit).toHaveBeenCalledWith(
+      'edit-current-user-last-note',
+      expect.any(Object),
+    );
   });
 
   it('cancels editing on clicking cancel button', async () => {
@@ -355,59 +323,37 @@ describe('Work item comment form component', () => {
     expect(autosave.clearDraft).toHaveBeenCalledWith(mockAutosaveKey);
   });
 
-  it('emits `submitForm` event on confirm button click', async () => {
+  it('emits `submitForm` event on confirm button click', () => {
     createComponent();
     findConfirmButton().vm.$emit('click');
 
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
     expect(wrapper.emitted('submitForm')).toEqual([
       [{ commentText: draftComment, isNoteInternal: false }],
     ]);
   });
 
-  it('emits `submitForm` event on pressing enter with meta key on markdown editor', async () => {
+  it('emits `submitForm` event on pressing enter with meta key on markdown editor', () => {
     createComponent();
     findMarkdownEditor().vm.$emit(
       'keydown',
       new KeyboardEvent('keydown', { key: ENTER_KEY, metaKey: true }),
     );
 
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
     expect(wrapper.emitted('submitForm')).toEqual([
       [{ commentText: draftComment, isNoteInternal: false }],
     ]);
   });
 
-  it('emits `submitForm` event on pressing ctrl+enter on markdown editor', async () => {
+  it('emits `submitForm` event on pressing ctrl+enter on markdown editor', () => {
     createComponent();
     findMarkdownEditor().vm.$emit(
       'keydown',
       new KeyboardEvent('keydown', { key: ENTER_KEY, ctrlKey: true }),
     );
 
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
     expect(wrapper.emitted('submitForm')).toEqual([
       [{ commentText: draftComment, isNoteInternal: false }],
     ]);
-  });
-
-  it('does not emit `submitForm` when detectAndConfirmSensitiveTokens returns false', async () => {
-    detectAndConfirmSensitiveTokens.mockReturnValue(false);
-
-    createComponent();
-    findConfirmButton().vm.$emit('click');
-
-    await waitForPromises();
-
-    expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
-
-    expect(wrapper.emitted('submitForm')).toBeUndefined();
   });
 
   describe('when used as a top level/is a new discussion', () => {
@@ -439,7 +385,6 @@ describe('Work item comment form component', () => {
 
       await waitForPromises();
 
-      expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
       expect(wrapper.emitted('submitForm')).toEqual([
         [{ commentText: draftComment, isNoteInternal: false }],
       ]);
@@ -499,7 +444,6 @@ describe('Work item comment form component', () => {
 
         await waitForPromises();
 
-        expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: draftComment });
         expect(wrapper.emitted('submitForm')).toEqual([
           [{ commentText: draftComment, isNoteInternal: true }],
         ]);
@@ -537,7 +481,6 @@ describe('Work item comment form component', () => {
 
       await waitForPromises();
 
-      expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: 'new comment' });
       expect(wrapper.emitted('submitForm')).toEqual([
         [{ commentText: 'new comment', isNoteInternal: false }],
       ]);

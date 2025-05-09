@@ -16,6 +16,7 @@ import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { fetchPolicies } from '~/lib/graphql';
 import { s__, sprintf } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
@@ -33,8 +34,9 @@ import {
 import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_ERROR_CREATING,
+  sprintfWorkItem,
   i18n,
-  NAME_TO_TEXT_LOWERCASE_MAP,
+  NAME_TO_LOWERCASE_TEXT_MAP,
   NAME_TO_TEXT_MAP,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
@@ -58,7 +60,6 @@ import {
   CUSTOM_FIELDS_TYPE_NUMBER,
   CUSTOM_FIELDS_TYPE_TEXT,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WIDGET_TYPE_STATUS,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -103,7 +104,6 @@ export default {
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
     WorkItemCustomFields: () =>
       import('ee_component/work_items/components/work_item_custom_fields.vue'),
-    WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'groupPath'],
@@ -193,9 +193,9 @@ export default {
   data() {
     return {
       isTitleValid: true,
+      workItemTitle: this.title || '',
       isConfidential: false,
       isRelatedToItem: true,
-      localTitle: this.title || '',
       error: null,
       workItemTypes: [],
       selectedProjectFullPath: this.initialSelectedProject(),
@@ -208,7 +208,6 @@ export default {
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
       vulnerabilityId: getParameterByName('vulnerability_id'),
       numberOfDiscussionsResolved: '',
-      selectedParentMilestone: null,
     };
   },
   apollo: {
@@ -225,6 +224,11 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
+        const title = data?.workspace?.workItem?.title;
+
+        if (this.isTitleFilled(title)) {
+          this.updateTitle(title);
+        }
         return data?.workspace?.workItem ?? {};
       },
       result() {
@@ -237,6 +241,9 @@ export default {
     workItemTypes: {
       query() {
         return namespaceWorkItemTypesQuery;
+      },
+      fetchPolicy() {
+        return this.workItemTypeName ? fetchPolicies.CACHE_ONLY : fetchPolicies.CACHE_FIRST;
       },
       variables() {
         return {
@@ -315,7 +322,7 @@ export default {
       return getDisplayReference(this.selectedProjectFullPath, this.relatedItem.reference);
     },
     relatedItemType() {
-      return NAME_TO_TEXT_LOWERCASE_MAP[this.relatedItem?.type];
+      return NAME_TO_LOWERCASE_TEXT_MAP[this.relatedItem?.type];
     },
     workItemAssignees() {
       return findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem);
@@ -395,30 +402,27 @@ export default {
       return options;
     },
     createErrorText() {
-      return sprintf(I18N_WORK_ITEM_ERROR_CREATING, {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(I18N_WORK_ITEM_ERROR_CREATING, this.selectedWorkItemTypeName);
     },
     createWorkItemText() {
-      return sprintf(s__('WorkItem|Create %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(s__('WorkItem|Create %{workItemType}'), this.selectedWorkItemTypeName);
     },
     makeConfidentialText() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
           'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role',
         ),
-        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName] },
+        this.selectedWorkItemTypeName,
       );
     },
     titleText() {
-      return sprintf(s__('WorkItem|New %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(s__('WorkItem|New %{workItemType}'), this.selectedWorkItemTypeName);
     },
     canUpdate() {
       return this.workItem?.userPermissions?.updateWorkItem;
+    },
+    workItemType() {
+      return this.workItem?.workItemType?.name;
     },
     workItemParticipantNodes() {
       return this.workItemParticipants?.participants?.nodes ?? [];
@@ -439,7 +443,7 @@ export default {
       return weightWidget?.weight ?? null;
     },
     workItemMilestoneId() {
-      return this.workItemMilestone?.milestone?.id || this.selectedParentMilestone?.id || null;
+      return this.workItemMilestone?.milestone?.id || null;
     },
     workItemCrmContactIds() {
       return this.workItemCrmContacts?.contacts?.nodes?.map((item) => item.id) || [];
@@ -455,9 +459,6 @@ export default {
       const healthStatusWidget = findWidget(WIDGET_TYPE_HEALTH_STATUS, this.workItem);
       return healthStatusWidget?.healthStatus || null;
     },
-    workItemTitle() {
-      return this.localTitle || this.workItem?.title || this.title;
-    },
     workItemDescription() {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
       return descriptionWidget?.description || this.description;
@@ -471,14 +472,8 @@ export default {
     workItemId() {
       return this.workItem?.id;
     },
-    workItemStatus() {
-      return findWidget(WIDGET_TYPE_STATUS, this.workItem);
-    },
     workItemIid() {
       return this.workItem?.iid;
-    },
-    workItemStatusId() {
-      return this.workItemStatus?.status?.id;
     },
     shouldIncludeRelatedItem() {
       return (
@@ -499,7 +494,7 @@ export default {
           ? this.$options.i18n.resolveOneThreadText
           : this.$options.i18n.resolveAllThreadsText;
       return sprintf(warning, {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
+        workItemType: this.selectedWorkItemTypeName,
       });
     },
     isFormFilled() {
@@ -525,7 +520,6 @@ export default {
         Boolean(this.workItemDueDateIsFixed) ||
         Boolean(this.workItemStartDateIsFixed) ||
         Boolean(this.workItemIterationId) ||
-        Boolean(this.workItemStatusId) ||
         isCustomFieldsFilled
       );
     },
@@ -534,9 +528,6 @@ export default {
     },
     workItemCustomFields() {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
-    },
-    showWorkItemStatus() {
-      return this.workItemStatus && this.glFeatures.workItemStatusFeatureFlag;
     },
   },
   watch: {
@@ -584,6 +575,13 @@ export default {
         this.createWorkItem();
       }
     },
+    isTitleFilled(newValue) {
+      const title = newValue ?? this.workItemTitle;
+      return Boolean(String(title).trim());
+    },
+    updateTitle(newValue) {
+      this.workItemTitle = newValue;
+    },
     validateAllowedParentTypes(selectedWorkItemType) {
       return (
         this.workItemTypes
@@ -597,8 +595,8 @@ export default {
         this.selectedWorkItemType?.widgetDefinitions?.flatMap((i) => i.type) || [];
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
-    validate() {
-      this.isTitleValid = Boolean(String(this.workItemTitle).trim());
+    validate(newValue) {
+      this.isTitleValid = this.isTitleFilled(newValue);
     },
     setNumberOfDiscussionsResolved() {
       if (this.discussionToResolve || this.mergeRequestToResolveDiscussionsOf) {
@@ -608,7 +606,7 @@ export default {
     },
     async updateDraftData(type, value) {
       if (type === 'title') {
-        this.localTitle = value;
+        this.workItemTitle = value;
       }
 
       try {
@@ -718,12 +716,6 @@ export default {
       if (this.isWidgetSupported(WIDGET_TYPE_CRM_CONTACTS)) {
         workItemCreateInput.crmContactsWidget = {
           contactIds: this.workItemCrmContactIds,
-        };
-      }
-
-      if (this.isWidgetSupported(WIDGET_TYPE_STATUS)) {
-        workItemCreateInput.statusWidget = {
-          status: this.workItemStatusId,
         };
       }
 
@@ -846,9 +838,6 @@ export default {
         this.selectedWorkItemTypeIconName,
       );
     },
-    onParentMilestone(parentMilestone) {
-      this.selectedParentMilestone = parentMilestone;
-    },
   },
   NEW_WORK_ITEM_IID,
   NEW_WORK_ITEM_GID,
@@ -918,9 +907,9 @@ export default {
               :full-path="selectedProjectFullPath"
               :show-buttons-below-field="false"
               :hide-fullscreen-markdown-button="isModal"
-              :new-work-item-type="selectedWorkItemTypeName"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
+              :work-item-type-name="selectedWorkItemTypeName"
               @error="updateError = $event"
               @updateDraft="updateDraftData('description', $event)"
             />
@@ -966,17 +955,6 @@ export default {
             class="work-item-overview-right-sidebar gl-px-3"
             :class="{ 'is-modal': true }"
           >
-            <work-item-status
-              v-if="showWorkItemStatus"
-              class="work-item-attributes-item"
-              :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
-              :is-group="isGroup"
-              :work-item-id="workItemId"
-              :work-item-iid="workItemIid"
-              :work-item-type="selectedWorkItemTypeName"
-              @error="$emit('error', $event)"
-            />
             <work-item-assignees
               v-if="workItemAssignees"
               class="js-assignee work-item-attributes-item"
@@ -1021,11 +999,10 @@ export default {
               :full-path="selectedProjectFullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
-              :work-item-milestone="workItemMilestone.milestone || selectedParentMilestone"
+              :work-item-milestone="workItemMilestone.milestone"
               :work-item-type="selectedWorkItemTypeName"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
-              @parentMilestone="onParentMilestone"
             />
             <work-item-weight
               v-if="workItemWeight"
@@ -1074,6 +1051,7 @@ export default {
               :work-item-type="selectedWorkItemTypeName"
               :custom-fields="workItemCustomFields"
               :full-path="selectedProjectFullPath"
+              :is-group="isGroup"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />
@@ -1088,7 +1066,6 @@ export default {
               :parent="workItemParent"
               :is-group="isGroup"
               @error="$emit('error', $event)"
-              @parentMilestone="onParentMilestone"
             />
             <work-item-crm-contacts
               v-if="workItemCrmContacts"

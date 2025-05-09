@@ -252,9 +252,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     describe '.review_states' do
       let(:states) { MergeRequestReviewer.states[:requested_changes] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.review_states(states) }
 
       it 'returns MRs that have a reviewer with the passed state' do
         expect(merge_requests).to eq([merge_request1])
@@ -265,32 +264,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
         it { expect(merge_requests).to match_array([merge_request1, merge_request2]) }
       end
-
-      context 'when ignoring a reviewer' do
-        let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-        let(:ignored_reviewer) { user1 }
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.no_review_states' do
       let(:states) { [MergeRequestReviewer.states[:requested_changes]] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.no_review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.no_review_states(states) }
 
       it { expect(merge_requests).to contain_exactly(merge_request2) }
-
-      context 'when ignoring a reviewer' do
-        let(:ignored_reviewer) { user2 }
-
-        before_all do
-          merge_request2.merge_request_reviewers.find_by(user_id: user2.id).update!(state: :requested_changes)
-        end
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
     end
 
     describe '.assignee_or_reviewer' do
@@ -377,6 +358,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it 'only returns public issuables' do
         expect(described_class.without_hidden).not_to include(hidden_merge_request)
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it 'returns public and hidden issuables' do
+          expect(described_class.without_hidden).to include(hidden_merge_request)
+        end
       end
     end
 
@@ -1403,7 +1394,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       create(:note, :internal, noteable: merge_request, note: issue_referenced_in_internal_mr_note.to_reference)
     end
 
-    context 'feature flag: commits_from_gitaly' do
+    context 'feature flag: more_commits_from_gitaly' do
       let_it_be(:user) { create(:user, guest_of: project) }
 
       it 'loads commits from Gitaly' do
@@ -1412,9 +1403,9 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         related_issues
       end
 
-      context 'when "commits_from_gitaly" is disabled' do
+      context 'when "more_commits_from_gitaly" is disabled' do
         before do
-          stub_feature_flags(commits_from_gitaly: false)
+          stub_feature_flags(more_commits_from_gitaly: false)
         end
 
         it 'loads commits from DB' do
@@ -2850,27 +2841,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
-
-    context 'when the MR is merged and there is a pipeline schedule source' do
-      let(:sha)               { subject.target_project.commit.id }
-      let(:pipeline)          { create(:ci_empty_pipeline, sha: sha, ref: subject.target_branch, project: subject.target_project) }
-      let(:schedule_pipeline) { create(:ci_empty_pipeline, sha: sha, ref: subject.target_branch, project: subject.target_project, source: :schedule) }
-
-      before do
-        stub_feature_flags(source_filter_pipelines: true)
-        subject.mark_as_merged!
-      end
-
-      context 'and merged_commit_sha is present' do
-        before do
-          subject.update_attribute(:merged_commit_sha, pipeline.sha)
-        end
-
-        it 'returns the pipeline associated with that merge request' do
-          expect(subject.merge_pipeline).to eq(pipeline)
-        end
-      end
-    end
   end
 
   describe '#has_ci?' do
@@ -3117,25 +3087,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         merge_request.diff_head_pipeline.update!(status: :running)
 
         expect(merge_request.has_terraform_reports?).to be_truthy
-      end
-    end
-
-    context 'when child pipeline has terraform reports' do
-      let_it_be(:merge_request_with_pipeline) { create(:merge_request, :with_head_pipeline) }
-      let_it_be(:child_pipeline) { create(:ci_pipeline, :with_terraform_reports, child_of: merge_request_with_pipeline.head_pipeline) }
-
-      it 'returns true even if head pipeline does not have reports' do
-        expect(merge_request_with_pipeline.has_terraform_reports?).to be_truthy
-      end
-
-      context 'when FF show_child_reports_in_mr_page is disabled' do
-        before do
-          stub_feature_flags(show_child_reports_in_mr_page: false)
-        end
-
-        it 'does not take into account child pipeline reports' do
-          expect(merge_request_with_pipeline.has_terraform_reports?).to be_falsey
-        end
       end
     end
   end
@@ -6627,6 +6578,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let_it_be(:author) { create(:user, :banned) }
 
       it { is_expected.to eq(true) }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
   end
 
@@ -7043,14 +7002,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     let(:base_diff) do
       instance_double(
         MergeRequestDiff,
-        diffs_for_streaming: ['base diff']
+        diffs: ['base diff']
       )
     end
 
     let(:head_diff) do
       instance_double(
         MergeRequestDiff,
-        diffs_for_streaming: ['HEAD diff']
+        diffs: ['HEAD diff']
       )
     end
 

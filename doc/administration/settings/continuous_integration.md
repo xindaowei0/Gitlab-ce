@@ -2,14 +2,13 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: CI/CD settings
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -177,15 +176,19 @@ To keep artifacts from the latest successful pipelines:
 
 To allow artifacts to expire according to their expiration settings, clear the checkbox instead.
 
-#### Display or hide the external redirect warning page
+#### Display external redirect warning page
 
-Control whether to display a warning page when users view job artifacts through GitLab Pages.
+Display a warning page when users view job artifacts through GitLab Pages.
 This warning alerts about potential security risks from user-generated content.
 
-The external redirect warning page is displayed by default. To hide it:
+By default, this setting is turned on.
 
-1. Clear the **Enable the external redirect page for job artifacts** checkbox.
+To display the warning page when viewing job artifacts:
+
+1. Select the **Enable the external redirect page for job artifacts** checkbox.
 1. Select **Save changes**.
+
+To allow direct access to job artifacts without warnings, clear the checkbox instead.
 
 ### Jobs
 
@@ -214,15 +217,14 @@ To set up job archiving:
 
 #### Protect CI/CD variables by default
 
-Set all new CI/CD variables in projects and groups to be protected by default.
-Protected variables are available only to pipelines that run on protected branches or protected tags.
+To set all new [CI/CD variables](../../ci/variables/_index.md) as
+[protected](../../ci/variables/_index.md#protect-a-cicd-variable) by default:
 
-To protect all new CI/CD variables by default:
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Select **Protect CI/CD variables by default**.
 
-1. Select the **Protect CI/CD variables by default** checkbox.
-1. Select **Save changes**.
-
-#### Set maximum includes
+#### Maximum includes
 
 {{< history >}}
 
@@ -230,18 +232,15 @@ To protect all new CI/CD variables by default:
 
 {{< /history >}}
 
-Limit how many external YAML files a pipeline can include using the [`include` keyword](../../ci/yaml/includes.md).
-This limit prevents performance issues when pipelines include too many files.
+The maximum number of [includes](../../ci/yaml/includes.md) per pipeline can be set for the entire instance.
+The default is `150`.
 
-By default, a pipeline can include up to 150 files.
-When a pipeline exceeds this limit, it fails with an error.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Change the value of **Maximum includes**.
+1. Select **Save changes** for the changes to take effect.
 
-To set the maximum number of included files per pipeline:
-
-1. Enter a value in the **Maximum includes** field.
-1. Select **Save changes**.
-
-#### Limit downstream pipeline trigger rate
+#### Maximum downstream pipeline trigger rate
 
 {{< history >}}
 
@@ -249,59 +248,42 @@ To set the maximum number of included files per pipeline:
 
 {{< /history >}}
 
-Restrict how many [downstream pipelines](../../ci/pipelines/downstream_pipelines.md)
-can be triggered per minute from a single source.
-
-The maximum downstream pipeline trigger rate limits how many downstream pipelines
-can be triggered per minute for a given combination of project, user, and commit.
-The default value is `0`, which means there is no restriction.
-
-#### Pipeline limit per Git push
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186134) in GitLab 18.0.
-
-{{< /history >}}
-
-Set the maximum number of tag or branch pipelines that can be triggered by a single Git push.
-For more information about this limit, see [number of pipelines per Git push](../instance_limits.md#number-of-pipelines-per-git-push).
+The maximum number of [downstream pipelines](../../ci/pipelines/downstream_pipelines.md) that can be triggered per minute
+(for a given project, user, and commit) can be set for the entire instance.
+The default value is `0` (no restriction).
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand **Continuous Integration and Deployment**.
-1. Change the value of **Pipeline limit per Git push**.
-1. Select **Save changes**.
+1. Change the value of **Maximum downstream pipeline trigger rate**.
+1. Select **Save changes** for the changes to take effect.
 
-#### Specify a default CI/CD configuration file
+#### Default CI/CD configuration file
 
-Set a custom path and filename to use as the default for CI/CD configuration files in all new projects.
-By default, GitLab uses the `.gitlab-ci.yml` file in the project's root directory.
+The default CI/CD configuration file and path for new projects can be set in the **Admin** area
+of your GitLab instance (`.gitlab-ci.yml` if not set):
 
-This setting applies only to new projects created after you change it.
-Existing projects continue to use their current CI/CD configuration file path.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Input the new file and path in the **Default CI/CD configuration file** field.
+1. Select **Save changes** for the changes to take effect.
 
-To set a custom default CI/CD configuration file path:
+It is also possible to specify a [custom CI/CD configuration file for a specific project](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file).
 
-1. Enter a value in the **Default CI/CD configuration file** field.
-1. Select **Save changes**.
+#### Disable the pipeline suggestion banner
 
-Individual projects can override this instance default by
-[specifying a custom CI/CD configuration file](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file).
+By default, a banner displays in merge requests with no pipeline suggesting a
+walkthrough on how to add one.
 
-#### Display or hide the pipeline suggestion banner
+![A banner displays guidance on how to get started with GitLab Pipelines.](img/suggest_pipeline_banner_v14_5.png)
 
-Control whether to display a guidance banner in merge requests that have no pipelines.
-This banner provides a walkthrough on how to add a `.gitlab-ci.yml` file.
+To disable the banner:
 
-![A banner displays guidance on how to get started with GitLab pipelines.](img/suggest_pipeline_banner_v14_5.png)
-
-The pipeline suggestion banner is displayed by default. To hide it:
-
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Clear the **Enable pipeline suggestion banner** checkbox.
 1. Select **Save changes**.
 
-#### Display or hide the Jenkins migration banner
+#### Disable the migrate from Jenkins banner
 
 {{< history >}}
 
@@ -309,15 +291,15 @@ The pipeline suggestion banner is displayed by default. To hide it:
 
 {{< /history >}}
 
-Control whether to display a banner encouraging migration from Jenkins to GitLab CI/CD.
-This banner appears in merge requests for projects that have the
-[Jenkins integration enabled](../../integration/jenkins.md).
+By default, a banner shows in merge requests in projects with the [Jenkins integration enabled](../../integration/jenkins.md) to prompt migration to GitLab CI/CD.
 
 ![A banner prompting migration from Jenkins to GitLab CI](img/suggest_migrate_from_jenkins_v17_7.png)
 
-The Jenkins migration banner is displayed by default. To hide it:
+To disable the banner:
 
-1. Select the **Show the migrate from Jenkins banner** checkbox.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Clear the **Show the migrate from Jenkins banner** checkbox.
 1. Select **Save changes**.
 
 ### Set CI/CD limits
@@ -332,34 +314,30 @@ The Jenkins migration banner is displayed by default. To hide it:
 
 {{< /history >}}
 
-Set CI/CD limits to control resource usage and help prevent performance issues.
-
-You can configure the following CI/CD limits:
+You can configure some [CI/CD limits](../instance_limits.md#cicd-limits)
+from the **Admin** area:
 
 <!-- vale gitlab_base.CurrentStatus = NO -->
-- Maximum number of instance-level CI/CD variables
-- Maximum size of a dotenv artifact in bytes
-- Maximum number of variables in a dotenv artifact
-- Maximum number of jobs in a single pipeline
-- Total number of jobs in currently active pipelines
-- Maximum number of pipeline subscriptions to and from a project
-- Maximum number of pipeline schedules
-- Maximum number of needs dependencies that a job can have
-- Maximum number of runners created or active in a group during the past seven days
-- Maximum number of runners created or active in a project during the past seven days
-- Maximum number of downstream pipelines in a pipeline's hierarchy tree
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Continuous Integration and Deployment**.
+1. In the **CI/CD limits** section, you can set the following limits:
+   - **Maximum number of instance-level CI/CD variables**
+   - **Maximum size of a dotenv artifact in bytes**
+   - **Maximum number of variables in a dotenv artifact**
+   - **Maximum number of jobs in a single pipeline**
+   - **Total number of jobs in currently active pipelines**
+   - **Maximum number of pipeline subscriptions to and from a project**
+   - **Maximum number of pipeline schedules**
+   - **Maximum number of needs dependencies that a job can have**
+   - **Maximum number of runners created or active in a group during the past seven days**
+   - **Maximum number of runners created or active in a project during the past seven days**
+   - **Maximum number of downstream pipelines in a pipeline's hierarchy tree**
 <!-- vale gitlab_base.CurrentStatus = YES -->
 
-For more information on what these limits control, see [CI/CD limits](../instance_limits.md#cicd-limits).
+## Package registry configuration
 
-To configure CI/CD limits:
-
-1. Under **CI/CD limits**, set values for the limits you want to configure.
-1. Select **Save changes**.
-
-## Access package registry settings
-
-Configure NuGet package validation, Helm package limits, package file size limits, and package forwarding.
+Configure package forwarding, package limits, and package file size limits.
 
 To access these settings:
 
@@ -367,48 +345,7 @@ To access these settings:
 1. Select **Settings > CI/CD**.
 1. Expand **Package registry**.
 
-### Skip NuGet package metadata URL validation
-
-Skip validation of the `projectUrl`, `iconUrl`, and `licenseUrl` metadata in NuGet packages.
-
-By default, GitLab validates these URLs. If your GitLab instance doesn't have internet access,
-this validation fails and prevents you from uploading NuGet packages.
-
-To skip NuGet package metadata URL validation:
-
-1. Select the **Skip metadata URL validation for the NuGet package** checkbox.
-1. Select **Save changes**.
-
-### Set maximum Helm packages per channel
-
-Set the maximum number of Helm packages that can be listed per channel.
-
-To set the Helm package limit:
-
-1. Under **Package limits**, enter a value in the **Maximum number of Helm packages per channel** field.
-1. Select **Save changes**.
-
-### Set package file size limits
-
-Set maximum file size limits for each package type to control storage usage and maintain system performance.
-
-You can configure the maximum file size limits for the following packages, in bytes:
-
-- Conan packages
-- Helm charts
-- Maven packages
-- npm packages
-- NuGet packages
-- PyPI packages
-- Terraform Module packages
-- Generic packages
-
-To configure package file size limits:
-
-1. Under **Package file size limits**, enter values for the limits you want to configure.
-1. Select **Save size limits**.
-
-### Control package forwarding
+### Maven forwarding
 
 {{< details >}}
 
@@ -417,23 +354,68 @@ To configure package file size limits:
 
 {{< /details >}}
 
-Control whether package requests are forwarded to public registries when packages aren't found in your GitLab package registry.
+GitLab administrators can disable the forwarding of Maven requests to [Maven Central](https://search.maven.org/).
 
-By default, GitLab forwards package requests to their respective public registries:
+To disable forwarding Maven requests:
 
-- Maven requests to [Maven Central](https://search.maven.org/)
-- npm requests to [npmjs.com](https://www.npmjs.com/)
-- PyPI requests to [pypi.org](https://pypi.org/)
-
-To stop package forwarding:
-
-1. Clear any of these checkboxes:
-   - **Forward Maven package requests to the Maven registry if the packages are not found in the GitLab Package registry**
-   - **Forward npm package requests to the npm registry if the packages are not found in the GitLab package registry**
-   - **Forward PyPI package requests to the PyPI registry if the packages are not found in the GitLab package registry**
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand the **Package registry** section.
+1. Clear the checkbox **Forward Maven package requests to the Maven registry if the packages are not found in the GitLab Package registry**.
 1. Select **Save changes**.
 
-## Access runner settings
+### npm forwarding
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
+GitLab administrators can disable the forwarding of npm requests to [npmjs.com](https://www.npmjs.com/).
+
+To disable it:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand the **Package registry** section.
+1. Clear the checkbox **Forward npm package requests to the npm registry if the packages are not found in the GitLab package registry**.
+1. Select **Save changes**.
+
+### PyPI forwarding
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
+GitLab administrators can disable the forwarding of PyPI requests to [pypi.org](https://pypi.org/).
+
+To disable it:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand the **Package registry** section.
+1. Clear the checkbox **Forward PyPI package requests to the PyPI registry if the packages are not found in the GitLab package registry**.
+1. Select **Save changes**.
+
+### Package file size limits
+
+GitLab administrators can adjust the maximum allowed file size for each package type.
+
+To set the maximum file size:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand the **Package registry** section.
+1. Find the package type you would like to adjust.
+1. Enter the maximum file size, in bytes.
+1. Select **Save size limits**.
+
+## Runners
 
 Configure runner version management and registration settings.
 
@@ -443,7 +425,7 @@ To access these settings:
 1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 
-### Control runner version management
+### Disable runner version management
 
 {{< history >}}
 
@@ -451,24 +433,71 @@ To access these settings:
 
 {{< /history >}}
 
-Control whether your instance fetches official runner version data from GitLab.com
-to [determine if runners need upgrades](../../ci/runners/runners_scope.md#determine-which-runners-need-to-be-upgraded).
+By default, GitLab instances periodically fetch official runner version data from GitLab.com to [determine whether the runners need upgrades](../../ci/runners/runners_scope.md#determine-which-runners-need-to-be-upgraded).
 
-By default, GitLab fetches runner version data. To stop fetching this data:
+To disable your instance fetching this data:
 
-1. Under **Runner version management**, clear the **Fetch GitLab Runner release version data from GitLab.com** checkbox.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Runners**.
+1. In the **Runner version management** section, clear the **Fetch GitLab Runner release version data from GitLab.com** checkbox.
 1. Select **Save changes**.
 
-### Control runner registration
+### Restrict runner registration by all users in an instance
 
 {{< history >}}
 
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368008) in GitLab 15.5.
-- **Allow runner registration token** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147559) in GitLab 16.11.
 
 {{< /history >}}
 
-Control who can register runners and whether to allow registration tokens.
+GitLab administrators can adjust who is allowed to register runners, by showing and hiding areas of the UI.
+This setting does not affect the ability to create a runner from the UI or through an authenticated API call.
+
+When the registration sections are hidden in the UI, members of the project or group must contact administrators to enable runner registration in the group or project. If you plan to prevent registration, ensure users have access to the runners they need to run jobs.
+
+By default, all members of a project and group are able to register runners.
+
+To restrict all users in an instance from registering runners:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Runners**.
+1. In the **Runner registration** section, clear the **Members of the project can register runners** and
+   **Members of the group can register runners** checkboxes to remove runner registration from the UI.
+1. Select **Save changes**.
+
+{{< alert type="note" >}}
+
+After you disable runner registration by members of a project, the registration
+token automatically rotates. The token is no longer valid and you must
+use the new registration token for the project.
+
+{{< /alert >}}
+
+### Restrict runner registration by all members in a group
+
+Prerequisites:
+
+- Runner registration must be enabled for [all users in the instance](#restrict-runner-registration-by-all-users-in-an-instance).
+
+GitLab administrators can adjust group permissions to restrict runner registration by group members.
+
+To restrict runner registration by members in a specific group:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Groups** and find your group.
+1. Select **Edit**.
+1. Clear the **New group runners can be registered** checkbox if you want to disable runner registration by all members in the group. If the setting is read-only, you must enable runner registration for the [instance](#restrict-runner-registration-by-all-users-in-an-instance).
+1. Select **Save changes**.
+
+### Allow runner registration tokens
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147559) in GitLab 16.11
+
+{{< /history >}}
 
 {{< alert type="warning" >}}
 
@@ -483,43 +512,14 @@ For more information, see
 
 {{< /alert >}}
 
-By default, runner registration tokens and both project and group member registration are allowed.
-To restrict runner registration:
-
-1. Under **Runner registration**, clear any of these checkboxes:
-   - **Allow runner registration token**
-   - **Members of the project can create runners**
-   - **Members of the group can create runners**
-1. Select **Save changes**.
-
-{{< alert type="note" >}}
-
-When you disable runner registration for project members, the registration
-token automatically rotates. The previous token becomes invalid and you must
-use the new registration token for the project.
-
-{{< /alert >}}
-
-### Restrict runner registration for a specific group
-
-Control whether members of a specific group can register runners.
-
-Prerequisites:
-
-- The **Members of the group can create runners** checkbox
-  must be selected in the [runner registration settings](#control-runner-registration).
-
-To restrict runner registration for a specific group:
-
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview > Groups** and find your group.
-1. Select **Edit**.
-1. Under **Runner Registration**, clear the **New group runners can be registered** checkbox.
-1. Select **Save changes**.
+1. Select **Settings > CI/CD**.
+1. Expand **Runners**.
+1. Select the **Allow runner registration token** checkbox.
 
-## Access job token permission settings
+## Job token permissions
 
-Control how CI/CD job tokens can access your projects.
+Configure CI/CD job token settings for all projects.
 
 To access these settings:
 
@@ -535,19 +535,18 @@ To access these settings:
 
 {{< /history >}}
 
-Require all projects to control job token access using an allowlist.
+You can configure the [CI/CD job token access setting](../../ci/jobs/ci_job_token.md#control-job-token-access-to-your-project)
+for all projects from the **Admin** area.
 
-When enforced, CI/CD job tokens can only access projects when the token's source project is added to the project's allowlist.
-For more information, see [control job token access to your project](../../ci/jobs/ci_job_token.md#control-job-token-access-to-your-project).
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand the **Job token permissions** section.
+1. Enable **Enable and enforce job token allowlist for all projects** setting to
+   require all projects to control job token access with the allowlist.
 
-To enforce job token allowlists:
+## Job logs
 
-1. Under **Authorized groups and projects**, select the **Enable and enforce job token allowlist for all projects** checkbox.
-1. Select **Save changes**.
-
-## Access job log settings
-
-Control how CI/CD job logs are stored and processed.
+Configure CI job log settings for all projects.
 
 To access these settings:
 
@@ -555,7 +554,7 @@ To access these settings:
 1. Select **Settings > CI/CD**.
 1. Expand **Job logs**.
 
-### Configure incremental logging
+### Incremental logging
 
 {{< history >}}
 
@@ -563,9 +562,8 @@ To access these settings:
 
 {{< /history >}}
 
-Use Redis for temporary caching of job logs and incrementally upload archived logs to object storage.
-This improves performance and reduces disk space usage.
-
+Incremental logging uses Redis instead of disk space for temporary caching of job logs.
+When turned on, archived job logs are incrementally uploaded to object storage.
 For more information, see [incremental logging](../cicd/job_logs.md#incremental-logging).
 
 Prerequisites:
@@ -575,7 +573,10 @@ Prerequisites:
 
 To turn on incremental logging for all projects:
 
-1. Under **Incremental logging configuration**, select the **Turn on incremental logging** checkbox.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
+1. Expand **Job logs**.
+1. Select the **Turn on incremental logging** checkbox.
 1. Select **Save changes**.
 
 ## Required pipeline configuration (deprecated)

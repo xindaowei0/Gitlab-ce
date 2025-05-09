@@ -14,7 +14,7 @@ import axios from '~/lib/utils/axios_utils';
 import TabView from '~/groups_projects/components/tab_view.vue';
 import { formatProjects } from '~/projects/your_work/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
-import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
+import ProjectsListEmptyState from '~/vue_shared/components/projects_list/projects_list_empty_state.vue';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { createAlert } from '~/alert';
@@ -69,8 +69,6 @@ describe('TabView', () => {
       clickStat: 'click_stat_on_your_work_projects',
       hoverStat: 'hover_stat_on_your_work_projects',
       hoverVisibility: 'hover_visibility_icon_on_your_work_projects',
-      clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
-      clickTopic: 'click_topic_on_your_work_projects',
     },
     paginationType: PAGINATION_TYPE_KEYSET,
   };
@@ -84,13 +82,13 @@ describe('TabView', () => {
     });
 
     apolloClient = mockApollo.defaultClient;
-    jest.spyOn(apolloClient, 'clearStore');
+    jest.spyOn(apolloClient, 'resetStore');
   };
 
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
   const findKeysetPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findOffsetPagination = () => wrapper.findComponent(GlPagination);
-  const findEmptyState = () => wrapper.findComponent(ResourceListsEmptyState);
+  const findEmptyState = () => wrapper.findComponent(ProjectsListEmptyState);
 
   beforeEach(() => {
     mockAxios = new MockAdapter(axios);
@@ -143,10 +141,6 @@ describe('TabView', () => {
           });
         });
 
-        it('emits query-complete event', () => {
-          expect(wrapper.emitted('query-complete')).toEqual([[]]);
-        });
-
         it('passes items to `ProjectsList` component', () => {
           expect(findProjectsList().props('items')).toEqual(formatProjects(expectedProjects));
         });
@@ -160,15 +154,9 @@ describe('TabView', () => {
             findProjectsList().vm.$emit('refetch');
           });
 
-          it('clears store and refetches list', async () => {
-            expect(apolloClient.clearStore).toHaveBeenCalled();
-            await waitForPromises();
+          it('resets store and refetches list', () => {
+            expect(apolloClient.resetStore).toHaveBeenCalled();
             expect(handler[1]).toHaveBeenCalledTimes(2);
-          });
-
-          it('emits refetch event', async () => {
-            await waitForPromises();
-            expect(wrapper.emitted('refetch')).toEqual([[]]);
           });
         });
       });
@@ -586,41 +574,6 @@ describe('TabView', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           defaultPropsData.eventTracking.clickStat,
           { label: 'stars-count' },
-          undefined,
-        );
-      });
-    });
-
-    describe('when topic is clicked', () => {
-      beforeEach(() => {
-        findProjectsList().vm.$emit('click-topic');
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          defaultPropsData.eventTracking.clickTopic,
-          {},
-          undefined,
-        );
-      });
-    });
-
-    describe('when avatar is clicked', () => {
-      beforeEach(() => {
-        findProjectsList().vm.$emit('click-avatar');
-      });
-
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          defaultPropsData.eventTracking.clickItemAfterFilter,
-          {
-            label: PERSONAL_TAB.value,
-            property: JSON.stringify({
-              search: 'user provided value',
-              language: '8',
-              min_access_level: 50,
-            }),
-          },
           undefined,
         );
       });

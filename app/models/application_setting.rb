@@ -7,9 +7,6 @@ class ApplicationSetting < ApplicationRecord
   include ChronicDurationAttribute
   include Sanitizable
   include Gitlab::EncryptedAttribute
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :enforce_ci_inbound_job_token_scope_enabled
 
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
@@ -100,13 +97,13 @@ class ApplicationSetting < ApplicationRecord
 
   serialize :restricted_visibility_levels # rubocop:disable Cop/ActiveRecordSerialize
   serialize :import_sources # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :disabled_oauth_sign_in_sources, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :domain_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :domain_denylist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :disabled_oauth_sign_in_sources, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :domain_allowlist, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :domain_denylist, Array # rubocop:disable Cop/ActiveRecordSerialize
 
   # See https://gitlab.com/gitlab-org/gitlab/-/issues/300916
-  serialize :asset_proxy_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
-  serialize :asset_proxy_whitelist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :asset_proxy_allowlist, Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :asset_proxy_whitelist, Array # rubocop:disable Cop/ActiveRecordSerialize
 
   cache_markdown_field :help_page_text
   cache_markdown_field :shared_runners_text, pipeline: :plain_markdown
@@ -444,10 +441,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :allowed_key_types, presence: true
 
-  validates :deletion_adjourned_period,
-    presence: true,
-    numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 90 }
-
   validates_each :restricted_visibility_levels do |record, attr, value|
     value&.each do |level|
       unless Gitlab::VisibilityLevel.options.value?(level)
@@ -529,17 +522,9 @@ class ApplicationSetting < ApplicationRecord
     if: ->(setting) { setting.external_auth_client_cert.present? }
 
   jsonb_accessor :ci_cd_settings,
-    ci_job_live_trace_enabled: [:boolean, { default: false }],
-    ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
-    ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }],
-    git_push_pipeline_limit: [:integer, { default: 4 }]
-
-  chronic_duration_attr :ci_delete_pipelines_in_seconds_limit_human_readable, :ci_delete_pipelines_in_seconds_limit
+    ci_job_live_trace_enabled: [:boolean, { default: false }]
 
   validate :validate_object_storage_for_live_trace_configuration, if: -> { ci_job_live_trace_enabled? }
-  validates :ci_partitions_size_limit, presence: true, numericality: { only_integer: true, greater_than: 0 }
-  validates :ci_delete_pipelines_in_seconds_limit, presence: true,
-    numericality: { only_integer: true, greater_than_or_equal_to: 1.day }
 
   validates :default_ci_config_path,
     format: { without: %r{(\.{2}|\A/)}, message: N_('cannot include leading slash or directory traversal.') },
@@ -658,8 +643,6 @@ class ApplicationSetting < ApplicationRecord
       :jobs_per_stage_page_size,
       :max_decompressed_archive_size,
       :max_export_size,
-      :max_github_response_size_limit,
-      :max_github_response_json_value_count,
       :max_import_remote_file_size,
       :max_import_size,
       :max_pages_custom_domains_per_project,
@@ -691,16 +674,14 @@ class ApplicationSetting < ApplicationRecord
       :users_api_limit_ssh_keys,
       :users_api_limit_ssh_key,
       :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key,
-      :git_push_pipeline_limit
+      :users_api_limit_gpg_key
   end
 
   attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
 
   jsonb_accessor :group_settings,
-    top_level_group_creation_enabled: [:boolean, { default: true }],
-    disable_invite_members: [:boolean, { default: false }]
+    top_level_group_creation_enabled: [:boolean, { default: true }]
 
   validates :group_settings,
     json_schema: { filename: "application_setting_group_settings" }
@@ -709,10 +690,6 @@ class ApplicationSetting < ApplicationRecord
     use_clickhouse_for_analytics: [:boolean, { default: false }]
 
   validates :clickhouse, json_schema: { filename: "application_setting_clickhouse" }
-
-  jsonb_accessor :response_limits,
-    max_github_response_size_limit: [:integer, { default: 8 }],
-    max_github_response_json_value_count: [:integer, { default: 250_000 }]
 
   jsonb_accessor :service_ping_settings,
     gitlab_environment_toolkit_instance: [:boolean, { default: false }],
@@ -725,8 +702,7 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }],
-    allow_contribution_mapping_to_admins: [:boolean, { default: false }],
-    allow_bypass_placeholder_confirmation: [:boolean, { default: false }]
+    allow_contribution_mapping_to_admins: [:boolean, { default: false }]
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
@@ -740,8 +716,7 @@ class ApplicationSetting < ApplicationRecord
     global_search_merge_requests_enabled: [:boolean, { default: true }],
     global_search_snippet_titles_enabled: [:boolean, { default: true }],
     global_search_users_enabled: [:boolean, { default: true }],
-    global_search_block_anonymous_searches_enabled: [:boolean, { default: false }],
-    anonymous_searches_allowed: [:boolean, { default: true }]
+    global_search_block_anonymous_searches_enabled: [:boolean, { default: false }]
 
   validates :search, json_schema: { filename: 'application_setting_search' }
 
@@ -752,8 +727,6 @@ class ApplicationSetting < ApplicationRecord
   validates :transactional_emails, json_schema: { filename: "application_setting_transactional_emails" }
 
   validates :rate_limits, json_schema: { filename: "application_setting_rate_limits" }
-
-  validates :response_limits, json_schema: { filename: "application_setting_response_limits" }
 
   validates :importers, json_schema: { filename: "application_setting_importers" }
 
@@ -1177,23 +1150,6 @@ class ApplicationSetting < ApplicationRecord
 
   def failed_login_attempts_unlock_period_in_minutes_column_exists?
     self.class.database.cached_column_exists?(:failed_login_attempts_unlock_period_in_minutes)
-  end
-
-  def ci_delete_pipelines_in_seconds_limit_human_readable_long
-    value = ci_delete_pipelines_in_seconds_limit
-    ChronicDuration.output(value, format: :long) if value
-  end
-
-  def allow_user_remember_me?
-    return false if session_expire_from_init_enabled?
-
-    remember_me_enabled?
-  end
-
-  # check the model first, as this will be false on most instances
-  # only check Redis / FF if setting is enabled
-  def session_expire_from_init_enabled?
-    session_expire_from_init? && Feature.enabled?(:session_expire_from_init, :instance)
   end
 
   private

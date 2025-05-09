@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failures,
+RSpec.describe 'Project > Settings > Packages and registries',
   feature_category: :container_registry do
   let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) { create(:project, namespace: user.namespace) }
@@ -272,13 +272,11 @@ RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failur
             click_button 'Edit'
           end
 
-          within_testid settings_block_id do
-            expect(page).to have_selector 'h2', text: 'Edit protection rule'
-            fill_in 'Protect container tags matching', with: 'v1.*'
-            select 'Maintainer', from: 'Minimum role allowed to push'
-            select 'Maintainer', from: 'Minimum role allowed to delete'
-            click_button 'Save changes'
-          end
+          expect(page).to have_selector 'h2', text: 'Edit protection rule'
+          fill_in 'Protect container tags matching', with: 'v1.*'
+          select 'Maintainer', from: 'Minimum role allowed to push'
+          select 'Maintainer', from: 'Minimum role allowed to delete'
+          click_button 'Save changes'
 
           settings_block = find_by_testid(settings_block_id)
           expect(page).not_to have_selector 'h2', text: 'Edit protection rule'

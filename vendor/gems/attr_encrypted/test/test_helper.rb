@@ -31,12 +31,7 @@ end
 require 'active_record'
 require 'digest/sha2'
 require 'sequel'
-
-if ActiveRecord.respond_to?(:deprecator)
-  ActiveRecord.deprecator.behavior = :raise
-else
-  ActiveSupport::Deprecation.behavior = :raise
-end
+ActiveSupport::Deprecation.behavior = :raise
 
 $:.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
 $:.unshift(File.dirname(__FILE__))

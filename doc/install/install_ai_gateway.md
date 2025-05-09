@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: AI-Powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Set up your self-hosted model GitLab AI gateway
@@ -40,7 +40,7 @@ The GitLab official Docker image is available:
   [View the release process for the self-hosted AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/release.md).
 
 Use the image tag that corresponds to your GitLab version.
-For example, if your GitLab version is `v17.9.0`, use the `self-hosted-v17.9.0-ee` tag.
+For example, if your GitLab version is `v17.9.0`, use the `self-hosted-17.9.0-ee` tag.
 Ensure that the image version matches your GitLab version to avoid compatibility issues.
 Newer features are available from nightly builds, but backwards compatibility is not guaranteed.
 

@@ -10,7 +10,7 @@ function getPersistedCoverage() {
 
 function getCoverage() {
   if (!window.__coverage__) {
-    console.warn(
+    throw new Error(
       'Coverage object is missing on the page. Did you install Istanbul babel plugin and enable Webpack?',
     );
   }

@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'active_support'
 require 'active_support/testing/time_helpers'
 require 'factory_bot'
 
@@ -69,11 +68,7 @@ RSpec.configure do |config|
 
     # Reset coverage persistence at the start of each test
     if Capybara::Session.instance_created? && QA::Runtime::Env.istanbul_coverage_enabled?
-      begin
-        Capybara.current_session.execute_script("window.__coveragePathsPersistence.reset()")
-      rescue StandardError => e
-        QA::Runtime::Logger.warn("Failed to reset coverage paths: #{e.message}")
-      end
+      Capybara.current_session.execute_script("window.__coveragePathsPersistence.reset()")
     end
 
     # Reset fabrication counters tracked in resource base
@@ -132,7 +127,6 @@ RSpec.configure do |config|
   end
 
   config.after(:suite) do |suite|
-    # Write all test created resources to JSON file
     QA::Tools::TestResourceDataProcessor.write_to_file(suite.reporter.failed_examples.any?)
 
     save_front_end_coverage_mapping(front_end_coverage_by_example) if QA::Runtime::Env.istanbul_coverage_enabled?
