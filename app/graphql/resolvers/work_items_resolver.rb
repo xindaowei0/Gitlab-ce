@@ -21,6 +21,10 @@ module Resolvers
     def resolve_with_lookahead(**args)
       return WorkItem.none if resource_parent.nil?
 
+      # Adding skip_type_authorization in the resolver while it is conditionally enabled.
+      # It can be moved to the field definition once the feature flag is removed
+      context.scoped_set!(:skip_type_authorization, [:read_work_item]) if skip_field_authorization?
+
       finder = choose_finder(args)
 
       Gitlab::Graphql::Loaders::IssuableLoader
@@ -64,6 +68,10 @@ module Resolvers
       strong_memoize(:resource_parent) do
         object.respond_to?(:sync) ? object.sync : object
       end
+    end
+
+    def skip_field_authorization?
+      Feature.enabled?(:skip_work_item_type_authorization, resource_parent&.root_ancestor, type: :gitlab_com_derisk)
     end
   end
 end
