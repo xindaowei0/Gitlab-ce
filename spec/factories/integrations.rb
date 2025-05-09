@@ -308,6 +308,11 @@ FactoryBot.define do
     active { true }
     instance { true }
     token { 'api-token' }
+    organization { association(:organization, :default) }
+
+    after(:build) do |integration|
+      integration.organization = nil unless integration.instance
+    end
   end
 
   factory :assembla_integration, class: 'Integrations::Assembla' do

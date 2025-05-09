@@ -53,21 +53,29 @@ RSpec.describe Integration, feature_category: :integrations do
     it { is_expected.to validate_presence_of(:type) }
     it { is_expected.to validate_exclusion_of(:type).in_array(described_class::BASE_CLASSES) }
 
-    where(:project_id, :group_id, :instance, :valid) do
-      1    | nil  | false  | true
-      nil  | 1    | false  | true
-      nil  | nil  | true   | true
-      nil  | nil  | false  | false
-      1    | 1    | false  | false
-      1    | nil  | false  | true
-      1    | nil  | true   | false
-      nil  | 1    | false  | true
-      nil  | 1    | true   | false
+    where(:project_id, :group_id, :instance, :organization_id, :valid) do
+      1    | nil  | false  | nil | true
+      nil  | 1    | false  | nil | true
+      nil  | nil  | true   | 1   | true
+      nil  | nil  | false  | nil | false
+      1    | 1    | false  | 1   | false
+      1    | nil  | false  | nil | true
+      1    | nil  | true   | nil | false
+      nil  | 1    | false  | nil | true
+      nil  | 1    | true   | 1   | false
     end
 
     with_them do
       it 'validates the integration' do
-        expect(build(:integration, project_id: project_id, group_id: group_id, instance: instance).valid?).to eq(valid)
+        expect(
+          build(
+            :integration,
+            project_id: project_id,
+            group_id: group_id,
+            instance: instance,
+            organization_id: organization_id
+          ).valid?
+        ).to eq(valid)
       end
     end
 
@@ -387,7 +395,9 @@ RSpec.describe Integration, feature_category: :integrations do
 
     context 'with all existing instances' do
       def integration_hash(type)
-        Integration.new(instance: true, type: type).to_database_hash
+        integration_hash = Integration.new(instance: true, type: type).to_database_hash
+        integration_hash[:organization_id] = create(:organization).id
+        integration_hash
       end
 
       before do
@@ -602,7 +612,7 @@ RSpec.describe Integration, feature_category: :integrations do
   end
 
   describe '.create_from_default_integrations' do
-    let!(:instance_integration) { create(:prometheus_integration, :instance, api_url: 'https://prometheus.instance.com/') }
+    let!(:instance_integration) { create(:prometheus_integration, :instance, api_url: 'https://prometheus.instance.com/', organization: create(:organization)) }
     let!(:instance_level_instance_specific_integration) { create(:beyond_identity_integration) }
 
     it 'creates integrations from default integrations' do
@@ -1468,7 +1478,7 @@ RSpec.describe Integration, feature_category: :integrations do
 
       it 'saves correctly using insert_all' do
         hash = record.to_database_hash
-        hash[:project_id] = project
+        hash[:project_id] = project.id
 
         expect do
           described_class.insert_all([hash])
@@ -1476,6 +1486,9 @@ RSpec.describe Integration, feature_category: :integrations do
 
         expect(described_class.last).not_to eq record
         expect(described_class.last).to have_attributes(properties: db_props)
+        expect(described_class.last.project_id).to eq(project.id)
+        expect(described_class.last.group_id).to be_nil
+        expect(described_class.last.organization_id).to be_nil
       end
     end
   end
