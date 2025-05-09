@@ -13,7 +13,7 @@ module Sidebars
 
         override :title
         def title
-          _('GPG keys')
+          _('GPG Keys')
         end
 
         override :sprite_icon

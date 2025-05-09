@@ -53,7 +53,7 @@ module UserSettings
       result = ::PersonalAccessTokens::CreateService.new(
         current_user: current_user,
         target_user: current_user,
-        organization_id: Current.organization.id,
+        organization_id: Current.organization&.id,
         params: personal_access_token_params,
         concatenate_errors: false
       ).execute
@@ -124,6 +124,8 @@ module UserSettings
 
     def set_index_vars
       @scopes = Gitlab::Auth.available_scopes_for(current_user)
+
+      @scopes = ::VirtualRegistries.filter_token_scopes(@scopes, current_user)
 
       @active_access_tokens, @active_access_tokens_size = active_access_tokens
     end
