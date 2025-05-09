@@ -356,8 +356,9 @@ RSpec.describe Gitlab::Gpg::Commit, feature_category: :source_code_management do
           gpg_key: nil,
           gpg_key_primary_keyid: GpgHelpers::User1.primary_keyid,
           gpg_key_user_name: nil,
-          gpg_key_user_email: user_email,
-          verification_status: 'verified_system'
+          gpg_key_user_email: nil,
+          verification_status: 'verified_system',
+          author_email: user_email
         )
       end
 
@@ -399,17 +400,17 @@ RSpec.describe Gitlab::Gpg::Commit, feature_category: :source_code_management do
       )
     end
 
-    context 'when signature is system verified and gpg_key_user_email is nil' do
+    context 'when signature is system verified and author_email is nil' do
       let(:signer) { :SIGNER_SYSTEM }
 
-      it 'update gpg_key_user_email with signature_data author_email' do
+      it 'update author_email with signature_data author_email' do
         signature
 
         stored_signature = CommitSignatures::GpgSignature.find_by_commit_sha(commit_sha)
-        stored_signature.update!(gpg_key_user_email: nil)
+        stored_signature.update!(author_email: nil)
 
         expect { described_class.new(commit).update_signature!(stored_signature) }.to(
-          change { signature.reload.gpg_key_user_email }.from(nil).to(user_email)
+          change { signature.reload.author_email }.from(nil).to(user_email)
         )
       end
 
@@ -418,14 +419,14 @@ RSpec.describe Gitlab::Gpg::Commit, feature_category: :source_code_management do
           stub_feature_flags(check_for_mailmapped_commit_emails: false)
         end
 
-        it 'does not update gpg_key_user_email with signature_data author_email' do
+        it 'does not update author_email with signature_data author_email' do
           signature
 
           stored_signature = CommitSignatures::GpgSignature.find_by_commit_sha(commit_sha)
-          stored_signature.update!(gpg_key_user_email: nil)
+          stored_signature.update!(author_email: nil)
 
           expect { described_class.new(commit).update_signature!(stored_signature) }.to(
-            not_change { signature.reload.gpg_key_user_email })
+            not_change { signature.reload.author_email })
         end
       end
     end

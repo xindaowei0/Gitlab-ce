@@ -57,10 +57,11 @@ module CommitSignature
   private
 
   def emails_for_verification
-    if x509?
-      x509_certificate.all_emails
-    else
-      signed_by_user&.verified_emails
-    end
+    # Use warning verified if new email is not verified to same user and not in cert
+    return User.find_by_any_email(author_email, confirmed: true).verified_emails & x509_certificate.all_emails if x509?
+
+    return User.find_by_any_email(author_email, confirmed: true).verified_emails if verified_system?
+
+    signed_by_user&.verified_emails
   end
 end

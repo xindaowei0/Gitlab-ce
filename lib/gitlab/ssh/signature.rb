@@ -49,11 +49,6 @@ module Gitlab
       end
 
       def user_id
-        if verification_status == :verified_system && Feature.enabled?(:check_for_mailmapped_commit_emails,
-          @commit.project)
-          return User.find_by_any_email(author_email)&.id
-        end
-
         signed_by_key&.user_id
       end
 

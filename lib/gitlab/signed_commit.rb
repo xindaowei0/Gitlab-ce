@@ -22,11 +22,12 @@ module Gitlab
 
       cached_signature = lazy_signature&.itself
 
-      # We need to update the cache if there is no user for a verified system commit.
-      # This is because of the introduction of mailmap. See https://gitlab.com/gitlab-org/gitlab/-/issues/425042#note_1997022896.
-      if cached_signature.present? && verified_system_user_missing?(cached_signature) && Feature.enabled?(
+      # We need to update the cache if there is no author_email for a verified system commit.
+      # For such commits, GitLab signs the commit directly, and since GitLab is not a user,
+      # user_id can be nil. Therefore, we use author_email for verification instead of user_id.
+      if cached_signature.present? && verified_system_author_email_missing?(cached_signature) && Feature.enabled?(
         :check_for_mailmapped_commit_emails, @commit.project)
-        return @signature = update_signature!(cached_signature)
+        return @signature = update_author_email!(cached_signature)
       end
 
       return @signature = cached_signature if cached_signature.present?
@@ -34,12 +35,23 @@ module Gitlab
       @signature = create_cached_signature!
     end
 
-    def verified_system_user_missing?(cached_signature)
-      cached_signature.verified_system? && cached_signature.user.nil? && author_email.present?
+    def verified_system_author_email_missing?(cached_signature)
+      ui_or_x509?(cached_signature) && cached_signature.author_email.nil? && author_email.present?
+    end
+
+    def ui_or_x509?(cached_signature)
+      cached_signature.verified_system? || cached_signature.x509?
     end
 
     def update_signature!(cached_signature)
       cached_signature.update!(attributes)
+      @signature = cached_signature
+    end
+
+    def update_author_email!(cached_signature)
+      return cached_signature if cached_signature.author_email
+
+      cached_signature.update!(author_email: author_email)
       @signature = cached_signature
     end
 

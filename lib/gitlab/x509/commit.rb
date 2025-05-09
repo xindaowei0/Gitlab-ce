@@ -22,7 +22,8 @@ module Gitlab
           commit_sha: @commit.sha,
           project: @commit.project,
           x509_certificate_id: signature.x509_certificate.id,
-          verification_status: signature.verification_status
+          verification_status: signature.verification_status,
+          author_email: author_email
         }
       end
     end

@@ -19,7 +19,9 @@ module Gitlab
           key_fingerprint_sha256: signature.key_fingerprint,
           user_id: signature.user_id,
           verification_status: signature.verification_status
-        }
+        }.tap do |attrs|
+          attrs[:author_email] = author_email if Feature.enabled?(:check_for_mailmapped_commit_emails, @commit.project)
+        end
       end
     end
   end

@@ -169,7 +169,10 @@ RSpec.describe CommitSignatures::GpgSignature do
       end
 
       context 'when commit author does not match the gpg_key author' do
-        let(:commit_author) { create(:user) }
+        let(:signature) do
+          create(:gpg_signature, commit_sha: commit_sha, gpg_key: gpg_key, project: project,
+            verification_status: verification_status, author_email: 'test@test.com')
+        end
 
         it 'returns unverified_author_email' do
           expect(signature.verification_status).to eq('unverified_author_email')
