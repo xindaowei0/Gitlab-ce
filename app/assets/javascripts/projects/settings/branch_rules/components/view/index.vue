@@ -254,7 +254,11 @@ export default {
       return this.showApprovers || this.showSquashSetting;
     },
     showSquashSetting() {
-      return !this.branch?.includes('*') && !this.isAllProtectedBranchesRule; // Squash settings are not available for wildcards or All protected branches
+      return (
+        this.glFeatures.branchRuleSquashSettings &&
+        !this.branch?.includes('*') &&
+        !this.isAllProtectedBranchesRule
+      ); // Squash settings are not available for wildcards or All protected branches
     },
     showEditSquashSetting() {
       return (

@@ -15,7 +15,6 @@
 
   .top-bar {
     @include job-log-top-bar;
-    @include translucent-glass-background;
 
     &.has-archived-block {
       top: calc(#{$calc-application-header-height} + 28px);
@@ -114,11 +113,11 @@
 
     .build-job {
       &.retried {
-        @apply gl-bg-subtle;
+        background-color: var(--gray-10, $gray-10);
       }
 
       &:hover {
-        @apply gl-bg-strong;
+        background-color: var(--gray-50, $gray-50);
       }
     }
   }
