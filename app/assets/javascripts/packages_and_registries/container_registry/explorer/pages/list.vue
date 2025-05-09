@@ -297,18 +297,20 @@ export default {
         :show-cleanup-policy-link="config.showCleanupPolicyLink"
       >
         <template #commands>
+          <gl-button
+            v-if="config.showContainerRegistrySettings"
+            v-gl-tooltip="$options.i18n.SETTINGS_TEXT"
+            icon="settings"
+            class="!gl-w-auto"
+            :href="config.settingsPath"
+            :aria-label="$options.i18n.SETTINGS_TEXT"
+          />
           <cli-commands
             v-if="showCommands"
             :docker-build-command="dockerBuildCommand"
             :docker-push-command="dockerPushCommand"
             :docker-login-command="dockerLoginCommand"
-          />
-          <gl-button
-            v-if="config.showContainerRegistrySettings"
-            v-gl-tooltip="$options.i18n.SETTINGS_TEXT"
-            icon="settings"
-            :href="config.settingsPath"
-            :aria-label="$options.i18n.SETTINGS_TEXT"
+            class="!gl-w-auto"
           />
         </template>
       </registry-header>
