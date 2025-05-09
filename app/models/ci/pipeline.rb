@@ -757,7 +757,7 @@ module Ci
     # rubocop: enable CodeReuse/ServiceClass
 
     def lazy_ref_commit
-      BatchLoader.for(ref).batch(key: project.id) do |refs, loader|
+      BatchLoader::GraphQL.for(ref).batch(key: project.id) do |refs, loader|
         next unless project.repository_exists?
 
         project.repository.list_commits_by_ref_name(refs).then do |commits|
@@ -836,7 +836,7 @@ module Ci
     end
 
     def number_of_warnings
-      BatchLoader.for(id).batch(default_value: 0) do |pipeline_ids, loader|
+      BatchLoader::GraphQL.for(id).batch(default_value: 0) do |pipeline_ids, loader|
         ::CommitStatus.where(commit_id: pipeline_ids)
           .latest
           .failed_but_allowed

@@ -47,7 +47,7 @@ module Gitlab
             private
 
             def fetch_local_content
-              BatchLoader.for([context.sha, location])
+              BatchLoader::GraphQL.for([context.sha, location])
                          .batch(key: context.project) do |locations, loader, args|
                 context.logger.instrument(:config_file_fetch_local_content) do
                   args[:key].repository.blobs_at(locations).each do |blob|

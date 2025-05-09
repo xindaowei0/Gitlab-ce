@@ -123,7 +123,7 @@ class Commit
     end
 
     def lazy(container, oid)
-      BatchLoader.for({ container: container, oid: oid }).batch do |items, loader|
+      BatchLoader::GraphQL.for({ container: container, oid: oid }).batch do |items, loader|
         items_by_container = items.group_by { |i| i[:container] }
 
         items_by_container.each do |container, commit_ids|
@@ -298,7 +298,7 @@ class Commit
   end
 
   def lazy_author
-    BatchLoader.for(author_email&.downcase).batch do |emails, loader|
+    BatchLoader::GraphQL.for(author_email&.downcase).batch do |emails, loader|
       users = User.by_any_email(emails, confirmed: true).includes(:emails)
 
       emails.each do |email|

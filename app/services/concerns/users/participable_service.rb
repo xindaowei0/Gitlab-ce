@@ -114,7 +114,7 @@ module Users
     end
 
     def lazy_user_availability(user)
-      BatchLoader.for(user.id).batch do |user_ids, loader|
+      BatchLoader::GraphQL.for(user.id).batch do |user_ids, loader|
         user_ids.each_slice(1_000) do |sliced_user_ids|
           UserStatus
             .select(:user_id, :availability)

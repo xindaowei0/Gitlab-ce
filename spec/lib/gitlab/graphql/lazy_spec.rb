@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::Graphql::Lazy do
   def load(key)
-    BatchLoader.for(key).batch do |keys, loader|
+    BatchLoader::GraphQL.for(key).batch do |keys, loader|
       keys.each { |x| loader.call(x, x * x) }
     end
   end

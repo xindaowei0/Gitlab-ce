@@ -40,7 +40,7 @@ module DesignManagement
     alias_method :eql?, :==
 
     def self.lazy_find(id)
-      BatchLoader.for(id).batch do |ids, callback|
+      BatchLoader::GraphQL.for(id).batch do |ids, callback|
         find(ids).each do |record|
           callback.call(record.id, record)
         end

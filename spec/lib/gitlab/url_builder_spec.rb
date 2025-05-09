@@ -263,7 +263,7 @@ RSpec.describe Gitlab::UrlBuilder do
     context 'when passing a batch loaded model' do
       let(:project) { build_stubbed(:project) }
       let(:object) do
-        BatchLoader.for(:project).batch do |batch, loader|
+        BatchLoader::GraphQL.for(:project).batch do |batch, loader|
           batch.each { |_| loader.call(:project, project) }
         end
       end

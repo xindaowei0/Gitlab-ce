@@ -91,7 +91,7 @@ module Gitlab
         path = [ref, blob_path]
         missing_blob = { binary_path: blob_path }
 
-        BatchLoader.for(path).batch(default_value: missing_blob) do |refs, loader|
+        BatchLoader::GraphQL.for(path).batch(default_value: missing_blob) do |refs, loader|
           Gitlab::Git::Blob.batch(repository, refs, blob_size_limit: 1024).each do |blob|
             # if the blob couldn't be fetched for some reason,
             # show at least the blob path

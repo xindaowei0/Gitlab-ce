@@ -79,7 +79,7 @@ class AuditEvent < ApplicationRecord
   end
 
   def lazy_author
-    BatchLoader.for(author_id).batch do |author_ids, loader|
+    BatchLoader::GraphQL.for(author_id).batch do |author_ids, loader|
       User.select(:id, :name, :username, :email).where(id: author_ids).find_each do |user|
         loader.call(user.id, user)
       end

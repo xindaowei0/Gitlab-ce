@@ -30,7 +30,7 @@ module Subscribable
   def lazy_subscription(user, project = nil)
     return unless user
 
-    BatchLoader.for(id: id, subscribable_type: subscribable_type, project_id: project&.id).batch do |items, loader|
+    BatchLoader::GraphQL.for(id: id, subscribable_type: subscribable_type, project_id: project&.id).batch do |items, loader|
       values = items.each_with_object({ ids: Set.new, subscribable_types: Set.new, project_ids: Set.new }) do |item, result|
         result[:ids] << item[:id]
         result[:subscribable_types] << item[:subscribable_type]

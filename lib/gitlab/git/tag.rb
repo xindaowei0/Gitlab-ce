@@ -16,7 +16,7 @@ module Gitlab
 
       class << self
         def get_message(repository, tag_id)
-          BatchLoader.for(tag_id).batch(key: repository) do |tag_ids, loader, args|
+          BatchLoader::GraphQL.for(tag_id).batch(key: repository) do |tag_ids, loader, args|
             get_messages(args[:key], tag_ids).each do |tag_id, message|
               loader.call(tag_id, message)
             end
@@ -28,7 +28,7 @@ module Gitlab
         end
 
         def extract_signature_lazily(repository, tag_id)
-          BatchLoader.for(tag_id).batch(key: repository) do |tag_ids, loader, args|
+          BatchLoader::GraphQL.for(tag_id).batch(key: repository) do |tag_ids, loader, args|
             batch_signature_extraction(args[:key], tag_ids).each do |tag_id, signature_data|
               loader.call(tag_id, signature_data)
             end

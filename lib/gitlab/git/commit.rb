@@ -195,7 +195,7 @@ module Gitlab
         end
 
         def extract_signature_lazily(repository, commit_id)
-          BatchLoader.for(commit_id).batch(key: repository) do |commit_ids, loader, args|
+          BatchLoader::GraphQL.for(commit_id).batch(key: repository) do |commit_ids, loader, args|
             batch_signature_extraction(args[:key], commit_ids).each do |commit_id, signature_data|
               loader.call(commit_id, signature_data)
             end
@@ -207,7 +207,7 @@ module Gitlab
         end
 
         def get_message(repository, commit_id)
-          BatchLoader.for(commit_id).batch(key: repository) do |commit_ids, loader, args|
+          BatchLoader::GraphQL.for(commit_id).batch(key: repository) do |commit_ids, loader, args|
             get_messages(args[:key], commit_ids).each do |commit_id, message|
               loader.call(commit_id, message)
             end

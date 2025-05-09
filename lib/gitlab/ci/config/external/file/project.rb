@@ -71,7 +71,7 @@ module Gitlab
               # Although we use `where_full_path_in`, this BatchLoader does not reduce the number of queries to 1.
               # That's because we use it in the `can_access_local_content?` and `sha` BatchLoaders
               # as the `for` parameter. And this loads the project immediately.
-              BatchLoader.for(project_name)
+              BatchLoader::GraphQL.for(project_name)
                          .batch do |project_names, loader|
                 ::Project.where_full_path_in(project_names.uniq).each do |project|
                   # We are using the same downcase in the `initialize` method.
@@ -86,7 +86,7 @@ module Gitlab
               # We are force-loading the project with the `itself` method
               # because the `project` variable can be a `BatchLoader` object and we should not
               # pass a `BatchLoader` object in the `for` method to prevent unwanted behaviors.
-              BatchLoader.for(project.itself)
+              BatchLoader::GraphQL.for(project.itself)
                          .batch(key: context.user) do |projects, loader, args|
                 projects.uniq.each do |project|
                   context.logger.instrument(:config_file_project_validate_access) do
@@ -104,7 +104,7 @@ module Gitlab
               return if project.nil?
 
               # with `itself`, we are force-loading the project
-              BatchLoader.for([project.itself, ref_name])
+              BatchLoader::GraphQL.for([project.itself, ref_name])
                          .batch do |project_ref_pairs, loader|
                 project_ref_pairs.uniq.each do |project, ref_name|
                   loader.call([project, ref_name], project.commit(ref_name).try(:sha))
@@ -113,7 +113,7 @@ module Gitlab
             end
 
             def fetch_local_content
-              BatchLoader.for([sha.to_s, location])
+              BatchLoader::GraphQL.for([sha.to_s, location])
                          .batch(key: project) do |locations, loader, args|
                 context.logger.instrument(:config_file_fetch_project_content) do
                   args[:key].repository.blobs_at(locations).each do |blob|

@@ -74,7 +74,7 @@ module Gitlab
     end
 
     def lazy_signature
-      BatchLoader.for(@commit.sha).batch do |shas, loader|
+      BatchLoader::GraphQL.for(@commit.sha).batch do |shas, loader|
         signature_class.by_commit_sha(shas).each do |signature|
           loader.call(signature.commit_sha, signature)
         end

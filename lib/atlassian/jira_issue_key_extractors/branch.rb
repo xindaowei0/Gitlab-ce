@@ -16,7 +16,7 @@ module Atlassian
       # Use BatchLoader to load this data without N+1 queries when serializing multiple branches
       # in `Atlassian::JiraConnect::Serializers::BranchEntity`.
       def issue_keys
-        BatchLoader.for(branch_name).batch do |branch_names, loader|
+        BatchLoader::GraphQL.for(branch_name).batch do |branch_names, loader|
           merge_requests = MergeRequest
             .select(:description, :source_branch, :title)
             .from_project(project)

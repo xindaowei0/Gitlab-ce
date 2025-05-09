@@ -30,7 +30,7 @@ class List < ApplicationRecord
   def preferences_for(user)
     return preferences.build unless user
 
-    BatchLoader.for(list_id: id, user_id: user.id).batch(default_value: preferences.build(user: user)) do |items, loader|
+    BatchLoader::GraphQL.for(list_id: id, user_id: user.id).batch(default_value: preferences.build(user: user)) do |items, loader|
       list_ids = items.map { |i| i[:list_id] }
       user_ids = items.map { |i| i[:user_id] }
 

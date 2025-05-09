@@ -16,7 +16,7 @@ RSpec.describe Gitlab::Utils::BatchLoader, feature_category: :shared do
   let(:test_module) do
     Module.new do
       def self.lazy_method(id)
-        BatchLoader.for(id).batch(key: :my_batch_name) do |ids, loader|
+        BatchLoader::GraphQL.for(id).batch(key: :my_batch_name) do |ids, loader|
           stubbed_loader.load_lazy_method(ids)
 
           ids.each { |id| loader.call(id, id) }
@@ -24,7 +24,7 @@ RSpec.describe Gitlab::Utils::BatchLoader, feature_category: :shared do
       end
 
       def self.lazy_method_same_batch_key(id)
-        BatchLoader.for(id).batch(key: :my_batch_name) do |ids, loader|
+        BatchLoader::GraphQL.for(id).batch(key: :my_batch_name) do |ids, loader|
           stubbed_loader.load_lazy_method_same_batch_key(ids)
 
           ids.each { |id| loader.call(id, id) }
@@ -32,7 +32,7 @@ RSpec.describe Gitlab::Utils::BatchLoader, feature_category: :shared do
       end
 
       def self.lazy_method_other_batch_key(id)
-        BatchLoader.for(id).batch(key: :other_batch_name) do |ids, loader|
+        BatchLoader::GraphQL.for(id).batch(key: :other_batch_name) do |ids, loader|
           stubbed_loader.load_lazy_method_other_batch_key(ids)
 
           ids.each { |id| loader.call(id, id) }

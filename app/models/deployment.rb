@@ -184,7 +184,7 @@ class Deployment < ApplicationRecord
     return none unless env.latest_finished_jobs.present?
 
     # this batch loads a collection of deployments associated to `latest_finished_jobs` per `environment`
-    BatchLoader.for(env).batch(key: :latest_finished_jobs, default_value: none) do |environments, loader|
+    BatchLoader::GraphQL.for(env).batch(key: :latest_finished_jobs, default_value: none) do |environments, loader|
       job_ids = []
       environments_hash = {}
 

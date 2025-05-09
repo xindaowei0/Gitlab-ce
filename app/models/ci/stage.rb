@@ -175,7 +175,7 @@ module Ci
     end
 
     def number_of_warnings
-      BatchLoader.for(id).batch(default_value: 0) do |stage_ids, loader|
+      BatchLoader::GraphQL.for(id).batch(default_value: 0) do |stage_ids, loader|
         ::CommitStatus.where(stage_id: stage_ids)
           .latest
           .failed_but_allowed

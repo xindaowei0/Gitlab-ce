@@ -58,7 +58,7 @@ class Discussion
   end
 
   def self.lazy_find(discussion_id)
-    BatchLoader.for(discussion_id).batch do |discussion_ids, loader|
+    BatchLoader::GraphQL.for(discussion_id).batch do |discussion_ids, loader|
       results = model_class.where(discussion_id: discussion_ids).fresh.to_a.group_by(&:discussion_id)
       results.each do |discussion_id, notes|
         next if notes.empty?

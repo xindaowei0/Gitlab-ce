@@ -2417,7 +2417,7 @@ class Project < ApplicationRecord
   def open_issues_count(current_user = nil)
     return Projects::OpenIssuesCountService.new(self, current_user).count unless current_user.nil?
 
-    BatchLoader.for(self).batch do |projects, loader|
+    BatchLoader::GraphQL.for(self).batch do |projects, loader|
       issues_count_per_project = ::Projects::BatchOpenIssuesCountService.new(projects).refresh_cache_and_retrieve_data
 
       issues_count_per_project.each do |project, count|
@@ -2429,7 +2429,7 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def open_merge_requests_count(_current_user = nil)
-    BatchLoader.for(self).batch do |projects, loader|
+    BatchLoader::GraphQL.for(self).batch do |projects, loader|
       ::Projects::BatchOpenMergeRequestsCountService.new(projects)
         .refresh_cache_and_retrieve_data
         .each { |project, count| loader.call(project, count) }
@@ -2863,7 +2863,7 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def forks_count
-    BatchLoader.for(self).batch do |projects, loader|
+    BatchLoader::GraphQL.for(self).batch do |projects, loader|
       fork_count_per_project = ::Projects::BatchForksCountService.new(projects).refresh_cache_and_retrieve_data
 
       fork_count_per_project.each do |project, count|
@@ -3155,7 +3155,7 @@ class Project < ApplicationRecord
     # This code path has caused N+1s in the past, since environments are only indirectly
     # associated to builds and pipelines; see https://gitlab.com/gitlab-org/gitlab/-/issues/326445
     # We therefore batch-load them to prevent dormant N+1s until we found a proper solution.
-    BatchLoader.for(name).batch(key: id) do |names, loader, args|
+    BatchLoader::GraphQL.for(name).batch(key: id) do |names, loader, args|
       Environment.where(name: names, project: args[:key]).find_each do |environment|
         loader.call(environment.name, environment)
       end

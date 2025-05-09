@@ -47,7 +47,7 @@ class CommitCollection
     )
 
     emails.map do |email|
-      BatchLoader.for(email.downcase).batch(default_value: []) do |committer_emails, loader|
+      BatchLoader::GraphQL.for(email.downcase).batch(default_value: []) do |committer_emails, loader|
         User.by_any_email(committer_emails).each do |user|
           loader.call(user.email) { |memo| memo << user }
         end
