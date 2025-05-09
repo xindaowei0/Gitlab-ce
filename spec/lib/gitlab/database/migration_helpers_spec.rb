@@ -2590,19 +2590,20 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
   describe '#feature_flag_enabled?' do
     let(:feature_flag_name) { 'test_feature_flag' }
-
-    context 'when feature flag is enabled' do
-      let(:result) { instance_double(PG::Result, ntuples: 1) }
-
-      it 'returns true' do
-        expected_sql = <<~SQL.squish
+    let(:expected_sql) do
+      <<~SQL.squish
           SELECT 1
           FROM feature_gates
           WHERE feature_key = '#{feature_flag_name}'
           AND value = 'true'
           LIMIT 1;
-        SQL
+      SQL
+    end
 
+    context 'when feature flag is enabled' do
+      let(:result) { instance_double(PG::Result, ntuples: 1) }
+
+      it 'returns true' do
         expect(model).to receive(:execute).with(expected_sql.strip).and_return(result)
         expect(model.feature_flag_enabled?(feature_flag_name)).to be true
       end
@@ -2612,16 +2613,39 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
       let(:result) { instance_double(PG::Result, ntuples: 0) }
 
       it 'returns false' do
-        expected_sql = <<~SQL.squish
+        expect(model).to receive(:execute).with(expected_sql.strip).and_return(result)
+        expect(model.feature_flag_enabled?(feature_flag_name)).to be false
+      end
+    end
+  end
+
+  describe '#feature_flag_disabled?' do
+    let(:feature_flag_name) { 'test_feature_flag' }
+    let(:expected_sql) do
+      <<~SQL.squish
           SELECT 1
           FROM feature_gates
           WHERE feature_key = '#{feature_flag_name}'
-          AND value = 'true'
+          AND value = 'false'
           LIMIT 1;
-        SQL
+      SQL
+    end
 
+    context 'when feature flag is disabled' do
+      let(:result) { instance_double(PG::Result, ntuples: 1) }
+
+      it 'returns true' do
         expect(model).to receive(:execute).with(expected_sql.strip).and_return(result)
-        expect(model.feature_flag_enabled?(feature_flag_name)).to be false
+        expect(model.feature_flag_disabled?(feature_flag_name)).to be true
+      end
+    end
+
+    context 'when feature flag is enabled' do
+      let(:result) { instance_double(PG::Result, ntuples: 0) }
+
+      it 'returns false' do
+        expect(model).to receive(:execute).with(expected_sql.strip).and_return(result)
+        expect(model.feature_flag_disabled?(feature_flag_name)).to be false
       end
     end
   end

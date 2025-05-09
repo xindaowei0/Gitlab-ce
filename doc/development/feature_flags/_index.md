@@ -452,7 +452,7 @@ deleting feature flags.
 To migrate an `ops` feature flag to an application setting:
 
 1. In application settings, create or identify an existing `JSONB` column to store the setting.
-1. Write a migration to backfill the column. Avoid using `Feature.enabled?` in the migration. Use the `feature_flag_enabled?` migration helper method.
+1. Write a migration to backfill the column. Only update the column if the feature flag setting is different from the column default. Avoid using `Feature.enabled?` in the migration. Use the `feature_flag_enabled?` or `feature_flag_disabled?` migration helper methods to check if the flag is set to `true` or `false`.
 1. Optional. In application settings, update the documentation for the setting.
 1. In the **Admin** area, create a setting to enable or disable the feature.
 1. Replace the feature flag everywhere with the application setting.
