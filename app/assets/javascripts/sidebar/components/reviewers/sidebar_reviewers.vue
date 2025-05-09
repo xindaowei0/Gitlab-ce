@@ -135,6 +135,9 @@ export default {
       const { username } = this.store?.currentUser || {};
       return this.reviewers.some((reviewer) => reviewer.username === username) || false;
     },
+    canRequestDuoCodeReview() {
+      return this.store?.currentUser.can_request_duo_code_review || false;
+    },
   },
   watch: {
     isReviewer: {
@@ -245,6 +248,7 @@ export default {
       :users="reviewers"
       :editable="canUpdate"
       :issuable-type="issuableType"
+      :can-request-duo-code-review="canRequestDuoCodeReview"
       class="gl-pt-2"
       @request-review="requestReview"
       @assign-self="reviewBySelf"

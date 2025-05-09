@@ -2,6 +2,7 @@
 import { GlButton, GlTooltipDirective, GlIcon, GlAnimatedLoaderIcon } from '@gitlab/ui';
 import { TYPE_ISSUE } from '~/issues/constants';
 import { __, sprintf, s__ } from '~/locale';
+import { VARIANT_DANGER, createAlert } from '~/alert';
 import ReviewerAvatarLink from './reviewer_avatar_link.vue';
 
 const LOADING_STATE = 'loading';
@@ -74,6 +75,10 @@ export default {
       required: true,
       default: false,
     },
+    canRequestDuoCodeReview: {
+      type: Boolean,
+      required: true,
+    },
   },
   data() {
     return {
@@ -121,7 +126,18 @@ export default {
     toggleShowLess() {
       this.showLess = !this.showLess;
     },
-    reRequestReview(userId) {
+    reRequestReview(user) {
+      if (user.type === 'DUO_CODE_REVIEW_BOT' && !this.canRequestDuoCodeReview) {
+        createAlert({
+          message: s__(
+            "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access.",
+          ),
+          variant: VARIANT_DANGER,
+        });
+        return;
+      }
+      const userId = user.id;
+
       this.loadingStates[userId] = LOADING_STATE;
       this.$emit('request-review', { userId, callback: this.requestReviewComplete });
     },
@@ -208,7 +224,7 @@ export default {
         icon="redo"
         variant="link"
         data-testid="re-request-button"
-        @click="reRequestReview(user.id)"
+        @click="reRequestReview(user)"
       />
       <span
         v-gl-tooltip.top.viewport

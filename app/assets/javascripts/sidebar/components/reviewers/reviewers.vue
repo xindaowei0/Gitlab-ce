@@ -32,6 +32,10 @@ export default {
       required: false,
       default: TYPE_ISSUE,
     },
+    canRequestDuoCodeReview: {
+      type: Boolean,
+      required: true,
+    },
   },
   computed: {
     hasNoUsers() {
@@ -83,6 +87,7 @@ export default {
       <uncollapsed-reviewer-list
         v-else
         :can-rerequest="editable"
+        :can-request-duo-code-review="canRequestDuoCodeReview"
         :users="sortedReviewers"
         :root-path="rootPath"
         :issuable-type="issuableType"
