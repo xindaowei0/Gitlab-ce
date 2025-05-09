@@ -6,7 +6,7 @@ RSpec.describe Gitlab::Metrics::Samplers::ConcurrencyLimitSampler, :clean_gitlab
   feature_category: :scalability do
   include ExclusiveLeaseHelpers
   let(:workers_with_limits) { [Import::ReassignPlaceholderUserRecordsWorker] * 5 }
-  let(:lease_key) { 'gitlab/metrics/samplers/concurrency_limit_sampler' }
+  let(:lease_key) { "gitlab/metrics/samplers/concurrency_limit_sampler" }
   let(:sampler) { described_class.new }
 
   subject(:sample) { sampler.sample }
@@ -22,7 +22,7 @@ RSpec.describe Gitlab::Metrics::Samplers::ConcurrencyLimitSampler, :clean_gitlab
       before do
         allow(Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap)
           .to receive(:workers).and_return(workers_with_limits)
-        allow(sampler.exclusive_lease).to receive(:exists?).and_return(true, false) # run sample once
+        stub_const("#{described_class}::REPORT_METRICS_TIMES", 1)
       end
 
       it 'fetches data for each worker and sets gauge' do
@@ -75,10 +75,10 @@ RSpec.describe Gitlab::Metrics::Samplers::ConcurrencyLimitSampler, :clean_gitlab
         sample
       end
 
-      context 'when lease exists for more than 1 cycle' do
+      context 'when reporting metrics more than once in the lease cycle' do
         before do
+          stub_const("#{described_class}::REPORT_METRICS_TIMES", 3)
           stub_exclusive_lease(lease_key, timeout: described_class::LEASE_TIMEOUT)
-          allow(sampler.exclusive_lease).to receive(:exists?).and_return(true, true, true, false)
         end
 
         it 'report metrics while lease exists and afterwards reset the metrics' do

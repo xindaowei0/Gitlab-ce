@@ -12,6 +12,8 @@ module Gitlab
         # - After writing metrics, we sleep for 30s until lease expires before resetting the metrics to 0.
         DEFAULT_SAMPLING_INTERVAL_SECONDS = 30
         LEASE_TIMEOUT = 300
+        # how many times we're reporting metrics during each lease cycle
+        REPORT_METRICS_TIMES = (LEASE_TIMEOUT / DEFAULT_SAMPLING_INTERVAL_SECONDS).to_i
 
         # The sleep ensures that:
         # 1. Process A runs sampler and takes the lease
@@ -29,7 +31,7 @@ module Gitlab
           try_obtain_lease do
             # Keep reporting the metrics while the lease is valid
             # to ensure we have continuous data
-            while exclusive_lease.exists?
+            REPORT_METRICS_TIMES.times do
               report_metrics
               Kernel.sleep(DEFAULT_SAMPLING_INTERVAL_SECONDS)
             end
