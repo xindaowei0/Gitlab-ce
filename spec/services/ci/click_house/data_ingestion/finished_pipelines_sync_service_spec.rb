@@ -35,6 +35,8 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
 
   let_it_be(:pipeline5) { create(:ci_pipeline, :pending, project: project1, ref: 'feature/b') }
 
+  let_it_be(:pipeline_with_name) { create(:ci_pipeline, :success, name: 'name', finished_at: 1.week.ago) }
+
   before_all do
     create_sync_events(*Ci::Pipeline.finished.order(id: :desc))
   end
@@ -230,6 +232,22 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
     end
   end
 
+  context 'with name attribute' do
+    context 'when pipeline metadata has name value' do
+      it 'exports name column' do
+        execute
+        expect(ci_finished_pipelines.find { |p| p[:id] == pipeline_with_name.id }[:name]).to eq('name')
+      end
+    end
+
+    context 'when pipeline metadata has nil in name' do
+      it 'saves default empty string' do
+        execute
+        expect(ci_finished_pipelines.find { |p| p[:id] == pipeline1.id }[:name]).to eq('')
+      end
+    end
+  end
+
   def create_sync_events(*pipelines)
     pipelines.each do |pipeline|
       Ci::FinishedPipelineChSyncEvent.new(
@@ -264,7 +282,8 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
       status: pipeline.status || '',
       source: pipeline.source || '',
       ref: pipeline.ref || '',
-      date: pipeline.finished_at.beginning_of_month
+      date: pipeline.finished_at.beginning_of_month,
+      name: pipeline.name || ''
     }
   end
 
