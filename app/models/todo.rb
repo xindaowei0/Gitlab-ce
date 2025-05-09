@@ -362,10 +362,6 @@ class Todo < ApplicationRecord
     target_type == Key.name
   end
 
-  def for_duo_access_granted?
-    [DUO_PRO_ACCESS_GRANTED, DUO_ENTERPRISE_ACCESS_GRANTED, DUO_CORE_ACCESS_GRANTED].include?(action)
-  end
-
   def parentless_type?
     PARENTLESS_ACTION_TYPES.include?(action)
   end
@@ -395,8 +391,6 @@ class Todo < ApplicationRecord
 
   def target_url
     return if target.nil?
-
-    return build_duo_getting_started_url if for_duo_access_granted?
 
     case target
     when WorkItem
@@ -431,10 +425,6 @@ class Todo < ApplicationRecord
   end
 
   private
-
-  def build_duo_getting_started_url
-    ::Gitlab::Routing.url_helpers.help_page_path('user/get_started/getting_started_gitlab_duo.md')
-  end
 
   def build_work_item_target_url
     ::Gitlab::UrlBuilder.build(
