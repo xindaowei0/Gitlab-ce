@@ -20,10 +20,11 @@ import (
 )
 
 const (
-	Timeout             = 60 * time.Second  // Timeout is the duration to transition to half-open when open
-	Interval            = 180 * time.Second // Interval is the duration to clear consecutive failures (and other gobreaker.Counts) when closed
-	MaxRequests         = 1                 // MaxRequests is the number of failed requests to open the circuit breaker when half-open
-	ConsecutiveFailures = 5                 // ConsecutiveFailures is the number of consecutive failures to open the circuit breaker when closed
+	Timeout                    = 60 * time.Second  // Timeout is the duration to transition to half-open when open
+	Interval                   = 180 * time.Second // Interval is the duration to clear consecutive failures (and other gobreaker.Counts) when closed
+	MaxRequests                = 1                 // MaxRequests is the number of failed requests to open the circuit breaker when half-open
+	ConsecutiveFailures        = 5                 // ConsecutiveFailures is the number of consecutive failures to open the circuit breaker when closed
+	enableCircuitBreakerHeader = "Enable-Workhorse-Circuit-Breaker"
 )
 
 type roundTripper struct {
@@ -62,10 +63,17 @@ func (r roundTripper) RoundTrip(req *http.Request) (res *http.Response, err erro
 			return nil, roundTripErr
 		}
 
+		body, err := io.ReadAll(roundTripRes.Body)
+		if err != nil {
+			return nil, err
+		}
+
 		err = roundTripRes.Body.Close()
 		if err != nil {
 			return nil, err
 		}
+
+		roundTripRes.Body = io.NopCloser(bytes.NewBuffer(body))
 
 		return roundTripRes, responseToError(roundTripRes)
 	})
@@ -141,7 +149,7 @@ func getRedisKey(req *http.Request) (string, error) {
 
 // If there was a Too Many Requests error in the http response, return an error to be passed into IsSuccessful()
 func responseToError(res *http.Response) error {
-	if res.StatusCode != http.StatusTooManyRequests {
+	if res.Header.Get(enableCircuitBreakerHeader) != "true" || res.StatusCode != http.StatusTooManyRequests {
 		return nil
 	}
 

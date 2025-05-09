@@ -43,22 +43,23 @@ var (
 
 type upstream struct {
 	config.Config
-	URLPrefix             urlprefix.Prefix
-	Routes                []routeEntry
-	RoundTripper          http.RoundTripper
-	CableRoundTripper     http.RoundTripper
-	APIClient             *apipkg.API
-	geoProxyBackend       *url.URL
-	geoProxyExtraData     string
-	geoLocalRoutes        []routeEntry
-	geoProxyCableRoute    routeEntry
-	geoProxyRoute         routeEntry
-	geoProxyPollSleep     func(time.Duration)
-	geoPollerDone         chan struct{}
-	accessLogger          *logrus.Logger
-	enableGeoProxyFeature bool
-	mu                    sync.RWMutex
-	watchKeyHandler       builds.WatchKeyHandler
+	URLPrefix                  urlprefix.Prefix
+	Routes                     []routeEntry
+	RoundTripper               http.RoundTripper
+	RoundTripperCircuitBreaker http.RoundTripper
+	CableRoundTripper          http.RoundTripper
+	APIClient                  *apipkg.API
+	geoProxyBackend            *url.URL
+	geoProxyExtraData          string
+	geoLocalRoutes             []routeEntry
+	geoProxyCableRoute         routeEntry
+	geoProxyRoute              routeEntry
+	geoProxyPollSleep          func(time.Duration)
+	geoPollerDone              chan struct{}
+	accessLogger               *logrus.Logger
+	enableGeoProxyFeature      bool
+	mu                         sync.RWMutex
+	watchKeyHandler            builds.WatchKeyHandler
 }
 
 // NewUpstream creates a new HTTP handler for handling upstream requests based on the provided configuration.
