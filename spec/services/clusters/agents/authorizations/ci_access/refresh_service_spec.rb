@@ -92,6 +92,19 @@ RSpec.describe Clusters::Agents::Authorizations::CiAccess::RefreshService, featu
                                                       'protected_branches_only' => 'true' })
       end
 
+      context 'when the organization authorization application setting is enabled' do
+        let(:project) { create(:project, namespace: create(:group)) }
+
+        before do
+          stub_application_setting(organization_cluster_agent_authorization_enabled: true)
+        end
+
+        it 'allows authorizing groups outside of the configuration project hierarchy' do
+          expect(subject).to be_truthy
+          expect(agent.ci_access_authorized_groups).to contain_exactly(added_group, modified_group)
+        end
+      end
+
       context 'config contains too many groups' do
         before do
           stub_const("#{described_class}::AUTHORIZED_ENTITY_LIMIT", 1)
@@ -128,6 +141,19 @@ RSpec.describe Clusters::Agents::Authorizations::CiAccess::RefreshService, featu
         it 'creates an authorization record for the project' do
           expect(subject).to be_truthy
           expect(agent.ci_access_authorized_projects).to contain_exactly(added_project)
+        end
+      end
+
+      context 'when the organization authorization application setting is enabled' do
+        let(:project) { create(:project, namespace: create(:group)) }
+
+        before do
+          stub_application_setting(organization_cluster_agent_authorization_enabled: true)
+        end
+
+        it 'allows authorizing groups outside of the configuration project hierarchy' do
+          expect(subject).to be_truthy
+          expect(agent.ci_access_authorized_groups).to contain_exactly(added_group, modified_group)
         end
       end
 
