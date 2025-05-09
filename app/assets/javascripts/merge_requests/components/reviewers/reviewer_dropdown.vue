@@ -171,16 +171,13 @@ export default {
       });
 
       if (!search) {
-        const eligibleReviewers = toUsernames(users);
-        const unselectedEligibleReviewers = difference(
-          eligibleReviewers,
-          this.currentSelectedReviewers,
-        );
+        const theseUsers = toUsernames(users);
+        const newOptions = difference(theseUsers, this.currentSelectedReviewers);
 
         setReviewersForList({
           issuableId: this.issuableId,
           listId: this.uniqueId,
-          reviewers: unselectedEligibleReviewers,
+          reviewers: newOptions,
         });
       }
 
