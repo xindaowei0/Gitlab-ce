@@ -51,23 +51,40 @@ export default {
   },
   mounted() {
     this.$root.$on('bv::tooltip::show', this.onTooltipShow);
+    this.$root.$on('bv::tooltip::hide', this.onTooltipHide);
   },
   beforeUnmount() {
     this.$root.$off('bv::tooltip::show', this.onTooltipShow);
+    this.$root.$off('bv::tooltip::hide', this.onTooltipHide);
   },
   methods: {
     toggle() {
+      this.$root.$emit('bv::hide::tooltip');
+
       this.track(this.isTypeExpand ? 'nav_show' : 'nav_hide', {
         label: 'nav_toggle',
         property: 'nav_sidebar',
       });
+
+      const { activeElement } = document;
+
       toggleSuperSidebarCollapsed(!this.isTypeExpand, true);
-      this.focusOtherToggle();
+
+      if (!this.isTypeExpand) {
+        this.focusOtherToggle();
+      } else {
+        this.$nextTick(() => {
+          if (this.$el === document.activeElement && activeElement !== this.$el) {
+            activeElement.focus();
+          }
+        });
+      }
     },
     focusOtherToggle() {
       this.$nextTick(() => {
-        if (!this.isTypeExpand) {
-          document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`).focus();
+        const expandButton = document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`);
+        if (expandButton) {
+          expandButton.focus();
         }
       });
     },
@@ -82,6 +99,12 @@ export default {
         return;
 
       bvEvent.preventDefault();
+    },
+    onTooltipHide(bvEvent) {
+      if (bvEvent.target === this.$el) {
+        return true;
+      }
+      return undefined;
     },
   },
 };
