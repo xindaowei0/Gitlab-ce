@@ -105,6 +105,8 @@ export default {
       error(error) {
         createAlert({ message: I18N_FETCH_ERROR });
 
+        console.log(error);
+
         this.reportToSentry(error);
       },
     },

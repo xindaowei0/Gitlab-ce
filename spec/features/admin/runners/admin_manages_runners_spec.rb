@@ -148,6 +148,7 @@ RSpec.describe "Admin manages runners in admin runner list", :freeze_time, :js, 
       end
 
       it 'shows all runners' do
+        # add comment to run this spec in fail-fast job
         expect(page).to have_link('All 2')
 
         expect(page).to have_content 'runner-active'
