@@ -2,9 +2,5 @@
 - breadcrumb_title _('New milestone')
 - page_title _('New Milestone')
 
-%h1.page-title.gl-text-size-h-display
-  = _('New Milestone')
-
-%hr
-
+= render ::Layouts::PageHeadingComponent.new(_('New Milestone'))
 = render 'form'

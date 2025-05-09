@@ -23514,6 +23514,9 @@ msgstr ""
 msgid "Edit Geo Site"
 msgstr ""
 
+msgid "Edit Milestone"
+msgstr ""
+
 msgid "Edit Password"
 msgstr ""
 
@@ -40107,6 +40110,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "New issue title"
+msgstr ""
+
+msgid "New issue\""
 msgstr ""
 
 msgid "New iteration created"
