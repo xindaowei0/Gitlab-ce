@@ -110,6 +110,18 @@
   min-height: calc(#{$dropdown-max-height-lg} + #{$gl-spacing-scale-6});
 }
 
+.pipeline-job-action:hover {
+  background-color: $gl-action-neutral-background-color-hover;
+}
+
+.pipeline-job-action:focus {
+  background-color: $gl-action-neutral-background-color-focus;
+}
+
+.pipeline-job-action:active {
+  background-color: $gl-action-neutral-background-color-active;
+}
+
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-pipeline-job-width {
   width: 100%;
