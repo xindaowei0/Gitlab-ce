@@ -31,7 +31,8 @@ module Groups::GroupMembersHelper
       placeholder: placeholder_users,
       available_roles: available_group_roles(group),
       reassignment_csv_path: group_bulk_reassignment_file_path(group),
-      allow_inactive_placeholder_reassignment: allow_inactive_placeholder_reassignment?.to_s
+      allow_inactive_placeholder_reassignment: allow_inactive_placeholder_reassignment?.to_s,
+      allow_bypass_placeholder_confirmation: allow_bypass_placeholder_confirmation?.to_s
     }
   end
   # rubocop:enable Metrics/ParameterLists
@@ -96,6 +97,11 @@ module Groups::GroupMembersHelper
 
   def allow_inactive_placeholder_reassignment?
     Import::UserMapping::BypassConfirmationAuthorizer.new(current_user).allow_mapping_to_inactive_users?
+  end
+
+  def allow_bypass_placeholder_confirmation?
+    Feature.enabled?(:importer_user_mapping_allow_bypass_of_confirmation, current_user) &&
+      Gitlab::CurrentSettings.allow_bypass_placeholder_confirmation?
   end
 end
 

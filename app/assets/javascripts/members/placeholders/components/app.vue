@@ -78,7 +78,14 @@ export default {
   directives: {
     GlModal: GlModalDirective,
   },
-  inject: ['group'],
+  inject: {
+    group: {
+      default: {},
+    },
+    allowBypassPlaceholderConfirmation: {
+      default: false,
+    },
+  },
   data() {
     return {
       selectedTabIndex: 0,
@@ -330,6 +337,14 @@ export default {
           <gl-link :href="$options.helpUrl" target="_blank">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
+
+      <p v-if="allowBypassPlaceholderConfirmation" class="gl-mb-0">
+        {{
+          s__(
+            'UserMapping|"Skip confirmation when reassigning placeholder users" is enabled. Users do not need to approve reassignment and contributions are reassigned immediately.',
+          )
+        }}
+      </p>
     </gl-alert>
     <gl-tabs
       v-model="selectedTabIndex"
