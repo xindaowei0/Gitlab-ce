@@ -52,7 +52,9 @@ module SendsBlob
   def send_lfs_object(blob, project)
     lfs_object = find_lfs_object(blob)
 
-    if lfs_object && lfs_object.project_allowed_access?(project)
+    return render_404 unless lfs_object
+
+    if project.nil? || lfs_object.project_allowed_access?(project)
       send_upload(lfs_object.file, attachment: blob.name)
     else
       render_404

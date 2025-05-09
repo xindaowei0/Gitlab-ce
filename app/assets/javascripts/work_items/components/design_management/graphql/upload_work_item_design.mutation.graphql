@@ -1,0 +1,20 @@
+#import "./fragments/design.fragment.graphql"
+#import "./fragments/version.fragment.graphql"
+
+mutation uploadWorkItemDesignById($files: [Upload!]!, $workItemId: WorkItemID!) {
+  designManagementUpload(input: { workItemId: $workItemId, files: $files }) {
+    designs {
+      ...DesignItem
+      versions {
+        nodes {
+          ...VersionListItem
+        }
+      }
+    }
+    skippedDesigns {
+      id
+      filename
+    }
+    errors
+  }
+}

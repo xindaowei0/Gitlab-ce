@@ -4,7 +4,7 @@ module DesignManagement
   class DesignCollection
     attr_reader :issue
 
-    delegate :designs, :project, to: :issue
+    delegate :designs, :project, :resource_parent, to: :issue
     delegate :empty?, to: :designs
 
     state_machine :copy_state, initial: :ready, namespace: :copy do
@@ -43,7 +43,7 @@ module DesignManagement
 
     def find_or_create_design!(filename:)
       designs.find { |design| design.filename == filename } ||
-        designs.safe_find_or_create_by!(project: project, filename: filename)
+        designs.safe_find_or_create_by!(design_attributes.merge(filename: filename))
     end
 
     def versions
@@ -51,7 +51,7 @@ module DesignManagement
     end
 
     def repository
-      project.design_repository
+      resource_parent.design_repository
     end
 
     def designs_by_filename(filenames)
@@ -89,6 +89,14 @@ module DesignManagement
     def unset_store_copy_state!
       Gitlab::Redis::SharedState.with do |redis|
         redis.del(copy_state_cache_key)
+      end
+    end
+
+    def design_attributes
+      if resource_parent.is_a?(Project)
+        { project: resource_parent, namespace: resource_parent.namespace }
+      else
+        { namespace: resource_parent }
       end
     end
   end

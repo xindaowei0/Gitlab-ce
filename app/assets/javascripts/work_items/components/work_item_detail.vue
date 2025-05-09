@@ -56,7 +56,8 @@ import { findHierarchyWidgetDefinition } from '../utils';
 import { updateWorkItemCurrentTodosWidget } from '../graphql/cache_utils';
 
 import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
-import uploadDesignMutation from './design_management/graphql/upload_design.mutation.graphql';
+// import uploadDesignMutation from './design_management/graphql/upload_design.mutation.graphql';
+import uploadWorkItemDesignMutation from './design_management/graphql/upload_work_item_design.mutation.graphql';
 import { designUploadOptimisticResponse } from './design_management/utils';
 import { updateStoreAfterUploadDesign } from './design_management/cache_updates';
 import {
@@ -305,7 +306,7 @@ export default {
       return this.modalWorkItemFullPath || this.fullPath;
     },
     workItemProjectId() {
-      return this.workItem?.project?.id;
+      return this.workItem?.project?.id || this.workItem?.group?.id;
     },
     workItemLoading() {
       return isEmpty(this.workItem) && this.$apollo.queries.workItem.loading;
@@ -388,7 +389,8 @@ export default {
       return this.findWidget(WIDGET_TYPE_DESIGNS) && (this.$router || this.isBoard);
     },
     showUploadDesign() {
-      return this.hasDesignWidget && this.canAddDesign;
+      // return this.hasDesignWidget && this.canAddDesign;
+      return true;
     },
     canReorderDesign() {
       return this.hasDesignWidget && this.workspacePermissions.moveDesign;
@@ -757,13 +759,13 @@ export default {
         optimisticResponse: designUploadOptimisticResponse(this.filesToBeSaved),
         variables: {
           files: this.filesToBeSaved,
-          projectPath: this.workItemFullPath,
-          iid: this.iid,
+          // workItemId: "gid://gitlab/WorkItem/1087",
+          workItemId: this.workItem.id,
         },
         context: {
           hasUpload: true,
         },
-        mutation: uploadDesignMutation,
+        mutation: uploadWorkItemDesignMutation,
         update: this.afterUploadDesign,
       };
 

@@ -20,13 +20,12 @@ module Mutations
 
       authorize :destroy_design
 
-      def resolve(project_path:, iid:, filenames:)
-        issue = authorized_find!(project_path: project_path, iid: iid)
-        project = issue.project
+      def resolve(filenames:, work_item_id: nil, iid: nil, project_path: nil)
+        issue = authorized_find!(project_path: project_path, iid: iid, work_item_id: work_item_id)
         designs = resolve_designs(issue, filenames)
 
         result = ::DesignManagement::DeleteDesignsService
-          .new(project, current_user, issue: issue, designs: designs)
+          .new(issue.resource_parent, current_user, issue: issue, designs: designs)
           .execute
 
         {

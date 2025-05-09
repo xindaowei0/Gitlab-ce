@@ -17,10 +17,18 @@ module Namespaces
     rule { can?(:reporter_access) }.policy do
       enable :read_timelog_category
       enable :reopen_issue
+      enable :create_design
+      enable :update_design
+      enable :move_design
+      enable :destroy_design
     end
 
     rule { can?(:planner_access) }.policy do
       enable :reopen_issue
+      enable :create_design
+      enable :update_design
+      enable :move_design
+      enable :destroy_design
     end
 
     rule { can?(:guest_access) }.policy do
@@ -29,6 +37,7 @@ module Namespaces
       enable :read_note
       enable :read_namespace
       enable :read_namespace_via_membership
+      enable :read_design
     end
   end
 end

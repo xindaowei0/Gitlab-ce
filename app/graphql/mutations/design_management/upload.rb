@@ -20,11 +20,10 @@ module Mutations
         description: "Any designs that were skipped from the upload due to there " \
           "being no change to their content since their last version"
 
-      def resolve(project_path:, iid:, files:)
-        issue = authorized_find!(project_path: project_path, iid: iid)
-        project = issue.project
-
-        result = ::DesignManagement::SaveDesignsService.new(project, current_user, issue: issue, files: files)
+      def resolve(files:, work_item_id: nil, project_path: nil, iid: nil)
+        issue = authorized_find!(project_path: project_path, iid: iid, work_item_id: work_item_id)
+        result = ::DesignManagement::SaveDesignsService
+                   .new(issue.resource_parent, current_user, issue: issue, files: files)
                    .execute
 
         {

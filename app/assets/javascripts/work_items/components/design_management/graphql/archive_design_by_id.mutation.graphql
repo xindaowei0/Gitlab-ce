@@ -1,0 +1,10 @@
+#import "./fragments/version.fragment.graphql"
+
+mutation archiveDesign($filenames: [String!]!, $workItemId: WorkItemID!) {
+  designManagementDelete(input: { workItemId: $workItemId, filenames: $filenames }) {
+    version {
+      ...VersionListItem
+    }
+    errors
+  }
+}

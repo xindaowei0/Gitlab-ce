@@ -22,7 +22,8 @@ import { updateStoreAfterDesignsArchive, updateDesignsOnStoreAfterReorder } from
 import { findVersionId, moveDesignOptimisticResponse } from './utils';
 
 import getWorkItemDesignListQuery from './graphql/design_collection.query.graphql';
-import archiveDesignMutation from './graphql/archive_design.mutation.graphql';
+// import archiveDesignMutation from './graphql/archive_design.mutation.graphql';
+import archiveDesignMutation from './graphql/archive_design_by_id.mutation.graphql';
 import moveDesignMutation from './graphql/move_design.mutation.graphql';
 import Design from './design_item.vue';
 import DesignVersionDropdown from './design_version_dropdown.vue';
@@ -81,10 +82,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    workItemFullPath: {
-      type: String,
-      required: true,
     },
     workItemWebUrl: {
       type: String,
@@ -301,8 +298,7 @@ export default {
           mutation: archiveDesignMutation,
           variables: {
             filenames: this.selectedDesigns,
-            projectPath: this.workItemFullPath,
-            iid: this.workItemIid,
+            workItemId: this.workItem.id,
           },
           update: this.afterArchiveDesign,
         });

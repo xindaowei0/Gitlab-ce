@@ -20,10 +20,10 @@ module Lfs
   # create_transformed_commit(content_or_lfs_pointer)
   #
   class FileTransformer
-    attr_reader :project, :repository, :repository_type, :branch_name
+    attr_reader :container, :repository, :repository_type, :branch_name
 
-    def initialize(project, repository, branch_name, start_branch_name: nil)
-      @project = project
+    def initialize(container, repository, branch_name, start_branch_name: nil)
+      @container = container
       @repository = repository
       @repository_type = repository.repo_type.name
       @branch_name = branch_name
@@ -31,7 +31,7 @@ module Lfs
     end
 
     def new_file(file_path, file_content, encoding: nil, detect_content_type: false)
-      if project.lfs_enabled? && lfs_file?(file_path)
+      if container.lfs_enabled? && lfs_file?(file_path)
         file_content = parse_file_content(file_content, encoding: encoding)
         lfs_pointer_file = Gitlab::Git::LfsPointerFile.new(file_content)
         lfs_object = create_lfs_object!(lfs_pointer_file, file_content, detect_content_type)
@@ -86,8 +86,10 @@ module Lfs
     # rubocop: enable CodeReuse/ActiveRecord
 
     def link_lfs_object!(lfs_object)
+      return unless container.is_a?(Project)
+
       LfsObjectsProject.safe_find_or_create_by!(
-        project: project,
+        project: container,
         lfs_object: lfs_object,
         repository_type: repository_type
       )

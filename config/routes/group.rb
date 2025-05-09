@@ -27,7 +27,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
     end
 
     get '/', action: :show, as: :group_canonical
-    delete '/', action: :destroy, as: :destroy_group_canonical
   end
 
   scope(
@@ -186,6 +185,13 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
     post :preview_markdown
 
     post '/restore' => '/groups#restore', as: :restore
+
+    namespace :design_management do
+      namespace :designs, path: 'designs/:design_id(/:sha)', constraints: ->(params) { params[:sha].nil? || Gitlab::Git.commit_id?(params[:sha]) } do
+        resource :raw_image, only: :show
+        resources :resized_image, only: :show, constraints: ->(params) { ::DesignManagement::DESIGN_IMAGE_SIZES.include?(params[:id]) }
+      end
+    end
   end
 
   scope(

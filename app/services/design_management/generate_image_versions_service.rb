@@ -15,7 +15,8 @@ module DesignManagement
     MAX_DESIGN_SIZE = 40.megabytes.freeze
 
     def initialize(version)
-      super(version.project, version.author, issue: version.issue)
+      container = version.project || version.namespace
+      super(container, version.author, issue: version.issue)
 
       @version = version
     end
@@ -49,10 +50,10 @@ module DesignManagement
       action.image_v432x230.store!(raw_file)
       action.save!
     rescue CarrierWave::IntegrityError => e
-      Gitlab::ErrorTracking.log_exception(e, project_id: project.id, design_id: action.design_id, version_id: action.version_id)
+      Gitlab::ErrorTracking.log_exception(e, namespace_id: version.namespace.id, design_id: action.design_id, version_id: action.version_id)
       log_error(e.message)
     rescue CarrierWave::UploadError => e
-      Gitlab::ErrorTracking.track_exception(e, project_id: project.id, design_id: action.design_id, version_id: action.version_id)
+      Gitlab::ErrorTracking.track_exception(e, namespace_id: version.namespace.id, design_id: action.design_id, version_id: action.version_id)
       log_error(e.message)
     end
 

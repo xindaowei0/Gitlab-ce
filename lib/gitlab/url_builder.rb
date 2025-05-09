@@ -152,11 +152,12 @@ module Gitlab
       def design_url(design, **options)
         size, ref = options.values_at(:size, :ref)
         options.except!(:size, :ref)
+        container = design.project || design.namespace
 
         if size
-          instance.project_design_management_designs_resized_image_url(design.project, design, ref, size, **options)
+          design_resized_image_url(container, design, ref, size, **options)
         else
-          instance.project_design_management_designs_raw_image_url(design.project, design, ref, **options)
+          design_raw_image_url(container, design, ref, **options)
         end
       end
 
@@ -169,6 +170,22 @@ module Gitlab
         end
 
         instance.project_package_url(project, package, **options)
+      end
+
+      def design_resized_image_url(container, design, ref, size, **options)
+        if container.is_a?(Project)
+          instance.project_design_management_designs_resized_image_url(container, design, ref, size, **options)
+        else
+          instance.group_design_management_designs_resized_image_url(container, design, ref, size, **options)
+        end
+      end
+
+      def design_raw_image_url(container, design, ref, **options)
+        if container.is_a?(Project)
+          instance.project_design_management_designs_raw_image_url(container, design, ref, **options)
+        else
+          instance.group_design_management_designs_raw_image_url(container, design, ref, **options)
+        end
       end
     end
   end

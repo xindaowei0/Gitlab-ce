@@ -7,9 +7,6 @@ class ApplicationSetting < ApplicationRecord
   include ChronicDurationAttribute
   include Sanitizable
   include Gitlab::EncryptedAttribute
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :enforce_ci_inbound_job_token_scope_enabled
 
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
@@ -658,8 +655,6 @@ class ApplicationSetting < ApplicationRecord
       :jobs_per_stage_page_size,
       :max_decompressed_archive_size,
       :max_export_size,
-      :max_github_response_size_limit,
-      :max_github_response_json_value_count,
       :max_import_remote_file_size,
       :max_import_size,
       :max_pages_custom_domains_per_project,
@@ -710,10 +705,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :clickhouse, json_schema: { filename: "application_setting_clickhouse" }
 
-  jsonb_accessor :response_limits,
-    max_github_response_size_limit: [:integer, { default: 8 }],
-    max_github_response_json_value_count: [:integer, { default: 250_000 }]
-
   jsonb_accessor :service_ping_settings,
     gitlab_environment_toolkit_instance: [:boolean, { default: false }],
     gitlab_product_usage_data_enabled: [:boolean, { default: true }]
@@ -752,8 +743,6 @@ class ApplicationSetting < ApplicationRecord
   validates :transactional_emails, json_schema: { filename: "application_setting_transactional_emails" }
 
   validates :rate_limits, json_schema: { filename: "application_setting_rate_limits" }
-
-  validates :response_limits, json_schema: { filename: "application_setting_response_limits" }
 
   validates :importers, json_schema: { filename: "application_setting_importers" }
 

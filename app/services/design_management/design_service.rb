@@ -2,18 +2,19 @@
 
 module DesignManagement
   class DesignService < ::BaseService
-    def initialize(project, user, params = {})
+    def initialize(container, user, params = {})
       super
 
       @issue = params.fetch(:issue)
+      @container = container
     end
 
     # Accessors common to all subclasses:
 
-    attr_reader :issue
+    attr_reader :issue, :container
 
     def target_branch
-      repository.root_ref || Gitlab::DefaultBranch.value(object: project)
+      repository.root_ref || Gitlab::DefaultBranch.value(object: container)
     end
 
     def collection

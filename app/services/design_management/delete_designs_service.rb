@@ -6,7 +6,7 @@ module DesignManagement
     include OnSuccessCallbacks
     include Gitlab::InternalEventsTracking
 
-    def initialize(project, user, params = {})
+    def initialize(container, user, params = {})
       super
 
       @designs = params.fetch(:designs)
@@ -19,7 +19,7 @@ module DesignManagement
       EventCreateService.new.destroy_designs(designs, current_user)
       Gitlab::UsageDataCounters::IssueActivityUniqueCounter.track_issue_designs_removed_action(
         author: current_user,
-        project: project
+        project: container
       )
       TodosDestroyer::DestroyedDesignsWorker.perform_async(designs.map(&:id))
 
@@ -41,7 +41,7 @@ module DesignManagement
     attr_reader :designs
 
     def delete_designs!
-      DesignManagement::Version.with_lock(project.id, repository) do
+      DesignManagement::Version.with_lock(container.id, repository) do
         run_actions(build_actions)
       end
     end
@@ -56,7 +56,7 @@ module DesignManagement
 
     def design_action(design)
       on_success do
-        track_internal_event('delete_design_management_design', user: current_user, project: project)
+        track_internal_event('delete_design_management_design', user: current_user, container: container)
       end
 
       DesignManagement::DesignAction.new(design, :delete)

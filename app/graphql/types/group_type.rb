@@ -312,6 +312,7 @@ module Types
       null: true,
       description: 'Work items that belong to the namespace.',
       experiment: { milestone: '16.3' },
+      # skip_type_authorization: [:read_work_item],
       resolver: ::Resolvers::Namespaces::WorkItemsResolver
 
     field :work_item, Types::WorkItemType,

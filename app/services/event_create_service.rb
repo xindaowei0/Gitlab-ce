@@ -300,12 +300,12 @@ class EventCreateService
     { resource_parent_attr => resource_parent.id }
   end
 
-  def track_snowplow_event(action:, project:, user:, label:, property:)
+  def track_snowplow_event(action:, user:, label:, property:, project: nil, namespace: nil)
     Gitlab::Tracking.event(
       self.class.to_s,
       action.to_s,
       label: label,
-      namespace: project.namespace,
+      namespace: namespace || project&.namespace,
       user: user,
       project: project,
       property: property.to_s,

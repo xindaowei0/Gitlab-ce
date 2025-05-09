@@ -32,7 +32,7 @@ describe('Create Runner Required Fields', () => {
   describe('form', () => {
     it('passes the correct props to MultiStepFormTemplate', () => {
       expect(findMultiStepFormTemplate().props()).toMatchObject({
-        title: 'Create instance runner',
+        title: 'New instance runner',
         currentStep: 1,
         stepsTotal: 3,
       });

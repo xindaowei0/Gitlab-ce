@@ -1,0 +1,13 @@
+---
+table_name: design_management_group_repositories
+classes:
+- DesignManagement::GroupRepository
+feature_categories:
+- design_management
+description: Holds information about Design Management Group Repositories
+introduced_by_url:
+milestone: '18.0'
+gitlab_schema: gitlab_main_cell
+table_size: small
+sharding_key:
+  group_id: namespaces

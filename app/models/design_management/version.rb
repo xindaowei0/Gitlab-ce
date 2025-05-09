@@ -53,6 +53,7 @@ module DesignManagement
     sha_attribute :sha
 
     delegate :project, to: :issue
+    delegate :namespace, to: :issue
 
     scope :for_designs, ->(designs) do
       where(id: DesignManagement::Action.where(design_id: designs).select(:version_id)).distinct
@@ -106,8 +107,8 @@ module DesignManagement
     RETRY_DELAY = ->(num) { 0.2.seconds * (num**2) }
     LOCK_RETRY_COUNT = 5
 
-    def self.with_lock(project_id, repository, &block)
-      key = "with_lock:#{name}:{#{project_id}}"
+    def self.with_lock(container_id, repository, &block)
+      key = "with_lock:#{name}:{#{container_id}}"
 
       in_lock(key, ttl: CREATION_TTL, retries: LOCK_RETRY_COUNT, sleep_sec: RETRY_DELAY) do |_retried|
         repository.create_if_not_exists
@@ -142,7 +143,7 @@ module DesignManagement
     end
 
     def commit
-      strong_memoize(:commit) { issue.project.design_repository.commit(sha) }
+      strong_memoize(:commit) { issue.resource_parent.design_repository.commit(sha) }
     end
   end
 end

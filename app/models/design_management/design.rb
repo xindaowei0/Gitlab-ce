@@ -21,6 +21,7 @@ module DesignManagement
     cache_markdown_field :description
 
     belongs_to :project, inverse_of: :designs
+    belongs_to :namespace, inverse_of: :designs
     belongs_to :issue
 
     has_many :actions
@@ -33,11 +34,12 @@ module DesignManagement
 
     has_many :events, as: :target, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
-    has_internal_id :iid, scope: :project, presence: true,
+    has_internal_id :iid, scope: :namespace, presence: true,
       hook_names: %i[create update], # Deal with old records
       track_if: -> { !importing? }
 
-    validates :project, :filename, presence: true
+    validates :namespace, :filename, presence: true
+    validates :project, presence: true, if: -> { !namespace || namespace.is_a?(Namespaces::ProjectNamespace) }
     validates :issue, presence: true, unless: :importing?
     validates :filename, uniqueness: { scope: :issue_id }, length: { maximum: 255 }
     validates :description, length: { maximum: Gitlab::Database::MAX_TEXT_SIZE_LIMIT }
@@ -233,6 +235,10 @@ module DesignManagement
 
     def notes_with_associations
       notes.includes(:author)
+    end
+
+    def design_container
+      project || namespace
     end
 
     private

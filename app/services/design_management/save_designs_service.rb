@@ -8,7 +8,7 @@ module DesignManagement
 
     MAX_FILES = 10
 
-    def initialize(project, user, params = {})
+    def initialize(container, user, params = {})
       super
 
       @files = params.fetch(:files)
@@ -23,7 +23,7 @@ module DesignManagement
       uploaded_designs, version = upload_designs!
       skipped_designs = designs - uploaded_designs
 
-      create_events
+      # create_events
       design_collection.reset_copy!
 
       success({ designs: uploaded_designs, version: version, skipped_designs: skipped_designs })
@@ -36,7 +36,7 @@ module DesignManagement
     attr_reader :files
 
     def upload_designs!
-      DesignManagement::Version.with_lock(project.id, repository) do
+      DesignManagement::Version.with_lock(container.id, repository) do
         actions = build_actions
 
         [
@@ -66,9 +66,9 @@ module DesignManagement
       return if design_unchanged?(design, content)
 
       action = new_file?(design) ? :create : :update
-      on_success do
-        track_usage_metrics(action)
-      end
+      # on_success do
+      #   track_usage_metrics(action)
+      # end
 
       DesignManagement::DesignAction.new(design, action, content)
     end
@@ -113,8 +113,13 @@ module DesignManagement
     end
 
     def file_content(file, full_path)
-      transformer = ::Lfs::FileTransformer.new(project, repository, target_branch)
-      transformer.new_file(full_path, file.to_io, detect_content_type: Feature.enabled?(:design_management_allow_dangerous_images, project)).content
+      transformer = ::Lfs::FileTransformer.new(container, repository, target_branch)
+      transformer.new_file(
+        full_path,
+        file.to_io,
+        detect_content_type: Feature.enabled?(:design_management_allow_dangerous_images, container)
+      ).content
+      # nil
     end
 
     # Returns the latest blobs for the designs as a Hash of `{ Design => Blob }`
@@ -133,12 +138,12 @@ module DesignManagement
     def track_usage_metrics(action)
       if action == :update
         ::Gitlab::UsageDataCounters::IssueActivityUniqueCounter
-          .track_issue_designs_modified_action(author: current_user, project: project)
-        track_internal_event('update_design_management_design', user: current_user, project: project)
+          .track_issue_designs_modified_action(author: current_user, project: container)
+        track_internal_event('update_design_management_design', user: current_user, project: container)
       else
         ::Gitlab::UsageDataCounters::IssueActivityUniqueCounter
-          .track_issue_designs_added_action(author: current_user, project: project)
-        track_internal_event('create_design_management_design', user: current_user, project: project)
+          .track_issue_designs_added_action(author: current_user, project: container)
+        track_internal_event('create_design_management_design', user: current_user, project: container)
       end
     end
   end
