@@ -1202,6 +1202,56 @@ module Ci
       super
     end
 
+    def to_slsa
+      return false unless runner_manager_build
+
+      {
+        _type: "https://in-toto.io/Statement/v0.1",
+        predicateType: "https://slsa.dev/provenance/v1",
+        subject: [
+          {
+            name: "ARTIFACT_NAME", # i.e. "demo.txt"
+            digest: {
+              sha256: "ARTIFACT_DIGEST" # i.e. d98cde99908b1a041cb99de4eccd2d964de038dc25ab16056d25c3e926cc25c6
+            }
+          }
+        ],
+        predicate: {
+          buildDefinition: {
+            buildType: "https://gitlab.com/gitlab-org/gitlab-runner/-/blob/#{runner_manager_build.runner_manager.revision}/PROVENANCE.md",
+            externalParameters: build.variables.map(&:key),
+            internalParameters: {
+              architecture: runner_manager_build.runner_manager.architecture,
+              executor: runner_manager_build.runner_manager.executor_type,
+              job: id,
+              name: runner.display_name
+            },
+            resolvedDependencies: [
+              {
+                uri: Gitlab::Routing.url_helpers.project_url(project),
+                digest: {
+                  sha256: sha
+                }
+              }
+            ]
+          },
+          runDetails: {
+            builder: {
+              id: Gitlab::Routing.url_helpers.group_runner_url(runner.owner, runner),
+              version: {
+                "gitlab-runner": runner_manager_build.runner_manager.revision
+              }
+            },
+            metadata: {
+              invocationID: id,
+              startedOn: started_at.try(:iso8601),
+              finishedOn: finished_at.try(:iso8601)
+            }
+          }
+        }
+      }
+    end
+
     protected
 
     def run_status_commit_hooks!
