@@ -11758,6 +11758,9 @@ msgstr ""
 msgid "CICD|Configure CI/CD job token settings for all projects."
 msgstr ""
 
+msgid "CICD|Configure whether pipeline variables can be used in CI/CD operations."
+msgstr ""
+
 msgid "CICD|Continuous deployment to production"
 msgstr ""
 
@@ -11780,6 +11783,9 @@ msgid "CICD|Developer"
 msgstr ""
 
 msgid "CICD|Disabling this feature is a permanent change."
+msgstr ""
+
+msgid "CICD|Do not allow use of variables"
 msgstr ""
 
 msgid "CICD|Enable and enforce job token allowlist for all projects."
@@ -11828,6 +11834,9 @@ msgid "CICD|Only this project and any groups and projects in the allowlist"
 msgstr ""
 
 msgid "CICD|Paste a group or project path to authorize access into this project."
+msgstr ""
+
+msgid "CICD|Pipeline Variables Restrictions"
 msgstr ""
 
 msgid "CICD|Pipelines and jobs cannot be cancelled"
@@ -11900,6 +11909,9 @@ msgid "CICD|Use separate caches for protected branches"
 msgstr ""
 
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
+msgstr ""
+
+msgid "CICD|When enabled, any new groups created from this point in time will have this setting replicated at group and namespace level."
 msgstr ""
 
 msgid "CICD|When turned on, archived job logs are incrementally uploaded to object storage. %{link_start}Learn more.%{link_end}"
