@@ -28,11 +28,6 @@ export default {
       required: false,
       default: false,
     },
-    addPadding: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   methods: {
     isTabActive(tabName) {
@@ -49,7 +44,7 @@ export default {
 </script>
 
 <template>
-  <div class="top-area">
+  <div class="gl-flex gl-flex-wrap gl-items-center">
     <slot name="title"></slot>
     <gl-tabs
       class="mobile-separator issuable-state-filters gl-m-0 gl-flex gl-grow gl-p-0"
@@ -75,7 +70,7 @@ export default {
         </template>
       </gl-tab>
     </gl-tabs>
-    <div :class="['nav-controls', { 'gl-py-3': addPadding }]">
+    <div>
       <slot name="nav-actions"></slot>
     </div>
   </div>
