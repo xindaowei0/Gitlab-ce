@@ -31876,6 +31876,9 @@ msgstr ""
 msgid "ImportProjects|Owned"
 msgstr ""
 
+msgid "ImportProjects|Please select a destination namespace before importing."
+msgstr ""
+
 msgid "ImportProjects|Re-import creates a new project. It does not sync with the existing project."
 msgstr ""
 
@@ -31901,6 +31904,9 @@ msgid "ImportProjects|The repository could not be created."
 msgstr ""
 
 msgid "ImportProjects|To import collaborators, or if your project has Git LFS files, you must use a classic personal access token with %{codeStart}read:org%{codeEnd} scope. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "ImportProjects|Unable to import"
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
@@ -56425,6 +56431,9 @@ msgid "See vulnerability %{vulnerability_link} for any Solution details."
 msgstr ""
 
 msgid "Select"
+msgstr ""
+
+msgid "Select "
 msgstr ""
 
 msgid "Select Git revision"

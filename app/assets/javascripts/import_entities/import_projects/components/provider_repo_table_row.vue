@@ -60,6 +60,8 @@ export default {
     return {
       isSelectedForReimport: false,
       showMembershipsModal: false,
+      namespaceNotSelectedYet: true,
+      showNamespaceRequiredModal: false,
     };
   },
 
@@ -128,6 +130,11 @@ export default {
         this.updateImportTarget({ newName: value });
       },
     },
+    showMissingNamespaceWarning() {
+      return (
+        (this.isImportNotStarted || this.isSelectedForReimport) && this.namespaceNotSelectedYet
+      );
+    },
   },
 
   methods: {
@@ -156,7 +163,9 @@ export default {
     },
 
     onImportClick() {
-      if (this.showMembershipsWarning) {
+      if (this.showMissingNamespaceWarning) {
+        this.showNamespaceRequiredModal = true;
+      } else if (this.showMembershipsWarning) {
         this.showMembershipsModal = true;
       } else {
         this.handleImportRepo();
@@ -164,6 +173,9 @@ export default {
     },
 
     onSelect(value) {
+      if (this.namespaceNotSelectedYet) {
+        this.namespaceNotSelectedYet = false;
+      }
       this.updateImportTarget({ targetNamespace: value });
     },
   },
@@ -208,7 +220,8 @@ export default {
         <template v-else-if="isImportNotStarted || isSelectedForReimport">
           <div class="gl-flex gl-w-full gl-items-stretch">
             <import-target-dropdown
-              :selected="importTarget.targetNamespace"
+              :selected="namespaceNotSelectedYet ? null : importTarget.targetNamespace"
+              :toggle-text="__('Select ')"
               :user-namespace="userNamespace"
               @select="onSelect"
             />
@@ -264,9 +277,11 @@ export default {
       <gl-modal
         v-if="showMembershipsWarning"
         v-model="showMembershipsModal"
+        modal-id="show-memberships-modal"
         :title="
           s__('ImportProjects|Are you sure you want to import the project to a personal namespace?')
         "
+        data-testid="memberships-warning-modal"
         :action-primary="$options.actionPrimary"
         :action-cancel="$options.actionCancel"
         @primary="handleImportRepo"
@@ -282,6 +297,16 @@ export default {
             anchor="user-contribution-and-membership-mapping"
             >{{ __('Learn more') }}</help-page-link
           >.
+        </p>
+      </gl-modal>
+      <gl-modal
+        v-model="showNamespaceRequiredModal"
+        :title="s__('ImportProjects|Unable to import')"
+        :action-cancel="$options.actionCancel"
+        modal-id="namespace-required-modal"
+      >
+        <p data-testid="namespace-required-warning">
+          {{ s__('ImportProjects|Please select a destination namespace before importing.') }}
         </p>
       </gl-modal>
       <span class="gl-ml-3 gl-inline-flex gl-gap-3">
