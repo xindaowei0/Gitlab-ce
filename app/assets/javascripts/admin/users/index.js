@@ -22,7 +22,7 @@ const initApp = (el, component, userPropKey, props = {}, provide = {}) => {
     return false;
   }
 
-  const { [userPropKey]: user, paths } = el.dataset;
+  const { [userPropKey]: user, paths, showSpacer } = el.dataset;
 
   return new Vue({
     el,
@@ -35,6 +35,7 @@ const initApp = (el, component, userPropKey, props = {}, provide = {}) => {
         props: {
           [userPropKey]: convertObjectPropsToCamelCase(JSON.parse(user), { deep: true }),
           paths: convertObjectPropsToCamelCase(JSON.parse(paths)),
+          showSpacer,
           ...props,
         },
       }),
