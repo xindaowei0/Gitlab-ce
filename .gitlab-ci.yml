@@ -17,6 +17,8 @@ stages:
   - release-environments
   - benchmark
   - ai-gateway
+  # Please add new stages before the final stage. It is meant to run at the very end of the CI/CD pipeline.
+  - final
 
 # always use `gitlab-org` runners, however
 # in cases where jobs require Docker-in-Docker, the job

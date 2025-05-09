@@ -86,7 +86,7 @@ module Tooling
         end
 
         begin
-          trace_path = Tooling::Glci::FailureCategories::DownloadJobTrace.new.download
+          trace_path = Tooling::Glci::FailureCategories::DownloadJobTrace.new(max_attempts: 1, retry_delay: 0).download
           return unless trace_path
 
           failure_category_hash = Tooling::Glci::FailureCategories::JobTraceToFailureCategory.new.process(trace_path)

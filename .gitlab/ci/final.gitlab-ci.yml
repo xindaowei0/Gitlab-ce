@@ -1,0 +1,27 @@
+# We want this job to run on every pipeline in case of a failure.
+#
+# It maps CI/CD failed jpbs to failure categories.
+failure_category_analysis_catchall:
+  stage: final
+  # The scripts below do not need any gems to work properly
+  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-alpine
+  extends:
+    - .fast-no-clone-job
+  # To ensure the jobs won't add too much time to the pipeline critical path
+  timeout: 5m
+  variables:
+    FILES_TO_DOWNLOAD: >
+      tooling/lib/tooling/glci/failure_analyzer.rb
+      tooling/lib/tooling/glci/failure_categories/download_job_trace.rb
+      tooling/lib/tooling/glci/failure_categories/job_trace_to_failure_category.rb
+      tooling/lib/tooling/glci/failure_categories/report_job_failure.rb
+      tooling/lib/tooling/glci/failure_categories/patterns/single_line_patterns.yml
+      tooling/lib/tooling/glci/failure_categories/patterns/multiline_patterns.yml
+      tooling/lib/tooling/glci/failure_categories/patterns/catchall_patterns.yml
+      tooling/lib/tooling/events/track_pipeline_events.rb
+      scripts/utils.sh
+  needs: []  # No direct dependencies: will run after all previous stages
+  when: on_failure
+  allow_failure: true
+  script:
+    - execute_failure_analyzer

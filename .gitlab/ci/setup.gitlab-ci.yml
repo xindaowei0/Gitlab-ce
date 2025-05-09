@@ -75,6 +75,9 @@ set-pipeline-name:
   script:
     - install_gitlab_gem
     - chmod u+x scripts/pipeline/set_pipeline_name.rb && scripts/pipeline/set_pipeline_name.rb
+    - echo "WOOPSIE! A big failure..."
+    - echo 'did not match any file(s) known to git is here just to match a failure category'
+    - exit 4
   allow_failure:
     exit_codes:
       - 3

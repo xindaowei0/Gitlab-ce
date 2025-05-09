@@ -160,6 +160,9 @@ function handle_retry_rspec_in_new_process() {
   local new_exit_code="${1}"
   local rspec_retry_status=0
 
+  echo "WOOPSIE! A big failure..."
+  exit 11
+
   if [[ $rspec_run_status -eq 3 ]]; then
     echoerr "Not retrying failing examples since we failed early on purpose!"
     change_exit_code_if_applicable $rspec_run_status || new_exit_code=$?
