@@ -876,13 +876,11 @@ end
 
 ### Code in `lib/`
 
-Place EE logic that overrides CE in the top-level `EE` module namespace. Namespace the
+Place EE-specific logic in the top-level `EE` module namespace. Namespace the
 class beneath the `EE` module as you usually would.
 
 For example, if CE has LDAP classes in `lib/gitlab/ldap/` then you would place
-EE-specific overrides in `ee/lib/ee/gitlab/ldap`.
-
-EE-only classes, with no CE counterpart, would be placed in `ee/lib/gitlab/ldap`.
+EE-specific LDAP classes in `ee/lib/ee/gitlab/ldap`.
 
 ### Code in `lib/api/`
 
@@ -1389,7 +1387,7 @@ export default {
 
 An EE component can be imported
 [asynchronously](https://v2.vuejs.org/v2/guide/components-dynamic-async.html#Async-Components) if
-its rendering within CE codebase relies on some check (for example, a feature flag check).
+its rendering within CE codebase relies on some check (e.g. a feature flag check).
 
 {{< /alert >}}
 

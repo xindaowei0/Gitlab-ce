@@ -790,7 +790,7 @@ as Transaction 1 is still executing and holding the `RowExclusiveLock`
 on `my_notes`.
 
 A more pernicious effect is blocking the transactions that would
-usually not conflict with Transaction 1 because Transaction 2
+normally not conflict with Transaction 1 because Transaction 2
 is queueing to acquire `AccessExclusiveLock`.
 In a normal situation, if another transaction attempted to read from and write
 to the same table `my_notes` at the same time as Transaction 1,
@@ -1239,7 +1239,7 @@ to swap the primary key.
 By default, an integer column can hold up to a 4-byte (32-bit) number. That is
 a max value of 2,147,483,647. Be aware of this when creating a column that
 holds file sizes in byte units. If you are tracking file size in bytes, this
-restricts the maximum file size to just over 2 GB.
+restricts the maximum file size to just over 2GB.
 
 To allow an integer column to hold up to an 8-byte (64-bit) number, explicitly
 set the limit to 8-bytes. This allows the column to hold a value up to
