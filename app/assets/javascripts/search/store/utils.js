@@ -1,4 +1,4 @@
-import { isEqual, orderBy, isEmpty } from 'lodash';
+import { isEqual, orderBy } from 'lodash';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { formatNumber } from '~/locale';
 import { joinPaths, queryToObject, objectToQuery, getBaseURL } from '~/lib/utils/url_utility';
@@ -183,17 +183,35 @@ export const addCountOverLimit = (count = '') => {
   return count.includes('+') ? '+' : '';
 };
 
-/** @param { string } link */
-export const injectRegexSearch = (link) => {
+/**
+ * Adds or changes query string params
+ * @param {string} ling - should be url (absolute or relative)
+ * @param {object} newProperty - should be url (absolute or relative)
+ * @returns {string} - True if the language is unsupported
+ */
+export const modifySearchQuery = (link, newProperty) => {
   const urlObject = new URL(link, getBaseURL());
   const queryObject = queryToObject(urlObject.search);
-  if (loadDataFromLS(LS_REGEX_HANDLE) && (queryObject?.project_id || queryObject?.group_id)) {
-    queryObject[REGEX_PARAM] = true;
+
+  return `${urlObject.pathname}?${objectToQuery({ ...queryObject, ...newProperty })}`;
+};
+
+/**
+ * Inject regex query param if it's saved in local storage
+ * @param {string} ling - should be url (absolute or relative)
+ * @param {string} objectOnly - should return object only instead of the link string
+ * @returns {string} - True if the language is unsupported
+ */
+export const injectRegexSearch = (link, objectOnly = false) => {
+  const regexSearch =
+    loadDataFromLS(LS_REGEX_HANDLE) === null
+      ? {}
+      : { [REGEX_PARAM]: loadDataFromLS(LS_REGEX_HANDLE) };
+
+  if (objectOnly) {
+    return regexSearch;
   }
-  if (isEmpty(queryObject)) {
-    return urlObject.pathname;
-  }
-  return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
+  return modifySearchQuery(link, regexSearch);
 };
 
 /** @param { string } link */
