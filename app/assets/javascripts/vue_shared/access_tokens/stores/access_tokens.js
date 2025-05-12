@@ -23,13 +23,12 @@ import { serializeParams, update2WeekFromNow, updateUrlWithQueryParams } from '.
  *
  * @param {Object} options
  * @param {string} options.url
- * @param {string|number} options.id
  * @param {Object<string, string|number>} options.params
  * @param {string} options.sort
  */
-const fetchTokens = async ({ url, id, params, sort }) => {
+const fetchTokens = async ({ url, params, sort }) => {
   const { data, headers } = await axios.get(url, {
-    params: { user_id: id, sort, ...params },
+    params: { sort, ...params },
   });
   const { perPage, total } = parseIntPagination(normalizeHeaders(headers));
 
@@ -72,7 +71,7 @@ export const useAccessTokens = defineStore('accessTokens', {
       this.alert = null;
       this.busy = true;
       try {
-        const url = Api.buildUrl(this.urlCreate.replace(':id', this.id));
+        const url = Api.buildUrl(this.urlCreate.replace('ID', this.id));
         const { data } = await axios.post(url, {
           name,
           description,
@@ -102,10 +101,9 @@ export const useAccessTokens = defineStore('accessTokens', {
         this.statistics = await Promise.all(
           updatedFilters.map(async (stat) => {
             const params = serializeParams(stat.filters);
-            const url = Api.buildUrl(this.urlShow.replace(':id', this.id));
+            const url = Api.buildUrl(this.urlShow.replace('ID', this.id));
             const { total } = await fetchTokens({
               url,
-              id: this.id,
               params,
               sort: this.sort,
             });
@@ -132,11 +130,10 @@ export const useAccessTokens = defineStore('accessTokens', {
       }
       this.busy = true;
       try {
-        const url = Api.buildUrl(this.urlShow.replace(':id', this.id));
+        const url = Api.buildUrl(this.urlShow.replace('ID', this.id));
         updateUrlWithQueryParams({ params: this.params, sort: this.sort });
         const { data, perPage, total } = await fetchTokens({
           url,
-          id: this.id,
           params: this.params,
           sort: this.sort,
         });
@@ -161,7 +158,7 @@ export const useAccessTokens = defineStore('accessTokens', {
       this.busy = true;
       this.showCreateForm = false;
       try {
-        const url = Api.buildUrl(this.urlRevoke.replace(':id', this.id));
+        const url = Api.buildUrl(this.urlRevoke.replace('ID', this.id));
         await axios.delete(joinPaths(url, `${tokenId}`));
         this.alert = createAlert({
           message: s__('AccessTokens|The token was revoked successfully.'),
@@ -193,7 +190,7 @@ export const useAccessTokens = defineStore('accessTokens', {
       this.busy = true;
       this.showCreateForm = false;
       try {
-        const url = Api.buildUrl(this.urlRotate.replace(':id', this.id));
+        const url = Api.buildUrl(this.urlRotate.replace('ID', this.id));
         const { data } = await axios.post(joinPaths(url, `${tokenId}`, 'rotate'), {
           expires_at: expiresAt,
         });

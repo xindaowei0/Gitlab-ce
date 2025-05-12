@@ -17,10 +17,10 @@ describe('AccessTokens', () => {
   const pinia = createTestingPinia();
   const store = useAccessTokens();
 
-  const accessTokenCreate = '/api/v4/groups/1/service_accounts/:id/personal_access_tokens/';
-  const accessTokenRevoke = '/api/v4/groups/2/service_accounts/:id/personal_access_tokens/';
-  const accessTokenRotate = '/api/v4/groups/3/service_accounts/:id/personal_access_tokens/';
-  const accessTokenShow = '/api/v4/personal_access_tokens';
+  const accessTokenCreate = '/api/v4/groups/1/service_accounts/ID/personal_access_tokens/';
+  const accessTokenRevoke = '/api/v4/groups/2/service_accounts/ID/personal_access_tokens/';
+  const accessTokenRotate = '/api/v4/groups/3/service_accounts/ID/personal_access_tokens/';
+  const accessTokenShow = '/api/v4/groups/4/service_accounts/ID/personal_access_token';
   const id = 235;
 
   const createComponent = () => {
@@ -53,10 +53,10 @@ describe('AccessTokens', () => {
       id: 235,
       page: 1,
       sorting: DEFAULT_SORT,
-      urlCreate: '/api/v4/groups/1/service_accounts/:id/personal_access_tokens/',
-      urlRevoke: '/api/v4/groups/2/service_accounts/:id/personal_access_tokens/',
-      urlRotate: '/api/v4/groups/3/service_accounts/:id/personal_access_tokens/',
-      urlShow: '/api/v4/personal_access_tokens',
+      urlCreate: '/api/v4/groups/1/service_accounts/ID/personal_access_tokens/',
+      urlRevoke: '/api/v4/groups/2/service_accounts/ID/personal_access_tokens/',
+      urlRotate: '/api/v4/groups/3/service_accounts/ID/personal_access_tokens/',
+      urlShow: '/api/v4/groups/4/service_accounts/ID/personal_access_token',
     });
     expect(store.fetchTokens).toHaveBeenCalledTimes(1);
   });
