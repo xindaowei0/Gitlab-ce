@@ -13,7 +13,6 @@ class Namespace < ApplicationRecord
   include Namespaces::Traversal::Recursive
   include Namespaces::Traversal::Linear
   include Namespaces::Traversal::Cached
-  include Namespaces::AdjournedDeletable
   include EachBatch
   include BlocksUnsafeSerialization
   include Ci::NamespaceSettings
@@ -119,7 +118,6 @@ class Namespace < ApplicationRecord
 
   has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
   has_many :bot_users, through: :bot_user_details, source: :user
-  has_one :placeholder_user_detail, class_name: 'Import::PlaceholderUserDetail'
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true
@@ -197,8 +195,6 @@ class Namespace < ApplicationRecord
       delegate :archived, :archived=
       delegate :math_rendering_limits_enabled, :lock_math_rendering_limits_enabled
       delegate :emails_enabled, :emails_enabled=
-      delegate :web_based_commit_signing_enabled?, :lock_web_based_commit_signing_enabled?
-      delegate :web_based_commit_signing_enabled, :lock_web_based_commit_signing_enabled
     end
   end
 
@@ -782,6 +778,11 @@ class Namespace < ApplicationRecord
 
   def deleted?
     !!deleted_at
+  end
+
+  # Only groups can be marked for deletion
+  def marked_for_deletion?
+    false
   end
 
   def uploads_sharding_key

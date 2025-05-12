@@ -62,9 +62,7 @@ module UserSettings
 
       if result.success?
         tokens, size = active_access_tokens
-        render json: { token: @personal_access_token.token,
-                       # Delete when `migrate_user_access_tokens_ui` feature flag is removed
-                       new_token: @personal_access_token.token,
+        render json: { new_token: @personal_access_token.token,
                        active_access_tokens: tokens, total: size }, status: :ok
       else
         render json: { errors: result.errors }, status: :unprocessable_entity
@@ -126,6 +124,8 @@ module UserSettings
 
     def set_index_vars
       @scopes = Gitlab::Auth.available_scopes_for(current_user)
+
+      @scopes = ::VirtualRegistries.filter_token_scopes(@scopes, current_user)
 
       @active_access_tokens, @active_access_tokens_size = active_access_tokens
     end

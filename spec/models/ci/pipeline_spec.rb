@@ -77,7 +77,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it { is_expected.to have_one(:source_job) }
   it { is_expected.to have_one(:pipeline_config) }
   it { is_expected.to have_one(:pipeline_metadata) }
-  it { is_expected.to have_one(:workload) }
 
   it do
     is_expected.to have_many(:daily_build_group_report_results).class_name('Ci::DailyBuildGroupReportResult')
@@ -3017,30 +3016,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           expect(latest_successful_for_refs).to be_empty
         end
       end
-    end
-  end
-
-  describe '.newest_first' do
-    let_it_be(:merged_commit_pipeline) do
-      create(
-        :ci_pipeline,
-        status: 'success',
-        ref: 'master',
-        sha: '123',
-        source: :push
-      )
-    end
-
-    before do
-      stub_feature_flags(source_filter_pipelines: true)
-    end
-
-    it 'returns the newest pipeline by source' do
-      expect(described_class.newest_first(source: :push)).to contain_exactly(merged_commit_pipeline)
-    end
-
-    it 'returns empty when a specified source has no pipelines' do
-      expect(described_class.newest_first(source: :schedule)).to be_empty
     end
   end
 

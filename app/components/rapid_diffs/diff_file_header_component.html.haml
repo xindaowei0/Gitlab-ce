@@ -13,25 +13,26 @@
 
 .rd-diff-file-header{ data: { testid: 'rd-diff-file-header' } }
   .rd-diff-file-toggle<
-    = render Pajamas::ButtonComponent.new(category: :tertiary, size: :small, icon: 'chevron-down', button_options: { class: 'rd-diff-file-toggle-button', data: { opened: '', click: 'toggleFile' }, aria: { label: _('Hide file contents'), expanded: 'true' } })
-    = render Pajamas::ButtonComponent.new(category: :tertiary, size: :small, icon: 'chevron-right', button_options: { class: 'rd-diff-file-toggle-button', data: { closed: '', click: 'toggleFile' }, aria: { label: _('Show file contents'), expanded: 'false' } })
-  .rd-diff-file-header-main
+    = render Pajamas::ButtonComponent.new(category: :tertiary, size: :small, icon: 'chevron-down', button_options: { class: 'rd-diff-file-toggle-button', data: { opened: '', click: 'toggleFile' }, aria: { label: _('Hide file contents') } })
+    = render Pajamas::ButtonComponent.new(category: :tertiary, size: :small, icon: 'chevron-right', button_options: { class: 'rd-diff-file-toggle-button', data: { closed: '', click: 'toggleFile' }, aria: { label: _('Show file contents') } })
+  .rd-diff-file-title
     - if @diff_file.submodule?
       %span{ data: { testid: 'rd-diff-file-header-submodule' } }
         = helpers.sprite_icon('folder-git', file_icon: true)
-        %h2.rd-diff-file-title
+        %strong
           = helpers.submodule_link(@diff_file.blob, @diff_file.content_sha, @diff_file.repository)
       = copy_path_button
     - else
       -# TODO: add icons for file types
       - if @diff_file.renamed_file?
         - old_path, new_path = helpers.mark_inline_diffs(@diff_file.old_path, @diff_file.new_path)
-        %h2.rd-diff-file-title{ aria: { label: moved_title_label } }
+        %strong
           = old_path
-          %span.rd-diff-file-moved →
+        →
+        %strong
           = new_path
       - else
-        %h2.rd-diff-file-title
+        %strong
           = @diff_file.file_path
         - if @diff_file.deleted_file?
           = _("deleted")
@@ -55,5 +56,5 @@
         -# haml-lint:disable InlineJavaScript
         %script{ type: "application/json" }
           = menu_items.map { |item| item.except(:position) }.to_json.html_safe
-        - button_params = { icon: 'ellipsis_v', button_options: { data: { click: 'toggleOptionsMenu' }, aria: { label: s_('RapidDiffs|Show options') } } }
+        - button_params = { icon: 'ellipsis_v', button_options: { data: { click: 'toggleOptionsMenu' }, aria: { label: _('Options') } } }
         = render Pajamas::ButtonComponent.new(category: :tertiary, size: :small, **button_params)

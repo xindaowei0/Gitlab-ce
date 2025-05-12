@@ -23,7 +23,7 @@ module Gitlab
 
         contexts = [
           Tracking::StandardContext.new(
-            namespace: namespace,
+            namespace_id: namespace&.id,
             plan_name: namespace&.actual_plan_name,
             project_id: project_id,
             user: user,

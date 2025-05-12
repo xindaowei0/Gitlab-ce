@@ -316,7 +316,7 @@ While there are no strict guidelines for interpreting the comparison results, he
 
 In either of these scenarios, we recommend further investigation:
 
-1. Compare your results with [the daily evaluation results](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#view-daily-evaluation-result-on-master). For instance, look at the daily evaluations from yesterday and the day before.
+1. Compare your results with [the daily evaluation results](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#view-daily-evaluation-result-on-master). e.g. look at the daily evaluations from yesterday and the day before.
 1. If you observe similar patterns in these daily evaluations, it's likely that your merge request is safe to merge. However, if the patterns differ, it may indicate that your merge request has introduced unexpected changes.
 
 We strongly recommend running the regression evaluator in at least the following environments:
@@ -528,27 +528,6 @@ Premium and Ultimate tiers, Staging Ref may be an easier place to test changes a
 team member because
 [you can make yourself an instance Admin in Staging Ref](https://handbook.gitlab.com/handbook/engineering/infrastructure/environments/staging-ref/#admin-access)
 and, as an Admin, easily create licensed groups for testing.
-
-### Important Testing Considerations
-
-**Note**: A user who has a seat in multiple groups with different tiers of Duo add-on gets the highest tier experience across the entire instance.
-
-It's not possible to test feature separation between different Duo add-ons if your test account has a seat in a higher tier add-on.
-To properly test different tiers, create a separate test account for each tier you need to test.
-
-### Staging testing groups
-
-To simplify testing on [staging](https://staging.gitlab.com), several pre-configured groups have been created with the appropriate licenses and add-ons:
-
-| Group | Duo Add-on | GitLab license |
-| --- | --- | --- |
-| [`duo_pro_gitlab_premium`](https://staging.gitlab.com/groups/duo_pro_gitlab_premium) | Pro | Premium |
-| [`duo_pro_gitlab_ultimate`](https://staging.gitlab.com/groups/duo_pro_gitlab_ultimate) | Pro | Ultimate |
-| [`duo_enterprise_gitlab_ultimate`](https://staging.gitlab.com/groups/duo_enterprise_gitlab_ultimate) | Enterprise | Ultimate |
-
-Ask in the `#g_duo_chat` channel on Slack to be added as an Owner to these groups.
-Once added as an Owner, you can add your secondary accounts to the group with a role Developer and assign them a seat in the Duo add-on.
-Then you can sign in as your Developer user and test access control to Duo Chat. 
 
 ### GitLab Duo Chat End-to-End Tests in live environments
 

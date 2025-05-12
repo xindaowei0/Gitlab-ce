@@ -29,20 +29,15 @@ module Import
 
         return error_invalid_status if invalid_status
 
-        unless reassign_successful
-          track_reassignment_event('fail_placeholder_user_reassignment')
-          return ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)
-        end
-
-        if admin_bypass_confirmation?
-          Import::ReassignPlaceholderUserRecordsWorker.perform_async(import_source_user.id)
-          track_reassignment_event('reassign_placeholder_user_without_confirmation')
-        else
+        if reassign_successful
           send_user_reassign_email
           track_reassignment_event('propose_placeholder_user_reassignment')
-        end
 
-        ServiceResponse.success(payload: import_source_user)
+          ServiceResponse.success(payload: import_source_user)
+        else
+          track_reassignment_event('fail_placeholder_user_reassignment')
+          ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)
+        end
       end
 
       private
@@ -52,9 +47,6 @@ module Import
       def reassign_user
         import_source_user.reassign_to_user = assignee_user
         import_source_user.reassigned_by_user = current_user
-
-        return import_source_user.reassign_without_confirmation if admin_bypass_confirmation?
-
         import_source_user.reassign
       end
 
@@ -86,11 +78,11 @@ module Import
       end
 
       def invalid_assignee_message
-        if admin_bypass_confirmation? && allow_mapping_to_admins?
+        if allow_mapping_to_inactive_users? && allow_mapping_to_admins?
           s_('UserMapping|You can assign users with regular, auditor, or administrator access only.')
         elsif allow_mapping_to_admins?
           s_('UserMapping|You can assign active users with regular, auditor, or administrator access only.')
-        elsif admin_bypass_confirmation?
+        elsif allow_mapping_to_inactive_users?
           s_('UserMapping|You can assign users with regular or auditor access only.')
         else
           s_('UserMapping|You can assign active users with regular or auditor access only.')
@@ -100,21 +92,25 @@ module Import
       def valid_assignee?
         assignee_user.present? &&
           assignee_user.human? &&
-          (admin_bypass_confirmation? || assignee_user.active?) &&
+          (allow_mapping_to_inactive_users? || assignee_user.active?) &&
           # rubocop:disable Cop/UserAdmin -- This should not be affected by admin mode.
           # We just want to know whether the user CAN have admin privileges or not.
           (allow_mapping_to_admins? || !assignee_user.admin?)
         # rubocop:enable Cop/UserAdmin
       end
 
+      def allow_mapping_to_inactive_users?
+        bypass_confirmation_authorizer.allow_mapping_to_inactive_users?
+      end
+
       def allow_mapping_to_admins?
         ::Gitlab::CurrentSettings.allow_contribution_mapping_to_admins?
       end
 
-      def admin_bypass_confirmation?
-        Import::UserMapping::AdminBypassAuthorizer.new(current_user).allowed?
+      def bypass_confirmation_authorizer
+        Import::UserMapping::BypassConfirmationAuthorizer.new(current_user)
       end
-      strong_memoize_attr :admin_bypass_confirmation?
+      strong_memoize_attr :bypass_confirmation_authorizer
     end
   end
 end
