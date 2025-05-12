@@ -16,12 +16,14 @@ module Gitlab
     end
 
     def self.instance_uuid
-      instance_id = Gitlab::CryptoHelper.sha256('instance')
-      Gitlab::UUID.v5(instance_id)
+      @instance_uuid ||= begin
+        instance_id = Gitlab::CryptoHelper.sha256('instance')
+        Gitlab::UUID.v5(instance_id)
+      end
     end
 
     def self.instance_id
-      ::Gitlab::CurrentSettings.uuid.presence || GITLAB_INSTANCE_UUID_NOT_SET
+      @instance_id ||= ::Gitlab::CurrentSettings.uuid.presence || GITLAB_INSTANCE_UUID_NOT_SET
     end
   end
 end

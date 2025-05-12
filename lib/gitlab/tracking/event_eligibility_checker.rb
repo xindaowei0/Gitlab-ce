@@ -3,6 +3,7 @@
 module Gitlab
   module Tracking
     class EventEligibilityChecker
+      include Gitlab::Utils::StrongMemoize
       def self.only_send_duo_events?
         snowplow_disabled = !Gitlab::CurrentSettings.snowplow_enabled?
         product_usage_data_disabled = !Gitlab::CurrentSettings.gitlab_product_usage_data_enabled?
@@ -27,10 +28,12 @@ module Gitlab
       def snowplow_enabled?
         Gitlab::CurrentSettings.snowplow_enabled?
       end
+      strong_memoize_attr :snowplow_enabled?
 
       def send_usage_data?
         Gitlab::CurrentSettings.gitlab_product_usage_data_enabled?
       end
+      strong_memoize_attr :send_usage_data?
     end
   end
 end
