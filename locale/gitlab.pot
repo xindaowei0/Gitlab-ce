@@ -5060,9 +5060,6 @@ msgstr ""
 msgid "AdminUsers|Bot"
 msgstr ""
 
-msgid "AdminUsers|Bots"
-msgstr ""
-
 msgid "AdminUsers|Can create top-level group"
 msgstr ""
 
@@ -5175,9 +5172,6 @@ msgid "AdminUsers|Groups and project settings"
 msgstr ""
 
 msgid "AdminUsers|Here are some helpful links to help you manage your instance:"
-msgstr ""
-
-msgid "AdminUsers|Humans"
 msgstr ""
 
 msgid "AdminUsers|If you have any questions about this process please consult our %{doc_link} or %{support_link}."
@@ -23167,6 +23161,9 @@ msgstr ""
 msgid "DuoCodeReview|I have encountered some problems while I was reviewing. Please try again later."
 msgstr ""
 
+msgid "DuoCodeReview|I've received your Duo Code Review request, and will review your code shortly."
+msgstr ""
+
 msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
 msgstr ""
 
@@ -27080,9 +27077,6 @@ msgid "GPG Key ID:"
 msgstr ""
 
 msgid "GPG key mismatch"
-msgstr ""
-
-msgid "GPG key was added to your account"
 msgstr ""
 
 msgid "GPG keys"
@@ -34817,9 +34811,6 @@ msgid_plural "Job|%{searchLength} results found for %{searchTerm}"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Job|An error occurred while fetching the job header data."
-msgstr ""
-
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr ""
 
@@ -41581,6 +41572,9 @@ msgid "OWASP Top 10 2021"
 msgstr ""
 
 msgid "Object does not exist on the server or you don't have permissions to access it"
+msgstr ""
+
+msgid "Observability"
 msgstr ""
 
 msgid "ObservabilityLogs|Attribute"
@@ -52904,9 +52898,6 @@ msgid "SSH key"
 msgstr ""
 
 msgid "SSH key fingerprint:"
-msgstr ""
-
-msgid "SSH key was added to your account"
 msgstr ""
 
 msgid "SSH keys"
