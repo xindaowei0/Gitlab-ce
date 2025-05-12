@@ -257,7 +257,6 @@ upload-graphql-schema-dump:
     - source scripts/gitlab_component_helpers.sh
     - run_with_custom_exit_code create_and_upload_graphql_schema_package
 
-
 .frontend-test-base:
   extends:
     - .default-retry

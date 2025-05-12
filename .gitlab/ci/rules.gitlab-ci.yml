@@ -60,6 +60,9 @@
 .if-tag: &if-tag
   if: '$CI_COMMIT_TAG'
 
+.if-stable-branch: &if-stable-branch
+  if: '$CI_COMMIT_BRANCH =~ /^[\d-]+-stable(-ee)?$/'
+
 .if-merge-request: &if-merge-request
   if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train"'
 
@@ -1460,6 +1463,8 @@
       when: never
     - <<: *if-default-branch-schedule-weekly
       when: never
+    - <<: *if-stable-branch
+      when: never
     - if: '$ENABLE_JEST_INTEGRATION == "true"'
     - if: '$ENABLE_RSPEC_FRONTEND_FIXTURE == "true"'
     - if: '$ENABLE_ESLINT == "true"'
@@ -1569,6 +1574,8 @@
       when: never
     - <<: *if-default-branch-schedule-weekly
       when: never
+    - <<: *if-stable-branch
+      when: never
     - if: '$ENABLE_JEST == "true"'
     - <<: *if-automated-merge-request
       changes: *code-backstage-patterns
@@ -1609,6 +1616,8 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-default-branch-schedule-weekly
+      when: never
+    - <<: *if-stable-branch
       when: never
     - if: '$ENABLE_JEST_INTEGRATION == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
