@@ -279,7 +279,7 @@ end
 
 Removes specified fields from an index.
 
-Requires the `index_name` method and `DOCUMENT_TYPE` constant. If there is one field to remove, add the `field_to_remove` method, otherwise add `fields_to_remove` with an array of fields.
+Requires the `index_name`, `document_type` methods. If there is one field to remove, add the `field_to_remove` method, otherwise add `fields_to_remove` with an array of fields.
 
 Checks in batches if any documents that match `document_type` have the fields specified in Elasticsearch. If documents exist, uses a Painless script to perform `update_by_query`.
 
@@ -328,31 +328,6 @@ include_examples 'migration removes field' do
   let(:index_name) { ::Search::Elastic::Types::WorkItem.index_name }
   let(:field) { :correct_work_item_type_id }
   let(:type) { 'long' }
-end
-```
-
-If the mapping contains more than a `type`, omit the `type` variable and define `mapping` instead:
-
-```ruby
-include_examples 'migration removes field' do
-  let(:expected_throttle_delay) { 1.minute }
-  let(:objects) { create_list(:work_item, 6) }
-  let(:index_name) { ::Search::Elastic::Types::WorkItem.index_name }
-  let(:field) { :embedding_0 }
-  let(:mapping) { { type: 'dense_vector', dims: 768, index: true, similarity: 'cosine' } }
-end
-```
-
-If you get an `expecting token of type [VALUE_NUMBER] but found [FIELD_NAME]` error, define the `value` variable:
-
-```ruby
-include_examples 'migration removes field' do
-  let(:expected_throttle_delay) { 1.minute }
-  let(:objects) { create_list(:work_item, 6) }
-  let(:index_name) { ::Search::Elastic::Types::WorkItem.index_name }
-  let(:field) { :embedding_0 }
-  let(:mapping) { { type: 'dense_vector', dims: 768, index: true, similarity: 'cosine' } }
-  let(:value) { Array.new(768, 1) }
 end
 ```
 

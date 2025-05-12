@@ -75,10 +75,17 @@ describe('diffs/components/app', () => {
 
   const codeQualityAndSastQueryHandlerSuccess = jest.fn().mockResolvedValue({});
 
-  const createComponent = ({ props = {} } = {}) => {
+  const createComponent = ({ props = {}, provisions = {} } = {}) => {
     fakeApollo = createMockApollo([
       [getMRCodequalityAndSecurityReports, codeQualityAndSastQueryHandlerSuccess],
     ]);
+
+    const provide = {
+      ...provisions,
+      glFeatures: {
+        ...provisions.glFeatures,
+      },
+    };
 
     wrapper = shallowMount(App, {
       apolloProvider: fakeApollo,
@@ -92,6 +99,7 @@ describe('diffs/components/app', () => {
         changesEmptyStateIllustration: '',
         ...props,
       },
+      provide,
       store: createDiffsStore(),
       pinia,
     });
@@ -619,14 +627,6 @@ describe('diffs/components/app', () => {
         createComponent();
         wrapper.findComponent(DiffsFileTree).vm.$emit('clickFile', file);
         expect(store.goToFile).toHaveBeenCalledWith({ path: file.path });
-      });
-
-      it('should handle toggleFolder events', () => {
-        const file = { path: '111.js' };
-        store.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-        createComponent();
-        wrapper.findComponent(DiffsFileTree).vm.$emit('toggleFolder', file);
-        expect(store.toggleTreeOpen).toHaveBeenCalledWith(file);
       });
     });
   });

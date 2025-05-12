@@ -60,10 +60,6 @@
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
   ],
-  "DependencyInterface": [
-    "Dependency",
-    "DependencyAggregation"
-  ],
   "DependencyLinkMetadata": [
     "NugetDependencyLinkMetadata"
   ],
@@ -139,14 +135,9 @@
     "PendingProjectMember",
     "ProjectMember"
   ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
-  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
-    "CountableVulnerability",
     "Design",
     "Epic",
     "EpicIssue",
@@ -164,7 +155,6 @@
   "OrchestrationPolicy": [
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
-    "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
     "VulnerabilityManagementPolicy"
@@ -245,7 +235,6 @@
     "AutocompletedUser",
     "BoardEpic",
     "Commit",
-    "CountableVulnerability",
     "CurrentUser",
     "Design",
     "Epic",

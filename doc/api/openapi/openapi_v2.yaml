@@ -1062,11 +1062,6 @@ paths:
         format: date
         required: false
       - in: query
-        name: active
-        description: Limit by groups that are not archived and not marked for deletion
-        type: boolean
-        required: false
-      - in: query
         name: repository_storage
         description: Filter by repository storage used by the group
         type: string
@@ -1806,11 +1801,6 @@ paths:
         format: date
         required: false
       - in: query
-        name: active
-        description: Limit by groups that are not archived and not marked for deletion
-        type: boolean
-        required: false
-      - in: query
         name: repository_storage
         description: Filter by repository storage used by the group
         type: string
@@ -1946,11 +1936,6 @@ paths:
         description: Return groups that are marked for deletion on this date
         type: string
         format: date
-        required: false
-      - in: query
-        name: active
-        description: Limit by groups that are not archived and not marked for deletion
-        type: boolean
         required: false
       - in: query
         name: repository_storage
@@ -11193,14 +11178,12 @@ paths:
       parameters:
       - in: path
         name: id
-        description: |-
-          The ID or URL-encoded path of the project owned by the
-                  authenticated user
-        type: string
+        description: The ID of a secure file
+        type: integer
+        format: int32
         required: true
       - in: path
         name: secure_file_id
-        description: The ID of a secure file
         type: integer
         format: int32
         required: true
@@ -11254,7 +11237,6 @@ paths:
         required: true
       - in: path
         name: secure_file_id
-        description: The ID of a secure file
         type: integer
         format: int32
         required: true
@@ -13777,28 +13759,6 @@ paths:
       tags:
       - composer_packages
       operationId: getApiV4ProjectsIdPackagesComposerArchives*packageName
-  "/api/v4/projects/{id}/packages/conan/v1/users/authenticate":
-    get:
-      summary: Authenticate user against conan CLI
-      description: This feature was introduced in GitLab 12.2
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Authenticate user against conan CLI
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV1UsersAuthenticate
   "/api/v4/projects/{id}/packages/conan/v1/users/check_credentials":
     get:
       summary: Check for valid user credentials per conan CLI
@@ -13849,56 +13809,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV1ConansSearch
-  "/api/v4/projects/{id}/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/search":
-    get:
-      summary: Get package references metadata
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      responses:
-        '200':
-          description: Get package references metadata
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV1ConansPackageNamePackageVersionPackageUsernamePackageChannelSearch
   "/api/v4/projects/{id}/packages/conan/v1/ping":
     get:
       summary: Ping the Conan API
@@ -13919,6 +13829,28 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV1Ping
+  "/api/v4/projects/{id}/packages/conan/v1/users/authenticate":
+    get:
+      summary: Authenticate user against conan CLI
+      description: This feature was introduced in GitLab 12.2
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      responses:
+        '200':
+          description: Authenticate user against conan CLI
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4ProjectsIdPackagesConanV1UsersAuthenticate
   ? "/api/v4/projects/{id}/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/packages/{conan_package_reference}"
   : get:
       summary: Package Snapshot
@@ -14854,28 +14786,6 @@ paths:
       tags:
       - conan_packages
       operationId: putApiV4ProjectsIdPackagesConanV1FilesPackageNamePackageVersionPackageUsernamePackageChannelRecipeRevisionPackageConanPackageReferencePackageRevisionFileNameAuthorize
-  "/api/v4/projects/{id}/packages/conan/v2/users/authenticate":
-    get:
-      summary: Authenticate user against conan CLI
-      description: This feature was introduced in GitLab 12.2
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Authenticate user against conan CLI
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV2UsersAuthenticate
   "/api/v4/projects/{id}/packages/conan/v2/users/check_credentials":
     get:
       summary: Check for valid user credentials per conan CLI
@@ -14926,56 +14836,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV2ConansSearch
-  "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/search":
-    get:
-      summary: Get package references metadata
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      responses:
-        '200':
-          description: Get package references metadata
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelSearch
   "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/latest":
     get:
       summary: Get the latest recipe revision
@@ -15126,7 +14986,7 @@ paths:
         '200':
           description: List recipe files
           schema:
-            "$ref": "#/definitions/API_Entities_Packages_Conan_FilesList"
+            "$ref": "#/definitions/API_Entities_Packages_Conan_RecipeFilesList"
         '400':
           description: Bad Request
         '401':
@@ -15417,76 +15277,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionPackagesConanPackageReferenceLatest
-  ? "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/revisions/{recipe_revision}/packages/{conan_package_reference}/revisions/{package_revision}/files"
-  : get:
-      summary: List package files
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      - in: path
-        name: recipe_revision
-        description: Recipe revision
-        type: string
-        required: true
-        example: df28fd816be3a119de5ce4d374436b25
-      - in: path
-        name: conan_package_reference
-        description: Package reference
-        type: string
-        required: true
-        example: 5ab84d6acfe1f23c4fae0ab88f26e3a396351ac9
-      - in: path
-        name: package_revision
-        description: Package revision
-        type: string
-        required: true
-        example: 3bdd2d8c8e76c876ebd1ac0469a4e72c
-      responses:
-        '200':
-          description: List package files
-          schema:
-            "$ref": "#/definitions/API_Entities_Packages_Conan_FilesList"
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionPackagesConanPackageReferenceRevisionsPackageRevisionFiles
   ? "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/revisions/{recipe_revision}/packages/{conan_package_reference}/revisions/{package_revision}/files/{file_name}"
   : get:
       summary: Download package files
@@ -29425,11 +29215,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[auto_duo_code_review_enabled]
-        description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
         name: file.path
         description: Path to locally stored body (generated by Workhorse)
         type: string
@@ -30077,11 +29862,6 @@ paths:
       - in: formData
         name: override_params[prevent_merge_without_jira_issue]
         description: Require an associated issue from Jira
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[auto_duo_code_review_enabled]
-        description: Enable automatic reviews by GitLab Duo on merge requests
         type: boolean
         required: false
       responses:
@@ -30811,11 +30591,6 @@ paths:
       - in: formData
         name: override_params[prevent_merge_without_jira_issue]
         description: Require an associated issue from Jira
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[auto_duo_code_review_enabled]
-        description: Enable automatic reviews by GitLab Duo on merge requests
         type: boolean
         required: false
       responses:
@@ -32195,11 +31970,6 @@ paths:
         format: date
         required: false
       - in: query
-        name: active
-        description: Limit by projects that are not archived and not marked for deletion
-        type: boolean
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -32681,11 +32451,6 @@ paths:
         description: Date when the project was marked for deletion
         type: string
         format: date
-        required: false
-      - in: query
-        name: active
-        description: Limit by projects that are not archived and not marked for deletion
-        type: boolean
         required: false
       - in: query
         name: wiki_checksum_failed
@@ -37759,8 +37524,7 @@ paths:
     get:
       summary: List all runners
       description: Get a list of all runners in the GitLab instance (shared and project).
-        Access is restricted to users with either administrator access or auditor
-        access.
+        Access is restricted to users with administrator access.
       produces:
       - application/json
       parameters:
@@ -38402,22 +38166,6 @@ paths:
       tags:
       - composer_packages
       operationId: getApiV4GroupIdPackagesComposer*packageName
-  "/api/v4/packages/conan/v1/users/authenticate":
-    get:
-      summary: Authenticate user against conan CLI
-      description: This feature was introduced in GitLab 12.2
-      produces:
-      - application/json
-      responses:
-        '200':
-          description: Authenticate user against conan CLI
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4PackagesConanV1UsersAuthenticate
   "/api/v4/packages/conan/v1/users/check_credentials":
     get:
       summary: Check for valid user credentials per conan CLI
@@ -38457,51 +38205,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4PackagesConanV1ConansSearch
-  "/api/v4/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/search":
-    get:
-      summary: Get package references metadata
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      responses:
-        '200':
-          description: Get package references metadata
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4PackagesConanV1ConansPackageNamePackageVersionPackageUsernamePackageChannelSearch
   "/api/v4/packages/conan/v1/ping":
     get:
       summary: Ping the Conan API
@@ -38516,6 +38219,22 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4PackagesConanV1Ping
+  "/api/v4/packages/conan/v1/users/authenticate":
+    get:
+      summary: Authenticate user against conan CLI
+      description: This feature was introduced in GitLab 12.2
+      produces:
+      - application/json
+      responses:
+        '200':
+          description: Authenticate user against conan CLI
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4PackagesConanV1UsersAuthenticate
   ? "/api/v4/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/packages/{conan_package_reference}"
   : get:
       summary: Package Snapshot
@@ -40199,11 +39918,6 @@ paths:
         format: date
         required: false
       - in: query
-        name: active
-        description: Limit by projects that are not archived and not marked for deletion
-        type: boolean
-        required: false
-      - in: query
         name: wiki_checksum_failed
         description: Limit by projects where wiki checksum is failed
         type: boolean
@@ -40533,11 +40247,6 @@ paths:
         description: Date when the project was marked for deletion
         type: string
         format: date
-        required: false
-      - in: query
-        name: active
-        description: Limit by projects that are not archived and not marked for deletion
-        type: boolean
         required: false
       - in: query
         name: wiki_checksum_failed
@@ -41755,7 +41464,7 @@ paths:
         '200':
           description: Get single personal access token
           schema:
-            "$ref": "#/definitions/API_Entities_PersonalAccessTokenWithLastUsedIps"
+            "$ref": "#/definitions/API_Entities_PersonalAccessToken"
         '401':
           description: Unauthorized
         '404':
@@ -43741,9 +43450,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -43828,9 +43534,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -44334,9 +44037,6 @@ definitions:
       experiment_features_enabled:
         type: boolean
         description: Enable experiment features for this group
-      model_prompt_cache_enabled:
-        type: boolean
-        description: Enable model prompt cache for this group
     required:
     - name
     - path
@@ -44524,9 +44224,6 @@ definitions:
       experiment_features_enabled:
         type: boolean
         description: Enable experiment features for this group
-      model_prompt_cache_enabled:
-        type: boolean
-        description: Enable model prompt cache for this group
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -45140,8 +44837,6 @@ definitions:
         type: boolean
       prevent_merge_without_jira_issue:
         type: string
-      auto_duo_code_review_enabled:
-        type: string
     description: API_Entities_Project model
   API_Entities_LicenseBasic:
     type: object
@@ -45387,9 +45082,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -45416,6 +45108,8 @@ definitions:
       bio:
         type: string
       location:
+        type: string
+      public_email:
         type: string
       skype:
         type: string
@@ -47225,21 +46919,6 @@ definitions:
           setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      vulnerabilities_enabled:
-        type: boolean
-        description: Turn on Jira issue creation for GitLab vulnerabilities.
-      vulnerabilities_issuetype:
-        type: string
-        description: Jira issue type to use when creating issues from vulnerabilities.
-      project_key:
-        type: string
-        description: Key of the project to use when creating issues from vulnerabilities.This
-          parameter is required if using the integration to create Jira issues from
-          vulnerabilities.
-      customize_jira_issue_enabled:
-        type: boolean
-        description: When set to `true`, opens a prefilled form on the Jira instancewhen
-          creating a Jira issue from a vulnerability.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -48422,9 +48101,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -48438,9 +48114,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -49362,11 +49035,6 @@ definitions:
       title:
         type: string
         example: deploy
-      wiki_page_meta_id:
-        type: integer
-        format: int32
-        example:
-          wiki_page_meta_id: 123
     description: API_Entities_WikiPageBasic model
   API_Entities_WikiPage:
     type: object
@@ -49380,11 +49048,6 @@ definitions:
       title:
         type: string
         example: deploy
-      wiki_page_meta_id:
-        type: integer
-        format: int32
-        example:
-          wiki_page_meta_id: 123
       content:
         type: string
         example: Here is an instruction how to deploy this project.
@@ -49780,9 +49443,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -49809,6 +49469,8 @@ definitions:
       bio:
         type: string
       location:
+        type: string
+      public_email:
         type: string
       skype:
         type: string
@@ -50109,7 +49771,6 @@ definitions:
         - unordered
         - oldest_first
         - newest_first
-        - newest_ready_first
     description: Edit an existing resource group
   postApiV4ProjectsIdRunners:
     type: object
@@ -51639,14 +51300,14 @@ definitions:
           "$ref": "#/definitions/API_Entities_Packages_Conan_Revision"
         description: List of recipe revisions
     description: API_Entities_Packages_Conan_RecipeRevisions model
-  API_Entities_Packages_Conan_FilesList:
+  API_Entities_Packages_Conan_RecipeFilesList:
     type: object
     properties:
       files:
         type: object
         example: '{ "files" : { "conan_sources.tgz" : { }, "conanmanifest.txt" : {
           }, "conanfile.py" : { } } }'
-    description: API_Entities_Packages_Conan_FilesList model
+    description: API_Entities_Packages_Conan_RecipeFilesList model
   ? putApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionFilesFileName
   : type: object
     properties:
@@ -53734,21 +53395,6 @@ definitions:
           setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      vulnerabilities_enabled:
-        type: boolean
-        description: Turn on Jira issue creation for GitLab vulnerabilities.
-      vulnerabilities_issuetype:
-        type: string
-        description: Jira issue type to use when creating issues from vulnerabilities.
-      project_key:
-        type: string
-        description: Key of the project to use when creating issues from vulnerabilities.This
-          parameter is required if using the integration to create Jira issues from
-          vulnerabilities.
-      customize_jira_issue_enabled:
-        type: boolean
-        description: When set to `true`, opens a prefilled form on the Jira instancewhen
-          creating a Jira issue from a vulnerability.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -55560,21 +55206,6 @@ definitions:
           setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      vulnerabilities_enabled:
-        type: boolean
-        description: Turn on Jira issue creation for GitLab vulnerabilities.
-      vulnerabilities_issuetype:
-        type: string
-        description: Jira issue type to use when creating issues from vulnerabilities.
-      project_key:
-        type: string
-        description: Key of the project to use when creating issues from vulnerabilities.This
-          parameter is required if using the integration to create Jira issues from
-          vulnerabilities.
-      customize_jira_issue_enabled:
-        type: boolean
-        description: When set to `true`, opens a prefilled form on the Jira instancewhen
-          creating a Jira issue from a vulnerability.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -59228,7 +58859,6 @@ definitions:
         - conan
         - maven
         - npm
-        - nuget
         - pypi
       minimum_access_level_for_delete:
         type: string
@@ -59269,7 +58899,6 @@ definitions:
         - conan
         - maven
         - npm
-        - nuget
         - pypi
       minimum_access_level_for_delete:
         type: string
@@ -59916,9 +59545,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: boolean
         description: Require an associated issue from Jira
-      auto_duo_code_review_enabled:
-        type: boolean
-        description: Enable automatic reviews by GitLab Duo on merge requests
       repository_object_format:
         type: string
         description: The object format of the project repository
@@ -60325,9 +59951,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: boolean
         description: Require an associated issue from Jira
-      auto_duo_code_review_enabled:
-        type: boolean
-        description: Enable automatic reviews by GitLab Duo on merge requests
       repository_object_format:
         type: string
         description: The object format of the project repository
@@ -60753,8 +60376,6 @@ definitions:
       allow_pipeline_trigger_approve_deployment:
         type: boolean
       prevent_merge_without_jira_issue:
-        type: string
-      auto_duo_code_review_enabled:
         type: string
       permissions:
         type: object
@@ -61196,9 +60817,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: boolean
         description: Require an associated issue from Jira
-      auto_duo_code_review_enabled:
-        type: boolean
-        description: Enable automatic reviews by GitLab Duo on merge requests
       ci_default_git_depth:
         type: integer
         format: int32
@@ -64940,9 +64558,6 @@ definitions:
       username:
         type: string
         example: admin
-      public_email:
-        type: string
-        example: john@example.com
       name:
         type: string
         example: Administrator
@@ -64969,6 +64584,8 @@ definitions:
       bio:
         type: string
       location:
+        type: string
+      public_email:
         type: string
       skype:
         type: string
@@ -65398,49 +65015,6 @@ definitions:
         type: string
       expiration:
         type: string
-  API_Entities_PersonalAccessTokenWithLastUsedIps:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 2
-      name:
-        type: string
-        example: John Doe
-      revoked:
-        type: boolean
-      created_at:
-        type: string
-        format: date-time
-      description:
-        type: string
-        example: Token to manage api
-      scopes:
-        type: array
-        example:
-        - api
-      user_id:
-        type: integer
-        format: int32
-        example: 3
-      last_used_at:
-        type: string
-        format: date-time
-        example: '2020-08-31T15:53:00.073Z'
-      active:
-        type: boolean
-      expires_at:
-        type: string
-        format: date-time
-        example: '2020-08-31T15:53:00.073Z'
-      last_used_ips:
-        type: array
-        example:
-        - 127.0.0.1
-        - 127.0.0.2
-        - 127.0.0.3
-    description: API_Entities_PersonalAccessTokenWithLastUsedIps model
   API_Entities_PersonalAccessToken:
     type: object
     properties:
@@ -65526,6 +65100,49 @@ definitions:
       token:
         type: string
     description: API_Entities_PersonalAccessTokenWithToken model
+  API_Entities_PersonalAccessTokenWithLastUsedIps:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 2
+      name:
+        type: string
+        example: John Doe
+      revoked:
+        type: boolean
+      created_at:
+        type: string
+        format: date-time
+      description:
+        type: string
+        example: Token to manage api
+      scopes:
+        type: array
+        example:
+        - api
+      user_id:
+        type: integer
+        format: int32
+        example: 3
+      last_used_at:
+        type: string
+        format: date-time
+        example: '2020-08-31T15:53:00.073Z'
+      active:
+        type: boolean
+      expires_at:
+        type: string
+        format: date-time
+        example: '2020-08-31T15:53:00.073Z'
+      last_used_ips:
+        type: array
+        example:
+        - 127.0.0.1
+        - 127.0.0.2
+        - 127.0.0.3
+    description: API_Entities_PersonalAccessTokenWithLastUsedIps model
   postApiV4PersonalAccessTokensIdRotate:
     type: object
     properties:

@@ -31,10 +31,6 @@ module GroupsHelper
     Ability.allowed?(current_user, :admin_group_member, group)
   end
 
-  def can_invite_group_member?(group)
-    Ability.allowed?(current_user, :invite_group_members, group)
-  end
-
   def show_prevent_inviting_groups_outside_hierarchy_setting?(group)
     group.root?
   end
@@ -97,11 +93,8 @@ module GroupsHelper
 
     date = permanent_deletion_date_formatted(Date.current)
 
-    message = _("The contents of this group, its subgroups and projects will be permanently deleted after " \
-      "%{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered.")
-    ERB::Util.html_escape(message) % {
-      date: tag.strong(date), deletion_adjourned_period: group.deletion_adjourned_period
-    }
+    _("The contents of this group, its subgroups and projects will be permanently deleted after %{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered.") %
+      { date: date, deletion_adjourned_period: group.deletion_adjourned_period }
   end
 
   def permanently_delete_group_message(group)
@@ -300,6 +293,15 @@ module GroupsHelper
 
   def group_merge_requests(group)
     MergeRequestsFinder.new(current_user, group_id: group.id, include_subgroups: true, non_archived: true).execute
+  end
+
+  def group_observability_path(group, path = nil)
+    path_suffix = path ? "/#{path}" : ''
+    group_observability_url(group, path_suffix)
+  end
+
+  def group_observability_url(group, path_suffix = '')
+    "#{group_path(group)}/-/observability#{path_suffix}"
   end
 
   private

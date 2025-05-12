@@ -31,7 +31,6 @@ module ApplicationSettingImplementation
   ].freeze
 
   DEFAULT_MINIMUM_PASSWORD_LENGTH = 8
-  DEFAULT_NUMBER_OF_DAYS_BEFORE_REMOVAL = 7
 
   class_methods do
     def defaults # rubocop:disable Metrics/AbcSize
@@ -49,8 +48,6 @@ module ApplicationSettingImplementation
         autocomplete_users_unauthenticated_limit: 100,
         ci_job_live_trace_enabled: false,
         ci_max_total_yaml_size_bytes: 314572800, # max_yaml_size_bytes * ci_max_includes = 2.megabyte * 150
-        ci_partitions_size_limit: 100.gigabytes,
-        ci_delete_pipelines_in_seconds_limit_human_readable: '1 year',
         commit_email_hostname: default_commit_email_hostname,
         container_expiration_policies_enable_historic_entries: false,
         container_registry_features: [],
@@ -71,7 +68,6 @@ module ApplicationSettingImplementation
         default_projects_limit: Settings.gitlab['default_projects_limit'],
         default_snippet_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_syntax_highlighting_theme: 1,
-        deletion_adjourned_period: DEFAULT_NUMBER_OF_DAYS_BEFORE_REMOVAL,
         deny_all_requests_except_allowed: false,
         diff_max_patch_bytes: Gitlab::Git::Diff::DEFAULT_MAX_PATCH_BYTES,
         diff_max_files: Commit::DEFAULT_MAX_DIFF_FILES_SETTING,
@@ -107,6 +103,7 @@ module ApplicationSettingImplementation
         gitaly_timeout_default: 55,
         gitaly_timeout_fast: 10,
         gitaly_timeout_medium: 30,
+        gitlab_product_usage_data_enabled: Settings.gitlab['initial_gitlab_product_usage_data'],
         gitpod_enabled: false,
         gitpod_url: 'https://gitpod.io/',
         gravatar_enabled: Settings.gravatar['enabled'],
@@ -139,8 +136,6 @@ module ApplicationSettingImplementation
         max_attachment_size: Settings.gitlab['max_attachment_size'],
         max_decompressed_archive_size: 25600,
         max_export_size: 0,
-        max_github_response_size_limit: 8,
-        max_github_response_json_value_count: 250_000,
         max_import_size: 0,
         max_import_remote_file_size: 10240,
         max_login_attempts: nil,
@@ -283,7 +278,6 @@ module ApplicationSettingImplementation
         bulk_import_max_download_file_size: 5120,
         silent_admin_exports_enabled: false,
         allow_contribution_mapping_to_admins: false,
-        allow_bypass_placeholder_confirmation: false,
         allow_runner_registration_token: true,
         user_defaults_to_private_profile: false,
         projects_api_rate_limit_unauthenticated: 400,
@@ -334,9 +328,7 @@ module ApplicationSettingImplementation
         ropc_without_client_credentials: true,
         vscode_extension_marketplace_enabled: false,
         reindexing_minimum_index_size: 1.gigabyte,
-        reindexing_minimum_relative_bloat_size: 0.2,
-        git_push_pipeline_limit: 4,
-        disable_invite_members: false
+        reindexing_minimum_relative_bloat_size: 0.2
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

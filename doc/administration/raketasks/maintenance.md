@@ -360,7 +360,7 @@ database: gitlabhq_production
 ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Run incomplete database migrations
 
@@ -383,7 +383,7 @@ status in the output of the `sudo gitlab-rake db:migrate:status` command.
    ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Rebuild database indexes
 
@@ -435,7 +435,7 @@ sudo gitlab-rails console
 Then customize the configuration:
 
 ```ruby
-# Lower minimum index size to 100 MB (default is 1 GB)
+# Lower minimum index size to 100 MB (default is 1GB)
 Gitlab::Database::Reindexing.minimum_index_size!(100.megabytes)
 
 # Change minimum bloat threshold to 30% (default is 20%, there is no benefit from setting it lower)
@@ -559,9 +559,9 @@ The compressed folder contains a large number of files.
 ### Enable optional query statistics data
 
 The `gitlab:db:sos` Rake task can also gather data for troubleshooting slow queries using the
-[`pg_stat_statements` extension](https://www.postgresql.org/docs/16/pgstatstatements.html).
+[`pg_stat_statements` extension](https://www.postgresql.org/docs/current/pgstatstatements.html).
 
-Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is
+Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is 
 likely required for troubleshooting GitLab performance issues caused by slow database queries.
 
 Prerequisites:

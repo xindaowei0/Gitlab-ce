@@ -4,10 +4,7 @@ module API
   class ProjectSnippets < ::API::Base
     include PaginationParams
 
-    before do
-      check_snippets_enabled
-      set_current_organization
-    end
+    before { check_snippets_enabled }
 
     feature_category :source_code_management
 

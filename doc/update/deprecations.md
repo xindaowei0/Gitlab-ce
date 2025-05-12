@@ -762,24 +762,6 @@ A replacement feature is planned as part of the [Auto Remediation vision](https:
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### Resource owner password credentials grant is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.0</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/457353).
-
-</div>
-
-Using the resource owner password credentials (ROPC) grant as an OAuth flow is deprecated, and support will be fully removed in GitLab 19.0. We have added a setting that can be enabled or disabled by administrators to use this grant type with client credentials only, in their instances. This allows users who would like to opt out of using ROPC without client credentials to do so prior to 19.0. ROPC will be completely removed in 19.0 and cannot be used even with client credentials after that point.
-
-GitLab has [required client authentication for ROPC on GitLab.com](https://about.gitlab.com/blog/2025/04/01/improving-oauth-ropc-security-on-gitlab-com/) since April 8, 2025 for security reasons. Fully removing ROPC support keeps security in line with the OAuth RFC version 2.1.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### S3 storage driver (AWS SDK v1) for the container registry
 
 <div class="deprecation-notes">
@@ -1183,36 +1165,6 @@ GitLab 18.2 will be the last GitLab version with Linux packages for Ubuntu 20.04
 You should upgrade to Ubuntu 22.04 for continued support.
 
 </div>
-
-<div class="deprecation breaking-change" data-milestone="18.3">
-
-### cert-manager Helm chart update
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.0</span>
-- Removal in GitLab <span class="milestone">18.3</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/5928).
-
-</div>
-
-To enable schema validation of newer cert-manager charts, the GitLab Helm chart `certmanager.install` value is
-deprecated in favor of `installCertmanager`. The schema definition does not accept the extra property that we
-added within the `certmanager` section of the GitLab chart.
-
-In GitLab 18.3 (GitLab chart 9.3), we will remove the deprecated value and update the bundled cert-manager.
-
-If you've previously used the `certmanager.install` setting:
-
-1. Transfer the value of `certmanager.install` to `installCertmanager`.
-1. Remove the `certmanager.install` setting completely.
-
-Also review the cert-manager release notes:
-
-- [Release Notes 1.12 - 1.16](https://cert-manager.io/docs/releases/upgrading/upgrading-1.12)
-- [Release Notes 1.17](https://cert-manager.io/docs/releases/upgrading/upgrading-1.16-1.17)
-
-</div>
 </div>
 
 <div class="milestone-wrapper" data-milestone="18.0">
@@ -1303,9 +1255,6 @@ The behavior of "Upcoming" and "Started" special filters is planned to change in
 The new behavior of both the filters is outlined in
 [issue 429728](https://gitlab.com/gitlab-org/gitlab/-/issues/429728#proposed-issue-filter-logic-for-upcoming-and-started-milestones).
 
-This change does not impact the GitLab REST API, which will continue to use the existing milestone filtering logic.
-The GitLab GraphQL API will be updated to adhere to the new filtering logic.
-
 </div>
 
 <div class="deprecation breaking-change" data-milestone="18.0">
@@ -1362,7 +1311,7 @@ This migration tool will be removed in GitLab 18.3.
 
 - Announced in GitLab <span class="milestone">15.9</span>
 - Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/395708).
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/383084).
 
 </div>
 
@@ -1676,25 +1625,7 @@ By adding limits, we can ensure performance and scalability for security policie
 
 If additional actions are needed, limit existing polices to no more than 10 actions. Then, create new scan execution policies with additional actions, within the limit of 5 scan execution policies per security policy project.
 
-For GitLab Self-Managed and GitLab Dedicated administrators, you can configure a custom limit with the `scan_execution_policies_action_limit` application setting.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Limited `scan` actions in a scan execution policy
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.5</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/472213).
-
-</div>
-
-On GitLab.com, starting in GitLab 18.0, [scan execution policies](https://docs.gitlab.com/ee/user/application_security/policies/scan_execution_policies.html) are limited to 10 `scan` actions per policy. You can't create new policies that exceed the limit, and you can't update existing policies if they exceed the limit. For any existing policy that exceeds the limit, only the policy's first 10 `scan` actions are run.
-
-On GitLab Self-Managed and GitLab Dedicated instances, you can configure a custom limit with the `scan_execution_policies_action_limit` application setting. Limits for these instances default to zero actions. We recommend configuring a limit of 10 actions.
+For GitLab Self-Managed administrators, you can configure a custom limit with the `scan_execution_policies_action_limit` application setting.
 
 </div>
 
@@ -3421,7 +3352,7 @@ In milestone 17.0, we will remove the `pipelines` attribute from the API respons
 
 </div>
 
-GitLab follows an [annual upgrade cadence for PostgreSQL](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/data-access/database-framework/postgresql-upgrade-cadence/).
+GitLab follows an [annual upgrade cadence for PostgreSQL](https://handbook.gitlab.com/handbook/engineering/infrastructure/core-platform/data_stores/database/postgresql-upgrade-cadence/).
 
 Support for PostgreSQL 13 is scheduled for removal in GitLab 17.0.
 In GitLab 17.0, PostgreSQL 14 becomes the minimum required PostgreSQL version.

@@ -126,9 +126,6 @@ export default {
             pageInfo,
           };
         },
-        result() {
-          this.$emit('query-complete');
-        },
         error(error) {
           createAlert({ message: this.$options.i18n.errorMessage, error, captureError: true });
         },
@@ -208,10 +205,9 @@ export default {
     },
   },
   methods: {
-    async onRefetch() {
-      await this.apolloClient.clearStore();
+    onRefetch() {
+      this.apolloClient.resetStore();
       this.$apollo.queries.items.refetch();
-      this.$emit('refetch');
     },
     onKeysetNext(endCursor) {
       this.$emit('keyset-page-change', {
@@ -295,44 +291,8 @@ export default {
 
       this.trackEvent(this.eventTracking.clickStat, { label: stat });
     },
-    onClickTopic() {
-      if (!this.eventTracking?.clickTopic) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.clickTopic);
-    },
     onOffsetInput(page) {
       this.$emit('offset-page-change', page);
-    },
-    onClickAvatar() {
-      if (!this.eventTracking?.clickItemAfterFilter) {
-        return;
-      }
-
-      const activeFilters = Object.entries(this.filters).reduce((accumulator, [key, value]) => {
-        // Exclude filters that have no value.
-        if (!value) {
-          return accumulator;
-        }
-
-        if (key === this.filteredSearchTermKey) {
-          // For privacy reasons, don't keep track of user provided values
-          // eslint-disable-next-line @gitlab/require-i18n-strings
-          return { ...accumulator, search: 'user provided value' };
-        }
-
-        return { ...accumulator, [key]: value };
-      }, {});
-
-      if (!Object.keys(activeFilters).length) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.clickItemAfterFilter, {
-        label: this.tab.value,
-        property: JSON.stringify(activeFilters),
-      });
     },
   },
 };
@@ -349,8 +309,6 @@ export default {
       @hover-visibility="onHoverVisibility"
       @hover-stat="onHoverStat"
       @click-stat="onClickStat"
-      @click-avatar="onClickAvatar"
-      @click-topic="onClickTopic"
     />
     <template v-if="paginationType === $options.PAGINATION_TYPE_OFFSET">
       <div v-if="pageInfo.nextPage || pageInfo.previousPage" class="gl-mt-5">

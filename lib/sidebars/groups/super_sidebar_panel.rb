@@ -22,6 +22,11 @@ module Sidebars
         add_menu(Sidebars::Groups::SuperSidebarMenus::OperationsMenu.new(context))
         add_menu(Sidebars::Groups::SuperSidebarMenus::AnalyzeMenu.new(context))
 
+        # Add Observability under Analyze menu
+        if ::Feature.enabled?(:observability_sass_features, context.group)
+          add_menu(Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu.new(context))
+        end
+
         pick_from_old_menus(old_menus)
 
         insert_menu_before(

@@ -23,7 +23,6 @@ import {
   WORK_ITEM_TYPE_NAME_EPIC,
   NAME_TO_ENUM_MAP,
   WIDGET_TYPE_CUSTOM_FIELDS,
-  WIDGET_TYPE_STATUS,
 } from '../constants';
 import { findHierarchyWidgetDefinition } from '../utils';
 import workItemParticipantsQuery from '../graphql/work_item_participants.query.graphql';
@@ -140,9 +139,6 @@ export default {
     workItemLabels() {
       return this.isWidgetPresent(WIDGET_TYPE_LABELS);
     },
-    workItemStatus() {
-      return this.isWidgetPresent(WIDGET_TYPE_STATUS);
-    },
     workItemStartAndDueDate() {
       return this.isWidgetPresent(WIDGET_TYPE_START_AND_DUE_DATE);
     },
@@ -191,8 +187,11 @@ export default {
     customFields() {
       return this.isWidgetPresent(WIDGET_TYPE_CUSTOM_FIELDS)?.customFieldValues;
     },
+    showWorkItemCustomFields() {
+      return this.glFeatures.customFieldsFeature && this.customFields;
+    },
     showWorkItemStatus() {
-      return this.glFeatures.workItemStatusFeatureFlag && this.workItemStatus;
+      return this.glFeatures.workItemStatusFeatureFlag;
     },
   },
   methods: {
@@ -204,7 +203,7 @@ export default {
 </script>
 
 <template>
-  <div class="work-item-attributes-wrapper work-item-sidebar-container">
+  <div class="work-item-attributes-wrapper">
     <work-item-status
       v-if="showWorkItemStatus"
       class="work-item-attributes-item"
@@ -324,12 +323,13 @@ export default {
       @error="$emit('error', $event)"
     />
     <work-item-custom-fields
-      v-if="customFields"
+      v-if="showWorkItemCustomFields"
       :work-item-id="workItem.id"
       :work-item-type="workItemType"
       :custom-fields="customFields"
       :full-path="fullPath"
       :can-update="canUpdateMetadata"
+      :is-group="isGroup"
       @error="$emit('error', $event)"
     />
     <work-item-parent

@@ -513,7 +513,7 @@ export default {
       />
     </template>
 
-    <template v-if="$scopedSlots.upload" #footer>
+    <template #footer>
       <slot name="upload" :refetch="refetchPackageFiles"></slot>
     </template>
 

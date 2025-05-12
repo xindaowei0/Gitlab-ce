@@ -7,6 +7,7 @@ import {
   DATE_RANGE_90_DAYS,
   DATE_RANGE_180_DAYS,
   DATE_RANGE_DEFAULT,
+  SOURCE_ANY,
   SOURCE_PUSH,
   SOURCE_SCHEDULE,
   SOURCE_MERGE_REQUEST_EVENT,
@@ -31,7 +32,7 @@ import {
 import BranchCollapsibleListbox from './branch_collapsible_listbox.vue';
 
 const sourcesItems = [
-  { value: null, text: s__('PipelineSource|Any source') },
+  { value: SOURCE_ANY, text: s__('PipelineSource|Any source') },
   { value: SOURCE_PUSH, text: s__('PipelineSource|Push') },
   { value: SOURCE_SCHEDULE, text: s__('PipelineSource|Schedule') },
   { value: SOURCE_MERGE_REQUEST_EVENT, text: s__('PipelineSource|Merge Request Event') },
@@ -54,13 +55,13 @@ const sourcesItems = [
   },
   {
     value: SOURCE_SECURITY_ORCHESTRATION_POLICY,
-    text: s__('PipelineSource|Scheduled Scan Execution Policy'),
+    text: s__('PipelineSource|Security Orchestration Policy'),
   },
   { value: SOURCE_CONTAINER_REGISTRY_PUSH, text: s__('PipelineSource|Container Registry Push') },
   { value: SOURCE_DUO_WORKFLOW, text: s__('PipelineSource|Duo Workflow') },
   {
     value: SOURCE_PIPELINE_EXECUTION_POLICY_SCHEDULE,
-    text: s__('PipelineSource|Scheduled Pipeline Execution Policy'),
+    text: s__('PipelineSource|Pipeline Execution Policy Schedule'),
   },
   { value: SOURCE_UNKNOWN, text: s__('PipelineSource|Unknown') },
 ];
@@ -82,7 +83,11 @@ export default {
   props: {
     value: {
       type: Object,
-      default: null,
+      default: () => ({
+        source: SOURCE_ANY,
+        dateRange: DATE_RANGE_7_DAYS,
+        branch: null,
+      }),
       required: false,
     },
     defaultBranch: {
@@ -101,36 +106,25 @@ export default {
     },
   },
   data() {
+    const { source, branch, dateRange } = this.value;
+
+    const isValidSource = sourcesItems.map(({ value }) => value).includes(source);
+    const isValidDateRange = dateRangeItems.map(({ value }) => value).includes(dateRange);
+
     return {
-      source: null,
-      branch: null,
-      dateRange: null,
+      params: {
+        source: isValidSource ? source : SOURCE_ANY,
+        dateRange: isValidDateRange ? dateRange : DATE_RANGE_DEFAULT,
+        branch: branch || this.defaultBranch,
+      },
     };
   },
   watch: {
-    value: {
-      handler() {
-        const { source, branch, dateRange } = this.value || {};
-
-        const isValidSource = sourcesItems.map((s) => s.value).includes(source);
-        const isValidDateRange = dateRangeItems.map((d) => d.value).includes(dateRange);
-
-        this.source = isValidSource ? source : null;
-        this.branch = branch || null;
-        this.dateRange = isValidDateRange ? dateRange : DATE_RANGE_DEFAULT;
+    params: {
+      handler(params) {
+        this.$emit('input', params);
       },
-      immediate: true,
-    },
-  },
-  methods: {
-    onSelect(param, value) {
-      this[param] = value;
-
-      this.$emit('input', {
-        source: this.source,
-        branch: this.branch,
-        dateRange: this.dateRange,
-      });
+      deep: true,
     },
   },
   sourcesItems,
@@ -146,21 +140,19 @@ export default {
     >
       <gl-collapsible-listbox
         id="pipeline-source"
-        :selected="source"
+        v-model="params.source"
         block
         :items="$options.sourcesItems"
-        @select="onSelect('source', $event)"
       />
     </gl-form-group>
     <gl-form-group class="gl-min-w-full sm:gl-min-w-26" :label="__('Branch')" label-for="branch">
       <branch-collapsible-listbox
         id="branch"
-        :selected="branch"
+        v-model="params.branch"
         block
         :default-branch="defaultBranch"
         :project-path="projectPath"
         :project-branch-count="projectBranchCount"
-        @select="onSelect('branch', $event)"
       />
     </gl-form-group>
     <gl-form-group
@@ -170,10 +162,9 @@ export default {
     >
       <gl-collapsible-listbox
         id="date-range"
-        :selected="dateRange"
+        v-model="params.dateRange"
         block
         :items="$options.dateRangeItems"
-        @select="onSelect('dateRange', $event)"
       />
     </gl-form-group>
   </div>

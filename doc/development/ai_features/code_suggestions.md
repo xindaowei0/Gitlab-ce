@@ -10,8 +10,8 @@ title: Code Suggestions development guidelines
 
 The recommended setup for locally developing and debugging Code Suggestions is to have all 3 different components running:
 
-- IDE Extension (for example, GitLab Workflow extension for VS Code).
-- Main application configured correctly (for example, GDK).
+- IDE Extension (e.g. GitLab Workflow extension for VS Code).
+- Main application configured correctly (e.g. GDK).
 - [AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist).
 
 This should enable everyone to locally see how any change made in an IDE is sent to the main application to be transformed into a prompt before being sent to the respective model.
@@ -64,12 +64,12 @@ with the deployed staging AI gateway. To do this:
 
 ### Setup instructions to use GDK with the Code Suggestions Add-on
 
-#### Option 1 - Recommended
+**Option 1 - Recommended**
 
 1. Ensure that you have a [GitLab Team Member License](https://handbook.gitlab.com/handbook/engineering/developer-onboarding/#working-on-gitlab-ee-developer-licenses) and that it is [activated](../../administration/license_file.md).
 1. Follow the [Setup and Run GDK](_index.md#set-up-and-run-gdk) guide under the AI Features doc.
 
-#### Option 2
+**Option 2**
 
 You can set up Duo on your GDK by going through CustomersDot. This is a more complex process, but it more accurately reflects the GitLab Self-Managed setup of our customers.
 

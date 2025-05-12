@@ -431,25 +431,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#can_invite_group_member?' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-
-    before do
-      allow(helper).to receive(:current_user) { user }
-    end
-
-    it 'returns true when current_user can invite members' do
-      group.add_owner(user)
-
-      expect(helper.can_invite_group_member?(group)).to be(true)
-    end
-
-    it 'returns false when current_user can not invite members' do
-      expect(helper.can_invite_group_member?(group)).to be(false)
-    end
-  end
-
   describe '#localized_jobs_to_be_done_choices' do
     it 'has a translation for all `jobs_to_be_done` values' do
       expect(localized_jobs_to_be_done_choices.keys).to match_array(NamespaceSetting.jobs_to_be_dones.keys)
@@ -802,45 +783,59 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
       end
     end
 
-    it_behaves_like 'delayed deletion message'
-
-    context 'group is already marked for deletion' do
+    context 'delayed deletion feature is available' do
       before do
-        create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-        allow(group).to receive(:marked_for_deletion?).and_return(true)
+        allow(group).to receive(:adjourned_deletion?).and_return(true)
+      end
+
+      it_behaves_like 'delayed deletion message'
+
+      context 'group is already marked for deletion' do
+        before do
+          create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
+          allow(group).to receive(:marked_for_deletion?).and_return(true)
+        end
+
+        it_behaves_like 'permanent deletion message'
+      end
+
+      context 'when group delay deletion is enabled' do
+        before do
+          stub_application_setting(delayed_group_deletion: true)
+        end
+
+        it_behaves_like 'delayed deletion message'
+      end
+
+      context 'when group delay deletion is disabled' do
+        before do
+          stub_application_setting(delayed_group_deletion: false)
+        end
+
+        it_behaves_like 'delayed deletion message'
+      end
+
+      context "group has not been marked for deletion" do
+        let(:group) { build(:group) }
+
+        context "'permanently_remove' argument is set to 'true'" do
+          it "displays permanent deletion message" do
+            allow(group).to receive(:marked_for_deletion?).and_return(false)
+            allow(group).to receive(:adjourned_deletion?).and_return(true)
+
+            expect(subject).to include(delayed_deletion_message)
+            expect(helper.remove_group_message(group, true)).to include(*permanent_deletion_message)
+          end
+        end
+      end
+    end
+
+    context 'delayed deletion feature is not available' do
+      before do
+        stub_feature_flags(downtier_delayed_deletion: false)
       end
 
       it_behaves_like 'permanent deletion message'
-    end
-
-    context 'when group delay deletion is enabled' do
-      before do
-        stub_application_setting(delayed_group_deletion: true)
-      end
-
-      it_behaves_like 'delayed deletion message'
-    end
-
-    context 'when group delay deletion is disabled' do
-      before do
-        stub_application_setting(delayed_group_deletion: false)
-      end
-
-      it_behaves_like 'delayed deletion message'
-    end
-
-    context "group has not been marked for deletion" do
-      let(:group) { build(:group) }
-
-      context "'permanently_remove' argument is set to 'true'" do
-        it "displays permanent deletion message" do
-          allow(group).to receive(:marked_for_deletion?).and_return(false)
-          allow(group).to receive(:adjourned_deletion?).and_return(true)
-
-          expect(subject).to include(delayed_deletion_message)
-          expect(helper.remove_group_message(group, true)).to include(*permanent_deletion_message)
-        end
-      end
     end
   end
 
@@ -858,6 +853,53 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
     it 'returns group merge requests' do
       expect(helper.group_merge_requests(group)).to contain_exactly(merge_request)
+    end
+  end
+
+  describe '#group_observability_path' do
+    let_it_be(:group) { create(:group) }
+
+    it 'returns the correct path with no path suffix' do
+      expect(helper.group_observability_path(group)).to eq("#{group_path(group)}/-/observability")
+    end
+
+    it 'returns the correct path with a path suffix' do
+      expect(helper.group_observability_path(group, 'traces-explorer')).to eq("#{group_path(group)}/-/observability/traces-explorer")
+    end
+
+    it 'handles various path formats correctly' do
+      # Testing with leading slash
+      expect(helper.group_observability_path(group, 'services')).to eq("#{group_path(group)}/-/observability/services")
+
+      # Testing with nested paths
+      expect(helper.group_observability_path(group, 'logs/logs-explorer')).to eq("#{group_path(group)}/-/observability/logs/logs-explorer")
+
+      # Testing with complex paths
+      expect(helper.group_observability_path(group, 'api-monitoring/explorer')).to eq("#{group_path(group)}/-/observability/api-monitoring/explorer")
+    end
+  end
+
+  describe '#group_observability_url' do
+    let_it_be(:group) { create(:group) }
+
+    it 'returns the correct URL with no path suffix' do
+      expect(helper.group_observability_url(group)).to eq("#{group_path(group)}/-/observability")
+    end
+
+    it 'returns the correct URL with a path suffix' do
+      expect(helper.group_observability_url(group, '/traces-explorer')).to eq("#{group_path(group)}/-/observability/traces-explorer")
+    end
+
+    it 'constructs the full observability URL correctly' do
+      # Testing with various path combinations to ensure the helper behaves as expected
+      expect(helper.group_observability_url(group, '/metrics-explorer')).to eq("#{group_path(group)}/-/observability/metrics-explorer")
+      expect(helper.group_observability_url(group, '/infrastructure-monitoring')).to eq("#{group_path(group)}/-/observability/infrastructure-monitoring")
+    end
+
+    it 'works with path based on VALID_PATHS in controller' do
+      Groups::ObservabilityController::VALID_PATHS.each do |path|
+        expect(helper.group_observability_url(group, "/#{path}")).to eq("#{group_path(group)}/-/observability/#{path}")
+      end
     end
   end
 end

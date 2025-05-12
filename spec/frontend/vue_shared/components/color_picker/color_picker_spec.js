@@ -3,14 +3,6 @@ import { mount, shallowMount } from '@vue/test-utils';
 
 import ColorPicker from '~/vue_shared/components/color_picker/color_picker.vue';
 
-const BORDER_COLOR_ERROR_MOCK = 'red';
-const BORDER_COLOR_DEFAULT_MOCK = 'gray';
-
-jest.mock('~/vue_shared/components/color_picker/constants.js', () => ({
-  BORDER_COLOR_ERROR: BORDER_COLOR_ERROR_MOCK,
-  BORDER_COLOR_DEFAULT: BORDER_COLOR_DEFAULT_MOCK,
-}));
-
 jest.mock('lodash/uniqueId', () => (prefix) => (prefix ? `${prefix}1` : 1));
 
 describe('ColorPicker', () => {
@@ -76,11 +68,10 @@ describe('ColorPicker', () => {
     it('by default has no values', () => {
       createComponent();
 
-      expect(colorPreview().attributes('style')).toBe(
-        `border-color: ${BORDER_COLOR_DEFAULT_MOCK};`,
-      );
+      expect(colorPreview().attributes('style')).toBe(undefined);
       expect(colorPicker().props('value')).toBe('');
       expect(colorTextInput().props('value')).toBe('');
+      expect(colorPreview().attributes('class')).toContain('gl-shadow-inner-1-gray-400');
     });
 
     it('has a color set on initialization', () => {
@@ -101,6 +92,7 @@ describe('ColorPicker', () => {
       await colorTextInput().setValue(`    ${setColor}    `);
 
       expect(wrapper.emitted().input[0]).toStrictEqual([setColor]);
+      expect(colorPreview().attributes('class')).toContain('gl-shadow-inner-1-gray-400');
       expect(colorTextInput().attributes('class')).not.toContain('is-invalid');
     });
 
@@ -108,8 +100,8 @@ describe('ColorPicker', () => {
       createComponent(mount, { invalidFeedback: invalidText, state: false });
 
       expect(invalidFeedback().text()).toBe(invalidText);
+      expect(colorPreview().attributes('class')).toContain('gl-shadow-inner-1-red-500');
       expect(colorTextInput().attributes('class')).toContain('is-invalid');
-      expect(colorPreview().attributes('style')).toBe(`border-color: ${BORDER_COLOR_ERROR_MOCK};`);
     });
   });
 

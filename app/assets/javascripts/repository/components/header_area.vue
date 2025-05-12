@@ -333,7 +333,7 @@ export default {
           v-on="$listeners"
         />
         <!-- code + mobile panel -->
-        <div class="project-code-holder gl-w-full sm:gl-w-auto">
+        <div v-if="!isReadmeView" class="project-code-holder gl-w-full sm:gl-w-auto">
           <div v-if="showCompactCodeDropdown" class="gl-flex gl-justify-end gl-gap-3">
             <add-to-tree
               v-if="!isReadmeView"
@@ -367,16 +367,11 @@ export default {
               :project-id="projectId"
               :project-path="projectPath"
               :show-web-ide-button="showWebIdeButton"
-              :is-gitpod-enabled-for-instance="isGitpodEnabledForInstance"
-              :is-gitpod-enabled-for-user="isGitpodEnabledForUser"
+              :show-gitpod-button="isGitpodEnabledForInstance"
             />
-            <repository-overflow-menu
-              :full-path="projectPath"
-              :path="currentPath"
-              :current-ref="currentRef"
-            />
+            <repository-overflow-menu v-if="comparePath" />
           </div>
-          <template v-else-if="!isReadmeView">
+          <template v-else>
             <code-dropdown
               class="git-clone-holder js-git-clone-holder gl-hidden sm:gl-inline-block"
               :ssh-url="sshUrl"
@@ -386,27 +381,25 @@ export default {
               :current-path="currentPath"
               :directory-download-links="downloadLinks"
             />
-            <div class="gl-flex gl-w-full gl-gap-3 sm:gl-inline-block sm:gl-w-auto">
-              <div class="gl-flex gl-w-full gl-items-stretch gl-gap-3 sm:gl-hidden">
-                <source-code-download-dropdown
-                  :download-links="downloadLinks"
-                  :download-artifacts="downloadArtifacts"
-                />
-                <clone-code-dropdown
-                  class="mobile-git-clone js-git-clone-holder !gl-w-full"
-                  :ssh-url="sshUrl"
-                  :http-url="httpUrl"
-                  :kerberos-url="kerberosUrl"
-                />
-              </div>
-              <repository-overflow-menu
-                :full-path="projectPath"
-                :path="currentPath"
-                :current-ref="currentRef"
+            <div class="gl-flex gl-items-stretch gl-gap-3 sm:gl-hidden">
+              <source-code-download-dropdown
+                :download-links="downloadLinks"
+                :download-artifacts="downloadArtifacts"
               />
+              <clone-code-dropdown
+                class="mobile-git-clone js-git-clone-holder !gl-w-full"
+                :ssh-url="sshUrl"
+                :http-url="httpUrl"
+                :kerberos-url="kerberosUrl"
+              />
+              <repository-overflow-menu v-if="comparePath" />
             </div>
           </template>
         </div>
+        <repository-overflow-menu
+          v-if="comparePath && !showCompactCodeDropdown"
+          class="gl-hidden sm:gl-inline-flex"
+        />
       </div>
 
       <!-- Blob controls -->
