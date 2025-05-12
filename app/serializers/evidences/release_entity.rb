@@ -9,6 +9,10 @@ module Evidences
     expose :created_at
     expose :project, using: Evidences::ProjectEntity
     expose :milestones, using: Evidences::MilestoneEntity
+
+    expose :packages, using: Evidences::PackageEntity do |release| # rubocop:disable Style/SymbolProc -- needed
+      release.packages_by_version
+    end
   end
 end
 

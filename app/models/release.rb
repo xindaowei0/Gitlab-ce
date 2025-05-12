@@ -172,6 +172,12 @@ class Release < ApplicationRecord
       .with_environment_page_associations
   end
 
+  def packages_by_version
+    version_pattern = tag.start_with?('v') ? tag[1..] : tag
+
+    project.packages.where(version: version_pattern).distinct
+  end
+
   private
 
   def actual_sha

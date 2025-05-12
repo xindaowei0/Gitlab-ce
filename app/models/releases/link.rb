@@ -26,6 +26,7 @@ module Releases
     end
 
     scope :sorted, -> { order(created_at: :desc) }
+    scope :by_url, ->(url) { where(url: url) }
 
     enum :link_type, {
       other: 0,
