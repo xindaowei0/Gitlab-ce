@@ -81,12 +81,14 @@ export default {
         };
       },
       update(data) {
-        return data.project.pipeline;
+        return data.project?.pipeline || {};
       },
       result({ data }) {
         // we use a manual subscribeToMore call due to issues with
         // the skip hook not working correctly for the subscription
         if (data?.project?.pipeline?.id) {
+          this.clearError();
+
           this.$apollo.queries.pipeline.subscribeToMore({
             document: pipelineCiStatusUpdatedSubscription,
             variables: {
@@ -268,6 +270,10 @@ export default {
       this.failureType = errorType;
       this.failureMessages = errorMessages;
     },
+    clearError() {
+      this.failureType = null;
+      this.failureMessages = [];
+    },
     async postPipelineAction(name, mutation, id) {
       try {
         const {
@@ -343,7 +349,7 @@ export default {
   <div data-testid="pipeline-header">
     <gl-alert
       v-if="hasError"
-      class="gl-mb-4"
+      class="gl-mb-4 gl-mt-2"
       :title="failure.text"
       :variant="failure.variant"
       :dismissible="false"
@@ -459,6 +465,7 @@ export default {
 
       <template #actions>
         <header-actions
+          v-if="pipeline"
           class="gl-self-start"
           :pipeline="pipeline"
           :is-retrying="isRetrying"

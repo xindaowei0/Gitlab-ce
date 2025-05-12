@@ -1,6 +1,7 @@
 import { GlAlert, GlLoadingIcon, GlSprintf } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+import { createMockSubscription } from 'mock-apollo-client';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -26,8 +27,6 @@ import {
   pipelineRetryMutationResponseFailed,
   pipelineCancelMutationResponseFailed,
   pipelineDeleteMutationResponseFailed,
-  mockPipelineStatusUpdatedResponse,
-  mockPipelineStatusNullResponse,
 } from '../mock_data';
 
 Vue.use(VueApollo);
@@ -35,13 +34,14 @@ Vue.use(VueApollo);
 describe('Pipeline header', () => {
   let wrapper;
   let apolloProvider;
+  let mockSubscription;
+  let subscriptionHandler;
 
   const successHandler = jest.fn().mockResolvedValue(pipelineHeaderSuccess);
   const runningHandler = jest.fn().mockResolvedValue(pipelineHeaderRunning);
   const runningHandlerWithDuration = jest.fn().mockResolvedValue(pipelineHeaderRunningWithDuration);
   const failedHandler = jest.fn().mockResolvedValue(pipelineHeaderFailed);
-  const subscriptionHandler = jest.fn().mockResolvedValue(mockPipelineStatusUpdatedResponse);
-  const subscriptionNullHandler = jest.fn().mockResolvedValue(mockPipelineStatusNullResponse);
+  const errorHandler = jest.fn().mockRejectedValue(new Error('GraphQL error'));
 
   const retryMutationHandlerSuccess = jest
     .fn()
@@ -85,10 +85,7 @@ describe('Pipeline header', () => {
     findHeaderActions().vm.$emit(action, id);
   };
 
-  const defaultHandlers = [
-    [getPipelineDetailsQuery, successHandler],
-    [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
-  ];
+  const defaultHandlers = [[getPipelineDetailsQuery, successHandler]];
 
   const defaultProvideOptions = {
     identityVerificationRequired: false,
@@ -107,6 +104,14 @@ describe('Pipeline header', () => {
 
   const createComponent = (handlers = defaultHandlers) => {
     apolloProvider = createMockApolloProvider(handlers);
+    mockSubscription = createMockSubscription();
+
+    subscriptionHandler = jest.fn().mockReturnValue(mockSubscription);
+
+    apolloProvider.defaultClient.setRequestHandler(
+      pipelineCiStatusUpdatedSubscription,
+      subscriptionHandler,
+    );
 
     wrapper = shallowMountExtended(PipelineHeader, {
       provide: {
@@ -174,10 +179,7 @@ describe('Pipeline header', () => {
     });
 
     it('passes pipeline prop to HeaderBadges component', async () => {
-      await createComponent([
-        [getPipelineDetailsQuery, successHandler],
-        [pipelineCiStatusUpdatedSubscription, subscriptionNullHandler],
-      ]);
+      await createComponent([[getPipelineDetailsQuery, successHandler]]);
 
       expect(findBadges().props('pipeline')).toEqual(pipelineHeaderSuccess.data.project.pipeline);
     });
@@ -206,10 +208,7 @@ describe('Pipeline header', () => {
 
   describe('without pipeline name', () => {
     it('displays commit title', async () => {
-      await createComponent([
-        [getPipelineDetailsQuery, runningHandler],
-        [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      await createComponent([[getPipelineDetailsQuery, runningHandler]]);
 
       const expectedTitle = pipelineHeaderSuccess.data.project.pipeline.commit.title;
 
@@ -237,10 +236,7 @@ describe('Pipeline header', () => {
 
   describe('running pipeline', () => {
     beforeEach(() => {
-      return createComponent([
-        [getPipelineDetailsQuery, runningHandler],
-        [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      return createComponent([[getPipelineDetailsQuery, runningHandler]]);
     });
 
     it('does not display finished time ago', () => {
@@ -263,10 +259,7 @@ describe('Pipeline header', () => {
 
   describe('running pipeline with duration', () => {
     beforeEach(() => {
-      return createComponent([
-        [getPipelineDetailsQuery, runningHandlerWithDuration],
-        [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      return createComponent([[getPipelineDetailsQuery, runningHandlerWithDuration]]);
     });
 
     it('does not display pipeline duration text', () => {
@@ -279,7 +272,6 @@ describe('Pipeline header', () => {
       await createComponent([
         [getPipelineDetailsQuery, failedHandler],
         [retryPipelineMutation, retryMutationHandlerSuccess],
-        [pipelineCiStatusUpdatedSubscription, subscriptionNullHandler],
       ]);
 
       expect(findHeaderActions().props()).toEqual({
@@ -295,7 +287,6 @@ describe('Pipeline header', () => {
         return createComponent([
           [getPipelineDetailsQuery, failedHandler],
           [retryPipelineMutation, retryMutationHandlerSuccess],
-          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
       });
 
@@ -321,7 +312,6 @@ describe('Pipeline header', () => {
         return createComponent([
           [getPipelineDetailsQuery, failedHandler],
           [retryPipelineMutation, retryMutationHandlerFailed],
-          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
       });
 
@@ -352,7 +342,6 @@ describe('Pipeline header', () => {
           await createComponent([
             [getPipelineDetailsQuery, runningHandler],
             [cancelPipelineMutation, cancelMutationHandlerSuccess],
-            [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
           ]);
 
           clickActionButton('cancelPipeline', pipelineHeaderRunning.data.project.pipeline.id);
@@ -374,7 +363,6 @@ describe('Pipeline header', () => {
           await createComponent([
             [getPipelineDetailsQuery, runningHandler],
             [cancelPipelineMutation, cancelMutationHandlerFailed],
-            [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
           ]);
 
           clickActionButton('cancelPipeline', pipelineHeaderRunning.data.project.pipeline.id);
@@ -391,7 +379,6 @@ describe('Pipeline header', () => {
         await createComponent([
           [getPipelineDetailsQuery, successHandler],
           [deletePipelineMutation, deleteMutationHandlerSuccess],
-          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
 
         clickActionButton('deletePipeline', pipelineHeaderSuccess.data.project.pipeline.id);
@@ -412,7 +399,6 @@ describe('Pipeline header', () => {
         await createComponent([
           [getPipelineDetailsQuery, successHandler],
           [deletePipelineMutation, deleteMutationHandlerFailed],
-          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
 
         clickActionButton('deletePipeline', pipelineHeaderSuccess.data.project.pipeline.id);
@@ -426,7 +412,6 @@ describe('Pipeline header', () => {
         await createComponent([
           [getPipelineDetailsQuery, successHandler],
           [deletePipelineMutation, deleteMutationHandlerFailed],
-          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
 
         clickActionButton('deletePipeline', pipelineHeaderSuccess.data.project.pipeline.id);
@@ -454,6 +439,32 @@ describe('Pipeline header', () => {
         expect(subscriptionHandler).toHaveBeenCalledWith({
           pipelineId: pipeline.id,
         });
+      });
+    });
+
+    describe('error state', () => {
+      it('shows error alert', async () => {
+        await createComponent([[getPipelineDetailsQuery, errorHandler]]);
+
+        expect(findAlert().exists()).toBe(true);
+      });
+
+      it('resets error alert if next fetch is successful', async () => {
+        const dynamicHandler = jest.fn().mockRejectedValueOnce(new Error('GraphQL error'));
+
+        await createComponent([[getPipelineDetailsQuery, dynamicHandler]]);
+
+        expect(findAlert().exists()).toBe(true);
+
+        // Change the response for next call
+        dynamicHandler.mockResolvedValueOnce(pipelineHeaderSuccess);
+
+        // Trigger a refetch
+        wrapper.vm.$apollo.queries.pipeline.refetch();
+
+        await waitForPromises();
+
+        expect(findAlert().exists()).toBe(false);
       });
     });
   });
