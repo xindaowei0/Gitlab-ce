@@ -8352,7 +8352,8 @@ CREATE TABLE analyzer_project_statuses (
     status smallint NOT NULL,
     last_call timestamp with time zone NOT NULL,
     traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    build_id bigint
+    build_id bigint,
+    archived boolean DEFAULT false NOT NULL
 );
 
 CREATE SEQUENCE analyzer_project_statuses_id_seq
@@ -9289,6 +9290,29 @@ CREATE SEQUENCE approval_merge_request_rules_users_id_seq
     CACHE 1;
 
 ALTER SEQUENCE approval_merge_request_rules_users_id_seq OWNED BY approval_merge_request_rules_users.id;
+
+CREATE TABLE approval_policy_bypass_logs (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    merge_request_id bigint,
+    user_id bigint,
+    security_policy_id bigint,
+    source_branch text,
+    reason text,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_990b53818d CHECK ((char_length(source_branch) <= 255)),
+    CONSTRAINT check_c15e22d0c0 CHECK ((char_length(reason) <= 1024))
+);
+
+CREATE SEQUENCE approval_policy_bypass_logs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE approval_policy_bypass_logs_id_seq OWNED BY approval_policy_bypass_logs.id;
 
 CREATE TABLE approval_policy_rule_project_links (
     id bigint NOT NULL,
@@ -26763,6 +26787,8 @@ ALTER TABLE ONLY approval_merge_request_rules_groups ALTER COLUMN id SET DEFAULT
 
 ALTER TABLE ONLY approval_merge_request_rules_users ALTER COLUMN id SET DEFAULT nextval('approval_merge_request_rules_users_id_seq'::regclass);
 
+ALTER TABLE ONLY approval_policy_bypass_logs ALTER COLUMN id SET DEFAULT nextval('approval_policy_bypass_logs_id_seq'::regclass);
+
 ALTER TABLE ONLY approval_policy_rule_project_links ALTER COLUMN id SET DEFAULT nextval('approval_policy_rule_project_links_id_seq'::regclass);
 
 ALTER TABLE ONLY approval_policy_rules ALTER COLUMN id SET DEFAULT nextval('approval_policy_rules_id_seq'::regclass);
@@ -28835,6 +28861,9 @@ ALTER TABLE ONLY approval_merge_request_rules
 
 ALTER TABLE ONLY approval_merge_request_rules_users
     ADD CONSTRAINT approval_merge_request_rules_users_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY approval_policy_bypass_logs
+    ADD CONSTRAINT approval_policy_bypass_logs_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY approval_policy_rule_project_links
     ADD CONSTRAINT approval_policy_rule_project_links_pkey PRIMARY KEY (id);
@@ -33797,6 +33826,12 @@ CREATE UNIQUE INDEX index_approval_merge_request_rules_users_1 ON approval_merge
 CREATE INDEX index_approval_merge_request_rules_users_2 ON approval_merge_request_rules_users USING btree (user_id);
 
 CREATE INDEX index_approval_mr_rules_on_project_id_policy_rule_id_and_id ON approval_merge_request_rules USING btree (security_orchestration_policy_configuration_id, approval_policy_rule_id, id);
+
+CREATE INDEX index_approval_policy_bypass_logs_on_merge_request_id ON approval_policy_bypass_logs USING btree (merge_request_id);
+
+CREATE INDEX index_approval_policy_bypass_logs_on_project_id ON approval_policy_bypass_logs USING btree (project_id);
+
+CREATE INDEX index_approval_policy_bypass_logs_on_user_id ON approval_policy_bypass_logs USING btree (user_id);
 
 CREATE UNIQUE INDEX index_approval_policy_rule_on_project_and_rule ON approval_policy_rule_project_links USING btree (approval_policy_rule_id, project_id);
 
@@ -42297,6 +42332,9 @@ ALTER TABLE ONLY scan_result_policy_violations
 
 ALTER TABLE ONLY wiki_page_slugs
     ADD CONSTRAINT fk_3d71295ac9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY approval_policy_bypass_logs
+    ADD CONSTRAINT fk_3d71529756 FOREIGN KEY (security_policy_id) REFERENCES security_policies(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY security_orchestration_policy_rule_schedules
     ADD CONSTRAINT fk_3e78b9a150 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
