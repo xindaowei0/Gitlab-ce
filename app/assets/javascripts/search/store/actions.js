@@ -157,7 +157,11 @@ export const setQuery = async ({ state, commit, getters }, { key, value }) => {
     setDataToLS(LS_REGEX_HANDLE, value);
   }
 
-  if (state.searchType === SEARCH_TYPE_ZOEKT && getters.currentScope === SCOPE_BLOB) {
+  if (
+    state.searchType === SEARCH_TYPE_ZOEKT &&
+    getters.currentScope === SCOPE_BLOB &&
+    gon.features?.zoektMultimatchFrontend
+  ) {
     const newUrl = setUrlParams({ ...state.query }, window.location.href, false, true);
     document.title = buildDocumentTitle(state.query.search);
     updateHistory({ state: state.query, title: state.query.search, url: newUrl, replace: false });

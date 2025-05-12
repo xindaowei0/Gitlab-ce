@@ -153,11 +153,7 @@ export const expectedTokens = [
     token: GlFilteredSearchToken,
     operators: OPERATORS_IS,
     unique: true,
-    options: [
-      { value: 'without_bots', title: 'Humans' },
-      { value: 'bots', title: 'Bots' },
-      { value: 'placeholder', title: 'Placeholder' },
-    ],
+    options: [{ value: 'placeholder', title: 'Placeholder' }],
   },
   {
     title: 'LDAP sync',
