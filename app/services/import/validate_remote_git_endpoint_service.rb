@@ -12,6 +12,8 @@ module Import
     end
 
     def execute
+      return ServiceResponse.error(message: 'Invalid URL', reason: 400) unless uri
+
       ensure_auth_credentials!
 
       return ServiceResponse.success if Gitlab::GitalyClient::RemoteService.exists?(uri.to_s) # rubocop: disable CodeReuse/ActiveRecord -- false positive

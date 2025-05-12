@@ -24,35 +24,38 @@ RSpec.describe Import::ValidateRemoteGitEndpointService, feature_category: :impo
       end
     end
 
-    context 'when uri is invalid' do
-      shared_examples 'error response' do
-        subject { described_class.new(url: url) }
+    context 'when remote repository does not exist' do
+      subject { described_class.new(url: url) }
 
-        it 'reports error when invalid URL is provided' do
-          allow(Gitlab::GitalyClient::RemoteService)
-            .to receive(:exists?)
-            .with(url)
-            .and_return(false)
-
-          result = subject.execute
-
-          expect(result).to be_a(ServiceResponse)
-          expect(result.error?).to be(true)
-          expect(result.message).to eq('Unable to access repository with the URL and credentials provided')
-          expect(result.reason).to eq(400)
-        end
+      before do
+        allow(Gitlab::GitalyClient::RemoteService)
+          .to receive(:exists?)
+          .with(url)
+          .and_return(false)
       end
 
-      context 'when uri is using an invalid protocol' do
-        let(:url) { 'ssh://demo.host/repo' }
+      it 'reports an error' do
+        result = subject.execute
 
-        include_examples 'error response'
+        expect(result).to be_a(ServiceResponse)
+        expect(result.error?).to be(true)
+        expect(result.message).to eq('Unable to access repository with the URL and credentials provided')
+        expect(result.reason).to eq(400)
       end
+    end
 
-      context 'when uri is invalid' do
-        let(:url) { 'http:example.com' }
+    context 'when URL is invalid' do
+      subject { described_class.new(url: url) }
 
-        include_examples 'error response'
+      let(:url) { 'http\\:example.com' }
+
+      it 'reports an error' do
+        result = subject.execute
+
+        expect(result).to be_a(ServiceResponse)
+        expect(result.error?).to be(true)
+        expect(result.message).to eq('Invalid URL')
+        expect(result.reason).to eq(400)
       end
     end
 
