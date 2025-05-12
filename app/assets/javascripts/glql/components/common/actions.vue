@@ -47,10 +47,6 @@ export default {
           text: __('Copy contents'),
           action: () => this.eventHub.$emit('dropdownAction', 'copyAsGFM'),
         },
-        {
-          text: __('Reload'),
-          action: () => this.eventHub.$emit('dropdownAction', 'reload'),
-        },
       ].filter(identity);
     },
   },

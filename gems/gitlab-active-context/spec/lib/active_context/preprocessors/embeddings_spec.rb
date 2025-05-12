@@ -15,12 +15,10 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
     end
   end
 
-  let(:preprocessed_result) { ActiveContext::Reference.preprocess_references([reference]) }
-
   let(:reference) { reference_class.new(collection_id: collection_id, routing: partition, args: object_id) }
 
   let(:mock_adapter) { double }
-  let(:mock_collection) { double(name: collection_name, partition_for: partition, include_ref_fields: true) }
+  let(:mock_collection) { double(name: collection_name, partition_for: partition) }
   let(:mock_object) { double(id: object_id) }
   let(:mock_relation) { double(find_by: mock_object) }
 
@@ -41,10 +39,9 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
       Array.new(contents.size, vectors)
     end
-    allow(ActiveContext::Logger).to receive(:retryable_exception)
   end
 
-  subject(:preprocessed_reference) { preprocessed_result[:successful].first }
+  subject(:preprocessed_reference) { ActiveContext::Reference.preprocess_references([reference]).first }
 
   describe '.apply_embeddings' do
     context 'when :content_method is passed and defined' do
@@ -300,11 +297,9 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'raises and logs an error because the embedding content cannot be blank' do
-              expect(ActiveContext::Logger).to receive(:retryable_exception).with(vertex_blank_error, refs: anything)
+              expect(ActiveContext::ErrorHandler).to receive(:log_and_raise_error).with(vertex_blank_error).once
 
-              expect { preprocessed_result }.not_to change { reference.documents.count }
-              expect(preprocessed_result[:successful]).to be_empty
-              expect(preprocessed_result[:failed]).to eq([reference])
+              expect { preprocessed_reference }.not_to change { reference.documents.count }
             end
           end
         end
@@ -343,11 +338,9 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'raises and logs an error because the embedding content cannot be blank' do
-              expect(ActiveContext::Logger).to receive(:retryable_exception).with(vertex_blank_error, refs: anything)
+              expect(ActiveContext::ErrorHandler).to receive(:log_and_raise_error).with(vertex_blank_error).once
 
-              expect { preprocessed_result }.not_to change { reference.documents.count }
-              expect(preprocessed_result[:successful]).to be_empty
-              expect(preprocessed_result[:failed]).to eq([reference])
+              expect { preprocessed_reference }.not_to change { reference.documents.count }
             end
           end
         end

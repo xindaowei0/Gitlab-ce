@@ -221,7 +221,7 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
           hostname: 'gitlab.example.com',
           postPath: '/events',
           forceSecureTracker: true,
-          appId: 'gitlab_sm'
+          appId: nil
         }
 
         expect(subject.frontend_client_options(group)).to eq(expected)
@@ -277,106 +277,10 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     context 'when snowplow is disabled' do
       before do
         stub_application_setting(snowplow_enabled?: false)
-        stub_feature_flags(use_staging_endpoint_for_product_usage_events: enable_stg_events)
       end
 
-      context "with use_staging_endpoint_for_product_usage_events FF disabled" do
-        let(:enable_stg_events) { false }
-
-        it 'returns product usage event collection hostname' do
-          expect(subject.hostname).to eq('events.gitlab.net')
-        end
-      end
-
-      context "with use_staging_endpoint_for_product_usage_events FF enabled" do
-        let(:enable_stg_events) { true }
-
-        it 'returns product usage event collection hostname' do
-          expect(subject.hostname).to eq('events-stg.gitlab.net')
-        end
-      end
-    end
-
-    describe '#app_id' do
-      subject { described_class.new.app_id }
-
-      context 'when snowplow is enabled' do
-        before do
-          stub_application_setting(snowplow_enabled?: true)
-        end
-
-        it { is_expected.to eq('_abc123_') }
-      end
-
-      context 'when snowplow is disabled' do
-        before do
-          stub_application_setting(snowplow_enabled?: false)
-          stub_application_setting(gitlab_dedicated_instance?: dedicated_instance)
-        end
-
-        context 'when dedicated instance' do
-          let(:dedicated_instance) { true }
-
-          it { is_expected.to eq('gitlab_dedicated') }
-        end
-
-        context 'when self-hosted instance' do
-          let(:dedicated_instance) { false }
-
-          it { is_expected.to eq('gitlab_sm') }
-        end
-      end
-    end
-  end
-
-  describe 'emitter class' do
-    context 'when snowplow is enabled' do
-      before do
-        stub_application_setting(snowplow_enabled?: true)
-      end
-
-      it 'uses AsyncEmitter' do
-        expect(SnowplowTracker::AsyncEmitter).to receive(:new)
-        expect(Gitlab::Tracking::SnowplowLoggingEmitter).not_to receive(:new)
-
-        subject.send(:emitter)
-      end
-    end
-
-    context 'when snowplow is disabled' do
-      before do
-        stub_application_setting(snowplow_enabled?: false)
-      end
-
-      context 'when GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING env variable is true' do
-        it 'uses AsyncEmitter' do
-          stub_env('GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING', '1')
-
-          expect(SnowplowTracker::AsyncEmitter).to receive(:new)
-          expect(Gitlab::Tracking::SnowplowLoggingEmitter).not_to receive(:new)
-
-          subject.send(:emitter)
-        end
-      end
-
-      context 'when GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING env variable is falsey' do
-        it 'uses SnowplowLoggingEmitter' do
-          stub_env('GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING', 'false')
-
-          expect(SnowplowTracker::AsyncEmitter).not_to receive(:new)
-          expect(Gitlab::Tracking::SnowplowLoggingEmitter).to receive(:new)
-
-          subject.send(:emitter)
-        end
-      end
-
-      context 'when GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING env variable is not set' do
-        it 'uses SnowplowLoggingEmitter' do
-          expect(SnowplowTracker::AsyncEmitter).not_to receive(:new)
-          expect(Gitlab::Tracking::SnowplowLoggingEmitter).to receive(:new)
-
-          subject.send(:emitter)
-        end
+      it 'returns product usage event collection hostname' do
+        expect(subject.hostname).to eq('events-stg.gitlab.net')
       end
     end
   end

@@ -11193,14 +11193,12 @@ paths:
       parameters:
       - in: path
         name: id
-        description: |-
-          The ID or URL-encoded path of the project owned by the
-                  authenticated user
-        type: string
+        description: The ID of a secure file
+        type: integer
+        format: int32
         required: true
       - in: path
         name: secure_file_id
-        description: The ID of a secure file
         type: integer
         format: int32
         required: true
@@ -11254,7 +11252,6 @@ paths:
         required: true
       - in: path
         name: secure_file_id
-        description: The ID of a secure file
         type: integer
         format: int32
         required: true
@@ -13849,56 +13846,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV1ConansSearch
-  "/api/v4/projects/{id}/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/search":
-    get:
-      summary: Get package references metadata
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      responses:
-        '200':
-          description: Get package references metadata
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV1ConansPackageNamePackageVersionPackageUsernamePackageChannelSearch
   "/api/v4/projects/{id}/packages/conan/v1/ping":
     get:
       summary: Ping the Conan API
@@ -14926,56 +14873,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV2ConansSearch
-  "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/search":
-    get:
-      summary: Get package references metadata
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      responses:
-        '200':
-          description: Get package references metadata
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelSearch
   "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/latest":
     get:
       summary: Get the latest recipe revision
@@ -38457,51 +38354,6 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4PackagesConanV1ConansSearch
-  "/api/v4/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/search":
-    get:
-      summary: Get package references metadata
-      description: This feature was introduced in GitLab 18.0
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      responses:
-        '200':
-          description: Get package references metadata
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4PackagesConanV1ConansPackageNamePackageVersionPackageUsernamePackageChannelSearch
   "/api/v4/packages/conan/v1/ping":
     get:
       summary: Ping the Conan API
@@ -44334,9 +44186,6 @@ definitions:
       experiment_features_enabled:
         type: boolean
         description: Enable experiment features for this group
-      model_prompt_cache_enabled:
-        type: boolean
-        description: Enable model prompt cache for this group
     required:
     - name
     - path
@@ -44524,9 +44373,6 @@ definitions:
       experiment_features_enabled:
         type: boolean
         description: Enable experiment features for this group
-      model_prompt_cache_enabled:
-        type: boolean
-        description: Enable model prompt cache for this group
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -49362,11 +49208,6 @@ definitions:
       title:
         type: string
         example: deploy
-      wiki_page_meta_id:
-        type: integer
-        format: int32
-        example:
-          wiki_page_meta_id: 123
     description: API_Entities_WikiPageBasic model
   API_Entities_WikiPage:
     type: object
@@ -49380,11 +49221,6 @@ definitions:
       title:
         type: string
         example: deploy
-      wiki_page_meta_id:
-        type: integer
-        format: int32
-        example:
-          wiki_page_meta_id: 123
       content:
         type: string
         example: Here is an instruction how to deploy this project.

@@ -442,7 +442,6 @@
   - "{,jh/}Gemfile.lock"
   - "{,jh/}Gemfile.next.lock"
   - "GITLAB_ELASTICSEARCH_INDEXER_VERSION"
-  - "GITLAB_ZOEKT_VERSION"
   # List explicitly all the app/ dirs that are backend (i.e. all except app/assets).
   - "{,ee/,jh/}{app/channels,app/components,app/controllers,app/finders,app/graphql,app/helpers,app/mailers,app/models,app/policies,app/presenters,app/serializers,app/services,app/uploaders,app/validators,app/views,app/workers}/**/*"
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
@@ -3159,15 +3158,9 @@
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - !reference [".prevent-tier-2-and-above", rules]
-    - <<: *if-merge-request
-      changes: *code-patterns
-    - <<: *if-merge-request # no code changes, but has doc changes
-      changes:
-        - "doc/**/*"
-      when: never
     - <<: *if-merge-request-tier-1
       allow_failure: true
+    - !reference [".prevent-tier-2-and-above", rules]
     # If we cannot find a tier label, run this job
     #
     # This could be the very first pipeline of a merge request if no

@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Monitoring Gitaly and Gitaly Cluster
@@ -16,18 +16,21 @@ Metric definitions are available:
 
 <!--- start_remove The following content will be removed on remove_date: '2025-08-01' -->
 
-## Monitor Gitaly rate limiting (removed)
+## Monitor Gitaly rate limiting (deprecated)
 
 {{< alert type="warning" >}}
 
 This feature was [deprecated](https://gitlab.com/gitlab-org/gitaly/-/issues/5011) in GitLab 17.7
-and was removed in 18.0. Use [concurrency limiting](concurrency_limiting.md) instead.
+and is planned for removal in 18.0. Use [concurrency limiting](concurrency_limiting.md) instead.
 
 {{< /alert >}}
 
-<!--- end_remove -->
+Gitaly can be configured to limit requests based on:
 
-Gitaly can be configured to limit requests based on concurrency of requests (adaptive or non-adaptive).
+- Concurrency of requests.
+- A rate limit.
+
+<!--- end_remove -->
 
 ## Monitor Gitaly concurrency limiting
 
