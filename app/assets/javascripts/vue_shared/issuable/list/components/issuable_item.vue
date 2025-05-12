@@ -290,6 +290,9 @@ export default {
       const availableFullPath = this.workItemFullPath || this.fullPath;
       return `listItem-${availableFullPath}/${getIdFromGraphQLId(this.issuable.id)}`;
     },
+    isClickableLink() {
+      return this.preventRedirect && !this.showCheckbox;
+    },
   },
   methods: {
     hasSlotContents(slotName) {
@@ -309,7 +312,7 @@ export default {
       return `?${this.labelFilterParam}[]=${value}`;
     },
     handleIssuableItemClick(e) {
-      if (e.metaKey || e.ctrlKey || this.showCheckbox || e.button === 1) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || this.showCheckbox || e.button === 1) {
         return;
       }
       e.preventDefault();
@@ -361,234 +364,243 @@ export default {
 <template>
   <li
     :id="`issuable_${issuableId}`"
-    class="issue !gl-flex !gl-px-5"
+    class="issue !gl-flex !gl-px-0"
     :class="{
       closed: issuable.closedAt,
       '!gl-bg-feedback-info': isActive,
-      'gl-cursor-pointer': preventRedirect && !showCheckbox,
-      'hover:gl-bg-subtle': preventRedirect && !isActive && !showCheckbox,
+      'gl-cursor-pointer': isClickableLink,
+      'hover:gl-bg-subtle': isClickableLink && !isActive,
     }"
     :data-labels="labelIdsString"
     :data-qa-issue-id="issuableId"
     data-testid="issuable-item-wrapper"
     @click="handleRowClick"
   >
-    <gl-form-checkbox
-      v-if="showCheckbox"
-      class="gl-pr-3 gl-pt-2"
-      :checked="checked"
-      :data-id="issuableId"
-      :data-iid="issuableIid"
-      :data-type="type"
-      @input="$emit('checked-input', $event)"
+    <component
+      :is="isClickableLink ? 'a' : 'div'"
+      v-bind="isClickableLink ? { href: issuableLinkHref } : {}"
+      class="!gl-flex gl-w-full !gl-px-5"
+      :class="{
+        'text-decoration-none': isClickableLink,
+      }"
     >
-      <span class="gl-sr-only">{{ issuable.title }}</span>
-    </gl-form-checkbox>
-    <div class="issuable-main-info">
-      <div data-testid="issuable-title" class="issue-title title gl-font-size-0">
-        <work-item-type-icon
-          v-if="showWorkItemTypeIcon"
-          class="gl-mr-2"
-          :work-item-type="type"
-          show-tooltip-on-hover
-        />
-        <gl-icon
-          v-if="issuable.confidential"
-          v-gl-tooltip
-          name="eye-slash"
-          :title="__('Confidential')"
-          :aria-label="__('Confidential')"
-          class="gl-mr-2"
-        />
-        <gl-icon
-          v-if="issuable.hidden"
-          v-gl-tooltip
-          class="gl-mr-2"
-          name="spam"
-          :title="hiddenIssuableTitle"
-          :aria-label="__('Hidden')"
-        />
-        <work-item-prefetch
-          v-if="preventRedirect"
-          :work-item-iid="issuableIid"
-          :work-item-full-path="workItemFullPath"
-          data-testid="issuable-prefetch-trigger"
-        >
-          <template #default="{ prefetchWorkItem, clearPrefetching }">
-            <gl-link
-              :id="listItemUniqueId"
-              class="issue-title-text gl-text-base"
-              dir="auto"
-              :href="issuableLinkHref"
-              data-testid="issuable-title-link"
-              v-bind="issuableTitleProps"
-              @click.stop="handleIssuableItemClick"
-              @mouseover.native="prefetchWorkItem(issuableIid)"
-              @mouseout.native="clearPrefetching"
-            >
-              {{ issuable.title }}
-              <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
-            </gl-link>
-          </template>
-        </work-item-prefetch>
-        <gl-link
-          v-else
-          :id="listItemUniqueId"
-          class="issue-title-text gl-text-base"
-          dir="auto"
-          :href="issuableLinkHref"
-          data-testid="issuable-title-link"
-          v-bind="issuableTitleProps"
-          @click.stop="handleIssuableItemClick"
-        >
-          {{ issuable.title }}
-          <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
-        </gl-link>
-        <slot v-if="hasSlotContents('title-icons')" name="title-icons"></slot>
-        <span
-          v-if="taskStatus"
-          class="task-status gl-ml-2 gl-hidden gl-text-sm sm:!gl-inline-block"
-          data-testid="task-status"
-        >
-          {{ taskStatus }}
-        </span>
-      </div>
-      <div class="issuable-info">
-        <slot v-if="hasSlotContents('reference')" name="reference"></slot>
-        <span v-else data-testid="issuable-reference" class="issuable-reference">
-          {{ reference }}
-        </span>
-        <span class="gl-hidden sm:gl-inline">
-          <span aria-hidden="true">&middot;</span>
-          <span class="issuable-authored gl-mr-3">
-            <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
-              <template #timeAgo>
-                <span
-                  v-gl-tooltip.bottom
-                  :title="tooltipTitle(issuable.createdAt)"
-                  data-testid="issuable-created-at"
-                >
-                  {{ createdAt }}
-                </span>
-              </template>
-              <template #author>
-                <span v-if="externalAuthor" data-testid="external-author"
-                  >{{ externalAuthor }} {{ __('via') }}</span
-                >
-                <slot v-if="hasSlotContents('author')" name="author"></slot>
-                <gl-link
-                  v-else
-                  :data-user-id="authorId"
-                  :data-username="author.username"
-                  :data-name="author.name"
-                  :data-avatar-url="author.avatarUrl"
-                  :href="author.webPath"
-                  data-testid="issuable-author"
-                  class="author-link js-user-link gl-text-sm !gl-text-subtle"
-                  @click.stop
-                >
-                  <span class="author">{{ author.name }}</span>
-                </gl-link>
-              </template>
-            </gl-sprintf>
-            <gl-sprintf v-else :message="__('created %{timeAgo}')">
-              <template #timeAgo>
-                <span
-                  v-gl-tooltip.bottom
-                  :title="tooltipTitle(issuable.createdAt)"
-                  data-testid="issuable-created-at"
-                >
-                  {{ createdAt }}
-                </span>
-              </template>
-            </gl-sprintf>
-          </span>
-          <slot name="timeframe"></slot>
-          <slot name="target-branch"></slot>
-        </span>
-        <p
-          v-if="labels.length"
-          role="group"
-          :aria-label="__('Labels')"
-          class="gl-mb-0 gl-mt-1 gl-flex gl-flex-wrap gl-gap-2"
-        >
-          <gl-label
-            v-for="(label, index) in labels"
-            :key="index"
-            :background-color="label.color"
-            :title="labelTitle(label)"
-            :description="label.description"
-            :scoped="scopedLabel(label)"
-            :target="labelTarget(label)"
-            @click.stop
-          />
-        </p>
-      </div>
-    </div>
-    <div class="issuable-meta">
-      <ul v-if="showIssuableMeta" class="controls gl-gap-3">
-        <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
-        <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
-          <gl-badge
-            v-if="!isOpen"
-            v-gl-tooltip.top
-            :variant="statusBadgeVariant"
-            :title="statusTooltip"
-          >
-            <slot name="status"></slot>
-          </gl-badge>
-          <slot v-else name="status"></slot>
-        </li>
-        <slot name="pipeline-status"></slot>
-        <li v-if="assignees.length" class="!gl-mr-0">
-          <issuable-assignees
-            :assignees="assignees"
-            :icon-size="16"
-            :max-visible="4"
-            class="gl-flex gl-items-center"
-          />
-        </li>
-        <slot name="reviewers"></slot>
-        <slot name="approval-status"></slot>
-        <slot name="discussions">
-          <li
-            v-if="showDiscussions && notesCount"
-            class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
-            data-testid="issuable-comments"
-          >
-            <div
-              v-gl-tooltip.top
-              :title="__('Comments')"
-              class="gl-flex gl-items-center !gl-text-inherit"
-            >
-              <gl-icon name="comments" class="gl-mr-2" />
-              {{ notesCount }}
-            </div>
-          </li>
-        </slot>
-        <slot name="statistics"></slot>
-        <work-item-relationship-icons
-          v-if="isOpen && filteredLinkedItems.length > 0"
-          :work-item-type="type"
-          :linked-work-items="filteredLinkedItems"
-          :work-item-full-path="workItemFullPath"
-          :work-item-iid="issuableIid"
-          :work-item-web-url="issuableLinkHref"
-        />
-      </ul>
-      <div
-        class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
+      <gl-form-checkbox
+        v-if="showCheckbox"
+        class="gl-pr-3 gl-pt-2"
+        :checked="checked"
+        :data-id="issuableId"
+        :data-iid="issuableIid"
+        :data-type="type"
+        @input="$emit('checked-input', $event)"
       >
-        <slot name="health-status"></slot>
-        <div
-          v-gl-tooltip.bottom
-          class="gl-text-subtle sm:gl-inline-block"
-          :title="tooltipTitle(timestamp)"
-          data-testid="issuable-timestamp"
-        >
-          {{ formattedTimestamp }}
+        <span class="gl-sr-only">{{ issuable.title }}</span>
+      </gl-form-checkbox>
+      <div class="issuable-main-info">
+        <div data-testid="issuable-title" class="issue-title title gl-font-size-0">
+          <work-item-type-icon
+            v-if="showWorkItemTypeIcon"
+            class="gl-mr-2"
+            :work-item-type="type"
+            show-tooltip-on-hover
+          />
+          <gl-icon
+            v-if="issuable.confidential"
+            v-gl-tooltip
+            name="eye-slash"
+            :title="__('Confidential')"
+            :aria-label="__('Confidential')"
+            class="gl-mr-2"
+          />
+          <gl-icon
+            v-if="issuable.hidden"
+            v-gl-tooltip
+            class="gl-mr-2"
+            name="spam"
+            :title="hiddenIssuableTitle"
+            :aria-label="__('Hidden')"
+          />
+          <work-item-prefetch
+            v-if="preventRedirect"
+            :work-item-iid="issuableIid"
+            :work-item-full-path="workItemFullPath"
+            data-testid="issuable-prefetch-trigger"
+          >
+            <template #default="{ prefetchWorkItem, clearPrefetching }">
+              <gl-link
+                :id="listItemUniqueId"
+                class="issue-title-text gl-text-base"
+                dir="auto"
+                :href="issuableLinkHref"
+                data-testid="issuable-title-link"
+                v-bind="issuableTitleProps"
+                @click.stop="handleIssuableItemClick"
+                @mouseover.native="prefetchWorkItem(issuableIid)"
+                @mouseout.native="clearPrefetching"
+              >
+                {{ issuable.title }}
+                <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
+              </gl-link>
+            </template>
+          </work-item-prefetch>
+          <gl-link
+            v-else
+            :id="listItemUniqueId"
+            class="issue-title-text gl-text-base"
+            dir="auto"
+            :href="issuableLinkHref"
+            data-testid="issuable-title-link"
+            v-bind="issuableTitleProps"
+            @click.stop="handleIssuableItemClick"
+          >
+            {{ issuable.title }}
+            <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
+          </gl-link>
+          <slot v-if="hasSlotContents('title-icons')" name="title-icons"></slot>
+          <span
+            v-if="taskStatus"
+            class="task-status gl-ml-2 gl-hidden gl-text-sm sm:!gl-inline-block"
+            data-testid="task-status"
+          >
+            {{ taskStatus }}
+          </span>
+        </div>
+        <div class="issuable-info">
+          <slot v-if="hasSlotContents('reference')" name="reference"></slot>
+          <span v-else data-testid="issuable-reference" class="issuable-reference">
+            {{ reference }}
+          </span>
+          <span class="gl-hidden sm:gl-inline">
+            <span aria-hidden="true">&middot;</span>
+            <span class="issuable-authored gl-mr-3">
+              <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
+                <template #timeAgo>
+                  <span
+                    v-gl-tooltip.bottom
+                    :title="tooltipTitle(issuable.createdAt)"
+                    data-testid="issuable-created-at"
+                  >
+                    {{ createdAt }}
+                  </span>
+                </template>
+                <template #author>
+                  <span v-if="externalAuthor" data-testid="external-author"
+                    >{{ externalAuthor }} {{ __('via') }}</span
+                  >
+                  <slot v-if="hasSlotContents('author')" name="author"></slot>
+                  <gl-link
+                    v-else
+                    :data-user-id="authorId"
+                    :data-username="author.username"
+                    :data-name="author.name"
+                    :data-avatar-url="author.avatarUrl"
+                    :href="author.webPath"
+                    data-testid="issuable-author"
+                    class="author-link js-user-link gl-text-sm !gl-text-subtle"
+                    @click.stop
+                  >
+                    <span class="author">{{ author.name }}</span>
+                  </gl-link>
+                </template>
+              </gl-sprintf>
+              <gl-sprintf v-else :message="__('created %{timeAgo}')">
+                <template #timeAgo>
+                  <span
+                    v-gl-tooltip.bottom
+                    :title="tooltipTitle(issuable.createdAt)"
+                    data-testid="issuable-created-at"
+                  >
+                    {{ createdAt }}
+                  </span>
+                </template>
+              </gl-sprintf>
+            </span>
+            <slot name="timeframe"></slot>
+            <slot name="target-branch"></slot>
+          </span>
+          <p
+            v-if="labels.length"
+            role="group"
+            :aria-label="__('Labels')"
+            class="gl-mb-0 gl-mt-1 gl-flex gl-flex-wrap gl-gap-2"
+          >
+            <gl-label
+              v-for="(label, index) in labels"
+              :key="index"
+              :background-color="label.color"
+              :title="labelTitle(label)"
+              :description="label.description"
+              :scoped="scopedLabel(label)"
+              :target="labelTarget(label)"
+              @click.stop
+            />
+          </p>
         </div>
       </div>
-    </div>
+      <div class="issuable-meta">
+        <ul v-if="showIssuableMeta" class="controls gl-gap-3">
+          <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
+          <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
+            <gl-badge
+              v-if="!isOpen"
+              v-gl-tooltip.top
+              :variant="statusBadgeVariant"
+              :title="statusTooltip"
+            >
+              <slot name="status"></slot>
+            </gl-badge>
+            <slot v-else name="status"></slot>
+          </li>
+          <slot name="pipeline-status"></slot>
+          <li v-if="assignees.length" class="!gl-mr-0">
+            <issuable-assignees
+              :assignees="assignees"
+              :icon-size="16"
+              :max-visible="4"
+              class="gl-flex gl-items-center"
+            />
+          </li>
+          <slot name="reviewers"></slot>
+          <slot name="approval-status"></slot>
+          <slot name="discussions">
+            <li
+              v-if="showDiscussions && notesCount"
+              class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
+              data-testid="issuable-comments"
+            >
+              <div
+                v-gl-tooltip.top
+                :title="__('Comments')"
+                class="gl-flex gl-items-center !gl-text-inherit"
+              >
+                <gl-icon name="comments" class="gl-mr-2" />
+                {{ notesCount }}
+              </div>
+            </li>
+          </slot>
+          <slot name="statistics"></slot>
+          <work-item-relationship-icons
+            v-if="isOpen && filteredLinkedItems.length > 0"
+            :work-item-type="type"
+            :linked-work-items="filteredLinkedItems"
+            :work-item-full-path="workItemFullPath"
+            :work-item-iid="issuableIid"
+            :work-item-web-url="issuableLinkHref"
+          />
+        </ul>
+        <div
+          class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
+        >
+          <slot name="health-status"></slot>
+          <div
+            v-gl-tooltip.bottom
+            class="gl-text-subtle sm:gl-inline-block"
+            :title="tooltipTitle(timestamp)"
+            data-testid="issuable-timestamp"
+          >
+            {{ formattedTimestamp }}
+          </div>
+        </div>
+      </div>
+    </component>
   </li>
 </template>

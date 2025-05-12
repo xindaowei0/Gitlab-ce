@@ -1194,6 +1194,7 @@ export default {
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
               :is-drawer="isDrawer"
+              :contextual-view-enabled="contextualViewEnabled"
               @show-modal="openContextualView"
               @addChild="$emit('addChild')"
             />

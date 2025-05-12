@@ -89,6 +89,11 @@ export default {
       required: false,
       default: '',
     },
+    contextualViewEnabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -255,7 +260,14 @@ export default {
 
 <template>
   <li class="tree-item !gl-mx-0 !gl-px-0 !gl-py-2">
-    <div class="gl-flex gl-items-start">
+    <component
+      :is="contextualViewEnabled ? 'a' : 'div'"
+      :href="childItem.webUrl"
+      class="gl-flex gl-items-start"
+      :class="{
+        'text-decoration-none': contextualViewEnabled,
+      }"
+    >
       <div v-if="hasIndirectChildren" class="gl-mr-4 gl-h-7 gl-w-5">
         <gl-button
           v-if="shouldExpandChildren"
@@ -290,7 +302,7 @@ export default {
           @removeChild="$emit('removeChild', childItem)"
         />
       </div>
-    </div>
+    </component>
     <div class="!gl-ml-6">
       <work-item-children-wrapper
         v-if="isExpanded || showChildrenDropzone"

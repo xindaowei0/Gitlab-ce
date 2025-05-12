@@ -168,7 +168,7 @@ export default {
     },
     handleItemClick(e) {
       const workItem = this.childItem;
-      if (e.metaKey || e.ctrlKey) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) {
         return;
       }
       const shouldDefaultNavigate =
@@ -197,8 +197,13 @@ export default {
 </script>
 
 <template>
-  <div
+  <component
+    :is="preventRouterNav ? 'a' : 'div'"
+    v-bind="preventRouterNav ? { href: childItemWebUrl } : {}"
     class="item-body work-item-link-child gl-relative gl-flex gl-min-w-0 gl-grow gl-gap-3 gl-hyphens-auto gl-break-words gl-rounded-base gl-p-3"
+    :class="{
+      'text-decoration-none': preventRouterNav,
+    }"
     data-testid="links-child"
     @click="handleItemClick"
   >
@@ -311,5 +316,5 @@ export default {
         @click.stop="$emit('removeChild', childItem)"
       />
     </div>
-  </div>
+  </component>
 </template>
