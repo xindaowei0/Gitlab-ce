@@ -231,9 +231,8 @@ export default {
       @click="toggleSubscribed"
     >
       <gl-animated-notification-icon
-        :is-on="!subscribed"
         :class="{ '!gl-text-status-info': subscribed }"
-        class="gl-button-icon"
+        :is-on="!subscribed"
       />
     </gl-button>
     <gl-button
@@ -247,9 +246,8 @@ export default {
       @click="toggleSubscribed"
     >
       <gl-animated-notification-icon
-        :is-on="!subscribed"
         :class="{ '!gl-text-status-info': subscribed }"
-        class="gl-button-icon"
+        :is-on="!subscribed"
       />
     </gl-button>
   </div>

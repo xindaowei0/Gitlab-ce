@@ -12,11 +12,10 @@ module Packages
 
       def execute
         return ERROR_RESPONSE_INVALID_PACKAGE_TYPE unless package_type_allowed?
-        return service_response_for(check_rule_exists_for_deploy_token_or_blank_user) if current_user.blank?
         return ERROR_RESPONSE_UNAUTHORIZED unless current_user_can_create_package?
 
         return service_response_for(check_rule_exists_for_user) if current_user.is_a?(User)
-        return service_response_for(check_rule_exists_for_deploy_token_or_blank_user) if current_user.is_a?(DeployToken)
+        return service_response_for(check_rule_exists_for_deploy_token) if current_user.is_a?(DeployToken)
 
         raise ArgumentError, "Invalid user"
       end
@@ -34,15 +33,16 @@ module Packages
       def check_rule_exists_for_user
         return false if current_user.can_admin_all_resources?
 
-        project.package_protection_rules.for_action_exists?(
-          action: :push,
-          access_level: project.team.max_member_access(current_user.id),
+        user_project_authorization_access_level = current_user.max_member_access_for_project(project.id)
+        project.package_protection_rules
+        .for_push_exists?(
+          access_level: user_project_authorization_access_level,
           package_name: params[:package_name],
           package_type: params[:package_type]
         )
       end
 
-      def check_rule_exists_for_deploy_token_or_blank_user
+      def check_rule_exists_for_deploy_token
         project.package_protection_rules
                .for_package_type(params[:package_type])
                .for_package_name(params[:package_name])

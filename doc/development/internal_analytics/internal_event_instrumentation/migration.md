@@ -55,8 +55,6 @@ scripts/internal_events/cli.rb
 
 The generator walks you through the required inputs step-by-step.
 
-If the migrated event has been previously used for tracking RedisHLL metrics, test the migration by using the `migrated internal event` [shared examples](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/support/shared_examples/controllers/internal_event_tracking_examples.rb) ([example usage](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/182450/diffs)).
-
 ### Frontend
 
 If you are using the `Tracking` mixin in the Vue component, you can replace it with the `InternalEvents` mixin.
@@ -109,7 +107,7 @@ For raw JavaScript:
    });
 ```
 
-If you are using `data-track-action` in the component, you have to change it to `data-event-tracking` to migrate to Internal Events Tracking. If there are additional tracking attributes like `data-track-label`, `data-track-property` and `data-track-value` then you can replace them with `data-event-label`, `data-event-property` and `data-event-value`. If you want to pass any additional property as a custom key-value pair, you can use `data-event-additional` attribute.
+If you are using `data-track-action` in the component, you have to change it to `data-event-tracking` to migrate to Internal Events Tracking. If there are additional tracking attributes like `data-track-label`, `data-track-property` and `data-track-value` then you can replace them with `data-event-label`, `data-event-property` and `data-event-value` respectively. If you want to pass any additional property as a custom key-value pair, you can use `data-event-additional` attribute.
 
 For example, if a button is defined like this:
 

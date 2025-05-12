@@ -6,12 +6,10 @@ import CreateWorkItemPage from '~/work_items/pages/create_work_item.vue';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import workItemRelatedItemQuery from '~/work_items/graphql/work_item_related_item.query.graphql';
 import { visitUrl, updateHistory, removeParams } from '~/lib/utils/url_utility';
-import { setHTMLFixture } from 'helpers/fixtures';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
-import { WORK_ITEM_TYPE_ENUM_ISSUE, WORK_ITEM_TYPE_NAME_ISSUE } from '~/work_items/constants';
 
 Vue.use(VueApollo);
 
@@ -50,7 +48,7 @@ describe('Create work item page component', () => {
   const createComponent = ($router = undefined, isGroup = true, $route) => {
     wrapper = shallowMount(CreateWorkItemPage, {
       propsData: {
-        workItemTypeEnum: WORK_ITEM_TYPE_ENUM_ISSUE,
+        workItemTypeName: 'issue',
       },
       apolloProvider: createMockApollo([[workItemRelatedItemQuery, relatedItemQueryHandler]]),
       mocks: {
@@ -77,7 +75,7 @@ describe('Create work item page component', () => {
 
     expect(findCreateWorkItem().props()).toMatchObject({
       isGroup: false,
-      preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+      workItemTypeName: 'issue',
     });
   });
 
@@ -156,36 +154,6 @@ describe('Create work item page component', () => {
         expect(removeParams).toHaveBeenCalledWith(['related_item_id']);
         expect(updateHistory).toHaveBeenCalled();
       });
-    });
-  });
-
-  describe('when the add_related_issue url query param is provided to the backend', () => {
-    beforeEach(async () => {
-      setHTMLFixture(`
-          <div class="new-issue-params hidden">
-            <div class="params-title">
-              i am a title
-            </div>
-            <div class="params-description">
-              i
-              am
-              a
-              description!
-            </div>
-            <div class="params-add-related-issue">
-              234
-            </div>
-            <div class="params-discussion-to-resolve">
-
-            </div>
-          </div>`);
-      createComponent();
-      await waitForPromises();
-      await nextTick();
-    });
-
-    it('queries for the related item', () => {
-      expect(relatedItemQueryHandler).toHaveBeenCalledWith({ id: 'gid://gitlab/WorkItem/234' });
     });
   });
 

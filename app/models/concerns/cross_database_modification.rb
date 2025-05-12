@@ -13,7 +13,7 @@ module CrossDatabaseModification
     ].freeze
 
     def self.logger
-      @logger ||= Logger.new(LOG_FILENAME, formatter: ->(_, _, _, msg) { "#{Gitlab::Json.dump(msg)}\n" })
+      @logger ||= Logger.new(LOG_FILENAME, formatter: ->(_, _, _, msg) { Gitlab::Json.dump(msg) + "\n" })
     end
 
     def self.log_gitlab_transactions_stack(action: nil, example: nil)
@@ -99,7 +99,7 @@ module CrossDatabaseModification
       case self.name
       when 'ActiveRecord::Base', 'ApplicationRecord'
         :gitlab_main
-      when 'SecApplicationRecord'
+      when 'Gitlab::Database::SecApplicationRecord'
         :gitlab_sec
       when 'Ci::ApplicationRecord'
         :gitlab_ci

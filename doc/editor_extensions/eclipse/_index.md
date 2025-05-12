@@ -8,17 +8,11 @@ title: GitLab for Eclipse
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
-
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/editor-extensions/gitlab-eclipse-plugin/-/issues/163) from experiment to beta in GitLab 17.11.
-
-{{< /history >}}
 
 {{< alert type="disclaimer" />}}
 
@@ -27,18 +21,10 @@ This feature is an [experiment](../../policy/development_stages_support.md).
 
 [Install and configure the extension](setup.md).
 
-## Update the plugin
-
-To update your version of the plugin:
-
-1. In your Eclipse IDE, go to **Help > Check for Updates**.
-1. In the **Available Updates** dialog, ensure that **GitLab for Eclipse** is selected.
-1. Select **Next**, then **Finish**, to update the plugin.
-
 ## Report issues with the plugin
 
 You can report any issues, bugs, or feature requests in the
-[`gitlab-eclipse-plugin` issue tracker](https://gitlab.com/gitlab-org/editor-extensions/gitlab-eclipse-plugin/-/issues).
+[`gitlab-eclipse-plugin` issue queue](https://gitlab.com/gitlab-org/editor-extensions/gitlab-eclipse-plugin/-/issues).
 Use the `Bug` or `Feature Proposal` template.
 
 ## Related topics

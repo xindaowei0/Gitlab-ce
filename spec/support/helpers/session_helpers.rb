@@ -12,8 +12,7 @@ module SessionHelpers
 
     store = ActiveSupport::Cache::RedisCacheStore.new(
       namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE,
-      redis: Gitlab::Redis::Sessions,
-      coder: Gitlab::Sessions::CacheStoreCoder
+      redis: Gitlab::Redis::Sessions
     )
     store.write(session_id.private_id, session_data)
 
@@ -45,10 +44,6 @@ module SessionHelpers
 
   def get_ttl(key)
     Gitlab::Redis::Sessions.with { |redis| redis.ttl(key) }
-  end
-
-  def expire(key, ttl)
-    Gitlab::Redis::Sessions.with { |redis| redis.expire(key, ttl) }
   end
 
   def expire_session

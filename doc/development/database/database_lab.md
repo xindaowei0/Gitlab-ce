@@ -17,7 +17,7 @@ schema changes, like additional indexes or columns, in an isolated copy of produ
 
 1. [Visit the console](https://console.postgres.ai/).
 1. Select **Sign in with Google**. (Not GitLab, as you need Google SSO to connect with our project.)
-1. After signing in, select the GitLab organization, select "Joe Bot" in the sidebar, and then visit "Ask Joe".
+1. After you sign in, select the GitLab organization and then visit "Ask Joe" in the sidebar.
 1. Select the database you're testing against:
    - Most queries for the GitLab project run against `gitlab-production-main`.
    - If the query is for a CI table, select `gitlab-production-ci`.
@@ -142,9 +142,7 @@ You must have `AllFeaturesUser` [`psql` access](#access-database-lab-engine) to 
 
 To access the database lab instances, you must:
 
-- File an [access request](https://handbook.gitlab.com/handbook/it/end-user-services/onboarding-access-requests/access-requests/#individual-or-bulk-access-request), requesting the following:
-  - `AllFeaturesUser` role in Postgres.ai
-  - `db-lab` role in `chef-repo`
+- File an [access request](https://handbook.gitlab.com/handbook/it/end-user-services/onboarding-access-requests/access-requests/#individual-or-bulk-access-request).
 - Have a user data bag entry in [chef-repo](https://gitlab.com/gitlab-com/gl-infra/chef-repo) with your SSH key and the `db-lab` role.
 - Configure `ssh` as follows:
 

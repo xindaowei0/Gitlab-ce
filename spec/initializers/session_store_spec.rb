@@ -25,9 +25,9 @@ RSpec.describe 'Session initializer for GitLab' do
       load_session_store
     end
 
-    context 'when cell is enabled' do
+    context 'when cell.id is configured' do
       before do
-        stub_config(cell: { enabled: true, id: 1 })
+        stub_config(cell: { id: 1 })
       end
 
       it 'initialized as a `redis_store` with session cookies prefix that includes cell id' do
@@ -43,9 +43,9 @@ RSpec.describe 'Session initializer for GitLab' do
       end
     end
 
-    context 'when cell is disabled' do
+    context 'when cell.id is not configured' do
       before do
-        stub_config(cell: { enabled: false })
+        stub_config(cell: { id: nil })
       end
 
       it 'initialized as a `redis_store` with empty session cookie prefix' do
@@ -58,31 +58,6 @@ RSpec.describe 'Session initializer for GitLab' do
         )
 
         load_session_store
-      end
-    end
-  end
-
-  describe 'cookie salt settings' do
-    context 'with default settings' do
-      it 'sets signed_cookie_salt and authenticated_encrypted_cookie_salt to default value' do
-        load_session_store
-        expect(subject.action_dispatch.signed_cookie_salt).to eql('signed cookie')
-        expect(subject.action_dispatch.authenticated_encrypted_cookie_salt).to eql('authenticated encrypted cookie')
-      end
-    end
-
-    context 'with custom settings' do
-      before do
-        allow(Settings).to receive(:[]).with('gitlab').and_return({
-          'signed_cookie_salt' => 'custom signed salt',
-          'authenticated_encrypted_cookie_salt' => 'custom encrypted salt'
-        })
-      end
-
-      it 'sets signed_cookie_salt and authenticated_encrypted_cookie_salt to custom values' do
-        load_session_store
-        expect(subject.action_dispatch.signed_cookie_salt).to eql('custom signed salt')
-        expect(subject.action_dispatch.authenticated_encrypted_cookie_salt).to eql('custom encrypted salt')
       end
     end
   end

@@ -1,9 +1,6 @@
-import { getNamespaceStorageTabMetadata } from './storage/namespace/tab_metadata';
-import { getImportTabMetadata } from './import/tab_metadata';
-import { mountUsageQuotasApp } from './utils';
+import { GROUP_VIEW_TYPE } from './constants';
+import { getStorageTabMetadata } from './storage/tab_metadata';
 
-const usageQuotasTabsMetadata = [getNamespaceStorageTabMetadata(), getImportTabMetadata()].filter(
-  Boolean,
-);
-
-export default () => mountUsageQuotasApp(usageQuotasTabsMetadata);
+export const usageQuotasTabsMetadata = [
+  getStorageTabMetadata({ viewType: GROUP_VIEW_TYPE }),
+].filter(Boolean);

@@ -14,7 +14,7 @@ RSpec.describe User, feature_category: :system_access do
     expect(described_class::USER_TYPES.keys)
       .to match_array(%w[human ghost alert_bot project_bot support_bot service_user security_bot
         visual_review_bot migration_bot automation_bot security_policy_bot admin_bot suggested_reviewers_bot
-        service_account llm_bot placeholder duo_code_review_bot import_user])
+        service_account llm_bot placeholder duo_code_review_bot import_user ci_pipeline_bot])
     expect(described_class::USER_TYPES).to include(*described_class::BOT_USER_TYPES)
     expect(described_class::USER_TYPES).to include(*described_class::NON_INTERNAL_USER_TYPES)
     expect(described_class::USER_TYPES).to include(*described_class::INTERNAL_USER_TYPES)
@@ -66,18 +66,6 @@ RSpec.describe User, feature_category: :system_access do
     describe '.without_project_bot' do
       it 'includes everyone except project_bot' do
         expect(described_class.without_project_bot).to match_array(everyone - [project_bot])
-      end
-    end
-
-    describe '.service_accounts' do
-      it 'includes only service accounts' do
-        expect(described_class.service_accounts).to match_array(service_account)
-      end
-    end
-
-    describe '.without_placeholders' do
-      it 'includes everyone except placeholder users' do
-        expect(described_class.without_placeholders).to match_array(everyone - [placeholder])
       end
     end
 

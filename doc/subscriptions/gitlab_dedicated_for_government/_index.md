@@ -6,13 +6,6 @@ description: Available features and benefits.
 title: GitLab Dedicated for Government
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Dedicated
-
-{{< /details >}}
-
 GitLab Dedicated for Government is a fully isolated, single-tenant SaaS solution that is:
 
 - Hosted and managed by GitLab, Inc.
@@ -40,7 +33,7 @@ GitLab Dedicated for Government uses [advanced search](../../user/search/advance
 
 ### Availability and scalability
 
-GitLab Dedicated for Government leverages modified versions of the [cloud native hybrid reference architectures](../../administration/reference_architectures/_index.md#cloud-native-hybrid) with high availability enabled. When [onboarding](../../administration/dedicated/create_instance/_index.md#step-2-create-your-gitlab-dedicated-instance), GitLab matches you to the closest reference architecture size based on your number of users.
+GitLab Dedicated for Government leverages modified versions of the [cloud native hybrid reference architectures](../../administration/reference_architectures/_index.md#cloud-native-hybrid) with high availability enabled. When [onboarding](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance), GitLab matches you to the closest reference architecture size based on your number of users.
 
 {{< alert type="note" >}}
 
@@ -123,7 +116,7 @@ GitLab may conduct [unscheduled maintenance](../../administration/dedicated/main
 
 ### Application
 
-GitLab Dedicated for Government comes with the GitLab Self-Managed [Ultimate feature set](https://about.gitlab.com/pricing/feature-comparison/) with the exception of the [unsupported features](#unavailable-features) listed below.
+GitLab Dedicated for Government comes with the self-managed [Ultimate feature set](https://about.gitlab.com/pricing/feature-comparison/) with the exception of the [unsupported features](#unavailable-features) listed below.
 
 ## Unavailable features
 

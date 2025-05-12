@@ -3,9 +3,8 @@
 }
 
 .rd-no-preview-important {
-  // warning feedback background color looks over saturated in dark mode, we need to force a muted palette
-  background-color: light-dark(var(--gl-feedback-warning-background-color), #453522);
-  color: var(--gl-feedback-warning-text-color);
+  background-color: $gl-feedback-warning-background-color;
+  color: $gl-feedback-warning-text-color;
 }
 
 .rd-no-preview-paragraph {

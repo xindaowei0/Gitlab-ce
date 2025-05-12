@@ -5,7 +5,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: 'Tutorial: Use GitLab Observability with a Java Spring application'
 ---
 
-For more information, see the history of the **Distributed tracing** feature.
+For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
 
 In this tutorial, you'll learn how to create, configure, instrument, and monitor a Java Spring application using GitLab Observability features.
@@ -92,7 +92,7 @@ Use auto-instrumentation to instrument the application:
 
 The OpenTelemetry autoconfigure libraries read their configuration from environment variables.
 
-1. From the top-right menu, select **Edit Configurations**:
+1. From the top-right menu, select **Edit Configurations...**:
 
    ![Edit configuration](img/java_edit_configuration_v17_3.png)
 

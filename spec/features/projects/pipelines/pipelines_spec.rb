@@ -117,7 +117,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           end
 
           context 'when canceling' do
-            it 'indicates that pipeline was canceled', :sidekiq_inline do
+            it 'indicates that pipelines was canceled', :sidekiq_inline do
               find('.js-pipelines-cancel-button').click
               click_button 'Stop pipeline'
 
@@ -304,7 +304,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         it 'contains badge with tooltip which contains error' do
           expect(pipeline).to have_yaml_errors
           expect(page).to have_selector(
-            %(button[title="#{pipeline.yaml_errors}"]))
+            %(span[title="#{pipeline.yaml_errors}"]))
         end
 
         it 'contains badge that indicates failure reason' do
@@ -314,7 +314,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         it 'contains badge with tooltip which contains failure reason' do
           expect(pipeline.failure_reason?).to eq true
           expect(page).to have_selector(
-            %(button[title="#{pipeline.present.failure_reason}"]))
+            %(span[title="#{pipeline.present.failure_reason}"]))
         end
       end
 

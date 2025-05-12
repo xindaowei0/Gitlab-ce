@@ -5,7 +5,7 @@ import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
 import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
-import RootCauseAnalysisHotspotExperiment from 'ee_else_ce/ci/job_details/components/root_cause_analysis_hotspot_experiment.vue';
+import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
@@ -31,7 +31,7 @@ export default {
     GlIcon,
     Log,
     JobLogTopBar,
-    RootCauseAnalysisHotspotExperiment,
+    RootCauseAnalysisButton,
     StuckBlock,
     UnmetPrerequisitesBlock,
     Sidebar,
@@ -92,8 +92,10 @@ export default {
       'fullScreenEnabled',
     ]),
     ...mapGetters([
+      'headerTime',
       'hasUnmetPrerequisitesFailure',
       'shouldRenderCalloutMessage',
+      'shouldRenderTriggeredLabel',
       'hasEnvironment',
       'shouldRenderSharedRunnerLimitWarning',
       'hasJobLog',
@@ -132,14 +134,6 @@ export default {
     },
     jobConfirmationMessage() {
       return this.job.status?.action?.confirmation_message;
-    },
-    jobFailed() {
-      const failedGroups = ['failed', 'failed-with-warnings'];
-
-      return failedGroups.includes(this.job.status.group);
-    },
-    displayStickyFooter() {
-      return this.jobFailed && this.glAbilities.troubleshootJobWithAi;
     },
   },
   watch: {
@@ -235,7 +229,14 @@ export default {
       <div class="build-page" data-testid="job-content">
         <!-- Header Section -->
         <header>
-          <job-header :job-id="job.id" :user="job.user" @clickedSidebarButton="toggleSidebar" />
+          <job-header
+            :status="job.status"
+            :time="headerTime"
+            :user="job.user"
+            :should-render-triggered-label="shouldRenderTriggeredLabel"
+            :name="jobName"
+            @clickedSidebarButton="toggleSidebar"
+          />
           <gl-alert
             v-if="shouldRenderHeaderCallout"
             variant="danger"
@@ -316,19 +317,11 @@ export default {
 
           <log :search-results="searchResults" />
 
-          <nav
-            v-if="displayStickyFooter"
-            class="rca-bar-component gl-fixed gl-px-5 gl-py-2 xl:gl-px-6"
-            data-testid="rca-bar-component"
-          >
-            <div class="rca-bar-content gl-flex gl-w-full" data-testid="rca-bar-content">
-              <root-cause-analysis-hotspot-experiment
-                :job-id="job.id"
-                :job-status-group="job.status.group"
-                :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
-              />
-            </div>
-          </nav>
+          <root-cause-analysis-button
+            :job-id="job.id"
+            :job-status-group="job.status.group"
+            :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
+          />
         </div>
         <!-- EO job log -->
 
@@ -356,7 +349,6 @@ export default {
           :class="{
             'right-sidebar-expanded': isSidebarOpen,
             'right-sidebar-collapsed': !isSidebarOpen,
-            '!gl-bottom-8': displayStickyFooter,
           }"
           :artifact-help-url="artifactHelpUrl"
           data-testid="job-sidebar"

@@ -8,17 +8,11 @@ title: Install and set up GitLab for Eclipse
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
-
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/editor-extensions/gitlab-eclipse-plugin/-/issues/163) from experiment to beta in GitLab 17.11.
-
-{{< /history >}}
 
 {{< alert type="disclaimer" />}}
 
@@ -26,7 +20,7 @@ title: Install and set up GitLab for Eclipse
 
 Prerequisites:
 
-- Eclipse 4.33 and later.
+- Eclipse **4.33** and later.
 - GitLab version 16.8 or later.
 
 To install GitLab for Eclipse:
@@ -60,7 +54,7 @@ If you are on a GitLab Self-Managed instance, create a personal access token.
 
 After you configure the plugin in your IDE, connect it to your GitLab account:
 
-1. In your IDE, select **Eclipse > Settings**.
+1. In your IDE, select **Eclipse > Settings...**.
 1. On the left sidebar, select **GitLab**.
 1. Provide the **Connection URL**. For GitLab.com, use `https://gitlab.com`.
 1. For **GitLab Personal Access Token**, paste in the personal access token you created.

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
+RSpec.describe ApplicationSettingsHelper do
   include Devise::Test::ControllerHelpers
 
   let_it_be(:current_user) { build_stubbed(:admin) }
@@ -51,11 +51,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
         .to include(*%i[snowplow_collector_hostname snowplow_cookie_domain snowplow_enabled snowplow_app_id])
     end
 
-    it 'contains product usage data setting' do
-      expect(helper.visible_attributes)
-        .to include(:gitlab_product_usage_data_enabled)
-    end
-
     it 'contains :resource_usage_limits' do
       expect(helper.visible_attributes).to include(:resource_usage_limits)
     end
@@ -82,14 +77,10 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
           members_delete_limit downstream_pipeline_trigger_limit_per_project_user_sha
           group_api_limit group_projects_api_limit groups_api_limit project_api_limit projects_api_limit
           user_contributed_projects_api_limit user_projects_api_limit user_starred_projects_api_limit
-          users_api_limit_followers users_api_limit_following users_api_limit_status users_api_limit_ssh_keys
-          users_api_limit_ssh_key users_api_limit_gpg_keys users_api_limit_gpg_key
           group_shared_groups_api_limit
-          group_archive_unarchive_api_limit
           group_invited_groups_api_limit
           project_invited_groups_api_limit
           create_organization_api_limit
-          top_level_group_creation_enabled
         ])
     end
 
@@ -99,8 +90,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
         global_search_users_enabled
         global_search_issues_enabled
         global_search_merge_requests_enabled
-        global_search_block_anonymous_searches_enabled
-        anonymous_searches_allowed
       ]
       expect(helper.visible_attributes).to include(*expected_fields)
     end
@@ -395,18 +384,16 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
       application_setting.global_search_merge_requests_enabled = false
       application_setting.global_search_users_enabled = false
       application_setting.global_search_snippet_titles_enabled = true
-      application_setting.global_search_block_anonymous_searches_enabled = true
       helper.instance_variable_set(:@application_setting, application_setting)
     end
 
     it 'returns correctly checked checkboxes' do
       helper.gitlab_ui_form_for(application_setting, url: search_admin_application_settings_path) do |form|
         result = helper.global_search_settings_checkboxes(form)
-        expect(result[0]).to have_checked_field('Restrict global search to authenticated users only', with: 1)
-        expect(result[1]).to have_checked_field('Show issues in global search results', with: 1)
-        expect(result[2]).not_to have_checked_field('Show merge requests in global search results', with: 1)
-        expect(result[3]).to have_checked_field('Show snippets in global search results', with: 1)
-        expect(result[4]).not_to have_checked_field('Show users in global search results', with: 1)
+        expect(result[0]).to have_checked_field('Enable issues tab in global search results', with: 1)
+        expect(result[1]).not_to have_checked_field('Enable merge requests tab in global search results', with: 1)
+        expect(result[2]).to have_checked_field('Enable snippet tab in global search results', with: 1)
+        expect(result[3]).not_to have_checked_field('Enable users tab in global search results', with: 1)
       end
     end
   end
@@ -455,56 +442,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
               'and snippets. Also, profiles are only visible to authenticated users.'
           )
         )
-      end
-    end
-  end
-
-  describe '.deletion_protection_data' do
-    let_it_be(:application_setting) { build(:application_setting) }
-
-    before do
-      application_setting.deletion_adjourned_period = 1
-
-      helper.instance_variable_set(:@application_setting, application_setting)
-    end
-
-    subject { helper.deletion_protection_data }
-
-    it { is_expected.to eq({ deletion_adjourned_period: 1 }) }
-  end
-
-  describe '#vscode_extension_marketplace_settings_view' do
-    let(:feature_flag) { true }
-    let(:application_setting) { build(:application_setting) }
-    let(:vscode_extension_marketplace) { { "enabled" => false } }
-
-    before do
-      stub_feature_flags(vscode_extension_marketplace_settings: feature_flag)
-
-      application_setting.vscode_extension_marketplace = vscode_extension_marketplace
-      helper.instance_variable_set(:@application_setting, application_setting)
-    end
-
-    context 'with flag on' do
-      it 'returns hash of view properties' do
-        expect(helper.vscode_extension_marketplace_settings_view).to match({
-          title: _('VS Code Extension Marketplace'),
-          description: _('Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE.'),
-          view_model: {
-            initialSettings: vscode_extension_marketplace,
-            presets: [
-              hash_including("key" => "open_vsx")
-            ]
-          }
-        })
-      end
-    end
-
-    context 'with flag off' do
-      let(:feature_flag) { false }
-
-      it 'returns nil' do
-        expect(helper.vscode_extension_marketplace_settings_view).to be_nil
       end
     end
   end

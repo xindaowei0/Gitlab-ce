@@ -146,17 +146,6 @@ module Gitlab
           .ensure_environment(request, metadata: metadata)
       end
 
-      def delete_environment(managed_resource:)
-        request = ::Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentRequest.new(
-          agent_id: managed_resource.cluster_agent_id,
-          project_id: managed_resource.project_id,
-          environment_slug: managed_resource.environment.slug,
-          objects: managed_resource.tracked_objects
-        )
-
-        stub_for(:managed_resources).delete_environment(request, metadata: metadata)
-      end
-
       private
 
       def stub_for(service)
@@ -214,7 +203,7 @@ module Gitlab
           agent: Gitlab::Agent::ManagedResources::Agent.new(
             id: agent.id,
             name: agent.name,
-            url: agent_url(agent.project, agent.name)),
+            url: agent_url(project, agent.name)),
           environment: Gitlab::Agent::ManagedResources::Environment.new(
             id: environment.id,
             name: environment.name,

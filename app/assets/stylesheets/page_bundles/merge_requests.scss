@@ -215,7 +215,11 @@
 
 .diff-tr {
   .timeline-discussion-body {
-    padding: 0 0 $gl-padding-4 $gl-padding-32;
+    clear: left;
+
+    .note-body {
+      padding: 0 $gl-padding-8 $gl-padding-8 $gl-padding-32;
+    }
   }
 
   .timeline-entry img.avatar {
@@ -234,71 +238,30 @@
   }
 }
 
-// This 11px value should match the additional value found in
-//      /assets/stylesheets/framework/diffs.scss
-// for the $mr-file-header-top SCSS variable within the
-//      .file-title,
-//      .file-title-flex-parent {
-// rule.
-// If they don't match, the file tree and the diff files stick
-// to the top at different heights, which is a bad-looking defect
-$diff-file-header-top: 11px;
-
-.diffs.tab-pane .files {
-  @include media-breakpoint-up(md) {
-    // ensure consistent page height when selected file is loading
-    // https://gitlab.com/gitlab-org/gitlab/-/issues/426250
-    // also required for file browser to consume all available height
-    min-height: calc(100vh - (#{$calc-application-header-height} + #{$mr-sticky-header-height} + #{$diff-file-header-top} + #{$content-wrapper-padding}));
-  }
-}
-
 .diff-tree-list {
-  --file-row-height: 32px;
-  --file-tree-min-height: 300px;
-  // can't use rems here because they won't compute to pixels when using `getComputedStyle(el).getPropertyValue()`
-  --file-tree-bottom-padding: 16px;
+  // This 11px value should match the additional value found in
+  //      /assets/stylesheets/framework/diffs.scss
+  // for the $mr-file-header-top SCSS variable within the
+  //      .file-title,
+  //      .file-title-flex-parent {
+  // rule.
+  // If they don't match, the file tree and the diff files stick
+  // to the top at different heights, which is a bad-looking defect
+  $diff-file-header-top: 11px;
+
   position: sticky;
   top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height} + #{$diff-file-header-top});
-  // height calc is fully delegated to the file_browser_height.vue component
+  // height calc is fully delegated to the tree_list_height.vue component
   height: 100%;
-  min-height: var(--file-tree-min-height);
+  min-height: 300px;
 
   .drag-handle {
     bottom: 16px;
   }
 }
 
-.diff-tree-list-floating {
-  z-index: 9;
-}
-
-.diff-tree-list-floating-wrapper {
-  position: relative;
-  height: 100%;
-}
-
-.diff-tree-list-floating .diff-tree-list-floating-wrapper {
-  position: fixed;
-  background-color: var(--gl-background-color-default);
-  box-shadow: $gl-spacing-scale-4 0 var(--gl-background-color-default);
-}
-
-.diff-tree-list-resizer {
-  $drag-handle-width: 4px;
-  right: calc(($gl-spacing-scale-4 + $drag-handle-width / 2) * -1) !important;
-}
-
-.diff-tree-list-resizer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -4px;
-  right: -4px;
-}
-
 .tree-list-holder {
+  --file-row-height: 32px;
   height: 100%;
 
   .file-row {
@@ -320,7 +283,6 @@ $diff-file-header-top: 11px;
 @media (max-width: map-get($grid-breakpoints, lg)-1) {
   .diffs .files {
     .diff-tree-list {
-      --tree-list-max-height: calc(var(--file-row-height) * 8);
       position: relative;
       // height is fully handled on the javascript side in narrow view
       min-height: 0;
@@ -393,20 +355,12 @@ $diff-file-header-top: 11px;
   }
 
   &:not(:last-child) {
-    @apply gl-border-b gl-border-b-section;
+    border-bottom: 1px solid var(--gl-border-color-default);
   }
 }
 
-.diff-file-row {
-  transition: color 0.2s ease-in-out;
-}
-
 .diff-file-row.is-active {
-  @apply gl-bg-strong;
-}
-
-.diff-file-row.is-loading {
-  @apply gl-text-disabled;
+  background-color: var(--gray-50, $gray-50);
 }
 
 .mr-info-list {
@@ -492,7 +446,7 @@ $diff-file-header-top: 11px;
   color: var(--gl-text-color-default);
 
   .commit-message-edit {
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
   }
 
   .commits-list {
@@ -654,12 +608,12 @@ $diff-file-header-top: 11px;
     }
 
     &.mr-pipeline-suggest {
-      @apply gl-rounded-base;
+      border-radius: $gl-border-radius-base;
       line-height: 20px;
       border: 1px solid var(--gl-border-color-default);
 
       .circle-icon-container {
-        color: var(--gl-border-color-default);
+        color: var(--gray-100, $gray-100);
       }
     }
   }
@@ -880,7 +834,6 @@ $diff-file-header-top: 11px;
 .merge-request-sticky-header {
   z-index: calc($top-bar-z-index - 1);
   height: $mr-sticky-header-height;
-  @include translucent-glass-background;
 }
 
 .merge-request-notification-toggle {
@@ -896,7 +849,8 @@ $diff-file-header-top: 11px;
 }
 
 .memory-graph-container {
-  @apply gl-bg-default gl-border;
+  background: var(--white, $white);
+  border: 1px solid var(--gray-100, $gray-100);
 }
 
 .review-bar-component {
@@ -1008,7 +962,7 @@ $diff-file-header-top: 11px;
   }
 
   .note-discussion {
-    @apply gl-border-b #{!important};
+    border-bottom: 1px solid var(--gray-100, $gray-100) !important;
   }
 
   .discussion-collapsible {

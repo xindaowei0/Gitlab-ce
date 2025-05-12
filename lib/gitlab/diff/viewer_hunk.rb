@@ -47,10 +47,8 @@ module Gitlab
         match_lines, non_match_lines = diff_lines.partition { |line| line.type == 'match' }
         return if non_match_lines.empty?
 
-        # this is different from init_from_diff_lines which uses old_pos to determine lines in between
-        # frontend always sends closest_line_number as new_pos since that is what is used by UnfoldPresenter#diff_lines
-        first_pos = non_match_lines.first.new_pos
-        last_pos = non_match_lines.last.new_pos
+        first_pos = non_match_lines.first.old_pos
+        last_pos = non_match_lines.last.old_pos
 
         closest_line_number = 0 unless valid_closest_line_number?(bottom, closest_line_number, first_pos, last_pos)
 
@@ -112,7 +110,7 @@ module Gitlab
       end
 
       def expand_directions
-        return [:both] if (1..MAX_EXPANDABLE_LINES).cover?(line_count_between)
+        return [:both] if (1...MAX_EXPANDABLE_LINES).cover?(line_count_between)
 
         directions = []
         directions << :down if @previous_line_pos&.positive?
@@ -125,8 +123,7 @@ module Gitlab
       def line_count_between
         return 0 if invalid_pos?(@previous_line_pos) || invalid_pos?(@next_line_pos)
 
-        # 1..3 -> lines in between: 1
-        @next_line_pos - @previous_line_pos - 1
+        @next_line_pos - @previous_line_pos
       end
 
       def invalid_pos?(pos)

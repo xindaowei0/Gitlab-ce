@@ -289,7 +289,7 @@ Benchmark.bm do |x|
 end
 ```
 
-For more information, review our developer documentation about benchmarks.
+For more information, review [our developer documentation about benchmarks](../../development/performance.md#benchmarks).
 
 ## Active Record objects
 
@@ -530,7 +530,7 @@ user.password_confirmation = 'hunter2'
 user.save!(validate: false)
 ```
 
-This is not recommended because validations are usually put in place to ensure the
+This is not recommended, as validations are usually put in place to ensure the
 integrity and consistency of user-provided data.
 
 A validation error prevents the entire object from being saved to
@@ -822,14 +822,14 @@ sudo gitlab-rails runner /scripts/helloworld.rb
 Some output in the console might be filtered by default to prevent leaks of certain values
 like variables, logs, or secrets. This output displays as `[FILTERED]`. For example:
 
-```plaintext
+```plain_text
 > Plan.default.actual_limits
 => ci_instance_level_variables: "[FILTERED]",
 ```
 
 To work around the filtering, read the values directly from the object. For example:
 
-```plaintext
+```plain_text
 > Plan.default.limits.ci_instance_level_variables
 => 25
 ```

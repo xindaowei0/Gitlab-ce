@@ -1,15 +1,13 @@
 <script>
-import { GlIcon, GlLink, GlTooltip } from '@gitlab/ui';
+import { GlIcon, GlTooltipDirective, GlLink } from '@gitlab/ui';
 
 export default {
-  components: { GlIcon, GlTooltip },
+  components: { GlIcon },
+  directives: {
+    GlTooltip: GlTooltipDirective,
+  },
   props: {
     tooltipText: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    a11yText: {
       type: String,
       required: false,
       default: null,
@@ -32,21 +30,6 @@ export default {
     component() {
       return this.href ? GlLink : 'div';
     },
-    tooltipTargetEl() {
-      return this.href ? this.$refs?.stat?.$el : this.$refs?.stat;
-    },
-  },
-  methods: {
-    onTooltipShown() {
-      this.$emit('hover');
-    },
-    onClick() {
-      if (!this.href) {
-        return;
-      }
-
-      this.$emit('click');
-    },
   },
 };
 </script>
@@ -54,16 +37,12 @@ export default {
 <template>
   <component
     :is="component"
-    ref="stat"
-    :aria-label="a11yText || tooltipText"
+    v-gl-tooltip="tooltipText"
+    :aria-label="tooltipText"
     :href="href"
     class="gl-flex gl-items-center gl-gap-x-2 gl-text-subtle"
-    @click="onClick"
   >
     <gl-icon :name="iconName" />
     <span class="gl-leading-1">{{ stat }}</span>
-    <gl-tooltip :target="() => tooltipTargetEl" @shown="onTooltipShown">{{
-      tooltipText
-    }}</gl-tooltip>
   </component>
 </template>

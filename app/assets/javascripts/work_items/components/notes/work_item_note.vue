@@ -9,7 +9,6 @@ import { updateDraft, clearDraft } from '~/lib/utils/autosave';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import EditedAt from '~/issues/show/components/edited.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import NoteHeader from '~/notes/components/note_header.vue';
@@ -112,25 +111,14 @@ export default {
       required: false,
       default: false,
     },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    uploadsPath: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
       isEditing: false,
-      isUpdating: false,
       workItem: {},
     };
   },
   computed: {
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -217,12 +205,6 @@ export default {
       return this.note.discussion.resolvedBy;
     },
   },
-  mounted() {
-    gfmEventHub.$on('edit-note', this.handleEditNote);
-  },
-  beforeDestroy() {
-    gfmEventHub.$off('edit-note', this.handleEditNote);
-  },
 
   apollo: {
     workItem: {
@@ -254,16 +236,9 @@ export default {
       this.isEditing = true;
       updateDraft(this.autosaveKey, this.note.body);
     },
-    handleEditNote({ note }) {
-      if (this.hasAdminPermission && note.id === this.note.id) {
-        this.startEditing();
-      }
-    },
-    async updateNote({ commentText, executeOptimisticResponse = true }) {
+    async updateNote({ commentText }) {
       try {
         this.isEditing = false;
-        this.isUpdating = true;
-
         await this.$apollo.mutate({
           mutation: updateWorkItemNoteMutation,
           variables: {
@@ -272,18 +247,15 @@ export default {
               body: commentText,
             },
           },
-          // Ignore this when toggling checkbox https://gitlab.com/gitlab-org/gitlab/-/issues/521723
-          optimisticResponse: executeOptimisticResponse
-            ? {
-                updateNote: {
-                  errors: [],
-                  note: {
-                    ...this.note,
-                    bodyHtml: renderMarkdown(commentText),
-                  },
-                },
-              }
-            : undefined,
+          optimisticResponse: {
+            updateNote: {
+              errors: [],
+              note: {
+                ...this.note,
+                bodyHtml: renderMarkdown(commentText),
+              },
+            },
+          },
         });
         clearDraft(this.autosaveKey);
       } catch (error) {
@@ -291,8 +263,6 @@ export default {
         this.isEditing = true;
         this.$emit('error', __('Something went wrong when updating a comment. Please try again'));
         Sentry.captureException(error);
-      } finally {
-        this.isUpdating = false;
       }
     },
     getNewAssigneesAndWidget() {
@@ -389,9 +359,10 @@ export default {
             :note-id="note.id"
             :note-url="noteUrl"
             :is-internal-note="note.internal"
-            :is-imported="note.imported"
             :email-participant="externalAuthor"
-          />
+          >
+            <span v-if="note.createdAt" class="gl-hidden sm:gl-inline">&middot;</span>
+          </note-header>
           <div class="gl-inline-flex">
             <note-actions
               v-if="!isEditing"
@@ -402,6 +373,7 @@ export default {
               :note-url="noteUrl"
               :show-reply="showReply"
               :show-edit="hasAdminPermission"
+              :note-id="note.id"
               :is-author-an-assignee="isAuthorAnAssignee"
               :show-assign-unassign="canSetWorkItemMetadata && hasAuthor"
               :can-report-abuse="!isCurrentUserAuthorOfNote"
@@ -411,6 +383,7 @@ export default {
               :max-access-level-of-author="note.maxAccessLevelOfAuthor"
               :project-name="projectName"
               :can-resolve="canResolve"
+              :resolvable="isDiscussionResolvable"
               :is-resolved="isDiscussionResolved"
               :is-resolving="isResolving"
               :resolved-by="discussionResolvedBy"
@@ -443,21 +416,13 @@ export default {
             :is-discussion-resolvable="isDiscussionResolvable"
             :has-replies="hasReplies"
             :full-path="fullPath"
-            :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :uploads-path="uploadsPath"
             class="gl-mt-3"
             @cancelEditing="cancelEditing"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateNote"
           />
           <div v-else class="timeline-discussion-body">
-            <note-body
-              ref="noteBody"
-              :note="note"
-              :has-admin-note-permission="hasAdminPermission"
-              :is-updating="isUpdating"
-              @updateNote="updateNote"
-            />
+            <note-body ref="noteBody" :note="note" :has-replies="hasReplies" />
           </div>
           <edited-at
             v-if="note.lastEditedBy && !isEditing"
@@ -473,6 +438,7 @@ export default {
               :full-path="fullPath"
               :note="note"
               :work-item-iid="workItemIid"
+              :is-modal="isModal"
             />
           </div>
         </div>

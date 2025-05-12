@@ -14,9 +14,9 @@ This module provides a flexible way to add token-based authentication to your mo
 
 It supports three storage strategies:
 
+- `insecure`: the token is stored as-is (not encrypted) in the database
 - `digest`: the `SHA256` digests of the token is stored in the database
 - `encrypted`: the token is stored encrypted in the database using the AES 256 GCM algorithm
-- `insecure`: the token is stored as-is (not encrypted nor digested) in the database. We strongly discourage the usage of this strategy.
 
 It also supports several options for each storage strategies.
 
@@ -36,7 +36,7 @@ end
 
 - `encrypted: :required`: Stores the encrypted token in the `token_field_encrypted` column.
   The `token_field_encrypted` column needs to exist. We strongly encourage to use this strategy.
-- `encrypted: :migrating`: Stores the encrypted and plaintext tokens in `token_field_encrypted` and `token_field`.
+- `encrypted: :migrating`: Stores the encrypted and plaintext tokens respectively in `token_field_encrypted` and `token_field`.
   Always reads the plaintext token. This should be used while an attribute is transitioning to be encrypted.
   Both `token_field` and `token_field_encrypted` columns need to exist.
 - `encrypted: :optional`: Stores the encrypted token in the `token_field_encrypted` column.
@@ -45,11 +45,10 @@ end
   Both `token_field` and `token_field_encrypted` columns need to exist.
 - `digest: true`: Stores the token's digest in the database.
   The `token_field_digest` column needs to exist.
-- `insecure: true`: Stores the token as-is (not encrypted nor digested) in the database. We strongly discourage the usage of this strategy.
 
 {{< alert type="note" >}}
 
-By default, the `SHA256` digest of the tokens are stored in the database, if no storage strategy is chosen.
+By default, tokens are stored as-is (not encrypted).
 
 {{< /alert >}}
 

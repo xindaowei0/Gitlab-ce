@@ -25,14 +25,14 @@ See [this video](https://youtu.be/-BkEhghP-kM) for an in-depth overview and inve
 
 **Remedy - Try cloning the object that has Vue watchers**
 
-```diff
+```patch
 - expect(wrapper.findComponent(ChildComponent).props()).toEqual(...);
 + expect(cloneDeep(wrapper.findComponent(ChildComponent).props())).toEqual(...)
 ```
 
 **Remedy - Try using `toMatchObject` instead of `toEqual`**
 
-```diff
+```patch
 - expect(wrapper.findComponent(ChildComponent).props()).toEqual(...);
 + expect(wrapper.findComponent(ChildComponent).props()).toMatchObject(...);
 ```
@@ -82,7 +82,7 @@ See this [closed MR](https://gitlab.com/gitlab-org/gitlab-ui/-/merge_requests/20
 
 VueApollo will skip manually running `provide()` if it sees that an `apolloProvider` is provided in the `$options`.
 
-```diff
+```patch
   new Vue(
     el,
 +   apolloProvider: {},
@@ -102,7 +102,7 @@ If you see errors like `Missing field 'descriptionHtml' while writing result` , 
 
 The error "Missing field 'description'" indicates that your GraphQL query expects a field named "description" in the response, but the data you're receiving from your backend (or how it's being processed by Apollo Client) is missing that field. This is causing Apollo Client's cache to fail when it tries to update the store with the incomplete data.
 
-To debug this, follow the below steps
+To debug this , follow the below steps
 
 1. Open the error stack developer console
 
@@ -120,7 +120,7 @@ Missing field 'description' while writing result {
 1. The backend might not be returning the "description" field in the response for the "WorkItemWidgetDescription" type. Verify that your backend API is correctly sending the data as expected.
 1. Use the `cache.readQuery` method to inspect the contents of the Apollo Client cache. Verify that the "description" field is present in the cached data for the relevant query
 1. Open the error stack trace suggesting that the issue might be related to how Apollo Client is writing data to its cache. It's possible that the cache is not being updated correctly, leading to missing fields
-1. Add console logs within your Apollo Client code (for example, before and after writing to the cache) to track the data being processed and identify where the "description" field might be missing.
+1. Add console logs within your Apollo Client code (e.g., before and after writing to the cache) to track the data being processed and identify where the "description" field might be missing.
 
 **Solution**
 
@@ -139,7 +139,7 @@ If data related to a query has been invalidated or updated, the cache might not 
 
 When using mutations, the cache might not automatically update unless you configure `refetchQueries` or use a manual cache update after the mutation.
 
-For example: in the first query you have a couple of fields that were not requested in the subsequent query
+For example : in the first query you have a couple of fields that were not requested in the subsequent query
 
 ```graphql
 query workItemTreeQuery($id: WorkItemID!, $pageSize: Int = 100, $endCursor: String) {
@@ -155,7 +155,7 @@ query workItemTreeQuery($id: WorkItemID!, $pageSize: Int = 100, $endCursor: Stri
 }
 ```
 
-```diff
+```patch
 query workItemTreeQuery($id: WorkItemID!, $pageSize: Int = 100, $endCursor: String) {
   workItem(id: $id) {
     namespace {
