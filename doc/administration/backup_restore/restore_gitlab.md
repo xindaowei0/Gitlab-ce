@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Durability
+stage: Systems
+group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Restore GitLab
 ---
@@ -149,16 +149,10 @@ your installation is using PgBouncer, for either performance reasons or when usi
 
 {{< /alert >}}
 
-Run reconfigure on the PostgreSQL node:
+Next, restart and [check](../raketasks/maintenance.md#check-gitlab-configuration) GitLab:
 
 ```shell
-sudo gitlab-ctl reconfigure
-```
-
-Next, start and [check](../raketasks/maintenance.md#check-gitlab-configuration) GitLab:
-
-```shell
-sudo gitlab-ctl start
+sudo gitlab-ctl restart
 sudo gitlab-rake gitlab:check SANITIZE=true
 ```
 

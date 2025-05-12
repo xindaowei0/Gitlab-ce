@@ -1,7 +1,6 @@
 <script>
 import { GlButton, GlDisclosureDropdown, GlLabel } from '@gitlab/ui';
 import { difference, unionBy } from 'lodash';
-import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 import { __, n__, s__ } from '~/locale';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
@@ -15,12 +14,15 @@ import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 import { i18n, TRACKING_CATEGORY_SHOW } from '../constants';
-import {
-  findLabelsWidget,
-  formatLabelForListbox,
-  newWorkItemId,
-  newWorkItemFullPath,
-} from '../utils';
+import { findLabelsWidget, newWorkItemId, newWorkItemFullPath } from '../utils';
+
+function formatLabelForListbox(label) {
+  return {
+    text: label.title || label.text,
+    value: label.id || label.value,
+    color: label.color,
+  };
+}
 
 export default {
   components: {
@@ -102,23 +104,18 @@ export default {
     isLoadingLabels() {
       return this.$apollo.queries.searchLabels.loading;
     },
-    fuzzyFilteredLabels() {
-      return this.searchTerm
-        ? fuzzaldrinPlus.filter(this.searchLabels, this.searchTerm, { key: ['title'] })
-        : this.searchLabels;
-    },
     listboxItems() {
-      const listboxLabels = this.fuzzyFilteredLabels.map(formatLabelForListbox);
+      const formattedSearchLabels = this.searchLabels.map(formatLabelForListbox);
 
       if (this.searchTerm || this.widgetLabelsIds.length === 0) {
-        return listboxLabels;
+        return formattedSearchLabels;
       }
 
       const selectedLabels = this.labelsToShowAtTopOfListbox.map(formatLabelForListbox);
 
       return [
         { text: __('Selected'), options: selectedLabels },
-        { text: __('All'), textSrOnly: true, options: listboxLabels },
+        { text: __('All'), textSrOnly: true, options: formattedSearchLabels },
       ];
     },
     labelsWidget() {

@@ -1,8 +1,6 @@
 import { gql } from '@apollo/client/core';
 import createDefaultClient from '~/lib/graphql';
 import TaskQueue from '../utils/task_queue';
-import { extractGroupOrProject } from '../utils/common';
-import { joinPaths } from '../../lib/utils/url_utility';
 
 const CONCURRENCY_LIMIT = 1;
 
@@ -10,15 +8,9 @@ export default class Executor {
   #client;
   static taskQueue;
 
-  init(client) {
+  init(client = createDefaultClient({}, { path: '/api/glql' })) {
     Executor.taskQueue = Executor.taskQueue || new TaskQueue(CONCURRENCY_LIMIT);
-
-    const glqlPath =
-      joinPaths(gon.relative_url_root || '', '/api/glql?') +
-      new URLSearchParams(extractGroupOrProject());
-
-    this.#client = client || createDefaultClient({}, { path: glqlPath });
-
+    this.#client = client;
     return this;
   }
 
