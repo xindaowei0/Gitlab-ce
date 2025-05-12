@@ -107,6 +107,9 @@ export default {
     isPackageTypeConan() {
       return this.packageEntity.packageType === PACKAGE_TYPE_CONAN;
     },
+    isGroupedPackage() {
+      return Boolean(this.packageEntity.isGrouped);
+    },
   },
   i18n: {
     createdAt: __('Created %{timestamp}'),
@@ -186,6 +189,9 @@ export default {
           :text="packageEntity.version"
           :with-tooltip="true"
         />
+        <span v-if="packageEntity.isGrouped" class="gl-ml-2" data-testid="versions-count">
+          &middot; {{ packageEntity.versionsCount }} versions
+        </span>
         <span class="gl-ml-2" data-testid="package-type">&middot; {{ packageType }}</span>
       </div>
       <div v-else class="gl-text-danger">

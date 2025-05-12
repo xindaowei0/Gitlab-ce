@@ -1,5 +1,5 @@
 <script>
-import { n__ } from '~/locale';
+import { n__, s__ } from '~/locale';
 import PackagesListRow from '~/packages_and_registries/package_registry/components/list/package_list_row.vue';
 import PackagesListLoader from '~/packages_and_registries/shared/components/packages_list_loader.vue';
 import RegistryList from '~/packages_and_registries/shared/components/registry_list.vue';
@@ -91,8 +91,18 @@ export default {
   },
   methods: {
     setItemsToBeDeleted(items) {
-      this.itemsToBeDeleted = items;
-      if (items.length === 1) {
+      // If the items are grouped packages, we need to flatten them to get all versions
+      const flattenedItems = items.flatMap(item => {
+        // Check if this is a grouped package with versions
+        if (item.versions && item.versions.length > 0) {
+          return item.versions;
+        }
+        return item;
+      });
+
+      this.itemsToBeDeleted = flattenedItems;
+
+      if (flattenedItems.length === 1) {
         this.track(REQUEST_DELETE_PACKAGE_TRACKING_ACTION);
       } else {
         this.track(REQUEST_DELETE_PACKAGES_TRACKING_ACTION);
@@ -118,6 +128,23 @@ export default {
       }
       this.itemsToBeDeleted = [];
     },
+    enhancePackageEntity(item) {
+      // If the item has a latestVersion property and versions array, it's a grouped package
+      if (item.latestVersion && item.versions) {
+        return {
+          ...item.latestVersion,
+          // Add grouped package properties to the package entity
+          name: item.name,
+          _links: item._links || item.latestVersion._links,
+          isGrouped: true,
+          versionsCount: item.versions.length,
+          allVersions: item.versions,
+        };
+      }
+
+      // Otherwise, return the item as is
+      return item;
+    },
   },
 };
 </script>
@@ -142,7 +169,7 @@ export default {
         <template #default="{ selectItem, isSelected, item, first }">
           <packages-list-row
             :first="first"
-            :package-entity="item"
+            :package-entity="enhancePackageEntity(item)"
             :selected="isSelected(item)"
             @delete="setItemsToBeDeleted([item])"
             @select="selectItem(item)"

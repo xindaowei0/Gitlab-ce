@@ -7,6 +7,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import { historyReplaceState } from '~/lib/utils/common_utils';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
+import semver from 'semver';
 import { SHOW_DELETE_SUCCESS_ALERT } from '~/packages_and_registries/shared/constants';
 import {
   GRAPHQL_PAGE_SIZE,
@@ -103,6 +104,49 @@ export default {
     packages() {
       return this.packagesResource?.packages ?? {};
     },
+    groupedPackages() {
+      if (!this.packages.nodes?.length) return [];
+
+      // Group packages by name
+      const grouped = this.packages.nodes.reduce((acc, pkg) => {
+        if (!acc[pkg.name]) {
+          acc[pkg.name] = {
+            name: pkg.name,
+            versions: [],
+            latestVersion: null,
+            packageType: pkg.packageType,
+            _links: pkg._links,
+            id: pkg.id,
+            projectPath: pkg.projectPath || this.fullPath,
+            createdAt: pkg.createdAt,
+            status: pkg.status,
+            tagsPath: pkg.tagsPath
+          };
+        }
+
+        acc[pkg.name].versions.push(pkg);
+
+        // Find latest version using semver if possible, fallback to creation date
+        if (!acc[pkg.name].latestVersion) {
+          acc[pkg.name].latestVersion = pkg;
+        } else {
+          const currentVersion = pkg.version;
+          const latestVersion = acc[pkg.name].latestVersion.version;
+
+          if (semver.valid(currentVersion) && semver.valid(latestVersion)) {
+            if (semver.gt(currentVersion, latestVersion)) {
+              acc[pkg.name].latestVersion = pkg;
+            }
+          } else if (new Date(pkg.createdAt) > new Date(acc[pkg.name].latestVersion.createdAt)) {
+            acc[pkg.name].latestVersion = pkg;
+          }
+        }
+
+        return acc;
+      }, {});
+
+      return Object.values(grouped);
+    },
     queryVariables() {
       return {
         isGroupPage: this.isGroupPage,
@@ -130,6 +174,9 @@ export default {
     },
     packagesCount() {
       return this.packages?.count;
+    },
+    uniquePackageCount() {
+      return this.groupedPackages.length;
     },
     hasFilters() {
       return (
@@ -240,7 +287,7 @@ export default {
   <div>
     <package-title
       :help-url="$options.links.PACKAGE_HELP_URL"
-      :count="packagesCount"
+      :count="uniquePackageCount"
       :is-loading="isLoading"
     >
       <template v-if="settingsPath" #settings-link>
@@ -265,7 +312,7 @@ export default {
           <package-search @update="handleSearchUpdate" />
           <package-list
             :group-settings="groupSettings"
-            :list="packages.nodes"
+            :list="groupedPackages"
             :is-loading="isLoading"
             @delete="deletePackages"
           >
