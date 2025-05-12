@@ -30,7 +30,7 @@ class DeleteUserWorker # rubocop:disable Scalability/IdempotentWorker
   private
 
   def skip_own_account_deletion?(user)
-    return false unless ::Feature.enabled?(:delay_delete_own_user)
+    return false unless ::Gitlab::CurrentSettings.user_deletion_is_delayed
 
     skip =
       if user.banned?

@@ -6964,6 +6964,10 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#delete_async' do
+    before do
+      stub_application_setting(user_deletion_is_delayed: true)
+    end
+
     let(:user) { create(:user, note: "existing note") }
     let(:deleted_by) { create(:user) }
 
@@ -7167,9 +7171,9 @@ RSpec.describe User, feature_category: :user_profile do
         end
       end
 
-      context 'when delay_delete_own_user feature flag is disabled' do
+      context 'when delay_delete_own_user feature is disabled' do
         before do
-          stub_feature_flags(delay_delete_own_user: false)
+          stub_application_setting(user_deletion_is_delayed: false)
         end
 
         it_behaves_like 'schedules user for deletion without delay'
@@ -9214,15 +9218,16 @@ RSpec.describe User, feature_category: :user_profile do
     context 'when existing account is pending deletion' do
       before do
         UserCustomAttribute.set_deleted_own_account_at(existing_user)
+        stub_application_setting(user_deletion_is_delayed: true)
       end
 
       it 'adds expected error messages' do
         expect(new_user.errors.full_messages).to include('Email has already been taken', 'Email is linked to an account pending deletion.')
       end
 
-      context 'when delay_delete_own_user feature flag is disabled' do
+      context 'when delay_delete_own_user feature is disabled' do
         before do
-          stub_feature_flags(delay_delete_own_user: false)
+          stub_application_setting(user_deletion_is_delayed: false)
         end
 
         it_behaves_like 'it does not add account pending deletion error message'

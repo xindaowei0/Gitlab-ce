@@ -7,6 +7,10 @@
     "enforce_email_subaddress_restrictions": {
       "type": "boolean",
       "description": "Prevents registration and auto-bans users with email subaddresses matching banned users (e.g. if user+spam@example.com is banned, user+new@example.com is affected)."
+    },
+    "user_deletion_is_delayed": {
+      "type": "boolean",
+      "description": "Set to `true` to delay deletion of a user account after it is marked for removal."
     }
   }
 }

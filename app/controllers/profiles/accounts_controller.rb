@@ -7,7 +7,13 @@ class Profiles::AccountsController < Profiles::ApplicationController
   urgency :low, [:show]
 
   def show
-    push_frontend_feature_flag(:delay_delete_own_user)
+    gon.push(
+      delay_delete_own_user_enabled:
+        Gitlab::CurrentSettings
+          .current_application_settings
+          .user_deletion_is_delayed
+    )
+
     render(locals: show_view_variables)
   end
 

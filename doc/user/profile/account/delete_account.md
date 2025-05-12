@@ -33,7 +33,8 @@ Deleting a user deletes all projects in that user namespace.
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `delay_delete_own_user`. On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
+On GitLab Self-Managed, this feature is disabled by default. Use the [Application settings API](../../../api/settings.md) to enable the
+`user_deletion_is_delayed` attribute. On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
 
 {{< /alert >}}
 

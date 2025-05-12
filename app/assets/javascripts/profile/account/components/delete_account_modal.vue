@@ -1,6 +1,5 @@
 <script>
 import { GlModal, GlSprintf } from '@gitlab/ui';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import csrf from '~/lib/utils/csrf';
 import { __, s__ } from '~/locale';
 
@@ -9,7 +8,6 @@ export default {
     GlModal,
     GlSprintf,
   },
-  mixins: [glFeatureFlagMixin()],
   props: {
     actionUrl: {
       type: String,
@@ -59,6 +57,9 @@ export default {
       }
       return this.enteredUsername === this.username;
     },
+    delayDeleteOwnUserEnabled() {
+      return gon.delay_delete_own_user_enabled;
+    },
   },
   methods: {
     onSubmit() {
@@ -90,7 +91,7 @@ Once you confirm %{deleteAccount}, it cannot be undone or recovered.`),
     @primary="onSubmit"
   >
     <p>
-      <gl-sprintf v-if="glFeatures.delayDeleteOwnUser" :message="$options.i18n.textdelay">
+      <gl-sprintf v-if="delayDeleteOwnUserEnabled" :message="$options.i18n.textdelay">
         <template #yourAccount>
           <strong>{{ s__('Profiles|your account') }}</strong>
         </template>
