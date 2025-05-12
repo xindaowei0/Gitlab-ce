@@ -60,7 +60,7 @@ module CommitSignature
     if x509?
       x509_certificate.all_emails
     else
-      signed_by_user&.verified_emails
+      signed_by_user&.verified_emails || []
     end
   end
 end

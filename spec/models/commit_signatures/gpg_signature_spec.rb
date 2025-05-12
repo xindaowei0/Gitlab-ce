@@ -176,5 +176,18 @@ RSpec.describe CommitSignatures::GpgSignature do
         end
       end
     end
+
+    context 'when signer cannot be resolved' do
+      before do
+        # Simulate missing key *and* missing fallback email
+        signature.update!(gpg_key_id: nil, gpg_key_user_email: nil)
+        allow(project).to receive(:commit).with(commit_sha).and_return(commit)
+      end
+
+      it 'downgrades to unverified_author_email when signed_by_user is nil' do
+        expect(signature.signed_by_user).to be_nil
+        expect(signature.verification_status).to eq('unverified_author_email')
+      end
+    end
   end
 end

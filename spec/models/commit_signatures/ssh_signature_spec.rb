@@ -138,5 +138,18 @@ RSpec.describe CommitSignatures::SshSignature, feature_category: :source_code_ma
         end
       end
     end
+
+    context 'when signer cannot be resolved' do
+      before do
+        # Remove both key *and* stored user
+        signature.update!(key_id: nil, user_id: nil)
+        allow(project).to receive(:commit).with(commit_sha).and_return(commit)
+      end
+
+      it 'downgrades to unverified_author_email when signed_by_user is nil' do
+        expect(signature.signed_by_user).to be_nil
+        expect(signature.verification_status).to eq('unverified_author_email')
+      end
+    end
   end
 end
