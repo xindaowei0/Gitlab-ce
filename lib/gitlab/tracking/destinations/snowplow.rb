@@ -9,8 +9,7 @@ module Gitlab
         extend ::Gitlab::Utils::Override
 
         SNOWPLOW_NAMESPACE = 'gl'
-        PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT = 'events.gitlab.net'
-        PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT_STG = 'events-stg.gitlab.net'
+        PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT = 'events-stg.gitlab.net'
         DEDICATED_APP_ID = 'gitlab_dedicated'
         SELF_MANAGED_APP_ID = 'gitlab_sm'
 
@@ -60,8 +59,6 @@ module Gitlab
         def hostname
           if Gitlab::CurrentSettings.snowplow_enabled?
             Gitlab::CurrentSettings.snowplow_collector_hostname
-          elsif Feature.enabled?(:use_staging_endpoint_for_product_usage_events, :instance)
-            PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT_STG
           else
             PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT
           end
@@ -110,10 +107,6 @@ module Gitlab
           end
         end
 
-        def disable_product_usage_event_logging?
-          Gitlab::Utils.to_boolean(ENV['GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING'], default: false)
-        end
-
         def protocol
           'https'
         end
@@ -132,20 +125,10 @@ module Gitlab
         end
 
         def emitter
-          @emitter ||= emitter_class.new(
+          @emitter ||= SnowplowTracker::AsyncEmitter.new(
             endpoint: hostname,
             options: emitter_options
           )
-        end
-
-        def emitter_class
-          # snowplow_enabled? is true for gitlab.com and customers that configured their own Snowplow collector
-          # In both bases we do not want to log the events being sent as the instance is controlled by the same company
-          # controlling the Snowplow collector.
-          return SnowplowTracker::AsyncEmitter if Gitlab::CurrentSettings.snowplow_enabled?
-          return SnowplowTracker::AsyncEmitter if disable_product_usage_event_logging?
-
-          SnowplowLoggingEmitter
         end
 
         def emitter_options

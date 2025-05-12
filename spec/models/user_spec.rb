@@ -179,7 +179,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_one(:credit_card_validation) }
     it { is_expected.to have_one(:phone_number_validation) }
     it { is_expected.to have_one(:banned_user) }
-    it { is_expected.to have_one(:placeholder_user_detail).class_name('Import::PlaceholderUserDetail') }
     it { is_expected.to have_many(:snippets).dependent(:destroy) }
     it { is_expected.to have_many(:members) }
     it { is_expected.to have_many(:member_namespaces) }
@@ -232,7 +231,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
-    it { is_expected.to have_many(:project_deletion_schedules).class_name('::Projects::DeletionSchedule').inverse_of(:deleting_user) }
 
     describe '#triggers' do
       let(:user) { create(:user) }
@@ -3294,8 +3292,6 @@ RSpec.describe User, feature_category: :user_profile do
       :without_projects         | 'wop'
       :trusted                  | 'trusted'
       :external                 | 'external'
-      :without_bots             | 'without_bots'
-      :bots                     | 'bots'
       :ldap                     | 'ldap_sync'
     end
 
@@ -3303,26 +3299,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'uses a certain scope for the given filter name' do
         expect(described_class).to receive(scope).and_return([user])
         expect(described_class.filter_items(filter_name)).to include user
-      end
-    end
-
-    context 'with without_bots filter' do
-      it 'returns only humans' do
-        non_human_user = create(:user, user_type: :automation_bot)
-        regular_user = create(:user)
-
-        expect(described_class.filter_items('without_bots')).not_to include(non_human_user)
-        expect(described_class.filter_items('without_bots')).to include(regular_user)
-      end
-    end
-
-    context 'with bots filter' do
-      it 'returns only bots' do
-        non_human_user = create(:user, user_type: :automation_bot)
-        regular_user = create(:user)
-
-        expect(described_class.filter_items('bots')).to include(non_human_user)
-        expect(described_class.filter_items('bots')).not_to include(regular_user)
       end
     end
 

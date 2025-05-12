@@ -310,50 +310,20 @@ class IssuableFinder
     end
   end
 
-  def by_parent(items)
-    return items.none unless params.projects
-
-    if use_namespace_filtering?
-      filter_by_namespace(items)
-    else
-      filter_by_project(items)
-    end
-  end
-
   # rubocop: disable CodeReuse/ActiveRecord
-  def filter_by_namespace(items)
-    if use_join_strategy_for_project?
-      # When finding issues for multiple projects it's more efficient
-      # to use a JOIN instead of running a sub-query
-      # See https://gitlab.com/gitlab-org/gitlab/-/commit/8591cc02be6b12ed60f763a5e0147f2cbbca99e1
-      items.join_project_through_namespace.merge(params.projects.reorder(nil))
-    else
-      items.in_namespaces(params.projects.map(&:project_namespace_id)).references_project
-    end
-  end
-
-  def filter_by_project(items)
-    if use_join_strategy_for_project?
-      # When finding issues for multiple projects it's more efficient
-      # to use a JOIN instead of running a sub-query
-      # See https://gitlab.com/gitlab-org/gitlab/-/commit/8591cc02be6b12ed60f763a5e0147f2cbbca99e1
+  def by_parent(items)
+    # When finding issues for multiple projects it's more efficient
+    # to use a JOIN instead of running a sub-query
+    # See https://gitlab.com/gitlab-org/gitlab/-/commit/8591cc02be6b12ed60f763a5e0147f2cbbca99e1
+    if params.projects.is_a?(ActiveRecord::Relation)
       items.merge(params.projects.reorder(nil)).join_project
-    else
+    elsif params.projects
       items.of_projects(params.projects).references_project
+    else
+      items.none
     end
   end
   # rubocop: enable CodeReuse/ActiveRecord
-
-  def use_namespace_filtering?
-    ::Feature.enabled?(:use_namespace_id_for_issue_and_work_item_finders, current_user, type: :wip) &&
-      [::Issue, ::WorkItem].include?(klass)
-  end
-
-  def use_join_strategy_for_project?
-    strong_memoize(:use_join_strategy_for_project) do
-      params.projects.is_a?(ActiveRecord::Relation)
-    end
-  end
 
   # rubocop: disable CodeReuse/ActiveRecord
   def by_search(items)
@@ -457,11 +427,10 @@ class IssuableFinder
       items.any_milestone
     elsif params.filter_by_upcoming_milestone?
       upcoming_ids = Milestone.upcoming_ids(params.projects, params.related_groups,
-        legacy_filtering_logic: use_legacy_milestone_filtering?)
+        new_filter_logic: use_new_milestone_filtering_logic?)
       items.left_joins_milestones.where(milestone_id: upcoming_ids)
     elsif params.filter_by_started_milestone?
-      items.left_joins_milestones
-           .merge(Milestone.started(legacy_filtering_logic: use_legacy_milestone_filtering?))
+      items.left_joins_milestones.merge(Milestone.started(new_filter_logic: use_new_milestone_filtering_logic?))
     else
       items.with_milestone(params[:milestone_title])
     end
@@ -474,7 +443,7 @@ class IssuableFinder
 
     if not_params.filter_by_upcoming_milestone?
       items.joins(:milestone)
-           .merge(Milestone.not_upcoming(legacy_filtering_logic: use_legacy_milestone_filtering?))
+           .merge(Milestone.not_upcoming(new_filter_logic: use_new_milestone_filtering_logic?))
     elsif not_params.filter_by_started_milestone?
       items.joins(:milestone).merge(Milestone.not_started)
     else
@@ -521,17 +490,7 @@ class IssuableFinder
   end
 
   def by_non_archived(items)
-    if params[:non_archived].present?
-      if use_namespace_filtering?
-        # If use_join_strategy_for_project? is true, items has been joined onto project already, and we don't need to
-        # perform the join again
-        items.non_archived(use_existing_join: use_join_strategy_for_project?)
-      else
-        items.non_archived
-      end
-    else
-      items
-    end
+    params[:non_archived].present? ? items.non_archived : items
   end
 
   def by_crm_contact(items)
@@ -563,9 +522,18 @@ class IssuableFinder
     end
   end
 
-  def use_legacy_milestone_filtering?
-    strong_memoize(:use_legacy_milestone_filtering) do
-      params[:use_legacy_milestone_filtering].present?
+  def use_new_milestone_filtering_logic?
+    strong_memoize(:use_new_milestone_filtering_logic) do
+      # For the dashboard queries, we allow filtering by milestones across different groups. Since the feature flag
+      # actor is at the group level, we only apply the new logic in cases where we're querying in a specific group or
+      # project so we can effectively scope down the flag. Once the feature flag has been removed and this behaviour is
+      # the default, we can then enable the new filtering for cross group queries.
+      # See: https://gitlab.com/gitlab-org/gitlab/-/issues/429728
+      if params.project || params.group
+        ::Feature.enabled?(:new_milestone_filtering_logic, (params.project || params.group).root_ancestor)
+      else
+        false
+      end
     end
   end
 end

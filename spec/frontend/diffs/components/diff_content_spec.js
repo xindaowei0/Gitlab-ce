@@ -33,13 +33,16 @@ describe('DiffContent', () => {
     diffFile: getDiffFileMock(),
   };
 
-  const createComponent = ({ props } = {}) => {
+  const createComponent = ({ props, provide } = {}) => {
+    const glFeatures = provide ? { ...provide.glFeatures } : {};
+
     wrapper = shallowMount(DiffContentComponent, {
       propsData: {
         ...defaultProps,
         ...props,
       },
       pinia,
+      provide: { glFeatures },
     });
   };
 

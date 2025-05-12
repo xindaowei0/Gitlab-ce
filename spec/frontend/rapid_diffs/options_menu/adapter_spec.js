@@ -3,6 +3,23 @@ import { OptionsMenuAdapter } from '~/rapid_diffs/options_menu/adapter';
 
 describe('Diff File Options Menu', () => {
   const item1 = { text: 'item 1', path: 'item/1/path' };
+  const html = `
+    <diff-file data-viewer="any">
+      <div class="rd-diff-file">
+        <div class="rd-diff-file-header" data-testid="rd-diff-file-header">
+        <div class="rd-diff-file-options-menu gl-ml-2">
+          <div data-options-menu>
+            <script type="application/json">
+              [{"text": "${item1.text}", "href": "${item1.path}"}]
+            </script>
+            <button data-click="toggleOptionsMenu" type="button"></button>
+          </div>
+        </div>
+      </div>
+      <div data-file-body=""><!-- body content --></div>
+      <diff-file-mounted></diff-file-mounted>
+    </diff-file>
+  `;
 
   function get(element) {
     const elements = {
@@ -17,33 +34,18 @@ describe('Diff File Options Menu', () => {
     return elements[element]?.();
   }
 
-  const mount = () => {
-    const viewer = 'any';
-    document.body.innerHTML = `
-      <diff-file data-file-data='${JSON.stringify({ viewer })}'>
-        <div class="rd-diff-file">
-          <div class="rd-diff-file-header" data-testid="rd-diff-file-header">
-          <div class="rd-diff-file-options-menu gl-ml-2">
-            <div data-options-menu>
-              <script type="application/json">
-                [{"text": "${item1.text}", "href": "${item1.path}"}]
-              </script>
-              <button data-click="toggleOptionsMenu" type="button"></button>
-            </div>
-          </div>
-          <div data-file-body=""><!-- body content --></div>
-        </div>
-      </diff-file>
-    `;
-    get('file').mount({ adapterConfig: { [viewer]: [OptionsMenuAdapter] }, appData: {} });
-  };
+  function assignAdapter(customAdapter) {
+    get('file').adapterConfig = { any: [customAdapter] };
+  }
 
   beforeAll(() => {
     customElements.define('diff-file', DiffFile);
   });
 
   beforeEach(() => {
-    mount();
+    document.body.innerHTML = html;
+    assignAdapter(OptionsMenuAdapter);
+    get('file').mount();
   });
 
   it('starts with the server-rendered button', () => {

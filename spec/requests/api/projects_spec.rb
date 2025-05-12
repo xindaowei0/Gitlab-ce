@@ -1510,7 +1510,11 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       url = 'http://example.com'
       stub_application_setting(import_sources: nil)
 
-      allow(Gitlab::GitalyClient::RemoteService).to receive(:exists?).with(url).and_return(true)
+      endpoint_url = "#{url}/info/refs?service=git-upload-pack"
+      stub_full_request(endpoint_url, method: :get).to_return(
+        { status: 200,
+          body: '001e# service=git-upload-pack',
+          headers: { 'Content-Type': 'application/x-git-upload-pack-advertisement' } })
 
       project_params = { import_url: url, path: 'path-project-Foo', name: 'Foo Project' }
       expect { post api(path, user), params: project_params }
@@ -1528,12 +1532,29 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       expect(response).to have_gitlab_http_status(:created)
     end
 
+    it 'disallows creating a project with an import_url that is not reachable' do
+      url = 'http://example.com'
+      endpoint_url = "#{url}/info/refs?service=git-upload-pack"
+      error_response = { status: 301, body: '', headers: nil }
+      stub_full_request(endpoint_url, method: :get).to_return(error_response)
+      project_params = { import_url: url, path: 'path-project-Foo', name: 'Foo Project' }
+
+      expect { post api(path, user), params: project_params }.not_to change { Project.count }
+
+      expect(response).to have_gitlab_http_status(:unprocessable_entity)
+      expect(json_response['message']).to eq("#{url} endpoint error: #{error_response[:status]}")
+    end
+
     it 'creates a project with an import_url that is valid' do
       url = 'http://example.com'
-
-      allow(Gitlab::GitalyClient::RemoteService).to receive(:exists?).with(url).and_return(true)
+      endpoint_url = "#{url}/info/refs?service=git-upload-pack"
+      git_response = {
+        status: 200,
+        body: '001e# service=git-upload-pack',
+        headers: { 'Content-Type': 'application/x-git-upload-pack-advertisement' }
+      }
       stub_application_setting(import_sources: ['git'])
-
+      stub_full_request(endpoint_url, method: :get).to_return(git_response)
       project_params = { import_url: url, path: 'path-project-Foo', name: 'Foo Project' }
 
       expect { post api(path, user), params: project_params }.to change { Project.count }.by(1)
@@ -3612,18 +3633,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
             expect(response).to have_gitlab_http_status(:bad_request)
             expect(json_response['message']).to eq 'Target project cannot be equal to source project'
-          end
-        end
-
-        context 'when fork target and source project organization are not the same' do
-          let_it_be(:organization) { create(:organization) }
-          let_it_be(:project_fork_target_different_organization) { create(:project, organization: organization) }
-
-          it 'returns an error' do
-            post api("/projects/#{project_fork_target_different_organization.id}/fork/#{project_fork_source.id}", admin, admin_mode: true)
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response['message']).to eq 'Target project must belong to source project organization'
           end
         end
       end

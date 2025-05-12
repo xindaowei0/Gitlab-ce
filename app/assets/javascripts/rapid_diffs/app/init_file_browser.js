@@ -18,7 +18,9 @@ const loadFileBrowserData = async (diffFilesEndpoint, shouldSort) => {
   });
 };
 
-const initToggle = (el) => {
+const initToggle = () => {
+  const el = document.querySelector('[data-file-browser-toggle]');
+
   // eslint-disable-next-line no-new
   new Vue({
     el,
@@ -29,7 +31,8 @@ const initToggle = (el) => {
   });
 };
 
-const initBrowserComponent = async (el, shouldSort) => {
+const initBrowserComponent = async (shouldSort) => {
+  const el = document.querySelector('[data-file-browser]');
   // eslint-disable-next-line no-new
   new Vue({
     el,
@@ -49,8 +52,8 @@ const initBrowserComponent = async (el, shouldSort) => {
   });
 };
 
-export async function initFileBrowser({ toggleTarget, browserTarget, appData }) {
-  initToggle(toggleTarget);
-  await loadFileBrowserData(appData.diffFilesEndpoint, appData.shouldSortMetadataFiles);
-  initBrowserComponent(browserTarget, appData.shouldSortMetadataFiles);
+export async function initFileBrowser(diffFilesEndpoint, shouldSort) {
+  initToggle();
+  await loadFileBrowserData(diffFilesEndpoint, shouldSort);
+  initBrowserComponent(shouldSort);
 }
