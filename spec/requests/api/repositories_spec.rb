@@ -1096,6 +1096,33 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       expect(response).to have_gitlab_http_status(:ok)
     end
 
+    it 'supports a custom branch' do
+      spy = instance_spy(::Repositories::ChangelogService)
+
+      expect(::Repositories::ChangelogService)
+        .to receive(:new)
+        .with(
+          project,
+          user,
+          branch: 'branch',
+          version: '1.0.0',
+          trailer: 'Changelog'
+        )
+        .and_return(spy)
+
+      expect(spy).to receive(:execute).with(commit_to_changelog: false)
+
+      get(
+        api("/projects/#{project.id}/repository/changelog", user),
+        params: {
+          version: '1.0.0',
+          branch: 'branch'
+        }
+      )
+
+      expect(response).to have_gitlab_http_status(:ok)
+    end
+
     it 'rate limits user when thresholds hit' do
       allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(true)
 
