@@ -1,13 +1,21 @@
 <script>
 import { GlToggle, GlLoadingIcon, GlAlert } from '@gitlab/ui';
 import { s__ } from '~/locale';
+import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import getProjectPagesDeployments from '../queries/get_project_pages_deployments.graphql';
 import PagesDeployment from './deployment.vue';
 import LoadMoreDeployments from './load_more_deployments.vue';
 
 export default {
   name: 'PagesDeployments',
-  components: { LoadMoreDeployments, PagesDeployment, GlToggle, GlLoadingIcon, GlAlert },
+  components: {
+    CrudComponent,
+    LoadMoreDeployments,
+    PagesDeployment,
+    GlToggle,
+    GlLoadingIcon,
+    GlAlert,
+  },
   inject: ['projectFullPath'],
   i18n: {
     title: s__('Pages|Deployments'),
@@ -149,42 +157,44 @@ export default {
     >
       {{ message }}
     </gl-alert>
-    <div class="gl-mb-4 gl-flex gl-flex-col gl-justify-between md:gl-mb-0 md:gl-flex-row">
-      <h2 class="gl-text-h2">
-        {{ $options.i18n.title }}
-      </h2>
-      <span>
+
+    <crud-component
+      v-if="loadedPrimaryDeploymentsCount > 0"
+      :title="$options.i18n.title"
+      data-testid="primary-deployment-list"
+    >
+      <template #actions>
         <gl-toggle
           v-model="showInactive"
           :label="$options.i18n.showInactiveLabel"
           label-position="left"
           data-testid="show-inactive-toggle"
         />
-      </span>
-    </div>
-    <div
-      v-if="loadedPrimaryDeploymentsCount > 0"
-      class="gl-flex gl-flex-col gl-gap-4"
-      data-testid="primary-deployment-list"
-    >
-      <pages-deployment
-        v-for="node in primaryDeployments.nodes"
-        :key="node.id"
-        :deployment="node"
-        class="gl-mb-5"
-        :query="$apollo.queries.primaryDeployments"
-        data-testid="primary-deployment"
-        @error="onChildError"
-      />
-      <load-more-deployments
-        v-if="primaryDeployments && primaryDeployments.pageInfo.hasNextPage"
-        :total-deployment-count="primaryDeploymentsNotLoaded"
-        :loading="$apollo.queries.primaryDeployments.loading"
-        class="gl-mt-3"
-        data-testid="load-more-primary-deployments"
-        @load-more="fetchMorePrimaryDeployments"
-      />
-    </div>
+      </template>
+
+      <ul class="content-list">
+        <pages-deployment
+          v-for="node in primaryDeployments.nodes"
+          :key="node.id"
+          :deployment="node"
+          class="gl-mb-5"
+          :query="$apollo.queries.primaryDeployments"
+          data-testid="primary-deployment"
+          @error="onChildError"
+        />
+      </ul>
+
+      <template v-if="primaryDeployments && primaryDeployments.pageInfo.hasNextPage" #pagination>
+        <load-more-deployments
+          :total-deployment-count="primaryDeploymentsNotLoaded"
+          :loading="$apollo.queries.primaryDeployments.loading"
+          class="gl-mt-3"
+          data-testid="load-more-primary-deployments"
+          @load-more="fetchMorePrimaryDeployments"
+        />
+      </template>
+    </crud-component>
+
     <div v-if="loadedParallelDeploymentsCount > 0" data-testid="parallel-deployment-list">
       <h3 class="gl-heading-3">{{ $options.i18n.parallelDeploymentsTitle }}</h3>
       <div class="gl-flex gl-flex-col gl-gap-4">
