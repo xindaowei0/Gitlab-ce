@@ -2,7 +2,7 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Error Tracking API
+title: Error Tracking settings API
 ---
 
 {{< details >}}
@@ -12,15 +12,12 @@ title: Error Tracking API
 
 {{< /details >}}
 
-Use this API to interact with the Error Tracking feature for projects. For more information, see [Error Tracking](../operations/error_tracking.md).
+## Error Tracking project settings
 
-Prerequisites:
+The project settings API allows you to retrieve the [Error Tracking](../operations/error_tracking.md)
+settings for a project. Only for users with Maintainer role for the project.
 
-- You must have at least the Maintainer role.
-
-## Get Error Tracking settings
-
-Gets the Error Tracking settings for a specified project.
+### Get Error Tracking settings
 
 ```plaintext
 GET /projects/:id/error_tracking/settings
@@ -47,7 +44,7 @@ Example response:
 }
 ```
 
-## Create Error Tracking settings
+### Create Error Tracking settings
 
 {{< history >}}
 
@@ -55,7 +52,8 @@ Example response:
 
 {{< /history >}}
 
-Creates Error Tracking settings for a specified project.
+The API allows you to create Error Tracking settings for a project. Only for users with Maintainer role for
+the project.
 
 {{< alert type="note" >}}
 
@@ -94,9 +92,10 @@ Example response:
 }
 ```
 
-## Activate the Error Tracking project settings
+### Enable or disable the Error Tracking project settings
 
-Activates or deactivates Error Tracking settings for a specified project.
+The API allows you to enable or disable the Error Tracking settings for a project. Only for users with the
+Maintainer role for the project.
 
 ```plaintext
 PATCH /projects/:id/error_tracking/settings
@@ -125,9 +124,12 @@ Example response:
 }
 ```
 
-## List all project client keys
+## Error Tracking client keys
 
-Lists all [integrated error tracking](../operations/integrated_error_tracking.md) client keys for a specified project.
+For [integrated error tracking](https://gitlab.com/gitlab-org/gitlab/-/issues/329596) feature. Only for users with the
+Maintainer role for the project.
+
+### List project client keys
 
 ```plaintext
 GET /projects/:id/error_tracking/client_keys
@@ -161,9 +163,9 @@ Example response:
 ]
 ```
 
-## Create a client key
+### Create a client key
 
-Creates an [integrated error tracking](../operations/integrated_error_tracking.md) client key for a specified project. The public key attribute is generated automatically.
+Creates a new client key for a project. The public key attribute is generated automatically.
 
 ```plaintext
 POST /projects/:id/error_tracking/client_keys
@@ -191,9 +193,9 @@ Example response:
 }
 ```
 
-## Delete a client key
+### Delete a client key
 
-Deletes an [integrated error tracking](../operations/integrated_error_tracking.md) client key from a specified project.
+Removes a client key from the project.
 
 ```plaintext
 DELETE /projects/:id/error_tracking/client_keys/:key_id
