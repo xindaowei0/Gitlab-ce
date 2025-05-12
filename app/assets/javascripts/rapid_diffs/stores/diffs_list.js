@@ -3,6 +3,7 @@ import { debounce } from 'lodash';
 import { renderHtmlStreams } from '~/streaming/render_html_streams';
 import { toPolyfillReadable } from '~/streaming/polyfills';
 import { DiffFile } from '~/rapid_diffs/diff_file';
+import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
 import { performanceMarkAndMeasure } from '~/performance/utils';
 
 export const statuses = {
@@ -23,10 +24,10 @@ export const useDiffsList = defineStore('diffsList', {
   actions: {
     withDebouncedAbortController: debounce(
       async function run(action) {
-        this.loadingController?.abort?.();
+        const previousController = this.loadingController;
         this.loadingController = new AbortController();
         try {
-          await action(this.loadingController);
+          await action(this.loadingController, previousController);
         } catch (error) {
           if (error.name !== 'AbortError') {
             this.status = statuses.error;
@@ -40,7 +41,6 @@ export const useDiffsList = defineStore('diffsList', {
       { leading: true },
     ),
     addLoadedFile({ target }) {
-      if (this.status === statuses.fetching) return;
       this.loadedFiles = { ...this.loadedFiles, [target.id]: true };
     },
     fillInLoadedFiles() {
@@ -48,16 +48,22 @@ export const useDiffsList = defineStore('diffsList', {
     },
     async renderDiffsStream(stream, container, signal) {
       this.status = statuses.streaming;
-      await renderHtmlStreams([stream], container, { signal });
+      const addLoadedFile = this.addLoadedFile.bind(this);
+      document.addEventListener(DIFF_FILE_MOUNTED, addLoadedFile);
+      try {
+        await renderHtmlStreams([stream], container, { signal });
+      } finally {
+        document.removeEventListener(DIFF_FILE_MOUNTED, addLoadedFile);
+      }
       this.status = statuses.idle;
     },
-    streamRemainingDiffs(url, target, preload) {
-      return this.withDebouncedAbortController(async ({ signal }) => {
+    streamRemainingDiffs(url) {
+      return this.withDebouncedAbortController(async ({ signal }, previousController) => {
         this.status = statuses.fetching;
         let request;
         let streamSignal = signal;
-        if (preload) {
-          const { controller, streamRequest } = preload;
+        if (window.gl.rapidDiffsPreload) {
+          const { controller, streamRequest } = window.gl.rapidDiffsPreload;
           this.loadingController = controller;
           request = streamRequest;
           streamSignal = controller.signal;
@@ -65,7 +71,12 @@ export const useDiffsList = defineStore('diffsList', {
           request = fetch(url, { signal });
         }
         const { body } = await request;
-        await this.renderDiffsStream(toPolyfillReadable(body), target, streamSignal);
+        if (previousController) previousController.abort();
+        await this.renderDiffsStream(
+          toPolyfillReadable(body),
+          document.querySelector('#js-stream-container'),
+          streamSignal,
+        );
         performanceMarkAndMeasure({
           mark: 'rapid-diffs-list-loaded',
           measures: [
@@ -78,16 +89,15 @@ export const useDiffsList = defineStore('diffsList', {
         });
       });
     },
-    reloadDiffs(url, initial = false) {
-      return this.withDebouncedAbortController(async ({ signal }) => {
-        const container = document.querySelector('[data-diffs-list]');
-        const overlay = document.querySelector('[data-diffs-overlay]');
-        if (!initial) overlay.dataset.loading = 'true';
-        this.loadedFiles = {};
+    reloadDiffs(url) {
+      return this.withDebouncedAbortController(async ({ signal }, previousController) => {
+        // TODO: handle loading state
         this.status = statuses.fetching;
         const { body } = await fetch(url, { signal });
+        if (previousController) previousController.abort();
+        this.loadedFiles = {};
+        const container = document.querySelector('[data-diffs-list]');
         container.innerHTML = '';
-        delete overlay.dataset.loading;
         await this.renderDiffsStream(toPolyfillReadable(body), container, signal);
       });
     },

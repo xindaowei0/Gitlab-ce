@@ -11,6 +11,10 @@ class Projects::PipelinesController < Projects::ApplicationController
     :charts, :destroy, :status, :manual_variables
   ]
 
+  before_action only: [:charts] do
+    push_frontend_feature_flag(:ci_improved_project_pipeline_analytics, project)
+  end
+
   before_action only: [:new, :create, :manual_variables] do
     push_frontend_feature_flag(:ci_inputs_for_pipelines, project)
   end

@@ -126,7 +126,7 @@ To add a GPG key to your user settings:
 1. Sign in to GitLab.
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. Select **GPG keys** ({{< icon name="key" >}}).
+1. Select **GPG Keys** ({{< icon name="key" >}}).
 1. Select **Add new key**.
 1. In **Key**, paste your _public_ key.
 1. To add the key to your account, select **Add key**.
@@ -178,7 +178,7 @@ you can sign individual commits manually, or configure Git to default to signed 
      ```
 
   1. Enter the passphrase of your GPG key when asked.
-  1. Push to GitLab and check that your commits [are verified](_index.md#verify-commits).
+  1. Push to GitLab and check that your commits [are verified](../signed_commits/_index.md#verify-commits).
 - Sign all Git commits by default by running this command:
 
   ```shell
@@ -237,7 +237,7 @@ To revoke a GPG key:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. Select **GPG keys** ({{< icon name="key" >}}).
+1. Select **GPG Keys** ({{< icon name="key" >}}).
 1. Select **Revoke** next to the GPG key you want to delete.
 
 ## Remove a GPG key
@@ -252,7 +252,7 @@ To remove a GPG key from your account:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. Select **GPG keys** ({{< icon name="key" >}}).
+1. Select **GPG Keys** ({{< icon name="key" >}}).
 1. Select **Remove** ({{< icon name="remove" >}}) next to the GPG key you want to delete.
 
 If you must unverify both future and past commits,

@@ -19,7 +19,7 @@ import {
   createWorkItemMutationResponse,
   getIssueDetailsResponse,
   workItemByIidResponseFactory,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from 'jest/work_items/mock_data';
 import {
   descriptionProps as initialProps,
   descriptionHtmlWithList,
@@ -43,8 +43,8 @@ describe('Description component', () => {
 
   Vue.use(VueApollo);
 
-  const findGfmContent = () => wrapper.findByTestId('gfm-content');
-  const findTextarea = () => wrapper.findByTestId('textarea');
+  const findGfmContent = () => wrapper.find('[data-testid="gfm-content"]');
+  const findTextarea = () => wrapper.find('[data-testid="textarea"]');
   const findListItems = () => findGfmContent().findAll('ul > li');
   const findTaskActionButtons = () => wrapper.findAll('.task-list-item-actions');
 

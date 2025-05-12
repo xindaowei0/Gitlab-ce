@@ -53,6 +53,7 @@ describe('Customer relations contacts root app', () => {
     mountComponent();
 
     expect(findTable().props()).toMatchObject({
+      items: [],
       itemsCount: {},
       pageInfo: {},
       statusTabs: [
@@ -133,6 +134,15 @@ describe('Customer relations contacts root app', () => {
       await waitForPromises();
 
       expect(wrapper.text()).not.toContain('Something went wrong. Please try again.');
+    });
+
+    it('renders correct results', async () => {
+      mountComponent();
+      await waitForPromises();
+
+      expect(findTable().props('items')).toEqual(
+        getGroupContactsQueryResponse.data.group.contacts.nodes,
+      );
     });
   });
 });

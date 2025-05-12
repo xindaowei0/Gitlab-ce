@@ -23,8 +23,9 @@ fragment MergeRequestFragment on MergeRequest {
   project {
     id
     name
-    path
-    fullPath
+    namespace {
+      path
+    }
   }
   assignees {
     nodes {
