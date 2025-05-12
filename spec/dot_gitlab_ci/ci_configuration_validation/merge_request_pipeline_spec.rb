@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_relative './shared_context_and_examples'
 
-RSpec.describe 'CI configuration validation - branch pipelines', feature_category: :tooling do
+RSpec.describe 'CI configuration validation - branch pipelines', feature_category: :tooling, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/535543' do
   include ProjectForksHelper
   include CiConfigurationValidationHelper
 
@@ -63,10 +63,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
     it_behaves_like 'merge request pipeline'
 
     it_behaves_like 'merge train pipeline'
-
-    it 'does not include a tier' do
-      expect(jobs).not_to include('pipeline-tier-1')
-    end
   end
 
   context 'when MR is created from "release-tools/update-gitaly" source branch' do

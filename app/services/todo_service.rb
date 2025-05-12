@@ -195,9 +195,6 @@ class TodoService
   #
   def new_review(merge_request, current_user)
     resolve_todos_for_target(merge_request, current_user)
-
-    # Create a new todo for assignees and author
-    create_review_submitted_todo(merge_request, current_user)
   end
 
   # When user marks a target as todo
@@ -222,6 +219,19 @@ class TodoService
     resolve_todos(pending_todos([current_user], attributes), current_user)
 
     GraphqlTriggers.issuable_todo_updated(target)
+  end
+
+  # Resolves all todos related to target for all users
+  def resolve_todos_with_attributes_for_target(target, attributes, resolution: :done, resolved_by_action: :system_done)
+    target_attributes = { target_id: target.id, target_type: target.class.polymorphic_name }
+    attributes.merge!(target_attributes)
+    attributes[:preload_user_association] = true
+
+    todos = PendingTodosFinder.new(attributes).execute
+    users = todos.map(&:user)
+    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action)
+    users.each(&:update_todos_count_cache)
+    todos_ids
   end
 
   def resolve_todos(todos, current_user, resolution: :done, resolved_by_action: :system_done)
@@ -298,28 +308,7 @@ class TodoService
     create_todos(approvers, attributes, namespace, project)
   end
 
-  def create_review_submitted_todo(target, review_author)
-    users = (target.assignees | [target.author]).reject { |u| u.id == review_author.id }
-    project = target.project
-    attributes = attributes_for_todo(project, target, review_author, Todo::REVIEW_SUBMITTED)
-
-    create_todos(users, attributes, project.namespace, project)
-  end
-
   private
-
-  # Resolves all todos related to target for all users
-  def resolve_todos_with_attributes_for_target(target, attributes, resolution: :done, resolved_by_action: :system_done)
-    target_attributes = { target_id: target.id, target_type: target.class.polymorphic_name }
-    attributes.merge!(target_attributes)
-    attributes[:preload_user_association] = true
-
-    todos = PendingTodosFinder.new(attributes).execute
-    users = todos.map(&:user)
-    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action)
-    users.each(&:update_todos_count_cache)
-    todos_ids
-  end
 
   def create_todos(users, attributes, namespace, project)
     users = Array(users)

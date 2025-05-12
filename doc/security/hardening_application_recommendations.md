@@ -196,7 +196,9 @@ The main focus for hardening is **Usage statistics**:
 
 - If your environment is isolated or one where your organizational requirements
   restrict data gathering and statistics reporting to a software vendor, you may have
-  to turn off the **Enable service ping** feature.
+  to disable the **Enable service ping** feature. For more information on what data is collected to
+  help you make an informed decision, see
+  [service ping](../development/internal_analytics/service_ping/_index.md).
 
 ## Network
 

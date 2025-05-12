@@ -18,11 +18,6 @@ export default {
   },
   inject: ['projectPath'],
   props: {
-    emitModifiedOnly: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     queryRef: {
       type: String,
       required: true,
@@ -36,7 +31,6 @@ export default {
   emits: ['update-inputs'],
   data() {
     return {
-      defaultInputValues: {},
       inputs: [],
     };
   },
@@ -54,17 +48,11 @@ export default {
       },
       update({ project }) {
         const queryInputs = project?.ciPipelineCreationInputs || [];
-
-        // Store default values from query for tracking modifications
-        this.defaultInputValues = Object.fromEntries(
-          queryInputs.map((input) => [input.name, input.default]),
-        );
-
-        // if there are any saved inputs, overwrite the values
         const savedInputsMap = Object.fromEntries(
           this.savedInputs.map(({ name, value }) => [name, value]),
         );
 
+        // if there are any saved inputs, overwrite the values
         return queryInputs.map((input) => ({
           ...input,
           default: savedInputsMap[input.name] ?? input.default,
@@ -80,23 +68,34 @@ export default {
     hasInputs() {
       return Boolean(this.inputs.length);
     },
-    inputsToEmit() {
-      return this.emitModifiedOnly ? this.modifiedInputs : this.inputs;
-    },
     isLoading() {
       return this.$apollo.queries.inputs.loading;
     },
-    modifiedInputs() {
-      return this.inputs.filter((input) => input.default !== this.defaultInputValues[input.name]);
-    },
-    nameValuePairs() {
-      return this.inputsToEmit.map((input) => ({
-        name: input.name,
-        value: this.formatInputValue(input),
-      }));
-    },
   },
   methods: {
+    handleInputsUpdated(updatedInput) {
+      this.inputs = this.inputs.map((input) =>
+        input.name === updatedInput.name ? updatedInput : input,
+      );
+
+      const nameValuePairs = this.inputs.map((input) => {
+        let value = input.default;
+
+        // Convert string to array for ARRAY type inputs
+        if (input.type === ARRAY_TYPE && typeof value === 'string' && value) {
+          try {
+            value = JSON.parse(value);
+            if (!Array.isArray(value)) value = [value];
+          } catch (e) {
+            value = value.split(',').map((item) => item.trim());
+          }
+        }
+
+        return { name: input.name, value };
+      });
+
+      this.$emit('update-inputs', nameValuePairs);
+    },
     createErrorAlert(error) {
       const graphQLErrors = error?.graphQLErrors?.map((err) => err.message) || [];
       const message = graphQLErrors.length
@@ -104,31 +103,6 @@ export default {
         : s__('Pipelines|There was a problem fetching the pipeline inputs. Please try again.');
 
       createAlert({ message });
-    },
-    formatInputValue(input) {
-      let value = input.default;
-
-      // Convert string to array for ARRAY type inputs
-      if (input.type === ARRAY_TYPE && typeof value === 'string' && value) {
-        try {
-          value = JSON.parse(value);
-          if (!Array.isArray(value)) value = [value];
-        } catch (e) {
-          value = value.split(',').map((item) => item.trim());
-        }
-      }
-
-      return value;
-    },
-    handleInputsUpdated(updatedInput) {
-      this.updateInputs(updatedInput);
-
-      this.$emit('update-inputs', this.nameValuePairs);
-    },
-    updateInputs(updatedInput) {
-      this.inputs = this.inputs.map((input) =>
-        input.name === updatedInput.name ? updatedInput : input,
-      );
     },
   },
 };

@@ -43,11 +43,7 @@ export default {
       },
     },
   },
-  inject: {
-    localMutations: {
-      default: null,
-    },
-  },
+  inject: ['localMutations'],
   props: {
     checkable: {
       type: Boolean,

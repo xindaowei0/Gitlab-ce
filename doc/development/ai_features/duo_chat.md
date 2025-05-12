@@ -82,7 +82,7 @@ you find a solution.
 | Requests take too long to appear in UI                               | Consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`. Alternatively, you can bypass Sidekiq entirely. To do that temporary alter `Llm::CompletionWorker.perform_async` statements with `Llm::CompletionWorker.perform_inline` |
 | There is no Chat button in GitLab UI when GDK is running on non-SaaS mode | You do not have cloud connector access token record or seat assigned. To create cloud connector access record, in rails console put following code: `CloudConnector::Access.new(data: { available_services: [{ name: "duo_chat", serviceStartTime: ":date_in_the_future" }] }).save`. |
 
-For more information, see [interpreting GitLab Duo Chat error codes](#interpreting-gitlab-duo-chat-error-codes).
+Please, see also the section on [error codes](#interpreting-gitlab-duo-chat-error-codes) where you can read about codes
 that Chat sends to assist troubleshooting.
 
 ## Contributing to GitLab Duo Chat
@@ -161,9 +161,9 @@ required parameters of the prompt and sending them to AI gateway. AI gateway is 
 selecting Chat tools that are available for user based on their subscription and addon.
 
 When LLM selects the tool to use, this tool is executed on the Rails side. Tools use different endpoint to make
-a request to AI gateway. When you add a new tool, take into account that AI gateway works with different clients
-and GitLab applications that have different versions. That means that old versions of GitLab won't know about a new tool.
-If you want to add a new tool, contact the Duo Chat team. We're working on long-term solution for this [problem](https://gitlab.com/gitlab-org/gitlab/-/issues/466247).
+a request to AI gateway. When you add a new tool, please take into account that AI gateway works with different clients
+and GitLab applications that have different versions. That means that old versions of GitLab won't know about a new tool,
+please contact Duo Chat team if you want to add a new tool. We're working on long-term solution for this [problem](https://gitlab.com/gitlab-org/gitlab/-/issues/466247).
 
 #### Changes in AI gateway
 
@@ -214,7 +214,7 @@ Duo Chat supports multiple conversations. Each conversation is represented by a 
 
 - `id`: The `id` is required when replying to a thread.
 - `conversation_type`: This allows for distinguishing between the different available Duo Chat conversation types. See the [thread conversation types list](../../api/graphql/reference/_index.md#aiconversationsthreadsconversationtype).
-  - If your feature needs its own conversation type, contact the Duo Chat team.
+  - If your feature needs its own conversation type, please contact the Duo Chat team.
 
 If your feature requires calling GraphQL API directly, the following queries and mutations are available, for which you **must** specify the `conversation_type`.
 
@@ -316,7 +316,7 @@ While there are no strict guidelines for interpreting the comparison results, he
 
 In either of these scenarios, we recommend further investigation:
 
-1. Compare your results with [the daily evaluation results](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#view-daily-evaluation-result-on-master). For instance, look at the daily evaluations from yesterday and the day before.
+1. Compare your results with [the daily evaluation results](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#view-daily-evaluation-result-on-master). e.g. look at the daily evaluations from yesterday and the day before.
 1. If you observe similar patterns in these daily evaluations, it's likely that your merge request is safe to merge. However, if the patterns differ, it may indicate that your merge request has introduced unexpected changes.
 
 We strongly recommend running the regression evaluator in at least the following environments:
@@ -345,7 +345,7 @@ To view the results of these tests, open the `e2e:test-on-omnibus-ee` child pipe
 
 The `ai-gateway` job activates a cloud license and then assigns a Duo Pro seat to a test user, before the tests are run.
 
-For more information, see [AiGateway Scenarios](https://gitlab.com/gitlab-org/gitlab-qa/-/blob/master/docs/what_tests_can_be_run.md#aigateway-scenarios).
+For further information, please refer to the [GitLab QA documentation](https://gitlab.com/gitlab-org/gitlab-qa/-/blob/master/docs/what_tests_can_be_run.md#aigateway-scenarios)
 
 ## GraphQL Subscription
 
@@ -411,7 +411,7 @@ Examples of GraphQL Subscriptions in a Vue component:
     },
    ```
 
-Keep in mind that the `clientSubscriptionId` must be unique for every request. Reusing a `clientSubscriptionId` will cause several unwanted side effects in the subscription responses.
+Please keep in mind that the clientSubscriptionId must be unique for every request. Reusing a clientSubscriptionId will cause several unwanted side effects in the subscription responses.
 
 ### Duo Chat GraphQL queries
 
@@ -529,27 +529,6 @@ team member because
 [you can make yourself an instance Admin in Staging Ref](https://handbook.gitlab.com/handbook/engineering/infrastructure/environments/staging-ref/#admin-access)
 and, as an Admin, easily create licensed groups for testing.
 
-### Important Testing Considerations
-
-**Note**: A user who has a seat in multiple groups with different tiers of Duo add-on gets the highest tier experience across the entire instance.
-
-It's not possible to test feature separation between different Duo add-ons if your test account has a seat in a higher tier add-on.
-To properly test different tiers, create a separate test account for each tier you need to test.
-
-### Staging testing groups
-
-To simplify testing on [staging](https://staging.gitlab.com), several pre-configured groups have been created with the appropriate licenses and add-ons:
-
-| Group | Duo Add-on | GitLab license |
-| --- | --- | --- |
-| [`duo_pro_gitlab_premium`](https://staging.gitlab.com/groups/duo_pro_gitlab_premium) | Pro | Premium |
-| [`duo_pro_gitlab_ultimate`](https://staging.gitlab.com/groups/duo_pro_gitlab_ultimate) | Pro | Ultimate |
-| [`duo_enterprise_gitlab_ultimate`](https://staging.gitlab.com/groups/duo_enterprise_gitlab_ultimate) | Enterprise | Ultimate |
-
-Ask in the `#g_duo_chat` channel on Slack to be added as an Owner to these groups.
-Once added as an Owner, you can add your secondary accounts to the group with a role Developer and assign them a seat in the Duo add-on.
-Then you can sign in as your Developer user and test access control to Duo Chat. 
-
 ### GitLab Duo Chat End-to-End Tests in live environments
 
 Duo Chat end-to-end tests run continuously against [Staging](https://staging.gitlab.com/users/sign_in) and [Production](https://gitlab.com/) GitLab environments.
@@ -607,7 +586,7 @@ Follow the
 to evaluate GitLab Duo Chat changes locally. The prompt library documentation is
 the single source of truth and should be the most up-to-date.
 
-See the video ([internal link](https://drive.google.com/file/d/1X6CARf0gebFYX4Rc9ULhcfq9LLLnJ_O-)) that covers the full setup.
+Please, see the video ([internal link](https://drive.google.com/file/d/1X6CARf0gebFYX4Rc9ULhcfq9LLLnJ_O-)) that covers the full setup.
 
 ### (Deprecated) Issue and epic experiments
 
@@ -726,7 +705,7 @@ GitLab Duo Chat has error codes with specified meanings to assist in debugging.
 
 See the [GitLab Duo Chat troubleshooting documentation](../../user/gitlab_duo_chat/troubleshooting.md) for a list of all GitLab Duo Chat error codes.
 
-When developing for GitLab Duo Chat, include these error codes when returning an error and [document them](../../user/gitlab_duo_chat/troubleshooting.md), especially for user-facing errors.
+When developing for GitLab Duo Chat, please include these error codes when returning an error and [document them](../../user/gitlab_duo_chat/troubleshooting.md), especially for user-facing errors.
 
 ### Error Code Format
 

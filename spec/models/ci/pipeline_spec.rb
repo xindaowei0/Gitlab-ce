@@ -77,7 +77,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it { is_expected.to have_one(:source_job) }
   it { is_expected.to have_one(:pipeline_config) }
   it { is_expected.to have_one(:pipeline_metadata) }
-  it { is_expected.to have_one(:workload) }
 
   it do
     is_expected.to have_many(:daily_build_group_report_results).class_name('Ci::DailyBuildGroupReportResult')
@@ -3020,30 +3019,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.newest_first' do
-    let_it_be(:merged_commit_pipeline) do
-      create(
-        :ci_pipeline,
-        status: 'success',
-        ref: 'master',
-        sha: '123',
-        source: :push
-      )
-    end
-
-    before do
-      stub_feature_flags(source_filter_pipelines: true)
-    end
-
-    it 'returns the newest pipeline by source' do
-      expect(described_class.newest_first(source: :push)).to contain_exactly(merged_commit_pipeline)
-    end
-
-    it 'returns empty when a specified source has no pipelines' do
-      expect(described_class.newest_first(source: :schedule)).to be_empty
-    end
-  end
-
   describe '.latest_pipeline_per_commit' do
     let!(:commit_123_ref_master) do
       create(
@@ -4977,46 +4952,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     context 'when pipeline does not have any builds with codequality reports' do
       it 'returns codequality reports without degradations' do
         expect(codequality_reports.degradations).to be_empty
-      end
-    end
-  end
-
-  describe '#terraform_reports' do
-    subject(:terraform_reports) { pipeline.terraform_reports }
-
-    let_it_be(:pipeline) { create(:ci_pipeline) }
-
-    context 'when pipeline has multiple builds with terraform reports' do
-      let_it_be(:build_tfplan1) { create(:ci_build, :terraform_reports, name: 'tfplan1', pipeline: pipeline) }
-      let_it_be(:build_tfplan2) { create(:ci_build, :terraform_reports, name: 'tfplan2', pipeline: pipeline) }
-
-      it 'returns terraform plan with collected data' do
-        expect(terraform_reports.plans.count).to eq(2)
-      end
-
-      context 'when child pipelines also have reports' do
-        let_it_be(:child_pipeline) { create(:ci_pipeline, child_of: pipeline) }
-        let_it_be(:build_child_tf_plan) { create(:ci_build, :terraform_reports, name: 'child-tf', pipeline: child_pipeline) }
-
-        it 'returns a terraform plan with child data' do
-          expect(terraform_reports.plans.count).to eq(3)
-        end
-
-        context 'with FF show_child_reports_in_mr_page disabled' do
-          before do
-            stub_feature_flags(show_child_reports_in_mr_page: false)
-          end
-
-          it 'does not show child pipeline reports' do
-            expect(terraform_reports.plans.count).to eq(2)
-          end
-        end
-      end
-    end
-
-    context 'when pipeline does not have any builds with terraform reports' do
-      it 'returns terraform reports without plans' do
-        expect(terraform_reports.plans).to be_empty
       end
     end
   end
