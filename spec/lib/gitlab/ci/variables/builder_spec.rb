@@ -215,7 +215,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         allow(builder).to receive(:secret_project_variables) { [var('L', 12), var('M', 12)] }
         allow(pipeline).to receive(:variables) { [var('M', 13), var('N', 13)] }
         allow(pipeline).to receive(:pipeline_schedule) { double(job_variables: [var('N', 14), var('O', 14)]) }
-        allow(builder).to receive(:release_variables) { [var('P', 15), var('Q', 15)] }
+        allow(job).to receive(:job_variables) { [var('O', 15), var('P', 15)] }
+        allow(builder).to receive(:release_variables) { [var('P', 16), var('Q', 16)] }
       end
 
       it 'returns variables in order depending on resource hierarchy' do
@@ -233,7 +234,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
            var('L', 12), var('M', 12),
            var('M', 13), var('N', 13),
            var('N', 14), var('O', 14),
-           var('P', 15), var('Q', 15)])
+           var('O', 15), var('P', 15),
+           var('P', 16), var('Q', 16)])
       end
 
       it 'overrides duplicate keys depending on resource hierarchy' do
@@ -245,8 +247,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           'I' => '9', 'J' => '10',
           'K' => '11', 'L' => '12',
           'M' => '13', 'N' => '14',
-          'O' => '14', 'P' => '15',
-          'Q' => '15')
+          'O' => '15', 'P' => '16',
+          'Q' => '16')
       end
     end
 
@@ -417,6 +419,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     let(:extra_attributes) { {} }
     let(:trigger) { nil }
     let(:yaml_variables) { [{ key: 'YAML_VARIABLE', value: 'value' }] }
+    let(:job_variables) { [] }
 
     let(:predefined_variables) do
       (
@@ -485,6 +488,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         name: 'rspec:test 2',
         stage: 'test',
         yaml_variables: yaml_variables,
+        job_variables: job_variables,
         options: {
           environment: {
             name: 'review/$CI_COMMIT_REF_NAME',
@@ -517,6 +521,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
       end
 
       let(:yaml_variables) { [var('G', 7), var('H', 7)] }
+      let(:job_variables) { [var('O', 15), var('P', 15)] }
 
       before do
         pipeline_variables_builder = double(
@@ -535,7 +540,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         allow(builder).to receive(:secret_project_variables) { [var('L', 12), var('M', 12)] }
         allow(pipeline).to receive(:variables) { [var('M', 13), var('N', 13)] }
         allow(pipeline).to receive(:pipeline_schedule) { double(job_variables: [var('N', 14), var('O', 14)]) }
-        allow(builder).to receive(:release_variables) { [var('P', 15), var('Q', 15)] }
+        allow(builder).to receive(:release_variables) { [var('P', 16), var('Q', 16)] }
       end
 
       it 'returns variables in order depending on resource hierarchy' do
@@ -551,7 +556,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
            var('L', 12), var('M', 12),
            var('M', 13), var('N', 13),
            var('N', 14), var('O', 14),
-           var('P', 15), var('Q', 15)])
+           var('O', 15), var('P', 15),
+           var('P', 16), var('Q', 16)])
       end
 
       it 'overrides duplicate keys depending on resource hierarchy' do
@@ -563,8 +569,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           'I' => '8', 'J' => '10',
           'K' => '11', 'L' => '12',
           'M' => '13', 'N' => '14',
-          'O' => '14', 'P' => '15',
-          'Q' => '15')
+          'O' => '15', 'P' => '16',
+          'Q' => '16')
       end
     end
 
