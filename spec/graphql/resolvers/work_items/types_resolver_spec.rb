@@ -28,6 +28,10 @@ RSpec.describe Resolvers::WorkItems::TypesResolver do
   end
 
   describe '#resolve' do
+    before do
+      stub_feature_flags(hide_incident_management_features: false)
+    end
+
     context 'when parent is a group' do
       let(:object) { group }
 
@@ -38,6 +42,21 @@ RSpec.describe Resolvers::WorkItems::TypesResolver do
       let(:object) { project }
 
       it_behaves_like 'a work item type resolver'
+    end
+
+    context 'when incident types are hidden via feature flag' do
+      let(:object) { project }
+
+      before do
+        stub_feature_flags(hide_incident_management_features: true)
+      end
+
+      it 'excludes the incident type from the result' do
+        result_types = resolve(described_class, obj: object, args: {})
+        base_types = result_types.map(&:base_type)
+
+        expect(base_types).not_to include('incident')
+      end
     end
   end
 end

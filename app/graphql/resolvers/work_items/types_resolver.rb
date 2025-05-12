@@ -19,6 +19,10 @@ module Resolvers
         base_scope = ::WorkItems::Type
         base_scope = base_scope.by_type(name) if name
 
+        if project && Feature.enabled?(:hide_incident_management_features, project)
+          base_scope = base_scope.exclude_base_type('incident')
+        end
+
         apply_lookahead(base_scope.order_by_name_asc)
       end
 
@@ -35,6 +39,15 @@ module Resolvers
           widget_definitions: { allowed_child_types: :allowed_child_types_by_name,
                                 allowed_parent_types: :allowed_parent_types_by_name }
         }
+      end
+
+      def project
+        parent = context[:resource_parent]
+
+        return parent if parent.is_a?(::Project)
+        return parent.project if parent.respond_to?(:project) && parent.project.is_a?(::Project)
+
+        nil
       end
     end
   end

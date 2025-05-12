@@ -43,5 +43,42 @@ RSpec.describe Mutations::WorkItems::Create, feature_category: :api do
         end
       end
     end
+
+    context 'when work item type is incident' do
+      let_it_be(:incident_type) { WorkItems::Type.default_by_type(:incident) }
+
+      let(:params) do
+        {
+          title: 'Incident title',
+          project_path: project.full_path,
+          work_item_type_id: incident_type.to_gid
+        }
+      end
+
+      context 'when incident creation is allowed' do
+        before do
+          stub_feature_flags(hide_incident_management_features: false)
+        end
+
+        it 'creates an incident work item successfully' do
+          expect(created_work_item).to be_persisted
+          expect(created_work_item.title).to eq('Incident title')
+          expect(created_work_item.work_item_type.base_type).to eq('incident')
+        end
+      end
+
+      context 'when incident creation is disabled' do
+        before do
+          stub_feature_flags(hide_incident_management_features: true)
+        end
+
+        it 'raises an error' do
+          expect { resolve }.to raise_error(
+            Gitlab::Graphql::Errors::ArgumentError,
+            'Incident is disabled for the project'
+          )
+        end
+      end
+    end
   end
 end

@@ -16,6 +16,7 @@ module Mutations
 
       MUTUALLY_EXCLUSIVE_ARGUMENTS_ERROR = 'Please provide either projectPath or namespacePath argument, but not both.'
       DISABLED_FF_ERROR = 'create_group_level_work_items feature flag is disabled. Only project paths allowed.'
+      DISABLED_INCIDENT_FEATURE_ERROR = 'Incident is disabled for the project'
 
       argument :created_at, Types::TimeType,
         required: false,
@@ -95,6 +96,8 @@ module Mutations
         check_feature_available!(container, type, params)
         widget_params = extract_widget_params!(type, params, container)
 
+        raise_incident_feature_disabled_for_project! if incident_type?(type) && incident_creation_disabled?(container)
+
         create_result = ::WorkItems::CreateService.new(
           container: container,
           current_user: current_user,
@@ -154,6 +157,18 @@ module Mutations
       # type is used in overridden EE method
       def raise_feature_not_available_error!(_type)
         raise Gitlab::Graphql::Errors::ArgumentError, DISABLED_FF_ERROR
+      end
+
+      def raise_incident_feature_disabled_for_project!
+        raise Gitlab::Graphql::Errors::ArgumentError, DISABLED_INCIDENT_FEATURE_ERROR
+      end
+
+      def incident_creation_disabled?(project)
+        Feature.enabled?(:hide_incident_management_features, project)
+      end
+
+      def incident_type?(type)
+        type.base_type == 'incident'
       end
     end
   end
