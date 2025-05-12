@@ -5,6 +5,7 @@ import { __ } from '~/locale';
 import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue';
 import PlaceholderSystemNote from '~/vue_shared/components/notes/placeholder_system_note.vue';
 import SystemNote from '~/vue_shared/components/notes/system_note.vue';
+import DuoCodeReviewSystemNote from 'ee_component/vue_shared/components/notes/duo_code_review_system_note.vue';
 import { FILE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import { SYSTEM_NOTE } from '../constants';
 import DiscussionNotesRepliesWrapper from './discussion_notes_replies_wrapper.vue';
@@ -98,7 +99,9 @@ export default {
       }
 
       if (note.system) {
-        return SystemNote;
+        return note.author?.user_type === 'duo_code_review_bot'
+          ? DuoCodeReviewSystemNote
+          : SystemNote;
       }
 
       return NoteableNote;

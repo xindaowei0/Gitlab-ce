@@ -16,6 +16,7 @@ import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue'
 import PlaceholderSystemNote from '~/vue_shared/components/notes/placeholder_system_note.vue';
 import SkeletonLoadingContainer from '~/vue_shared/components/notes/skeleton_note.vue';
 import SystemNote from '~/vue_shared/components/notes/system_note.vue';
+import DuoCodeReviewSystemNote from 'ee_component/vue_shared/components/notes/duo_code_review_system_note.vue';
 import { Mousetrap } from '~/lib/mousetrap';
 import { ISSUABLE_COMMENT_OR_REPLY, keysFor } from '~/behaviors/shortcuts/keybindings';
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
@@ -47,6 +48,7 @@ export default {
     DraftNote,
     TimelineEntryItem,
     AiSummary: () => import('ee_component/notes/components/ai_summary.vue'),
+    DuoCodeReviewSystemNote,
   },
   mixins: [InternalEvents.mixin()],
   provide() {
@@ -404,11 +406,14 @@ export default {
               <placeholder-note v-else :key="discussion.id" :note="discussion.notes[0]" />
             </template>
             <template v-else-if="discussionIsIndividualNoteAndNotConverted(discussion)">
-              <system-note
-                v-if="discussion.notes[0].system"
-                :key="discussion.id"
-                :note="discussion.notes[0]"
-              />
+              <template v-if="discussion.notes[0].system">
+                <duo-code-review-system-note
+                  v-if="discussion.notes[0].author.user_type === 'duo_code_review_bot'"
+                  :key="discussion.id"
+                  :note="discussion.notes[0]"
+                />
+                <system-note v-else :key="discussion.id" :note="discussion.notes[0]" />
+              </template>
               <noteable-note
                 v-else
                 :key="discussion.id"
