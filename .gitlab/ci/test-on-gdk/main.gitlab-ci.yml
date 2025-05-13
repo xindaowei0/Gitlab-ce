@@ -17,8 +17,8 @@ workflow:
 
 .rules:test:gdk-gitaly-version-change:
   rules:
-    changes:
-      - "GITALY_SERVER_VERSION"
+    - changes:
+        - "GITALY_SERVER_VERSION"
 
 .with-parallel:
   parallel: 15
