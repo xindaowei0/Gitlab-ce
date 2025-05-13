@@ -152,7 +152,7 @@ You can restore a backup only to **the exact same version and type** (Community 
 Backups of our production databases are taken hourly through
 [disk snapshots](https://cloud.google.com/compute/docs/disks/snapshots) and every
 24 hours through [wal-g base backups](https://github.com/wal-g/wal-g), with
-[continuous archiving or WAL transaction log files](https://www.postgresql.org/docs/16/continuous-archiving.html)
+[continuous archiving or WAL transaction log files](https://www.postgresql.org/docs/current/continuous-archiving.html)
 streamed into GCS for point-in-time recovery.
 
 All backups are encrypted. After 90 days, backups are deleted.
@@ -169,6 +169,8 @@ All backups are encrypted. After 90 days, backups are deleted.
   - Boards
   - Labels
   - Additional items
+
+For more information about GitLab SaaS backups, see our [Backup FAQ page](https://handbook.gitlab.com/handbook/engineering/infrastructure/faq/#gitlabcom-backups).
 
 {{< alert type="note" >}}
 
@@ -304,6 +306,7 @@ You can learn more about how to administer GitLab.
 ### Paid GitLab training
 
 - GitLab education services: Learn more about [GitLab and DevOps best practices](https://about.gitlab.com/services/education/) through our specialized training courses. See our full course catalog.
+- GitLab technical certifications: Explore our [certification options](https://handbook.gitlab.com/handbook/customer-success/professional-services-engineering/gitlab-technical-certifications/) that focus on key GitLab and DevOps skills.
 
 ### Free GitLab training
 

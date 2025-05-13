@@ -75,10 +75,17 @@ describe('diffs/components/app', () => {
 
   const codeQualityAndSastQueryHandlerSuccess = jest.fn().mockResolvedValue({});
 
-  const createComponent = ({ props = {} } = {}) => {
+  const createComponent = ({ props = {}, provisions = {} } = {}) => {
     fakeApollo = createMockApollo([
       [getMRCodequalityAndSecurityReports, codeQualityAndSastQueryHandlerSuccess],
     ]);
+
+    const provide = {
+      ...provisions,
+      glFeatures: {
+        ...provisions.glFeatures,
+      },
+    };
 
     wrapper = shallowMount(App, {
       apolloProvider: fakeApollo,
@@ -92,6 +99,7 @@ describe('diffs/components/app', () => {
         changesEmptyStateIllustration: '',
         ...props,
       },
+      provide,
       store: createDiffsStore(),
       pinia,
     });
