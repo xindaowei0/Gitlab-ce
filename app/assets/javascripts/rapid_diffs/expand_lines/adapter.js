@@ -23,14 +23,14 @@ export const ExpandLinesAdapter = {
       hunkHeaderRow.dataset.loading = expandDirection;
       button.setAttribute('disabled', 'disabled');
 
-      const { diffLinesPath, viewer } = this.data;
+      const { diffLinesPath } = this.data;
       let lines;
       try {
         lines = await getLines({
           expandDirection,
           surroundingLines: getSurroundingLines(hunkHeaderRow),
           diffLinesPath,
-          view: viewer === 'text_parallel' ? 'parallel' : undefined,
+          view: this.viewer === 'text_parallel' ? 'parallel' : undefined,
         });
       } catch (error) {
         createAlert({

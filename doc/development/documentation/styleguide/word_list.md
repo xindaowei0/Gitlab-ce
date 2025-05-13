@@ -1527,10 +1527,7 @@ Instead of:
 
 ## limitations
 
-Do not use **Limitations** as a topic title. For more information,
-see [reference topic titles](../topic_types/reference.md#reference-topic-titles).
-
-If you must, you can use the title **Known issues**.
+Do not use **limitations**. Use **known issues** instead.
 
 ## log in, log on
 

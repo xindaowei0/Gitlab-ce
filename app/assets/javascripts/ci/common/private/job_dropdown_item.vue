@@ -26,12 +26,12 @@ export default {
   emits: ['jobActionExecuted'],
   computed: {
     hasJobAction() {
-      return Boolean(this.status?.action?.id && this.status?.action?.icon);
+      return Boolean(this.status?.action?.id);
     },
     item() {
       return {
         text: this.job.name,
-        href: this.status?.detailsPath || this.status?.deploymentDetailsPath || '',
+        href: this.status?.detailsPath || '',
       };
     },
     status() {

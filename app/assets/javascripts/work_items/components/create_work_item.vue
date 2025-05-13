@@ -11,10 +11,9 @@ import {
   GlIcon,
 } from '@gitlab/ui';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-
 import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
-import { isMetaEnterKeyPair, parseBoolean } from '~/lib/utils/common_utils';
+import { isMetaEnterKeyPair } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { s__, sprintf } from '~/locale';
@@ -31,11 +30,7 @@ import {
   getNewWorkItemAutoSaveKey,
   newWorkItemFullPath,
 } from '~/work_items/utils';
-import {
-  TYPENAME_MERGE_REQUEST,
-  TYPENAME_VULNERABILITY,
-  TYPENAME_GROUP,
-} from '~/graphql_shared/constants';
+import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_ERROR_CREATING,
   i18n,
@@ -198,12 +193,11 @@ export default {
   data() {
     return {
       isTitleValid: true,
-      isConfidential: parseBoolean(getParameterByName('issue[confidential]')),
+      isConfidential: false,
       isRelatedToItem: true,
       localTitle: this.title || '',
       error: null,
-      workItem: {},
-      namespace: null,
+      workItemTypes: [],
       selectedProjectFullPath: this.initialSelectedProject(),
       selectedWorkItemTypeId: null,
       loading: false,
@@ -218,6 +212,7 @@ export default {
     };
   },
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItem: {
       query: workItemByIidQuery,
       variables() {
@@ -239,7 +234,7 @@ export default {
         this.error = i18n.fetchError;
       },
     },
-    namespace: {
+    workItemTypes: {
       query() {
         return namespaceWorkItemTypesQuery;
       },
@@ -249,7 +244,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace;
+        return data.workspace?.workItemTypes?.nodes;
       },
       async result() {
         this.initialLoadingWorkItemTypes = false;
@@ -257,14 +252,20 @@ export default {
           return;
         }
 
+        let workItemDescription = '';
+        let workItemTitle = '';
+
         // The follow up title and description can come from the backend for the following three use cases
         // 1. when resolving a discussion in the MR and we have the merge request id in the query param
         // 2. when the issue and title are added in the query param . read https://docs.gitlab.com/user/project/issues/create_issues/#using-a-url-with-prefilled-values
         // 3. when following up a work item with a vulnerability, where we have the vulnerability id in the query param
-        const workItemTitle = document.querySelector('.params-title')?.textContent.trim();
-        const workItemDescription = document
-          .querySelector('.params-description')
-          ?.textContent.trim();
+
+        workItemTitle = document.querySelector(
+          '.follow_up_work_item .follow-up-title',
+        )?.textContent;
+        workItemDescription = document.querySelector(
+          '.follow_up_work_item .follow-up-description',
+        )?.textContent;
 
         for await (const workItemType of this.workItemTypes) {
           await setNewWorkItemCache(
@@ -296,9 +297,6 @@ export default {
     },
   },
   computed: {
-    workItemTypes() {
-      return this.namespace?.workItemTypes?.nodes ?? [];
-    },
     newWorkItemPath() {
       return newWorkItemFullPath(this.selectedProjectFullPath, this.selectedWorkItemTypeName);
     },
@@ -490,10 +488,10 @@ export default {
       );
     },
     resolvingMRDiscussionLink() {
-      return document.querySelector('.params-discussion-to-resolve a')?.href || '';
+      return document.querySelector('.follow_up_work_item_details span.note-link a')?.href || '';
     },
     resolvingMRDiscussionLinkText() {
-      return document.querySelector('.params-discussion-to-resolve a')?.text || '';
+      return document.querySelector('.follow_up_work_item_details span.note-link a')?.text || '';
     },
     createWorkItemWarning() {
       const warning =
@@ -540,16 +538,6 @@ export default {
     showWorkItemStatus() {
       return this.workItemStatus && this.glFeatures.workItemStatusFeatureFlag;
     },
-    isGroupWorkItem() {
-      return this.namespace?.id.includes(TYPENAME_GROUP);
-    },
-    uploadsPath() {
-      const rootPath = this.namespace?.webUrl;
-      if (!rootPath) {
-        return window.uploads_path;
-      }
-      return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
-    },
   },
   watch: {
     shouldDiscardDraft: {
@@ -592,7 +580,7 @@ export default {
       return this.fullPath || null;
     },
     handleKeydown(e) {
-      if (isMetaEnterKeyPair(e) && !this.loading) {
+      if (isMetaEnterKeyPair(e)) {
         this.createWorkItem();
       }
     },
@@ -889,7 +877,7 @@ export default {
           />
         </gl-form-group>
 
-        <gl-loading-icon v-if="$apollo.queries.namespace.loading" size="lg" />
+        <gl-loading-icon v-if="$apollo.queries.workItemTypes.loading" size="lg" />
         <gl-form-group
           v-else-if="showWorkItemTypeSelect || alwaysShowWorkItemTypeSelect"
           class="gl-max-w-26 gl-flex-grow"
@@ -933,15 +921,10 @@ export default {
               :new-work-item-type="selectedWorkItemTypeName"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
-              :uploads-path="uploadsPath"
               @error="updateError = $event"
               @updateDraft="updateDraftData('description', $event)"
             />
-            <div
-              v-if="numberOfDiscussionsResolved && resolvingMRDiscussionLink"
-              class="gl-mb-4"
-              data-testid="work-item-resolve-discussion"
-            >
+            <div v-if="numberOfDiscussionsResolved && resolvingMRDiscussionLink" class="gl-mb-4">
               <gl-icon class="gl-mr-2" name="information-o" />
               {{ createWorkItemWarning }}
               <gl-link :href="resolvingMRDiscussionLink">{{

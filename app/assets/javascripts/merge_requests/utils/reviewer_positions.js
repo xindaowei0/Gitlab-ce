@@ -11,15 +11,8 @@ export function setReviewersForList({ issuableId, listId, reviewers = [] } = {})
 export function getReviewersForList({ issuableId, listId } = {}) {
   const id = cacheId({ issuableId, listId });
   const list = window.sessionStorage.getItem(id);
-  let parsedList;
 
-  try {
-    parsedList = list ? JSON.parse(list) : [];
-  } catch {
-    parsedList = [];
-  }
-
-  return parsedList;
+  return list ? JSON.parse(list) : [];
 }
 
 export function suggestedPosition({ username, list = [] } = {}) {
