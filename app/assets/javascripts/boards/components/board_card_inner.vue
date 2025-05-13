@@ -38,6 +38,8 @@ export default {
       import('ee_component/related_items_tree/components/issue_health_status.vue'),
     EpicCountables: () =>
       import('ee_else_ce/vue_shared/components/epic_countables/epic_countables.vue'),
+    WorkItemStatusBadge: () =>
+      import('ee_component/work_items/components/shared/work_item_status_badge.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -202,6 +204,9 @@ export default {
     targetId() {
       return uniqueId(`${this.item.iid}`);
     },
+    hasStatus() {
+      return Boolean(this.item.status);
+    },
   },
   methods: {
     setError,
@@ -332,6 +337,12 @@ export default {
             </span>
             {{ itemId }}
           </span>
+          <work-item-status-badge
+            v-if="hasStatus"
+            :name="item.status.name"
+            :icon-name="item.status.iconName"
+            :color="item.status.color"
+          />
           <epic-countables
             v-if="shouldRenderEpicCountables"
             :allow-sub-epics="allowSubEpics"
