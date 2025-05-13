@@ -11999,7 +11999,8 @@ CREATE TABLE ci_triggers (
     description character varying,
     encrypted_token bytea,
     encrypted_token_iv bytea,
-    expires_at timestamp with time zone
+    expires_at timestamp with time zone,
+    last_used timestamp with time zone
 );
 
 CREATE SEQUENCE ci_triggers_id_seq

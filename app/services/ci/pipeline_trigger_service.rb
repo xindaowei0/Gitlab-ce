@@ -33,6 +33,9 @@ module Ci
         .new(project, trigger.owner, ref: params[:ref], variables_attributes: variables)
         .execute(:trigger, ignore_skip_ci: true, inputs: inputs) do |pipeline|
           pipeline.trigger = trigger
+          pipeline.run_after_commit do |persisted_pipeline|
+            trigger.update!(last_used: persisted_pipeline.created_at)
+          end
         end
 
       pipeline_service_response(response.payload)

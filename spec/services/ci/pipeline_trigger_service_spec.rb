@@ -103,6 +103,7 @@ RSpec.describe Ci::PipelineTriggerService, feature_category: :continuous_integra
             expect(result[:pipeline].project).to eq(project)
             expect(result[:pipeline].user).to eq(trigger.owner)
             expect(result[:pipeline].trigger).to eq(trigger)
+            expect(trigger.reload.last_used).to eq(result[:pipeline].created_at)
             expect(result[:status]).to eq(:success)
           end
 
