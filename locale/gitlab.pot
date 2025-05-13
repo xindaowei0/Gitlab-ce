@@ -66926,6 +66926,9 @@ msgstr ""
 msgid "VirtualRegistry|Add upstream"
 msgstr ""
 
+msgid "VirtualRegistry|Are you sure you want to delete this maven virtual registry?"
+msgstr ""
+
 msgid "VirtualRegistry|Cache: %{size}"
 msgstr ""
 
@@ -66944,10 +66947,19 @@ msgstr ""
 msgid "VirtualRegistry|Create upstream"
 msgstr ""
 
+msgid "VirtualRegistry|Delete maven registry"
+msgstr ""
+
+msgid "VirtualRegistry|Delete registry"
+msgstr ""
+
 msgid "VirtualRegistry|Delete upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Description (optional)"
+msgstr ""
+
+msgid "VirtualRegistry|Edit registry"
 msgstr ""
 
 msgid "VirtualRegistry|Edit upstream"
@@ -66972,6 +66984,15 @@ msgid "VirtualRegistry|Maven upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registry"
+msgstr ""
+
+msgid "VirtualRegistry|Maven virtual registry was created"
+msgstr ""
+
+msgid "VirtualRegistry|Maven virtual registry was deleted"
+msgstr ""
+
+msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
 
 msgid "VirtualRegistry|Move upstream down"
@@ -67020,9 +67041,6 @@ msgid "VirtualRegistry|Use the arrow buttons to reorder upstreams. Artifacts are
 msgstr ""
 
 msgid "VirtualRegistry|Username (optional)"
-msgstr ""
-
-msgid "VirtualRegistry|Virtual registries"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registry"
