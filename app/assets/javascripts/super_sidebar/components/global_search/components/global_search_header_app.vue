@@ -1,7 +1,6 @@
 <script>
 import { GlModalDirective, GlIcon, GlButton, GlSprintf } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { InternalEvents } from '~/tracking';
 import {
   isNarrowScreen,
@@ -28,7 +27,7 @@ export default {
   directives: {
     GlModal: GlModalDirective,
   },
-  mixins: [glFeatureFlagsMixin(), trackingMixin],
+  mixins: [trackingMixin],
   data() {
     return {
       isNarrowScreen: false,
@@ -51,7 +50,6 @@ export default {
 
 <template>
   <div
-    v-if="glFeatures.searchButtonTopRight"
     :class="{ 'border-0 gl-rounded-base': !isNarrowScreen }"
   >
     <gl-button

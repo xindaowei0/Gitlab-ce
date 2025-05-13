@@ -13,12 +13,10 @@ jest.mock('~/lib/utils/css_utils', () => ({
 describe('GlobalSearchHeaderApp', () => {
   let wrapper;
 
-  const createComponent = ({ features = { searchButtonTopRight: true } } = {}) => {
+  const createComponent = () => {
     wrapper = shallowMountExtended(GlobalSearchHeaderApp, {
       provide: {
-        glFeatures: {
-          ...features,
-        },
+        glFeatures: {},
       },
     });
   };
@@ -51,20 +49,6 @@ describe('GlobalSearchHeaderApp', () => {
 
     it('should render search modal', () => {
       expect(findSearchModal().exists()).toBe(true);
-    });
-
-    describe('when feature flag is off', () => {
-      beforeEach(() => {
-        createComponent({ features: { searchButtonTopRight: false } });
-      });
-
-      it('should not render search button', () => {
-        expect(findSearchButton().exists()).toBe(false);
-      });
-
-      it('should not render search modal', () => {
-        expect(findSearchModal().exists()).toBe(false);
-      });
     });
   });
 });
