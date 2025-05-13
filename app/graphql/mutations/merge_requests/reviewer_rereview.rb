@@ -14,7 +14,7 @@ module Mutations
 
       def resolve(project_path:, iid:, user:)
         merge_request = authorized_find!(project_path: project_path, iid: iid)
-
+        # tgao
         result = ::MergeRequests::RequestReviewService.new(
           project: merge_request.project,
           current_user: current_user

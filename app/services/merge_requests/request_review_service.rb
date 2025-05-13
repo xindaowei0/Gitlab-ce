@@ -3,6 +3,7 @@
 module MergeRequests
   class RequestReviewService < MergeRequests::BaseService
     def execute(merge_request, user)
+      debugger
       return error("Invalid permissions") unless can?(current_user, :update_merge_request, merge_request)
 
       reviewer = merge_request.find_reviewer(user)

@@ -22,6 +22,7 @@ class NewMergeRequestWorker
     return unless objects_found?(merge_request_id, user_id)
     return if issuable.prepared?
 
+    # tgao -4
     MergeRequests::AfterCreateService
       .new(project: issuable.target_project, current_user: user)
       .execute(issuable)
