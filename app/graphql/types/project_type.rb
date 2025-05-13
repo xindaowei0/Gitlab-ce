@@ -571,7 +571,6 @@ module Types
 
     field :container_protection_tag_rules,
       Types::ContainerRegistry::Protection::TagRuleType.connection_type,
-      method: :container_registry_protection_tag_rules,
       null: true,
       experiment: { milestone: '17.8' },
       description: 'Container repository tag protection rules for the project.'
@@ -871,6 +870,13 @@ module Types
           .execute
           .each { |label| loader.call(label.title, label) }
       end
+    end
+
+    def container_protection_tag_rules
+      rules = object.container_registry_protection_tag_rules
+
+      # mutable tag rules come first before immutable
+      rules.mutable + rules.immutable
     end
 
     {

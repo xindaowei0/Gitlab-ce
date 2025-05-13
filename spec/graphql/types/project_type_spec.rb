@@ -1559,4 +1559,79 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       end
     end
   end
+
+  describe 'container_protection_tag_rules' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:user) { create(:user) }
+
+    let_it_be(:immutable_rule1) do
+      create(:container_registry_protection_tag_rule, :immutable,
+        project: project,
+        tag_name_pattern: 'immutable-1'
+      )
+    end
+
+    let_it_be(:mutable_rule) do
+      create(:container_registry_protection_tag_rule,
+        project: project,
+        minimum_access_level_for_push: :maintainer,
+        minimum_access_level_for_delete: :owner,
+        tag_name_pattern: 'mutable'
+      )
+    end
+
+    let_it_be(:immutable_rule2) do
+      create(:container_registry_protection_tag_rule, :immutable,
+        project: project,
+        tag_name_pattern: 'immutable-2'
+      )
+    end
+
+    let(:query) do
+      %(
+        query {
+          project(fullPath: "#{project.full_path}") {
+            containerProtectionTagRules {
+              nodes {
+                id
+                tagNamePattern
+                minimumAccessLevelForPush
+                minimumAccessLevelForDelete
+              }
+            }
+          }
+        }
+      )
+    end
+
+    subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
+
+    before do
+      project.add_maintainer(user)
+    end
+
+    it 'returns tag rules with mutable ones first' do
+      result_nodes = subject.dig('data', 'project', 'containerProtectionTagRules', 'nodes')
+
+      expect(result_nodes.size).to eq(3)
+
+      expect(result_nodes[0]).to include(
+        'tagNamePattern' => 'mutable',
+        'minimumAccessLevelForPush' => 'MAINTAINER',
+        'minimumAccessLevelForDelete' => 'OWNER'
+      )
+
+      expect(result_nodes[1]).to include(
+        'tagNamePattern' => 'immutable-1',
+        'minimumAccessLevelForPush' => nil,
+        'minimumAccessLevelForDelete' => nil
+      )
+
+      expect(result_nodes[2]).to include(
+        'tagNamePattern' => 'immutable-2',
+        'minimumAccessLevelForPush' => nil,
+        'minimumAccessLevelForDelete' => nil
+      )
+    end
+  end
 end
