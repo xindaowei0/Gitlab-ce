@@ -2,7 +2,6 @@ import { escapeRegExp } from 'lodash';
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import { joinPaths, webIDEUrl } from '~/lib/utils/url_utility';
-import { setTitle } from './utils/title';
 import BlobPage from './pages/blob.vue';
 import IndexPage from './pages/index.vue';
 import TreePage from './pages/tree.vue';
@@ -20,7 +19,7 @@ const normalizePathParam = (pathParam) => {
   return pathParam?.replace(/^\//, '') || '/';
 };
 
-export default function createRouter(base, baseRef, fullName) {
+export default function createRouter(base, baseRef) {
   const treePathRoute = {
     component: TreePage,
     props: (route) => ({
@@ -82,9 +81,8 @@ export default function createRouter(base, baseRef, fullName) {
     ],
   });
 
-  router.afterEach(({ params: { path }, name }) => {
-    const needsClosingSlash = !name.includes('blobPath');
-    const normalizedPath = normalizePathParam(path);
+  router.afterEach((to) => {
+    const needsClosingSlash = !to.name.includes('blobPath');
     window.gl.webIDEPath = webIDEUrl(
       joinPaths(
         '/',
@@ -92,12 +90,10 @@ export default function createRouter(base, baseRef, fullName) {
         'edit',
         decodeURI(baseRef),
         '-',
-        normalizedPath,
+        normalizePathParam(to.params.path),
         needsClosingSlash && '/',
       ),
     );
-
-    setTitle(normalizedPath, baseRef, fullName);
   });
 
   return router;
