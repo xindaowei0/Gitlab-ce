@@ -52,6 +52,11 @@ export default {
       required: false,
       default: 'selected',
     },
+    showEmojiPicker: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   data() {
     return {
@@ -176,6 +181,7 @@ export default {
 
 <template>
   <div class="awards js-awards-block">
+    <slot name="before"></slot>
     <gl-button
       v-for="awardList in groupedAwards"
       :key="awardList.name"
@@ -196,7 +202,7 @@ export default {
       </template>
       <span class="js-counter">{{ awardList.list.length }}</span>
     </gl-button>
-    <div v-if="canAwardEmoji" class="award-menu-holder gl-my-2">
+    <div v-if="canAwardEmoji && showEmojiPicker" class="award-menu-holder gl-my-2">
       <emoji-picker
         :right="false"
         :custom-emoji-path="customEmojiPath"

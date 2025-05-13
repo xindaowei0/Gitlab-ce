@@ -131,11 +131,8 @@ export default {
     },
     duoFeedbackText() {
       return sprintf(
-        __(
-          'Rate this response %{separator} Mention %{codeStart}%{botUser}%{codeEnd} to continue the conversation.',
-        ),
+        __('Mention %{codeStart}%{botUser}%{codeEnd} to continue the conversation.'),
         {
-          separator: '•',
           codeStart: '<code>',
           botUser: '@GitLabDuo',
           codeEnd: '</code>',
@@ -267,15 +264,23 @@ export default {
       v-safe-html:[$options.safeHtmlConfig]="duoFeedbackText"
       class="gl-text-md gl-mt-4 gl-text-gray-500"
     ></div>
-    <note-awards-list
-      v-if="defaultAwardsList.length || (note.award_emoji && note.award_emoji.length)"
-      :note-id="note.id"
-      :note-author-id="note.author.id"
-      :awards="note.award_emoji"
-      :toggle-award-path="note.toggle_award_path"
-      :can-award-emoji="note.current_user.can_award_emoji"
-      :default-awards="defaultAwardsList"
-    />
+    <div v-if="defaultAwardsList.length || (note.award_emoji && note.award_emoji.length)">
+      <note-awards-list
+        :note-id="note.id"
+        :note-author-id="note.author.id"
+        :awards="note.award_emoji"
+        :toggle-award-path="note.toggle_award_path"
+        :can-award-emoji="note.current_user.can_award_emoji"
+        :default-awards="defaultAwardsList"
+        :show-emoji-picker="note.author.user_type !== 'duo_code_review_bot'"
+      >
+        <template v-if="note.author.user_type === 'duo_code_review_bot'" #before>
+          <span class="gl-mr-3 gl-self-center gl-text-gray-500">
+            {{ s__('DuoCodeReview|Rate this response') }}
+          </span>
+        </template>
+      </note-awards-list>
+    </div>
     <note-attachment v-if="note.attachment" :attachment="note.attachment" />
   </div>
 </template>

@@ -35,6 +35,11 @@ export default {
       required: false,
       default: () => [],
     },
+    showEmojiPicker: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   computed: {
     ...mapGetters(['getUserData']),
@@ -68,7 +73,10 @@ export default {
       :can-award-emoji="canAwardEmoji"
       :current-user-id="getUserData.id"
       :default-awards="defaultAwards"
+      :show-emoji-picker="showEmojiPicker"
       @award="handleAward($event)"
-    />
+    >
+      <template #before><slot name="before"></slot></template>
+    </awards-list>
   </div>
 </template>
