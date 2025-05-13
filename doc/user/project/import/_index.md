@@ -282,8 +282,6 @@ Placeholder users are associated only with the top-level group.
 When you delete a subgroup or project, their placeholder users
 no longer reference any contributions in the top-level group.
 For testing, you should use a designated top-level group.
-Deleting placeholder users is proposed in [issue 519391](https://gitlab.com/gitlab-org/gitlab/-/issues/519391)
-and [issue 537340](https://gitlab.com/gitlab-org/gitlab/-/issues/537340).
 
 {{< /alert >}}
 
@@ -291,20 +289,6 @@ When a user [accepts the reassignment](#accept-contribution-reassignment),
 subsequent imports from the same source instance to the same top-level group or
 subgroup on the destination instance do not create placeholder users.
 Instead, contributions are mapped automatically to the user.
-
-#### Placeholder user deletion
-
-When you delete a top-level group that contains placeholder users, those placeholder users are
-automatically removed. However, placeholder users remain in the system if they are also associated
-with projects or groups outside the deleted top-level group.
-
-{{< alert type="note" >}}
-
-There is no other way to delete placeholder users, but support for improvements is proposed in
-[issue 519391](https://gitlab.com/gitlab-org/gitlab/-/issues/519391) and
-[issue 537340](https://gitlab.com/gitlab-org/gitlab/-/issues/537340).
-
-{{< /alert >}}
 
 #### Placeholder user limits
 
@@ -379,7 +363,7 @@ You can reassign contributions from multiple placeholder users to the same user
 on the destination instance if the placeholder users are from:
 
 - Different source instances
-- The same source instance and are imported to different top-level groups on the destination instance
+- The same source instance and are imported to different top-level groups on the destination instance 
 
 If an assigned user becomes inactive before accepting the reassignment request,
 the pending reassignment remains linked to the user until they accept it.

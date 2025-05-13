@@ -2947,13 +2947,7 @@ msgstr ""
 msgid "AccessDropdown|Users"
 msgstr ""
 
-msgid "AccessTokens|Access token expiration"
-msgstr ""
-
 msgid "AccessTokens|Access token limit reached"
-msgstr ""
-
-msgid "AccessTokens|Access token prefix"
 msgstr ""
 
 msgid "AccessTokens|Access tokens"
@@ -3031,12 +3025,6 @@ msgstr ""
 msgid "AccessTokens|Description"
 msgstr ""
 
-msgid "AccessTokens|Disable access tokens"
-msgstr ""
-
-msgid "AccessTokens|Disable personal, group, project and impersonation tokens. Does not affect personal access tokens for service accounts."
-msgstr ""
-
 msgid "AccessTokens|Enable DPoP"
 msgstr ""
 
@@ -3089,9 +3077,6 @@ msgid "AccessTokens|For example, the application using the token or the purpose 
 msgstr ""
 
 msgid "AccessTokens|Forces new personal access tokens for service accounts to require an expiration date. Does not affect existing token expiration dates. %{link_start}How does this affect expiration dates?%{link_end}"
-msgstr ""
-
-msgid "AccessTokens|Forces new personal, group, project and impersonation tokens to require an expiration date. Does not affect existing token expiration dates or personal access tokens for service accounts. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
 msgstr ""
 
 msgid "AccessTokens|Grant access to download Service Ping payload via API when authenticated as an admin user."
@@ -3147,9 +3132,6 @@ msgstr ""
 msgid "AccessTokens|Incoming email token"
 msgstr ""
 
-msgid "AccessTokens|Instance token prefix"
-msgstr ""
-
 msgid "AccessTokens|It cannot be used to access any other data."
 msgstr ""
 
@@ -3183,10 +3165,10 @@ msgstr ""
 msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
-msgid "AccessTokens|Personal access tokens"
+msgid "AccessTokens|Personal / project / group access token expiration"
 msgstr ""
 
-msgid "AccessTokens|Require expiration date for service accounts"
+msgid "AccessTokens|Personal access tokens"
 msgstr ""
 
 msgid "AccessTokens|Require expiration dates for service accounts"
@@ -3280,6 +3262,9 @@ msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
+msgstr ""
+
+msgid "AccessTokens|When enabled, a user will be required to enter in an expiration date when creating an access token. Changes will not affect existing token expiration dates. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
 msgstr ""
 
 msgid "AccessTokens|You can also use personal access tokens to authenticate against Git over HTTP."
@@ -5060,9 +5045,6 @@ msgstr ""
 msgid "AdminUsers|Bot"
 msgstr ""
 
-msgid "AdminUsers|Bots"
-msgstr ""
-
 msgid "AdminUsers|Can create top-level group"
 msgstr ""
 
@@ -5175,9 +5157,6 @@ msgid "AdminUsers|Groups and project settings"
 msgstr ""
 
 msgid "AdminUsers|Here are some helpful links to help you manage your instance:"
-msgstr ""
-
-msgid "AdminUsers|Humans"
 msgstr ""
 
 msgid "AdminUsers|If you have any questions about this process please consult our %{doc_link} or %{support_link}."
@@ -5885,9 +5864,6 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Workflow is now on for the instance and the service account (%{accountId}) was created. To use Workflow in your groups, you must turn on AI features for specific groups."
 msgstr ""
 
-msgid "AiPowered|GitLab Duo Workflow is now on for the instance. To use Workflow in your groups, you must turn on AI features for specific groups."
-msgstr ""
-
 msgid "AiPowered|GitLab Duo seat assignment is now located in GitLab Duo settings."
 msgstr ""
 
@@ -6568,6 +6544,9 @@ msgid "Allow this key to push to this repository"
 msgstr ""
 
 msgid "Allow top-level group owners to create Service accounts."
+msgstr ""
+
+msgid "Allow unauthenticated users to use search"
 msgstr ""
 
 msgid "Allow use of licensed EE features"
@@ -8772,6 +8751,12 @@ msgid "Assigned %{assignee_users_sentence}."
 msgstr ""
 
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
+msgstr ""
+
+msgid "Assigned (Active)"
+msgstr ""
+
+msgid "Assigned (Inactive)"
 msgstr ""
 
 msgid "Assigned issues"
@@ -11315,7 +11300,7 @@ msgstr ""
 msgid "BulkImport|A CSV file with a list of placeholder reassignment errors is attached to this email."
 msgstr ""
 
-msgid "BulkImport|All items assigned to placeholder users have been reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
+msgid "BulkImport|All items assigned to placeholder users have been reassigned to users in %{strong_open}%{group}%{strong_close}."
 msgstr ""
 
 msgid "BulkImport|Be aware of %{visibilityLinkStart}visibility rules%{visibilityLinkEnd} and %{placeholdersLinkStart}placeholder user limits%{placeholdersLinkEnd} when importing groups."
@@ -11384,7 +11369,7 @@ msgstr ""
 msgid "BulkImport|Invalid source URL. Enter only the base URL of the source GitLab instance."
 msgstr ""
 
-msgid "BulkImport|Items assigned to placeholder users have been reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
+msgid "BulkImport|Items assigned to placeholder users have been reassigned to users in %{strong_open}%{group}%{strong_close}."
 msgstr ""
 
 msgid "BulkImport|Items that failed to be imported for %{id}"
@@ -11426,7 +11411,7 @@ msgstr ""
 msgid "BulkImport|Only groups you have the %{role} role for are listed for import."
 msgstr ""
 
-msgid "BulkImport|Path of the new group"
+msgid "BulkImport|Path of the new group."
 msgstr ""
 
 msgid "BulkImport|Placeholder reassignments completed successfully"
@@ -11435,16 +11420,16 @@ msgstr ""
 msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr ""
 
+msgid "BulkImport|Please select a parent group."
+msgstr ""
+
 msgid "BulkImport|Project import history"
 msgstr ""
 
-msgid "BulkImport|Re-import creates a new group and does not sync with the existing group."
+msgid "BulkImport|Re-import creates a new group. It does not sync with the existing group."
 msgstr ""
 
 msgid "BulkImport|Review results"
-msgstr ""
-
-msgid "BulkImport|Select a parent group."
 msgstr ""
 
 msgid "BulkImport|Select parent group"
@@ -11465,7 +11450,7 @@ msgstr ""
 msgid "BulkImport|Showing %{start}-%{end} of %{total} that you own matching filter \"%{filter}\" from %{link}"
 msgstr ""
 
-msgid "BulkImport|Some groups are imported without projects."
+msgid "BulkImport|Some groups will be imported without projects."
 msgstr ""
 
 msgid "BulkImport|Source"
@@ -11474,7 +11459,7 @@ msgstr ""
 msgid "BulkImport|Source group"
 msgstr ""
 
-msgid "BulkImport|Template, file-based import, or direct transfer"
+msgid "BulkImport|Template / File-based import / Direct transfer"
 msgstr ""
 
 msgid "BulkImport|The following items are not migrated: %{bullets} To include these items, ask the administrator of %{host} to upgrade GitLab."
@@ -11495,10 +11480,10 @@ msgstr ""
 msgid "BulkImport|Unable to process the CSV file for %{strong_open}%{group}%{strong_close} to reassign placeholders. Try to upload the file again."
 msgstr ""
 
-msgid "BulkImport|Unable to update import statuses with real-time changes"
+msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{version}'."
 msgstr ""
 
-msgid "BulkImport|Unsupported GitLab version. The minimum supported version is '%{version}'."
+msgid "BulkImport|Update of import statuses with realtime changes failed"
 msgstr ""
 
 msgid "BulkImport|View import history"
@@ -11513,25 +11498,25 @@ msgstr ""
 msgid "BulkImport|You cannot import projects with this group. To import projects, reconfigure the source GitLab instance or group. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "BulkImport|Your imported groups and projects appear here."
+msgid "BulkImport|Your imported groups and projects will appear here."
 msgstr ""
 
-msgid "BulkImport|Your imported projects appear here."
+msgid "BulkImport|Your imported projects will appear here."
 msgstr ""
 
-msgid "BulkImport|must be a group."
+msgid "BulkImport|expected an associated Group but has an associated Project"
 msgstr ""
 
-msgid "BulkImport|must belong to a group."
+msgid "BulkImport|expected an associated Project but has an associated Group"
 msgstr ""
 
-msgid "BulkImport|must belong to a project."
+msgid "BulkImport|must be a group"
 msgstr ""
 
-msgid "BulkImport|must have a relative path with no HTTP protocol characters or leading or trailing forward slashes. Path segments must not start or end with a special character or contain consecutive special characters."
+msgid "BulkImport|must have a relative path structure with no HTTP protocol characters, or leading or trailing forward slashes. Path segments must not start or end with a special character, and must not contain consecutive special characters"
 msgstr ""
 
-msgid "Bulkmport|More than six imports were attempted in one minute. Try again after a minute."
+msgid "Bulkmport|Over six imports in one minute were attempted. Wait at least one minute and try again."
 msgstr ""
 
 msgid "Bullet list"
@@ -12458,6 +12443,9 @@ msgid "Changes the title to \"%{title_param}\"."
 msgstr ""
 
 msgid "Changes to the title have not been saved"
+msgstr ""
+
+msgid "Changes will not affect existing token expiration dates. %{link_start}How will this affect expiration dates?%{link_end}"
 msgstr ""
 
 msgid "Changes:"
@@ -17077,7 +17065,7 @@ msgstr ""
 msgid "ContainerRegistry|Build an image"
 msgstr ""
 
-msgid "ContainerRegistry|CLI commands"
+msgid "ContainerRegistry|CLI Commands"
 msgstr ""
 
 msgid "ContainerRegistry|Cleanup disabled"
@@ -17128,6 +17116,12 @@ msgstr ""
 msgid "ContainerRegistry|Configure in settings"
 msgstr ""
 
+msgid "ContainerRegistry|Container Scanning for Registry: Off"
+msgstr ""
+
+msgid "ContainerRegistry|Container Scanning for Registry: On"
+msgstr ""
+
 msgid "ContainerRegistry|Container image tags can be created, overwritten, or deleted by specific user roles."
 msgstr ""
 
@@ -17147,12 +17141,6 @@ msgid "ContainerRegistry|Container registry"
 msgstr ""
 
 msgid "ContainerRegistry|Container registry cleanup policies"
-msgstr ""
-
-msgid "ContainerRegistry|Container scanning for registry: Off"
-msgstr ""
-
-msgid "ContainerRegistry|Container scanning for registry: On"
 msgstr ""
 
 msgid "ContainerRegistry|Continuous container scanning runs in the registry when any image or database is updated."
@@ -19397,9 +19385,6 @@ msgid "CycleAnalytics|There is no data for 'Stage time' available. Adjust the cu
 msgstr ""
 
 msgid "CycleAnalytics|There is no data for 'Total time' available. Adjust the current filters."
-msgstr ""
-
-msgid "CycleAnalytics|There was an error while fetching data for the stage time chart."
 msgstr ""
 
 msgid "CycleAnalytics|Time to restore service"
@@ -22667,6 +22652,9 @@ msgstr ""
 msgid "Disable password authentication for users with an SSO identity"
 msgstr ""
 
+msgid "Disable personal access tokens"
+msgstr ""
+
 msgid "Disable two-factor authentication"
 msgstr ""
 
@@ -23173,6 +23161,9 @@ msgstr ""
 msgid "DuoCodeReview|I have encountered some problems while I was reviewing. Please try again later."
 msgstr ""
 
+msgid "DuoCodeReview|I've received your Duo Code Review request, and will review your code shortly."
+msgstr ""
+
 msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
 msgstr ""
 
@@ -23506,9 +23497,6 @@ msgid "ERROR: %{error}"
 msgstr ""
 
 msgid "Each project can also have an issue tracker and a wiki."
-msgstr ""
-
-msgid "Eclipse"
 msgstr ""
 
 msgid "Edit"
@@ -27091,9 +27079,6 @@ msgstr ""
 msgid "GPG key mismatch"
 msgstr ""
 
-msgid "GPG key was added to your account"
-msgstr ""
-
 msgid "GPG keys"
 msgstr ""
 
@@ -27875,16 +27860,91 @@ msgstr ""
 msgid "Get started!"
 msgstr ""
 
-msgid "GetStarted|Download the extension to access GitLab features and GitLab Duo AI capabilities to handle everyday tasks."
+msgid "GetStarted|Add code owners"
 msgstr ""
 
-msgid "GetStarted|Use GitLab Duo locally"
+msgid "GetStarted|Add code to a repository"
+msgstr ""
+
+msgid "GetStarted|Analyze your application for vulnerabilities with DAST"
+msgstr ""
+
+msgid "GetStarted|Assign a GitLab Duo seat to your colleagues"
+msgstr ""
+
+msgid "GetStarted|Complete these tasks first so you can enjoy GitLab's features to their fullest."
+msgstr ""
+
+msgid "GetStarted|Configure a project"
+msgstr ""
+
+msgid "GetStarted|Create a repository"
+msgstr ""
+
+msgid "GetStarted|Create a workflow, and learn how GitLab features work together."
+msgstr ""
+
+msgid "GetStarted|Create an issue"
+msgstr ""
+
+msgid "GetStarted|Enable require merge approvals"
+msgstr ""
+
+msgid "GetStarted|Follow these steps to get familiar with the GitLab workflow."
+msgstr ""
+
+msgid "GetStarted|Get started"
+msgstr ""
+
+msgid "GetStarted|GitLab University"
+msgstr ""
+
+msgid "GetStarted|Included in trial"
+msgstr ""
+
+msgid "GetStarted|Included in trial. Use GitLab to deploy your application, monitor its health, and keep it secure."
+msgstr ""
+
+msgid "GetStarted|Invite your colleagues"
+msgstr ""
+
+msgid "GetStarted|Plan and execute work together"
+msgstr ""
+
+msgid "GetStarted|Quick start"
+msgstr ""
+
+msgid "GetStarted|Scan dependencies for licenses"
+msgstr ""
+
+msgid "GetStarted|Scan dependencies for vulnerabilities"
+msgstr ""
+
+msgid "GetStarted|Secure your deployment"
+msgstr ""
+
+msgid "GetStarted|Set up your code"
+msgstr ""
+
+msgid "GetStarted|Set up your first project's CI/CD"
+msgstr ""
+
+msgid "GetStarted|Start a free trial of GitLab Ultimate"
+msgstr ""
+
+msgid "GetStarted|Submit a merge request (MR)"
+msgstr ""
+
+msgid "GetStarted|Use the Web IDE or upload code using your preferred method."
+msgstr ""
+
+msgid "GetStarted|You don't have sufficient access to perform this action"
+msgstr ""
+
+msgid "GetStarted|You don't have sufficient access to perform this action: "
 msgstr ""
 
 msgid "GiB"
-msgstr ""
-
-msgid "Git"
 msgstr ""
 
 msgid "Git HTTP rate limits"
@@ -28014,12 +28074,6 @@ msgid "GitLab Advanced SAST"
 msgstr ""
 
 msgid "GitLab Billing Team."
-msgstr ""
-
-msgid "GitLab CI/CD"
-msgstr ""
-
-msgid "GitLab CLI"
 msgstr ""
 
 msgid "GitLab Community Edition"
@@ -30102,9 +30156,6 @@ msgstr ""
 msgid "GroupSettings|Disable personal access tokens for enterprise users"
 msgstr ""
 
-msgid "GroupSettings|Disable user invitations to groups and projects within %{group}"
-msgstr ""
-
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
 msgstr ""
 
@@ -30172,9 +30223,6 @@ msgid "GroupSettings|If enabled, group access tokens expiry webhooks execute 60,
 msgstr ""
 
 msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
-msgstr ""
-
-msgid "GroupSettings|If enabled, users can no longer invite members to groups or projects in the top-level group. %{learn_more_link}."
 msgstr ""
 
 msgid "GroupSettings|If not specified at the group or instance level, the default is %{default_initial_branch_name}. Does not affect existing repositories."
@@ -32640,6 +32688,9 @@ msgstr ""
 msgid "Instance runners help link"
 msgstr ""
 
+msgid "Instance token prefix"
+msgstr ""
+
 msgid "Insufficient permission to modify user organizations"
 msgstr ""
 
@@ -33999,9 +34050,6 @@ msgstr ""
 msgid "Japanese language support using"
 msgstr ""
 
-msgid "Jetbrains"
-msgstr ""
-
 msgid "Jira display name"
 msgstr ""
 
@@ -34849,9 +34897,6 @@ msgid "Job|%{searchLength} result found for %{searchTerm}"
 msgid_plural "Job|%{searchLength} results found for %{searchTerm}"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Job|An error occurred while fetching the job header data."
-msgstr ""
 
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr ""
@@ -35815,16 +35860,10 @@ msgstr[1] ""
 msgid "LearnGitLab|%{percentage}%{percentSymbol} completed"
 msgstr ""
 
-msgid "LearnGitLab|10 best practices for using GitLab Duo"
-msgstr ""
-
 msgid "LearnGitLab|Add code"
 msgstr ""
 
 msgid "LearnGitLab|Add code owners"
-msgstr ""
-
-msgid "LearnGitLab|Add code to a repository"
 msgstr ""
 
 msgid "LearnGitLab|Analyze your application for vulnerabilities with DAST"
@@ -35833,22 +35872,13 @@ msgstr ""
 msgid "LearnGitLab|Assign a GitLab Duo seat to your colleagues"
 msgstr ""
 
-msgid "LearnGitLab|Complete these tasks first so you can enjoy GitLab's features to their fullest."
-msgstr ""
-
 msgid "LearnGitLab|Complete these tasks first so you can enjoy GitLab's features to their fullest:"
-msgstr ""
-
-msgid "LearnGitLab|Configure a project"
 msgstr ""
 
 msgid "LearnGitLab|Configure your project"
 msgstr ""
 
 msgid "LearnGitLab|Create a repository"
-msgstr ""
-
-msgid "LearnGitLab|Create a workflow, and learn how GitLab features work together."
 msgstr ""
 
 msgid "LearnGitLab|Create a workflow, and learn how GitLab features work together:"
@@ -35866,37 +35896,19 @@ msgstr ""
 msgid "LearnGitLab|Enable require merge approvals"
 msgstr ""
 
-msgid "LearnGitLab|Enroll"
-msgstr ""
-
 msgid "LearnGitLab|Follow these steps to get familiar with the GitLab workflow."
 msgstr ""
 
 msgid "LearnGitLab|Get started"
 msgstr ""
 
-msgid "LearnGitLab|GitLab University"
-msgstr ""
-
 msgid "LearnGitLab|GitLab works best as a team. Invite your colleague to enjoy all features."
-msgstr ""
-
-msgid "LearnGitLab|In this tutorial, we explore 10 tips and best practices to integrate GitLab Duo Chat into your AI-powered DevSecOps workflows and refine your prompts for the best results."
-msgstr ""
-
-msgid "LearnGitLab|Included in trial"
-msgstr ""
-
-msgid "LearnGitLab|Included in trial. Use GitLab to deploy your application, monitor its health, and keep it secure."
 msgstr ""
 
 msgid "LearnGitLab|Invite your colleagues"
 msgstr ""
 
 msgid "LearnGitLab|Learn GitLab"
-msgstr ""
-
-msgid "LearnGitLab|Learn more"
 msgstr ""
 
 msgid "LearnGitLab|Next steps"
@@ -35906,9 +35918,6 @@ msgid "LearnGitLab|Plan and execute work together"
 msgstr ""
 
 msgid "LearnGitLab|Prevent unexpected changes to important assets by assigning ownership of files and paths."
-msgstr ""
-
-msgid "LearnGitLab|Quick start"
 msgstr ""
 
 msgid "LearnGitLab|Review and edit proposed changes to source code."
@@ -35953,19 +35962,10 @@ msgstr ""
 msgid "LearnGitLab|Use GitLab to deploy your application, monitor its health, and keep it secure:"
 msgstr ""
 
-msgid "LearnGitLab|Use the Web IDE or upload code using your preferred method."
-msgstr ""
-
 msgid "LearnGitLab|Use the built-in editor, WebIDE, or upload code using your preferred method."
 msgstr ""
 
 msgid "LearnGitLab|You completed all tasks!"
-msgstr ""
-
-msgid "LearnGitLab|You don't have sufficient access to perform this action"
-msgstr ""
-
-msgid "LearnGitLab|You don't have sufficient access to perform this action: "
 msgstr ""
 
 msgid "LearnGitLab|Your team is growing! You've successfully invited new team members to the %{projectName} project."
@@ -36673,9 +36673,6 @@ msgid "Manage your subscription"
 msgstr ""
 
 msgid "Managed Account"
-msgstr ""
-
-msgid "Managing code"
 msgstr ""
 
 msgid "Managing users"
@@ -37998,16 +37995,10 @@ msgstr ""
 msgid "Merge requests are a place to propose changes you've made to a project and discuss those changes with others"
 msgstr ""
 
-msgid "Merge requests awaiting your review."
-msgstr ""
-
 msgid "Merge requests can't be merged if the status checks did not succeed or are still running."
 msgstr ""
 
 msgid "Merge requests you authored or are assigned to, without reviewers."
-msgstr ""
-
-msgid "Merge requests you've reviewed."
 msgstr ""
 
 msgid "Merge train pipelines continue without the merged changes."
@@ -40044,9 +40035,6 @@ msgstr ""
 msgid "Neither gitlab_instance_uid or sub found on Cloud Connector token"
 msgstr ""
 
-msgid "Neovim"
-msgstr ""
-
 msgid "Network"
 msgstr ""
 
@@ -40090,6 +40078,9 @@ msgid "New Protected Branch"
 msgstr ""
 
 msgid "New Security findings"
+msgstr ""
+
+msgid "New User"
 msgstr ""
 
 msgid "New branch"
@@ -42841,9 +42832,6 @@ msgstr ""
 msgid "Organization|my-organization"
 msgstr ""
 
-msgid "Organize work with projects"
-msgstr ""
-
 msgid "Orphaned member"
 msgstr ""
 
@@ -44263,6 +44251,12 @@ msgid "Personal access token"
 msgstr ""
 
 msgid "Personal access token is required."
+msgstr ""
+
+msgid "Personal access token prefix"
+msgstr ""
+
+msgid "Personal access tokens"
 msgstr ""
 
 msgid "Personal namespaces"
@@ -52957,9 +52951,6 @@ msgstr ""
 msgid "SSH key fingerprint:"
 msgstr ""
 
-msgid "SSH key was added to your account"
-msgstr ""
-
 msgid "SSH keys"
 msgstr ""
 
@@ -56769,6 +56760,9 @@ msgstr ""
 msgid "Service Account Key"
 msgstr ""
 
+msgid "Service Accounts"
+msgstr ""
+
 msgid "Service Accounts keys authorize GitLab to deploy your Google Cloud project"
 msgstr ""
 
@@ -56790,13 +56784,19 @@ msgstr ""
 msgid "Service account generated successfully"
 msgstr ""
 
+msgid "Service account token expiration"
+msgstr ""
+
 msgid "Service account was successfully updated."
 msgstr ""
 
 msgid "Service accounts"
 msgstr ""
 
-msgid "ServiceAccounts|Add service account"
+msgid "ServiceAccounts|Access Tokens"
+msgstr ""
+
+msgid "ServiceAccounts|Add Service Account"
 msgstr ""
 
 msgid "ServiceAccounts|An error occurred creating the service account."
@@ -56811,16 +56811,16 @@ msgstr ""
 msgid "ServiceAccounts|An error occurred while fetching the service accounts."
 msgstr ""
 
-msgid "ServiceAccounts|Delete account"
+msgid "ServiceAccounts|Delete Account"
 msgstr ""
 
-msgid "ServiceAccounts|Delete account and contributions"
+msgid "ServiceAccounts|Delete Account and Contributions"
 msgstr ""
 
 msgid "ServiceAccounts|Edit"
 msgstr ""
 
-msgid "ServiceAccounts|Manage access tokens"
+msgid "ServiceAccounts|Manage Access Tokens"
 msgstr ""
 
 msgid "ServiceAccounts|Name"
@@ -56829,10 +56829,7 @@ msgstr ""
 msgid "ServiceAccounts|No service accounts"
 msgstr ""
 
-msgid "ServiceAccounts|Personal access tokens"
-msgstr ""
-
-msgid "ServiceAccounts|Service accounts"
+msgid "ServiceAccounts|Service Accounts"
 msgstr ""
 
 msgid "ServiceAccounts|Service accounts are non-human accounts that allow interactions between software applications, systems, or services. %{learnMore}"
@@ -65653,9 +65650,6 @@ msgid_plural "Users in subscription"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "User invitation restrictions"
-msgstr ""
-
 msgid "User is blocked"
 msgstr ""
 
@@ -66066,9 +66060,6 @@ msgstr ""
 msgid "UserMapping|You can assign active users with regular, auditor, or administrator access only."
 msgstr ""
 
-msgid "UserMapping|You can assign only enterprise users in the top-level group you're importing to."
-msgstr ""
-
 msgid "UserMapping|You can assign only users with linked SAML and SCIM identities. Ensure the user has signed into GitLab through your SAML SSO provider and has an active SCIM identity for this group."
 msgstr ""
 
@@ -66388,9 +66379,6 @@ msgid "Using HTML script"
 msgstr ""
 
 msgid "Using required encryption strategy when encrypted field is missing!"
-msgstr ""
-
-msgid "VS Code"
 msgstr ""
 
 msgid "VS Code Extension Marketplace"
@@ -66971,9 +66959,6 @@ msgstr ""
 msgid "VirtualRegistry|Maven"
 msgstr ""
 
-msgid "VirtualRegistry|Maven upstream"
-msgstr ""
-
 msgid "VirtualRegistry|Maven virtual registry"
 msgstr ""
 
@@ -67101,9 +67086,6 @@ msgid "VisibilityLevel|Unknown"
 msgstr ""
 
 msgid "Visit new homepage"
-msgstr ""
-
-msgid "Visual Studio"
 msgstr ""
 
 msgid "Visual Studio Code"
@@ -68772,6 +68754,9 @@ msgstr ""
 msgid "WorkItem|%{count} more assignees"
 msgstr ""
 
+msgid "WorkItem|%{count}+"
+msgstr ""
+
 msgid "WorkItem|%{invalidWorkItemsList} cannot be added: Cannot assign a non-confidential %{childWorkItemType} to a confidential parent %{parentWorkItemType}. Make the selected %{childWorkItemType} confidential and try again."
 msgstr ""
 
@@ -70347,9 +70332,6 @@ msgstr ""
 msgid "You cannot impersonate an internal user"
 msgstr ""
 
-msgid "You cannot invite a new member to %{strong_start}%{group_name}%{strong_end} since its disabled by %{actor}."
-msgstr ""
-
 msgid "You cannot play this scheduled pipeline at the moment. Please wait a minute."
 msgstr ""
 
@@ -71086,25 +71068,10 @@ msgstr ""
 msgid "Your merge requests"
 msgstr ""
 
-msgid "Your merge requests (Active)"
-msgstr ""
-
-msgid "Your merge requests (Inactive)"
-msgstr ""
-
-msgid "Your merge requests awaiting approvals, or has been approved by all assigned reviewers."
-msgstr ""
-
 msgid "Your merge requests have a new homepage!"
 msgstr ""
 
 msgid "Your merge requests that are waiting for approvals."
-msgstr ""
-
-msgid "Your merge requests that have been merged."
-msgstr ""
-
-msgid "Your merge requests that need reviewers assigned, or has feedback to address."
 msgstr ""
 
 msgid "Your merge requests with approvals by all assigned reviewers."
@@ -71183,9 +71150,6 @@ msgid "Your resource access tokens will expire in %{days_to_expire} or less"
 msgstr ""
 
 msgid "Your review"
-msgstr ""
-
-msgid "Your review requests that have been merged."
 msgstr ""
 
 msgid "Your reviews you've requested changes for or commented on."
@@ -72591,9 +72555,6 @@ msgid "math|This math block exceeds %{maxMathChars} characters, and may cause pe
 msgstr ""
 
 msgid "math|Too many expansions. Consider using multiple math blocks."
-msgstr ""
-
-msgid "max_resources_per_workspace must be an empty hash if shared_namespace is specified"
 msgstr ""
 
 msgid "member"

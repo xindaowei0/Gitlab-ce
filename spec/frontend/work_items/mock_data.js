@@ -4014,6 +4014,30 @@ export const mockWorkItemNotesResponse = {
       },
       widgets: [
         {
+          __typename: 'WorkItemWidgetIteration',
+        },
+        {
+          __typename: 'WorkItemWidgetWeight',
+        },
+        {
+          __typename: 'WorkItemWidgetAssignees',
+        },
+        {
+          __typename: 'WorkItemWidgetLabels',
+        },
+        {
+          __typename: 'WorkItemWidgetDescription',
+        },
+        {
+          __typename: 'WorkItemWidgetHierarchy',
+        },
+        {
+          __typename: 'WorkItemWidgetStartAndDueDate',
+        },
+        {
+          __typename: 'WorkItemWidgetMilestone',
+        },
+        {
           type: 'NOTES',
           discussions: {
             pageInfo: {
@@ -4040,7 +4064,6 @@ export const mockWorkItemNotesResponse = {
                       lastEditedBy: null,
                       system: true,
                       internal: false,
-                      imported: false,
                       maxAccessLevelOfAuthor: 'Owner',
                       authorIsContributor: false,
                       externalAuthor: null,
@@ -4054,8 +4077,10 @@ export const mockWorkItemNotesResponse = {
                       userPermissions: {
                         adminNote: false,
                         awardEmoji: true,
+                        readNote: true,
                         createNote: true,
                         resolveNote: true,
+                        repositionNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4095,7 +4120,6 @@ export const mockWorkItemNotesResponse = {
                       lastEditedBy: null,
                       system: true,
                       internal: false,
-                      imported: false,
                       maxAccessLevelOfAuthor: 'Owner',
                       authorIsContributor: false,
                       externalAuthor: null,
@@ -4105,8 +4129,10 @@ export const mockWorkItemNotesResponse = {
                       userPermissions: {
                         adminNote: false,
                         awardEmoji: true,
+                        readNote: true,
                         createNote: true,
                         resolveNote: true,
+                        repositionNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4145,7 +4171,6 @@ export const mockWorkItemNotesResponse = {
                       lastEditedBy: null,
                       system: true,
                       internal: false,
-                      imported: false,
                       maxAccessLevelOfAuthor: 'Owner',
                       authorIsContributor: false,
                       externalAuthor: null,
@@ -4159,8 +4184,10 @@ export const mockWorkItemNotesResponse = {
                       userPermissions: {
                         adminNote: false,
                         awardEmoji: true,
+                        readNote: true,
                         createNote: true,
                         resolveNote: true,
+                        repositionNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4210,6 +4237,33 @@ export const mockWorkItemNotesByIidResponse = {
         },
         widgets: [
           {
+            __typename: 'WorkItemWidgetIteration',
+          },
+          {
+            __typename: 'WorkItemWidgetWeight',
+          },
+          {
+            __typename: 'WorkItemWidgetHealthStatus',
+          },
+          {
+            __typename: 'WorkItemWidgetAssignees',
+          },
+          {
+            __typename: 'WorkItemWidgetLabels',
+          },
+          {
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+          {
+            __typename: 'WorkItemWidgetStartAndDueDate',
+          },
+          {
+            __typename: 'WorkItemWidgetMilestone',
+          },
+          {
             type: 'NOTES',
             discussionLocked: false,
             discussions: {
@@ -4238,7 +4292,6 @@ export const mockWorkItemNotesByIidResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: null,
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4252,8 +4305,10 @@ export const mockWorkItemNotesByIidResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4296,7 +4351,6 @@ export const mockWorkItemNotesByIidResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: null,
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4310,8 +4364,10 @@ export const mockWorkItemNotesByIidResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4354,7 +4410,6 @@ export const mockWorkItemNotesByIidResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: null,
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4368,8 +4423,10 @@ export const mockWorkItemNotesByIidResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4422,6 +4479,30 @@ export const mockMoreWorkItemNotesResponse = {
         },
         widgets: [
           {
+            __typename: 'WorkItemWidgetIteration',
+          },
+          {
+            __typename: 'WorkItemWidgetWeight',
+          },
+          {
+            __typename: 'WorkItemWidgetAssignees',
+          },
+          {
+            __typename: 'WorkItemWidgetLabels',
+          },
+          {
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+          {
+            __typename: 'WorkItemWidgetStartAndDueDate',
+          },
+          {
+            __typename: 'WorkItemWidgetMilestone',
+          },
+          {
             type: 'NOTES',
             discussionLocked: false,
             discussions: {
@@ -4449,7 +4530,6 @@ export const mockMoreWorkItemNotesResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: 'Owner',
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4463,8 +4543,10 @@ export const mockMoreWorkItemNotesResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4507,7 +4589,6 @@ export const mockMoreWorkItemNotesResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: 'Owner',
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4521,8 +4602,10 @@ export const mockMoreWorkItemNotesResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4564,7 +4647,6 @@ export const mockMoreWorkItemNotesResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: 'Owner',
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4578,8 +4660,10 @@ export const mockMoreWorkItemNotesResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4638,7 +4722,6 @@ export const createWorkItemNoteResponse = ({
                 bodyHtml: '<p data-sourcepos="1:1-1:9" dir="auto">Main comment</p>',
                 system: false,
                 internal: false,
-                imported: false,
                 systemNoteIconName: null,
                 createdAt: '2023-01-25T04:49:46Z',
                 lastEditedAt: null,
@@ -4668,8 +4751,10 @@ export const createWorkItemNoteResponse = ({
                 userPermissions: {
                   adminNote: true,
                   awardEmoji: true,
+                  readNote: true,
                   createNote: true,
                   resolveNote: true,
+                  repositionNote: true,
                   __typename: 'NotePermissions',
                 },
                 awardEmoji: {
@@ -4720,8 +4805,10 @@ export const mockWorkItemCommentNote = {
   userPermissions: {
     adminNote: false,
     awardEmoji: true,
+    readNote: true,
     createNote: true,
     resolveNote: true,
+    repositionNote: true,
     __typename: 'NotePermissions',
   },
   systemNoteMetadata: null,
@@ -4763,6 +4850,30 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
           },
           widgets: [
             {
+              __typename: 'WorkItemWidgetIteration',
+            },
+            {
+              __typename: 'WorkItemWidgetWeight',
+            },
+            {
+              __typename: 'WorkItemWidgetAssignees',
+            },
+            {
+              __typename: 'WorkItemWidgetLabels',
+            },
+            {
+              __typename: 'WorkItemWidgetDescription',
+            },
+            {
+              __typename: 'WorkItemWidgetHierarchy',
+            },
+            {
+              __typename: 'WorkItemWidgetStartAndDueDate',
+            },
+            {
+              __typename: 'WorkItemWidgetMilestone',
+            },
+            {
               type: 'NOTES',
               discussionLocked: false,
               discussions: {
@@ -4784,7 +4895,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Separate thread</p>',
                           system: false,
                           internal: false,
-                          imported: false,
                           systemNoteIconName: null,
                           createdAt: '2023-01-12T07:47:40Z',
                           lastEditedAt: null,
@@ -4814,8 +4924,10 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           userPermissions: {
                             adminNote: true,
                             awardEmoji: true,
+                            readNote: true,
                             createNote: true,
                             resolveNote: true,
+                            repositionNote: true,
                             __typename: 'NotePermissions',
                           },
                           awardEmoji: {
@@ -4829,7 +4941,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Thread comment</p>',
                           system: false,
                           internal: false,
-                          imported: false,
                           systemNoteIconName: null,
                           createdAt: '2023-01-18T09:09:54Z',
                           lastEditedAt: null,
@@ -4859,8 +4970,10 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           userPermissions: {
                             adminNote: true,
                             awardEmoji: true,
+                            readNote: true,
                             createNote: true,
                             resolveNote: true,
+                            repositionNote: true,
                             __typename: 'NotePermissions',
                           },
                           awardEmoji: {
@@ -4888,7 +5001,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           lastEditedBy: null,
                           system: false,
                           internal: false,
-                          imported: false,
                           maxAccessLevelOfAuthor: 'Owner',
                           authorIsContributor: false,
                           externalAuthor: null,
@@ -4902,8 +5014,10 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           userPermissions: {
                             adminNote: false,
                             awardEmoji: true,
+                            readNote: true,
                             createNote: true,
                             resolveNote: true,
+                            repositionNote: true,
                             __typename: 'NotePermissions',
                           },
                           systemNoteMetadata: null,
@@ -4953,7 +5067,6 @@ export const workItemNotesCreateSubscriptionResponse = {
       lastEditedBy: null,
       system: true,
       internal: false,
-      imported: false,
       discussion: {
         id: 'gid://gitlab/Discussion/8bbc4890b6ff0f2cde93a5a0947cd2b8a13d3b6e',
         notes: {
@@ -4969,7 +5082,6 @@ export const workItemNotesCreateSubscriptionResponse = {
               lastEditedBy: null,
               system: true,
               internal: false,
-              imported: false,
               maxAccessLevelOfAuthor: 'Owner',
               authorIsContributor: false,
               externalAuthor: null,
@@ -4983,8 +5095,10 @@ export const workItemNotesCreateSubscriptionResponse = {
               userPermissions: {
                 adminNote: false,
                 awardEmoji: true,
+                readNote: true,
                 createNote: true,
                 resolveNote: true,
+                repositionNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: {
@@ -5012,8 +5126,10 @@ export const workItemNotesCreateSubscriptionResponse = {
       userPermissions: {
         adminNote: false,
         awardEmoji: true,
+        readNote: true,
         createNote: true,
         resolveNote: true,
+        repositionNote: true,
         __typename: 'NotePermissions',
       },
       systemNoteMetadata: {
@@ -5051,7 +5167,6 @@ export const workItemNotesUpdateSubscriptionResponse = {
       lastEditedBy: null,
       system: true,
       internal: false,
-      imported: false,
       maxAccessLevelOfAuthor: 'Owner',
       authorIsContributor: false,
       externalAuthor: null,
@@ -5065,8 +5180,10 @@ export const workItemNotesUpdateSubscriptionResponse = {
       userPermissions: {
         adminNote: false,
         awardEmoji: true,
+        readNote: true,
         createNote: true,
         resolveNote: true,
+        repositionNote: true,
         __typename: 'NotePermissions',
       },
       systemNoteMetadata: {
@@ -5107,7 +5224,6 @@ export const workItemSystemNoteWithMetadata = {
   bodyHtml: '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
   system: true,
   internal: false,
-  imported: false,
   systemNoteIconName: 'pencil',
   createdAt: '2023-05-05T07:19:37Z',
   lastEditedAt: '2023-05-05T07:19:37Z',
@@ -5136,8 +5252,10 @@ export const workItemSystemNoteWithMetadata = {
   userPermissions: {
     adminNote: false,
     awardEmoji: true,
+    readNote: true,
     createNote: true,
     resolveNote: true,
+    repositionNote: false,
     __typename: 'NotePermissions',
   },
   systemNoteMetadata: {
@@ -5171,6 +5289,21 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
         },
         widgets: [
           {
+            __typename: 'WorkItemWidgetAssignees',
+          },
+          {
+            __typename: 'WorkItemWidgetLabels',
+          },
+          {
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+          {
+            __typename: 'WorkItemWidgetMilestone',
+          },
+          {
             type: 'NOTES',
             discussionLocked: false,
             discussions: {
@@ -5193,7 +5326,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
                         system: true,
                         internal: false,
-                        imported: false,
                         systemNoteIconName: 'pencil',
                         createdAt: '2023-05-10T05:21:01Z',
                         lastEditedAt: '2023-05-10T05:21:01Z',
@@ -5222,8 +5354,10 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: false,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -5261,7 +5395,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
                         system: true,
                         internal: false,
-                        imported: false,
                         systemNoteIconName: 'pencil',
                         createdAt: '2023-05-10T05:21:05Z',
                         lastEditedAt: '2023-05-10T05:21:05Z',
@@ -5290,8 +5423,10 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: false,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -5329,7 +5464,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
                         system: true,
                         internal: false,
-                        imported: false,
                         systemNoteIconName: 'pencil',
                         createdAt: '2023-05-10T05:21:08Z',
                         lastEditedAt: '2023-05-10T05:21:08Z',
@@ -5358,8 +5492,10 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: false,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -6165,8 +6301,10 @@ export const mockToggleResolveDiscussionResponse = {
               userPermissions: {
                 adminNote: true,
                 awardEmoji: true,
+                readNote: true,
                 createNote: true,
                 resolveNote: true,
+                repositionNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: null,
@@ -6214,8 +6352,10 @@ export const mockToggleResolveDiscussionResponse = {
               userPermissions: {
                 adminNote: true,
                 awardEmoji: true,
+                readNote: true,
                 createNote: true,
                 resolveNote: true,
+                repositionNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: null,
