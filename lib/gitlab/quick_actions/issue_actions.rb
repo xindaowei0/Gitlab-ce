@@ -27,6 +27,7 @@ module Gitlab
         command :due do |due_date|
           if due_date
             @updates[:due_date] = due_date
+            @updates[:is_fixed] = true
           else
             @execution_message[:due] = _('Failed to set due date because the date format is invalid.')
           end

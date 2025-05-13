@@ -11,7 +11,7 @@ module WorkItems
         end
 
         def quick_action_params
-          %i[due_date]
+          %i[due_date is_fixed]
         end
 
         def sorting_keys
