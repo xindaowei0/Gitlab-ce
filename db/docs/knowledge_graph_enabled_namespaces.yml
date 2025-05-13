@@ -1,0 +1,11 @@
+---
+table_name: knowledge_graph_enabled_namespaces
+classes:
+- KnowledgeGraph::EnabledNamespace
+feature_categories:
+- code_suggestions
+description: Represents a namespace with enabled knowledge graph
+introduced_by_url: TODO
+milestone: '18.1'
+gitlab_schema: gitlab_main
+table_size: small

@@ -171,6 +171,11 @@ domains:
       - portfolio_management
       - code_review_workflow
 
+  KnowledgeGraph:
+    description: Knowledge graph functionality
+    feature_categories:
+      - code_suggestions
+
   Members:
     description: Layer related to mapping users to groups and projects via membership
     feature_categories:

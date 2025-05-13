@@ -1,0 +1,11 @@
+---
+table_name: knowledge_graph_replicas
+classes:
+- KnowledgeGraph::Replica
+feature_categories:
+- code_suggestions
+description: Represents a replica of a namespace on a Zoekt node
+introduced_by_url: TODO
+milestone: '18.1'
+gitlab_schema: gitlab_main
+table_size: small

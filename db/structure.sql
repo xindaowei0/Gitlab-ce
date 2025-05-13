@@ -16442,6 +16442,43 @@ CREATE SEQUENCE keys_id_seq
 
 ALTER SEQUENCE keys_id_seq OWNED BY keys.id;
 
+CREATE TABLE knowledge_graph_enabled_namespaces (
+    id bigint NOT NULL,
+    namespace_id bigint,
+    namespace_identifier bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL,
+    CONSTRAINT c_knowledge_graph_namespaces_on_namespace_id_and_namespace_iden CHECK (((namespace_id IS NULL) OR (namespace_identifier = namespace_id)))
+);
+
+CREATE SEQUENCE knowledge_graph_enabled_namespaces_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE knowledge_graph_enabled_namespaces_id_seq OWNED BY knowledge_graph_enabled_namespaces.id;
+
+CREATE TABLE knowledge_graph_replicas (
+    id bigint NOT NULL,
+    knowledge_graph_enabled_namespace_id bigint,
+    zoekt_node_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL
+);
+
+CREATE SEQUENCE knowledge_graph_replicas_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE knowledge_graph_replicas_id_seq OWNED BY knowledge_graph_replicas.id;
+
 CREATE TABLE label_links (
     id bigint NOT NULL,
     label_id bigint,
@@ -27340,6 +27377,10 @@ ALTER TABLE ONLY jira_tracker_data ALTER COLUMN id SET DEFAULT nextval('jira_tra
 
 ALTER TABLE ONLY keys ALTER COLUMN id SET DEFAULT nextval('keys_id_seq'::regclass);
 
+ALTER TABLE ONLY knowledge_graph_enabled_namespaces ALTER COLUMN id SET DEFAULT nextval('knowledge_graph_enabled_namespaces_id_seq'::regclass);
+
+ALTER TABLE ONLY knowledge_graph_replicas ALTER COLUMN id SET DEFAULT nextval('knowledge_graph_replicas_id_seq'::regclass);
+
 ALTER TABLE ONLY label_links ALTER COLUMN id SET DEFAULT nextval('label_links_id_seq'::regclass);
 
 ALTER TABLE ONLY label_priorities ALTER COLUMN id SET DEFAULT nextval('label_priorities_id_seq'::regclass);
@@ -29927,6 +29968,12 @@ ALTER TABLE ONLY jira_tracker_data
 
 ALTER TABLE ONLY keys
     ADD CONSTRAINT keys_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY knowledge_graph_enabled_namespaces
+    ADD CONSTRAINT knowledge_graph_enabled_namespaces_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY knowledge_graph_replicas
+    ADD CONSTRAINT knowledge_graph_replicas_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY label_links
     ADD CONSTRAINT label_links_pkey PRIMARY KEY (id);
@@ -35628,6 +35675,12 @@ CREATE INDEX index_keys_on_last_used_at ON keys USING btree (last_used_at DESC N
 
 CREATE INDEX index_keys_on_user_id ON keys USING btree (user_id);
 
+CREATE INDEX index_knowledge_graph_enabled_namespaces_on_state ON knowledge_graph_enabled_namespaces USING btree (state);
+
+CREATE INDEX index_knowledge_graph_replicas_on_namespace_id ON knowledge_graph_replicas USING btree (knowledge_graph_enabled_namespace_id);
+
+CREATE INDEX index_knowledge_graph_replicas_on_state ON knowledge_graph_replicas USING btree (state);
+
 CREATE UNIQUE INDEX index_kubernetes_namespaces_on_cluster_project_environment_id ON clusters_kubernetes_namespaces USING btree (cluster_id, project_id, environment_id);
 
 CREATE INDEX index_label_links_on_label_id_and_target_type ON label_links USING btree (label_id, target_type);
@@ -38508,6 +38561,8 @@ CREATE INDEX tmp_index_users_on_external_where_external_is_null ON users USING b
 
 CREATE UNIQUE INDEX u_compliance_requirements_for_framework ON compliance_requirements USING btree (framework_id, name);
 
+CREATE UNIQUE INDEX u_knowledge_graph_replica_namespace_id_and_zoekt_node_id ON knowledge_graph_replicas USING btree (knowledge_graph_enabled_namespace_id, zoekt_node_id);
+
 CREATE UNIQUE INDEX u_project_compliance_standards_adherence_for_reporting ON project_compliance_standards_adherence USING btree (project_id, check_name, standard);
 
 CREATE UNIQUE INDEX u_zoekt_indices_zoekt_enabled_namespace_id_and_zoekt_node_id ON zoekt_indices USING btree (zoekt_enabled_namespace_id, zoekt_node_id);
@@ -38641,6 +38696,8 @@ CREATE UNIQUE INDEX unique_instance_audit_event_destination_name ON audit_events
 CREATE UNIQUE INDEX unique_instance_google_cloud_logging_configurations ON audit_events_instance_google_cloud_logging_configurations USING btree (google_project_id_name, log_id_name);
 
 CREATE UNIQUE INDEX unique_instance_google_cloud_logging_configurations_name ON audit_events_instance_google_cloud_logging_configurations USING btree (name);
+
+CREATE UNIQUE INDEX unique_knowledge_graph_enabled_namespaces_on_namespace_id ON knowledge_graph_enabled_namespaces USING btree (namespace_id);
 
 CREATE UNIQUE INDEX unique_merge_request_metrics_by_merge_request_id ON merge_request_metrics USING btree (merge_request_id);
 
@@ -43218,6 +43275,9 @@ ALTER TABLE ONLY packages_nuget_dependency_link_metadata
 ALTER TABLE ONLY merge_requests_approval_rules_projects
     ADD CONSTRAINT fk_af4078336f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY knowledge_graph_replicas
+    ADD CONSTRAINT fk_af43d8d60f FOREIGN KEY (knowledge_graph_enabled_namespace_id) REFERENCES knowledge_graph_enabled_namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY analytics_cycle_analytics_group_stages
     ADD CONSTRAINT fk_analytics_cycle_analytics_group_stages_group_value_stream_id FOREIGN KEY (group_value_stream_id) REFERENCES analytics_cycle_analytics_group_value_streams(id) ON DELETE CASCADE;
 
@@ -43635,6 +43695,9 @@ ALTER TABLE ONLY software_license_policies
 ALTER TABLE ONLY epics
     ADD CONSTRAINT fk_dccd3f98fc FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY knowledge_graph_enabled_namespaces
+    ADD CONSTRAINT fk_dd71441ce9 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE SET NULL;
+
 ALTER TABLE ONLY project_control_compliance_statuses
     ADD CONSTRAINT fk_de8f1f0f22 FOREIGN KEY (compliance_requirement_id) REFERENCES compliance_requirements(id) ON DELETE CASCADE;
 
@@ -43643,6 +43706,9 @@ ALTER TABLE ONLY protected_branches
 
 ALTER TABLE ONLY snippet_user_mentions
     ADD CONSTRAINT fk_def441dfc3 FOREIGN KEY (snippet_organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY knowledge_graph_replicas
+    ADD CONSTRAINT fk_df0899abaa FOREIGN KEY (zoekt_node_id) REFERENCES zoekt_nodes(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY work_item_number_field_values
     ADD CONSTRAINT fk_df27ad8c35 FOREIGN KEY (work_item_id) REFERENCES issues(id) ON DELETE CASCADE;
