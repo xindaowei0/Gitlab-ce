@@ -463,7 +463,7 @@ export default {
     },
     getDiscussionKey(discussion) {
       // discussion key is important like this since after first comment changes
-      const discussionId = discussion.notes.nodes[0].id;
+      const discussionId = discussion.id;
       return discussionId.split('/')[discussionId.split('/').length - 1];
     },
     isSystemNote(note) {
@@ -488,10 +488,7 @@ export default {
       );
     },
     isDiscussionExpandedOnLoad(discussion) {
-      return !this.isDiscussionResolved(discussion) || this.isHashTargeted(discussion);
-    },
-    isDiscussionResolved(discussion) {
-      return discussion.notes.nodes[0]?.discussion?.resolved;
+      return !discussion.resolved || this.isHashTargeted(discussion);
     },
     async fetchMoreNotes() {
       this.isLoadingMore = true;
@@ -590,7 +587,7 @@ export default {
             <work-item-discussion
               :key="getDiscussionKey(discussion)"
               ref="workItemDiscussion"
-              :discussion="discussion.notes.nodes"
+              :discussion="discussion"
               :full-path="fullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
