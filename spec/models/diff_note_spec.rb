@@ -178,14 +178,19 @@ RSpec.describe DiffNote do
       let(:position) do
         Gitlab::Diff::Position.new(
           old_path: "files/ruby/popen.rb",
-          new_path: "files/ruby/popen.rb",
-          old_line: nil,
+          new_path: "lib/ruby/popen.rb",
+          old_line: 8,
           new_line: 9,
           diff_refs: merge_request.diff_refs
         )
       end
 
-      subject { build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request) }
+      subject do
+        build(
+          :diff_note_on_merge_request,
+          project: project, position: position, noteable: merge_request, note: 'About this line...'
+        )
+      end
 
       let(:diff_file_from_repository) do
         position.diff_file(project.repository)
@@ -252,13 +257,70 @@ RSpec.describe DiffNote do
                 allow(diff_file).to receive(:line_for_position).with(position).and_return(nil)
               end
 
-              it 'raises an error' do
-                expect { subject.save! }.to raise_error(
-                  ::DiffNote::NoteDiffFileCreationError,
-                  "Failed to find diff line for: #{diff_file.file_path}, "\
-                  "old_line: #{position.old_line}"\
-                  ", new_line: #{position.new_line}"
+              it 'adds fallback position text before the comment' do
+                subject.save!
+                expect(subject.note).to eq(<<~COMMENT.strip)
+                  *Comment on files/ruby/popen.rb:8 --> lib/ruby/popen.rb:9*
+
+                  About this line...
+                COMMENT
+              end
+
+              it 'tracks a NoteDiffFileCreationError for the missing diff line' do
+                expect(Gitlab::ErrorTracking).to receive(:track_exception).with(
+                  DiffNote::NoteDiffFileCreationError.new(
+                    "Failed to find diff line for: files/ruby/popen.rb, old_line: 8, new_line: 9"
+                  )
                 )
+
+                subject.save!
+              end
+
+              context 'when the old path and position do not exist' do
+                let(:position) do
+                  Gitlab::Diff::Position.new(
+                    old_path: nil,
+                    new_path: "lib/ruby/popen.rb",
+                    old_line: nil,
+                    new_line: 9,
+                    diff_refs: merge_request.diff_refs
+                  )
+                end
+
+                it 'includes them in the new note' do
+                  subject.save!
+                  expect(subject.note).to eq(<<~COMMENT.strip)
+                    *Comment on lib/ruby/popen.rb:9*
+
+                    About this line...
+                  COMMENT
+                end
+              end
+
+              context 'when the new path and position do not exist' do
+                let(:position) do
+                  Gitlab::Diff::Position.new(
+                    old_path: "files/ruby/popen.rb",
+                    new_path: nil,
+                    old_line: 8,
+                    new_line: nil,
+                    diff_refs: merge_request.diff_refs
+                  )
+                end
+
+                it 'includes them in the new note' do
+                  subject.save!
+                  expect(subject.note).to eq(<<~COMMENT.strip)
+                    *Comment on files/ruby/popen.rb:8 -->*
+
+                    About this line...
+                  COMMENT
+                end
+              end
+
+              it 'changes the type to a regular note' do
+                expect { subject.save! }.to change { subject.type }.from('DiffNote').to(nil)
+                expect(Note.find(subject.id).type).to be_nil
               end
             end
 
@@ -275,7 +337,7 @@ RSpec.describe DiffNote do
           end
         end
 
-        context 'when diff file is not found in persisted diffs' do
+        context 'when diff_file is not found in persisted diffs' do
           before do
             allow_next_instance_of(Gitlab::Diff::FileCollection::MergeRequestDiff) do |merge_request_diff|
               allow(merge_request_diff).to receive(:diff_files).and_return([])
@@ -283,6 +345,16 @@ RSpec.describe DiffNote do
           end
 
           it_behaves_like 'a valid diff note with after commit callback'
+
+          it 'tracks a NoteDiffFileCreationError for the missing diff line' do
+            allow_any_instance_of(::Gitlab::Diff::Position).to receive(:diff_file).and_return(nil) # rubocop:disable RSpec/AnyInstanceOf -- It's not the next instance
+
+            expect(Gitlab::ErrorTracking).to receive(:track_exception).with(
+              DiffNote::NoteDiffFileCreationError.new("Failed to find diff file")
+            )
+
+            subject.save!
+          end
         end
       end
 

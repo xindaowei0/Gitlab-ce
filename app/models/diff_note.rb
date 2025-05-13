@@ -44,15 +44,15 @@ class DiffNote < Note
     return unless should_create_diff_file?
 
     diff_file = fetch_diff_file
-    raise NoteDiffFileCreationError, DIFF_FILE_NOT_FOUND_MESSAGE unless diff_file
+    unless diff_file
+      create_fallback_note
+      return track_missing_file
+    end
 
     diff_line = diff_file.line_for_position(self.original_position)
     unless diff_line
-      raise NoteDiffFileCreationError, DIFF_LINE_NOT_FOUND_MESSAGE % {
-        file_path: diff_file.file_path,
-        old_line: original_position.old_line,
-        new_line: original_position.new_line
-      }
+      create_fallback_note
+      return track_missing_line
     end
 
     creation_params = diff_file.diff.to_hash
@@ -60,6 +60,19 @@ class DiffNote < Note
       .merge(diff: diff_file.diff_hunk(diff_line))
 
     create_note_diff_file(creation_params)
+  end
+
+  def create_fallback_note
+    new_note = "*Comment on"
+
+    new_note += " #{position.old_path}:#{position.old_line} -->" if position.old_line
+    new_note += " #{position.new_path}:#{position.new_line}" if position.new_line
+    new_note += "*\n\n#{note}"
+
+    self.note = new_note
+    self.type = nil
+
+    save!
   end
 
   # Returns the diff file from `position`
@@ -208,5 +221,23 @@ class DiffNote < Note
 
   def repository
     noteable.respond_to?(:repository) ? noteable.repository : project.repository
+  end
+
+  def track_missing_file
+    Gitlab::ErrorTracking.track_exception(
+      NoteDiffFileCreationError.new(DIFF_FILE_NOT_FOUND_MESSAGE)
+    )
+  end
+
+  def track_missing_line
+    Gitlab::ErrorTracking.track_exception(
+      NoteDiffFileCreationError.new(
+        DIFF_LINE_NOT_FOUND_MESSAGE % {
+          file_path: diff_file.file_path,
+          old_line: original_position.old_line,
+          new_line: original_position.new_line
+        }
+      )
+    )
   end
 end

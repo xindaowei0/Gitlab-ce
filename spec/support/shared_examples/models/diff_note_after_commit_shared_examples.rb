@@ -7,15 +7,12 @@ RSpec.shared_examples 'a valid diff note with after commit callback' do
     end
 
     context 'when diff_line is not found' do
-      it 'raises an error' do
+      it 'adds fallback position text before the comment' do
         allow(diff_file_from_repository).to receive(:line_for_position).with(position).and_return(nil)
 
-        expect { subject.save! }.to raise_error(
-          ::DiffNote::NoteDiffFileCreationError,
-          "Failed to find diff line for: #{diff_file_from_repository.file_path}, "\
-          "old_line: #{position.old_line}"\
-          ", new_line: #{position.new_line}"
-        )
+        original_note = subject.note
+        subject.save!
+        expect(subject.note).to match(%r{\*Comment on .*:[0-9]*\*\n\n#{original_note}})
       end
     end
 
@@ -39,10 +36,12 @@ RSpec.shared_examples 'a valid diff note with after commit callback' do
   end
 
   context 'when diff file is not found in repository' do
-    it 'raises an error' do
+    it 'adds fallback position text before the comment' do
       allow_any_instance_of(::Gitlab::Diff::Position).to receive(:diff_file).with(project.repository).and_return(nil)
 
-      expect { subject.save! }.to raise_error(::DiffNote::NoteDiffFileCreationError, 'Failed to find diff file')
+      original_note = subject.note
+      subject.save!
+      expect(subject.note).to match(%r{\*Comment on .*:[0-9]*\*\n\n#{original_note}})
     end
   end
 end
