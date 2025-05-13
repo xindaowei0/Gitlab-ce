@@ -1,9 +1,6 @@
 <script>
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import { TYPENAME_CI_RUNNER } from '~/graphql_shared/constants';
-import { convertToGraphQLId } from '~/graphql_shared/utils';
-
 import runnerJobsQuery from '../graphql/show/runner_jobs.query.graphql';
 import {
   I18N_FETCH_ERROR,
@@ -26,15 +23,14 @@ export default {
     RunnerJobsEmptyState,
   },
   props: {
-    runnerId: {
-      type: String,
+    runner: {
+      type: Object,
       required: true,
     },
   },
   data() {
     return {
       jobs: {
-        count: '',
         items: [],
         pageInfo: {},
       },
@@ -49,7 +45,6 @@ export default {
       },
       update({ runner }) {
         return {
-          count: runner?.jobCount || '',
           items: runner?.jobs?.nodes || [],
           pageInfo: runner?.jobs?.pageInfo || {},
         };
@@ -62,8 +57,9 @@ export default {
   },
   computed: {
     variables() {
+      const { id } = this.runner;
       return {
-        id: convertToGraphQLId(TYPENAME_CI_RUNNER, this.runnerId),
+        id,
         ...getPaginationVariables(this.pagination, RUNNER_DETAILS_JOBS_PAGE_SIZE),
       };
     },
@@ -85,7 +81,7 @@ export default {
   <crud-component
     :title="$options.I18N_JOBS"
     icon="pipeline"
-    :count="jobs.count"
+    :count="runner.jobCount"
     :is-loading="loading"
     class="gl-mt-5"
   >

@@ -17,7 +17,7 @@ const handleEnterSpy = jest.fn();
 /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
 let wrapper;
 
-const createComponent = ({ props = {} } = {}) => {
+const createComponent = ({ props = {}, glFeatures = {} } = {}) => {
   wrapper = mountExtended(MembersTokenSelect, {
     propsData: {
       ariaLabelledby: label,
@@ -25,6 +25,7 @@ const createComponent = ({ props = {} } = {}) => {
       placeholder,
       ...props,
     },
+    provide: { glFeatures },
   });
 };
 

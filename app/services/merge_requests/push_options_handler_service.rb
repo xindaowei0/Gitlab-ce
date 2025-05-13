@@ -49,10 +49,9 @@ module MergeRequests
         # Deleted branch
         next if Gitlab::Git.blank_ref?(changes[:newrev])
 
+        # Default branch
         branch_name = Gitlab::Git.branch_name(changes[:ref])
-
-        # Skip default branch only if no target branch is specified
-        next if branch_name == target_project.default_branch && !push_options[:target]
+        next if branch_name == target_project.default_branch
 
         result[branch_name] = changes
       end

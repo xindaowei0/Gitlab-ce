@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe Organizations::GroupsController, feature_category: :cell do
   let_it_be(:organization) { create(:organization) }
 
+  before do
+    stub_feature_flags(downtier_delayed_deletion: false)
+  end
+
   describe 'GET #new' do
     subject(:gitlab_request) { get new_groups_organization_path(organization) }
 
@@ -196,21 +200,25 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
   end
 
   describe 'DELETE #destroy' do
-    let_it_be_with_reload(:group) { create(:group, organization: organization) }
+    let_it_be(:group) { create(:group, organization: organization) }
 
-    shared_examples 'marks the group for deletion' do
+    shared_examples 'deletes the group' do
       specify do
-        gitlab_request
+        expect_next_instance_of(Groups::DestroyService) do |instance|
+          expect(instance).to receive(:async_execute)
+        end
 
-        expect(group).to be_marked_for_deletion
+        gitlab_request
       end
     end
 
-    shared_examples 'does not mark the group for deletion' do
+    shared_examples 'unable to delete the group' do
       specify do
-        gitlab_request
+        expect_any_instance_of(Groups::DestroyService) do |instance|
+          expect(instance).not_to receive(:async_execute)
+        end
 
-        expect(group).not_to be_marked_for_deletion
+        gitlab_request
       end
     end
 
@@ -228,7 +236,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
           end
 
           it_behaves_like 'organization - redirects to sign in page'
-          it_behaves_like 'does not mark the group for deletion'
+          it_behaves_like 'unable to delete the group'
         end
       end
 
@@ -244,7 +252,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
 
           it_behaves_like 'organization - successful response'
           it_behaves_like 'organization - action disabled by `ui_for_organizations` feature flag'
-          it_behaves_like 'marks the group for deletion'
+          it_behaves_like 'deletes the group'
         end
 
         context 'as a group owner' do
@@ -254,69 +262,94 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
 
           it_behaves_like 'organization - successful response'
           it_behaves_like 'organization - action disabled by `ui_for_organizations` feature flag'
+          it_behaves_like 'deletes the group'
 
-          context 'when mark for deletion succeeds' do
-            it 'marks the group for delayed deletion' do
-              expect { gitlab_request }.to change { group.reload.marked_for_deletion? }.from(false).to(true)
-            end
+          context 'when destroy service raises DestroyError' do
+            let(:error_message) { "Error deleting group" }
 
-            it 'does not immediately delete the group' do
-              Sidekiq::Testing.fake! do
-                expect { gitlab_request }.not_to change { GroupDestroyWorker.jobs.size }
+            before do
+              allow_next_instance_of(Groups::DestroyService) do |instance|
+                allow(instance).to receive(:async_execute)
+                                     .and_raise(Groups::DestroyService::DestroyError, error_message)
               end
             end
 
-            it 'schedules the group for deletion' do
-              gitlab_request
-
-              message = format("'%{group_name}' has been scheduled for removal on", group_name: group.name)
-              expect(response).to have_gitlab_http_status(:ok)
-              expect(json_response['message']).to include(message)
-            end
-          end
-
-          context 'when mark for deletion fails' do
-            let(:error) { 'error' }
-
-            before do
-              allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute)
-                                                           .and_return({ status: :error, message: error })
-            end
-
-            it 'does not mark the group for deletion' do
-              expect { gitlab_request }.not_to change { group.reload.marked_for_deletion? }.from(false)
-            end
-
-            it 'renders the error' do
+            it 'returns the error message' do
               gitlab_request
 
               expect(response).to have_gitlab_http_status(:unprocessable_entity)
-              expect(json_response['message']).to include(error)
+              expect(json_response['message']).to eq(error_message)
             end
           end
 
-          context 'when group is already marked for deletion' do
+          context 'when delayed deletion feature is available' do
             before do
-              create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
+              stub_feature_flags(downtier_delayed_deletion: true)
             end
 
-            context 'when permanently_remove param is set' do
-              it 'deletes the group immediately' do
-                expect(GroupDestroyWorker).to receive(:perform_async)
+            context 'when mark for deletion succeeds' do
+              it 'marks the group for delayed deletion' do
+                expect { gitlab_request }.to change { group.reload.marked_for_deletion? }.from(false).to(true)
+              end
 
-                delete groups_organization_path(organization, id: group.to_param, permanently_remove: true)
+              it 'does not immediately delete the group' do
+                Sidekiq::Testing.fake! do
+                  expect { gitlab_request }.not_to change { GroupDestroyWorker.jobs.size }
+                end
+              end
 
+              it 'schedules the group for deletion' do
+                gitlab_request
+
+                message = format("'%{group_name}' has been scheduled for removal on", group_name: group.name)
                 expect(response).to have_gitlab_http_status(:ok)
-                expect(json_response['message']).to include "Group '#{group.name}' is being deleted."
+                expect(json_response['message']).to include(message)
               end
             end
 
-            context 'when permanently_remove param is not set' do
-              it 'does nothing' do
+            context 'when mark for deletion fails' do
+              let(:error) { 'error' }
+
+              before do
+                allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute)
+                                                             .and_return({ status: :error, message: error })
+              end
+
+              it 'does not mark the group for deletion' do
+                expect { gitlab_request }.not_to change { group.reload.marked_for_deletion? }.from(false)
+              end
+
+              it 'renders the error' do
                 gitlab_request
 
                 expect(response).to have_gitlab_http_status(:unprocessable_entity)
-                expect(json_response['message']).to include "Group has been already marked for deletion"
+                expect(json_response['message']).to include(error)
+              end
+            end
+
+            context 'when group is already marked for deletion' do
+              before do
+                create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
+              end
+
+              context 'when permanently_remove param is set' do
+                it 'deletes the group immediately' do
+                  expect(GroupDestroyWorker).to receive(:perform_async)
+
+                  delete groups_organization_path(organization, id: group.to_param, permanently_remove: true)
+
+                  expect(response).to have_gitlab_http_status(:ok)
+                  expect(json_response['message']).to include "Group '#{group.name}' is being deleted."
+                end
+              end
+
+              context 'when permanently_remove param is not set' do
+                it 'does nothing' do
+                  gitlab_request
+
+                  expect(response).to have_gitlab_http_status(:unprocessable_entity)
+                  expect(json_response['message']).to include "Group has been already marked for deletion"
+                end
               end
             end
           end
@@ -325,7 +358,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
         context 'as a user that is not an owner' do
           it_behaves_like 'organization - not found response'
           it_behaves_like 'organization - action disabled by `ui_for_organizations` feature flag'
-          it_behaves_like 'does not mark the group for deletion'
+          it_behaves_like 'unable to delete the group'
         end
 
         context 'as an organization owner' do
@@ -336,7 +369,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
 
           it_behaves_like 'organization - successful response'
           it_behaves_like 'organization - action disabled by `ui_for_organizations` feature flag'
-          it_behaves_like 'marks the group for deletion'
+          it_behaves_like 'deletes the group'
         end
       end
     end
@@ -359,7 +392,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
 
       it_behaves_like 'organization - not found response'
       it_behaves_like 'organization - action disabled by `ui_for_organizations` feature flag'
-      it_behaves_like 'does not mark the group for deletion'
+      it_behaves_like 'unable to delete the group'
     end
 
     context 'when group does not exist' do
@@ -379,7 +412,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :cell do
         end
 
         it_behaves_like 'organization - not found response'
-        it_behaves_like 'does not mark the group for deletion'
+        it_behaves_like 'unable to delete the group'
       end
     end
   end
