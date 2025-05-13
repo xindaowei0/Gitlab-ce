@@ -41,7 +41,7 @@ module Gitlab
         end
 
         def connection
-          @load_balancer.pool.connection
+          @load_balancer.pool.lease_connection
         end
 
         def disconnect!(timeout: 120)
