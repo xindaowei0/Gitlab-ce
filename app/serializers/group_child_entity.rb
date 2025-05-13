@@ -83,7 +83,7 @@ class GroupChildEntity < Grape::Entity
 
   # For both group and project
   expose :marked_for_deletion do |instance| # rubocop:disable Style/SymbolProc -- Avoid a `ArgumentError: wrong number of arguments (given 1, expected 0)` error
-    instance.scheduled_for_deletion_in_hierarchy_chain?
+    instance.deletion_in_progress_or_scheduled_in_hierarchy_chain?
   end
 
   private
