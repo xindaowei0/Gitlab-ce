@@ -10574,6 +10574,9 @@ CREATE TABLE bulk_import_trackers (
     CONSTRAINT check_2d45cae629 CHECK ((char_length(relation) <= 255)),
     CONSTRAINT check_40aeaa600b CHECK ((char_length(next_page) <= 255)),
     CONSTRAINT check_603f91cb06 CHECK ((char_length(jid) <= 255)),
+    CONSTRAINT check_a01078688d CHECK ((organization_id IS NOT NULL)),
+    CONSTRAINT check_b91f3839eb CHECK ((namespace_id IS NOT NULL)),
+    CONSTRAINT check_f2240c918e CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_next_page_requirement CHECK (((has_next_page IS FALSE) OR (next_page IS NOT NULL)))
 );
 
