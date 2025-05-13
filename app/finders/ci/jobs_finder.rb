@@ -42,7 +42,34 @@ module Ci
       return unless runner
       raise Gitlab::Access::AccessDeniedError unless can?(current_user, :read_builds, runner)
 
-      jobs_by_type(runner, type).relevant
+      return jobs_by_type(runner, type).relevant unless params[:match_compatible_runner_only]
+
+      # TODO: Extract this code to a finder that can be reused by this code and Ci::RegisterJobService
+      queue = Ci::Queue::BuildQueueService.new(runner)
+
+      pending_builds =
+        case runner.runner_type
+        when 'instance_type'
+          queue.builds_for_shared_runner
+        when 'group_type'
+          queue.builds_for_group_runner
+        when 'project_type'
+          queue.builds_for_project_runner
+        end
+
+      if runner.ref_protected?
+        pending_builds = queue.builds_for_protected_runner(pending_builds)
+      end
+
+      # pick pending_builds that does not have other tags than runner's one
+      pending_builds = queue.builds_matching_tag_ids(pending_builds, runner.tags.ids)
+
+      # pick pending_builds that have at least one tag
+      unless runner.run_untagged?
+        pending_builds = queue.builds_with_any_tags(pending_builds)
+      end
+
+      Ci::Build.id_in(pending_builds.select(:build_id))
     end
 
     def project_jobs

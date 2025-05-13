@@ -17,8 +17,14 @@ module Resolvers
         description: 'Filter jobs by runner type if ' \
           'feature flag `:admin_jobs_filter_runner_type` is enabled.'
 
+      argument :compatible_runner_id, ::Types::GlobalIDType[::Ci::Runner],
+        required: false,
+        experiment: { milestone: '18.1' },
+        description: 'ID of a runner that matches the requirements of the jobs returned ' \
+          '(normally used when filtering pending jobs).'
+
       def resolve_with_lookahead(**args)
-        jobs = ::Ci::JobsFinder.new(current_user: current_user, params: params_data(args)).execute
+        jobs = ::Ci::JobsFinder.new(current_user: current_user, **runner_args(args), params: params_data(args)).execute
 
         apply_lookahead(jobs)
       end
@@ -26,7 +32,15 @@ module Resolvers
       private
 
       def params_data(args)
-        { scope: args[:statuses], runner_type: args[:runner_types] }
+        { scope: args[:statuses], runner_type: args[:runner_types], match_compatible_runner_only: args[:compatible_runner_id].present? }
+      end
+
+      def runner_args(args)
+        return {} if args[:compatible_runner_id].nil?
+
+        # TODO: Use the correct finder method
+        runner_id = GitlabSchema.parse_gid(args[:compatible_runner_id], expected_type: ::Ci::Runner).model_id
+        { runner: ::Ci::Runner.find(runner_id) }.compact
       end
 
       def preloads
