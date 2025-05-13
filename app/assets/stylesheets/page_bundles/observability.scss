@@ -1,0 +1,21 @@
+#js-observability {
+  height: calc(100vh - 150px); // Adjust height to account for GitLab header and footer
+  min-height: 600px;
+  position: relative;
+
+  .observability-container {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-color, #e5e5e5);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  iframe {
+    border: 0;
+    width: 100%;
+    flex-grow: 1;
+  }
+}

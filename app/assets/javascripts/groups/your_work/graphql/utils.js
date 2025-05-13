@@ -2,7 +2,7 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { ACCESS_LEVELS_STRING_TO_INTEGER } from '~/access_level/constants';
 
-export const formatGroupForGraphQLResolver = (group) => ({
+export const formatGroup = (group) => ({
   __typename: TYPENAME_GROUP,
   id: convertToGraphQLId(TYPENAME_GROUP, group.id),
   name: group.name,
@@ -34,7 +34,7 @@ export const formatGroupForGraphQLResolver = (group) => ({
   },
   descendantGroupsCount: group.subgroup_count,
   projectsCount: group.project_count,
-  children: group.children?.length ? group.children.map(formatGroupForGraphQLResolver) : [],
+  children: group.children?.length ? group.children.map(formatGroup) : [],
   childrenCount: group.subgroup_count,
   // Properties below are hard coded for now until API has been
   // updated to support these fields.
