@@ -2,8 +2,6 @@
 
 module CloudConnector
   class ServiceAccessToken < ApplicationRecord
-    include Gitlab::EncryptedAttribute
-
     self.table_name = 'service_access_tokens'
 
     scope :expired, -> { where('expires_at < :now', now: Time.current) }
@@ -11,7 +9,7 @@ module CloudConnector
 
     attr_encrypted :token,
       mode: :per_attribute_iv,
-      key: :db_key_base_32,
+      key: Settings.attr_encrypted_db_key_base_32,
       algorithm: 'aes-256-gcm',
       encode: false,
       encode_iv: false

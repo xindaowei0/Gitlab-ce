@@ -11,9 +11,9 @@ module Gitlab
         validates :url, addressable_url: true
 
         validate do
-          next if [PUT_METHOD, POST_METHOD].include?(http_method.upcase)
-
-          errors.add(:http_method, INVALID_HTTP_METHOD)
+          unless [PUT_METHOD, POST_METHOD].include?(http_method.upcase)
+            errors.add(:http_method, INVALID_HTTP_METHOD)
+          end
         end
 
         def initialize(url:, http_method: PUT_METHOD)
@@ -37,9 +37,9 @@ module Gitlab
         end
 
         def handle_response_error(response)
-          return if response.success?
-
-          raise StrategyError, "Error uploading the project. Code #{response.code}: #{response.message}"
+          unless response.success?
+            raise StrategyError, "Error uploading the project. Code #{response.code}: #{response.message}"
+          end
         end
 
         def delete_export?
@@ -49,7 +49,7 @@ module Gitlab
         private
 
         def send_file
-          Gitlab::HTTP.public_send(http_method.downcase, url, send_file_options) # rubocop:disable GitlabSecurity/PublicSend -- http method from allowlist
+          Gitlab::HTTP.public_send(http_method.downcase, url, send_file_options) # rubocop:disable GitlabSecurity/PublicSend
         ensure
           export_file.close if export_file
         end
