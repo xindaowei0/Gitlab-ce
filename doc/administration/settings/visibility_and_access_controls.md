@@ -2,15 +2,14 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
-description: Control project visibility, creation, retention, and deletion.
+description: Control project visibility, creation, retention, and deletion on GitLab Self-Managed.
 title: Control access and visibility
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -60,7 +59,7 @@ is turned on, administrators must enter Admin Mode to create new projects.
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -343,12 +342,6 @@ This happens even if you select **Only SSH**, because GitLab Runner and CI/CD jo
 
 ## Customize Git clone URL for HTTP(S)
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
 You can customize project Git clone URLs for HTTP(S), which affects the clone
 panel shown to users on a project's page. For example, if:
 
@@ -438,27 +431,4 @@ Prerequisites:
    - Has no limit on the number of IP address ranges.
    - Applies to both SSH or HTTP authorized IP address ranges. You cannot split
      this list by authorization type.
-1. Select **Save changes**.
-
-## Disable user invitations
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189954) in GitLab 18.0. Disabled by default.
-
-{{< /history >}}
-
-You can disable the ability for non-administrators to invite users to groups or projects. After
-you configure this setting, only administrators can invite users to groups or projects on the instance.
-
-Prerequisites:
-
-- You must be an administrator.
-
-To disable user invitations:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **Visibility and access controls**.
-1. Select the **Prevent group member invitations** checkbox.
 1. Select **Save changes**.

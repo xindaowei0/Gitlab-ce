@@ -36,7 +36,8 @@ export default {
     },
   },
   data() {
-    const isClickHouseAvailable = this.clickHouseEnabledForAnalytics;
+    const isClickHouseAvailable =
+      this.clickHouseEnabledForAnalytics && this.glFeatures?.ciImprovedProjectPipelineAnalytics;
 
     const tabs = [
       {

@@ -31,7 +31,6 @@
 
 .rd-app-content {
   flex: 1 0;
-  min-width: 0;
 }
 
 // override .code styles because we can't apply .code directly on the diff file code class
@@ -57,12 +56,6 @@
 .rd-app-diffs-list-loading-overlay[data-loading] {
   opacity: 0.5;
   pointer-events: all;
-}
-
-.rd-app-diffs-loading {
-  display: flex;
-  justify-content: center;
-  padding: $gl-spacing-scale-10 0;
 }
 
 .rd-app-sidebar {

@@ -1348,7 +1348,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       subject.cache_merge_request_closes_issues!
 
       expect(subject.visible_closing_issues_for(guest)).to match_array([issue_1, issue_2])
-      expect(subject.visible_closing_issues_for(nil)).to be_empty
     end
 
     it 'shows only allowed issues to developer' do
@@ -1357,30 +1356,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       subject.cache_merge_request_closes_issues!
 
       expect(subject.visible_closing_issues_for(developer)).to match_array([issue_1, confidential_issue, issue_2])
-      expect(subject.visible_closing_issues_for(nil)).to be_empty
-    end
-
-    it 'isolates cache per user so each role sees its own issues' do
-      project.add_guest(guest)
-      project.add_developer(developer)
-      subject.cache_merge_request_closes_issues!
-
-      # Call in one order
-      developer_view_first = subject.visible_closing_issues_for(developer)
-      guest_view_first = subject.visible_closing_issues_for(guest)
-
-      expect(developer_view_first).to match_array([issue_1, issue_2, confidential_issue])
-      expect(guest_view_first).to match_array([issue_1, issue_2])
-
-      # Reset memoization
-      subject.clear_memoization(:visible_closing_issues_for) # Specific to strong_memoize
-
-      # Call in reverse order on the same instance after clearing memoization
-      guest_view_second = subject.visible_closing_issues_for(guest)
-      developer_view_second = subject.visible_closing_issues_for(developer)
-
-      expect(guest_view_second).to match_array([issue_1, issue_2])
-      expect(developer_view_second).to match_array([issue_1, issue_2, confidential_issue])
     end
 
     context 'when external issue tracker is enabled' do
@@ -2875,27 +2850,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
-
-    context 'when the MR is merged and there is a pipeline schedule source' do
-      let(:sha)               { subject.target_project.commit.id }
-      let(:pipeline)          { create(:ci_empty_pipeline, sha: sha, ref: subject.target_branch, project: subject.target_project) }
-      let(:schedule_pipeline) { create(:ci_empty_pipeline, sha: sha, ref: subject.target_branch, project: subject.target_project, source: :schedule) }
-
-      before do
-        stub_feature_flags(source_filter_pipelines: true)
-        subject.mark_as_merged!
-      end
-
-      context 'and merged_commit_sha is present' do
-        before do
-          subject.update_attribute(:merged_commit_sha, pipeline.sha)
-        end
-
-        it 'returns the pipeline associated with that merge request' do
-          expect(subject.merge_pipeline).to eq(pipeline)
-        end
-      end
-    end
   end
 
   describe '#has_ci?' do
@@ -3133,6 +3087,10 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     context 'when head pipeline is not finished and has terraform reports' do
+      before do
+        stub_feature_flags(mr_show_reports_immediately: false)
+      end
+
       it 'returns true' do
         merge_request = create(:merge_request, :with_terraform_reports)
         merge_request.diff_head_pipeline.update!(status: :running)
@@ -7064,14 +7022,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     let(:base_diff) do
       instance_double(
         MergeRequestDiff,
-        diffs_for_streaming: ['base diff']
+        diffs: ['base diff']
       )
     end
 
     let(:head_diff) do
       instance_double(
         MergeRequestDiff,
-        diffs_for_streaming: ['HEAD diff']
+        diffs: ['HEAD diff']
       )
     end
 

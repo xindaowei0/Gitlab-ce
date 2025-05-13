@@ -681,10 +681,6 @@ Instead of:
 - Data are collected.
 - The data show a performance increase.
 
-## deadline
-
-Do not use **deadline**. Use **due date** instead.
-
 ## default role
 
 Use **default role** when referring to the following predefined roles that have
@@ -1527,10 +1523,7 @@ Instead of:
 
 ## limitations
 
-Do not use **Limitations** as a topic title. For more information,
-see [reference topic titles](../topic_types/reference.md#reference-topic-titles).
-
-If you must, you can use the title **Known issues**.
+Do not use **limitations**. Use **known issues** instead.
 
 ## log in, log on
 

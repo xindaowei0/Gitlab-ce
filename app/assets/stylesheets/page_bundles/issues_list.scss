@@ -2,7 +2,7 @@
 
 .issues-list {
   &.manual-ordering {
-    @apply gl-bg-subtle;
+    background-color: var(--gray-10, $gray-10);
     @apply gl-rounded-base;
     padding: $gl-padding-8;
 

@@ -132,16 +132,6 @@ For more information, see the:
 - [Deprecations and removals documentation](../deprecations.md#non-expiring-access-tokens).
 - [Deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/369122).
 
-## Issues to be aware of when upgrading from 17.0 and earlier
-
-For Linux package installations, before upgrading to GitLab 17.1 or later, you must remove references to the [now deprecated bundled Grafana](../deprecations.md#bundled-grafana-deprecated-and-disabled) key (`grafana[]`) from `/etc/gitlab/gitlab.rb`.
-After upgrading, any references to that key in `/etc/gitlab/gitlab.rb` might break features, [such as the merge request widget](https://support.gitlab.com/hc/en-us/articles/19677647414812-Error-after-upgrade-Unable-to-load-the-merge-request-widget).
-
-For more information, see the following issues:
-
-- [Remove Grafana attribute and deprecation messages](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/8200).
-- [Deprecate Grafana and disable it as a breaking change](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7772).
-
 ## Issues to be aware of when upgrading from 17.1 and earlier
 
 - If the customer is using GitLab Duo and upgrading to GitLab 17.2.3 or earlier, they must do both of the following:
@@ -462,7 +452,7 @@ to identify and assess the compatibility of your external integrations.
 
 - The Linux package upgrades OpenSSL from v1.1.1w to v3.0.0.
 - Cloud Native GitLab (CNG) already upgraded to OpenSSL 3 in GitLab 16.7.0. If you are using Cloud Native GitLab, no
-  action is needed. However, [Cloud Native Hybrid](../../administration/reference_architectures/_index.md#recommended-cloud-providers-and-services) installations
+  action is needed. However, note that [Cloud Native Hybrid](../../administration/reference_architectures/_index.md#recommended-cloud-providers-and-services) installations
   use the Linux packages for stateful components, such as Gitaly. For those components, you will need to verify
   the TLS versions, ciphers, and certificates that are used work with the security level changes discussed below.
 
@@ -783,58 +773,65 @@ If you have a multi-node configuration, you must ensure these secrets are the sa
       gitlab-rake gitlab:doctor:encryption_keys
       ```
 
-   For other versions, you can proceed directly to selecting a reference node ("Case 1" below), as we assume you don't have encrypted data yet.
+   If you're using other versions, check the content of [`encryption_keys.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/doctor/encryption_keys.rb) and
+   then download it:
 
-   Based on the command output, determine which process to follow:
+      ```shell
+      wget -O encryption_keys.rb https://gitlab.com/gitlab-org/gitlab/-/raw/master/lib/gitlab/doctor/encryption_keys.rb?inline=false
+      ```
 
-   - Case 1: If all `Encryption keys usage for <model>` reports show `NONE`:
-       - Select any Sidekiq or GitLab application node as the reference node.
-       - Copy `/etc/gitlab/gitlab-secrets.json` from this node to all other nodes.
-   - Case 2: If all reported keys use the same key ID:
-     - Select the node where the key exists as the reference node.
-     - Copy `/etc/gitlab/gitlab-secrets.json` from this node to all other nodes.
+   Then run the file:
 
-       For example, if node 1 provides the following output:
+   ```shell
+   gitlab-rails runner 'require_relative Pathname(Dir.pwd).join("encryption_keys.rb"); Gitlab::Doctor::EncryptionKeys.new(Logger.new($stdout)).run!'
+   ```
 
-        ```shell
-        Gathering existing encryption keys:
-        - active_record_encryption_primary_key: ID => `bb32`; truncated secret => `bEt...eBU`
-        - active_record_encryption_deterministic_key: ID => `445f`; truncated secret => `MJo...yg5`
+   The output of the command indicates which one of three possible processes you must follow.
 
-        [... snipped for brevity ...]
+   - If all "Encryption keys usage for \<model\>" report `NONE`, select any Sidekiq or GitLab application node as a reference
+     node from which to copy `/etc/gitlab/gitlab-secrets.json` to all other Sidekiq and GitLab application nodes.
+   - If all reported keys usage are for the same key ID, select the node where the key exists as a reference node from which to copy `/etc/gitlab/gitlab-secrets.json` to all
+     other Sidekiq and GitLab application nodes. For example, let's say you get the following output on node 1:
 
-        Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
-        Encryption keys usage for Ai::ActiveContext::Connection: NONE
-        Encryption keys usage for CloudConnector::Keys: NONE
-        Encryption keys usage for DependencyProxy::GroupSetting:
-        - `bb32` => 8
-        Encryption keys usage for Ci::PipelineScheduleInput:
-        - `bb32` => 1
-        ```
+      ```shell
+      Gathering existing encryption keys:
+      - active_record_encryption_primary_key: ID => `bb32`; truncated secret => `bEt...eBU`
+      - active_record_encryption_deterministic_key: ID => `445f`; truncated secret => `MJo...yg5`
 
-        And node 2 provides the following output (the `(UNKNOWN KEY!)` is fine as long as a single key ID is used. For example, `bb32` here):
+      [... snipped for brevity ...]
 
-        ```shell
-        Gathering existing encryption keys:
-        - active_record_encryption_primary_key: ID => `83kf`; truncated secret => `pKq...ikC`
-        - active_record_encryption_deterministic_key: ID => `b722`; truncated secret => `Lma...iJ7`
+      Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
+      Encryption keys usage for Ai::ActiveContext::Connection: NONE
+      Encryption keys usage for CloudConnector::Keys: NONE
+      Encryption keys usage for DependencyProxy::GroupSetting:
+      - `bb32` => 8
+      Encryption keys usage for Ci::PipelineScheduleInput:
+      - `bb32` => 1
+      ```
 
-        [... snipped for brevity ...]
+      And let's say you get the following output on node 2 (the `(UNKNOWN KEY!)` is fine as long as a single key ID is used. For example, `bb32` here):
 
-        Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
-        Encryption keys usage for Ai::ActiveContext::Connection: NONE
-        Encryption keys usage for CloudConnector::Keys: NONE
-        Encryption keys usage for DependencyProxy::GroupSetting:
-        - `bb32` (UNKNOWN KEY!) => 8
-        Encryption keys usage for Ci::PipelineScheduleInput:
-        - `bb32` (UNKNOWN KEY!) => 1
-        ```
+      ```shell
+      Gathering existing encryption keys:
+      - active_record_encryption_primary_key: ID => `83kf`; truncated secret => `pKq...ikC`
+      - active_record_encryption_deterministic_key: ID => `b722`; truncated secret => `Lma...iJ7`
 
-        In this example, select node 1 as the reference node because it contains the `bb32` key that's used by both nodes.
-   - Case 3: If different key IDs are used for the same data across nodes (for example, if node 1 shows `-bb32 => 1` and node 2 shows `-83kf => 1`):
-     - This requires re-encrypting all data with a single encryption key.
-     - Alternatively, if you're willing to lose some data, you can delete records so all remaining records use the same key ID.
-     - Contact [GitLab Support](https://about.gitlab.com/support/) for assistance.
+      [... snipped for brevity ...]
+
+      Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
+      Encryption keys usage for Ai::ActiveContext::Connection: NONE
+      Encryption keys usage for CloudConnector::Keys: NONE
+      Encryption keys usage for DependencyProxy::GroupSetting:
+      - `bb32` (UNKNOWN KEY!) => 8
+      Encryption keys usage for Ci::PipelineScheduleInput:
+      - `bb32` (UNKNOWN KEY!) => 1
+      ```
+
+      With the above examples, you would pick node 1 as the reference node.
+   1. Not all reported keys usage are for the same key ID. For instance, if node 1 shows `` -`bb32` => 1 `` and node 2 shows
+      `` - `83kf` => 1 ``. In that case, the resolution is more complex as it involves re-encrypting all data with a single encryption key.
+      Alternatively, if you're ok losing some data, you can delete records so that all remaining records use the same key ID.
+      Contact [support](https://about.gitlab.com/support/) for further assistance.
 
 1. After deciding which node is the reference node, decide which of the reference node's secrets must be copied to the other nodes.
 1. On all Sidekiq and Rails nodes except the reference node:
@@ -861,7 +858,11 @@ If you have a multi-node configuration, you must ensure these secrets are the sa
       gitlab-rake gitlab:doctor:encryption_keys
       ```
 
-      For other versions, you can skip this check, as we assume you don't have encrypted data yet.
+      If you're using other versions, run:
+
+      ```shell
+      gitlab-rails runner 'require_relative Pathname(Dir.pwd).join("encryption_keys.rb"); Gitlab::Doctor::EncryptionKeys.new(Logger.new($stdout)).run!'
+      ```
 
       All reported keys usage are for the same key ID. For example, on node 1:
 
@@ -899,6 +900,12 @@ If you have a multi-node configuration, you must ensure these secrets are the sa
       - `bb32` => 8
       Encryption keys usage for Ci::PipelineScheduleInput:
       - `bb32` => 1
+      ```
+
+   1. Remove the `encryption_keys.rb` file if you downloaded it previously:
+
+      ```shell
+      rm encryption_keys.rb
       ```
 
 1. Create a new Cloud Connector key:

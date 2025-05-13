@@ -3,7 +3,6 @@ import axios from '../lib/utils/axios_utils';
 import { buildApiUrl } from './api_utils';
 
 const GROUP_PATH = '/api/:version/groups/:id';
-const GROUP_RESTORE_PATH = '/api/:version/groups/:id/restore';
 const GROUPS_PATH = '/api/:version/groups.json';
 const GROUP_MEMBERS_PATH = '/api/:version/groups/:id/members';
 const GROUP_MEMBER_PATH = '/api/:version/groups/:id/members/:user_id';
@@ -60,12 +59,6 @@ export function deleteGroup(groupId) {
   return axios.delete(url);
 }
 
-export function restoreGroup(groupId) {
-  const url = buildApiUrl(GROUP_RESTORE_PATH).replace(':id', groupId);
-
-  return axios.post(url);
-}
-
 export const getGroupTransferLocations = (groupId, params = {}) => {
   const url = buildApiUrl(GROUP_TRANSFER_LOCATIONS_PATH).replace(':id', groupId);
   const defaultParams = { per_page: DEFAULT_PER_PAGE };
@@ -97,6 +90,3 @@ export const getSharedGroups = (groupId, params = {}) => {
 
   return axios.get(url, { params: { ...defaultParams, ...params } });
 };
-
-// no-op: See EE code for implementation
-export const fetchGroupEnterpriseUsers = () => {};
