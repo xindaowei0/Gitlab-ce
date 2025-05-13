@@ -6,6 +6,7 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
+import DashboardGroupsEmptyState from '~/groups/components/empty_states/dashboard_groups_empty_state.vue';
 import {
   GROUP_DASHBOARD_TABS,
   SORT_OPTIONS,
@@ -28,10 +29,14 @@ export default {
   },
   PAGINATION_TYPE_OFFSET,
   name: 'YourWorkGroupsApp',
-  components: { TabsWithList },
+  components: { TabsWithList, DashboardGroupsEmptyState },
   props: {
     initialSort: {
       type: String,
+      required: true,
+    },
+    hasGroups: {
+      type: Boolean,
       required: true,
     },
   },
@@ -40,6 +45,7 @@ export default {
 
 <template>
   <tabs-with-list
+    v-if="hasGroups"
     :tabs="$options.GROUP_DASHBOARD_TABS"
     :filtered-search-term-key="$options.FILTERED_SEARCH_TERM_KEY"
     :filtered-search-namespace="$options.FILTERED_SEARCH_NAMESPACE"
@@ -50,4 +56,5 @@ export default {
     :initial-sort="initialSort"
     :pagination-type="$options.PAGINATION_TYPE_OFFSET"
   />
+  <dashboard-groups-empty-state v-else />
 </template>

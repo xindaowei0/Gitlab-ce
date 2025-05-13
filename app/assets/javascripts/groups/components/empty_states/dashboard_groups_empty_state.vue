@@ -1,9 +1,11 @@
 <script>
 import groupsEmptyStateIllustration from '@gitlab/svgs/dist/illustrations/empty-state/empty-groups-md.svg?url';
 import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
+import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
+import ExploreGroupsButton from '~/groups/components/explore_groups_button.vue';
 
 export default {
-  components: { ResourceListsEmptyState },
+  components: { ResourceListsEmptyState, NewGroupButton, ExploreGroupsButton },
   groupsEmptyStateIllustration,
   props: {
     search: {
@@ -25,5 +27,12 @@ export default {
     "
     :svg-path="$options.groupsEmptyStateIllustration"
     :search="search"
-  />
+  >
+    <template #actions>
+      <div class="gl-flex gl-gap-3">
+        <new-group-button />
+        <explore-groups-button />
+      </div>
+    </template>
+  </resource-lists-empty-state>
 </template>

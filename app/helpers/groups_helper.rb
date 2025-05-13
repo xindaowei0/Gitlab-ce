@@ -294,7 +294,11 @@ module GroupsHelper
   def groups_list_with_filtered_search_app_data(endpoint)
     {
       endpoint: endpoint,
-      initial_sort: project_list_sort_by
+      initial_sort: project_list_sort_by,
+      new_group_path: new_group_path,
+      explore_groups_path: explore_groups_path,
+      can_create_group: current_user.can_create_group?,
+      has_groups: current_user.groups.exists?
     }.to_json
   end
 

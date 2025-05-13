@@ -30,7 +30,8 @@ export const initYourWorkGroups = () => {
     dataset: { appData },
   } = el;
 
-  const { initialSort, endpoint } = convertObjectPropsToCamelCase(JSON.parse(appData));
+  const { initialSort, endpoint, exploreGroupsPath, newGroupPath, canCreateGroup, hasGroups } =
+    convertObjectPropsToCamelCase(JSON.parse(appData));
 
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(resolvers(endpoint)),
@@ -46,8 +47,13 @@ export const initYourWorkGroups = () => {
     router: createRouter(),
     apolloProvider,
     name: 'YourWorkGroupsRoot',
+    provide: {
+      exploreGroupsPath,
+      newGroupPath,
+      canCreateGroup,
+    },
     render(createElement) {
-      return createElement(YourWorkGroupsApp, { props: { initialSort } });
+      return createElement(YourWorkGroupsApp, { props: { initialSort, hasGroups } });
     },
   });
 };
