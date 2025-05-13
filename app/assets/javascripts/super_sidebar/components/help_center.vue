@@ -22,7 +22,7 @@ export default {
     support: __('Support'),
     docs: __('GitLab documentation'),
     plans: __('Compare GitLab plans'),
-    forum: __('GitLab community forum'),
+    forum: __('Community forum'),
     contribute: __('Contribute to GitLab'),
     feedback: __('Provide feedback'),
     shortcuts: __('Keyboard shortcuts'),

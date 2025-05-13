@@ -7,7 +7,7 @@ Style/SymbolProc:
     - 'app/models/remote_mirror.rb'
     - 'app/models/snippet_input_action_collection.rb'
     - 'app/policies/group_policy.rb'
-    - 'app/presenters/project_presenter.rb'
+    # - 'app/presenters/project_presenter.rb'
     - 'app/serializers/analytics/cycle_analytics/value_stream_entity.rb'
     - 'app/serializers/build_action_entity.rb'
     - 'app/serializers/build_details_entity.rb'
