@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category: :system_access do
+RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, :freeze_time, feature_category: :system_access do
   using RSpec::Parameterized::TableSyntax
 
   describe '#execute' do
