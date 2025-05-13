@@ -165,6 +165,13 @@ describe('RunnersTab', () => {
     await createComponent();
 
     expect(findEmptyMessage().exists()).toBe(true);
-    expect(wrapper.emitted('error')).toEqual([[error]]);
+    expect(wrapper.emitted('error')).toEqual([
+      [
+        {
+          error,
+          message: 'Something went wrong while fetching runner data.',
+        },
+      ],
+    ]);
   });
 });
