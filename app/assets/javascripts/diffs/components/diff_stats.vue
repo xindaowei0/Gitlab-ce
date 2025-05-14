@@ -51,11 +51,8 @@ export default {
 
 <template>
   <div
-    class="diff-stats"
-    :class="{
-      'is-compare-versions-header gl-hidden lg:gl-inline-flex': isCompareVersionsHeader,
-      'gl-hidden sm:!gl-inline-flex': !isCompareVersionsHeader,
-    }"
+    class="diff-stats gl-inline-flex"
+    :class="{ 'is-compare-versions-header': isCompareVersionsHeader }"
   >
     <div v-if="notDiffable" :class="fileStats.classes">
       {{ fileStats.text }}

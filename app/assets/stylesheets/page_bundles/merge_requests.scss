@@ -276,6 +276,7 @@ $diff-file-header-top: 11px;
 .diff-tree-list-floating-wrapper {
   position: relative;
   height: 100%;
+  padding: $gl-spacing-scale-4;
 }
 
 .diff-tree-list-floating .diff-tree-list-floating-wrapper {

@@ -52,6 +52,7 @@ export default {
   <gl-button
     v-gl-tooltip.html="toggleFileBrowserTooltip"
     variant="default"
+    category="tertiary"
     class="js-toggle-tree-list btn-icon gl-mr-3"
     data-testid="file-tree-button"
     :aria-label="toggleFileBrowserTitle"
@@ -59,6 +60,6 @@ export default {
     :selected="fileBrowserVisible"
     @click="toggleFileBrowserVisibility"
   >
-    <gl-animated-sidebar-icon :is-on="fileBrowserVisible" class="gl-button-icon" />
+    <gl-animated-sidebar-icon :is-on="fileBrowserVisible" class="gl-button-icon gl--scale-x-100" />
   </gl-button>
 </template>

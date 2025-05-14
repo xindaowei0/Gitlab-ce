@@ -10,8 +10,10 @@
 
 .rd-app-header {
   display: flex;
-  padding: constants.$app-header-vertical-padding 0;
-  min-height: 3rem;
+  //padding: constants.$app-header-vertical-padding 0;
+  //min-height: 3rem;
+  height: constants.$app-header-vertical-padding;
+  visibility: hidden;
 }
 
 .rd-app-settings {
@@ -84,7 +86,7 @@
     // override .diff-tree-list, remove when fully switched to Rapid Diffs
     width: auto !important;
     position: static !important;
-    padding: 0 0 $gl-spacing-scale-4 !important;
+    padding: 0 !important;
     min-height: auto !important;
   }
 }
@@ -93,4 +95,12 @@
   display: flex;
   justify-content: center;
   padding: $gl-padding-8;
+}
+
+.rd-app-file-browser-toggle {
+  position: fixed;
+  top: 8px;
+  right: 0;
+  z-index: 999;
+  visibility: visible;
 }

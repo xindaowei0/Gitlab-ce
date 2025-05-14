@@ -101,11 +101,11 @@ export default {
 </script>
 
 <template>
-  <div class="gl-hidden gl-items-center md:gl-flex">
+  <div class="gl-flex gl-items-center">
     <template v-if="hasChanges">
       <diff-stats
         v-if="diffsCount !== ''"
-        class="inline-parallel-buttons ml-auto gl-hidden md:gl-flex"
+        class="inline-parallel-buttons ml-auto gl-flex"
         :diffs-count="diffsCount"
         :added-lines="addedLines"
         :removed-lines="removedLines"

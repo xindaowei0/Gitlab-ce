@@ -439,12 +439,15 @@ span.idiff {
   display: none;
 }
 
+.gl-drawer-body {
+  min-height: 0;
+}
+
 .mr-tree-list {
   --file-row-level-padding: 16px;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: var(--tree-list-max-height);
 
   .vue-recycle-scroller {
     // make virtual scroller a scroll container
