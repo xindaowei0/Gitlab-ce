@@ -6585,6 +6585,9 @@ msgstr ""
 msgid "Allow top-level group owners to create Service accounts."
 msgstr ""
 
+msgid "Allow unauthenticated users to use search"
+msgstr ""
+
 msgid "Allow use of licensed EE features"
 msgstr ""
 
@@ -29749,6 +29752,9 @@ msgid "Group membership expiration date changed"
 msgstr ""
 
 msgid "Group membership expiration date removed"
+msgstr ""
+
+msgid "Group merge requests by workflow or by your role ('Reviews and Your Merge Requests'), and manage label visibility."
 msgstr ""
 
 msgid "Group milestone"
