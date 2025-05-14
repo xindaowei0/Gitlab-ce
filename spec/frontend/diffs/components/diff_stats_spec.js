@@ -82,6 +82,16 @@ describe('diff_stats', () => {
     it('shows the amount of lines removed', () => {
       expect(findFileLine('js-file-deletion-line').text()).toBe(TEST_REMOVED_LINES.toString());
     });
+
+    it('labels stats', () => {
+      expect(
+        wrapper
+          .find(
+            `[aria-label="Added ${TEST_ADDED_LINES} lines. Removed ${TEST_REMOVED_LINES} lines."]`,
+          )
+          .exists(),
+      ).toBe(true);
+    });
   });
 
   describe('files changes', () => {
