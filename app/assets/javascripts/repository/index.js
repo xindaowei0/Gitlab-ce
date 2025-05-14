@@ -197,7 +197,7 @@ export default function setupVueRepositoryList() {
     } = codeDropdownEl.dataset;
 
     const CodeDropdownComponent =
-      gon.features.directoryCodeDropdownUpdates && gon.features.blobRepositoryVueHeaderApp
+      gon.features.directoryCodeDropdownUpdates
         ? CompactCodeDropdown
         : CodeDropdown;
 

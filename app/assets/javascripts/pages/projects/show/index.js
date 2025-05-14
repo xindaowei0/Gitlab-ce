@@ -88,7 +88,7 @@ const initCodeDropdown = () => {
     convertObjectPropsToCamelCase(ideData ? JSON.parse(ideData) : {});
 
   const CodeDropdownComponent =
-    gon.features.directoryCodeDropdownUpdates && gon.features.blobRepositoryVueHeaderApp
+    gon.features.directoryCodeDropdownUpdates
       ? CompactCodeDropdown
       : CodeDropdown;
 
