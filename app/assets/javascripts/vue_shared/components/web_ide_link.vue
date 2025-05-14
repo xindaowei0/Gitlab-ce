@@ -3,7 +3,6 @@ import {
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
-  GlTooltipDirective,
 } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -32,9 +31,6 @@ export default {
     GlDisclosureDropdownGroup,
     GlDisclosureDropdownItem,
     ConfirmForkModal,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   i18n,
   mixins: [Tracking.mixin(), glFeatureFlagsMixin()],
@@ -138,11 +134,6 @@ export default {
       type: String,
       required: false,
       default: 'sm:gl-ml-3',
-    },
-    disabled: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -302,9 +293,6 @@ export default {
 
       return showWebIdeButton || showEditButton;
     },
-    tooltipText() {
-      return this.disabled ? __('Editing this file is not supported') : '';
-    },
   },
   methods: {
     showModal(dataKey) {
@@ -321,12 +309,9 @@ export default {
 <template>
   <div v-if="hasActions" :class="cssClasses">
     <gl-disclosure-dropdown
-      v-gl-tooltip="tooltipText"
       :variant="editButtonVariant"
       :category="isBlob ? 'primary' : 'secondary'"
       :toggle-text="$options.i18n.toggleText"
-      :disabled="disabled"
-      :aria-label="tooltipText"
       data-testid="action-dropdown"
       fluid-width
       block

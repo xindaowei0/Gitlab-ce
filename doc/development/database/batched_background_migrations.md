@@ -203,27 +203,13 @@ These database indicators are checked to throttle a migration. Upon receiving a
 stop signal, the migration is paused for a set time (10 minutes):
 
 - WAL queue pending archival crossing the threshold.
-- Active autovacuum on the tables on which the migration works on (enabled by default as of GitLab 18.0).
+- Active autovacuum on the tables on which the migration works on.
 - Patroni apdex SLI dropping below the SLO.
 - WAL rate crossing the threshold.
 
 There is an ongoing effort to add more indicators to further enhance the
 database health check framework. For more details, see
 [epic 7594](https://gitlab.com/groups/gitlab-org/-/epics/7594).
-
-#### How to disable/enable autovacuum indicator on tables
-
-As of GitLab 18.0, this health indicator is enabled by default. To disable it, run the following command on the rails console:
-
-```ruby
-Feature.disable(:batched_migrations_health_status_autovacuum)
-```
-
-Alternatively, if you want to enable it again, run the following command in rails console:
-
-```ruby
-Feature.enable(:batched_migrations_health_status_autovacuum)
-```
 
 ### Isolation
 
@@ -297,13 +283,8 @@ This ensures a smooth upgrade process for GitLab Self-Managed instances.
 It is important to finalize all batched background migrations when it is safe
 to do so. Leaving around old batched background migration is a form of
 technical debt that needs to be maintained in tests and in application
-behavior.
-
-{{< alert type="note" >}}
-
-You cannot depend on any batched background migration being completed until after it is finalized.
-
-{{< /alert >}}
+behavior. It is important to note that you cannot depend on any batched
+background migration being completed until after it is finalized.
 
 We recommend that batched background migrations are finalized after all of the
 following conditions are met:
@@ -352,7 +333,7 @@ Here is an example scenario:
 - In 17.4 the migration may be finalized, provided that it's completed in GitLab.com.
 - In 17.6 the code related to the migration may be deleted.
 
-Batched background migration code is routinely deleted when [migrations are squashed](migration_squashing.md).
+Batched background migration code is routinely deleted when migrations are squashed.
 
 ### Re-queue batched background migrations
 
@@ -968,9 +949,6 @@ This command supports the following options:
   - `--staging`: Uses the `staging` environment.
   - `--staging_ref`: Uses the `staging_ref` environment.
   - `--production` : Uses the `production` environment (default).
-- Filter by job class
-  - `--job-class-name JOB_CLASS_NAME`: Only list jobs for the given job class.
-  - This is the `migration_job_name` in the YAML definition of the background migration.
 
 Output example:
 

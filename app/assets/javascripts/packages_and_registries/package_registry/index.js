@@ -17,7 +17,6 @@ export default () => {
     pageType,
     emptyListIllustration,
     npmInstanceUrl,
-    npmGroupUrl,
     projectListUrl,
     groupListUrl,
     settingsPath,
@@ -26,7 +25,15 @@ export default () => {
 
   const isGroupPage = pageType === 'groups';
 
-  const router = createRouter(endpoint);
+  // This is a mini state to help the breadcrumb have the correct name in the details page
+  const breadCrumbState = Vue.observable({
+    name: '',
+    updateName(value) {
+      this.name = value;
+    },
+  });
+
+  const router = createRouter(endpoint, breadCrumbState);
 
   const attachMainComponent = () =>
     new Vue({
@@ -39,9 +46,9 @@ export default () => {
         emptyListIllustration,
         isGroupPage,
         npmInstanceUrl,
-        npmGroupUrl,
         projectListUrl,
         groupListUrl,
+        breadCrumbState,
         settingsPath,
         canDeletePackages: parseBoolean(canDeletePackages),
       },
@@ -51,14 +58,7 @@ export default () => {
     });
 
   return {
-    attachBreadcrumb: () =>
-      injectVueAppBreadcrumbs(
-        router,
-        RegistryBreadcrumb,
-        apolloProvider,
-        {},
-        { singleNavOptIn: true },
-      ),
+    attachBreadcrumb: () => injectVueAppBreadcrumbs(router, RegistryBreadcrumb, apolloProvider),
     attachMainComponent,
   };
 };

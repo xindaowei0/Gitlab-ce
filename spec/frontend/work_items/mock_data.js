@@ -32,27 +32,6 @@ export const mockAssignees = [
   },
 ];
 
-export const mockParticipants = [
-  {
-    __typename: 'UserCore',
-    id: 'gid://gitlab/User/3',
-    avatarUrl: '',
-    webUrl: '',
-    webPath: '/l_zadeh',
-    name: 'Lotfi Zadeh',
-    username: 'l_zadeh',
-  },
-  {
-    __typename: 'UserCore',
-    id: 'gid://gitlab/User/4',
-    avatarUrl: '',
-    webUrl: '',
-    webPath: '/fbar',
-    name: 'Foo Bar',
-    username: 'fbar',
-  },
-];
-
 export const mockLabels = [
   {
     __typename: 'Label',
@@ -283,11 +262,6 @@ export const workItemQueryResponse = {
             iid: '5',
             title: 'Parent title',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/1',
@@ -326,85 +300,6 @@ export const workItemQueryResponse = {
                 ],
               },
             ],
-          },
-        },
-      ],
-    },
-  },
-};
-
-export const workItemWithEpicParentQueryResponse = {
-  data: {
-    workItem: {
-      __typename: 'WorkItem',
-      id: 'gid://gitlab/WorkItem/1',
-      iid: '1',
-      archived: false,
-      title: 'Test',
-      movedToWorkItemUrl: null,
-      duplicatedToWorkItemUrl: null,
-      promotedToEpicUrl: null,
-      state: 'OPEN',
-      description: 'description',
-      confidential: false,
-      createdAt: '2022-08-03T12:41:54Z',
-      updatedAt: null,
-      closedAt: null,
-      author: {
-        avatarUrl: 'http://127.0.0.1:3000/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
-        id: 'gid://gitlab/User/1',
-        name: 'Administrator',
-        username: 'root',
-        webUrl: 'http://127.0.0.1:3000/root',
-        webPath: '/root',
-        __typename: 'UserCore',
-      },
-      project: {
-        id: 'gid://gitlab/Project/7',
-        __typename: 'Project',
-      },
-      namespace: {
-        __typename: 'Project',
-        id: '1',
-        fullPath: 'test-project-path',
-        name: 'Project name',
-        fullName: 'Group name',
-      },
-      workItemType: {
-        __typename: 'WorkItemType',
-        id: 'gid://gitlab/WorkItems::Type/5',
-        name: 'Task',
-        iconName: 'issue-type-task',
-      },
-      userPermissions: {
-        adminParentLink: false,
-        adminWorkItemLink: true,
-        deleteWorkItem: false,
-        createNote: false,
-        markNoteAsInternal: true,
-        moveWorkItem: false,
-        reportSpam: false,
-        setWorkItemMetadata: false,
-        summarizeComments: false,
-        updateWorkItem: false,
-        __typename: 'WorkItemPermissions',
-      },
-      widgets: [
-        {
-          __typename: 'WorkItemWidgetHierarchy',
-          type: 'HIERARCHY',
-          hasChildren: true,
-          parent: {
-            id: 'gid://gitlab/WorkItem/3',
-            title: 'Work Item Epic',
-            webUrl: 'http://127.0.0.1:3000/groups/gitlab-org/-/work_items/130',
-            __typename: 'WorkItem',
-            workItemType: {
-              id: 'gid://gitlab/WorkItems::Type/6',
-              name: 'Epic',
-              iconName: 'issue-type-epic',
-              __typename: 'WorkItemType',
-            },
           },
         },
       ],
@@ -528,7 +423,7 @@ export const updateWorkItemMutationErrorResponse = {
   },
 };
 
-export const mockWorkItemReferenceQueryResponse = {
+export const mockworkItemReferenceQueryResponse = {
   data: {
     workItemsByReference: {
       nodes: [
@@ -537,11 +432,6 @@ export const mockWorkItemReferenceQueryResponse = {
           iid: '111',
           title: 'Objective linked items 104',
           confidential: false,
-          namespace: {
-            id: 'gid://gitlab/Group/1',
-            fullPath: 'test-project-path',
-            __typename: 'Namespace',
-          },
           workItemType: {
             iconName: 'issue-type-objective',
             id: 'gid://gitlab/WorkItems::Type/6',
@@ -678,11 +568,6 @@ export const mockParent = {
     iid: '5',
     title: 'Parent title',
     confidential: false,
-    namespace: {
-      id: 'gid://gitlab/Group/1',
-      fullPath: 'test-project-path',
-      __typename: 'Namespace',
-    },
     webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/1',
@@ -841,76 +726,6 @@ export const mockBlockedByLinkedItem = {
         linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
         linkType: 'is_blocked_by',
         workItemState: 'OPEN',
-        workItem: {
-          id: 'gid://gitlab/WorkItem/676',
-          iid: '84',
-          confidential: true,
-          workItemType: {
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-            iconName: 'issue-type-task',
-            __typename: 'WorkItemType',
-          },
-          namespace: {
-            id: 'gid://gitlab/Group/1',
-            fullPath: 'test-project-path',
-            __typename: 'Namespace',
-          },
-          reference: 'test-project-path#1',
-          title: 'Task 1202',
-          state: 'OPEN',
-          createdAt: '2023-03-28T10:50:16Z',
-          closedAt: null,
-          webUrl: '/gitlab-org/gitlab-test/-/work_items/84',
-          widgets: [],
-          __typename: 'WorkItem',
-        },
-        __typename: 'LinkedWorkItemType',
-      },
-    ],
-    __typename: 'LinkedWorkItemTypeConnection',
-  },
-  __typename: 'WorkItemWidgetLinkedItems',
-};
-
-export const mockBlockedByOpenAndClosedLinkedItems = {
-  type: WIDGET_TYPE_LINKED_ITEMS,
-  linkedItems: {
-    nodes: [
-      {
-        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
-        linkType: 'is_blocked_by',
-        workItemState: 'OPEN',
-        workItem: {
-          id: 'gid://gitlab/WorkItem/675',
-          iid: '83',
-          confidential: true,
-          workItemType: {
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-            iconName: 'issue-type-task',
-            __typename: 'WorkItemType',
-          },
-          namespace: {
-            id: 'gid://gitlab/Group/1',
-            fullPath: 'test-project-path',
-            __typename: 'Namespace',
-          },
-          reference: 'test-project-path#1',
-          title: 'Task 1201',
-          state: 'OPEN',
-          createdAt: '2023-03-28T10:50:16Z',
-          closedAt: null,
-          webUrl: '/gitlab-org/gitlab-test/-/work_items/83',
-          widgets: [],
-          __typename: 'WorkItem',
-        },
-        __typename: 'LinkedWorkItemType',
-      },
-      {
-        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
-        linkType: 'is_blocked_by',
-        workItemState: 'CLOSED',
         workItem: {
           id: 'gid://gitlab/WorkItem/676',
           iid: '84',
@@ -1169,20 +984,6 @@ export const workItemBlockedByLinkedItemsResponse = {
   },
 };
 
-export const workItemsClosedAndOpenLinkedItemsResponse = {
-  data: {
-    workspace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Group/1',
-      workItem: {
-        id: 'gid://gitlab/WorkItem/2',
-        widgets: [mockBlockedByOpenAndClosedLinkedItems],
-        __typename: 'WorkItem',
-      },
-    },
-  },
-};
-
 export const workItemDevelopmentMRNodes = [
   {
     id: 'gid://gitlab/MergeRequestsClosingIssues/61',
@@ -1198,10 +999,13 @@ export const workItemDevelopmentMRNodes = [
       headPipeline: null,
       milestone: null,
       project: {
-        name: 'My Project',
+        name: 'Flight',
         id: 'gid://gitlab/Project/1',
-        path: 'my-project',
-        fullPath: 'top-group/subgroup/my-project',
+        path: 'flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1239,7 +1043,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1267,7 +1074,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1295,7 +1105,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1333,7 +1146,10 @@ export const workItemDevelopmentMRNodes = [
         id: 'gid://gitlab/Project/1',
         name: 'Flight',
         path: 'flight',
-        fullPath: 'flightjs/flight',
+        namespace: {
+          path: 'flightjs',
+          __typename: 'Namespace',
+        },
         __typename: 'Project',
       },
       assignees: {
@@ -1628,7 +1444,6 @@ export const workItemResponseFactory = ({
   notificationsWidgetPresent = true,
   currentUserTodosWidgetPresent = true,
   awardEmojiWidgetPresent = true,
-  newCustomEmojiPath = '',
   subscribed = true,
   allowsMultipleAssignees = true,
   assigneesWidgetPresent = true,
@@ -1680,8 +1495,6 @@ export const workItemResponseFactory = ({
   descriptionHtml = '<p data-sourcepos="1:1-1:19" dir="auto">some <strong>great</strong> text</p>',
   developmentWidgetPresent = false,
   customFieldsWidgetPresent = true,
-  statusWidgetPresent = false,
-  statusWidgetValues = null,
   customFieldValues = null,
   movedToWorkItemUrl = null,
   duplicatedToWorkItemUrl = null,
@@ -1984,7 +1797,6 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetAwardEmoji',
               type: 'AWARD_EMOJI',
               awardEmoji,
-              ...(newCustomEmojiPath ? { newCustomEmojiPath } : {}),
             }
           : { type: 'MOCK TYPE' },
         linkedItemsWidgetPresent ? linkedItems : { type: 'MOCK TYPE' },
@@ -2028,13 +1840,6 @@ export const workItemResponseFactory = ({
           : { type: 'MOCK TYPE' },
         customFieldsWidgetPresent
           ? customFieldsWidgetResponseFactory(customFieldValues)
-          : { type: 'MOCK TYPE' },
-        statusWidgetPresent
-          ? {
-              __typename: 'WorkItemWidgetStatus',
-              status: statusWidgetValues,
-              type: 'STATUS',
-            }
           : { type: 'MOCK TYPE' },
       ],
     },
@@ -3505,11 +3310,6 @@ export const availableObjectivesResponse = {
             iid: '122',
             title: 'Objective 101',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3523,11 +3323,6 @@ export const availableObjectivesResponse = {
             iid: '118',
             title: 'Objective 103',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3541,11 +3336,6 @@ export const availableObjectivesResponse = {
             iid: '117',
             title: 'Objective 102',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3572,11 +3362,6 @@ export const searchedObjectiveResponse = {
             iid: '122',
             title: 'Objective 101',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             workItemType: {
               iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
@@ -3841,11 +3626,6 @@ export const mockParentWidgetResponse = {
   iid: '122',
   title: 'Objective 101',
   confidential: false,
-  namespace: {
-    id: 'gid://gitlab/Group/1',
-    fullPath: 'test-project-path',
-    __typename: 'Namespace',
-  },
   webUrl: 'http://127.0.0.1:3000/gitlab-org/gitlab-test/-/work_items/122',
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/6',
@@ -3871,11 +3651,6 @@ export const mockAncestorWidgetResponse = {
               iid: '149',
               title: 'Objective 333',
               confidential: false,
-              namespace: {
-                id: 'gid://gitlab/Group/1',
-                fullPath: 'test-project-path',
-                __typename: 'Namespace',
-              },
               webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test/-/work_items/149',
               workItemType: {
                 id: 'gid://gitlab/WorkItems::Type/6',
@@ -4014,6 +3789,30 @@ export const mockWorkItemNotesResponse = {
       },
       widgets: [
         {
+          __typename: 'WorkItemWidgetIteration',
+        },
+        {
+          __typename: 'WorkItemWidgetWeight',
+        },
+        {
+          __typename: 'WorkItemWidgetAssignees',
+        },
+        {
+          __typename: 'WorkItemWidgetLabels',
+        },
+        {
+          __typename: 'WorkItemWidgetDescription',
+        },
+        {
+          __typename: 'WorkItemWidgetHierarchy',
+        },
+        {
+          __typename: 'WorkItemWidgetStartAndDueDate',
+        },
+        {
+          __typename: 'WorkItemWidgetMilestone',
+        },
+        {
           type: 'NOTES',
           discussions: {
             pageInfo: {
@@ -4040,7 +3839,6 @@ export const mockWorkItemNotesResponse = {
                       lastEditedBy: null,
                       system: true,
                       internal: false,
-                      imported: false,
                       maxAccessLevelOfAuthor: 'Owner',
                       authorIsContributor: false,
                       externalAuthor: null,
@@ -4054,8 +3852,10 @@ export const mockWorkItemNotesResponse = {
                       userPermissions: {
                         adminNote: false,
                         awardEmoji: true,
+                        readNote: true,
                         createNote: true,
                         resolveNote: true,
+                        repositionNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4095,7 +3895,6 @@ export const mockWorkItemNotesResponse = {
                       lastEditedBy: null,
                       system: true,
                       internal: false,
-                      imported: false,
                       maxAccessLevelOfAuthor: 'Owner',
                       authorIsContributor: false,
                       externalAuthor: null,
@@ -4105,8 +3904,10 @@ export const mockWorkItemNotesResponse = {
                       userPermissions: {
                         adminNote: false,
                         awardEmoji: true,
+                        readNote: true,
                         createNote: true,
                         resolveNote: true,
+                        repositionNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4145,7 +3946,6 @@ export const mockWorkItemNotesResponse = {
                       lastEditedBy: null,
                       system: true,
                       internal: false,
-                      imported: false,
                       maxAccessLevelOfAuthor: 'Owner',
                       authorIsContributor: false,
                       externalAuthor: null,
@@ -4159,8 +3959,10 @@ export const mockWorkItemNotesResponse = {
                       userPermissions: {
                         adminNote: false,
                         awardEmoji: true,
+                        readNote: true,
                         createNote: true,
                         resolveNote: true,
+                        repositionNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4210,6 +4012,33 @@ export const mockWorkItemNotesByIidResponse = {
         },
         widgets: [
           {
+            __typename: 'WorkItemWidgetIteration',
+          },
+          {
+            __typename: 'WorkItemWidgetWeight',
+          },
+          {
+            __typename: 'WorkItemWidgetHealthStatus',
+          },
+          {
+            __typename: 'WorkItemWidgetAssignees',
+          },
+          {
+            __typename: 'WorkItemWidgetLabels',
+          },
+          {
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+          {
+            __typename: 'WorkItemWidgetStartAndDueDate',
+          },
+          {
+            __typename: 'WorkItemWidgetMilestone',
+          },
+          {
             type: 'NOTES',
             discussionLocked: false,
             discussions: {
@@ -4238,7 +4067,6 @@ export const mockWorkItemNotesByIidResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: null,
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4252,8 +4080,10 @@ export const mockWorkItemNotesByIidResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4296,7 +4126,6 @@ export const mockWorkItemNotesByIidResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: null,
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4310,8 +4139,10 @@ export const mockWorkItemNotesByIidResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4354,7 +4185,6 @@ export const mockWorkItemNotesByIidResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: null,
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4368,8 +4198,10 @@ export const mockWorkItemNotesByIidResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4422,6 +4254,30 @@ export const mockMoreWorkItemNotesResponse = {
         },
         widgets: [
           {
+            __typename: 'WorkItemWidgetIteration',
+          },
+          {
+            __typename: 'WorkItemWidgetWeight',
+          },
+          {
+            __typename: 'WorkItemWidgetAssignees',
+          },
+          {
+            __typename: 'WorkItemWidgetLabels',
+          },
+          {
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+          {
+            __typename: 'WorkItemWidgetStartAndDueDate',
+          },
+          {
+            __typename: 'WorkItemWidgetMilestone',
+          },
+          {
             type: 'NOTES',
             discussionLocked: false,
             discussions: {
@@ -4449,7 +4305,6 @@ export const mockMoreWorkItemNotesResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: 'Owner',
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4463,8 +4318,10 @@ export const mockMoreWorkItemNotesResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4507,7 +4364,6 @@ export const mockMoreWorkItemNotesResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: 'Owner',
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4521,8 +4377,10 @@ export const mockMoreWorkItemNotesResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4564,7 +4422,6 @@ export const mockMoreWorkItemNotesResponse = {
                         lastEditedBy: null,
                         system: true,
                         internal: false,
-                        imported: false,
                         maxAccessLevelOfAuthor: 'Owner',
                         authorIsContributor: false,
                         externalAuthor: null,
@@ -4578,8 +4435,10 @@ export const mockMoreWorkItemNotesResponse = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4638,7 +4497,6 @@ export const createWorkItemNoteResponse = ({
                 bodyHtml: '<p data-sourcepos="1:1-1:9" dir="auto">Main comment</p>',
                 system: false,
                 internal: false,
-                imported: false,
                 systemNoteIconName: null,
                 createdAt: '2023-01-25T04:49:46Z',
                 lastEditedAt: null,
@@ -4668,8 +4526,10 @@ export const createWorkItemNoteResponse = ({
                 userPermissions: {
                   adminNote: true,
                   awardEmoji: true,
+                  readNote: true,
                   createNote: true,
                   resolveNote: true,
+                  repositionNote: true,
                   __typename: 'NotePermissions',
                 },
                 awardEmoji: {
@@ -4720,8 +4580,10 @@ export const mockWorkItemCommentNote = {
   userPermissions: {
     adminNote: false,
     awardEmoji: true,
+    readNote: true,
     createNote: true,
     resolveNote: true,
+    repositionNote: true,
     __typename: 'NotePermissions',
   },
   systemNoteMetadata: null,
@@ -4763,6 +4625,30 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
           },
           widgets: [
             {
+              __typename: 'WorkItemWidgetIteration',
+            },
+            {
+              __typename: 'WorkItemWidgetWeight',
+            },
+            {
+              __typename: 'WorkItemWidgetAssignees',
+            },
+            {
+              __typename: 'WorkItemWidgetLabels',
+            },
+            {
+              __typename: 'WorkItemWidgetDescription',
+            },
+            {
+              __typename: 'WorkItemWidgetHierarchy',
+            },
+            {
+              __typename: 'WorkItemWidgetStartAndDueDate',
+            },
+            {
+              __typename: 'WorkItemWidgetMilestone',
+            },
+            {
               type: 'NOTES',
               discussionLocked: false,
               discussions: {
@@ -4784,7 +4670,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Separate thread</p>',
                           system: false,
                           internal: false,
-                          imported: false,
                           systemNoteIconName: null,
                           createdAt: '2023-01-12T07:47:40Z',
                           lastEditedAt: null,
@@ -4814,8 +4699,10 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           userPermissions: {
                             adminNote: true,
                             awardEmoji: true,
+                            readNote: true,
                             createNote: true,
                             resolveNote: true,
+                            repositionNote: true,
                             __typename: 'NotePermissions',
                           },
                           awardEmoji: {
@@ -4829,7 +4716,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           bodyHtml: '<p data-sourcepos="1:1-1:15" dir="auto">Thread comment</p>',
                           system: false,
                           internal: false,
-                          imported: false,
                           systemNoteIconName: null,
                           createdAt: '2023-01-18T09:09:54Z',
                           lastEditedAt: null,
@@ -4859,8 +4745,10 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           userPermissions: {
                             adminNote: true,
                             awardEmoji: true,
+                            readNote: true,
                             createNote: true,
                             resolveNote: true,
+                            repositionNote: true,
                             __typename: 'NotePermissions',
                           },
                           awardEmoji: {
@@ -4888,7 +4776,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           lastEditedBy: null,
                           system: false,
                           internal: false,
-                          imported: false,
                           maxAccessLevelOfAuthor: 'Owner',
                           authorIsContributor: false,
                           externalAuthor: null,
@@ -4902,8 +4789,10 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                           userPermissions: {
                             adminNote: false,
                             awardEmoji: true,
+                            readNote: true,
                             createNote: true,
                             resolveNote: true,
+                            repositionNote: true,
                             __typename: 'NotePermissions',
                           },
                           systemNoteMetadata: null,
@@ -4953,7 +4842,6 @@ export const workItemNotesCreateSubscriptionResponse = {
       lastEditedBy: null,
       system: true,
       internal: false,
-      imported: false,
       discussion: {
         id: 'gid://gitlab/Discussion/8bbc4890b6ff0f2cde93a5a0947cd2b8a13d3b6e',
         notes: {
@@ -4969,7 +4857,6 @@ export const workItemNotesCreateSubscriptionResponse = {
               lastEditedBy: null,
               system: true,
               internal: false,
-              imported: false,
               maxAccessLevelOfAuthor: 'Owner',
               authorIsContributor: false,
               externalAuthor: null,
@@ -4983,8 +4870,10 @@ export const workItemNotesCreateSubscriptionResponse = {
               userPermissions: {
                 adminNote: false,
                 awardEmoji: true,
+                readNote: true,
                 createNote: true,
                 resolveNote: true,
+                repositionNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: {
@@ -5012,8 +4901,10 @@ export const workItemNotesCreateSubscriptionResponse = {
       userPermissions: {
         adminNote: false,
         awardEmoji: true,
+        readNote: true,
         createNote: true,
         resolveNote: true,
+        repositionNote: true,
         __typename: 'NotePermissions',
       },
       systemNoteMetadata: {
@@ -5051,7 +4942,6 @@ export const workItemNotesUpdateSubscriptionResponse = {
       lastEditedBy: null,
       system: true,
       internal: false,
-      imported: false,
       maxAccessLevelOfAuthor: 'Owner',
       authorIsContributor: false,
       externalAuthor: null,
@@ -5065,8 +4955,10 @@ export const workItemNotesUpdateSubscriptionResponse = {
       userPermissions: {
         adminNote: false,
         awardEmoji: true,
+        readNote: true,
         createNote: true,
         resolveNote: true,
+        repositionNote: true,
         __typename: 'NotePermissions',
       },
       systemNoteMetadata: {
@@ -5107,7 +4999,6 @@ export const workItemSystemNoteWithMetadata = {
   bodyHtml: '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
   system: true,
   internal: false,
-  imported: false,
   systemNoteIconName: 'pencil',
   createdAt: '2023-05-05T07:19:37Z',
   lastEditedAt: '2023-05-05T07:19:37Z',
@@ -5136,8 +5027,10 @@ export const workItemSystemNoteWithMetadata = {
   userPermissions: {
     adminNote: false,
     awardEmoji: true,
+    readNote: true,
     createNote: true,
     resolveNote: true,
+    repositionNote: false,
     __typename: 'NotePermissions',
   },
   systemNoteMetadata: {
@@ -5171,6 +5064,21 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
         },
         widgets: [
           {
+            __typename: 'WorkItemWidgetAssignees',
+          },
+          {
+            __typename: 'WorkItemWidgetLabels',
+          },
+          {
+            __typename: 'WorkItemWidgetDescription',
+          },
+          {
+            __typename: 'WorkItemWidgetHierarchy',
+          },
+          {
+            __typename: 'WorkItemWidgetMilestone',
+          },
+          {
             type: 'NOTES',
             discussionLocked: false,
             discussions: {
@@ -5193,7 +5101,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
                         system: true,
                         internal: false,
-                        imported: false,
                         systemNoteIconName: 'pencil',
                         createdAt: '2023-05-10T05:21:01Z',
                         lastEditedAt: '2023-05-10T05:21:01Z',
@@ -5222,8 +5129,10 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: false,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -5261,7 +5170,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
                         system: true,
                         internal: false,
-                        imported: false,
                         systemNoteIconName: 'pencil',
                         createdAt: '2023-05-10T05:21:05Z',
                         lastEditedAt: '2023-05-10T05:21:05Z',
@@ -5290,8 +5198,10 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: false,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -5329,7 +5239,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           '<p data-sourcepos="1:1-1:23" dir="auto">changed the description</p>',
                         system: true,
                         internal: false,
-                        imported: false,
                         systemNoteIconName: 'pencil',
                         createdAt: '2023-05-10T05:21:08Z',
                         lastEditedAt: '2023-05-10T05:21:08Z',
@@ -5358,8 +5267,10 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                         userPermissions: {
                           adminNote: false,
                           awardEmoji: true,
+                          readNote: true,
                           createNote: true,
                           resolveNote: true,
+                          repositionNote: false,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -5478,58 +5389,6 @@ export const groupWorkItemStateCountsQueryResponse = {
   },
 };
 
-export const groupEpicsWithMilestonesQueryResponse = {
-  data: {
-    group: {
-      id: 'gid://gitlab/Group/3',
-      __typename: 'Group',
-      workItems: {
-        __typename: 'WorkItemConnection',
-        nodes: [
-          {
-            id: 'gid://gitlab/WorkItem/58',
-            iid: '23',
-            title: 'Epic 1',
-            confidential: false,
-            widgets: [
-              {
-                __typename: 'WorkItemWidgetMilestone',
-                type: 'MILESTONE',
-                milestone: mockMilestone,
-              },
-            ],
-            workItemType: {
-              id: 'gid://gitlab/WorkItems::Type/8',
-              name: 'Epic',
-              iconName: 'issue-type-epic',
-              __typename: 'WorkItemType',
-            },
-          },
-          {
-            id: 'gid://gitlab/WorkItem/59',
-            iid: '24',
-            title: 'Epic 2',
-            confidential: false,
-            widgets: [
-              {
-                __typename: 'WorkItemWidgetMilestone',
-                type: 'MILESTONE',
-                milestone: mockMilestone,
-              },
-            ],
-            workItemType: {
-              id: 'gid://gitlab/WorkItems::Type/8',
-              name: 'Epic',
-              iconName: 'issue-type-epic',
-              __typename: 'WorkItemType',
-            },
-          },
-        ],
-      },
-    },
-  },
-};
-
 export const groupWorkItemsQueryResponse = {
   data: {
     group: {
@@ -5559,7 +5418,6 @@ export const groupWorkItemsQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            hidden: true,
             namespace: {
               id: 'full-path-epic-id',
               fullPath: 'full-path',
@@ -5614,7 +5472,6 @@ export const groupWorkItemsQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            hidden: true,
             namespace: {
               id: 'full-path-epic-id',
               fullPath: 'full-path',
@@ -5891,7 +5748,7 @@ export const namespaceGroupsList = {
   },
 };
 
-export const createWorkItemQueryResponse = (widgets = []) => ({
+export const createWorkItemQueryResponse = {
   data: {
     workspace: {
       id: 'full-path-epic-id',
@@ -6020,7 +5877,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
           },
           {
             type: 'STATUS',
-            status: null,
             __typename: 'WorkItemWidgetStatus',
           },
           {
@@ -6102,19 +5958,14 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
             },
             __typename: 'WorkItemWidgetWeight',
           },
-          {
-            __typename: 'WorkItemWidgetStatus',
-            status: null,
-            type: 'STATUS',
-          },
-          ...widgets,
+          customFieldsWidgetResponseFactory(),
         ],
         __typename: 'WorkItem',
       },
       __typename: 'Namespace',
     },
   },
-});
+};
 
 export const mockToggleResolveDiscussionResponse = {
   data: {
@@ -6165,8 +6016,10 @@ export const mockToggleResolveDiscussionResponse = {
               userPermissions: {
                 adminNote: true,
                 awardEmoji: true,
+                readNote: true,
                 createNote: true,
                 resolveNote: true,
+                repositionNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: null,
@@ -6214,8 +6067,10 @@ export const mockToggleResolveDiscussionResponse = {
               userPermissions: {
                 adminNote: true,
                 awardEmoji: true,
+                readNote: true,
                 createNote: true,
                 resolveNote: true,
+                repositionNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: null,
@@ -6282,7 +6137,6 @@ export const mockUserPreferences = (useWorkItemsView = true) => ({
 export const mockProjectPermissionsQueryResponse = ({
   createDesign = true,
   moveDesign = true,
-  updateDesign = true,
 } = {}) => ({
   data: {
     workspace: {
@@ -6290,7 +6144,6 @@ export const mockProjectPermissionsQueryResponse = ({
       userPermissions: {
         createDesign,
         moveDesign,
-        updateDesign,
         __typename: 'ProjectPermissions',
       },
       __typename: 'Project',
@@ -6572,11 +6425,3 @@ export const errorTrackingQueryResponseWithStackTrace = getErrorTrackingQueryRes
 });
 
 export const mockRolledUpHealthStatus = [];
-
-export const workItemParentQueryResponse = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Group/1',
-    },
-  },
-};

@@ -7,7 +7,7 @@ describe('MRWidgetArchived', () => {
   let wrapper;
 
   beforeEach(() => {
-    wrapper = shallowMount(archivedComponent);
+    wrapper = shallowMount(archivedComponent, { propsData: { mr: {} } });
   });
 
   it('renders error icon', () => {
