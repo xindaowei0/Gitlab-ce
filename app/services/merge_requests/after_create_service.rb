@@ -5,6 +5,7 @@ module MergeRequests
     include Gitlab::Utils::StrongMemoize
 
     def execute(merge_request)
+      # tgao -4
       merge_request.ensure_merge_request_diff
 
       prepare_for_mergeability(merge_request)
@@ -28,6 +29,7 @@ module MergeRequests
     end
 
     def prepare_merge_request(merge_request)
+      # tgao -3
       event_service.open_mr(merge_request, current_user)
 
       merge_request_activity_counter.track_create_mr_action(user: current_user, merge_request: merge_request)

@@ -51,12 +51,17 @@ describe('Test report extension', () => {
   const findAllExtensionListItems = () => wrapper.findAllByTestId('extension-list-item');
   const findModal = () => wrapper.findComponent(TestCaseDetails);
 
-  const createComponent = (props) => {
+  const createComponent = (props, flagState = false) => {
     wrapper = mountExtended(testReportExtension, {
       propsData: {
         mr: {
           ...defaultProps,
           ...props,
+        },
+      },
+      provide: {
+        glFeatures: {
+          mrShowReportsImmediately: flagState,
         },
       },
     });
@@ -106,10 +111,10 @@ describe('Test report extension', () => {
         expect(wrapper.text()).toContain('Test summary results are being parsed');
       });
 
-      describe('with in progress pipeline', () => {
+      describe('with feature flag mrShowReportsImmediately enabled', () => {
         beforeEach(async () => {
           mockApi(HTTP_STATUS_OK, recentFailures);
-          createComponent({ isPipelineActive: true });
+          createComponent({ isPipelineActive: true }, true);
 
           await waitForPromises();
         });

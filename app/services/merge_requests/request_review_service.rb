@@ -3,6 +3,7 @@
 module MergeRequests
   class RequestReviewService < MergeRequests::BaseService
     def execute(merge_request, user)
+      debugger
       return error("Invalid permissions") unless can?(current_user, :update_merge_request, merge_request)
 
       reviewer = merge_request.find_reviewer(user)
@@ -21,6 +22,7 @@ module MergeRequests
 
         user.invalidate_merge_request_cache_counts if user.merge_request_dashboard_enabled?
         current_user.invalidate_merge_request_cache_counts if current_user.merge_request_dashboard_enabled?
+        # tgao
         request_duo_code_review(merge_request) if user == ::Users::Internal.duo_code_review_bot
 
         success

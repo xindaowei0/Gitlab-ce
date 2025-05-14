@@ -23,6 +23,7 @@ module MergeRequests
     def after_create(issuable)
       current_user_id = current_user.id
 
+      # tgao -6
       issuable.run_after_commit do
         # Add new items to MergeRequests::AfterCreateService if they can
         # be performed in Sidekiq

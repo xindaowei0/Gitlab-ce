@@ -8,6 +8,7 @@ module Notes
     def execute(
       skip_capture_diff_note_position: false, skip_merge_status_trigger: false, executing_user: nil,
       importing: false)
+      debugger
       note = build_note(executing_user)
 
       # n+1: https://gitlab.com/gitlab-org/gitlab-foss/issues/37440
