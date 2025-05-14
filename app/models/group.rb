@@ -688,21 +688,23 @@ class Group < Namespace
   # Excludes non-direct owners for top-level group
   # Excludes project_bots
   def member_owners_excluding_project_bots
-    members_from_hiearchy = if root?
-                              members.non_minimal_access.without_invites_and_requests
-                            else
-                              members_with_parents(only_active_users: false)
-                            end
+    strong_memoize(:member_owners_excluding_project_bots) do
+      members_from_hiearchy = if root?
+                                members.non_minimal_access.without_invites_and_requests
+                              else
+                                members_with_parents(only_active_users: false)
+                              end
 
-    owners = []
+      owners = []
 
-    members_from_hiearchy.all_owners.non_invite.each_batch do |relation|
-      owners += relation.preload(:user, :source).load.reject do |member|
-        member.user.nil? || member.user.project_bot?
+      members_from_hiearchy.all_owners.non_invite.each_batch do |relation|
+        owners += relation.preload(:user, :source).load.reject do |member|
+          member.user.nil? || member.user.project_bot?
+        end
       end
-    end
 
-    owners
+      owners
+    end
   end
 
   def ldap_synced?
