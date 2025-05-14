@@ -54,8 +54,6 @@ module PackagesHelper
 
   def track_package_event(event_name, scope, **args)
     ::Packages::CreateEventService.new(args[:project], current_user, event_name: event_name, scope: scope).execute
-    category = args.delete(:category) || self.class.name
-    ::Gitlab::Tracking.event(category, event_name.to_s, **args)
   end
 
   def show_cleanup_policy_link(project)
