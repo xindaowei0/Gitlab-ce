@@ -10,6 +10,9 @@ import memberGroupsQuery from './graphql/queries/member_groups.query.graphql';
 
 const baseTab = {
   formatter: formatGroups,
+  queryErrorMessage: __(
+    'An error occurred loading the groups. Please refresh the page to try again.',
+  ),
 };
 
 export const MEMBER_TAB = {

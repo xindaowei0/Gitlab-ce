@@ -26,6 +26,9 @@ const baseTab = {
     type: TYPES.filter,
   },
   formatter: formatProjects,
+  queryErrorMessage: __(
+    'An error occurred loading the projects. Please refresh the page to try again.',
+  ),
 };
 
 export const CONTRIBUTED_TAB = {

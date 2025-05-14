@@ -196,6 +196,26 @@ describe('TabView', () => {
     },
   );
 
+  describe('when queryErrorMessage is not defined', () => {
+    const error = new Error();
+
+    beforeEach(async () => {
+      createComponent({
+        handlers: [[CONTRIBUTED_TAB.query, jest.fn().mockRejectedValue(error)]],
+        propsData: { tab: { ...CONTRIBUTED_TAB, queryErrorMessage: undefined } },
+      });
+      await waitForPromises();
+    });
+
+    it('displays error alert with fallback message', () => {
+      expect(createAlert).toHaveBeenCalledWith({
+        message: 'An error occurred, please try again.',
+        error,
+        captureError: true,
+      });
+    });
+  });
+
   describe('when tab.listComponent is NestedGroupsProjectsList', () => {
     beforeEach(() => {
       mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
@@ -286,8 +306,7 @@ describe('TabView', () => {
 
         it('displays error alert', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message:
-              'An error occurred loading the projects. Please refresh the page to try again.',
+            message: 'An error occurred loading the groups. Please refresh the page to try again.',
             error: new Error('Network Error'),
             captureError: true,
           });
