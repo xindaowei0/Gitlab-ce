@@ -15,6 +15,8 @@ import PipelineNewForm from '~/ci/pipeline_new/components/pipeline_new_form.vue'
 import PipelineVariablesForm from '~/ci/pipeline_new/components/pipeline_variables_form.vue';
 import pipelineCreateMutation from '~/ci/pipeline_new/graphql/mutations/create_pipeline.mutation.graphql';
 import RefsDropdown from '~/ci/pipeline_new/components/refs_dropdown.vue';
+import { mockPipelineVariablesPermissions } from 'jest/ci/job_details/mock_data';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { mockProjectId, mockPipelineConfigButtonText } from '../mock_data';
 
 Vue.directive('safe-html', {
@@ -37,6 +39,7 @@ const defaultProps = {
   refParam: 'main',
   settingsLink: '',
   maxWarnings: 25,
+  isMaintainer: true,
 };
 
 const defaultProvide = {
@@ -47,7 +50,6 @@ const defaultProvide = {
   pipelinesPath: '/root/project/-/pipelines',
   projectPath: '/root/project/-/pipelines/config_variables',
   userRole: 'Maintainer',
-  canSetPipelineVariables: true,
 };
 
 describe('Pipeline New Form', () => {
@@ -85,6 +87,8 @@ describe('Pipeline New Form', () => {
     provide = {},
     mountFn = shallowMountExtended,
     stubs = {},
+    ciInputsForPipelines = false,
+    pipelineVariablesPermissionsMixin = mockPipelineVariablesPermissions(true),
   } = {}) => {
     const handlers = [[pipelineCreateMutation, pipelineCreateMutationHandler]];
     mockApollo = createMockApollo(handlers);
@@ -93,12 +97,16 @@ describe('Pipeline New Form', () => {
       provide: {
         ...defaultProvide,
         ...provide,
+        glFeatures: {
+          ciInputsForPipelines,
+        },
       },
       propsData: {
         ...defaultProps,
         ...props,
       },
       stubs,
+      mixins: [glFeatureFlagMixin(), pipelineVariablesPermissionsMixin],
     });
 
     await waitForPromises();
@@ -115,31 +123,57 @@ describe('Pipeline New Form', () => {
     mock.restore();
   });
 
-  describe('Inputs form', () => {
-    beforeEach(async () => {
+  describe('Feature flag', () => {
+    beforeEach(() => {
       pipelineCreateMutationHandler.mockResolvedValue(mockPipelineCreateMutationResponse);
-      createComponentWithApollo();
-      await waitForPromises();
     });
+    describe('when the ciInputsForPipelines flag is disabled', () => {
+      beforeEach(async () => {
+        createComponentWithApollo();
+        await waitForPromises();
+      });
 
-    it('displays the pipeline inputs form component with emitModifiedOnly set to true', () => {
-      expect(findPipelineInputsForm().exists()).toBe(true);
-      expect(findPipelineInputsForm().props()).toMatchObject({
-        queryRef: `refs/heads/${defaultProps.refParam}`,
-        emitModifiedOnly: true,
+      it('does not display the pipeline inputs form component', () => {
+        expect(findPipelineInputsForm().exists()).toBe(false);
+      });
+
+      it('does not include inputs in the mutation variables', async () => {
+        await submitForm();
+
+        expect(pipelineCreateMutationHandler).toHaveBeenCalledWith({
+          input: {
+            ref: 'main',
+            projectPath: defaultProvide.projectPath,
+            variables: [],
+          },
+        });
       });
     });
 
-    it('includes inputs in the mutation variables', async () => {
-      await submitForm();
+    describe('when the ciInputsForPipelines flag is enabled', () => {
+      beforeEach(async () => {
+        createComponentWithApollo({ ciInputsForPipelines: true });
+        await waitForPromises();
+      });
 
-      expect(pipelineCreateMutationHandler).toHaveBeenCalledWith({
-        input: {
-          ref: 'main',
-          projectPath: defaultProvide.projectPath,
-          inputs: [],
-          variables: [],
-        },
+      it('displays the pipeline inputs form component', () => {
+        expect(findPipelineInputsForm().exists()).toBe(true);
+        expect(findPipelineInputsForm().props()).toMatchObject({
+          queryRef: `refs/heads/${defaultProps.refParam}`,
+        });
+      });
+
+      it('includes inputs in the mutation variables', async () => {
+        await submitForm();
+
+        expect(pipelineCreateMutationHandler).toHaveBeenCalledWith({
+          input: {
+            ref: 'main',
+            projectPath: defaultProvide.projectPath,
+            inputs: [],
+            variables: [],
+          },
+        });
       });
     });
   });
@@ -161,7 +195,7 @@ describe('Pipeline New Form', () => {
 
   describe('Pipeline inputs form', () => {
     beforeEach(async () => {
-      await createComponentWithApollo();
+      await createComponentWithApollo({ ciInputsForPipelines: true });
     });
 
     it('updates inputs when inputs-updated event is emitted', async () => {
@@ -199,7 +233,6 @@ describe('Pipeline New Form', () => {
           input: {
             ref: 'main',
             projectPath: defaultProvide.projectPath,
-            inputs: [],
             variables,
           },
         });
@@ -228,7 +261,7 @@ describe('Pipeline New Form', () => {
       beforeEach(async () => {
         pipelineCreateMutationHandler.mockResolvedValue(mockPipelineCreateMutationResponse);
         await createComponentWithApollo({
-          provide: { canSetPipelineVariables: false },
+          pipelineVariablesPermissionsMixin: mockPipelineVariablesPermissions(false),
         });
       });
 
@@ -273,7 +306,6 @@ describe('Pipeline New Form', () => {
         input: {
           ref: 'main',
           projectPath: defaultProvide.projectPath,
-          inputs: [],
           variables: [],
         },
       });

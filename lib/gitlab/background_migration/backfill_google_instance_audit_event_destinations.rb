@@ -5,7 +5,9 @@ module Gitlab
     class BackfillGoogleInstanceAuditEventDestinations < BatchedMigrationJob
       feature_category :audit_events
 
-      def perform; end
+      def perform
+        # no-op, EE only migration
+      end
     end
   end
 end
