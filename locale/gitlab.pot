@@ -17010,6 +17010,9 @@ msgstr ""
 msgid "Consistency guarantee method"
 msgstr ""
 
+msgid "Contact Sales to get started."
+msgstr ""
+
 msgid "Contact sales"
 msgstr ""
 
@@ -23242,7 +23245,7 @@ msgstr ""
 msgid "DuoCoreTrialDiscover|Native AI Benefits in Premium"
 msgstr ""
 
-msgid "DuoCoreTrialDiscover|New customers can now get access to GitLab Premium with Duo at a discount. Contact Sales to get started."
+msgid "DuoCoreTrialDiscover|New customers can get access to GitLab Premium with Duo "
 msgstr ""
 
 msgid "DuoCoreTrialDiscover|Prevent pipeline conflicts with merge trains and push rules, store build outputs with Artifact Registry, and reuse working templates across teams."
@@ -29749,9 +29752,6 @@ msgid "Group membership expiration date changed"
 msgstr ""
 
 msgid "Group membership expiration date removed"
-msgstr ""
-
-msgid "Group merge requests by workflow or by your role ('Reviews and Your Merge Requests'), and manage label visibility."
 msgstr ""
 
 msgid "Group milestone"
@@ -41728,9 +41728,6 @@ msgid "Number of files touched"
 msgstr ""
 
 msgid "Number of namespaces per indexing rollout"
-msgstr ""
-
-msgid "Number of parallel processes per indexing task"
 msgstr ""
 
 msgid "Number of references exceeds the limit. Please provide no more than %{refs_limit} references at the same time."
@@ -55379,9 +55376,6 @@ msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} approver actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} pipeline execution schedules"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} rule schedules"
@@ -73425,7 +73419,7 @@ msgstr ""
 msgid "pending comment"
 msgstr ""
 
-msgid "per user/month"
+msgid "per user/month."
 msgstr ""
 
 msgid "personal access token"
