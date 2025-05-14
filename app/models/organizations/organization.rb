@@ -33,6 +33,7 @@ module Organizations
 
     has_many :organization_users, inverse_of: :organization
     has_many :organization_user_aliases, inverse_of: :organization
+    has_many :user_details
     # if considering disable_joins on the below see:
     # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140343#note_1705047949
     has_many :users, through: :organization_users, inverse_of: :organizations

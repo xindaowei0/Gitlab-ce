@@ -5,6 +5,7 @@ class UserDetail < ApplicationRecord
 
   belongs_to :user
   belongs_to :bot_namespace, class_name: 'Namespace', optional: true, inverse_of: :bot_user_details
+  belongs_to :organization, class_name: 'Organizations::Organization', optional: true
 
   validates :pronouns, length: { maximum: 50 }
   validates :pronunciation, length: { maximum: 255 }
@@ -67,6 +68,8 @@ class UserDetail < ApplicationRecord
   before_validation :sanitize_attrs
   before_save :prevent_nil_fields
 
+  scope :for_organization, ->(organization) { where(organization: organization) }
+
   def sanitize_attrs
     %i[bluesky discord linkedin mastodon orcid skype twitter website_url].each do |attr|
       value = self[attr]
@@ -75,6 +78,23 @@ class UserDetail < ApplicationRecord
     %i[location organization].each do |attr|
       value = self[attr]
       self[attr] = Sanitize.clean(value).gsub('&amp;', '&') if value.present?
+    end
+  end
+
+  def organization=(val)
+    case val
+    when Organizations::Organization
+      write_attribute(:organization_id, val.id)
+    when Numeric
+      write_attribute(:organization_id, val)
+    when String
+      if val.match?(/\A[0-9]+\z/)
+        write_attribute(:organization_id, val)
+      else
+        write_attribute(:organization, val)
+      end
+    else
+      raise ArgumentError, "Invalid value #{val} for UserDetail#organization"
     end
   end
 
@@ -87,11 +107,19 @@ class UserDetail < ApplicationRecord
     self.linkedin = '' if linkedin.nil?
     self.location = '' if location.nil?
     self.mastodon = '' if mastodon.nil?
-    self.organization = '' if organization.nil?
+    self.organization_field = '' if organization_field.nil?
     self.orcid = '' if orcid.nil?
     self.skype = '' if skype.nil?
     self.twitter = '' if twitter.nil?
     self.website_url = '' if website_url.nil?
+  end
+
+  def organization_field
+    read_attribute(:organization)
+  end
+
+  def organization_field=(val)
+    write_attribute(:organization, val)
   end
 
   def bot_namespace_user_type

@@ -300,13 +300,13 @@ class User < ApplicationRecord
 
   has_one :status, class_name: 'UserStatus'
   has_one :user_preference
-  has_one :user_detail
   has_one :user_highest_role
   has_one :credit_card_validation, class_name: '::Users::CreditCardValidation'
   has_one :phone_number_validation, class_name: '::Users::PhoneNumberValidation'
   has_one :atlassian_identity, class_name: 'Atlassian::Identity'
   has_one :banned_user, class_name: '::Users::BannedUser'
 
+  has_many :user_details
   has_many :reviews, foreign_key: :author_id, inverse_of: :author
 
   has_many :timelogs
@@ -489,7 +489,7 @@ class User < ApplicationRecord
   delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
 
   accepts_nested_attributes_for :user_preference, update_only: true
-  accepts_nested_attributes_for :user_detail, update_only: true
+  accepts_nested_attributes_for :user_details, update_only: true
   accepts_nested_attributes_for :credit_card_validation, update_only: true, allow_destroy: true
   accepts_nested_attributes_for :organization_users, update_only: true
 
@@ -704,11 +704,11 @@ class User < ApplicationRecord
     .includes(:projects)
   end
 
-  scope :left_join_user_detail, -> { left_joins(:user_detail) }
-  scope :preload_user_detail, -> { preload(:user_detail) }
+  scope :left_join_user_detail, -> { left_joins(:user_details) }
+  scope :preload_user_detail, -> { preload(:user_details) }
 
   scope :by_bot_namespace_ids, ->(namespace_ids) do
-    project_bot.joins(:user_detail).where(user_detail: { bot_namespace_id: namespace_ids })
+    project_bot.joins(:user_details).where(user_details: { bot_namespace_id: namespace_ids })
   end
 
   def self.supported_keyset_orderings
@@ -1152,7 +1152,18 @@ class User < ApplicationRecord
     # have delegated user_detail attributes added by classes that inherit this class and add
     # to the user attributes hash.
     # Therefore, we need to check for presence of an existing built user_detail here.
-    user_detail || build_user_detail
+    user_detail || @temp_user_detail = user_details.build
+  end
+
+  def user_detail(organization: nil)
+    return @temp_user_detail if @temp_user_detail && organization.nil?
+
+    organization ||= Organizations::Organization.first
+    user_details.for_organization(organization).first
+  end
+
+  def user_detail=(new_user_detail)
+    self.user_details << new_user_detail
   end
 
   def to_reference(_from = nil, target_container: nil, full: nil)
