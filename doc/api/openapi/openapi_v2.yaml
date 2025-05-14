@@ -62156,6 +62156,10 @@ definitions:
         type: integer
         format: int32
         description: Size in bytes of all packfiles with the .keep extension.
+      packfile_count:
+        type: integer
+        format: int32
+        description: Number of packfiles.
   API_Entities_Contributor:
     type: object
     properties:

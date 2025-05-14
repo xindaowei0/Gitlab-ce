@@ -818,6 +818,10 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
           expect(response).to have_gitlab_http_status(:success)
           expect(json_response['size']).to be_present
           expect(json_response['objects']).to be_present
+          expect(json_response['objects']['size']).to be_present
+          expect(json_response['objects']['recent_size']).to be_present
+          expect(json_response['objects']['stale_size']).to be_present
+          expect(json_response['objects']['keep_size']).to be_present
           expect(json_response['references']).to be_present
           expect(Time.parse(json_response['updated_at'])).to be_between(t_start, t_end)
         end

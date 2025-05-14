@@ -570,7 +570,8 @@ Example response:
     "size": 39651458,
     "recent_size": 39461265,
     "stale_size": 190193,
-    "keep_size": 0
+    "keep_size": 0,
+    "packfile_count": 10
   },
   "updated_at": "2025-02-26T03:42:13.015Z"
 }

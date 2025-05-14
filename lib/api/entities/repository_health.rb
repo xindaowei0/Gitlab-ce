@@ -25,6 +25,8 @@ module API
                            desc: 'Size in bytes of all stale objects in the repository. Stale objects are those which are unreachable and may be deleted during housekeeping.' }
         expose :keep_size,
           documentation: { type: 'integer', desc: 'Size in bytes of all packfiles with the .keep extension.' }
+        expose :packfile_count,
+          documentation: { type: 'integer', desc: 'Number of packfiles.' }
       end
 
       expose :size, documentation: { type: 'integer', desc: 'Repository size in bytes.' }
