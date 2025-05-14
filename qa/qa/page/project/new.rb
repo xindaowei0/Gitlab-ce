@@ -50,7 +50,7 @@ module QA
           return if find_element('select-namespace-dropdown').text.end_with?(namespace)
 
           click_element 'select-namespace-dropdown'
-          fill_element '.gl-listbox-search-input', namespace
+          find('.gl-listbox-search-input').set(namespace, rapid: false)
           select_item(namespace, css: '.gl-new-dropdown-item')
         end
 
