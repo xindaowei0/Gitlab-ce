@@ -51,8 +51,7 @@
 
 .rd-hunk-header {
   position: relative;
-  // overlap line numbers
-  z-index: 2;
+  z-index: constants.$diff-file-hunk-header-z-index;
   // this is used when a hunk header doesn't have any text, only expand buttons
   min-height: calc(1em * $code-line-height);
   background-color: var(--code-diff-hunk-header-background-color, $gray-50);
@@ -82,7 +81,7 @@
 }
 
 .rd-hunk-header-parallel,
-.rd-hunk-lines-parallel, {
+.rd-hunk-lines-parallel {
   grid-template-columns: 50px 1fr 50px 1fr;
 }
 
@@ -129,6 +128,23 @@
   padding: 0 10px 0 5px;
   text-align: right;
   background-color: var(--code-line-nubmer-background-color, $white);
+  scroll-margin-top: var(--rd-diff-file-header-height);
+  z-index: constants.$diff-file-line-number-z-index;
+}
+
+.rd-hunk-lines:has(.rd-line-number:target) {
+  --rd-disable-border-colors: 1;
+  position: relative;
+  background-color: var(--code-highlighted-line-background-color);
+  outline: 1px solid var(--code-highlighted-line-border-color);
+  z-index: constants.$diff-file-highlighted-line-number-z-index;
+}
+
+.rd-hunk-lines:has(.rd-line-number:target) .rd-line-number,
+.rd-hunk-lines:has(.rd-line-number:target) .rd-line-content {
+  // handle empty cells
+  --code-line-nubmer-background-color: var(--code-highlighted-line-background-color);
+  --rd-line-background-color: var(--code-highlighted-line-background-color);
 }
 
 // Do not use nesting here to allow quick jump to code based on the selector
