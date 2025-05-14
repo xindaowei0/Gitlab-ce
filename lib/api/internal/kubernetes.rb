@@ -86,7 +86,7 @@ module API
           desc 'Authorize a proxy user request'
           params do
             requires :agent_id, type: Integer, desc: 'ID of the agent accessed'
-            requires :access_type, type: String, values: %w[session_cookie personal_access_token], desc: 'The type of access key being verified.'
+            requires :access_type, type: String, values: %w[session_cookie personal_access_token oauth_access_token], desc: 'The type of access key being verified.'
             requires :access_key, type: String, desc: 'The authentication secret for the given access type.'
             given access_type: ->(val) { val == 'session_cookie' } do
               requires :csrf_token, type: String, allow_blank: false, desc: 'CSRF token that must be checked when access_type is "session_cookie", to ensure the request originates from a GitLab browsing session.'
@@ -94,10 +94,13 @@ module API
           end
           post '/', feature_category: :deployment_management do
             # Load user
-            user = if params[:access_type] == 'session_cookie'
+            user = case params[:access_type]
+                   when 'session_cookie'
                      retrieve_user_from_session_cookie
-                   elsif params[:access_type] == 'personal_access_token'
+                   when 'personal_access_token'
                      retrieve_user_from_personal_access_token
+                   when 'oauth_access_token'
+                     retrieve_user_from_oauth_access_token
                    end
 
             bad_request!('Unable to get user from request data') if user.nil?

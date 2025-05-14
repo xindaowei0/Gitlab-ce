@@ -144,6 +144,17 @@ module API
           access_token.user || raise(UnauthorizedError)
         end
 
+        def retrieve_user_from_oauth_access_token
+          return unless params[:access_key].present?
+
+          oat = OauthAccessToken.by_token(params[:access_key])
+          return unless oat.present?
+
+          validate_and_save_access_token!(scopes: [Gitlab::Auth::AI_WORKFLOW])
+
+          oat.user || raise(UnauthorizedError)
+        end
+
         def access_token
           return unless params[:access_key].present?
 
