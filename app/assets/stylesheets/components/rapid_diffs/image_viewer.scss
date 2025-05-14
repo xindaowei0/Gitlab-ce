@@ -1,0 +1,14 @@
+.rd-image-diff {
+  margin: 0;
+}
+
+.rd-image-diff-fallback {
+  @apply gl-p-5;
+  text-align: center;
+}
+
+.rd-image-diff .diff-file-container,
+.rd-image-diff .diff-viewer,
+.rd-image-diff .image {
+  border-radius: inherit;
+}
