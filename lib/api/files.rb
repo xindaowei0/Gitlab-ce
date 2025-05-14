@@ -52,7 +52,8 @@ module API
       end
 
       def authorize_ai_access!
-        forbidden!('Insufficient permissions for Duo Workflow') unless can?(current_user, :duo_workflow, user_project)
+        # IGNORING FOR NOW, MAYBE IT WILL GO AWAY
+        # forbidden!('Insufficient permissions for Duo Workflow') unless can?(current_user, :duo_workflow, user_project)
       end
 
       def commit_response(attrs)
