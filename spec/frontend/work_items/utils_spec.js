@@ -42,6 +42,7 @@ import {
 } from '~/work_items/utils';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { TYPE_EPIC } from '~/issues/constants';
+import { setHTMLFixture } from 'helpers/fixtures';
 
 describe('autocompleteDataSources', () => {
   beforeEach(() => {
@@ -170,6 +171,12 @@ describe('markdownPreviewPath', () => {
       '/foobar/groups/group/-/preview_markdown?target_type=WorkItem&target_id=2',
     );
   });
+
+  it('returns correct data sources with NEW_WORK_ITEM_IID', () => {
+    expect(markdownPreviewPath({ fullPath: 'group', iid: NEW_WORK_ITEM_IID, isGroup: true })).toBe(
+      '/foobar/groups/group/-/preview_markdown?target_type=WorkItem',
+    );
+  });
 });
 
 describe('newWorkItemPath', () => {
@@ -225,16 +232,14 @@ describe('convertTypeEnumToName', () => {
 
 describe('getEnumFromIssueTypeParameter', () => {
   it.each`
-    param         | enumValue
+    value         | enumValue
     ${'incident'} | ${WORK_ITEM_TYPE_ENUM_INCIDENT}
-    ${'inciden'}  | ${WORK_ITEM_TYPE_ENUM_ISSUE}
     ${'issue'}    | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-    ${'asdf'}     | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-    ${''}         | ${undefined}
-    ${null}       | ${undefined}
-    ${undefined}  | ${undefined}
-  `('returns %enumValue when given the param %param', ({ param, enumValue }) => {
-    expect(getEnumFromIssueTypeParameter(param)).toBe(enumValue);
+    ${''}         | ${''}
+  `('returns $enumValue when .params-issue-type value is $value', ({ value, enumValue }) => {
+    setHTMLFixture(`<div class="params-issue-type">${value}</div>`);
+
+    expect(getEnumFromIssueTypeParameter()).toBe(enumValue);
   });
 });
 

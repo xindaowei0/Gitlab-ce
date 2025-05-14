@@ -23,9 +23,7 @@ function getRoutes() {
       component: CreateWorkItem,
       props: ({ params, query }) => ({
         workItemTypeEnum:
-          query.type ||
-          getEnumFromIssueTypeParameter(query['issue[issue_type]']) ||
-          WORK_ITEM_BASE_ROUTE_MAP[params.type],
+          query.type || getEnumFromIssueTypeParameter() || WORK_ITEM_BASE_ROUTE_MAP[params.type],
       }),
     },
     {
