@@ -21,27 +21,33 @@ export default {
   props: {
     linkedWorkItems: {
       type: Array,
-      required: true,
+      required: false,
+      default: () => [],
     },
     title: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     target: {
       type: String,
       required: true,
+      default: '',
     },
     workItemFullPath: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     workItemType: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     workItemWebUrl: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     loading: {
       type: Boolean,
