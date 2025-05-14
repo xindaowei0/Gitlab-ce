@@ -6,7 +6,7 @@ query getBlobSearchQuery(
   $chunkCount: Int
   $regex: Boolean
   $includeArchived: Boolean
-  $excludeForks: Boolean
+  $includeForked: Boolean
 ) {
   blobSearch(
     search: $search
@@ -16,7 +16,7 @@ query getBlobSearchQuery(
     chunkCount: $chunkCount
     regex: $regex
     includeArchived: $includeArchived
-    excludeForks: $excludeForks
+    includeForked: $includeForked
   ) {
     fileCount
     files {

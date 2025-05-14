@@ -11408,13 +11408,10 @@ msgstr ""
 msgid "BulkImport|Migration history"
 msgstr ""
 
-msgid "BulkImport|More than six imports were attempted in one minute. Try again after a minute."
-msgstr ""
-
 msgid "BulkImport|New group"
 msgstr ""
 
-msgid "BulkImport|No additional information provided"
+msgid "BulkImport|No additional information provided."
 msgstr ""
 
 msgid "BulkImport|No groups found"
@@ -11513,7 +11510,7 @@ msgstr ""
 msgid "BulkImport|View placeholders"
 msgstr ""
 
-msgid "BulkImport|You cannot import projects with this group. To import projects, reconfigure the source GitLab instance or group. %{linkStart}Learn more%{linkEnd}."
+msgid "BulkImport|You cannot import projects with this group. To import projects, reconfigure the source GitLab instance or group. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "BulkImport|Your imported groups and projects appear here."
@@ -11532,6 +11529,9 @@ msgid "BulkImport|must belong to a project."
 msgstr ""
 
 msgid "BulkImport|must have a relative path with no HTTP protocol characters or leading or trailing forward slashes. Path segments must not start or end with a special character or contain consecutive special characters."
+msgstr ""
+
+msgid "Bulkmport|More than six imports were attempted in one minute. Try again after a minute."
 msgstr ""
 
 msgid "Bullet list"
@@ -13858,7 +13858,7 @@ msgstr ""
 msgid "ClusterAgents|Learn how to troubleshoot"
 msgstr ""
 
-msgid "ClusterAgents|Learn more about user access"
+msgid "ClusterAgents|Learn more about user access."
 msgstr ""
 
 msgid "ClusterAgents|Make sure you are using a valid token."
@@ -15134,6 +15134,9 @@ msgid "Commit|There was an error fetching the commit references. Please try agai
 msgstr ""
 
 msgid "Commit|containing commit"
+msgstr ""
+
+msgid "Community forum"
 msgstr ""
 
 msgid "Company"
@@ -16990,9 +16993,6 @@ msgid "Connection failure"
 msgstr ""
 
 msgid "Consistency guarantee method"
-msgstr ""
-
-msgid "Contact Sales to get started."
 msgstr ""
 
 msgid "Contact sales"
@@ -19399,9 +19399,6 @@ msgstr ""
 msgid "CycleAnalytics|There is no data for 'Total time' available. Adjust the current filters."
 msgstr ""
 
-msgid "CycleAnalytics|There was an error while fetching data for the stage time chart."
-msgstr ""
-
 msgid "CycleAnalytics|Time to restore service"
 msgstr ""
 
@@ -20870,6 +20867,9 @@ msgid "Delete WebAuthn device"
 msgstr ""
 
 msgid "Delete account"
+msgstr ""
+
+msgid "Delete all messages in the current conversation."
 msgstr ""
 
 msgid "Delete asset"
@@ -23179,66 +23179,6 @@ msgstr ""
 msgid "DuoCodeReview|is working on a reply"
 msgstr ""
 
-msgid "DuoCoreTrialDiscover|Accelerate learning and collaboration through AI interaction"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Advanced CI/CD"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Automate coding and delivery"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Automated compliance"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Boost productivity with smart code assistance"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Code from anywhere with remote development workflows, get meaningful feedback with Code Review, and track issues effectively with error tracking."
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Discover Premium with Duo Core"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Eliminate bottlenecks while meeting security requirements with scalable repositories, advanced branching, granular access controls, and built-in compliance."
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Free up time to focus on building great software with streamlined code reviews, automated security checks, and compliance requirements."
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Get help from your AI companion throughout development"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Get real-time guidance across the entire software development lifecycle. Generate tests, explain code, refactor efficiently, and chat directly in your IDE or web interface."
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|GitLab Premium, now with Duo – native AI Code Suggestions and Chat"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Greater developer productivity, collaboration, and quality"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Native AI Benefits in Premium"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|New customers can get access to GitLab Premium with Duo "
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Prevent pipeline conflicts with merge trains and push rules, store build outputs with Artifact Registry, and reuse working templates across teams."
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Transform your development pipeline with intelligent automation tools that handle repetitive tasks."
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Unified, secure, and collaborative code management"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Why GitLab Premium with Duo?"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Write secure code faster with AI-powered suggestions in more than 20 languages, available in your favorite IDE. Automate routine tasks and accelerate development cycles."
-msgstr ""
-
 msgid "DuoEnterpriseDiscover|AI Impact Dashboard measures the ROI of AI"
 msgstr ""
 
@@ -23498,9 +23438,6 @@ msgid "DuoProTrial|You do not have access to trial GitLab Duo"
 msgstr ""
 
 msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expire on %{exp_date}. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
-msgstr ""
-
-msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr ""
 
 msgid "Duplicate entries found for compliance controls for the requirement."
@@ -26498,9 +26435,6 @@ msgstr ""
 msgid "File added."
 msgstr ""
 
-msgid "File browser"
-msgstr ""
-
 msgid "File changed and moved."
 msgstr ""
 
@@ -26556,9 +26490,6 @@ msgid "File suppressed by a .gitattributes entry or the file's encoding is unsup
 msgstr ""
 
 msgid "File too large. Secure files must be less than %{limit} MB."
-msgstr ""
-
-msgid "File tree"
 msgstr ""
 
 msgid "File upload error."
@@ -27944,13 +27875,7 @@ msgstr ""
 msgid "GetStarted|Download the extension to access GitLab features and GitLab Duo AI capabilities to handle everyday tasks."
 msgstr ""
 
-msgid "GetStarted|There was a problem trying to end the tutorial. Please try again."
-msgstr ""
-
 msgid "GetStarted|Use GitLab Duo locally"
-msgstr ""
-
-msgid "GetStarted|You've ended the tutorial."
 msgstr ""
 
 msgid "GiB"
@@ -28112,9 +28037,6 @@ msgstr ""
 msgid "GitLab Duo Pro seats"
 msgstr ""
 
-msgid "GitLab Duo code features"
-msgstr ""
-
 msgid "GitLab Duo features"
 msgstr ""
 
@@ -28170,9 +28092,6 @@ msgid "GitLab account request rejected"
 msgstr ""
 
 msgid "GitLab commit"
-msgstr ""
-
-msgid "GitLab community forum"
 msgstr ""
 
 msgid "GitLab container registry API not supported"
@@ -28715,12 +28634,6 @@ msgstr ""
 msgid "GlobalSearch|Epics"
 msgstr ""
 
-msgid "GlobalSearch|Exclude forks"
-msgstr ""
-
-msgid "GlobalSearch|Exclude search results from forked projects"
-msgstr ""
-
 msgid "GlobalSearch|Explore"
 msgstr ""
 
@@ -28772,7 +28685,13 @@ msgstr ""
 msgid "GlobalSearch|Include archived"
 msgstr ""
 
+msgid "GlobalSearch|Include forks"
+msgstr ""
+
 msgid "GlobalSearch|Include search results from archived projects"
+msgstr ""
+
+msgid "GlobalSearch|Include search results from forked projects"
 msgstr ""
 
 msgid "GlobalSearch|Incremental indexing queue length"
@@ -35911,12 +35830,6 @@ msgstr ""
 msgid "LearnGitLab|Assign a GitLab Duo seat to your colleagues"
 msgstr ""
 
-msgid "LearnGitLab|Code completion:"
-msgstr ""
-
-msgid "LearnGitLab|Code generation:"
-msgstr ""
-
 msgid "LearnGitLab|Complete these tasks first so you can enjoy GitLab's features to their fullest."
 msgstr ""
 
@@ -35927,9 +35840,6 @@ msgid "LearnGitLab|Configure a project"
 msgstr ""
 
 msgid "LearnGitLab|Configure your project"
-msgstr ""
-
-msgid "LearnGitLab|Context-aware suggestions:"
 msgstr ""
 
 msgid "LearnGitLab|Create a repository"
@@ -35953,28 +35863,13 @@ msgstr ""
 msgid "LearnGitLab|Enable require merge approvals"
 msgstr ""
 
-msgid "LearnGitLab|End tutorial"
-msgstr ""
-
 msgid "LearnGitLab|Enroll"
-msgstr ""
-
-msgid "LearnGitLab|Explore these resources to learn essential features and best practices."
 msgstr ""
 
 msgid "LearnGitLab|Follow these steps to get familiar with the GitLab workflow."
 msgstr ""
 
-msgid "LearnGitLab|Generates code based on a natural language code comment block. Write a comment, then press Enter to generate code based on the context of your comment, and the rest of your code."
-msgstr ""
-
-msgid "LearnGitLab|Get familiar with GitLab Duo"
-msgstr ""
-
 msgid "LearnGitLab|Get started"
-msgstr ""
-
-msgid "LearnGitLab|GitLab Duo Code Suggestions"
 msgstr ""
 
 msgid "LearnGitLab|GitLab University"
@@ -36046,19 +35941,10 @@ msgstr ""
 msgid "LearnGitLab|Submit a merge request (MR)"
 msgstr ""
 
-msgid "LearnGitLab|Suggests completions to the current line you are typing. Use it to complete one or a few lines of code."
-msgstr ""
-
-msgid "LearnGitLab|Support for multiple languages:"
-msgstr ""
-
 msgid "LearnGitLab|Try GitLab Ultimate for free"
 msgstr ""
 
 msgid "LearnGitLab|Try all GitLab features for 60 days, no credit card required."
-msgstr ""
-
-msgid "LearnGitLab|Try walkthrough"
 msgstr ""
 
 msgid "LearnGitLab|Use GitLab to deploy your application, monitor its health, and keep it secure:"
@@ -36068,12 +35954,6 @@ msgid "LearnGitLab|Use the Web IDE or upload code using your preferred method."
 msgstr ""
 
 msgid "LearnGitLab|Use the built-in editor, WebIDE, or upload code using your preferred method."
-msgstr ""
-
-msgid "LearnGitLab|Uses open files in your IDE, content before and after the cursor, filename, and extension type to provide relevant suggestions."
-msgstr ""
-
-msgid "LearnGitLab|Works with various programming languages supported by your development environment."
 msgstr ""
 
 msgid "LearnGitLab|You completed all tasks!"
@@ -51450,6 +51330,9 @@ msgstr ""
 msgid "Reset approvals on push"
 msgstr ""
 
+msgid "Reset conversation and ignore previous messages."
+msgstr ""
+
 msgid "Reset error tracking access token"
 msgstr ""
 
@@ -65079,9 +64962,6 @@ msgstr ""
 msgid "Updating…"
 msgstr ""
 
-msgid "Upgrade"
-msgstr ""
-
 msgid "Upload"
 msgstr ""
 
@@ -73229,9 +73109,6 @@ msgstr ""
 msgid "must contain only a mastodon handle."
 msgstr ""
 
-msgid "must contain only a orcid ID."
-msgstr ""
-
 msgid "must have a repository"
 msgstr ""
 
@@ -73400,9 +73277,6 @@ msgid "past due"
 msgstr ""
 
 msgid "pending comment"
-msgstr ""
-
-msgid "per user/month."
 msgstr ""
 
 msgid "personal access token"
@@ -73719,15 +73593,6 @@ msgid "supported SSH public key."
 msgstr ""
 
 msgid "tag name"
-msgstr ""
-
-msgid "target all default branches"
-msgstr ""
-
-msgid "target all protected branches"
-msgstr ""
-
-msgid "target default branch"
 msgstr ""
 
 msgid "targeting "
