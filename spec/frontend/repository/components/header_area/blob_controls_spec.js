@@ -89,7 +89,7 @@ describe('Blob controls component', () => {
     blobControlsResolver = blobControlsSuccessResolver,
     currentUserResolver = currentUserSuccessResolver,
     applicationInfoResolver = applicationInfoSuccessResolver,
-    glFeatures = { blobOverflowMenu: false },
+    glFeatures = {},
     routerOverride = {},
   } = {}) => {
     const projectPath = 'some/project';
@@ -303,9 +303,9 @@ describe('Blob controls component', () => {
     expect(findWebIdeLink().exists()).toBe(false);
   });
 
-  describe('when blobOverflowMenu feature flag is true', () => {
+  describe('Find file button', () => {
     beforeEach(async () => {
-      await createComponent({ glFeatures: { blobOverflowMenu: true } });
+      await createComponent();
     });
 
     describe('Find file button', () => {
@@ -344,7 +344,6 @@ describe('Blob controls component', () => {
         });
         await createComponent({
           blobControlsResolver: blobOverwriteResolver,
-          glFeatures: { blobOverflowMenu: true },
         });
         expect(findWebIdeLink().props('disabled')).toBe(true);
       });
@@ -356,7 +355,6 @@ describe('Blob controls component', () => {
         });
         await createComponent({
           blobControlsResolver: blobOverwriteResolver,
-          glFeatures: { blobOverflowMenu: true },
         });
 
         expect(findWebIdeLink().exists()).toBe(false);
@@ -369,7 +367,6 @@ describe('Blob controls component', () => {
         });
         await createComponent({
           blobControlsResolver: blobOverwriteResolver,
-          glFeatures: { blobOverflowMenu: true },
         });
 
         expect(findWebIdeLink().exists()).toBe(false);
@@ -422,7 +419,6 @@ describe('Blob controls component', () => {
           });
           await createComponent({
             blobControlsResolver: blobControlsForForkResolver,
-            glFeatures: { blobOverflowMenu: true },
           });
 
           findWebIdeLink().vm.$emit('edit', 'simple');
@@ -463,9 +459,6 @@ describe('Blob controls component', () => {
         await createComponent({
           props: {
             isBinary: true,
-          },
-          glFeatures: {
-            blobOverflowMenu: true,
           },
         });
 

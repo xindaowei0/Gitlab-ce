@@ -1,7 +1,6 @@
 <script>
 import DefaultActions from 'jh_else_ce/blob/components/blob_header_default_actions.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import userInfoQuery from '../queries/user_info.query.graphql';
 import applicationInfoQuery from '../queries/application_info.query.graphql';
 import BlobFilepath from './blob_header_filepath.vue';
@@ -17,7 +16,6 @@ export default {
     TableOfContents,
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
   },
-  mixins: [glFeatureFlagMixin()],
   apollo: {
     // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     currentUser: {
@@ -151,7 +149,7 @@ export default {
 <template>
   <div class="js-file-title file-title-flex-parent">
     <div class="gl-mb-3 gl-flex gl-gap-3 md:gl-mb-0">
-      <table-of-contents v-if="!glFeatures.blobOverflowMenu" class="gl-pr-2" />
+      <table-of-contents class="gl-pr-2" />
 
       <blob-filepath
         :blob="blob"
@@ -175,10 +173,9 @@ export default {
         v-on="$listeners"
       />
 
-      <table-of-contents v-if="glFeatures.blobOverflowMenu" class="gl-pr-2" />
       <slot name="ee-duo-workflow-action" data-test-id="ee-duo-workflow-action"></slot>
       <web-ide-link
-        v-if="!glFeatures.blobOverflowMenu && showWebIdeLink"
+        v-if="showWebIdeLink"
         :disabled="isUsingLfs"
         :show-edit-button="!isBinary"
         :button-variant="editButtonVariant"

@@ -19,10 +19,6 @@ RSpec.describe 'Blob button line permalinks (BlobLinePermalinkUpdater)', :js, fe
     end
 
     describe 'Click "Permalink" button' do
-      before do
-        stub_feature_flags(blob_overflow_menu: false)
-      end
-
       it 'works with no initial line number fragment hash' do
         visit_blob
 

@@ -390,12 +390,9 @@ export const PROJECT_FILES_GO_BACK = {
   overrideGlobalHotkey: true,
 };
 
-const { blobOverflowMenu } = gon.features ?? {};
 export const PROJECT_FILES_GO_TO_PERMALINK = {
   id: 'projectFiles.goToFilePermalink',
-  description: blobOverflowMenu
-    ? __('Copy file permalink')
-    : __('Go to file permalink (while viewing a file)'),
+  description: __('Copy file permalink'),
   defaultKeys: ['y'],
 };
 

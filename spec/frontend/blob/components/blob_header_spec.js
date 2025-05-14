@@ -21,7 +21,6 @@ describe('Blob Header Default Actions', () => {
 
   const defaultProvide = {
     blobHash: 'foo-bar',
-    glFeatures: { blobOverflowMenu: true },
   };
 
   const findDefaultActions = () => wrapper.findComponent(DefaultActions);
@@ -80,81 +79,7 @@ describe('Blob Header Default Actions', () => {
         expect(findWebIdeLink().exists()).toBe(false);
       });
 
-      describe('when blob_overflow_menu feature flag is false', () => {
-        it('renders the WebIdeLink component with the correct props', async () => {
-          const { ideEditPath, editBlobPath, gitpodBlobUrl, pipelineEditorPath } = Blob;
-          const showForkSuggestion = false;
-          const showWebIdeForkSuggestion = false;
-          await createComponent({
-            options: {
-              provide: {
-                glFeatures: { blobOverflowMenu: false },
-              },
-            },
-            propsData: { showForkSuggestion, showWebIdeForkSuggestion },
-          });
-
-          expect(findWebIdeLink().props()).toMatchObject({
-            showEditButton: true,
-            buttonVariant: 'confirm',
-            editUrl: editBlobPath,
-            webIdeUrl: ideEditPath,
-            needsToFork: showForkSuggestion,
-            needsToForkWithWebIde: showWebIdeForkSuggestion,
-            showPipelineEditorButton: Boolean(pipelineEditorPath),
-            pipelineEditorUrl: pipelineEditorPath,
-            gitpodUrl: gitpodBlobUrl,
-            isGitpodEnabledForInstance: applicationInfoMock.gitpodEnabled,
-            isGitpodEnabledForUser: userInfoMock.currentUser.gitpodEnabled,
-            disabled: false,
-          });
-        });
-
-        it('disables the WebIdeLink component when file is LFS', async () => {
-          await createComponent({
-            options: {
-              provide: {
-                glFeatures: { blobOverflowMenu: false },
-              },
-            },
-            propsData: { isUsingLfs: true },
-          });
-
-          expect(findWebIdeLink().props('disabled')).toBe(true);
-        });
-
-        it('passes the edit button variant down to the WebIdeLink', () => {
-          const editButtonVariant = 'danger';
-
-          createComponent({
-            options: {
-              provide: {
-                glFeatures: { blobOverflowMenu: false },
-              },
-            },
-            propsData: { editButtonVariant },
-          });
-
-          expect(findWebIdeLink().props('buttonVariant')).toBe(editButtonVariant);
-        });
-
-        it.each([[{ archived: true }], [{ editBlobPath: null }]])(
-          'does not render the WebIdeLink component when blob is archived or does not have an edit path',
-          (blobProps) => {
-            createComponent({
-              blobProps,
-              options: {
-                provide: {
-                  glFeatures: { blobOverflowMenu: false },
-                },
-              },
-            });
-
-            expect(findWebIdeLink().exists()).toBe(false);
-          },
-        );
-      });
-    });
+              });
 
     describe('default render', () => {
       it.each`

@@ -7,7 +7,6 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import getRefMixin from '~/repository/mixins/get_ref';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import initSourcegraph from '~/sourcegraph';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
@@ -59,7 +58,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [getRefMixin, glFeatureFlagMixin(), InternalEvents.mixin()],
+  mixins: [getRefMixin, InternalEvents.mixin()],
   apollo: {
     project: {
       query: blobControlsQuery,
@@ -294,10 +293,7 @@ export default {
       v-gl-tooltip.html="findFileTooltip"
       :aria-keyshortcuts="findFileShortcutKey"
       data-testid="find"
-      :class="[
-        $options.buttonClassList,
-        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
-      ]"
+      :class="$options.buttonClassList"
       @click="handleFindFile"
     >
       {{ $options.i18n.findFile }}
@@ -306,10 +302,7 @@ export default {
       v-if="showBlameButton"
       data-testid="blame"
       :href="blobInfo.blamePath"
-      :class="[
-        $options.buttonClassList,
-        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
-      ]"
+      :class="$options.buttonClassList"
       class="js-blob-blame-link"
       @click="handleBlameClick"
     >
@@ -317,7 +310,6 @@ export default {
     </gl-button>
 
     <gl-button
-      v-if="!glFeatures.blobOverflowMenu"
       v-gl-tooltip.html="permalinkTooltip"
       :aria-keyshortcuts="permalinkShortcutKey"
       data-testid="permalink"
@@ -329,7 +321,7 @@ export default {
     </gl-button>
 
     <web-ide-link
-      v-if="glFeatures.blobOverflowMenu && showWebIdeLink"
+      v-if="showWebIdeLink"
       :show-edit-button="!isBinaryFileType"
       class="!gl-m-0"
       :edit-url="blobInfo.editBlobPath"
@@ -358,7 +350,7 @@ export default {
     />
 
     <blob-overflow-menu
-      v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
+      v-if="!isLoadingRepositoryBlob"
       :project-path="projectPath"
       :is-binary-file-type="isBinaryFileType"
       :override-copy="true"
