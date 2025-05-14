@@ -452,7 +452,7 @@ deleting feature flags.
 To migrate an `ops` feature flag to an application setting:
 
 1. In application settings, create or identify an existing `JSONB` column to store the setting.
-1. Write a migration to backfill the column. Avoid using `Feature.enabled?` in the migration. Use the `feature_flag_enabled?` migration helper method.
+1. Write a migration to backfill the column. Only update the column if the feature flag is set. Avoid using `Feature.enabled?` or `Feature.disabled?` in the migration. Use the `feature_flag_state`, `feature_flag_enabled?`, or `feature_flag_disabled?` migration helper methods to check the flag state.
 1. Optional. In application settings, update the documentation for the setting.
 1. In the **Admin** area, create a setting to enable or disable the feature.
 1. Replace the feature flag everywhere with the application setting.
@@ -467,6 +467,35 @@ The changes to backfill application settings and use the settings in the code mu
 
 If frontend changes are merged in a later milestone, you should add documentation about how to update the settings
 by using the [application settings API](../../api/settings.md) or the Rails console.
+
+An example migration:
+
+```ruby
+class ApplicationSetting < MigrationRecord
+  self.table_name = 'application_settings'
+end
+
+def up
+  ApplicationSetting.reset_column_information
+
+  current_flag_state = feature_flag_state(:my_flag_name)
+
+  # only backfill if the feature flag is set to true or false
+  return if current_flag_state.nil?
+
+  ApplicationSetting.find_each do |application_setting|
+    application_setting.update!(my_setting_name: current_flag_state)
+  end
+end
+
+def down
+  ApplicationSetting.reset_column_information
+
+  ApplicationSetting.find_each do |application_setting|
+    application_setting.update!(my_setting_name: REPLACE_WITH_COLUMN_DEFAULT)
+  end
+end
+```
 
 ## Develop with a feature flag
 
