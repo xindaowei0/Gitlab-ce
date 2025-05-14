@@ -245,6 +245,36 @@ To set the number of concurrent indexing tasks:
 
 1. Select **Save changes**.
 
+## Set number of parallel process
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/539526) in GitLab 18.1.
+
+{{< /history >}}
+
+Prerequisites:
+
+- You must have administrator access to the instance.
+
+You can set the number of parallel processes per indexing task.
+
+A higher multiplier means more indexing processes could be spawn parallelly, which would
+improve indexing time at the cost of increased memory usage.
+The default value is `1.0` (one indexing process per indexing task).
+
+You can adjust this value based on the node's performance and workload.
+To set the number of concurrent indexing tasks:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Search**.
+1. Expand **Exact code search configuration**.
+1. In the **Number of parallel processes per indexing task** text box, enter a value.
+1. Select **Save changes**.
+
+For example, if the value is selected as `4`,
+there will be four goroutines processed concurrently to perform an indexing.
+
 ## Set the number of namespaces per indexing rollout
 
 {{< history >}}
