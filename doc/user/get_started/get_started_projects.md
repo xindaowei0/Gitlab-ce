@@ -3,6 +3,7 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Get started organizing work with projects
+description: New project and project templates.
 ---
 
 Projects in GitLab organize all the data for a specific development project.
