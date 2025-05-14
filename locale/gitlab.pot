@@ -21543,6 +21543,9 @@ msgstr ""
 msgid "DeployTokens|Allows read, write, and delete access to container images through the dependency proxy."
 msgstr ""
 
+msgid "DeployTokens|Allows read-only access to container images through the dependency proxy and read-only access to virtual registries."
+msgstr ""
+
 msgid "DeployTokens|Allows read-only access to container images through the dependency proxy."
 msgstr ""
 
@@ -40209,6 +40212,9 @@ msgstr ""
 msgid "New Security findings"
 msgstr ""
 
+msgid "New application"
+msgstr ""
+
 msgid "New branch"
 msgstr ""
 
@@ -46189,6 +46195,9 @@ msgstr ""
 msgid "Preferences|Customize the colors of removed and added lines in diffs."
 msgstr ""
 
+msgid "Preferences|Dark color scheme"
+msgstr ""
+
 msgid "Preferences|Default text editor"
 msgstr ""
 
@@ -46249,6 +46258,9 @@ msgstr ""
 msgid "Preferences|Layout width"
 msgstr ""
 
+msgid "Preferences|Light color scheme"
+msgstr ""
+
 msgid "Preferences|Must be a number between %{min} and %{max}"
 msgstr ""
 
@@ -46279,7 +46291,7 @@ msgstr ""
 msgid "Preferences|Surround text selection when typing quotes or brackets"
 msgstr ""
 
-msgid "Preferences|Syntax highlighting theme"
+msgid "Preferences|Syntax highlighting"
 msgstr ""
 
 msgid "Preferences|Tab width"
@@ -65202,7 +65214,7 @@ msgstr ""
 msgid "UsageQuota|Buy storage"
 msgstr ""
 
-msgid "UsageQuota|Cache for frequently-accessed Docker images and packages."
+msgid "UsageQuota|Cache for frequently-accessed Docker images and virtual registries."
 msgstr ""
 
 msgid "UsageQuota|Code packages and container images."
@@ -66836,6 +66848,11 @@ msgstr ""
 
 msgid "View all"
 msgstr ""
+
+msgid "View all (one more item)"
+msgid_plural "View all (%d more items)"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "View all activity"
 msgstr ""

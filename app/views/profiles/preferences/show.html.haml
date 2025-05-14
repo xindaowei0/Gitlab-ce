@@ -44,7 +44,7 @@
               theme.name,
               radio_options: { checked: user_theme_id == theme.id }
 
-  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Syntax highlighting theme'),
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Syntax highlighting'),
     id: 'syntax-highlighting-theme',
     options: { class: 'js-preferences-form' }) do |c|
     - c.with_description do
@@ -52,10 +52,21 @@
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'change-the-syntax-highlighting-theme'), target: '_blank', rel: 'noopener noreferrer'
     - c.with_body do
-      .syntax-theme.row
+      = f.label class: 'label-bold' do
+        = s_('Preferences|Light color scheme')
+      .gl-grid.gl-gap-3.lg:gl-grid-cols-6.md:gl-grid-cols-3.sm:gl-grid-cols-4
         - Gitlab::ColorSchemes.each do |scheme|
-          %label.col-6.col-sm-4.col-md-3.col-lg-auto.gl-mb-5
-            .preview= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview"
+          %label.gl-mb-5
+            .gl-mb-3= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview", class: 'gl-rounded-base gl-max-w-full'
+            = f.gitlab_ui_radio_component :color_scheme_id, scheme.id,
+              scheme.name,
+              radio_options: { checked: user_color_schema_id == scheme.id }
+      = f.label class: 'label-bold' do
+        = s_('Preferences|Dark color scheme')
+      .gl-grid.gl-gap-3.lg:gl-grid-cols-6.md:gl-grid-cols-3.sm:gl-grid-cols-4
+        - Gitlab::ColorSchemes.each do |scheme|
+          %label.gl-mb-5
+            .gl-mb-3= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview", class: 'gl-rounded-base gl-max-w-full'
             = f.gitlab_ui_radio_component :color_scheme_id, scheme.id,
               scheme.name,
               radio_options: { checked: user_color_schema_id == scheme.id }
