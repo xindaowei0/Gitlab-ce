@@ -14,7 +14,7 @@ module Auth
       @authentication_abilities = authentication_abilities
 
       return error('dependency proxy not enabled', 404) unless ::Gitlab.config.dependency_proxy.enabled
-      return error('access forbidden', 403) unless valid_user_actor?
+      return error('access forbidden', 403) unless has_required_abilities?
 
       { token: authorized_token.encoded }
     end
@@ -40,17 +40,6 @@ module Auth
     private
 
     attr_reader :authentication_abilities
-
-    def valid_user_actor?
-      feature_user = deploy_token&.user || current_user
-      # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
-      if Feature.enabled?(:packages_dependency_proxy_containers_scope_check, feature_user)
-        dependency_proxy_containers_scope_check
-      else
-        has_required_abilities?
-      end
-    end
 
     def dependency_proxy_containers_scope_check
       if deploy_token

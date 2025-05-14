@@ -102,15 +102,7 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       it_behaves_like 'returning a token with an encoded field', 'personal_access_token'
 
       context 'with insufficient authentication abilities' do
-        # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
-        context 'with packages_dependency_proxy_containers_scope_check disabled' do
-          before do
-            stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-          end
-
-          it_behaves_like 'returning', status: 403, message: 'access forbidden'
-        end
+        it_behaves_like 'returning', status: 403, message: 'access forbidden'
       end
 
       context 'with sufficient authentication abilities' do
@@ -138,16 +130,6 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
 
       context 'with insufficient authentication abilities' do
         it_behaves_like 'returning', status: 403, message: 'access forbidden'
-
-        # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
-        context 'packages_dependency_proxy_containers_scope_check disabled' do
-          before do
-            stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-          end
-
-          it_behaves_like 'returning', status: 403, message: 'access forbidden'
-        end
       end
 
       context 'with sufficient authentication abilities' do
