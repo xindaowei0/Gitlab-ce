@@ -29751,6 +29751,9 @@ msgstr ""
 msgid "Group membership expiration date removed"
 msgstr ""
 
+msgid "Group merge requests by workflow or by your role ('Reviews and Your Merge Requests'), and manage label visibility."
+msgstr ""
+
 msgid "Group milestone"
 msgstr ""
 
@@ -66855,7 +66858,7 @@ msgstr ""
 msgid "View all"
 msgstr ""
 
-msgid "View all (one more item)"
+msgid "View all (%d more item)"
 msgid_plural "View all (%d more items)"
 msgstr[0] ""
 msgstr[1] ""
