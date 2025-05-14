@@ -186,9 +186,14 @@ To disable diff previews for all projects in a group:
 
 - Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
 - Feature flag `pat_expiry_inherited_members_notification` [enabled by default in GitLab 17.10](https://gitlab.com/gitlab-org/gitlab/-/issues/393772).
-- Feature flag `pat_expiry_inherited_members_notification` removed in GitLab `17.11`
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of emails to inherited project and group members is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 The following group and project members receive notification emails about access tokens that are expiring soon:
 
@@ -218,11 +223,16 @@ For more information, see:
 {{< history >}}
 
 - [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) 60 day and 30 days triggers to project and group access tokens webhooks in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
-- Feature flag `pat_expiry_inherited_members_notification` removed in GitLab `17.11`
 
 {{< /history >}}
 
-GitLab sends multiple [expiry emails](settings/group_access_tokens.md#group-access-token-expiry-emails) and triggers a related [webhook](../project/integrations/webhook_events.md#project-and-group-access-token-events) before a group token expires. By default, GitLab only triggers these webhooks 7 days before the token expires. When this feature is enabled, GitLab also can trigger these webhooks 60 days and 30 days before the token expires.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
+
+GitLab sends multiple [expiry emails](../group/settings/group_access_tokens.md#group-access-token-expiry-emails) and triggers a related [webhook](../project/integrations/webhook_events.md#project-and-group-access-token-events) before a group token expires. By default, GitLab only triggers these webhooks 7 days before the token expires. When this feature is enabled, GitLab also can trigger these webhooks 60 days and 30 days before the token expires.
 
 To enable additional triggers for these webhooks:
 
@@ -248,30 +258,6 @@ To disable group mentions:
 1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Group mentions are disabled**.
-1. Select **Save changes**.
-
-## Disable user invitations to a group
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189898) in GitLab 18.0. Disabled by default.
-
-{{< /history >}}
-
-You can disable the ability for users to invite new members to sub-groups or projects in a top-level
-group. This also stops group Owners from sending invites. You must disable this setting before you
-can invite users again.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To disable user invitations:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > General**.
-1. Expand the **Permissions and group features** section.
-1. Select **Disable Group/Project members invitation**.
 1. Select **Save changes**.
 
 ## Export members as CSV
@@ -300,13 +286,13 @@ For members with `Minimal Access` in the selected group, their `Max Role` and `S
 
 - Tier: Premium, Ultimate
 - Offering: GitLab.com
+- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442718) in GitLab 17.5.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/523468) in GitLab 18.0.
 
 {{< /history >}}
 
@@ -316,12 +302,6 @@ and must be paid at the next [quarterly reconciliation](../../subscriptions/quar
 
 When you turn on restricted access, groups cannot add new billable users when there are no seats
 left in the subscription.
-
-{{< alert type="note" >}}
-
-If [user cap](#user-cap-for-groups) is enabled for a group that has pending members, when you enable restricted access all pending members are automatically removed from the group.
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -356,13 +336,6 @@ Additionally, restricted access might block the standard non-overage flows:
 - Inviting or updating existing billable users through email is blocked unexpectedly.
 
 ## User cap for groups
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
 
 {{< history >}}
 

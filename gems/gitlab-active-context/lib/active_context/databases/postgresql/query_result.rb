@@ -6,21 +6,29 @@ module ActiveContext
       class QueryResult
         include ActiveContext::Databases::Concerns::QueryResult
 
+        def initialize(pg_result)
+          @pg_result = pg_result
+        end
+
         def each
           return enum_for(:each) unless block_given?
 
-          result.each do |row|
+          pg_result.each do |row|
             yield row
           end
         end
 
         def count
-          result.ntuples
+          pg_result.ntuples
         end
 
         def clear
-          result.clear if result.respond_to?(:clear)
+          pg_result.clear if pg_result.respond_to?(:clear)
         end
+
+        private
+
+        attr_reader :pg_result
       end
     end
   end

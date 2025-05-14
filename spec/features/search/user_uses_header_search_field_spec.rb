@@ -45,7 +45,7 @@ RSpec.describe 'User uses header search field', :js, :disable_rate_limiter, feat
 
     context 'when clicking the search button' do
       before do
-        find_by_testid('super-sidebar-search-button').click
+        click_button "Search or go to…"
         wait_for_all_requests
       end
 
@@ -112,7 +112,7 @@ RSpec.describe 'User uses header search field', :js, :disable_rate_limiter, feat
       let(:scope_name) { 'all GitLab' }
     end
 
-    it 'displays search options' do
+    it 'displays search options', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/251076' do
       fill_in_search('test')
 
       expect(page).to have_selector(scoped_search_link('test'))

@@ -26,8 +26,7 @@ RSpec.shared_examples 'diffs stream tests' do
       it 'no diffs are streamed' do
         go
 
-        expect(response.body).to not_include('diff-file')
-        expect(response.body).to include('server-timings')
+        expect(response.body).to be_empty
       end
     end
   end
