@@ -23621,6 +23621,20 @@ CREATE SEQUENCE targeted_messages_id_seq
 
 ALTER SEQUENCE targeted_messages_id_seq OWNED BY targeted_messages.id;
 
+CREATE TABLE temp_sent_notifications_backfill_start_ids (
+    id bigint NOT NULL,
+    sent_notification_id_for_deletion bigint NOT NULL
+);
+
+CREATE SEQUENCE temp_sent_notifications_backfill_start_ids_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE temp_sent_notifications_backfill_start_ids_id_seq OWNED BY temp_sent_notifications_backfill_start_ids.id;
+
 CREATE TABLE term_agreements (
     id bigint NOT NULL,
     term_id bigint NOT NULL,
@@ -27880,6 +27894,8 @@ ALTER TABLE ONLY targeted_message_namespaces ALTER COLUMN id SET DEFAULT nextval
 
 ALTER TABLE ONLY targeted_messages ALTER COLUMN id SET DEFAULT nextval('targeted_messages_id_seq'::regclass);
 
+ALTER TABLE ONLY temp_sent_notifications_backfill_start_ids ALTER COLUMN id SET DEFAULT nextval('temp_sent_notifications_backfill_start_ids_id_seq'::regclass);
+
 ALTER TABLE ONLY term_agreements ALTER COLUMN id SET DEFAULT nextval('term_agreements_id_seq'::regclass);
 
 ALTER TABLE ONLY terraform_state_version_states ALTER COLUMN id SET DEFAULT nextval('terraform_state_version_states_id_seq'::regclass);
@@ -30954,6 +30970,9 @@ ALTER TABLE ONLY targeted_message_namespaces
 
 ALTER TABLE ONLY targeted_messages
     ADD CONSTRAINT targeted_messages_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY temp_sent_notifications_backfill_start_ids
+    ADD CONSTRAINT temp_sent_notifications_backfill_start_ids_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY term_agreements
     ADD CONSTRAINT term_agreements_pkey PRIMARY KEY (id);

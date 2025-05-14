@@ -1,0 +1,9 @@
+---
+table_name: temp_sent_notifications_backfill_start_ids
+classes:
+feature_categories:
+- team_planning
+description: Information describing issues, which is also used by the WorkItem class
+introduced_by_url:
+milestone: 18.1
+gitlab_schema: gitlab_main_cell

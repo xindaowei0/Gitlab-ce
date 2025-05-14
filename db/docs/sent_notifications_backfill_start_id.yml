@@ -1,0 +1,8 @@
+---
+table_name: sent_notifications_backfill_start_id
+classes: []
+feature_categories: []
+description:
+introduced_by_url:
+milestone: '18.0'
+table_size: small
