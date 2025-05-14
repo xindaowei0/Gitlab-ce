@@ -16,6 +16,24 @@ RSpec.describe Gitlab::Tracking::EventValidator, feature_category: :service_ping
     allow(event_definition).to receive(:additional_properties).and_return({ lang: { description: 'Language' } })
   end
 
+  shared_examples 'logs the exception' do
+    it 'with correct exception class' do
+      expect(Gitlab::ErrorTracking).to receive(:track_exception).with(
+        instance_of(error_class),
+        event_name: event_name,
+        additional_properties: additional_properties
+      )
+
+      validate
+    end
+
+    it 'with correct message' do
+      expect(error_class).to receive(:new).with(expected_message)
+
+      validate
+    end
+  end
+
   describe '#validate!' do
     context 'when event exists and properties are valid' do
       it 'does not raise an error' do
@@ -65,12 +83,11 @@ RSpec.describe Gitlab::Tracking::EventValidator, feature_category: :service_ping
       ].each do |invalid_property|
         context "when #{invalid_property.each_key.first} is invalid" do
           let(:kwargs) { invalid_property }
+          let(:property_name) { invalid_property.each_key.first }
+          let(:expected_message) { /#{property_name} should be an instance of #{property_name.capitalize}/ }
+          let(:error_class) { Gitlab::Tracking::EventValidator::InvalidPropertyTypeError }
 
-          it 'raises an InvalidPropertyTypeError' do
-            property_name = invalid_property.each_key.first
-            expect { validate }.to raise_error(Gitlab::Tracking::EventValidator::InvalidPropertyTypeError,
-              /#{property_name} should be an instance of #{property_name.capitalize}/)
-          end
+          it_behaves_like 'logs the exception'
         end
       end
     end
@@ -98,9 +115,10 @@ RSpec.describe Gitlab::Tracking::EventValidator, feature_category: :service_ping
     context 'when custom additional properties are not defined in event definition' do
       let(:additional_properties) { { custom_property: 'value' } }
 
-      it 'raises an InvalidPropertyError for unknown properties' do
-        expect { validate }.to raise_error(Gitlab::Tracking::EventValidator::InvalidPropertyError,
-          'Unknown additional property: custom_property for event_name: test_event')
+      it_behaves_like 'logs the exception'
+
+      it 'filters out unknown properties' do
+        expect { validate }.to change { additional_properties.keys.size }.from(1).to(0)
       end
     end
 
