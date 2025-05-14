@@ -17,6 +17,7 @@ export default {
     value: {
       type: String,
       required: true,
+      default: '',
     },
     name: {
       type: String,
@@ -32,11 +33,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    required: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -69,13 +65,6 @@ export default {
         : undefined;
     },
   },
-  watch: {
-    value(newVal) {
-      if (newVal) {
-        this.tzValue = this.initialTimezone(this.timezoneData, newVal);
-      }
-    },
-  },
   methods: {
     selectTimezone(formattedTimezone) {
       const selectedTimezone = this.timezones.find(
@@ -105,15 +94,13 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-relative">
+  <div>
     <input
       v-if="name"
       id="user_timezone"
       :name="name"
       :value="timezoneIdentifier || value"
-      :required="required"
-      tabindex="-1"
-      class="gl-sr-only gl-absolute -gl-z-1 gl-h-full gl-w-full"
+      type="hidden"
     />
     <gl-collapsible-listbox
       :header-text="headerText"
