@@ -1191,6 +1191,9 @@ msgid_plural "%{no_of_days} days"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%{noteable_type} is not supported"
+msgstr ""
+
 msgid "%{numOfSteps} steps across %{numOfFiles} files"
 msgstr ""
 
@@ -21087,6 +21090,9 @@ msgid "Deleting project '%{project_name}'. All data will be removed on %{date}."
 msgstr ""
 
 msgid "Deleting protected branches is blocked by security policies"
+msgstr ""
+
+msgid "Deletion in progress"
 msgstr ""
 
 msgid "Deletion scheduled at: %{time}"
@@ -61343,7 +61349,7 @@ msgstr ""
 msgid "The parent epic is confidential and can only contain confidential epics and issues"
 msgstr ""
 
-msgid "The parent group of this %{context} is pending deletion, so this %{context} will also be deleted on %{date}."
+msgid "The parent group of this %{container} is pending deletion, so this %{container} will also be deleted on %{date}."
 msgstr ""
 
 msgid "The password for your GitLab account on %{gitlab_url} has successfully been changed."
@@ -62189,6 +62195,9 @@ msgstr ""
 msgid "This group and its subgroups and projects are pending deletion, and will be deleted on %{date}."
 msgstr ""
 
+msgid "This group and its subgroups are currently being deleted."
+msgstr ""
+
 msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -62540,6 +62549,9 @@ msgid "This project is archived and cannot be commented on."
 msgstr ""
 
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
+msgstr ""
+
+msgid "This project is currently being deleted. Repository and other project resources are read-only."
 msgstr ""
 
 msgid "This project is licensed under the %{strong_start}%{license_name}%{strong_end}."
@@ -66855,7 +66867,7 @@ msgstr ""
 msgid "View all"
 msgstr ""
 
-msgid "View all (one more item)"
+msgid "View all (%d more item)"
 msgid_plural "View all (%d more items)"
 msgstr[0] ""
 msgstr[1] ""

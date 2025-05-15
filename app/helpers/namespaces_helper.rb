@@ -126,6 +126,72 @@ module NamespacesHelper
 
     ::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(date).strftime(format)
   end
+
+  def deletion_in_progress_or_scheduled_in_hierarchy_chain?(container)
+    return false unless container.respond_to?(:deletion_in_progress_or_scheduled_in_hierarchy_chain?)
+
+    container.deletion_in_progress_or_scheduled_in_hierarchy_chain?
+  end
+
+  def self_or_ancestors_deletion_in_progress_or_scheduled_message(container)
+    self_deletion_in_progress_message(container) || deletion_scheduled_in_hierarchy_chain_message(container)
+  end
+
+  def self_deletion_in_progress_message(container)
+    return unless container.self_deletion_in_progress?
+
+    case container.model_name.name
+    when 'Group'
+      _("This group and its subgroups are currently being deleted.")
+    when 'Project'
+      _("This project is currently being deleted. Repository and other project resources are read-only.")
+    else
+      raise "Unsupported container type: #{container.class.name}"
+    end
+  end
+
+  def deletion_scheduled_in_hierarchy_chain_message(container)
+    if container.self_deletion_scheduled?
+      self_deletion_scheduled_message(container)
+    else
+      parent_deletion_scheduled_message(container)
+    end
+  end
+
+  def self_deletion_scheduled_message(container)
+    date = permanent_deletion_date_formatted(container)
+
+    case container.model_name.name
+    when 'Group'
+      safe_format(
+        _("This group and its subgroups and projects are pending deletion, and will be deleted on %{date}."),
+        date: tag.strong(date)
+      )
+    when 'Project'
+      safe_format(
+        _(
+          "This project is pending deletion, and will be deleted on %{date}. Repository and other project " \
+            "resources are read-only."
+        ),
+        date: tag.strong(date)
+      )
+    else
+      raise "Unsupported container type: #{container.class.name}"
+    end
+  end
+
+  def parent_deletion_scheduled_message(container)
+    container_pending_deletion = container.first_scheduled_for_deletion_in_hierarchy_chain
+    date = permanent_deletion_date_formatted(container_pending_deletion)
+
+    safe_format(
+      _("The parent group of this %{container} is pending deletion, so this %{container} will also " \
+        "be deleted on %{date}."
+       ),
+      container: container.is_a?(Group) ? _('group') : _('project'),
+      date: tag.strong(date)
+    )
+  end
 end
 
 NamespacesHelper.prepend_mod_with('NamespacesHelper')
