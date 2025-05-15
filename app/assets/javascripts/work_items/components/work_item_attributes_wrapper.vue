@@ -94,7 +94,8 @@ export default {
         };
       },
       skip() {
-        return !this.workItem.iid;
+        // temporarily skip participants query if item is an Epic
+        return !this.workItem.iid || this.isEpic;
       },
       update({ workspace }) {
         if (!workspace?.workItem) return [];
@@ -146,7 +147,7 @@ export default {
     workItemStartAndDueDate() {
       return this.isWidgetPresent(WIDGET_TYPE_START_AND_DUE_DATE);
     },
-    canWorkItemRollUp() {
+    isEpic() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
     },
     workItemWeight() {
@@ -263,7 +264,7 @@ export default {
       :start-date="workItemStartAndDueDate.startDate"
       :due-date="workItemStartAndDueDate.dueDate"
       :is-fixed="workItemStartAndDueDate.isFixed"
-      :should-roll-up="canWorkItemRollUp"
+      :should-roll-up="isEpic"
       :work-item-type="workItemType"
       :work-item="workItem"
       @error="$emit('error', $event)"
