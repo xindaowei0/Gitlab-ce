@@ -1,0 +1,6 @@
+mutation SetValidityChecksEnabled($input: SetValidityChecksEnabledInput!) {
+  setValidityChecksEnabled(input: $input) {
+    validityChecksEnabled
+    errors
+  }
+}
