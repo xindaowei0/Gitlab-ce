@@ -361,5 +361,21 @@ RSpec.describe Users::CalloutsHelper, feature_category: :navigation do
         render_callout
       end
     end
+
+    context 'when license is an offline cloud license' do
+      let(:current_user) { admin }
+      let(:license) { instance_double(License, offline_cloud_license?: true) }
+
+      before do
+        stub_const('License', class_double(License, current: license))
+        allow(License).to receive(:current).and_return(license)
+        allow(admin).to receive(:can_admin_all_resources?).and_return(true)
+      end
+
+      it 'does not render the callout' do
+        expect(helper).not_to receive(:render)
+        render_callout
+      end
+    end
   end
 end

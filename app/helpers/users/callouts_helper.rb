@@ -22,6 +22,9 @@ module Users
     PRODUCT_USAGE_DATA_COLLECTION_CHANGES = 'product_usage_data_collection_changes'
 
     def render_product_usage_data_collection_changes(current_user)
+      # Do not show the product usage data banner if the license is offline
+      return if License.current&.offline_cloud_license?
+
       return unless current_user &&
         current_user.can_admin_all_resources? &&
         !user_dismissed?(PRODUCT_USAGE_DATA_COLLECTION_CHANGES)
