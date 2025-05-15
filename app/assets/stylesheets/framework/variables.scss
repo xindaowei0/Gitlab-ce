@@ -139,6 +139,7 @@ $gl-border-radius-base: 4px;
 $gl-border-radius-base-inner: $gl-border-radius-base - 1px;
 $border-radius-small: 2px;
 $border-radius-large: 8px;
+$gl-border-radius-large-inner: $border-radius-large - 1px;
 $default-icon-size: 16px;
 $btn-side-margin: $grid-size;
 $general-hover-transition-duration: 100ms;
