@@ -43,7 +43,8 @@ export default {
       :disabled="disabled"
       :title="title"
       :aria-label="title"
-      category="tertiary"
+      variant="danger"
+      category="secondary"
       icon="remove"
       @click="$emit('delete')"
     />

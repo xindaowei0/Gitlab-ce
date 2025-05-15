@@ -674,10 +674,6 @@ module Types
       null: true,
       description: 'Template used to create squash commit message in merge requests.'
 
-    field :merge_request_title_regex, GraphQL::Types::String,
-      null: true,
-      description: 'Regex used to validate the title of merge requests.'
-
     field :labels, Types::LabelType.connection_type,
       null: true,
       description: 'Labels available on this project.',
@@ -1050,7 +1046,7 @@ module Types
     def permanent_deletion_date
       return unless project.adjourned_deletion_configured?
 
-      permanent_deletion_date_formatted
+      permanent_deletion_date_formatted(Date.current)
     end
 
     private

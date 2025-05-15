@@ -17,7 +17,7 @@
       display: block;
 
       &:hover {
-        @apply gl-bg-strong;
+        background-color: var(--gray-50, $gray-50);
       }
 
       // stylelint-disable-next-line gitlab/no-gl-class

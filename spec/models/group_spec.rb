@@ -1643,30 +1643,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         it { is_expected.to match_array([subgroup, subsubgroup]) }
       end
     end
-
-    describe '.active' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.active }
-
-      it { is_expected.to include(active_group) }
-      it { is_expected.not_to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(archived_group) }
-    end
-
-    describe '.inactive' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.inactive }
-
-      it { is_expected.to include(archived_group) }
-      it { is_expected.to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(active_group) }
-    end
   end
 
   describe '.project_creation_levels_for_user' do
@@ -3058,36 +3034,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#pending_delete?' do
-    context 'when deletion_schedule is not present' do
-      it 'returns false' do
-        expect(group).not_to be_pending_delete
-      end
-    end
-
-    context 'when deletion_schedule is present' do
-      context 'when marked_for_deletion_on is from past' do
-        before do
-          create(:group_deletion_schedule, group: group, marked_for_deletion_on: 1.day.ago)
-        end
-
-        it 'returns false' do
-          expect(group).not_to be_pending_delete
-        end
-      end
-
-      context 'when marked_for_deletion_on is in future' do
-        before do
-          create(:group_deletion_schedule, group: group, marked_for_deletion_on: 2.days.from_now)
-        end
-
-        it 'returns true' do
-          expect(group).to be_pending_delete
-        end
-      end
-    end
-  end
-
   describe '#highest_group_member' do
     let(:nested_group) { create(:group, parent: group) }
     let(:nested_group_2) { create(:group, parent: nested_group) }
@@ -4432,30 +4378,5 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     subject { root_group.cluster_agents }
 
     it { is_expected.to contain_exactly(cluster_agent_for_project, cluster_agent_for_project_in_subgroup) }
-  end
-
-  describe '#active?' do
-    let_it_be(:active_group) { create(:group) }
-    let_it_be(:inactive_group) { create(:group_with_deletion_schedule) }
-
-    context 'when group is active' do
-      specify { expect(active_group.active?).to be(true) }
-    end
-
-    context 'when group is inactive' do
-      specify { expect(inactive_group.active?).to be(false) }
-    end
-
-    context 'when ancestor is active' do
-      let_it_be(:group_with_active_ancestor) { create(:group, parent: active_group) }
-
-      specify { expect(group_with_active_ancestor.active?).to be(true) }
-    end
-
-    context 'when ancestor is inactive' do
-      let_it_be(:group_with_inactive_ancestor) { create(:group, parent: inactive_group) }
-
-      specify { expect(group_with_inactive_ancestor.active?).to be(false) }
-    end
   end
 end

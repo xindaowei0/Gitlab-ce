@@ -193,9 +193,20 @@ When you access a pipeline, you can see the related jobs for that pipeline.
 
 The order of jobs in a pipeline depends on the type of pipeline graph.
 
-- For [full pipeline graphs](../pipelines/_index.md#pipeline-details), jobs are sorted alphabetically by name.
-- For [pipeline mini graphs](../pipelines/_index.md#pipeline-mini-graphs), jobs are sorted by status severity
-  with failed jobs appearing first, and then alphabetically by name.
+- For [full pipeline graphs](../pipelines/_index.md#pipeline-details), jobs are sorted by name.
+- For [pipeline mini graphs](../pipelines/_index.md#pipeline-mini-graphs), jobs are sorted by status, and then by name.
+  The job status order is:
+
+  1. failed
+  1. warning
+  1. pending
+  1. running
+  1. manual
+  1. scheduled
+  1. canceled
+  1. success
+  1. skipped
+  1. created
 
 Selecting an individual job shows you its [job log](job_logs.md), and allows you to:
 
@@ -231,24 +242,7 @@ To view the full list of jobs that ran in a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Jobs**.
 
-You can filter the list by [job name](#job-names), [job status](#available-job-statuses), and [job source](#available-job-sources).
-
-### Available job statuses
-
-CI/CD jobs can have the following statuses:
-
-- `canceled`: Job was manually canceled or automatically aborted.
-- `canceling`: Job is being canceled but `after_script` is running.
-- `created`: Job has been created but not yet processed.
-- `failed`: Job execution failed.
-- `manual`: Job requires manual action to start.
-- `pending`: Job is in the queue waiting for a runner.
-- `preparing`: Runner is preparing the execution environment.
-- `running`: Job is executing on a runner.
-- `scheduled`: Job has been scheduled but execution hasn't started.
-- `skipped`: Job was skipped due to conditions or dependencies.
-- `success`: Job completed successfully.
-- `waiting_for_resource`: Job is waiting for resources to become available.
+You can filter the list by [job status](#view-jobs-in-a-pipeline), [job name](#job-names) and [job source](#available-job-sources).
 
 ### View the source of a job
 
@@ -259,34 +253,33 @@ CI/CD jobs can have the following statuses:
 
 {{< /history >}}
 
-GitLab CI/CD jobs now include a source attribute that indicates the action that initially triggered a CI/CD job.
-Use this attribute to track how a job was initiated or filter job runs based on the specific sources.
+GitLab CI/CD jobs now include a source attribute that indicates the action that initially triggered a CI/CD job. Use this attribute to track how a job was initiated or filter job runs based on the specific sources.
 
 #### Available job sources
 
 The source attribute can have the following values:
 
-- `api`: Job initiated by a REST call to the Jobs API.
-- `chat`: Job initiated by a chat command using GitLab ChatOps.
-- `container_registry_push`: Job initiated by container registry push.
-- `duo_workflow`: Job initiated by GitLab Duo Workflow.
-- `external`: Job initiated by an event in an external repository integrated with GitLab. This does not include pull request events.
-- `external_pull_request_event`: Job initiated by a pull request event in an external repository.
-- `merge_request_event`: Job initiated by a merge request event.
-- `ondemand_dast_scan`:Job initiated by an on-demand DAST scan.
-- `ondemand_dast_validation`: Job initiated by an on-demand DAST validation.
-- `parent_pipeline`: Job initiated by a parent pipeline
-- `pipeline`: Job initiated by a user manually running a pipeline.
-- `pipeline_execution_policy`: Job initiated by a triggered pipeline execution policy.
-- `pipeline_execution_policy_schedule`: Job initiated by a scheduled pipeline execution policy.
-- `push`: Job initiated by a code push.
-- `scan_execution_policy`: Job initiated by a scan execution policy.
-- `schedule`: Job initiated by a scheduled pipeline.
-- `security_orchestration_policy`: Job initiated by a scheduled scan execution policy.
-- `trigger`: Job initiated by another job or pipeline.
-- `unknown`: Job initiated by an unknown source.
-- `web`: Job initiated by a user from the GitLab UI.
-- `webide`: Job initiated by a user from the Web IDE.
+– `api`: Job initiated by a REST call to the Jobs API.
+– `chat`: Job initiated by a chat command using GitLab ChatOps.
+– `container_registry_push`: Job initiated by container registry push.
+– `duo_workflow`: Job initiated by GitLab Duo Workflow.
+– `external`: Job initiated by an event in an external repository integrated with GitLab. This does not include pull request events.
+– `external_pull_request_event`: Job initiated by a pull request event in an external repository.
+– `merge_request_event`: Job initiated by a merge request event.
+– `ondemand_dast_scan`:Job initiated by an on-demand DAST scan.
+– `ondemand_dast_validation`: Job initiated by an on-demand DAST validation.
+– `parent_pipeline`: Job initiated by a parent pipeline
+– `pipeline`: Job initiated by a user manually running a pipeline.
+– `pipeline_execution_policy`: Job initiated by a triggered pipeline execution policy.
+– `pipeline_execution_policy_schedule`: Job initiated by a scheduled pipeline execution policy.
+– `push`: Job initiated by a code push.
+– `scan_execution_policy`: Job initiated by a scan execution policy.
+– `schedule`: Job initiated by a scheduled pipeline.
+– `security_orchestration_policy`: Job initiated by a security orchestration policy.
+– `trigger`: Job initiated by another job or pipeline.
+– `unknown` – Job initiated by an unknown source.
+– `web` – Job initiated by a user from the GitLab UI.
+– `webide` – Job initiated by a user from the Web IDE.
 
 ### Group similar jobs together in pipeline views
 

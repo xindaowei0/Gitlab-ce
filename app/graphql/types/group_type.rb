@@ -476,9 +476,9 @@ module Types
     end
 
     def permanent_deletion_date
-      return unless group.adjourned_deletion?
+      return unless group.adjourned_deletion_configured?
 
-      permanent_deletion_date_formatted
+      permanent_deletion_date_formatted(Date.current)
     end
 
     private

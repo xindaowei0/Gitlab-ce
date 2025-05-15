@@ -154,11 +154,18 @@ describe('GlobalSearchSidebarLanguageFilter', () => {
         getterSpies.currentScope = jest.fn(() => 'blobs');
         getterSpies.hasMissingProjectContext = jest.fn(() => true);
 
-        createComponent({
-          query: { scope: 'blobs' },
-          searchType: 'zoekt',
-          sidebarDirty: true,
-        });
+        createComponent(
+          {
+            query: { scope: 'blobs' },
+            searchType: 'zoekt',
+            sidebarDirty: true,
+          },
+          {
+            glFeatures: {
+              zoektMultimatchFrontend: true,
+            },
+          },
+        );
       });
 
       it('shows the button', () => {
