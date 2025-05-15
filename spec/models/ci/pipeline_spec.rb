@@ -4597,7 +4597,21 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context 'when pipeline status is running' do
         let(:pipeline) { create(:ci_pipeline, :running) }
 
-        it { expect(subject).to be_falsey }
+        context 'with mr_show_reports_immediately flag enabled' do
+          before do
+            stub_feature_flags(mr_show_reports_immediately: project)
+          end
+
+          it { expect(subject).to be_truthy }
+        end
+
+        context 'with mr_show_reports_immediately flag disabled' do
+          before do
+            stub_feature_flags(mr_show_reports_immediately: false)
+          end
+
+          it { expect(subject).to be_falsey }
+        end
       end
 
       context 'when pipeline status is success' do
@@ -4628,58 +4642,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#complete_and_has_self_or_descendant_reports?' do
-    subject(:complete_and_has_self_or_descendant_reports?) do
-      pipeline.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:test))
-    end
-
-    context 'when the pipeline has reports' do
-      let_it_be_with_reload(:pipeline) { create(:ci_pipeline, :with_test_reports, :success) }
-
-      it { is_expected.to be_truthy }
-
-      context 'when the pipeline is not complete' do
-        before do
-          pipeline.update!(status: 'running')
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when the child pipeline has reports' do
-        let_it_be(:child_pipeline) { create(:ci_pipeline, :with_test_reports, :success, child_of: pipeline) }
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'with a nested child pipeline that has reports' do
-        let_it_be(:child_pipeline) { create(:ci_pipeline, :success, child_of: pipeline) }
-        let_it_be(:nested_child_pipeline) { create(:ci_pipeline, :with_test_reports, :success, child_of: child_pipeline) }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when the pipeline does not have reports' do
-      let_it_be_with_reload(:pipeline) { create(:ci_pipeline, :success) }
-
-      it { is_expected.to be_falsey }
-
-      context 'when the child pipeline has reports' do
-        let_it_be(:child_pipeline) { create(:ci_pipeline, :with_test_reports, :success, child_of: pipeline) }
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'with a nested child pipeline that has reports' do
-        let_it_be(:child_pipeline) { create(:ci_pipeline, :success, child_of: pipeline) }
-        let_it_be(:nested_child_pipeline) { create(:ci_pipeline, :with_test_reports, :success, child_of: child_pipeline) }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-  end
-
   describe '#complete_or_manual_and_has_reports?' do
     subject(:complete_or_manual_and_has_reports?) do
       pipeline.complete_or_manual_and_has_reports?(
@@ -4693,24 +4655,38 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         create(:ci_build, :test_reports, pipeline: pipeline)
       end
 
-      it { expect(subject).to be_falsey }
+      context 'with mr_show_reports_immediately flag enabled' do
+        before do
+          stub_feature_flags(mr_show_reports_immediately: project)
+        end
 
-      context 'when pipeline status is running' do
-        let(:pipeline) { create(:ci_pipeline, :running) }
-
-        it { is_expected.to be_falsey }
+        it { expect(subject).to be_truthy }
       end
 
-      context 'when pipeline status is success' do
-        let(:pipeline) { create(:ci_pipeline, :success) }
+      context 'with mr_show_reports_immediately flag disabled' do
+        before do
+          stub_feature_flags(mr_show_reports_immediately: false)
+        end
 
-        it { is_expected.to be_truthy }
-      end
+        it { expect(subject).to be_falsey }
 
-      context 'when pipeline status is manual' do
-        let(:pipeline) { create(:ci_pipeline, :manual) }
+        context 'when pipeline status is running' do
+          let(:pipeline) { create(:ci_pipeline, :running) }
 
-        it { is_expected.to be_truthy }
+          it { is_expected.to be_falsey }
+        end
+
+        context 'when pipeline status is success' do
+          let(:pipeline) { create(:ci_pipeline, :success) }
+
+          it { is_expected.to be_truthy }
+        end
+
+        context 'when pipeline status is manual' do
+          let(:pipeline) { create(:ci_pipeline, :manual) }
+
+          it { is_expected.to be_truthy }
+        end
       end
     end
 
@@ -4800,7 +4776,21 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context 'when pipeline status is running' do
         let(:pipeline) { create(:ci_pipeline, :running) }
 
-        it { expect(subject).to be_falsey }
+        context 'with mr_show_reports_immediately flag enabled' do
+          before do
+            stub_feature_flags(mr_show_reports_immediately: project)
+          end
+
+          it { expect(subject).to be_truthy }
+        end
+
+        context 'with mr_show_reports_immediately flag disabled' do
+          before do
+            stub_feature_flags(mr_show_reports_immediately: false)
+          end
+
+          it { expect(subject).to be_falsey }
+        end
       end
 
       context 'when pipeline status is success' do

@@ -11,7 +11,6 @@ import {
   GlIcon,
 } from '@gitlab/ui';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-
 import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair, parseBoolean } from '~/lib/utils/common_utils';
@@ -26,17 +25,12 @@ import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import WorkItemDates from 'ee_else_ce/work_items/components/work_item_dates.vue';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import {
   getDisplayReference,
   getNewWorkItemAutoSaveKey,
   newWorkItemFullPath,
 } from '~/work_items/utils';
-import {
-  TYPENAME_MERGE_REQUEST,
-  TYPENAME_VULNERABILITY,
-  TYPENAME_GROUP,
-} from '~/graphql_shared/constants';
+import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_ERROR_CREATING,
   i18n,
@@ -110,7 +104,6 @@ export default {
     WorkItemCustomFields: () =>
       import('ee_component/work_items/components/work_item_custom_fields.vue'),
     WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
-    PageHeading,
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'groupPath'],
@@ -205,7 +198,7 @@ export default {
       localTitle: this.title || '',
       error: null,
       workItem: {},
-      namespace: null,
+      workItemTypes: [],
       selectedProjectFullPath: this.initialSelectedProject(),
       selectedWorkItemTypeId: null,
       loading: false,
@@ -241,7 +234,7 @@ export default {
         this.error = i18n.fetchError;
       },
     },
-    namespace: {
+    workItemTypes: {
       query() {
         return namespaceWorkItemTypesQuery;
       },
@@ -251,7 +244,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace;
+        return data.workspace?.workItemTypes?.nodes;
       },
       async result() {
         this.initialLoadingWorkItemTypes = false;
@@ -298,9 +291,6 @@ export default {
     },
   },
   computed: {
-    workItemTypes() {
-      return this.namespace?.workItemTypes?.nodes ?? [];
-    },
     newWorkItemPath() {
       return newWorkItemFullPath(this.selectedProjectFullPath, this.selectedWorkItemTypeName);
     },
@@ -542,16 +532,6 @@ export default {
     showWorkItemStatus() {
       return this.workItemStatus && this.glFeatures.workItemStatusFeatureFlag;
     },
-    isGroupWorkItem() {
-      return this.namespace?.id.includes(TYPENAME_GROUP);
-    },
-    uploadsPath() {
-      const rootPath = this.namespace?.webUrl;
-      if (!rootPath) {
-        return window.uploads_path;
-      }
-      return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
-    },
   },
   watch: {
     shouldDiscardDraft: {
@@ -594,7 +574,7 @@ export default {
       return this.fullPath || null;
     },
     handleKeydown(e) {
-      if (isMetaEnterKeyPair(e) && !this.loading) {
+      if (isMetaEnterKeyPair(e)) {
         this.createWorkItem();
       }
     },
@@ -876,7 +856,7 @@ export default {
       <gl-alert v-if="error" class="gl-mb-3" variant="danger" @dismiss="error = null">
         {{ error }}
       </gl-alert>
-      <page-heading v-if="!hideFormTitle" :heading="titleText" />
+      <h1 v-if="!hideFormTitle" class="page-title gl-text-xl gl-pb-5">{{ titleText }}</h1>
       <div class="gl-flex gl-items-center gl-gap-4">
         <gl-form-group
           v-if="showProjectSelector"
@@ -891,7 +871,7 @@ export default {
           />
         </gl-form-group>
 
-        <gl-loading-icon v-if="$apollo.queries.namespace.loading" size="lg" />
+        <gl-loading-icon v-if="$apollo.queries.workItemTypes.loading" size="lg" />
         <gl-form-group
           v-else-if="showWorkItemTypeSelect || alwaysShowWorkItemTypeSelect"
           class="gl-max-w-26 gl-flex-grow"
@@ -935,7 +915,6 @@ export default {
               :new-work-item-type="selectedWorkItemTypeName"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
-              :uploads-path="uploadsPath"
               @error="updateError = $event"
               @updateDraft="updateDraftData('description', $event)"
             />
