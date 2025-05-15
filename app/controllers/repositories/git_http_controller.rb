@@ -4,6 +4,7 @@ module Repositories
   class GitHttpController < ::Repositories::GitHttpClientController
     include WorkhorseRequest
 
+    before_action :check_show_rate_limit!, only: [:info_refs, :git_receive_pack, :git_upload_pack]
     before_action :access_check
     prepend_before_action :deny_head_requests, only: [:info_refs]
 
@@ -50,6 +51,12 @@ module Repositories
     end
 
     private
+
+    def check_show_rate_limit!
+      check_rate_limit!(:gitlab_shell_operation, scope: [user]) do
+        render plain: _('Rate limit exceeded.'), status: :too_many_requests
+      end
+    end
 
     def deny_head_requests
       head :forbidden if request.head?

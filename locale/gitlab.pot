@@ -50068,6 +50068,9 @@ msgstr ""
 msgid "Rate limit access to specified paths."
 msgstr ""
 
+msgid "Rate limit exceeded."
+msgstr ""
+
 msgid "Rate limit period (in seconds)"
 msgstr ""
 

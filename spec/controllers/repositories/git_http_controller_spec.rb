@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Repositories::GitHttpController, feature_category: :source_code_management do
+  include GitHttpHelpers
+
   let_it_be(:project) { create(:project_with_design, :public, :repository) }
   let_it_be(:personal_snippet) { create(:personal_snippet, :public, :repository) }
   let_it_be(:project_snippet) { create(:project_snippet, :public, :repository, project: project) }
@@ -234,6 +236,46 @@ RSpec.describe Repositories::GitHttpController, feature_category: :source_code_m
       post :git_upload_pack, params: params
       expect(controller).to have_received(:append_info_to_payload)
       expect(log_payload.dig(:metadata, :repository_storage)).to eq(repository_storage)
+    end
+  end
+
+  describe 'rate limit' do
+    let(:user) { project.first_owner }
+    let(:container) { project }
+    let(:repository_path) { "#{container.full_path}.git" }
+    let(:params) { { repository_path: repository_path, service: 'git-upload-pack' } }
+
+    before do
+      password = user.try(:password) || user.try(:token)
+      request.headers.merge! auth_env(user.username, password, nil)
+
+      allow(::Gitlab::ApplicationRateLimiter).to(
+        receive(:throttled?).with(:gitlab_shell_operation, scope: [user]).and_return(true)
+      )
+    end
+
+    context 'for info_refs' do
+      it 'returns a too_many_requests status' do
+        get :info_refs, params: params
+
+        expect(response).to have_gitlab_http_status(:too_many_requests)
+      end
+    end
+
+    context 'for git_upload_pack' do
+      it 'returns a too_many_requests status' do
+        get :git_upload_pack, params: params
+
+        expect(response).to have_gitlab_http_status(:too_many_requests)
+      end
+    end
+
+    context 'for git_receive_pack' do
+      it 'returns a too_many_requests status' do
+        get :git_receive_pack, params: params
+
+        expect(response).to have_gitlab_http_status(:too_many_requests)
+      end
     end
   end
 end
