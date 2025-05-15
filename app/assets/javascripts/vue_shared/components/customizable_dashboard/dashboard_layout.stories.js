@@ -39,7 +39,47 @@ const Template = (args, { argTypes }) => ({
   `,
 });
 
+const FiltersTemplate = (args, { argTypes }) => ({
+  components: { DashboardLayout },
+  props: Object.keys(argTypes),
+  template: `
+    <dashboard-layout v-bind="$props">
+      <template #filters>
+        <div class="gl-mt-3">
+          <label for="filter1">Filter 1</label>
+          <input id="filter1" type="text" />
+        </div>
+      </template>
+      <template #panel="{ panel }">
+        <div class="gl-bg-blue-50 gl-h-full">
+          {{ panel.title }}
+        </div>
+      </template>
+      <template #empty-state>
+        <p>This dashboard has no panels</p>
+      </template>
+    </dashboard-layout>
+  `,
+});
+
 export const Default = Template.bind({});
 Default.args = {
   config: { ...dashboardConfig },
+};
+
+export const WithFilters = FiltersTemplate.bind({});
+WithFilters.args = {
+  config: {
+    ...dashboardConfig,
+    panels: dashboardConfig.panels.concat({
+      id: '2',
+      title: 'Another dashboard panel',
+      gridAttributes: {
+        width: 2,
+        height: 2,
+        yPos: 0,
+        xPos: 0,
+      },
+    }),
+  },
 };
