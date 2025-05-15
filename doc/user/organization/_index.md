@@ -46,7 +46,7 @@ To view the organizations you have access to:
 
 {{< alert type="note" >}}
 
-Support for only private organizations is proposed for [cells 1.0](https://gitlab.com/groups/gitlab-org/-/epics/12383).
+In [Cells 1.0](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.0/) organizations can be only private.
 
 {{< /alert >}}
 
@@ -80,7 +80,7 @@ Support for only private organizations is proposed for [cells 1.0](https://gitla
 
 {{< alert type="note" >}}
 
-Support for only private organizations is proposed for [cells 1.0](https://gitlab.com/groups/gitlab-org/-/epics/12383).
+In [Cells 1.0](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.0/) organizations can be only private.
 
 {{< /alert >}}
 
@@ -92,8 +92,8 @@ Support for only private organizations is proposed for [cells 1.0](https://gitla
 
 {{< alert type="note" >}}
 
-Switching between organizations is not supported in cells 1.0.
-Support for switching organizations is proposed for [cells 1.5](https://gitlab.com/groups/gitlab-org/-/epics/12505).
+Switching between organizations is not supported in [Cells 1.0](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.0/),
+but is supported in [Cells 1.5](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.5/).
 
 {{< /alert >}}
 
@@ -152,3 +152,7 @@ The Organization description field supports a limited subset of [GitLab Flavored
 - [Emphasis](../markdown.md#emphasis)
 - [Links](../markdown.md#links)
 - [Superscripts / Subscripts](../markdown.md#superscripts-and-subscripts)
+
+## Related topics
+
+- [Organization design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/organization/)
