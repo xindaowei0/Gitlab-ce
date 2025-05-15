@@ -85,23 +85,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
   end
 
-  describe ".with_enabled_widget_definition" do
-    let_it_be(:issue) { create(:work_item, :issue) }
-    let_it_be(:task) { create(:work_item, :task) }
-    let_it_be(:epic) { create(:work_item, :epic) }
-
-    before do
-      # Ensure that the widget definition does not exists.
-      WorkItems::WidgetDefinition.where(widget_type: "iteration", work_item_type: epic.work_item_type).delete_all
-    end
-
-    subject(:with_enabled_widget_definition) { described_class.with_enabled_widget_definition(:iteration) }
-
-    it "returns the items with widget iteration enabled" do
-      expect(with_enabled_widget_definition).not_to include(epic)
-    end
-  end
-
   describe '#create_dates_source_from_current_dates' do
     let_it_be(:start_date) { nil }
     let_it_be(:due_date) { nil }
@@ -338,7 +321,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     it 'returns quick action commands supported for all work items' do
       is_expected.to include(:title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
         :subscribe, :unsubscribe, :confidential, :award, :move, :clone, :copy_metadata, :duplicate,
-        :promote_to_incident, :board_move, :convert_to_ticket)
+        :promote_to_incident)
     end
 
     it 'omits quick action commands from assignees widget' do
@@ -575,31 +558,10 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
   end
 
-  describe '.linked_items_keyset_order' do
+  describe '#linked_items_keyset_order' do
     subject { described_class.linked_items_keyset_order }
 
     it { is_expected.to eq('"issue_links"."id" DESC') }
-  end
-
-  describe '.linked_items_for' do
-    let_it_be(:items) { create_list(:work_item, 3, project: reusable_project) }
-    let_it_be(:linked_items) { create_list(:work_item, 3, project: reusable_project) }
-
-    let(:work_item_ids) { items.pluck(:id) }
-
-    subject(:linked) { described_class.linked_items_for(work_item_ids) }
-
-    before do
-      items.each_with_index do |item, i|
-        create(:work_item_link, source: item, target: linked_items[i])
-      end
-    end
-
-    it 'returns the linked items' do
-      expect(linked.map(&:issue_link_target_id)).to match_array(work_item_ids)
-      expect(linked.map(&:issue_link_source_id)).to match_array(linked_items.map(&:id))
-      expect(linked.map(&:issue_link_type).uniq).to contain_exactly('relates_to')
-    end
   end
 
   context 'with hierarchy' do

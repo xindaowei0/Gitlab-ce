@@ -161,36 +161,37 @@ describe('FilteredSearchBarRoot', () => {
       });
     });
 
-    describe('GlFilteredSearch history items', () => {
-      it('returns array of recent searches filtering out any deprecated plain strings', async () => {
-        const newSearchFormat = [{ type: FILTERED_SEARCH_TERM, value: { data: 'foo' } }];
-        const oldSearchFormat = 'bar';
-        mockServiceResults([newSearchFormat, oldSearchFormat]);
+    describe('filteredRecentSearches', () => {
+      it('returns array of recent searches filtering out any string type (unsupported) items', async () => {
+        mockServiceResults([{ foo: 'bar' }, 'foo']);
         createComponent();
-        await waitForPromises();
+        await nextTick();
 
-        expect(findGlFilteredSearch().props('historyItems')).toEqual([newSearchFormat]);
+        expect(wrapper.vm.filteredRecentSearches).toHaveLength(1);
+        expect(wrapper.vm.filteredRecentSearches[0]).toEqual({ foo: 'bar' });
       });
 
-      it('returns array of recent searches removing any duplicate searches', async () => {
+      it('returns array of recent searches sanitizing any duplicate token values', async () => {
         mockServiceResults([
-          [tokenValueAuthor, tokenValueMilestone],
           [tokenValueAuthor, tokenValueLabel, tokenValueMilestone, tokenValueLabel],
           [tokenValueAuthor, tokenValueMilestone],
         ]);
         createComponent();
-        await waitForPromises();
+        await nextTick();
 
-        expect(findGlFilteredSearch().props('historyItems')).toEqual([
-          [tokenValueAuthor, tokenValueMilestone],
-          [tokenValueAuthor, tokenValueLabel, tokenValueMilestone, tokenValueLabel],
-        ]);
+        expect(wrapper.vm.filteredRecentSearches).toHaveLength(2);
+        expect(uniqueTokens).toHaveBeenCalled();
       });
 
-      it('returns no searches when recentSearchesStorageKey prop is not set on component', () => {
-        createComponent({ propsData: { recentSearchesStorageKey: '' } });
+      it('returns undefined when recentSearchesStorageKey prop is not set on component', async () => {
+        createComponent();
+        wrapper.setProps({
+          recentSearchesStorageKey: '',
+        });
 
-        expect(findGlFilteredSearch().props('historyItems')).toBeNull();
+        await nextTick();
+
+        expect(wrapper.vm.filteredRecentSearches).not.toBeDefined();
       });
     });
   });
@@ -308,7 +309,7 @@ describe('FilteredSearchBarRoot', () => {
     });
 
     describe('handleFilterSubmit', () => {
-      const mockFilters = [tokenValueAuthor];
+      const mockFilters = [tokenValueAuthor, 'foo'];
 
       beforeEach(async () => {
         createComponent({ propsData: { initialFilterValue: mockFilters } });
@@ -370,10 +371,7 @@ describe('FilteredSearchBarRoot', () => {
 
       expect(glFilteredSearchEl.props('placeholder')).toBe('Filter requirements');
       expect(glFilteredSearchEl.props('availableTokens')).toEqual(mockAvailableTokens);
-      expect(glFilteredSearchEl.props('historyItems')).toEqual([
-        [tokenValueAuthor, tokenValueLabel, tokenValueMilestone],
-        [tokenValueAuthor],
-      ]);
+      expect(glFilteredSearchEl.props('historyItems')).toEqual(mockHistoryItems);
     });
 
     it('renders unchecked checkbox when `showCheckbox` prop is true', () => {
@@ -393,7 +391,7 @@ describe('FilteredSearchBarRoot', () => {
       await waitForPromises();
 
       expect(findGlDisclosureDropdownItems().at(0).text()).toBe(
-        'Author := @rootLabel := ~bugMilestone := %v1.0',
+        'Author := @rootLabel := ~bugMilestone := %v1.0"duo"',
       );
     });
 

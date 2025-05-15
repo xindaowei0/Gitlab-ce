@@ -6,7 +6,7 @@ class WorkItem < Issue
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
     :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata,
-    :duplicate, :promote_to_incident, :board_move, :convert_to_ticket
+    :duplicate, :promote_to_incident
   ].freeze
 
   self.table_name = 'issues'
@@ -28,9 +28,7 @@ class WorkItem < Issue
     foreign_key: :work_item_id, source: :work_item
 
   scope :inc_relations_for_permission_check, -> {
-    includes(
-      :author, :work_item_type, { project: [:project_feature, { namespace: :route }, :group] }, { namespace: [:route] }
-    )
+    includes(:author, :work_item_type, project: :project_feature)
   }
 
   scope :within_timeframe, ->(start_date, due_date) do
@@ -45,11 +43,6 @@ class WorkItem < Issue
                                 .where('due_date IS NULL OR due_date >= ?', start_date)
 
     joins("INNER JOIN (#{date_filtered_issue_ids.to_sql}) AS filtered_dates ON issues.id = filtered_dates.issue_id")
-  end
-
-  scope :with_enabled_widget_definition, ->(type) do
-    joins(work_item_type: :enabled_widget_definitions)
-      .merge(::WorkItems::WidgetDefinition.by_enabled_widget_type(type))
   end
 
   class << self
@@ -72,34 +65,13 @@ class WorkItem < Issue
       }xo
     end
 
-    def alternative_reference_prefix_with_postfix
-      if Feature.enabled?(:extensible_reference_filters, Feature.current_request)
-        '[work_item:'
-      else
-        ''
-      end
-    end
-
     def reference_pattern
-      prefix_with_postfix = alternative_reference_prefix_with_postfix
-      if prefix_with_postfix.empty?
-        @reference_pattern ||= %r{
+      @reference_pattern ||= %r{
         (?:
           (#{namespace_reference_pattern})?#{Regexp.escape(reference_prefix)} |
-          #{Regexp.escape(alternative_reference_prefix_without_postfix)}
+          #{Regexp.escape(alternative_reference_prefix)}
         )#{Gitlab::Regex.work_item}
       }x
-      else
-        %r{
-        ((?:
-          (#{namespace_reference_pattern})?#{Regexp.escape(reference_prefix)} |
-          #{alternative_reference_prefix_without_postfix}
-        )#{Gitlab::Regex.work_item}) |
-        ((?:
-          #{Regexp.escape(prefix_with_postfix)}(#{namespace_reference_pattern}/)?
-        )#{Gitlab::Regex.work_item(reference_postfix)})
-      }x
-      end
     end
 
     def link_reference_pattern
@@ -151,19 +123,6 @@ class WorkItem < Issue
         ])
     end
 
-    def linked_items_for(target_ids, preload: nil, link_type: nil)
-      select_query =
-        select('issues.*,
-                issue_links.id AS issue_link_id,
-                issue_links.link_type AS issue_link_type_value,
-                issue_links.target_id AS issue_link_source_id,
-                issue_links.source_id AS issue_link_target_id,
-                issue_links.created_at AS issue_link_created_at,
-                issue_links.updated_at AS issue_link_updated_at')
-
-      ordered_linked_items(select_query, ids: target_ids, link_type: link_type, preload: preload)
-    end
-
     override :related_link_class
     def related_link_class
       WorkItems::RelatedWorkItemLink
@@ -176,26 +135,7 @@ class WorkItem < Issue
     end
 
     def non_widgets
-      [:pending_escalations]
-    end
-
-    def ordered_linked_items(select_query, ids: [], link_type: nil, preload: nil)
-      type_condition =
-        if link_type == WorkItems::RelatedWorkItemLink::TYPE_RELATES_TO
-          " AND issue_links.link_type = #{WorkItems::RelatedWorkItemLink.link_types[link_type]}"
-        else
-          ""
-        end
-
-      query_ids = sanitize_sql_array(['?', Array.wrap(ids)])
-
-      select_query
-        .joins("INNER JOIN issue_links ON
-          (issue_links.source_id = issues.id AND issue_links.target_id IN (#{query_ids})#{type_condition})
-          OR
-          (issue_links.target_id = issues.id AND issue_links.source_id IN (#{query_ids})#{type_condition})")
-        .preload(preload)
-        .reorder(linked_items_keyset_order)
+      [:related_vulnerabilities, :pending_escalations]
     end
   end
 
@@ -212,13 +152,6 @@ class WorkItem < Issue
 
   def noteable_target_type_name
     'issue'
-  end
-
-  def custom_notification_target_name
-    # This is needed so we match the issue events NotificationSetting::EMAIL_EVENTS
-    return 'issue' if work_item_type.issue?
-
-    'work_item'
   end
 
   # Todo: remove method after target_type cleanup
@@ -307,14 +240,14 @@ class WorkItem < Issue
   def linked_work_items(current_user = nil, authorize: true, preload: nil, link_type: nil)
     return [] if new_record?
 
-    linked_items =
-      self.class.ordered_linked_items(linked_issues_select, ids: id, link_type: link_type, preload: preload)
-
-    return linked_items unless authorize
+    linked_work_items = linked_work_items_query(link_type)
+                          .preload(preload)
+                          .reorder(self.class.linked_items_keyset_order)
+    return linked_work_items unless authorize
 
     cross_project_filter = ->(work_items) { work_items.where(project: project) }
     Ability.work_items_readable_by_user(
-      linked_items,
+      linked_work_items,
       current_user,
       filters: { read_cross_project: cross_project_filter }
     )
@@ -451,6 +384,21 @@ class WorkItem < Issue
     if max_child_depth + ancestor_depth > restriction.maximum_depth - 1
       errors.add(:work_item_type_id, _('reached maximum depth'))
     end
+  end
+
+  def linked_work_items_query(link_type)
+    type_condition =
+      if link_type == WorkItems::RelatedWorkItemLink::TYPE_RELATES_TO
+        " AND issue_links.link_type = #{WorkItems::RelatedWorkItemLink.link_types[link_type]}"
+      else
+        ""
+      end
+
+    linked_issues_select
+      .joins("INNER JOIN issue_links ON
+         (issue_links.source_id = issues.id AND issue_links.target_id = #{id}#{type_condition})
+         OR
+         (issue_links.target_id = issues.id AND issue_links.source_id = #{id}#{type_condition})")
   end
 
   def hierarchy_supports_parent?

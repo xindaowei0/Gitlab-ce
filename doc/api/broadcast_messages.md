@@ -20,7 +20,7 @@ title: Broadcast Messages API
 
 {{< /history >}}
 
-Use this API to interact with banners and notifications displayed in the UI. For more information, see [broadcast messages](../administration/broadcast_messages.md).
+Broadcast messages API operates on [broadcast messages](../administration/broadcast_messages.md).
 
 GET requests do not require authentication. All other broadcast message API endpoints are accessible only to administrators. Non-GET requests by:
 
@@ -115,12 +115,6 @@ Example response:
 
 ## Create a broadcast message
 
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
-
 Create a new broadcast message.
 
 ```plaintext
@@ -191,12 +185,6 @@ Example response:
 ```
 
 ## Update a broadcast message
-
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
 
 Update an existing broadcast message.
 

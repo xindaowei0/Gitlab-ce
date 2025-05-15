@@ -7,10 +7,10 @@ import { isLoggedIn } from '~/lib/utils/common_utils';
 import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import { DEFAULT_BLOB_INFO } from '~/repository/constants';
-import BlobButtonGroup from 'ee_else_ce/repository/components/header_area/blob_button_group.vue';
 import BlobDefaultActionsGroup from './blob_default_actions_group.vue';
+import BlobButtonGroup from './blob_button_group.vue';
 import BlobDeleteFileGroup from './blob_delete_file_group.vue';
-import BlobRepositoryActionsGroup from './blob_repository_actions_group.vue';
+import PermalinkDropdownItem from './permalink_dropdown_item.vue';
 
 export const i18n = {
   dropdownLabel: __('File actions'),
@@ -19,10 +19,9 @@ export const i18n = {
 };
 
 export default {
-  name: 'CEBlobOverflowMenu',
   i18n,
   components: {
-    BlobRepositoryActionsGroup,
+    PermalinkDropdownItem,
     GlDisclosureDropdown,
     BlobDefaultActionsGroup,
     BlobButtonGroup,
@@ -38,6 +37,10 @@ export default {
     };
   },
   props: {
+    userPermissions: {
+      type: Object,
+      required: true,
+    },
     projectPath: {
       type: String,
       required: true,
@@ -62,26 +65,6 @@ export default {
       required: false,
       default: false,
     },
-    eeCanModifyFile: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-    eeCanCreateLock: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-    eeCanDestroyLock: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-    eeIsLocked: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
   },
   apollo: {
     // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
@@ -93,7 +76,7 @@ export default {
         };
       },
       update({ project }) {
-        this.userPermissions = project?.userPermissions;
+        this.pathLocks = project?.pathLocks || DEFAULT_BLOB_INFO.pathLocks;
       },
       error() {
         createAlert({ message: this.$options.i18n.fetchError });
@@ -102,14 +85,22 @@ export default {
   },
   data() {
     return {
-      userPermissions: DEFAULT_BLOB_INFO.userPermissions,
-      activeViewerType: SIMPLE_BLOB_VIEWER,
+      pathLocks: DEFAULT_BLOB_INFO.pathLocks,
       isLoggedIn: isLoggedIn(),
     };
   },
   computed: {
     isLoading() {
       return this.$apollo?.queries.projectInfo.loading;
+    },
+    activeViewerType() {
+      if (this.$route?.query?.plain !== '1') {
+        const richViewer = document.querySelector('.blob-viewer[data-type="rich"]');
+        if (richViewer) {
+          return RICH_BLOB_VIEWER;
+        }
+      }
+      return SIMPLE_BLOB_VIEWER;
     },
     viewer() {
       return this.activeViewerType === RICH_BLOB_VIEWER
@@ -119,41 +110,12 @@ export default {
     hasRenderError() {
       return Boolean(this.viewer.renderError);
     },
-    canModifyFile() {
-      return this.eeCanModifyFile !== undefined ? this.eeCanModifyFile : true;
-    },
-    isLocked() {
-      return this.eeIsLocked !== undefined ? this.eeIsLocked : false;
-    },
-  },
-  watch: {
-    // Watch the URL 'plain' query value to know if the viewer needs changing.
-    // This is the case when the user switches the viewer and then goes back through the history
-    '$route.query.plain': {
-      handler(plainValue) {
-        this.updateViewerFromQueryParam(plainValue);
-      },
-    },
-  },
-  mounted() {
-    this.updateViewerFromQueryParam(this.$route?.query?.plain);
   },
   methods: {
-    updateViewerFromQueryParam(plainValue) {
-      const hasRichViewer = Boolean(this.blobInfo.richViewer);
-      const useSimpleViewer = plainValue === '1' || !hasRichViewer;
-      this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
-    },
-    switchViewer(newViewer) {
-      this.activeViewerType = newViewer || SIMPLE_BLOB_VIEWER;
-    },
     onCopy() {
       if (this.overrideCopy) {
         this.$emit('copy');
       }
-    },
-    onShowForkSuggestion() {
-      this.$emit('showForkSuggestion');
     },
   },
 };
@@ -163,13 +125,13 @@ export default {
     v-gl-tooltip-directive.hover="$options.i18n.dropdownTooltip"
     no-caret
     icon="ellipsis_v"
-    data-testid="blob-overflow-menu"
+    data-testid="default-actions-container"
     :toggle-text="$options.i18n.dropdownLabel"
     text-sr-only
     class="gl-mr-0"
     category="tertiary"
   >
-    <blob-repository-actions-group :permalink-path="blobInfo.permalinkPath" />
+    <permalink-dropdown-item :permalink-path="blobInfo.permalinkPath" />
     <blob-button-group
       v-if="isLoggedIn && !blobInfo.archived"
       :current-ref="currentRef"
@@ -177,11 +139,7 @@ export default {
       :is-using-lfs="isUsingLfs"
       :user-permissions="userPermissions"
       :is-loading="isLoading"
-      :can-create-lock="eeCanCreateLock"
-      :can-destroy-lock="eeCanDestroyLock"
-      :is-replace-disabled="!canModifyFile && isLocked"
-      :is-locked="isLocked"
-      @showForkSuggestion="onShowForkSuggestion"
+      :path-locks="pathLocks"
     />
     <blob-default-actions-group
       :active-viewer-type="activeViewerType"
@@ -197,8 +155,6 @@ export default {
       :is-empty-repository="isEmptyRepository"
       :is-using-lfs="isUsingLfs"
       :user-permissions="userPermissions"
-      :disabled="!canModifyFile && isLocked"
-      @showForkSuggestion="onShowForkSuggestion"
     />
   </gl-disclosure-dropdown>
 </template>

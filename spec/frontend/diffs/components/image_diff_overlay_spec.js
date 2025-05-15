@@ -1,30 +1,26 @@
-import Vue from 'vue';
-import { shallowMount } from '@vue/test-utils';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+import { GlIcon } from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import ImageDiffOverlay from '~/diffs/components/image_diff_overlay.vue';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import DesignNotePin from '~/vue_shared/components/design_management/design_note_pin.vue';
-import { useNotes } from '~/notes/store/legacy_notes';
+import { createStore } from '~/mr_notes/stores';
 import { imageDiffDiscussions } from '../mock_data/diff_discussions';
-
-Vue.use(PiniaVuePlugin);
 
 describe('Diffs image diff overlay component', () => {
   const dimensions = {
     width: 99.9,
     height: 199.5,
   };
-
   let wrapper;
-  let pinia;
+  let dispatch;
+  const getAllImageBadges = () => wrapper.findAll('.js-image-badge');
 
-  const getAllImageBadges = () => wrapper.findAllComponents(DesignNotePin);
+  function createComponent(props = {}, extendStore = () => {}) {
+    const store = createStore();
 
-  function createComponent(props = {}) {
-    wrapper = shallowMount(ImageDiffOverlay, {
-      pinia,
+    extendStore(store);
+    dispatch = jest.spyOn(store, 'dispatch').mockImplementation();
+
+    wrapper = mount(ImageDiffOverlay, {
+      store,
       parentComponent: {
         data() {
           return dimensions;
@@ -38,18 +34,7 @@ describe('Diffs image diff overlay component', () => {
         ...props,
       },
     });
-    // Vue 3 doesn't stub parent component's state with data()
-    if (!wrapper.vm.$parent.width) {
-      wrapper.vm.$parent.width = dimensions.width;
-      wrapper.vm.$parent.height = dimensions.height;
-    }
   }
-
-  beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes();
-  });
 
   it('renders comment badges', () => {
     createComponent();
@@ -61,22 +46,22 @@ describe('Diffs image diff overlay component', () => {
     createComponent();
     const imageBadges = getAllImageBadges();
 
-    expect(imageBadges.at(0).props('label')).toBe(1);
-    expect(imageBadges.at(1).props('label')).toBe(2);
+    expect(imageBadges.at(0).text().trim()).toBe('1');
+    expect(imageBadges.at(1).text().trim()).toBe('2');
   });
 
-  it('sets empty label when showCommentIcon is true', () => {
+  it('renders icon when showCommentIcon is true', () => {
     createComponent({ showCommentIcon: true });
 
-    expect(getAllImageBadges().at(0).props('label')).toBe(null);
+    expect(wrapper.findComponent(GlIcon).exists()).toBe(true);
   });
 
   it('sets badge comment positions', () => {
     createComponent();
     const imageBadges = getAllImageBadges();
 
-    expect(imageBadges.at(0).props('position')).toStrictEqual({ left: '10%', top: '5%' });
-    expect(imageBadges.at(1).props('position')).toStrictEqual({ left: '5%', top: '2.5%' });
+    expect(imageBadges.at(0).attributes('style')).toBe('left: 10%; top: 5%;');
+    expect(imageBadges.at(1).attributes('style')).toBe('left: 5%; top: 2.5%;');
   });
 
   it('renders single badge for discussion object', () => {
@@ -93,54 +78,60 @@ describe('Diffs image diff overlay component', () => {
     createComponent({ canComment: true });
     wrapper.find('.js-add-image-diff-note-button').trigger('click', { offsetX: 1.2, offsetY: 3.8 });
 
-    expect(useLegacyDiffs().openDiffFileCommentForm).toHaveBeenCalledWith({
+    expect(dispatch).toHaveBeenCalledWith('diffs/openDiffFileCommentForm', {
       fileHash: 'ABC',
       x: 1,
       y: 4,
       width: 100,
       height: 200,
-      xPercent: expect.closeTo(0.6),
-      yPercent: expect.closeTo(1.9),
+      xPercent: expect.any(Number),
+      yPercent: expect.any(Number),
     });
+
+    const { xPercent, yPercent } = dispatch.mock.calls[0][1];
+    expect(xPercent).toBeCloseTo(0.6);
+    expect(yPercent).toBeCloseTo(1.9);
   });
 
   describe('toggle discussion', () => {
+    const getImageBadge = () => wrapper.find('.js-image-badge');
+
     it('disables buttons when shouldToggleDiscussion is false', () => {
       createComponent({ shouldToggleDiscussion: false });
 
-      // Vue 3 sets disabled="disabled", Vue 2 disabled="true"
-      expect(['true', 'disabled']).toContain(getAllImageBadges().at(0).attributes('disabled'));
+      expect(getImageBadge().attributes('disabled')).toEqual('disabled');
     });
 
     it('dispatches toggleDiscussion when clicking image badge', () => {
       createComponent();
-      getAllImageBadges().at(0).vm.$emit('click');
+      getImageBadge().trigger('click');
 
-      expect(useNotes().toggleDiscussion).toHaveBeenCalledWith({ discussionId: '1' });
+      expect(dispatch).toHaveBeenCalledWith('toggleDiscussion', {
+        discussionId: '1',
+      });
     });
   });
 
   describe('comment form', () => {
+    const getCommentIndicator = () => wrapper.find('.comment-indicator');
     beforeEach(() => {
-      useLegacyDiffs().commentForms.push({
-        fileHash: 'ABC',
-        x: 20,
-        y: 10,
-        xPercent: 10,
-        yPercent: 10,
+      createComponent({ canComment: true }, (store) => {
+        store.state.diffs.commentForms.push({
+          fileHash: 'ABC',
+          x: 20,
+          y: 10,
+          xPercent: 10,
+          yPercent: 10,
+        });
       });
-      createComponent({ canComment: true });
     });
 
     it('renders comment form badge', () => {
-      expect(getAllImageBadges().at(2).exists()).toBe(true);
+      expect(getCommentIndicator().exists()).toBe(true);
     });
 
     it('sets comment form badge position', () => {
-      expect(getAllImageBadges().at(2).props('position')).toStrictEqual({
-        left: '10%',
-        top: '10%',
-      });
+      expect(getCommentIndicator().attributes('style')).toBe('left: 10%; top: 10%;');
     });
   });
 });

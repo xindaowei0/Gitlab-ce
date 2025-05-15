@@ -2,7 +2,6 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to configure dependency scanning, detect vulnerabilities in your project dependencies, and resolve them through practical step-by-step guidance.
 title: 'Tutorial: Set up dependency scanning'
 ---
 
@@ -146,7 +145,7 @@ need to upgrade the `fastify` package.
 To fix the vulnerability:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. In the upper right, select **Code > Gitpod** and open
+1. In the upper right, select **Edit > Gitpod** and open
    Gitpod in a new tab.
 1. If you are prompted to, select **Continue with GitLab**, then select **Authorize**.
 1. On the **New Workspace** page, select **Continue**.

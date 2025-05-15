@@ -431,25 +431,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#can_invite_group_member?' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-
-    before do
-      allow(helper).to receive(:current_user) { user }
-    end
-
-    it 'returns true when current_user can invite members' do
-      group.add_owner(user)
-
-      expect(helper.can_invite_group_member?(group)).to be(true)
-    end
-
-    it 'returns false when current_user can not invite members' do
-      expect(helper.can_invite_group_member?(group)).to be(false)
-    end
-  end
-
   describe '#localized_jobs_to_be_done_choices' do
     it 'has a translation for all `jobs_to_be_done` values' do
       expect(localized_jobs_to_be_done_choices.keys).to match_array(NamespaceSetting.jobs_to_be_dones.keys)
@@ -524,10 +505,9 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
       expect(helper.group_overview_tabs_app_data(group)).to match(
         {
           group_id: group.id,
-          subgroups_and_projects_endpoint:
-            including("/groups/#{group.path}/-/children.json?archived=false&not_aimed_for_deletion=true"),
+          subgroups_and_projects_endpoint: including("/groups/#{group.path}/-/children.json"),
           shared_projects_endpoint: including("/groups/#{group.path}/-/shared_projects.json"),
-          inactive_projects_endpoint: including("/groups/#{group.path}/-/children.json?active=false"),
+          inactive_projects_endpoint: including("/groups/#{group.path}/-/children.json?archived=only"),
           current_group_visibility: group.visibility,
           initial_sort: initial_sort,
           show_schema_markup: 'true',
@@ -755,22 +735,22 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
   describe('#group_confirm_modal_data') do
     using RSpec::Parameterized::TableSyntax
+
     let_it_be(:group) { create(:group, path: "foo") }
 
     fake_form_id = "fake_form_id"
-    where(:prevent_delete_response, :adjourned_deletion, :is_button_disabled, :form_value_id, :permanently_remove, :button_text, :has_security_policy_project) do
-      true  | false | "true"  | nil           | false | "Delete"       | true
-      true  | true  | "true"  | fake_form_id  | true  | nil            | false
-      false | false | "true"  | nil           | false | "Delete group" | true
-      false | true  | "false" | fake_form_id  | true  | nil            | false
+    where(:prevent_delete_response, :is_button_disabled, :form_value_id, :permanently_remove, :button_text, :has_security_policy_project) do
+      true      | "true"      | nil           |  false  | "Delete" | true
+      true      | "true"      | fake_form_id  |  true   | nil | false
+      false     | "true" | nil | false | "Delete group" | true
+      false     | "false" | fake_form_id | true | nil | false
     end
 
     with_them do
       it "returns expected parameters" do
         allow(group).to receive(:linked_to_subscription?).and_return(prevent_delete_response)
-        allow(group).to receive(:adjourned_deletion?).and_return(adjourned_deletion)
 
-        expected = helper.group_confirm_modal_data(group: group, remove_form_id: form_value_id, button_text: button_text, has_security_policy_project: has_security_policy_project, permanently_remove: permanently_remove)
+        expected = helper.group_confirm_modal_data(group: group, remove_form_id: form_value_id, button_text: button_text, has_security_policy_project: has_security_policy_project)
         expect(expected).to eq({
           button_text: button_text.nil? ? "Delete group" : button_text,
           confirm_danger_message: remove_group_message(group, permanently_remove),
@@ -780,100 +760,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           disabled: is_button_disabled,
           html_confirmation_message: 'true'
         })
-      end
-    end
-  end
-
-  describe '#delete_delayed_group_message' do
-    let(:group) { build(:group) }
-
-    subject(:message) { helper.delete_delayed_group_message(group) }
-
-    specify do
-      deletion_adjourned_period = ::Gitlab::CurrentSettings.deletion_adjourned_period
-
-      expect(message).to eq "This action will place this group, " \
-        "including its subgroups and projects, in a pending deletion state for #{deletion_adjourned_period} days, " \
-        "and delete it permanently on <strong>#{helper.permanent_deletion_date_formatted}</strong>."
-    end
-  end
-
-  describe '#delete_immediately_group_scheduled_for_deletion_message' do
-    let(:group) { build(:group) }
-    let(:marked_for_deletion) { Date.parse('2024-01-01') }
-
-    subject(:message) { helper.delete_immediately_group_scheduled_for_deletion_message(group) }
-
-    before do
-      allow(group).to receive(:marked_for_deletion_on).and_return(marked_for_deletion)
-    end
-
-    it 'returns the delete permanently override message' do
-      deletion_date = helper.permanent_deletion_date_formatted(group)
-
-      expect(message).to eq "This group is scheduled for deletion on <strong>#{deletion_date}</strong>. " \
-        "This action will permanently delete this group, including its subgroups and projects, " \
-        "<strong>immediately</strong>. This action cannot be undone."
-    end
-  end
-
-  describe '#remove_group_message' do
-    let_it_be(:group) { create(:group) }
-    let(:delayed_deletion_message) { "The contents of this group, its subgroups and projects will be permanently deleted after" }
-    let(:permanent_deletion_message) { ["You are about to delete the group #{group.name}", "After you delete a group, you <strong>cannot</strong> restore it or its components."] }
-
-    subject { helper.remove_group_message(group, false) }
-
-    shared_examples 'permanent deletion message' do
-      it 'returns the message related to permanent deletion' do
-        expect(subject).to include(*permanent_deletion_message)
-      end
-    end
-
-    shared_examples 'delayed deletion message' do
-      it 'returns the message related to delayed deletion' do
-        expect(subject).to include(delayed_deletion_message)
-      end
-    end
-
-    it_behaves_like 'delayed deletion message'
-
-    context 'group is already marked for deletion' do
-      before do
-        create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-        allow(group).to receive(:marked_for_deletion?).and_return(true)
-      end
-
-      it_behaves_like 'permanent deletion message'
-    end
-
-    context 'when group delay deletion is enabled' do
-      before do
-        stub_application_setting(delayed_group_deletion: true)
-      end
-
-      it_behaves_like 'delayed deletion message'
-    end
-
-    context 'when group delay deletion is disabled' do
-      before do
-        stub_application_setting(delayed_group_deletion: false)
-      end
-
-      it_behaves_like 'delayed deletion message'
-    end
-
-    context "group has not been marked for deletion" do
-      let(:group) { build(:group) }
-
-      context "'permanently_remove' argument is set to 'true'" do
-        it "displays permanent deletion message" do
-          allow(group).to receive(:marked_for_deletion?).and_return(false)
-          allow(group).to receive(:adjourned_deletion?).and_return(true)
-
-          expect(subject).to include(delayed_deletion_message)
-          expect(helper.remove_group_message(group, true)).to include(*permanent_deletion_message)
-        end
       end
     end
   end
