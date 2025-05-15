@@ -629,6 +629,32 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         ).to be_truthy
       end
     end
+
+    describe '.archived' do
+      let_it_be(:non_archived) { create(:group) }
+      let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
+
+      let_it_be(:archived) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
+      let_it_be(:archived_subgroup) { create(:group, parent: archived) }
+
+      it 'returns archived groups and its subgroups', :aggregate_failures do
+        expect(described_class.archived).to include(archived, archived_subgroup)
+        expect(described_class.archived).not_to include(non_archived, non_archived_subgroup)
+      end
+    end
+
+    describe '.non_archived' do
+      let_it_be(:non_archived) { create(:group) }
+      let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
+
+      let_it_be(:archived) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
+      let_it_be(:archived_subgroup) { create(:group, parent: archived) }
+
+      it 'returns non-archived groups and its subgroups', :aggregate_failures do
+        expect(described_class.non_archived).to include(non_archived, non_archived_subgroup)
+        expect(described_class.non_archived).not_to include(archived, archived_subgroup)
+      end
+    end
   end
 
   describe 'delegate' do

@@ -137,8 +137,25 @@ class Group < Namespace
   has_one :deletion_schedule, class_name: 'GroupDeletionSchedule'
   delegate :deleting_user, :marked_for_deletion_on, to: :deletion_schedule, allow_nil: true
 
-  scope :aimed_for_deletion, ->(date) { joins(:deletion_schedule).where('group_deletion_schedules.marked_for_deletion_on <= ?', date) }
-  scope :not_aimed_for_deletion, -> { where.missing(:deletion_schedule) }
+  scope :aimed_for_deletion, ->(date) do
+    where(
+      'EXISTS (?)',
+      GroupDeletionSchedule
+        .where('group_deletion_schedules.group_id = ANY (namespaces.traversal_ids)')
+        .where('group_deletion_schedules.marked_for_deletion_on <= ?', date)
+        .select(1)
+    )
+  end
+
+  scope :not_aimed_for_deletion, -> do
+    where.not(
+      'EXISTS (?)',
+      GroupDeletionSchedule
+        .where('group_deletion_schedules.group_id = ANY (namespaces.traversal_ids)')
+        .select(1)
+    )
+  end
+
   scope :with_deletion_schedule, -> { preload(deletion_schedule: :deleting_user) }
   scope :with_deletion_schedule_only, -> { preload(:deletion_schedule) }
 
@@ -210,12 +227,7 @@ class Group < Namespace
   end
 
   scope :inactive, -> do
-    joins(:namespace_settings)
-      .left_joins(:deletion_schedule)
-      .where(<<~SQL)
-        #{reflections['namespace_settings'].table_name}.archived = TRUE
-        OR #{reflections['deletion_schedule'].table_name}.#{reflections['deletion_schedule'].foreign_key} IS NOT NULL
-      SQL
+    archived.or(aimed_for_deletion(Date.current))
   end
 
   scope :with_non_archived_projects, -> { includes(:non_archived_projects) }

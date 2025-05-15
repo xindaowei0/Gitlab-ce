@@ -1298,28 +1298,24 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '.aimed_for_deletion' do
-      let!(:date) { 10.days.ago }
+      let_it_be(:date) { 10.days.ago }
+
+      let_it_be(:group_not_marked_for_deletion) { create(:group) }
+      let_it_be(:group_marked_for_deletion_after_specified_date) do
+        create(:group_with_deletion_schedule, marked_for_deletion_on: 10.days.ago + 2.days)
+      end
+
+      let_it_be(:group_marked_for_deletion_before_specified_date) do
+        create(:group_with_deletion_schedule, marked_for_deletion_on: 10.days.ago - 2.days)
+      end
+
+      let_it_be(:group_marked_for_deletion_on_specified_date) do
+        create(:group_with_deletion_schedule, marked_for_deletion_on: 10.days.ago)
+      end
 
       subject(:relation) { described_class.aimed_for_deletion(date) }
 
       it 'only includes groups that are marked for deletion on or before the specified date' do
-        group_not_marked_for_deletion = create(:group)
-
-        group_marked_for_deletion_after_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date + 2.days
-        )
-
-        group_marked_for_deletion_before_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date - 2.days
-        )
-
-        group_marked_for_deletion_on_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date
-        )
-
         expect(relation).to include(
           group_marked_for_deletion_before_specified_date,
           group_marked_for_deletion_on_specified_date
@@ -1328,6 +1324,14 @@ RSpec.describe Group, feature_category: :groups_and_projects do
           group_marked_for_deletion_after_specified_date,
           group_not_marked_for_deletion
         )
+      end
+
+      context 'when parent group is marked for deletion' do
+        let_it_be(:subgroup) { create(:group, parent: group_marked_for_deletion_on_specified_date) }
+
+        it 'returns subgroup' do
+          expect(relation).to include(subgroup)
+        end
       end
     end
 

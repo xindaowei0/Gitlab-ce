@@ -235,8 +235,8 @@ class Namespace < ApplicationRecord
   scope :top_level, -> { by_parent(nil) }
   scope :with_project_statistics, -> { includes(projects: :statistics) }
 
-  scope :archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: true }) }
-  scope :non_archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: false }) }
+  scope :archived, -> { where('EXISTS (?)', archived_settings_subquery) }
+  scope :non_archived, -> { where.not('EXISTS (?)', archived_settings_subquery) }
 
   scope :with_statistics, -> do
     namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
@@ -384,6 +384,13 @@ class Namespace < ApplicationRecord
 
     def username_reserved?(username)
       without_project_namespaces.top_level.find_by_path_or_name(username).present?
+    end
+
+    def archived_settings_subquery
+      NamespaceSetting
+        .where('namespace_settings.namespace_id = ANY (namespaces.traversal_ids)')
+        .where(archived: true)
+        .select(1)
     end
   end
 
