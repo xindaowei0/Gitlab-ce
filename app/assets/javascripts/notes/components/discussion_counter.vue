@@ -106,9 +106,6 @@ export default {
 
       return options;
     },
-    isNotificationsTodosButtons() {
-      return this.glFeatures.notificationsTodosButtons;
-    },
   },
   methods: {
     ...mapActions(useMrNotes, ['toggleAllVisibleDiscussions']),
@@ -128,8 +125,6 @@ export default {
       :class="{
         'gl-bg-feedback-warning': blocksMerge && !allResolved,
         'gl-bg-strong': !blocksMerge || allResolved,
-        'gl-mr-3': !isNotificationsTodosButtons,
-        'gl-mr-5': isNotificationsTodosButtons,
       }"
       data-testid="discussions-counter-text"
     >

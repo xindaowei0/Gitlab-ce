@@ -11,7 +11,12 @@ export default {
     DraftsCount,
   },
   computed: {
-    ...mapState(useBatchComments, ['draftsCount', 'draftsCount', 'isReviewer']),
+    ...mapState(useBatchComments, [
+      'draftsCount',
+      'draftsCount',
+      'isReviewer',
+      'shouldAnimateReviewButton',
+    ]),
   },
   methods: {
     ...mapActions(useBatchComments, ['setDrawerOpened']),
@@ -21,11 +26,18 @@ export default {
 
 <template>
   <div v-if="draftsCount > 0 || isReviewer" data-testid="review-drawer-toggle">
-    <gl-button variant="confirm" data-testid="review-drawer-toggle" @click="setDrawerOpened(true)">
+    <gl-button
+      variant="danger"
+      data-testid="review-drawer-toggle"
+      class="!gl-border-orange-100 !gl-bg-orange-50 !gl-text-orange-700"
+      :class="{ 'submit-review-dropdown-animated': shouldAnimateReviewButton }"
+      @click="setDrawerOpened(true)"
+    >
       {{ __('Your review') }}
       <drafts-count
         v-if="draftsCount > 0"
-        variant="info"
+        variant="danger"
+        class="!gl-bg-orange-400 !gl-text-orange-100"
         data-testid="reviewer-drawer-drafts-count-badge"
       />
     </gl-button>
