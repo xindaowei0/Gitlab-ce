@@ -26,6 +26,17 @@ module Security
         includes.uniq
       end
 
+      def set_stages(stage = 'test')
+        existing_stages = @existing_gitlab_ci_content['stages'] || []
+        base_stages = @auto_devops_enabled ? auto_devops_stages : ['test']
+        (existing_stages + base_stages + [stage]).uniq
+      end
+
+      def auto_devops_stages
+        auto_devops_template = YAML.safe_load(Gitlab::Template::GitlabCiYmlTemplate.find('Auto-DevOps').content)
+        auto_devops_template['stages']
+      end
+
       def prepare_existing_content
         content = @existing_gitlab_ci_content.to_yaml
         content = remove_document_delimiter(content)

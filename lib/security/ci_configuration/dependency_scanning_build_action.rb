@@ -6,6 +6,7 @@ module Security
       private
 
       def update_existing_content!
+        @existing_gitlab_ci_content['stages'] = set_stages unless @auto_devops_enabled
         @existing_gitlab_ci_content['include'] = generate_includes
       end
 
