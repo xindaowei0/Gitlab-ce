@@ -113,7 +113,19 @@ module API
             end
 
             unless Feature.enabled?(:log_git_streaming_audit_events, project)
-              send_git_audit_streaming_event(protocol: params[:protocol], action: params[:action])
+              audit_message = {
+                protocol: params[:protocol],
+                action: params[:action]
+              }
+
+              # If the protocol is SSH, we need to save the original IP from the PROXY
+              # protocol in the current instance. The original IP from gitlab-shell
+              # is set through the `check_ip` parameter.
+              if params[:protocol] == 'ssh' && params[:check_ip].present?
+                audit_message[:ip_address] = Gitlab::IpAddressState.current
+              end
+
+              send_git_audit_streaming_event(audit_message)
             end
 
             response_with_status(**payload)

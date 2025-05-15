@@ -32,6 +32,7 @@ module API
             requires :action, type: String
             requires :protocol, type: String
             requires :gl_repository, type: String # repository identifier, such as project-7
+            optional :client_ip, type: String
             optional :packfile_stats, type: Hash do
               # wants is the number of objects the client announced it wants.
               optional :wants, type: Integer
@@ -57,13 +58,19 @@ module API
                 message: ::API::Helpers::InternalHelpers::UNKNOWN_CHECK_RESULT_ERROR)
             end
 
-            msg = {
+            audit_message = {
               protocol: params[:protocol],
               action: params[:action],
               verb: check_clone_or_pull_or_push_verb(params)
             }
-            send_git_audit_streaming_event(msg)
-            response_with_status(message: msg)
+
+            # If the protocol is SSH, we need to save the original IP from the PROXY
+            # protocol in the current instance. The original IP from gitlab-shell
+            # is set through the `check_ip` parameter.
+            audit_message[:ip_address] = params[:check_ip] if params[:protocol] == 'ssh' && params[:check_ip].present?
+
+            send_git_audit_streaming_event(audit_message)
+            response_with_status(message: audit_message.except(:ip_address))
           end
         end
       end
