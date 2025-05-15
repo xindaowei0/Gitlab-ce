@@ -1,0 +1,117 @@
+---
+name: Project Maintainer
+description: Maintainer access for projects
+scope: project
+include:
+- project_developer
+permissions:
+  artifacts:
+  - destroy
+  build:
+  - admin
+  cicd_variables:
+  - admin
+  cluster:
+  - add
+  - admin
+  - create
+  - update
+  commit_status:
+  - admin
+  container_image:
+  - admin
+  deploy_token:
+  - create
+  - destroy
+  - read
+  deploy_tokens:
+  - manage
+  deployment:
+  - admin
+  - destroy
+  environment:
+  - admin
+  - stop
+  environment_terminal:
+  - create
+  feature_flags_client:
+  - admin
+  freeze_period:
+  - create
+  - destroy
+  - read
+  - update
+  import_error:
+  - read
+  incident_management_timeline_event_tag:
+  - admin
+  integrations:
+  - admin
+  issue_board:
+  - admin
+  member:
+  - invite
+  merge_request_settings:
+  - manage
+  note:
+  - admin
+  operations:
+  - admin
+  package:
+  - admin
+  - destroy
+  pages:
+  - admin
+  - read
+  - remove
+  - update
+  pipeline:
+  - admin
+  project:
+  - admin
+  - rename
+  project_aws:
+  - admin
+  project_google_cloud:
+  - admin
+  project_member:
+  - admin
+  project_runners:
+  - admin
+  - read
+  - register
+  protected_branch:
+  - admin
+  - create
+  protected_environments:
+  - admin
+  protected_tags:
+  - manage
+  push_rules:
+  - admin
+  release:
+  - destroy
+  restrict_user_defined_variables:
+  - change
+  runner:
+  - admin
+  - create
+  runners_registration_token:
+  - read
+  - update
+  secure_files:
+  - admin
+  sentry:
+  - admin
+  snippet:
+  - admin
+  - update
+  terraform_state:
+  - admin
+  to_delete_protected_branch:
+  - push
+  upload:
+  - admin
+  - destroy
+  wiki:
+  - admin

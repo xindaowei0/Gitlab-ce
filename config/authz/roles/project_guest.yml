@@ -1,0 +1,45 @@
+---
+name: Guest
+description: Guest access for projects
+scope: project
+include: 
+permissions:
+  analytics:
+  - read
+  cycle_analytics:
+  - read
+  emoji:
+  - award
+  file:
+  - upload
+  insights:
+  - read
+  issue:
+  - create
+  - read
+  issue_board:
+  - read
+  issue_board_list:
+  - read
+  label:
+  - read
+  milestone:
+  - read
+  note:
+  - create
+  - read
+  pages_content:
+  - read
+  project:
+  - create
+  - read
+  project_member:
+  - read
+  release:
+  - read
+  snippet:
+  - read
+  upload:
+  - read
+  wiki:
+  - read

@@ -1,0 +1,53 @@
+---
+name: Owner
+description: Owner access for projects
+scope: project
+include:
+- project_maintainer
+- project_planner
+permissions:
+  access:
+  - developer
+  - guest
+  - maintainer
+  - planner
+  - reporter
+  catalog_resource:
+  - add
+  container_registry_protection_immutable_tag_rule:
+  - create
+  emails_disabled:
+  - set
+  fork_project:
+  - remove
+  forked_project:
+  - link
+  issue:
+  - destroy
+  issue_created_at:
+  - set
+  issue_iid:
+  - set
+  issue_updated_at:
+  - set
+  merge_request:
+  - destroy
+  namespace:
+  - change
+  note_created_at:
+  - set
+  owners:
+  - manage
+  pipeline:
+  - destroy
+  project:
+  - archive
+  - remove
+  show_default_award_emojis:
+  - set
+  show_diff_preview_in_email:
+  - set
+  visibility_level:
+  - change
+  warn_about_potentially_unwanted_characters:
+  - set

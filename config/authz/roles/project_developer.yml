@@ -1,0 +1,81 @@
+---
+name: Developer
+description: Developer access for projects
+scope: project
+include:
+- project_reporter
+permissions:
+  alert_management_alert:
+  - read
+  - update
+  build:
+  - cancel
+  - create
+  - update
+  catalog_version:
+  - publish
+  cluster:
+  - read
+  cluster_agent:
+  - read
+  code:
+  - push
+  commit_status:
+  - create
+  - update
+  container_image:
+  - create
+  - destroy
+  - update
+  container_image_tag:
+  - destroy
+  container_registry_protection_tag_rule:
+  - destroy
+  deployment:
+  - create
+  - update
+  environment:
+  - create
+  - destroy
+  - update
+  escalation_status:
+  - update
+  feature_flag:
+  - admin
+  - create
+  - destroy
+  - read
+  - update
+  feature_flags_user_lists:
+  - admin
+  issue_board:
+  - admin
+  k8s_proxies:
+  - use
+  merge_request:
+  - admin
+  - reopen
+  - update
+  merge_request_from:
+  - create
+  note:
+  - resolve
+  package:
+  - create
+  pod_logs:
+  - read
+  release:
+  - create
+  - destroy
+  - update
+  resource_group:
+  - read
+  - update
+  secure_files:
+  - read
+  sentry_issue:
+  - update
+  terraform_state:
+  - read
+  wiki:
+  - create

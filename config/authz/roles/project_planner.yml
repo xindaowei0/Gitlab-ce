@@ -1,0 +1,40 @@
+---
+name: Planner
+description: Planner access for projects
+scope: project
+include:
+- project_guest
+permissions:
+  confidential_issues:
+  - read
+  design:
+  - create
+  - destroy
+  - move
+  - update
+  internal_note:
+  - read
+  issue:
+  - admin
+  - destroy
+  - reopen
+  - update
+  issue_board:
+  - admin
+  issue_board_list:
+  - admin
+  label:
+  - admin
+  merge_request:
+  - read
+  milestone:
+  - admin
+  wiki:
+  - admin
+  - create
+  wiki_code:
+  - download
+  work_item:
+  - admin
+  work_items:
+  - export

@@ -1,0 +1,76 @@
+---
+name: Reporter
+description: Reporter access for projects
+scope: project
+include:
+- project_guest
+permissions:
+  build:
+  - read
+  ci_cd_analytics:
+  - read
+  code:
+  - download
+  commit_status:
+  - read
+  confidential_issues:
+  - read
+  container_image:
+  - read
+  dashboard:
+  - metrics
+  deploy_board:
+  - read
+  deployment:
+  - read
+  design:
+  - create
+  - destroy
+  - move
+  - update
+  environment:
+  - read
+  external_emails:
+  - read
+  grafana:
+  - read
+  harbor_registry:
+  - read
+  internal_note:
+  - read
+  issue:
+  - admin
+  - reopen
+  - update
+  issue_board:
+  - admin
+  issue_board_list:
+  - admin
+  label:
+  - admin
+  merge_request:
+  - read
+  milestone:
+  - admin
+  package:
+  - read
+  pipeline:
+  - read
+  pipeline_schedule:
+  - read
+  prometheus:
+  - read
+  sentry_issue:
+  - read
+  snippet:
+  - create
+  - read
+  statistics:
+  - daily
+  - read
+  wiki_code:
+  - download
+  work_item:
+  - admin
+  work_items:
+  - export
