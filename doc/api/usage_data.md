@@ -12,7 +12,7 @@ title: Service Ping API
 
 {{< /details >}}
 
-Use this API to interact with the GitLab Service Ping process.
+The Service Ping API is associated with [Service Ping](../development/internal_analytics/service_ping/_index.md).
 
 ## Export Service Ping data
 
@@ -26,14 +26,12 @@ Requires a personal access token with `read_service_ping` scope.
 
 Returns the JSON payload collected in Service Ping. If no payload data is available in the application cache, it returns empty response.
 If payload data is empty, make sure the [Service Ping feature is enabled](../administration/settings/usage_statistics.md#enable-or-disable-service-ping) and
-wait for the cron job to be executed, or generate payload data manually.
+wait for the cron job to be executed, or [generate payload data manually](../development/internal_analytics/service_ping/troubleshooting.md#generate-service-ping).
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/usage_data/service_ping"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/usage_data/service_ping"
 ```
 
 Example response:
@@ -73,8 +71,7 @@ GET /usage_data/metric_definitions
 Example request:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/usage_data/metric_definitions"
+curl "https://gitlab.example.com/api/v4/usage_data/metric_definitions"
 ```
 
 Example response:
@@ -115,9 +112,7 @@ GET /usage_data/queries
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/usage_data/queries"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/usage_data/queries"
 ```
 
 Example response:
@@ -181,9 +176,7 @@ Return all non-SQL metrics data used in the Service ping.
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/usage_data/non_sql_metrics"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/usage_data/non_sql_metrics"
 ```
 
 Sample response:
@@ -243,7 +236,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
          "lang": "eng"
        }
      }' \
-     --url "https://gitlab.example.com/api/v4/usage_data/track_event"
+     "https://gitlab.example.com/api/v4/usage_data/track_event"
 ```
 
 If multiple events tracking is required, send an array of events to the `/track_events` endpoint:
@@ -272,5 +265,5 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
          }
        ]
      }' \
-     --url "https://gitlab.example.com/api/v4/usage_data/track_events"
+     "https://gitlab.example.com/api/v4/usage_data/track_events"
 ```

@@ -2,7 +2,6 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn about the prerequisites, strategies, and steps for installing GitLab in a Docker container.
 title: Install GitLab in a Docker container
 ---
 
@@ -148,6 +147,7 @@ install, and upgrade your Docker-based GitLab installation:
 1. Create a `docker-compose.yml` file. For example:
 
    ```yaml
+   version: '3.6'
    services:
      gitlab:
        image: gitlab/gitlab-ee:<version>-ee.0
@@ -171,7 +171,7 @@ install, and upgrade your Docker-based GitLab installation:
 
    {{< alert type="note" >}}
 
-   Read the [Pre-configure Docker container](configuration.md#pre-configure-docker-container) section
+Read the [Pre-configure Docker container](configuration.md#pre-configure-docker-container) section
    to see how the `GITLAB_OMNIBUS_CONFIG` variable works.
 
    {{< /alert >}}
@@ -181,6 +181,7 @@ install, and upgrade your Docker-based GitLab installation:
    `ports` section:
 
    ```yaml
+   version: '3.6'
    services:
      gitlab:
        image: gitlab/gitlab-ee:<version>-ee.0
@@ -274,7 +275,8 @@ process with:
 and the password from the following command:
 
    ```shell
-   sudo docker exec -it gitlab grep 'Password:' /etc/gitlab/initial_root_password
+   sudo docker exec -it gitlab grep 'Password:' 
+   /etc/gitlab/initial_root_password
    ```
 
 {{< alert type="note" >}}
@@ -299,6 +301,7 @@ Here's an example that deploys GitLab with four runners as a [stack](https://doc
 1. Create a `docker-compose.yml` file:
 
    ```yaml
+   version: "3.6"
    services:
      gitlab:
        image: gitlab/gitlab-ee:<version>-ee.0
@@ -334,7 +337,7 @@ Here's an example that deploys GitLab with four runners as a [stack](https://doc
        file: ./root_password.txt
    ```
 
-   To reduce complexity, the previous example excludes the `network` configuration.
+   To reduce complexity, the example above excludes the `network` configuration.
    You can find more information in the official [Compose file reference](https://docs.docker.com/compose/compose-file/).
 
 1. Create a `gitlab.rb` file:

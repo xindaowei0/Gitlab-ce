@@ -12,23 +12,17 @@ title: Wiki
 
 {{< /details >}}
 
-Wiki provides project and group documentation in a familiar format.
-Wiki pages:
+If you don't want to keep your documentation in your repository, but you want
+to keep it in the same project as your code, you can use the wiki GitLab provides
+in each GitLab project. Every wiki is a separate Git repository, so you can create
+wiki pages in the web interface, or [locally using Git](#create-or-edit-wiki-pages-locally).
 
-- Generate technical documentation, guides, and knowledge bases in Markdown, RDoc, AsciiDoc, or Org formats.
-- Create collaborative documents that integrate directly with GitLab projects and groups.
-- Store documentation in Git repositories for version control and collaboration.
-- Support custom navigation and organization through sidebar customization.
-- Export content as PDF files for offline access and sharing.
-- Maintain your content separately from your codebase while keeping them in the same project.
+GitLab wikis support Markdown, RDoc, AsciiDoc, and Org for content.
+Wiki pages written in Markdown support all [Markdown features](../../markdown.md),
+and also provide some [wiki-specific behavior](../../markdown.md#wiki-specific-markdown)
+for links.
 
-Each wiki is a separate Git repository.
-You can create and edit wiki pages through the GitLab web interface or
-[locally using Git](#create-or-edit-wiki-pages-locally).
-Wiki pages written in Markdown support all [Markdown features](../../markdown.md) and provide
-[wiki-specific behavior](markdown.md) for links.
-
-Wiki pages display a [sidebar](#sidebar), which you can customize.
+Wiki pages also display a [sidebar](#sidebar), which [you can customize](#customize-sidebar).
 
 ## View a project wiki
 
@@ -255,21 +249,6 @@ You can export a wiki page as a PDF file:
 1. On the top right, select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then select **Print as PDF**.
 
 A PDF of the wiki page is created.
-
-## Creating diagrams in the wiki using Draw.io
-
-With the diagrams.net integration, you can create and embed SVG diagrams on wiki pages! The diagram editor is available in both the plain text editor and the rich text editor.
-
-On GitLab.com, this integration is enabled for all SaaS users and does not require any additional configuration.
-
-On GitLab Self-Managed, you can integrate with the free diagrams.net website or host your own diagrams.net site in offline environments.
-
-To set up the integration, you must:
-
-1. Choose to integrate with the free diagrams.net website or configure your diagrams.net server.
-1. Enable the integration.
-
-After completing the integration, the diagrams.net editor opens with the URL you provided.
 
 ## Wiki page templates
 

@@ -134,19 +134,6 @@ class Group < Namespace
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
 
-  has_one :deletion_schedule, class_name: 'GroupDeletionSchedule'
-  delegate :deleting_user, :marked_for_deletion_on, to: :deletion_schedule, allow_nil: true
-
-  scope :aimed_for_deletion, ->(date) { joins(:deletion_schedule).where('group_deletion_schedules.marked_for_deletion_on <= ?', date) }
-  scope :not_aimed_for_deletion, -> { where.missing(:deletion_schedule) }
-  scope :with_deletion_schedule, -> { preload(deletion_schedule: :deleting_user) }
-  scope :with_deletion_schedule_only, -> { preload(:deletion_schedule) }
-
-  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
-    joins(:deletion_schedule)
-      .where(group_deletion_schedules: { marked_for_deletion_on: marked_for_deletion_on })
-  end
-
   has_one :harbor_integration, class_name: 'Integrations::Harbor'
 
   # debian_distributions and associated component_files must be destroyed by ruby code in order to properly remove carrierwave uploads
@@ -163,10 +150,6 @@ class Group < Namespace
   delegate :subgroup_runner_token_expiration_interval, :subgroup_runner_token_expiration_interval=, :subgroup_runner_token_expiration_interval_human_readable, :subgroup_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
   delegate :project_runner_token_expiration_interval, :project_runner_token_expiration_interval=, :project_runner_token_expiration_interval_human_readable, :project_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
   delegate :force_pages_access_control, :force_pages_access_control=, to: :namespace_settings, allow_nil: true
-  delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=, to: :namespace_settings, allow_nil: true
-
-  delegate :require_dpop_for_manage_api_endpoints, :require_dpop_for_manage_api_endpoints=, to: :namespace_settings
-  delegate :require_dpop_for_manage_api_endpoints?, to: :namespace_settings
 
   accepts_nested_attributes_for :variables, allow_destroy: true
   accepts_nested_attributes_for :group_feature, update_only: true
@@ -204,19 +187,6 @@ class Group < Namespace
   after_commit :update_two_factor_requirement
 
   scope :with_users, -> { includes(:users) }
-
-  scope :active, -> do
-    non_archived.not_aimed_for_deletion
-  end
-
-  scope :inactive, -> do
-    joins(:namespace_settings)
-      .left_joins(:deletion_schedule)
-      .where(<<~SQL)
-        #{reflections['namespace_settings'].table_name}.archived = TRUE
-        OR #{reflections['deletion_schedule'].table_name}.#{reflections['deletion_schedule'].foreign_key} IS NOT NULL
-      SQL
-  end
 
   scope :with_non_archived_projects, -> { includes(:non_archived_projects) }
 
@@ -325,36 +295,6 @@ class Group < Namespace
     end
   end
 
-  # .sorted_by_similarity_desc can generate poorly performing queries.
-  # Only apply this scope in combination with other filters, ideally on sets of
-  # less than 100,000 records.
-  scope :sorted_by_similarity_desc, ->(search) do
-    order_expression = Gitlab::Database::SimilarityScore.build_expression(
-      search: search,
-      rules: [
-        { column: arel_table["path"], multiplier: 1 },
-        { column: arel_table["name"], multiplier: 0.7 }
-      ])
-
-    order = Gitlab::Pagination::Keyset::Order.build(
-      [
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: 'similarity',
-          column_expression: order_expression,
-          order_expression: order_expression.desc,
-          order_direction: :desc,
-          add_to_projections: true
-        ),
-        # Tie-breaker for if two results have the same similarity score.
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: 'id',
-          order_expression: Namespace.arel_table['id'].asc
-        )
-      ])
-
-    order.apply_cursor_conditions(reorder(order))
-  end
-
   scope :order_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :order_path_desc, -> { reorder(self.arel_table['path'].desc) }
   scope :in_organization, ->(organization) { where(organization: organization) }
@@ -460,7 +400,7 @@ class Group < Namespace
     end
 
     def with_api_scopes
-      preload(:namespace_settings, :group_feature, :parent, :deletion_schedule)
+      preload(:namespace_settings, :group_feature, :parent)
     end
 
     # Handle project creation permissions based on application setting and group setting. The `default_project_creation`
@@ -469,7 +409,7 @@ class Group < Namespace
     # the group owner and is a placeholder value for inheriting the value from the ApplicationSetting.
     def project_creation_levels_for_user(user)
       project_creation_allowed_on_levels = [
-        ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS,
+        ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::OWNER_PROJECT_ACCESS,
         nil
@@ -949,6 +889,10 @@ class Group < Namespace
     import_export_upload_by_user(user)&.export_archive_exists?
   end
 
+  def adjourned_deletion?
+    false
+  end
+
   def execute_hooks(data, hooks_scope)
     # NOOP
     # TODO: group hooks https://gitlab.com/gitlab-org/gitlab/-/issues/216904
@@ -1060,21 +1004,12 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
 
-  def work_item_status_feature_available?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :wip) &&
-      licensed_feature_available?(:work_item_status)
-  end
-
   def continue_indented_text_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
   end
 
   def glql_integration_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
-  end
-
-  def glql_load_on_click_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click)
   end
 
   # Note: this method is overridden in EE to check the work_item_epics feature flag  which also enables this feature
@@ -1180,20 +1115,6 @@ class Group < Namespace
     CustomerRelations::Organization.where(group_id: id).delete_all
   end
 
-  def cluster_agents
-    ::Clusters::Agent.for_projects(all_projects)
-  end
-
-  def active?
-    self_and_ancestors.inactive.none?
-  end
-
-  def pending_delete?
-    return false unless deletion_schedule
-
-    deletion_schedule.marked_for_deletion_on.future?
-  end
-
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)
@@ -1275,12 +1196,6 @@ class Group < Namespace
 
     # We cannot disclose the Pages unique domain, hence returning generic error message
     errors.add(:path, _('has already been taken'))
-  end
-
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :all_scheduled_for_deletion_in_hierarchy_chain
-  def all_scheduled_for_deletion_in_hierarchy_chain
-    self_and_ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

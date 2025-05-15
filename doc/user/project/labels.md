@@ -12,25 +12,29 @@ title: Labels
 
 {{< /details >}}
 
-Labels organize and track work across GitLab features.
-As projects grow from small teams to large organizations, labels help you track and manage increasing volumes of work.
-Labels:
+Labels are a way to categorize and filter issues, merge requests, and epics in GitLab.
 
-- Categorize issues, merge requests, and epics with custom attributes.
-- Filter content in lists and boards.
-- Prioritize work items with colors and descriptive titles.
-- Track priority and severity with scoped labels.
-- Structure workflows through organized groupings.
+As your projects grow in GitLab, it gets more challenging to keep track of the work that's done.
+Especially as your organization grows from just a few people to
+hundreds or thousands. With labels, you can organize and tag your work, and track the work items
+you're interested in.
+
+Labels are a key part of [issue boards](issue_board.md).
+
+Use labels on [epics](../group/epics/_index.md), issues, and merge requests to:
+
+- Categorize items using colors and descriptive titles like `bug`, `feature request`, or `docs`.
+- Dynamically filter and manage items to view work that's in progress or completed.
+- Search lists and boards.
+- Communicate priority or severity of items, using [scoped labels](#scoped-labels).
 
 ## Types of labels
 
-Use three types of labels in GitLab:
+You can use two types of labels in GitLab:
 
 - **Project labels** can be assigned to issues and merge requests in that project only.
 - **Group labels** can be assigned to issues, merge requests, and [epics](../group/epics/_index.md)
   in any project in the selected group or its subgroups.
-- **Instance labels** [are created](../../administration/labels.md) by instance
-  administrators and are copied to all new projects.
 
 ## Assign and unassign labels
 
@@ -589,7 +593,7 @@ To set a label to get locked on merge:
 
 ## Related topics
 
-- Tutorials:
-  - [Set up a single project for issue triage](../../tutorials/issue_triage/_index.md)
-  - [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/_index.md)
-- [Labels administration](../../administration/labels.md)
+Practice working with labels in the following tutorials:
+
+- [Set up a single project for issue triage](../../tutorials/issue_triage/_index.md)
+- [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/_index.md)

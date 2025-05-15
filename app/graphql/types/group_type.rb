@@ -4,10 +4,6 @@ module Types
   class GroupType < NamespaceType
     graphql_name 'Group'
 
-    include ::NamespacesHelper
-
-    implements ::Types::Namespaces::GroupInterface
-
     authorize :read_group
 
     expose_permissions Types::PermissionTypes::Group
@@ -44,7 +40,7 @@ module Types
     field :share_with_group_lock,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if sharing a project with another group within the group is prevented.'
+      description: 'Indicates if sharing a project with another group within this group is prevented.'
 
     field :project_creation_level,
       type: GraphQL::Types::String,
@@ -61,7 +57,7 @@ module Types
     field :require_two_factor_authentication,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if all users in the group are required to set up two-factor authentication.'
+      description: 'Indicates if all users in this group are required to set up two-factor authentication.'
 
     field :two_factor_grace_period,
       type: GraphQL::Types::Int,
@@ -71,7 +67,7 @@ module Types
     field :auto_devops_enabled,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates whether Auto DevOps is enabled for all projects within the group.'
+      description: 'Indicates whether Auto DevOps is enabled for all projects within this group.'
 
     field :emails_disabled,
       type: GraphQL::Types::Boolean,
@@ -85,7 +81,7 @@ module Types
 
     field :max_access_level, Types::AccessLevelType,
       null: false,
-      description: 'Maximum access level of the current user in the group.'
+      description: 'The maximum access level of the current user in the group.'
 
     field :mentions_disabled,
       type: GraphQL::Types::Boolean,
@@ -143,7 +139,7 @@ module Types
     field :label,
       Types::LabelType,
       null: true,
-      description: 'Label available on the group.' do
+      description: 'Label available on this group.' do
       argument :title,
         type: GraphQL::Types::String,
         required: true,
@@ -242,17 +238,17 @@ module Types
     field :descendant_groups_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct descendant groups of the group.'
+      description: 'Count of direct descendant groups of this group.'
 
     field :group_members_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct members of the group.'
+      description: 'Count of direct members of this group.'
 
     field :projects_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct projects in the group.'
+      description: 'Count of direct projects in this group.'
 
     field :pipeline_analytics, Types::Ci::AnalyticsType,
       null: true,
@@ -343,7 +339,7 @@ module Types
       GraphQL::Types::Boolean,
       null: true,
       method: :math_rendering_limits_enabled?,
-      description: 'Indicates if math rendering limits are used for the group.'
+      description: 'Indicates if math rendering limits are used for this group.'
 
     field :is_linked_to_subscription,
       GraphQL::Types::Boolean,
@@ -351,28 +347,9 @@ module Types
       method: :linked_to_subscription?,
       description: 'Indicates if group is linked to a subscription.'
 
-    field :cluster_agents,
-      ::Types::Clusters::AgentType.connection_type,
-      extras: [:lookahead],
-      null: true,
-      description: 'Cluster agents associated with projects in the group and its subgroups.',
-      resolver: ::Resolvers::Clusters::AgentsResolver
-
-    field :marked_for_deletion_on, ::Types::TimeType,
-      null: true,
-      description: 'Date when group was scheduled to be deleted.',
-      experiment: { milestone: '16.11' }
-
-    field :is_adjourned_deletion_enabled, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if delayed group deletion is enabled.',
-      method: :adjourned_deletion?,
-      experiment: { milestone: '16.11' }
-
-    field :permanent_deletion_date, GraphQL::Types::String,
-      null: true,
-      description: 'Date when group will be deleted if delayed group deletion is enabled.',
-      experiment: { milestone: '16.11' }
+    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
+      null: true, description: 'Allowed custom statuses for the group.',
+      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
 
     def label(title:)
       BatchLoader::GraphQL.for(title).batch(key: group) do |titles, loader, args|
@@ -467,18 +444,6 @@ module Types
         group.organization,
         id: group.to_param
       )
-    end
-
-    def marked_for_deletion_on
-      return unless group.adjourned_deletion?
-
-      group.marked_for_deletion_on
-    end
-
-    def permanent_deletion_date
-      return unless group.adjourned_deletion?
-
-      permanent_deletion_date_formatted
     end
 
     private

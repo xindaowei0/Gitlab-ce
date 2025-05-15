@@ -25,8 +25,6 @@ module Gitlab
         track_analytics_event(event_name, send_snowplow_event, category: category,
           additional_properties: additional_properties, **kwargs)
 
-        return unless event_definition
-
         kwargs[:additional_properties] = additional_properties
         event_definition.extra_tracking_classes.each do |tracking_class|
           tracking_class.track_event(event_name, **kwargs)
@@ -135,7 +133,7 @@ module Gitlab
         standard_context = Tracking::StandardContext.new(
           project_id: project&.id,
           user: user,
-          namespace: namespace,
+          namespace_id: namespace&.id,
           plan_name: namespace&.actual_plan_name,
           feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids,
           **extra

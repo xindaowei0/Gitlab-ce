@@ -1,8 +1,9 @@
 import Vue from 'vue';
-import { GlToast } from '@gitlab/ui';
+import { GlBreadcrumb, GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
+import { staticBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
 import {
@@ -12,8 +13,6 @@ import {
 import SuperSidebar from './components/super_sidebar.vue';
 import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
 import AdvancedSearchModal from './components/global_search/components/global_search_header_app.vue';
-
-export { initPageBreadcrumbs } from './super_sidebar_breadcrumbs';
 
 Vue.use(GlToast);
 Vue.use(VueApollo);
@@ -142,17 +141,11 @@ export const initSuperSidebar = ({
       projectBlobPath,
       projectsPath,
       groupsPath,
-      groupPath: groupsPath,
       fullPath: sidebarData.work_items?.full_path,
       hasIssuableHealthStatusFeature: sidebarData.work_items?.has_issuable_health_status_feature,
-      hasIssueWeightsFeature: sidebarData.work_items?.has_issue_weights_feature,
-      hasIterationsFeature: sidebarData.work_items?.has_iterations_feature,
       issuesListPath: sidebarData.work_items?.issues_list_path,
       canAdminLabel: parseBoolean(sidebarData.work_items?.can_admin_label),
       labelsManagePath: sidebarData.work_items?.labels_manage_path,
-      workItemPlanningViewEnabled: parseBoolean(
-        sidebarData.work_items?.work_item_planning_view_enabled,
-      ),
       isGroup,
       isSaas: parseBoolean(isSaas),
     },
@@ -197,6 +190,23 @@ export const initSuperSidebarToggle = () => {
     },
   });
 };
+
+export function initPageBreadcrumbs() {
+  const el = document.querySelector('#js-vue-page-breadcrumbs');
+  if (!el) return false;
+  const { breadcrumbsJson } = el.dataset;
+
+  staticBreadcrumbs.items = JSON.parse(breadcrumbsJson);
+
+  return new Vue({
+    el,
+    render(h) {
+      return h(GlBreadcrumb, {
+        props: staticBreadcrumbs,
+      });
+    },
+  });
+}
 
 export function initAdvancedSearchModal({
   rootPath,

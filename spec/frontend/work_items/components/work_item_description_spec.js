@@ -16,12 +16,12 @@ import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutati
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
 import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
-import { ROUTES, NEW_WORK_ITEM_IID, NEW_WORK_ITEM_GID } from '~/work_items/constants';
+import { ROUTES } from '~/work_items/constants';
 import {
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/autosave');
@@ -60,8 +60,6 @@ describe('WorkItemDescription', () => {
     },
   });
 
-  const mockFullPath = 'test-project-path';
-
   const createComponent = async ({
     mutationHandler = mutationSuccessHandler,
     isCreateFlow = false,
@@ -70,17 +68,15 @@ describe('WorkItemDescription', () => {
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse),
     isEditing = false,
     isGroup = false,
-    newWorkItemType = workItemQueryResponse.data.workItem.workItemType.name,
     workItemId = workItemQueryResponse.data.workItem.id,
     workItemIid = '1',
     workItemTypeId = workItemQueryResponse.data.workItem.workItemType.id,
+    workItemTypeName = workItemQueryResponse.data.workItem.workItemType.name,
     editMode = false,
     showButtonsBelowField,
     descriptionTemplateHandler = successfulTemplateHandler,
     routeName = '',
     routeQuery = {},
-    fullPath = mockFullPath,
-    hideFullscreenMarkdownButton = false,
   } = {}) => {
     router = {
       replace: jest.fn(),
@@ -93,19 +89,20 @@ describe('WorkItemDescription', () => {
         [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
       ]),
       propsData: {
-        fullPath,
+        fullPath: 'test-project-path',
         workItemId,
         workItemIid,
         workItemTypeId,
-        newWorkItemType,
+        workItemTypeName,
         editMode,
         showButtonsBelowField,
         isCreateFlow,
-        hideFullscreenMarkdownButton,
-        uploadsPath: 'http://127.0.0.1:3000/test-project-path/uploads',
       },
       provide: {
         isGroup,
+        glFeatures: {
+          workItemDescriptionTemplates: true,
+        },
       },
       mocks: {
         $route: {
@@ -164,7 +161,6 @@ describe('WorkItemDescription', () => {
                 fullPath: 'gitlab-org',
                 name: 'Gitlab Org',
                 fullName: 'Gitlab Org',
-                webUrl: 'http://127.0.0.1:3000/test-project-path',
                 __typename: 'Namespace',
               },
             },
@@ -183,62 +179,6 @@ describe('WorkItemDescription', () => {
           fullPath,
           iid,
           isGroup: true,
-        }),
-      });
-    });
-
-    it('passes correct autocompletion data sources when it is a new group work item', async () => {
-      const workItemResponse = workItemByIidResponseFactory({
-        iid: NEW_WORK_ITEM_IID,
-        id: NEW_WORK_ITEM_GID,
-      });
-
-      const newGroupWorkItem = {
-        data: {
-          workspace: {
-            __typename: 'Group',
-            id: 'gid://gitlab/Group/24',
-            workItem: {
-              ...workItemResponse.data.workspace.workItem,
-              namespace: {
-                id: 'gid://gitlab/Group/24',
-                fullPath: 'gitlab-org',
-                name: 'Gitlab Org',
-                fullName: 'Gitlab Org',
-                webUrl: 'http://127.0.0.1:3000/test-project-path',
-                __typename: 'Namespace',
-              },
-            },
-          },
-        },
-      };
-
-      const {
-        namespace: { fullPath },
-      } = newGroupWorkItem.data.workspace.workItem;
-
-      createComponent({
-        isEditing: true,
-        isGroup: true,
-        workItemResponse: newGroupWorkItem,
-        workItemIid: NEW_WORK_ITEM_IID,
-        fullPath,
-      });
-
-      await waitForPromises();
-
-      expect(findMarkdownEditor().props()).toMatchObject({
-        supportsQuickActions: true,
-        renderMarkdownPath: markdownPreviewPath({
-          fullPath,
-          iid: NEW_WORK_ITEM_IID,
-          isGroup: true,
-        }),
-        autocompleteDataSources: autocompleteDataSources({
-          fullPath,
-          iid: NEW_WORK_ITEM_IID,
-          isGroup: true,
-          workItemTypeId: 'gid://gitlab/WorkItems::Type/5',
         }),
       });
     });
@@ -400,25 +340,6 @@ describe('WorkItemDescription', () => {
           expect(findDescriptionTemplateWarning().exists()).toBe(true);
           expect(findCancelApplyTemplate().exists()).toBe(true);
           expect(findApplyTemplate().exists()).toBe(true);
-        });
-
-        it('does not display a warning when a description is pre-populated in create mode', async () => {
-          // Mimic component mount with a pre-populated description
-          await createComponent({
-            editMode: true,
-            workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
-          });
-          findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-            name: 'default',
-            projectId: 1,
-            catagory: 'catagory',
-          });
-          await nextTick();
-          await waitForPromises();
-
-          expect(findDescriptionTemplateWarning().exists()).toBe(false);
-          expect(findCancelApplyTemplate().exists()).toBe(false);
-          expect(findApplyTemplate().exists()).toBe(false);
         });
 
         it('hides the warning when the cancel button is clicked', async () => {
@@ -776,14 +697,6 @@ describe('WorkItemDescription', () => {
 
         expect(findEditedAt().exists()).toBe(false);
       });
-    });
-  });
-
-  describe('when hideFullscreenMarkdownButton is true', () => {
-    it('does not show full screen button on markdown editor', async () => {
-      await createComponent({ hideFullscreenMarkdownButton: true, isEditing: true });
-
-      expect(findMarkdownEditor().props('restrictedToolBarItems')).toEqual(['full-screen']);
     });
   });
 });

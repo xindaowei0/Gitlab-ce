@@ -1,5 +1,5 @@
 <script>
-import { GlCollapsibleListbox } from '@gitlab/ui';
+import { GlButton, GlTruncate, GlCollapsibleListbox, GlIcon } from '@gitlab/ui';
 import { PATH_SEPARATOR } from '~/lib/utils/url_utility';
 import { MINIMUM_SEARCH_LENGTH } from '~/graphql_shared/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -10,7 +10,10 @@ import searchNamespacesWhereUserCanCreateProjectsQuery from '~/projects/new/quer
 
 export default {
   components: {
+    GlButton,
+    GlTruncate,
     GlCollapsibleListbox,
+    GlIcon,
   },
   mixins: [Tracking.mixin()],
   apollo: {
@@ -29,7 +32,7 @@ export default {
       debounce: DEBOUNCE_DELAY,
     },
   },
-  inject: ['userNamespaceId', 'userNamespaceFullPath', 'canCreateProject'],
+  inject: ['userNamespaceId', 'canCreateProject'],
   props: {
     namespaceFullPath: {
       type: String,
@@ -42,16 +45,6 @@ export default {
       default: '',
     },
     trackLabel: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    toggleAriaLabelledBy: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    toggleId: {
       type: String,
       required: false,
       default: '',
@@ -162,16 +155,6 @@ export default {
         this.shouldSkipQuery = false;
       }
     },
-    handleDropdownItemClick(namespaceId) {
-      const namespace = this.allItems.find((item) => item.id === namespaceId);
-      this.$emit('onSelectNamespace', {
-        id: namespace.id,
-        visibility: namespace.visibility,
-        fullPath: namespace.fullPath,
-        isPersonal: namespace.fullPath === this.userNamespaceFullPath,
-      });
-      this.setNamespace(namespace);
-    },
     handleSelectTemplate(id, fullPath) {
       this.groupPathToFilterBy = fullPath.split(PATH_SEPARATOR).shift();
       this.setNamespace({ id, fullPath });
@@ -204,35 +187,31 @@ export default {
 </script>
 
 <template>
-  <div>
-    <gl-collapsible-listbox
-      searchable
-      fluid-width
-      :searching="loading"
-      :items="items"
-      :toggle-text="dropdownText"
-      toggle-class="gl-w-full"
-      :toggle-id="toggleId"
-      :toggle-aria-labelled-by="toggleAriaLabelledBy"
-      :no-results-text="$options.i18n.emptySearchResult"
-      class="project-destination-select gl-w-full gl-max-w-full"
-      @show="trackDropdownShow"
-      @shown="handleDropdownShown"
-      @select="handleDropdownItemClick"
-      @search="onSearch"
-    >
-      <template #search-summary-sr-only>
-        {{ searchSummary }}
-      </template>
-    </gl-collapsible-listbox>
-
-    <input type="hidden" name="project[selected_namespace_id]" :value="selectedNamespace.id" />
-
-    <input
-      id="project[namespace_id]"
-      type="hidden"
-      name="project[namespace_id]"
-      :value="selectedNamespace.id || userNamespaceUniqueId"
-    />
-  </div>
+  <gl-collapsible-listbox
+    searchable
+    fluid-width
+    :searching="loading"
+    :items="items"
+    :toggle-text="dropdownText"
+    :no-results-text="$options.i18n.emptySearchResult"
+    class="gl-w-full"
+    @show="trackDropdownShow"
+    @shown="handleDropdownShown"
+    @search="onSearch"
+  >
+    <template #toggle>
+      <gl-button :class="dropdownPlaceholderClass">
+        <gl-truncate
+          :text="dropdownText"
+          position="start"
+          class="gl-mr-auto gl-overflow-hidden"
+          with-tooltip
+        />
+        <gl-icon class="gl-button-icon dropdown-chevron !gl-ml-2 !gl-mr-0" name="chevron-down" />
+      </gl-button>
+    </template>
+    <template #search-summary-sr-only>
+      {{ searchSummary }}
+    </template>
+  </gl-collapsible-listbox>
 </template>

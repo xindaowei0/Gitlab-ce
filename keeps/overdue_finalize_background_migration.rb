@@ -67,7 +67,7 @@ module Keeps
     def initialize_change(migration, migration_record, job_name, last_migration_file)
       # Finalize the migration
       change = ::Gitlab::Housekeeper::Change.new
-      change.title = "Finalize BBM #{job_name}"
+      change.title = "Finalize migration #{job_name}"
 
       change.identifiers = [self.class.name.demodulize, job_name]
       change.description = change_description(migration_record, job_name, last_migration_file)
@@ -78,11 +78,7 @@ module Keeps
         'maintenance::removal'
       ]
 
-      change.reviewers = groups_helper.pick_reviewer_for_feature_category(
-        feature_category,
-        change.identifiers,
-        fallback_feature_category: 'database'
-      )
+      change.reviewers = groups_helper.pick_reviewer_for_feature_category(feature_category, change.identifiers)
 
       change
     end
@@ -96,18 +92,16 @@ module Keeps
       [batched background migration chatops commands](https://docs.gitlab.com/ee/development/database/batched_background_migrations.html#monitor-the-progress-and-status-of-a-batched-background-migration).
         To confirm it is finished you can run:
 
-      ```
-      /chatops run batched_background_migrations status #{migration_record.id} --database #{database_name(migration_record)}
+        ```
+      /chatops run batched_background_migrations status #{migration_record.id}
       ```
 
-      The last time this background migration was triggered was in
-      [#{last_migration_file}](https://gitlab.com/gitlab-org/gitlab/-/blob/master/#{last_migration_file})
+      The last time this background migration was triggered was in [#{last_migration_file}](https://gitlab.com/gitlab-org/gitlab/-/blob/master/#{last_migration_file})
 
-      You can read more about the process for finalizing batched background migrations in
+        You can read more about the process for finalizing batched background migrations in
       https://docs.gitlab.com/ee/development/database/batched_background_migrations.html .
 
-      As part of our process we want to ensure all batched background migrations
-      have had at least one
+        As part of our process we want to ensure all batched background migrations have had at least one
       [required stop](https://docs.gitlab.com/ee/development/database/required_stops.html)
       to process the migration. Therefore we can finalize any batched background migration that was added before the
       last required stop.
@@ -118,12 +112,8 @@ module Keeps
     def truncate_migration_name(migration_name)
       # File names not allowed to exceed 100 chars due to Cop/FilenameLength so we truncate to 70 because there will be
       # underscores added.
-      if migration_name.length > 70
-        # Consisten 5 digit integer hash so that we always get the same name every time we run this keep
-        hash = Digest::SHA256.hexdigest(migration_name).to_i(16) % 100000
-      end
 
-      migration_name[0...65] + hash.to_s
+      migration_name[0...70]
     end
 
     def add_finalized_by_to_yaml(yaml_file, migration_number)
@@ -276,12 +266,6 @@ module Keeps
       File.exist?(
         Rails.root.join(*%w[ee lib ee gitlab background_migration]).join(file_name)
       )
-    end
-
-    def database_name(migration_record)
-      gitlab_schema = migration_record.gitlab_schema
-      connection = Gitlab::Database.schemas_to_base_models[gitlab_schema].first.connection
-      Gitlab::Database.db_config_name(connection)
     end
   end
 end

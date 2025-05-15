@@ -9,14 +9,13 @@ class Packages::PackageFile < ApplicationRecord
 
   INSTALLABLE_STATUSES = [:default].freeze
   ENCODED_SLASH = "%2F"
-  SORTABLE_COLUMNS = %w[id file_name created_at].freeze
 
   delegate :project, :project_id, to: :package
   delegate :conan_file_type, to: :conan_file_metadatum
   delegate :file_type, :dsc?, :component, :architecture, :fields, to: :debian_file_metadatum, prefix: :debian
   delegate :channel, :metadata, to: :helm_file_metadatum, prefix: :helm
 
-  enum :status, { default: 0, pending_destruction: 1, processing: 2, error: 3 }
+  enum status: { default: 0, pending_destruction: 1, processing: 2, error: 3 }
 
   belongs_to :package
 
@@ -54,10 +53,7 @@ class Packages::PackageFile < ApplicationRecord
   scope :preload_conan_file_metadata, -> { preload(:conan_file_metadatum) }
   scope :preload_debian_file_metadata, -> { preload(:debian_file_metadatum) }
   scope :preload_helm_file_metadata, -> { preload(:helm_file_metadatum) }
-
-  scope :order_by, ->(column, order = 'asc') do
-    reorder(arel_table[column].method(order).call) if SORTABLE_COLUMNS.include?(column) && %w[asc desc].include?(order)
-  end
+  scope :order_id_asc, -> { order(id: :asc) }
 
   scope :for_rubygem_with_file_name, ->(project, file_name) do
     joins(:package).merge(project.packages.rubygems).with_file_name(file_name)
@@ -98,9 +94,9 @@ class Packages::PackageFile < ApplicationRecord
     where('EXISTS (?)', file_metadata.select(1))
   end
 
-  scope :with_conan_package_reference, ->(reference) do
-    joins(conan_file_metadatum: :package_reference)
-      .where(packages_conan_package_references: { reference: reference })
+  scope :with_conan_package_reference, ->(conan_package_reference) do
+    joins(:conan_file_metadatum)
+      .where(packages_conan_file_metadata: { conan_package_reference: conan_package_reference })
   end
 
   scope :with_conan_recipe_revision, ->(recipe_revision) do
@@ -111,16 +107,6 @@ class Packages::PackageFile < ApplicationRecord
   scope :without_conan_recipe_revision, -> do
     joins(:conan_file_metadatum)
       .where(packages_conan_file_metadata: { recipe_revision_id: nil })
-  end
-
-  scope :with_conan_package_revision, ->(package_revision) do
-    joins(conan_file_metadatum: :package_revision)
-      .where(packages_conan_package_revisions: { revision: package_revision })
-  end
-
-  scope :without_conan_package_revision, -> do
-    joins(:conan_file_metadatum)
-      .where(packages_conan_file_metadata: { package_revision_id: nil })
   end
 
   def self.most_recent!

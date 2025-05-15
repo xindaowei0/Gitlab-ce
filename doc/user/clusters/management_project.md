@@ -12,11 +12,7 @@ title: Cluster management project (deprecated)
 
 {{< /details >}}
 
-{{< history >}}
-
-- [Disabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/353410) in GitLab 15.0.
-
-{{< /history >}}
+> - [Disabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/353410) in GitLab 15.0.
 
 {{< alert type="warning" >}}
 
@@ -103,7 +99,7 @@ project.
 
 Each scope can only be used by a single cluster for a management project.
 
-For example, the following Kubernetes clusters are associated
+For example, let's say the following Kubernetes clusters are associated
 to a management project:
 
 | Cluster     | Environment scope |

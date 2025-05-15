@@ -1,6 +1,6 @@
 import { GlButton } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { MOCK_QUERY } from 'jest/search/mock_data';
@@ -8,7 +8,8 @@ import { stubComponent } from 'helpers/stub_component';
 import GlobalSearchTopbar from '~/search/topbar/components/app.vue';
 import MarkdownDrawer from '~/vue_shared/components/markdown_drawer/markdown_drawer.vue';
 import SearchTypeIndicator from '~/search/topbar/components/search_type_indicator.vue';
-import GlobalSearchInput from '~/search/topbar/components/global_search_input.vue';
+import GlSearchBoxByType from '~/search/topbar/components/search_box_by_type.vue';
+import { ENTER_KEY } from '~/lib/utils/keys';
 import {
   SYNTAX_OPTIONS_ADVANCED_DOCUMENT,
   SYNTAX_OPTIONS_ZOEKT_DOCUMENT,
@@ -53,7 +54,7 @@ describe('GlobalSearchTopbar', () => {
     });
   };
 
-  const findGlSearchBox = () => wrapper.findComponent(GlobalSearchInput);
+  const findGlSearchBox = () => wrapper.findComponent(GlSearchBoxByType);
   const findSyntaxOptionButton = () => wrapper.findComponent(GlButton);
   const findSyntaxOptionDrawer = () => wrapper.findComponent(MarkdownDrawer);
   const findSearchTypeIndicator = () => wrapper.findComponent(SearchTypeIndicator);
@@ -176,6 +177,30 @@ describe('GlobalSearchTopbar', () => {
 
   describe('actions', () => {
     describe.each`
+      FF                                    | scope       | searchType    | called
+      ${{ zoektMultimatchFrontend: false }} | ${'blobs'}  | ${'zoekt'}    | ${true}
+      ${{ zoektMultimatchFrontend: false }} | ${'issues'} | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: false }} | ${'blobs'}  | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: true }}  | ${'issues'} | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: true }}  | ${'issues'} | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: true }}  | ${'blobs'}  | ${'zoekt'}    | ${false}
+    `('hitting enter inside search box', ({ FF, scope, searchType, called }) => {
+      beforeEach(() => {
+        getterSpies.currentScope = jest.fn(() => scope);
+        createComponent({
+          featureFlag: FF,
+          initialState: { searchType },
+        });
+      });
+
+      it(`calls applyQuery ${called ? '' : 'NOT '}`, async () => {
+        await nextTick();
+        findGlSearchBox().vm.$emit('keydown', new KeyboardEvent({ key: ENTER_KEY }));
+        expect(actionSpies.applyQuery).toHaveBeenCalledTimes(called ? 1 : 0);
+      });
+    });
+
+    describe.each`
       search    | reload
       ${''}     | ${0}
       ${'test'} | ${1}
@@ -183,7 +208,7 @@ describe('GlobalSearchTopbar', () => {
       beforeEach(() => {
         createComponent({
           initialState: { query: { search }, searchType: 'zoekt' },
-          stubs: { GlobalSearchInput },
+          stubs: { GlSearchBoxByType },
         });
       });
 

@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Durability
+stage: Systems
+group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Back up GitLab
 ---
@@ -12,31 +12,7 @@ title: Back up GitLab
 
 {{< /details >}}
 
-GitLab backups protect your data and help with disaster recovery.
-
-The optimal backup strategy depends on your GitLab deployment configuration,
-data volume, and storage locations. These factors determine which backup
-methods to use,
-where to store backups, and how to structure your backup schedule.
-
-For larger GitLab instances, alternative backup strategies include:
-
-- Incremental backups.
-- Backups of specific repositories.
-- Backups across multiple storage locations.
-
-## Data included in a backup
-
-By default, the backup creates an archive in a single compressed tar file.
-This file includes:
-
-- Database data and configuration
-- Git repositories, container registry images, and uploaded content
-- Package registry data and CI/CD artifacts
-- Account and group settings
-- Project and group wikis
-- Project-level secure files
-- External merge request diffs
+The exact procedure for backing up GitLab depends on many factors. Your particular deployment's usage and configuration determine what kind of data exists, where it is located, and how much there is. These factors influence your options for how to perform a backup, how to store it, and how to restore it.
 
 ## Simple backup procedure
 
@@ -74,7 +50,7 @@ However, merge request diffs can also be configured to be offloaded to the file 
 
 Gitaly Cluster's Praefect service uses a PostgreSQL database as a single source of truth to manage its Gitaly nodes.
 
-A common PostgreSQL utility, [`pg_dump`](https://www.postgresql.org/docs/16/app-pgdump.html), produces a backup file which can be used to restore a PostgreSQL database. The [backup command](#backup-command) uses this utility under the hood.
+A common PostgreSQL utility, [`pg_dump`](https://www.postgresql.org/docs/current/app-pgdump.html), produces a backup file which can be used to restore a PostgreSQL database. The [backup command](#backup-command) uses this utility under the hood.
 
 Unfortunately, the larger the database, the longer it takes `pg_dump` to execute. Depending on your situation, the duration becomes impractical at some point (days, for example). If your database is over 100 GB, `pg_dump`, and by extension the [backup command](#backup-command), is likely not usable. For more information, see [alternative backup strategies](#alternative-backup-strategies).
 
@@ -187,7 +163,7 @@ You may also want to back up any TLS keys and certificates (`/etc/gitlab/ssl`, `
 to avoid man-in-the-middle attack warnings if you have to perform a full machine restore.
 
 In the unlikely event that the secrets file is lost, see
-[When the secrets file is lost](troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost).
+[When the secrets file is lost](../backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost).
 
 ### Other data
 
@@ -856,9 +832,9 @@ It is not possible to [skip the tar creation](#skipping-tar-creation) when using
 
 {{< /alert >}}
 
-You can let the backup script upload (using the [Fog library](https://fog.github.io/))
+You can let the backup script upload (using the [Fog library](https://fog.io/))
 the `.tar` file it creates. In the following example, we use Amazon S3 for
-storage, but Fog also lets you use [other storage providers](https://fog.github.io/storage/).
+storage, but Fog also lets you use [other storage providers](https://fog.io/storage/).
 GitLab also [imports cloud drivers](https://gitlab.com/gitlab-org/gitlab/-/blob/da46c9655962df7d49caef0e2b9f6bbe88462a02/Gemfile#L113)
 for AWS, Google, and Aliyun. A local driver is
 [also available](#upload-to-locally-mounted-shares).
@@ -883,7 +859,7 @@ For Linux package (Omnibus):
      'aws_secret_access_key' => 'secret123'
    }
    gitlab_rails['backup_upload_remote_directory'] = 'my.s3.bucket'
-   # Consider using multipart uploads when file size reaches 100 MB. Enter a number in bytes.
+   # Consider using multipart uploads when file size reaches 100MB. Enter a number in bytes.
    # gitlab_rails['backup_multipart_chunk_size'] = 104857600
    ```
 
@@ -1011,7 +987,7 @@ For self-compiled installations:
      backup:
        # snip
        upload:
-         # Fog storage connection settings, see https://fog.github.io/storage/ .
+         # Fog storage connection settings, see https://fog.io/storage/ .
          connection:
            provider: AWS
            region: eu-west-1
@@ -1119,7 +1095,7 @@ For self-compiled installations:
    If you are using [a managed identity](../object_storage.md#azure-workload-and-managed-identities), omit `azure_storage_access_key`:
 
    ```ruby
-   gitlab_rails['backup_upload_connection'] = {
+   gitlab_rails['object_store']['connection'] = {
      'provider' => 'AzureRM',
      'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
      'azure_storage_domain' => '<AZURE STORAGE DOMAIN>' # Optional
@@ -1254,7 +1230,7 @@ remaining after the failed upload attempt.
    ```yaml
    backup:
      upload:
-       # Fog storage connection settings, see https://fog.github.io/storage/ .
+       # Fog storage connection settings, see https://fog.io/storage/ .
        connection:
          provider: Local
          local_root: '/mnt/backups'
@@ -1490,7 +1466,7 @@ leaving the `PG*` names as is:
 sudo GITLAB_BACKUP_MAIN_PGHOST=192.168.1.10 GITLAB_BACKUP_CI_PGHOST=192.168.1.12 /opt/gitlab/bin/gitlab-backup create
 ```
 
-See the [PostgreSQL documentation](https://www.postgresql.org/docs/16/libpq-envars.html)
+See the [PostgreSQL documentation](https://www.postgresql.org/docs/12/libpq-envars.html)
 for more details on what these parameters do.
 
 #### `gitaly-backup` for repository backup and restore

@@ -4,11 +4,11 @@ import { DESIGN_MARK_APP_START, DESIGN_MEASURE_BEFORE_APP } from '~/performance/
 import { performanceMarkAndMeasure } from '~/performance/utils';
 import { WORKSPACE_GROUP } from '~/issues/constants';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
+import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { injectVueAppBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
-import { ISSUE_WIT_FEEDBACK_BADGE, WORK_ITEM_TYPE_NAME_ISSUE } from '~/work_items/constants';
 import App from './components/app.vue';
 import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
@@ -16,7 +16,7 @@ import { createRouter } from './router';
 
 Vue.use(VueApollo);
 
-export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}) => {
+export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
   const el = document.querySelector('#js-work-items');
 
   if (!el) {
@@ -24,10 +24,10 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
   }
 
   addShortcutsExtension(ShortcutsNavigation);
+  addShortcutsExtension(ShortcutsWorkItems);
 
   const {
     canAdminLabel,
-    canBulkUpdate,
     fullPath,
     groupPath,
     groupId,
@@ -37,7 +37,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     labelsManagePath,
     registerPath,
     signInPath,
-    hasGroupBulkEditFeature,
     hasIterationsFeature,
     hasOkrsFeature,
     hasSubepicsFeature,
@@ -49,7 +48,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     isSignedIn,
     workItemType: listWorkItemType,
     hasEpicsFeature,
-    showNewWorkItem,
+    showNewIssueLink,
     canCreateEpic,
     autocompleteAwardEmojisPath,
     hasScopedLabelsFeature,
@@ -60,12 +59,10 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     hasLinkedItemsEpicsFeature,
     canCreateProjects,
     newProjectPath,
-    hasIssueDateFilterFeature,
-    timeTrackingLimitToHours,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
-  const router = createRouter({ fullPath, workspaceType, defaultBranch, isGroup });
+  const router = createRouter({ fullPath, workItemType, workspaceType, defaultBranch, isGroup });
   let listPath = issuesListPath;
 
   const breadcrumbParams = { workItemType: listWorkItemType, isGroup };
@@ -77,10 +74,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     breadcrumbParams.listPath = issuesListPath;
   }
 
-  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams, {
-    // Cf. https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186906
-    singleNavOptIn: true,
-  });
+  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: activeDiscussionQuery,
@@ -93,23 +87,10 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     },
   });
 
-  let feedback = {};
-
-  if (gon.features.workItemViewForIssues) {
-    feedback = {
-      ...ISSUE_WIT_FEEDBACK_BADGE,
-    };
-  }
-
-  if (
-    workItemType === WORK_ITEM_TYPE_NAME_ISSUE &&
-    gon.features.workItemsViewPreference &&
-    !isGroup &&
-    !gon.features.useWiViewForIssues
-  ) {
+  if (workItemType === 'issue' && gon.features.workItemsViewPreference && !isGroup) {
     import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
       .then(({ initWorkItemsFeedback }) => {
-        initWorkItemsFeedback(feedback);
+        initWorkItemsFeedback();
       })
       .catch({});
   }
@@ -120,12 +101,10 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     router,
     apolloProvider,
     provide: {
-      canAdminLabel: parseBoolean(canAdminLabel),
-      canBulkUpdate: parseBoolean(canBulkUpdate),
+      canAdminLabel,
       fullPath,
       isGroup,
       isProject: !isGroup,
-      hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
@@ -143,7 +122,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       isSignedIn: parseBoolean(isSignedIn),
       workItemType: listWorkItemType,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
-      showNewWorkItem: parseBoolean(showNewWorkItem),
+      showNewIssueLink: parseBoolean(showNewIssueLink),
       canCreateEpic: parseBoolean(canCreateEpic),
       autocompleteAwardEmojisPath,
       hasQualityManagementFeature: parseBoolean(hasQualityManagementFeature),
@@ -154,8 +133,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       canCreateProjects: parseBoolean(canCreateProjects),
       newIssuePath: '',
       newProjectPath,
-      hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
-      timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -171,7 +148,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       return createElement(App, {
         props: {
           newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
-          withTabs,
         },
       });
     },

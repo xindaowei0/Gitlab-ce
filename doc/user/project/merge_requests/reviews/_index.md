@@ -172,14 +172,14 @@ Pending comments display information about delayed actions. GitLab does not perf
 
 ## Submit a review
 
-To submit your completed review:
+To submit your completed review, you can:
 
 - Use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
-- On the top right, select **Your review**, then select **Submit review**.
+- Select **Finish review**, then select **Submit review** at the bottom of the dialog.
   In the dialog, you can supply a **Summary comment**, approve (or reject) the merge request, and
   include quick actions:
 
-  ![Finish review with comment](img/mr_summary_comment_v18_0.png)
+  ![Finish review with comment](img/mr_summary_comment_v16_9.png)
 
 When you submit your review, GitLab:
 
@@ -325,7 +325,6 @@ Merge requests are related to these features:
   Revert changes from any commit from a merge request.
 - [Keyboard shortcuts](../../../shortcuts.md#merge-requests):
   Access and change specific parts of a merge request with keyboard commands.
-- [Value stream analytics](../../../group/value_stream_analytics/_index.md): Track key merge request steps (such as `reviewed` and `approved`) to identify where most time is spent in the software development lifecycle. This information helps uncover actionable insights to optimize merge request workflows for groups and projects, and improve overall developer productivity. Read more about [How we reduced MR review time with value stream analytics](https://about.gitlab.com/blog/2025/02/20/how-we-reduced-mr-review-time-with-value-stream-management/).
 
 ## Related topics
 

@@ -47,6 +47,7 @@ module Ci
 
     DEGRADATION_THRESHOLD_VARIABLE_NAME = 'DEGRADATION_THRESHOLD'
     RUNNERS_STATUS_CACHE_EXPIRATION = 1.minute
+
     DEPLOYMENT_NAMES = %w[deploy release rollout].freeze
 
     TOKEN_PREFIX = 'glcbt-'
@@ -143,7 +144,7 @@ module Ci
     delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
-    serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
+    serialize :yaml_variables, Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
 
     delegate :name, to: :project, prefix: true
 
@@ -165,7 +166,21 @@ module Ci
       preload(
         :job_artifacts_archive, :ci_stage, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
         pipeline: :project,
-        user: [:user_preference, :user_detail, :followees, :followers]
+        user: [:user_preference, :user_detail, :followees]
+      )
+    end
+
+    scope :eager_load_everything, -> do
+      includes(
+        [
+          { pipeline: [:project, :user] },
+          :job_artifacts_archive,
+          :metadata,
+          :trigger_request,
+          :project,
+          :user,
+          :tags
+        ]
       )
     end
 
@@ -178,9 +193,11 @@ module Ci
     scope :with_pipeline_locked_artifacts, -> { joins(:pipeline).where('pipeline.locked': Ci::Pipeline.lockeds[:artifacts_locked]) }
     scope :last_month, -> { where('created_at > ?', Date.today - 1.month) }
     scope :scheduled_actions, -> { where(when: :delayed, status: COMPLETED_STATUSES + %i[scheduled]) }
+    scope :ref_protected, -> { where(protected: true) }
     scope :with_live_trace, -> { where_exists(Ci::BuildTraceChunk.scoped_build) }
     scope :with_stale_live_trace, -> { with_live_trace.finished_before(12.hours.ago) }
     scope :finished_before, ->(date) { finished.where('finished_at < ?', date) }
+    scope :license_management_jobs, -> { where(name: %i[license_management license_scanning]) } # handle license rename https://gitlab.com/gitlab-org/gitlab/issues/8911
     # WARNING: This scope could lead to performance implications for large size of tables `ci_builds` and ci_runners`.
     # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123131
     scope :with_runner_type, ->(runner_type) { joins(:runner).where(runner: { runner_type: runner_type }) }
@@ -231,7 +248,6 @@ module Ci
 
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
-    after_commit :trigger_job_status_change_subscription, if: :saved_change_to_status?
 
     class << self
       # This is needed for url_for to work,
@@ -246,7 +262,7 @@ module Ci
 
       def clone_accessors
         %i[pipeline project ref tag options name
-          allow_failure stage_idx
+          allow_failure stage_idx trigger_request
           yaml_variables when environment coverage_regex
           description tag_list protected needs_attributes
           job_variables_attributes resource_group scheduling_type
@@ -412,22 +428,10 @@ module Ci
       ::Ci::BuildTag
     end
 
-    def trigger_job_status_change_subscription
-      GraphqlTriggers.ci_job_status_updated(self)
-    end
-
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
     # but only a Ci::Build will transition to `canceling`` via `.cancel`
     def supports_canceling?
       cancel_gracefully?
-    end
-
-    def cancel_gracefully?
-      !!runner_manager&.supports_after_script_on_cancel?
-    end
-
-    def supports_force_cancel?
-      true
     end
 
     def build_matcher
@@ -495,7 +499,10 @@ module Ci
     end
 
     def archived?
-      degenerated? || super
+      return true if degenerated?
+
+      archive_builds_older_than = Gitlab::CurrentSettings.current_application_settings.archive_builds_older_than
+      archive_builds_older_than.present? && created_at < archive_builds_older_than
     end
 
     def playable?
@@ -527,10 +534,6 @@ module Ci
 
     def cancelable?
       (active? || created?) && !canceling?
-    end
-
-    def force_cancelable?
-      canceling? && supports_force_cancel?
     end
 
     def retries_count
@@ -643,7 +646,9 @@ module Ci
 
     def pages_variables
       ::Gitlab::Ci::Variables::Collection.new.tap do |variables|
-        variables.append(key: 'CI_PAGES_URL', value: project.pages_url(pages))
+        variables
+          .append(key: 'CI_PAGES_HOSTNAME', value: project.pages_hostname)
+          .append(key: 'CI_PAGES_URL', value: project.pages_url(pages))
       end
     end
 
@@ -653,6 +658,7 @@ module Ci
         .concat(dependency_proxy_variables)
         .concat(job_jwt_variables)
         .concat(scoped_variables)
+        .concat(job_variables)
         .concat(persisted_environment_variables)
     end
     strong_memoize_attr :base_variables
@@ -759,6 +765,15 @@ module Ci
       Time.current - updated_at > 15.minutes.to_i
     end
 
+    def valid_token?(token)
+      jwt = ::Ci::JobToken::Jwt.decode(token)
+      if jwt
+        jwt.job == self
+      else
+        self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
+      end
+    end
+
     def remove_token!
       update!(token_encrypted: nil)
     end
@@ -787,9 +802,14 @@ module Ci
       return unless project
       return if user&.blocked?
 
-      return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
+      if Feature.enabled?(:ci_async_build_hooks_execution, project)
+        return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
 
-      Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
+        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
+      else
+        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
+        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
+      end
     end
 
     def browsable_artifacts?
@@ -1201,7 +1221,7 @@ module Ci
     end
 
     def token
-      return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?
+      return encoded_jwt if user&.has_composite_identity? || Feature.enabled?(:ci_job_token_jwt, user)
 
       super
     end
@@ -1215,10 +1235,6 @@ module Ci
     end
 
     private
-
-    def use_jwt_for_ci_cd_job_token?
-      namespace&.root_ancestor&.namespace_settings&.jwt_ci_cd_job_token_enabled?
-    end
 
     def encoded_jwt
       ::Ci::JobToken::Jwt.encode(self)
@@ -1342,14 +1358,7 @@ module Ci
     end
 
     def track_ci_build_created_event
-      Gitlab::InternalEvents.track_event(
-        'create_ci_build',
-        project: project,
-        user: user,
-        additional_properties: {
-          property: name
-        }
-      )
+      Gitlab::InternalEvents.track_event('create_ci_build', project: project, user: user)
     end
 
     def partition_id_prefix_in_16_bit_encode

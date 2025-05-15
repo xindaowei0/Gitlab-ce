@@ -77,6 +77,13 @@ class Issue < ApplicationRecord
   belongs_to :duplicated_to, class_name: 'Issue'
   belongs_to :closed_by, class_name: 'User'
   belongs_to :work_item_type, class_name: 'WorkItems::Type'
+
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  belongs_to :correct_work_item_type, # rubocop:disable Rails/InverseOf -- Temp association to the same record
+    class_name: 'WorkItems::Type',
+    foreign_key: :correct_work_item_type_id,
+    primary_key: :correct_id
+
   belongs_to :moved_to, class_name: 'Issue', inverse_of: :moved_from
   has_one :moved_from, class_name: 'Issue', foreign_key: :moved_to_id, inverse_of: :moved_to
 
@@ -136,7 +143,7 @@ class Issue < ApplicationRecord
   validates :work_item_type, presence: true
   validates :confidential, inclusion: { in: [true, false], message: 'must be a boolean' }
 
-  validate :allowed_work_item_type_change, on: :update, if: :work_item_type_id_changed?
+  validate :allowed_work_item_type_change, on: :update, if: :correct_work_item_type_id_changed?
   validate :due_date_after_start_date, if: :validate_due_date?
   validate :parent_link_confidentiality
 
@@ -151,14 +158,7 @@ class Issue < ApplicationRecord
   scope :in_projects, ->(project_ids) { where(project_id: project_ids) }
   scope :not_in_projects, ->(project_ids) { where.not(project_id: project_ids) }
 
-  scope :join_project_through_namespace, -> do
-    joins("JOIN projects ON projects.project_namespace_id = issues.namespace_id")
-  end
-
-  scope :non_archived, ->(use_existing_join: false) do
-    relation = use_existing_join ? self : left_joins(:project)
-    relation.where(project_id: nil).or(relation.where(projects: { archived: false }))
-  end
+  scope :non_archived, -> { left_joins(:project).where(project_id: nil).or(where(projects: { archived: false })) }
 
   scope :with_due_date, -> { where.not(due_date: nil) }
   scope :without_due_date, -> { where(due_date: nil) }
@@ -169,13 +169,8 @@ class Issue < ApplicationRecord
 
   scope :not_authored_by, ->(user) { where.not(author_id: user) }
 
-  # N.B. The start_date and due_date columns are preserved on the issues table to enable performant sorting by these
-  # dates, since we would otherwise need to perform a join for the sort. These are synced via the DB trigger
-  # sync_issues_dates_with_work_item_dates_sources() from the work_item_dates_sources table
   scope :order_due_date_asc, -> { reorder(arel_table[:due_date].asc.nulls_last) }
   scope :order_due_date_desc, -> { reorder(arel_table[:due_date].desc.nulls_last) }
-  scope :order_start_date_asc, -> { reorder(arel_table[:start_date].asc.nulls_last) }
-  scope :order_start_date_desc, -> { reorder(arel_table[:start_date].desc.nulls_last) }
   scope :order_closest_future_date, -> { reorder(Arel.sql("CASE WHEN issues.due_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC, ABS(CURRENT_DATE - issues.due_date) ASC")) }
   scope :order_created_at_desc, -> { reorder(created_at: :desc) }
   scope :order_severity_asc, -> do
@@ -212,7 +207,7 @@ class Issue < ApplicationRecord
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
-    preload(:work_item_type,
+    preload(::Gitlab::Issues::TypeAssociationGetter.call,
       :timelogs, :closed_by, :assignees, :author, :issuable_severity,
       :labels, namespace: [{ parent: :route }, :route], milestone: { project: [:route, { namespace: :route }] },
       project: [:project_namespace, :project_feature, :route, { group: :route }, { namespace: :route }],
@@ -220,18 +215,19 @@ class Issue < ApplicationRecord
     )
   }
   scope :with_issue_type, ->(types) {
-    type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
-    end
+    types = Array(types)
 
-    where(work_item_type_id: type_ids)
+    # Using != 1 since we also want the guard clause to handle empty arrays
+    return joins(:correct_work_item_type).where(work_item_types: { base_type: types }) if types.size != 1
+
+    # This optimization helps the planer use the correct indexes when filtering by a single type
+    where(
+      '"issues"."correct_work_item_type_id" = (?)',
+      WorkItems::Type.by_type(types.first).select(:correct_id).limit(1)
+    )
   }
   scope :without_issue_type, ->(types) {
-    type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
-    end
-
-    where.not(work_item_type_id: type_ids)
+    joins(::Gitlab::Issues::TypeAssociationGetter.call).where.not(work_item_types: { base_type: types })
   }
 
   scope :public_only, -> { where(confidential: false) }
@@ -239,19 +235,17 @@ class Issue < ApplicationRecord
   scope :confidential_only, -> { where(confidential: true) }
 
   scope :without_hidden, -> {
-    # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
-    # loading of all banned user IDs for certain queries
-    where_not_exists(Users::BannedUser.where('banned_users.user_id = (issues.author_id + 0)'))
+    where('NOT EXISTS (?)', Users::BannedUser.select(1).where('issues.author_id = banned_users.user_id'))
   }
 
   scope :counts_by_state, -> { reorder(nil).group(:state_id).count }
 
   scope :service_desk, -> {
     where(
-      "(author_id = ? AND work_item_type_id = ?) OR work_item_type_id = ?",
+      "(author_id = ? AND correct_work_item_type_id = ?) OR correct_work_item_type_id = ?",
       Users::Internal.support_bot.id,
-      WorkItems::Type.default_issue_type.id,
-      WorkItems::Type.default_by_type(:ticket).id
+      WorkItems::Type.default_issue_type.correct_id,
+      WorkItems::Type.default_by_type(:ticket).correct_id
     )
   }
   scope :inc_relations_for_view, -> do
@@ -283,7 +277,7 @@ class Issue < ApplicationRecord
   scope :with_projects_matching_search_data, -> { where('issue_search_data.project_id = issues.project_id') }
 
   scope :with_work_item_type, -> {
-    joins(:work_item_type)
+    joins(::Gitlab::Issues::TypeAssociationGetter.call)
   }
 
   before_validation :ensure_namespace_id, :ensure_work_item_type
@@ -365,6 +359,30 @@ class Issue < ApplicationRecord
     [:assignees] + super
   end
 
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  def work_item_type
+    correct_work_item_type
+  end
+
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  def work_item_type_id
+    correct_work_item_type&.id
+  end
+
+  def work_item_type_id=(input_work_item_type_id)
+    work_item_type = WorkItems::Type.find_by_correct_id_with_fallback(input_work_item_type_id)
+
+    self.correct_work_item_type_id = work_item_type&.correct_id
+
+    super(work_item_type&.id)
+  end
+
+  def work_item_type=(work_item_type)
+    self.correct_work_item_type = work_item_type
+
+    super
+  end
+
   def next_object_by_relative_position(ignoring: nil, order: :asc)
     array_mapping_scope = ->(id_expression) do
       relation = Issue.where(Issue.arel_table[:project_id].eq(id_expression))
@@ -407,44 +425,20 @@ class Issue < ApplicationRecord
   # Alternative prefix for situations where the standard prefix would be
   # interpreted as a comment, most notably to begin commit messages with
   # (e.g. "GL-123: My commit")
-  def self.alternative_reference_prefix_without_postfix
+  def self.alternative_reference_prefix
     'GL-'
   end
 
-  def self.alternative_reference_prefix_with_postfix
-    if Feature.enabled?(:extensible_reference_filters, Feature.current_request)
-      '[issue:'
-    else
-      ''
-    end
-  end
-
-  def self.reference_postfix
-    ']'
-  end
-
-  # Pattern used to extract issue references from text
+  # Pattern used to extract `#123` issue references from text
+  #
   # This pattern supports cross-project references.
   def self.reference_pattern
-    prefix_with_postfix = alternative_reference_prefix_with_postfix
-    if prefix_with_postfix.empty?
-      @reference_pattern ||= %r{
+    @reference_pattern ||= %r{
       (?:
         (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-        #{Regexp.escape(alternative_reference_prefix_without_postfix)}
+        #{Regexp.escape(alternative_reference_prefix)}
       )#{Gitlab::Regex.issue}
     }x
-    else
-      %r{
-    ((?:
-      (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-      #{alternative_reference_prefix_without_postfix}
-    )#{Gitlab::Regex.issue}) |
-    ((?:
-      #{Regexp.escape(prefix_with_postfix)}(#{Project.reference_pattern}/)?
-    )#{Gitlab::Regex.issue(reference_postfix)})
-  }x
-    end
   end
 
   def self.link_reference_pattern
@@ -478,8 +472,6 @@ class Issue < ApplicationRecord
     when 'closest_future_date', 'closest_future_date_asc' then order_closest_future_date
     when 'due_date', 'due_date_asc'                       then order_due_date_asc.with_order_id_desc
     when 'due_date_desc'                                  then order_due_date_desc.with_order_id_desc
-    when 'start_date', 'start_date_asc'                   then order_start_date_asc.with_order_id_desc
-    when 'start_date_desc'                                then order_start_date_desc.with_order_id_desc
     when 'relative_position', 'relative_position_asc'     then order_by_relative_position
     when 'severity_asc'                                   then order_severity_asc
     when 'severity_desc'                                  then order_severity_desc
@@ -648,9 +640,6 @@ class Issue < ApplicationRecord
     true
   end
 
-  # Overriden in EE
-  def supports_parent?; end
-
   def as_json(options = {})
     super(options).tap do |json|
       if options.key?(:labels)
@@ -818,14 +807,6 @@ class Issue < ApplicationRecord
     project.autoclose_referenced_issues
   end
 
-  def epic_work_item?
-    work_item_type&.epic?
-  end
-
-  def group_epic_work_item?
-    epic_work_item? && group_level?
-  end
-
   private
 
   def due_date_after_start_date
@@ -886,16 +867,18 @@ class Issue < ApplicationRecord
   end
 
   def ensure_work_item_type
-    return if work_item_type.present? || work_item_type_id.present? || work_item_type_id_change&.last.present?
+    return if work_item_type.present? ||
+      correct_work_item_type_id.present? ||
+      correct_work_item_type_id_change&.last.present?
 
     self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
   end
 
   def allowed_work_item_type_change
-    return unless changes[:work_item_type_id]
+    return unless changes[:correct_work_item_type_id]
 
     involved_types = WorkItems::Type.where(
-      id: changes[:work_item_type_id].compact
+      correct_id: changes[:correct_work_item_type_id].compact
     ).pluck(:base_type).uniq
     disallowed_types = involved_types - WorkItems::Type::CHANGEABLE_BASE_TYPES
 

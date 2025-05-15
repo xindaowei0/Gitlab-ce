@@ -11,6 +11,16 @@ that integrates GitLab with Neovim.
 
 [Install and configure the extension](setup.md).
 
+## Configure `<Plug>` key mappings
+
+For convenience, this plugin provides `<Plug>` key mappings. To use the `<Plug>(GitLab...)` key mapping,
+you must include your own key mapping that references it:
+
+```lua
+-- Toggle Code Suggestions on/off with CTRL-g in normal mode:
+vim.keymap.set('n', '<C-g>', '<Plug>(GitLabToggleCodeSuggestions)')
+```
+
 ## Disable `gitlab.statusline`
 
 By default, this plugin enables `gitlab.statusline`, which uses the built-in `statusline`
@@ -35,14 +45,10 @@ require('gitlab').setup({
 })
 ```
 
-## Update the extension
-
-To update the `gitlab.vim` plugin, use `git pull` or your specific Vim plugin manager.
-
 ## Report issues with the extension
 
 Report any issues, bugs, or feature requests in the
-[`gitlab.vim` issue tracker](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/issues).
+[`gitlab.vim` issue queue](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/issues).
 
 Submit your feedback in [issue 22](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/issues/22)
 in the `gitlab.vim` repository.

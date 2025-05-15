@@ -44,8 +44,6 @@ FactoryBot.define do
 
     factory :legacy_diff_note_on_commit, traits: [:on_commit, :legacy_diff_note], class: 'LegacyDiffNote'
 
-    factory :discussion_note_on_work_item, traits: [:on_work_item], class: 'DiscussionNote'
-
     factory :legacy_diff_note_on_merge_request, traits: [:on_merge_request, :legacy_diff_note], class: 'LegacyDiffNote' do
       association :project, :repository
       position { '' }
@@ -204,6 +202,18 @@ FactoryBot.define do
 
     trait :upvote do
       note { AwardEmoji::THUMBS_UP }
+    end
+
+    trait :with_attachment do
+      attachment { fixture_file_upload("spec/fixtures/dk.png", "image/png") }
+    end
+
+    trait :with_svg_attachment do
+      attachment { fixture_file_upload("spec/fixtures/unsanitized.svg", "image/svg+xml") }
+    end
+
+    trait :with_pdf_attachment do
+      attachment { fixture_file_upload("spec/fixtures/sample.pdf", "application/pdf") }
     end
 
     trait :confidential do

@@ -10,7 +10,6 @@ import {
 } from '~/vue_shared/components/pagination/constants';
 
 applyGitLabUIConfig({
-  firstDayOfWeek: gon.first_day_of_week,
   translations: {
     'CloseButton.title': __('Close'),
     'DuoChatContextItemPopover.DisabledReason': __('This item is disabled'),
@@ -21,8 +20,8 @@ applyGitLabUIConfig({
     'GlDatepicker.monthLabel': __('Month'),
     'GlDatepicker.yearLabel': __('Year'),
     'GlDuoChatContextItemMenu.emptyStateMessage': s__('DuoChat|No results found'),
-    'GlDuoChatContextItemMenu.loadingMessage': __('Loading…'),
-    'GlDuoChatContextItemMenu.searchInputPlaceholder': s__('DuoChat|Search %{categoryLabel}…'),
+    'GlDuoChatContextItemMenu.loadingMessage': __('Loading...'),
+    'GlDuoChatContextItemMenu.searchInputPlaceholder': s__('DuoChat|Search %{categoryLabel}...'),
     'GlDuoChatContextItemMenu.selectedContextItemsTitle': s__('DuoChat|Included references'),
     'GlDuoWorkflowPanel.collapseButtonTitle': s__('GitLabDuo|Collapse'),
     'GlDuoWorkflowPanel.expandButtonTitle': s__('GitLabDuo|Expand'),

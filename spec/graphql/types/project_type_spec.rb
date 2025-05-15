@@ -15,8 +15,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
   specify { expect(described_class.interfaces).to include(Types::TodoableInterface) }
 
-  specify { expect(described_class.interfaces).to include(::Types::Projects::ProjectInterface) }
-
   it 'has the expected fields' do
     expected_fields = %w[
       user_permissions id full_path path name_with_namespace
@@ -43,14 +41,13 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       cluster_agent cluster_agents agent_configurations ci_access_authorized_agents user_access_authorized_agents
       ci_template timelogs merge_commit_template squash_commit_template work_item_types
       recent_issue_boards ci_config_path_or_default packages_cleanup_policy ci_variables
-      timelog_categories fork_targets forked_from branch_rules ci_config_variables pipeline_schedules languages
+      timelog_categories fork_targets branch_rules ci_config_variables pipeline_schedules languages
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
       protectable_branches available_deploy_keys explore_catalog_path
-      container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
-      ci_pipeline_creation_inputs marked_for_deletion_on is_adjourned_deletion_enabled permanent_deletion_date
-      merge_request_title_regex
+      container_protection_tag_rules allowed_custom_statuses
+      pages_force_https pages_use_unique_domain ci_pipeline_creation_request
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -75,10 +72,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     end
 
     subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    before do
-      ::Current.organization = user.namespace.organization
-    end
 
     it 'returns valid projects count' do
       create(:project, namespace: user.namespace)
@@ -1470,92 +1463,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
       it 'returns "false"' do
         expect(result).to be false
-      end
-    end
-  end
-
-  describe 'project adjourned deletion fields', feature_category: :groups_and_projects do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:pending_delete_project) { create(:project, marked_for_deletion_at: Time.current) }
-
-    let_it_be(:query) do
-      %(
-        query {
-          project(fullPath: "#{pending_delete_project.full_path}") {
-            markedForDeletionOn
-            isAdjournedDeletionEnabled
-            permanentDeletionDate
-          }
-        }
-      )
-    end
-
-    before do
-      pending_delete_project.add_developer(user)
-    end
-
-    subject(:project_data) do
-      result = GitlabSchema.execute(query, context: { current_user: user }).as_json
-      {
-        marked_for_deletion_on: result.dig('data', 'project', 'markedForDeletionOn'),
-        is_adjourned_deletion_enabled: result.dig('data', 'project', 'isAdjournedDeletionEnabled'),
-        permanent_deletion_date: result.dig('data', 'project', 'permanentDeletionDate')
-      }
-    end
-
-    context 'with adjourned deletion disabled' do
-      before do
-        allow_next_found_instance_of(Project) do |project|
-          allow(project).to receive_messages(adjourned_deletion?: false, adjourned_deletion_configured?: false)
-        end
-      end
-
-      it 'marked_for_deletion_on returns nil' do
-        expect(project_data[:marked_for_deletion_on]).to be_nil
-      end
-
-      it 'is_adjourned_deletion_enabled returns false' do
-        expect(project_data[:is_adjourned_deletion_enabled]).to be false
-      end
-
-      it 'permanent_deletion_date returns nil' do
-        expect(project_data[:permanent_deletion_date]).to be_nil
-      end
-    end
-
-    context 'with adjourned deletion enabled' do
-      before do
-        allow_next_found_instance_of(Project) do |project|
-          allow(project).to receive_messages(adjourned_deletion?: true, adjourned_deletion_configured?: true)
-        end
-      end
-
-      it 'marked_for_deletion_on returns correct date' do
-        marked_for_deletion_on_time = Time.zone.parse(project_data[:marked_for_deletion_on])
-
-        expect(marked_for_deletion_on_time).to eq(pending_delete_project.marked_for_deletion_at.iso8601)
-      end
-
-      it 'is_adjourned_deletion_enabled returns true' do
-        expect(project_data[:is_adjourned_deletion_enabled]).to be true
-      end
-
-      it 'permanent_deletion_date returns correct date', :freeze_time do
-        expect(project_data[:permanent_deletion_date])
-          .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F'))
-      end
-    end
-
-    context 'with adjourned deletion enabled globally' do
-      before do
-        allow_next_found_instance_of(Project) do |project|
-          allow(project).to receive_messages(adjourned_deletion?: false, adjourned_deletion_configured?: true)
-        end
-      end
-
-      it 'permanent_deletion_date returns correct date', :freeze_time do
-        expect(project_data[:permanent_deletion_date])
-          .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F'))
       end
     end
   end

@@ -18,30 +18,10 @@ Your profile also includes settings, which you use to customize your GitLab expe
 
 ## Access your user profile
 
-{{< history >}}
-
-- Accessing the profile with the user ID was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185387) in GitLab 17.11.
-
-{{< /history >}}
-
 To access your profile:
 
 1. On the left sidebar, select your avatar.
 1. Select your name or username.
-
-You can also access a users' profile page by using the ID instead of the username at `https://gitlab.example.com/-/u/<id>`.
-For example, if your username is `gitlab-user` has an ID `12345`, you can access the profile page either at
-`https://gitlab.example.com/gitlab-user` or `https://gitlab.example.com/-/u/12345`.
-
-## Find the user ID
-
-You might need the user ID if you want to interact with it using the [GitLab API](../../api/_index.md).
-
-To find the user ID:
-
-1. Go to the users' profile page.
-1. On the profile page, in the upper-right corner, select **Actions** (**{ellipsis_v}**).
-1. Select **Copy user ID**.
 
 ## Access your user settings
 
@@ -49,29 +29,6 @@ To access your user settings:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-
-## Generate or change your Support PIN
-
-GitLab Support may ask for a personal identification number (PIN) to validate your identity.
-The PIN expires seven days after creation.
-
-To generate a new Support PIN:
-
-1. On the left sidebar, select your avatar.
-1. Select **Edit profile**.
-1. On the left sidebar, select **Account**.
-1. Select **Generate New PIN**.
-
-## Access your Support Pin
-
-If you've created a Support Pin previously,
-the PIN is accessible in your profile and expires seven days after creation.
-
-To access your Support PIN:
-
-1. On the left sidebar, select your avatar.
-1. Select **Edit profile**.
-1. On the left sidebar, select **Account**.
 
 ## Change your username
 
@@ -84,7 +41,8 @@ Prerequisites:
 
 - Your namespace must not:
   - Contain a project with [Container Registry](../packages/container_registry/_index.md) tags.
-  - Have a project that hosts [GitLab Pages](../project/pages/_index.md).
+  - Have a project that hosts [GitLab Pages](../project/pages/_index.md). For more information,
+    see [changing your username in the GitLab Team Handbook](https://handbook.gitlab.com/handbook/tools-and-tips/#change-your-username-at-gitlabcom).
 - Your username:
   - Must be between 2 and 255 characters in length.
   - Must only include non-accented letters, digits, `_`, `-`, and `.`.
@@ -213,7 +171,7 @@ To create a new project and add its README to your profile:
    - In the **Project name** field, enter the name for your new project.
    - In the **Project URL** field, select your GitLab username.
    - In the **Project slug** field, enter your GitLab username.
-     All of these fields are case-sensitive. If your username has capital letters, enter it into the project slug field with the capitals included.
+     All of these fields are case sensitive. If your username has capital letters, enter it into the project slug field with the capitals included.
 1. For **Visibility Level**, select **Public**.
    ![Proper project path for an individual on the hosted product](img/personal_readme_setup_v14_5.png)
 1. For **Project Configuration**, ensure **Initialize repository with a README** is selected.

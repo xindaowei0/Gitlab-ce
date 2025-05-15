@@ -8,8 +8,8 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
   include Gitlab::Utils::StrongMemoize
 
   before_action :ensure_group
-  before_action :ensure_feature_enabled!
   before_action :ensure_token_granted!, only: [:blob, :manifest]
+  before_action :ensure_feature_enabled!
 
   before_action :verify_workhorse_api!,
     only: [:authorize_upload_blob, :upload_blob, :authorize_upload_manifest, :upload_manifest]
@@ -30,12 +30,7 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
       if result[:manifest]
         send_manifest(result[:manifest], from_cache: result[:from_cache])
       else
-        send_dependency(
-          manifest_header,
-          DependencyProxy::Registry.manifest_url(image, tag),
-          manifest_file_name,
-          ssrf_params: ssrf_params
-        )
+        send_dependency(manifest_header, DependencyProxy::Registry.manifest_url(image, tag), manifest_file_name)
       end
     else
       render status: result[:http_status], json: result[:message]
@@ -49,14 +44,9 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
       event_name = tracking_event_name(object_type: :blob, from_cache: true)
       track_package_event(event_name, :dependency_proxy, namespace: group, user: auth_user)
 
-      send_upload(blob.file, ssrf_params: ssrf_params)
+      send_upload(blob.file)
     else
-      send_dependency(
-        token_header,
-        DependencyProxy::Registry.blob_url(image, permitted_params[:sha]),
-        blob_file_name,
-        ssrf_params: ssrf_params
-      )
+      send_dependency(token_header, DependencyProxy::Registry.blob_url(image, permitted_params[:sha]), blob_file_name)
     end
   end
 
@@ -133,8 +123,7 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
       manifest.file,
       proxy: true,
       redirect_params: { query: { 'response-content-type' => content_type } },
-      send_params: { type: content_type },
-      ssrf_params: ssrf_params
+      send_params: { type: content_type }
     )
   end
 
@@ -165,8 +154,8 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
     event_name
   end
 
-  def dependency_proxy_setting
-    @dependency_proxy_setting ||= group.dependency_proxy_setting
+  def dependency_proxy
+    @dependency_proxy ||= group.dependency_proxy_setting
   end
 
   def ensure_group
@@ -174,11 +163,11 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
   end
 
   def ensure_feature_enabled!
-    render_404 unless dependency_proxy_setting.enabled
+    render_404 unless dependency_proxy.enabled
   end
 
   def ensure_token_granted!
-    result = DependencyProxy::RequestTokenService.new(image:, dependency_proxy_setting:).execute
+    result = DependencyProxy::RequestTokenService.new(image).execute
 
     if result[:status] == :success
       @token = result[:token]
@@ -193,19 +182,5 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
 
   def manifest_header
     token_header.merge(Accept: ::DependencyProxy::Manifest::ACCEPTED_TYPES)
-  end
-
-  def ssrf_params
-    return {} if Feature.disabled?(:dependency_proxy_for_containers_ssrf_protection, group)
-
-    {
-      ssrf_filter: true,
-      allow_localhost: allow_localhost?,
-      allowed_endpoints: ObjectStoreSettings.enabled_endpoint_uris
-    }
-  end
-
-  def allow_localhost?
-    Gitlab.dev_or_test_env? || Gitlab::CurrentSettings.allow_local_requests_from_web_hooks_and_services?
   end
 end

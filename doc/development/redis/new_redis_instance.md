@@ -7,7 +7,7 @@ title: Add a new Redis instance
 
 GitLab can make use of multiple [Redis instances](../redis.md#redis-instances).
 These instances are functionally partitioned so that, for example, we
-can store [CI trace chunks](../../administration/cicd/job_logs.md#incremental-logging)
+can store [CI trace chunks](../../administration/cicd/job_logs.md#incremental-logging-architecture)
 from one Redis instance while storing sessions in another.
 
 From time to time we might want to add a new Redis instance. Typically this will
@@ -197,12 +197,8 @@ Write commands are defined in the [`Gitlab::Redis::MultiStore::WRITE_COMMANDS` c
 
 ##### `pipelined` commands
 
-{{< alert type="note" >}}
-
-The Ruby block passed to these commands will be executed twice, once per each store.
+**NOTE:** The Ruby block passed to these commands will be executed twice, once per each store.
 Thus, excluding the Redis operations performed, the block should be idempotent.
-
-{{< /alert >}}
 
 - `pipelined`
 - `multi`

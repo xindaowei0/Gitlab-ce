@@ -399,12 +399,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
 
           expect(personal_access_token).to be_valid
         end
-
-        it 'is valid with expiration date set beyond 400 days' do
-          personal_access_token.expires_at = 2.years.from_now
-
-          expect(personal_access_token).to be_valid
-        end
       end
     end
 
@@ -598,7 +592,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       end
     end
 
-    describe '.expired_after' do
+    describe '.expired_before' do
       let_it_be(:cut_off) { 3.days.ago }
 
       let_it_be(:active_token) { create(:personal_access_token) }
@@ -607,8 +601,8 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       let_it_be(:token_expired_at_cut_off) { create(:personal_access_token, expires_at: cut_off) }
       let_it_be(:token_expired_after_cut_off) { create(:personal_access_token, expires_at: cut_off + 1.day) }
 
-      it 'returns tokens that are expired after date passed in' do
-        expect(described_class.expired_after(cut_off)).to contain_exactly(token_expired_at_cut_off, token_expired_after_cut_off)
+      it 'returns tokens that are expired before date passed in' do
+        expect(described_class.expired_before(cut_off)).to contain_exactly(token_expired_before_cut_off)
       end
     end
 
@@ -622,7 +616,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
 
     describe 'revoke scopes' do
-      let_it_be(:revoked_token) { create(:personal_access_token, :revoked, updated_at: 4.days.ago) }
+      let_it_be(:revoked_token) { create(:personal_access_token, :revoked) }
       let_it_be(:non_revoked_token) { create(:personal_access_token, revoked: false) }
       let_it_be(:non_revoked_token2) { create(:personal_access_token, revoked: nil) }
 
@@ -634,7 +628,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         it { expect(described_class.not_revoked).to contain_exactly(non_revoked_token, non_revoked_token2) }
       end
 
-      describe '.revoked_after' do
+      describe '.revoked_before' do
         let_it_be(:cut_off) { 3.days.ago }
 
         let_it_be(:token_revoked_before_cut_off) { create(:personal_access_token, :revoked, updated_at: cut_off - 1.second) }
@@ -645,8 +639,8 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         let_it_be(:non_revoked_token_updated_at_cut_off) { create(:personal_access_token, updated_at: cut_off) }
         let_it_be(:non_revoked_token_updated_after_cut_off) { create(:personal_access_token, updated_at: cut_off + 1.second) }
 
-        it 'returns tokens that are revoked after date passed in' do
-          expect(described_class.revoked_after(cut_off)).to contain_exactly(token_revoked_at_cut_off, token_revoked_after_cut_off)
+        it 'returns tokens that are revoked before date passed in' do
+          expect(described_class.revoked_before(cut_off)).to contain_exactly(token_revoked_before_cut_off)
         end
       end
     end
@@ -654,13 +648,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
 
   describe '.simple_sorts' do
     it 'includes overridden keys' do
-      expect(described_class.simple_sorts.keys).to include(*%w[expires_asc expires_at_asc_id_desc expires_desc last_used_asc last_used_desc])
-    end
-
-    it 'returns a valid ActiveRecord::Relation for each sort' do
-      described_class.simple_sorts.each_value do |blk|
-        expect(blk.call).to be_a(ActiveRecord::Relation)
-      end
+      expect(described_class.simple_sorts.keys).to include(*%w[expires_at_asc_id_desc])
     end
   end
 
@@ -691,36 +679,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         expect(described_class.order_expires_at_asc_id_desc).to eq [earlier_token_2, earlier_token, later_token]
       end
     end
-
-    describe '.order_expires_at_desc_id_desc' do
-      let_it_be(:earlier_token_2) { create(:personal_access_token, expires_at: 2.days.ago) }
-
-      it 'returns ordered list in combination of expires_at descending and id descending' do
-        expect(described_class.order_expires_at_desc_id_desc).to eq [later_token, earlier_token_2, earlier_token]
-      end
-    end
-  end
-
-  describe 'ordering by last_used_at' do
-    let_it_be(:two_days_ago) { 2.days.ago }
-    let_it_be(:earlier_token) { create(:personal_access_token, last_used_at: two_days_ago) }
-    let_it_be(:later_token) { create(:personal_access_token, last_used_at: 1.day.ago) }
-
-    describe '.order_last_used_at_asc_id_desc' do
-      let_it_be(:earlier_token_2) { create(:personal_access_token, last_used_at: two_days_ago) }
-
-      it 'returns ordered list in combination of last_used_at ascending and id descending' do
-        expect(described_class.order_last_used_at_asc_id_desc).to eq [earlier_token_2, earlier_token, later_token]
-      end
-    end
-
-    describe '.order_last_used_at_desc_id_desc' do
-      let_it_be(:earlier_token_2) { create(:personal_access_token, last_used_at: 2.days.ago) }
-
-      it 'returns ordered list in combination of expires_at descending and id descending' do
-        expect(described_class.order_last_used_at_desc_id_desc).to eq [later_token, earlier_token_2, earlier_token]
-      end
-    end
   end
 
   it_behaves_like 'TokenAuthenticatable' do
@@ -748,7 +706,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
         .to receive(:random_bytes).with(Authn::TokenField::Generator::RoutableToken::RANDOM_BYTES_LENGTH)
         .and_return(random_bytes)
       allow(Devise).to receive(:friendly_token).and_return(devise_token)
-      stub_config(cell: { enabled: true, id: 1 })
+      allow(Settings).to receive(:cell).and_return({ id: 1 })
     end
 
     context 'when :routable_pat feature flag is disabled' do

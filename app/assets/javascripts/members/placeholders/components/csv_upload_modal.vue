@@ -17,9 +17,6 @@ export default {
     UploadDropzone,
   },
   inject: {
-    allowBypassPlaceholderConfirmation: {
-      default: false,
-    },
     reassignmentCsvPath: {
       default: '',
     },
@@ -33,7 +30,6 @@ export default {
   data() {
     return {
       file: null,
-      showModal: false,
       fileName: null,
       uploadError: false,
     };
@@ -45,12 +41,6 @@ export default {
   },
   methods: {
     reassignContributions() {
-      if (this.file === null) {
-        this.uploadError = s__('UserMapping|Please upload a valid CSV file.');
-        return;
-      }
-
-      this.showModal = false;
       const formData = new FormData();
       formData.append('file', this.file);
 
@@ -74,9 +64,6 @@ export default {
               message: s__('UserMapping|Something went wrong while uploading the CSV file.'),
             });
           }
-        })
-        .finally(() => {
-          this.clearFile();
         });
     },
     isValidFileType(file) {
@@ -91,21 +78,16 @@ export default {
       this.file = file;
     },
     onError() {
-      this.clearFile();
       this.uploadError = this.$options.i18n.errorMessage;
     },
     close() {
-      this.showModal = false;
       this.clearError();
-    },
-    clearFile() {
-      this.fileName = null;
-      this.file = null;
+      this.$refs[this.modalId].hide();
     },
   },
   dropzoneAllowList: ['.csv'],
   docsLink: helpPagePath('user/project/import/_index', {
-    anchor: 'request-reassignment-by-using-a-csv-file',
+    anchor: 'reassign-contributions-and-memberships',
   }),
   i18n: {
     description: s__(
@@ -128,13 +110,12 @@ export default {
 </script>
 <template>
   <gl-modal
-    v-model="showModal"
+    :ref="modalId"
     :modal-id="modalId"
     :title="s__('UserMapping|Reassign with CSV file')"
     :action-primary="$options.primaryAction"
     :action-cancel="$options.cancelAction"
-    @primary.prevent="reassignContributions"
-    @cancel="close"
+    @primary="reassignContributions"
   >
     <gl-sprintf :message="$options.i18n.description">
       <template #link="{ content }">
@@ -187,33 +168,11 @@ export default {
       {{ uploadError }}
     </gl-alert>
     <gl-alert variant="warning" :dismissible="false">
-      <div v-if="allowBypassPlaceholderConfirmation" data-testid="bypass-confirmation-message">
-        <gl-sprintf
-          :message="
-            s__(
-              'UserMapping|The %{strongStart}Skip confirmation when reassigning placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately.',
-            )
-          "
-        >
-          <template #strong="{ content }">
-            <strong>{{ content }}</strong>
-          </template>
-        </gl-sprintf>
-        <p class="gl-mb-0 gl-mt-3">
-          {{
-            s__(
-              'UserMapping|Reassignments cannot be undone, so check all data carefully before you continue.',
-            )
-          }}
-        </p>
-      </div>
-      <template v-else>
-        {{
-          s__(
-            'UserMapping|After you select "Reassign", users receive an email to accept the reassignment. Accepted reassignments cannot be undone, so check all data carefully before you continue.',
-          )
-        }}
-      </template>
+      {{
+        s__(
+          'UserMapping|After you select "Reassign", users receive an email to accept the reassignment. Accepted reassignments cannot be undone, so check all data carefully before you continue.',
+        )
+      }}
     </gl-alert>
   </gl-modal>
 </template>

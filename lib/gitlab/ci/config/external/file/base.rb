@@ -104,14 +104,12 @@ module Gitlab
               validate_hash!
             end
 
-            def load_uninterpolated_yaml
-              ::Gitlab::Ci::Config::Yaml::Loader.new(content).load_uninterpolated_yaml
-            end
-
             protected
 
             def content_inputs
-              params.to_h.slice(:inputs).each_value.first
+              # TODO: remove support for `with` syntax in 16.1, see https://gitlab.com/gitlab-org/gitlab/-/issues/408369
+              # In the interim prefer `inputs` over `with` while allow either syntax.
+              params.to_h.slice(:inputs, :with).each_value.first
             end
 
             def content_result

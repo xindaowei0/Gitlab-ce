@@ -92,16 +92,12 @@ module API
               file_name: encoded_file_name,
               build: current_authenticated_job
             )
-            response = ::Packages::Generic::CreatePackageFileService
+            package_file = ::Packages::Generic::CreatePackageFileService
               .new(project, current_user, create_package_file_params)
               .execute
 
-            if response.error? && response.cause.package_file_already_exists?
-              bad_request!('Duplicate package is not allowed')
-            end
-
             if params[:select] == 'package_file'
-              present response[:package_file]
+              present package_file
             else
               created!
             end
@@ -109,6 +105,8 @@ module API
             Gitlab::ErrorTracking.track_exception(e, extra: { file_name: params[:file_name], project_id: project.id })
 
             forbidden!
+          rescue ::Packages::DuplicatePackageError
+            bad_request!('Duplicate package is not allowed')
           end
 
           desc 'Download package file' do
@@ -130,8 +128,7 @@ module API
           end
 
           route_setting :authentication, job_token_allowed: %i[request basic_auth], basic_auth_personal_access_token: true, deploy_token_allowed: true
-          route_setting :authorization, job_token_policies: :read_packages,
-            allow_public_access_for_enabled_project_features: :package_registry
+          route_setting :authorization, job_token_policies: :read_packages
 
           get do
             project = authorized_user_project(action: :read_package)

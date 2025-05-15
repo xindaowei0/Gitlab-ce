@@ -13,8 +13,6 @@ title: 'Tutorial: Set up product analytics in a GitLab Pages website project'
 
 {{< /details >}}
 
-<!-- vale gitlab_base.FutureTense = NO -->
-
 Understanding how your users engage with your website or application is important for making data-driven decisions.
 By identifying the most and least used features by your users, your team can decide where and how to spend their time effectively.
 
@@ -78,12 +76,12 @@ Your project is now onboarded and ready for your application to start sending ev
 
 To collect and send usage events to GitLab, you must include a code snippet in your website.
 You can choose from several platform and technology-specific tracking SDKs to integrate with your application.
-For this example website, we use the Browser SDK.
+For this example website, we use the [Browser SDK](../../development/internal_analytics/browser_sdk.md).
 
 To instrument your new website:
 
 1. In the project, select **Code > Repository**.
-1. Select **Code > Web IDE**.
+1. Select the **Edit > Web IDE**.
 1. In the left Web IDE toolbar, select **File Explorer** and open the `public/index.html` file.
 1. In the `public/index.html` file, before the closing `</body>` tag, paste the snippet you copied in the previous section.
 

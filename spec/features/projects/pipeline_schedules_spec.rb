@@ -31,7 +31,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
       it 'edits the pipeline' do
         find_by_testid('edit-pipeline-schedule-btn').click
 
-        expect(page).to have_content(s_('PipelineSchedules|Edit scheduled pipeline'))
+        expect(page).to have_content(s_('PipelineSchedules|Edit Scheduled Pipeline'))
         expect(page).to have_button(s_('PipelineSchedules|Save changes'))
       end
 
@@ -117,8 +117,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
             expect(page).to have_content('pipeline schedule')
 
             within_testid('next-run-cell') do
-              # validate the format instead of the actual time because timezone issues were causing flaky tests
-              expect(find('time')['title']).to match(/[A-Z][a-z]+ \d+, \d{4} at \d+:\d+:\d+ [AP]M [A-Z]{3,4}/)
+              expect(find('time')['title']).to include(pipeline_schedule.real_next_run.strftime('%B %-d, %Y'))
             end
 
             expect(page).to have_link('master')
@@ -138,8 +137,11 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
         it 'changes ownership of the pipeline' do
           find_by_testid('take-ownership-pipeline-schedule-btn').click
 
-          send_keys [:tab, :enter]
-          wait_for_requests
+          page.within('#pipeline-take-ownership-modal') do
+            click_button s_('PipelineSchedules|Take ownership')
+
+            wait_for_requests
+          end
 
           within_testid('pipeline-schedule-table-row') do
             expect(page).not_to have_content('No owner')
@@ -147,17 +149,14 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
           end
         end
 
-        it 'deletes the pipeline schedule' do
-          row_text = find_by_testid('pipeline-schedule-table-row').text
-
+        it 'deletes the pipeline' do
           within_testid('pipeline-schedule-table-row') do
-            find_by_testid('delete-pipeline-schedule-btn').click
+            click_button s_('PipelineSchedules|Delete scheduled pipeline')
           end
 
           accept_gl_confirm(button_text: s_('PipelineSchedules|Delete scheduled pipeline'))
-          wait_for_requests
 
-          expect(page).not_to have_css('[data-testid="pipeline-schedule-table-row"]', text: row_text, wait: 10)
+          expect(page).not_to have_css('[data-testid="pipeline-schedule-table-row"]')
         end
       end
 
@@ -210,10 +209,9 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
       end
 
       it 'prevents an invalid form from being submitted' do
-        fill_in 'schedule-description', with: 'my fancy description'
         create_pipeline_schedule
 
-        expect(page).to have_content("Schedule a new pipeline")
+        expect(page).to have_content("Cron timezone can't be blank")
       end
     end
 
@@ -307,44 +305,47 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
     end
   end
 
-  shared_examples 'user without project access' do
+  shared_examples 'when not logged in' do
     describe 'GET /projects/pipeline_schedules' do
-      it 'does not show create schedule button' do
-        visit_pipelines_schedules
+      describe 'the view' do
+        it 'does not show create schedule button' do
+          visit_pipelines_schedules
 
-        expect(page).not_to have_link('New schedule')
-      end
-
-      context 'when project is public' do
-        let_it_be(:public_project) { create(:project, :repository, :public, public_builds: true) }
-
-        it 'shows Pipelines Schedules page' do
-          visit project_pipeline_schedules_path(public_project, scope: scope)
-          expect(page).to have_selector(:css, '[data-testid="empty-state-new-schedule-button"]')
+          expect(page).not_to have_link('New schedule')
         end
 
-        context 'when public pipelines are disabled' do
-          before do
-            public_project.update!(public_builds: false)
+        context 'when project is public' do
+          let_it_be(:project) { create(:project, :repository, :public, public_builds: true) }
+
+          it 'shows Pipelines Schedules page' do
+            visit_pipelines_schedules
+
+            expect(page).to have_selector(:css, '[data-testid="new-schedule-button"]')
           end
 
-          it 'shows Not Found page' do
-            visit project_pipeline_schedules_path(public_project, scope: scope)
-            expect(page).to have_content('Page not found')
+          context 'when public pipelines are disabled' do
+            before do
+              project.update!(public_builds: false)
+              visit_pipelines_schedules
+            end
+
+            it 'shows Not Found page' do
+              expect(page).to have_content('Page not found')
+            end
           end
         end
       end
     end
   end
 
-  it_behaves_like 'user without project access'
+  it_behaves_like 'when not logged in'
 
   context 'logged in as non-member' do
     before do
       gitlab_sign_in(user)
     end
 
-    it_behaves_like 'user without project access'
+    it_behaves_like 'when not logged in'
   end
 
   def visit_new_pipeline_schedule

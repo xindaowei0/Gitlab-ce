@@ -5,7 +5,6 @@ module Ci
     include Presentable
     include Limitable
     include Expirable
-    include Gitlab::EncryptedAttribute
 
     TRIGGER_TOKEN_PREFIX = 'glptt-'
 
@@ -15,6 +14,7 @@ module Ci
     belongs_to :project
     belongs_to :owner, class_name: "User"
 
+    has_many :trigger_requests
     has_many :pipelines, class_name: 'Ci::Pipeline'
 
     validates :token, presence: true, uniqueness: true
@@ -26,7 +26,7 @@ module Ci
       attribute: :encrypted_token,
       mode: :per_attribute_iv,
       algorithm: 'aes-256-gcm',
-      key: :db_key_base_32,
+      key: Settings.attr_encrypted_db_key_base_32,
       encode: false
 
     before_validation :set_default_values
@@ -37,14 +37,17 @@ module Ci
       self.token = "#{TRIGGER_TOKEN_PREFIX}#{SecureRandom.hex(20)}" if self.token.blank?
     end
 
+    def last_trigger_request
+      trigger_requests.last
+    end
+
     def last_used
-      pipelines.last&.created_at
+      last_trigger_request.try(:created_at)
     end
 
     def short_token
       token.delete_prefix(TRIGGER_TOKEN_PREFIX)[0...4] if token.present?
     end
-    alias_method :trigger_short_token, :short_token
 
     def can_access_project?
       Ability.allowed?(self.owner, :create_build, project)

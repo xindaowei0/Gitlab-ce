@@ -15,6 +15,8 @@ import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import {
   FORM_TYPES,
+  WIDGET_ICONS,
+  WORK_ITEM_STATUS_TEXT,
   TASKS_ANCHOR,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -22,7 +24,7 @@ import {
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
 } from '../../constants';
 import {
-  findHierarchyWidget,
+  findHierarchyWidgets,
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
   getItems,
@@ -143,7 +145,7 @@ export default {
       return this.parentIssue?.milestone;
     },
     hierarchyWidget() {
-      return this.workItem ? findHierarchyWidget(this.workItem) : {};
+      return this.workItem ? findHierarchyWidgets(this.workItem.widgets) : {};
     },
     children() {
       return this.hierarchyWidget?.children?.nodes || [];
@@ -246,6 +248,7 @@ export default {
       this.showClosed = !this.showClosed;
       saveToggleToLocalStorage(this.showClosedLocalStorageKey, this.showClosed);
     },
+    setShowLabelsFromLocalStorage() {},
     async fetchNextPage() {
       if (this.hasNextPage && !this.fetchNextPageInProgress) {
         this.fetchNextPageInProgress = true;
@@ -280,6 +283,8 @@ export default {
     createChildOptionLabel: s__('WorkItem|New task'),
     noChildItemsOpen: s__('WorkItem|No child items are currently open.'),
   },
+  WIDGET_TYPE_TASK_ICON: WIDGET_ICONS.TASK,
+  WORK_ITEM_STATUS_TEXT,
   FORM_TYPES,
 };
 </script>
@@ -289,7 +294,7 @@ export default {
     ref="workItemsLinks"
     :anchor-id="widgetName"
     :title="$options.i18n.title"
-    icon="issue-type-task"
+    :icon="$options.WIDGET_TYPE_TASK_ICON"
     :count="childrenCountLabel"
     :is-loading="isLoading && !fetchNextPageInProgress"
     is-collapsible
@@ -344,6 +349,7 @@ export default {
         :full-name="workItem.namespace.fullName"
         :is-group="false"
         :issuable-gid="issuableGid"
+        :work-item-iid="iid"
         :children-ids="childrenIds"
         :parent-confidential="confidential"
         :parent-iteration="issuableIteration"
@@ -367,6 +373,7 @@ export default {
           :can-update="canUpdate"
           :full-path="fullPath"
           :work-item-id="issuableGid"
+          :work-item-iid="iid"
           :show-labels="showLabels"
           :show-closed="showClosed"
           :disable-content="disableContent"
