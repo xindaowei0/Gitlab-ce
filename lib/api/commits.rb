@@ -3,10 +3,15 @@ require 'mime/types'
 
 module API
   class Commits < ::API::Base
+    include APIGuard
     include PaginationParams
     include Helpers::Unidiff
 
     helpers ::API::Helpers::NotesHelpers
+
+    allow_access_with_scope :ai_workflows, if: ->(request) do
+      request.get? || request.head? || request.post? || request.put?
+    end
 
     feature_category :source_code_management
 
