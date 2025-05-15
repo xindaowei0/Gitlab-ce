@@ -6,25 +6,20 @@ import { getLines } from '~/rapid_diffs/expand_lines/get_lines';
 describe('getLines', () => {
   const diffLinesPath = '/lines';
   const view = 'inline';
-  const offset = 20;
-  const maxLines = 20;
-
-  let mock;
-
-  beforeEach(() => {
-    mock = new MockAdapter(axios);
-  });
+  const surroundingLines = [
+    { newLineNumber: 10, oldLineNumber: 8 },
+    { newLineNumber: 20, oldLineNumber: 18 },
+  ];
 
   it('sends correct params for up direction', async () => {
-    const lineBefore = 100;
-    const lineAfter = 180;
+    const mock = new MockAdapter(axios);
     mock.onGet('/lines').reply((config) => {
       expect(config.params).toEqual({
         unfold: true,
-        since: lineAfter - maxLines,
-        to: lineAfter - 1,
-        closest_line_number: lineBefore,
-        offset,
+        since: 1,
+        to: 19,
+        closest_line_number: 10,
+        offset: 2,
         bottom: false,
         view: 'inline',
       });
@@ -33,48 +28,21 @@ describe('getLines', () => {
 
     await getLines({
       expandDirection: 'up',
-      surroundingLines: [
-        { newLineNumber: lineBefore, oldLineNumber: lineBefore - offset },
-        { newLineNumber: lineAfter, oldLineNumber: lineAfter - offset },
-      ],
-      diffLinesPath,
-      view,
-    });
-  });
-
-  it('sends correct params for leading up direction', async () => {
-    const lineAfter = 180;
-    mock.onGet('/lines').reply((config) => {
-      expect(config.params).toEqual({
-        unfold: true,
-        since: lineAfter - maxLines,
-        to: lineAfter - 1,
-        closest_line_number: 0,
-        offset,
-        bottom: false,
-        view: 'inline',
-      });
-      return [HTTP_STATUS_OK, []];
-    });
-
-    await getLines({
-      expandDirection: 'up',
-      surroundingLines: [null, { newLineNumber: lineAfter, oldLineNumber: lineAfter - offset }],
+      surroundingLines,
       diffLinesPath,
       view,
     });
   });
 
   it('sends correct params for down direction', async () => {
-    const lineBefore = 100;
-    const lineAfter = 180;
+    const mock = new MockAdapter(axios);
     mock.onGet('/lines').reply((config) => {
       expect(config.params).toEqual({
         unfold: true,
-        closest_line_number: lineAfter,
-        since: lineBefore + 1,
-        to: lineBefore + maxLines,
-        offset,
+        since: 11,
+        to: 31,
+        closest_line_number: 20,
+        offset: 2,
         bottom: true,
         view: 'inline',
       });
@@ -83,48 +51,21 @@ describe('getLines', () => {
 
     await getLines({
       expandDirection: 'down',
-      surroundingLines: [
-        { newLineNumber: lineBefore, oldLineNumber: lineBefore - offset },
-        { newLineNumber: lineAfter, oldLineNumber: lineAfter - offset },
-      ],
-      diffLinesPath,
-      view,
-    });
-  });
-
-  it('sends correct params for trailing down direction', async () => {
-    const lineBefore = 180;
-    mock.onGet('/lines').reply((config) => {
-      expect(config.params).toEqual({
-        unfold: true,
-        since: lineBefore + 1,
-        to: lineBefore + maxLines,
-        closest_line_number: 0,
-        offset,
-        bottom: true,
-        view: 'inline',
-      });
-      return [HTTP_STATUS_OK, []];
-    });
-
-    await getLines({
-      expandDirection: 'down',
-      surroundingLines: [{ newLineNumber: lineBefore, oldLineNumber: lineBefore - offset }, null],
+      surroundingLines,
       diffLinesPath,
       view,
     });
   });
 
   it('sends correct params for both direction', async () => {
-    const lineBefore = 180;
-    const lineAfter = 200;
+    const mock = new MockAdapter(axios);
     mock.onGet('/lines').reply((config) => {
       expect(config.params).toEqual({
         unfold: false,
-        since: lineBefore + 1,
-        to: lineAfter - 1,
+        since: 11,
+        to: 19,
         bottom: false,
-        offset,
+        offset: 2,
         view: 'inline',
       });
       return [HTTP_STATUS_OK, []];
@@ -132,10 +73,7 @@ describe('getLines', () => {
 
     await getLines({
       expandDirection: 'both',
-      surroundingLines: [
-        { newLineNumber: lineBefore, oldLineNumber: lineBefore - offset },
-        { newLineNumber: lineAfter, oldLineNumber: lineAfter - offset },
-      ],
+      surroundingLines,
       diffLinesPath,
       view,
     });

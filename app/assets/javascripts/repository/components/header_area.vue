@@ -367,8 +367,7 @@ export default {
               :project-id="projectId"
               :project-path="projectPath"
               :show-web-ide-button="showWebIdeButton"
-              :is-gitpod-enabled-for-instance="isGitpodEnabledForInstance"
-              :is-gitpod-enabled-for-user="isGitpodEnabledForUser"
+              :show-gitpod-button="isGitpodEnabledForInstance"
             />
             <repository-overflow-menu
               :full-path="projectPath"

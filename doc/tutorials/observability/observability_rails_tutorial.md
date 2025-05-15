@@ -8,6 +8,7 @@ title: 'Tutorial: Use GitLab Observability with a Ruby on Rails application'
 {{< alert type="flag" >}}
 
 The availability of this feature is controlled by a feature flag.
+For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
 
 {{< /alert >}}

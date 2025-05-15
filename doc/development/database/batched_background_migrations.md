@@ -213,7 +213,7 @@ database health check framework. For more details, see
 
 #### How to disable/enable autovacuum indicator on tables
 
-As of GitLab 18.0, this health indicator is enabled by default. To disable it, run the following command on the rails console:
+As of GitLab 18.0, this health indicator is enabled by default. To disable it, please run the following command on the rails console:
 
 ```ruby
 Feature.disable(:batched_migrations_health_status_autovacuum)
@@ -297,19 +297,14 @@ This ensures a smooth upgrade process for GitLab Self-Managed instances.
 It is important to finalize all batched background migrations when it is safe
 to do so. Leaving around old batched background migration is a form of
 technical debt that needs to be maintained in tests and in application
-behavior.
-
-{{< alert type="note" >}}
-
-You cannot depend on any batched background migration being completed until after it is finalized.
-
-{{< /alert >}}
+behavior. It is important to note that you cannot depend on any batched
+background migration being completed until after it is finalized.
 
 We recommend that batched background migrations are finalized after all of the
 following conditions are met:
 
 - The batched background migration is completed on GitLab.com
-- The batched background migration was added in or before the last [required stop](required_stops.md). For example if 17.8 is a required stop and the migration was added in 17.7, the [finalizing migration can be added in 17.9](required_stops.md#long-running-migrations-being-finalized).
+- The batched background migration was added in or before the last [required stop](required_stops.md). For example if 17.8 is a required stop and the migration was added in 17.7, the finalizing migration can be added in 17.9.
 
 The `ensure_batched_background_migration_is_finished` call must exactly match
 the migration that was used to enqueue it. Pay careful attention to:
@@ -352,7 +347,7 @@ Here is an example scenario:
 - In 17.4 the migration may be finalized, provided that it's completed in GitLab.com.
 - In 17.6 the code related to the migration may be deleted.
 
-Batched background migration code is routinely deleted when [migrations are squashed](migration_squashing.md).
+Batched background migration code is routinely deleted when migrations are squashed.
 
 ### Re-queue batched background migrations
 
@@ -968,9 +963,6 @@ This command supports the following options:
   - `--staging`: Uses the `staging` environment.
   - `--staging_ref`: Uses the `staging_ref` environment.
   - `--production` : Uses the `production` environment (default).
-- Filter by job class
-  - `--job-class-name JOB_CLASS_NAME`: Only list jobs for the given job class.
-  - This is the `migration_job_name` in the YAML definition of the background migration.
 
 Output example:
 
@@ -1216,7 +1208,7 @@ for more details.
    This can be achieve in different ways, depending on the scenario.
 
    - Generate an `UPDATE` query, and use `FROM` to join the tables
-   that provide the necessary values
+   that provide the necessary values 
    ([example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184051)).
    - Generate an `UPDATE` query, and use `FROM(VALUES( ...))` to
    pass values calculated beforehand

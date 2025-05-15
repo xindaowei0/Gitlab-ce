@@ -116,16 +116,10 @@ module ProjectsHelper
   end
 
   def remove_project_message(project)
-    if project.delayed_deletion_ready?
-      _("Deleting a project places it into a read-only state until %{date}, " \
-        "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"
-       ) % { date: permanent_deletion_date_formatted(Date.current) }
-    else
-      _(
-        "You are going to delete %{project_full_name}. Deleted projects " \
-          "CANNOT be restored! Are you ABSOLUTELY sure?"
-      ) % { project_full_name: project.full_name }
-    end
+    _(
+      "You are going to delete %{project_full_name}. Deleted projects " \
+        "CANNOT be restored! Are you ABSOLUTELY sure?"
+    ) % { project_full_name: project.full_name }
   end
 
   def link_to_namespace_change_doc
@@ -574,7 +568,6 @@ module ProjectsHelper
       cicd_catalog_path: cicd_catalog_path,
       is_project_archived: project.archived.to_s,
       is_project_empty: project.empty_repo?.to_s,
-      is_project_marked_for_deletion: project.marked_for_deletion?.to_s,
       project_avatar: project.avatar_url,
       project_name: project.name,
       project_id: project.id,
@@ -650,8 +643,9 @@ module ProjectsHelper
     localized_access_names[access] || Gitlab::Access.human_access(access)
   end
 
-  def project_delete_delayed_button_data(project, button_text = nil)
+  def project_delete_delayed_button_data(project, button_text = nil, is_security_policy_project: false)
     project_delete_button_shared_data(project, button_text).merge({
+      is_security_policy_project: is_security_policy_project.to_s,
       restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
       delayed_deletion_date: permanent_deletion_date_formatted(Date.current),
       form_path: project_path(project)
@@ -761,7 +755,7 @@ module ProjectsHelper
   def delete_delayed_message(project)
     date = permanent_deletion_date_formatted(Date.current)
 
-    if project.delayed_deletion_ready?
+    if project.adjourned_deletion?
       message = _("This action will place this project, including all its resources, in a pending deletion state " \
         "for %{deletion_adjourned_period} days, and delete it permanently on %{date}.")
       ERB::Util.html_escape(message) % delete_message_data(project).merge(date: tag.strong(date),

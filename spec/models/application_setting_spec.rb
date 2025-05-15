@@ -79,7 +79,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         vscode_extension_marketplace: { 'enabled' => false },
         vscode_extension_marketplace_enabled?: false,
         global_search_block_anonymous_searches_enabled: false,
-        anonymous_searches_allowed: true,
         package_registry_allow_anyone_to_pull_option: true,
         package_registry_cleanup_policies_worker_capacity: 2,
         packages_cleanup_package_file_worker_capacity: 2,
@@ -724,6 +723,14 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         it { is_expected.to allow_value('token').for(:slack_app_verification_token) }
         it { is_expected.not_to allow_value(nil).for(:slack_app_verification_token) }
       end
+    end
+
+    describe 'import_sources' do
+      let(:invalid_import_sources) { ['gitlab_built_in_project_template'] }
+      let(:valid_import_sources) { Gitlab::ImportSources.values - invalid_import_sources }
+
+      it { is_expected.to allow_value(valid_import_sources).for(:import_sources) }
+      it { is_expected.not_to allow_value(invalid_import_sources).for(:import_sources) }
     end
 
     describe 'default_artifacts_expire_in' do

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# For information on how to update TW codeowners, see: https://docs.gitlab.com/development/documentation/metadata/#update-the-codeowners-file
-
 namespace :tw do
   desc 'Generates a list of codeowners for documentation pages.'
   task :codeowners do
@@ -28,7 +26,7 @@ namespace :tw do
       # CodeOwnerRule.new('Analytics Instrumentation', ''),
       CodeOwnerRule.new('Authentication', '@idurham'),
       CodeOwnerRule.new('Authorization', '@idurham'),
-      # CodeOwnerRule.new('Cells Infrastructure', ''),
+      CodeOwnerRule.new('Cells Infrastructure', '@emily.sahlani'),
       CodeOwnerRule.new('Cloud Connector', '@jglassman1'),
       CodeOwnerRule.new('Code Creation', '@jglassman1'),
       CodeOwnerRule.new('Code Review', '@aqualls'),
@@ -49,7 +47,7 @@ namespace :tw do
       CodeOwnerRule.new('Duo Workflow', '@sselhorn'),
       CodeOwnerRule.new('Dynamic Analysis', '@phillipwells'),
       CodeOwnerRule.new('Editor Extensions', '@aqualls'),
-      # CodeOwnerRule.new('Environment Automation', ''),
+      CodeOwnerRule.new('Environment Automation', '@emily.sahlani'),
       CodeOwnerRule.new('Environments', '@z_painter'),
       # CodeOwnerRule.new('Fulfillment Platform', ''),
       CodeOwnerRule.new('Fuzz Testing', '@rdickenson'),
@@ -62,7 +60,7 @@ namespace :tw do
       # CodeOwnerRule.new('MLOps', ''),
       # CodeOwnerRule.new('Mobile Devops', ''),
       CodeOwnerRule.new('Optimize', '@lciutacu'),
-      CodeOwnerRule.new('Organizations', '@phillipwells'),
+      CodeOwnerRule.new('Organizations', '@emily.sahlani'),
       CodeOwnerRule.new('Organization', '@lciutacu'),
       CodeOwnerRule.new('Package Registry', '@z_painter'),
       CodeOwnerRule.new('Personal Productivity', '@sselhorn'),
@@ -87,8 +85,8 @@ namespace :tw do
       # CodeOwnerRule.new('Subscription Management', ''),
       CodeOwnerRule.new('Switchboard', '@emily.sahlani'),
       CodeOwnerRule.new('Testing', '@eread'),
-      CodeOwnerRule.new('Tutorials', '@gl-docsteam'),
-      # CodeOwnerRule.new('US Public Sector Services', ''),
+      CodeOwnerRule.new('Tutorials', '@kpaizee'),
+      CodeOwnerRule.new('US Public Sector Services', '@emily.sahlani'),
       CodeOwnerRule.new('Utilization', '@lciutacu')
       # CodeOwnerRule.new('Vulnerability Research', '')
     ].freeze
@@ -109,7 +107,7 @@ namespace :tw do
       CodeOwnerRule.new('Distribution', '@gitlab-org/distribution'),
       CodeOwnerRule.new('Documentation Guidelines', '@fneill @sselhorn'),
       CodeOwnerRule.new('Duo Workflow', '@gitlab-org/ai-powered'),
-      CodeOwnerRule.new('Engineering Productivity', '@gl-dx/pipeline-maintainers'),
+      CodeOwnerRule.new('Engineering Productivity', '@gl-dx/eng-prod'),
       CodeOwnerRule.new('Personal Productivity', '@gitlab-org/foundations/engineering'),
       CodeOwnerRule.new('Gitaly', '@proglottis @toon'),
       CodeOwnerRule.new('Global Search', '@gitlab-org/search-team/migration-maintainers'),

@@ -155,7 +155,7 @@ class MergeRequest < ApplicationRecord
     :sha,
     :skip_ci
   ].freeze
-  serialize :merge_params, type: Hash # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :merge_params, Hash # rubocop:disable Cop/ActiveRecordSerialize
 
   before_validation :set_draft_status
 
@@ -703,7 +703,7 @@ class MergeRequest < ApplicationRecord
 
   def merge_pipeline
     if sha = merged_commit_sha
-      target_project.latest_pipeline(target_branch, sha, :push)
+      target_project.latest_pipeline(target_branch, sha)
     end
   end
 
@@ -958,7 +958,7 @@ class MergeRequest < ApplicationRecord
     if block_given?
       source_project.repository.diffs_by_changed_paths(diff.diff_refs, offset, &)
     else
-      diff.diffs_for_streaming(diff_options)
+      diff.diffs(diff_options)
     end
   end
 
@@ -1325,7 +1325,6 @@ class MergeRequest < ApplicationRecord
 
     clear_memoization(:source_branch_head)
     clear_memoization(:target_branch_head)
-    clear_memoization(:diff_stats)
   end
 
   def reload_diff_if_branch_changed
@@ -1632,7 +1631,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def visible_closing_issues_for(current_user = self.author)
-    strong_memoize_with(:visible_closing_issues_for, current_user&.id) do
+    strong_memoize(:visible_closing_issues_for) do
       visible_issues = if self.target_project.has_external_issue_tracker?
                          closes_issues(current_user)
                        else
@@ -1645,7 +1644,7 @@ class MergeRequest < ApplicationRecord
         records: visible_issues.select { |issue| issue.is_a?(Issue) },
         associations: :project
       ).call
-      # Exclude issues that have been cached but their project setting has been disabled, or they belong to a group
+      # Exclude isues that have been cached but their project setting has been disabled, or they belong to a group
       visible_issues.select do |issue|
         !issue.is_a?(Issue) || issue.autoclose_by_merged_closing_merge_request?
       end
@@ -1958,7 +1957,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_test_reports?
-    diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
+    diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:test))
   end
 
   # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.
@@ -2005,7 +2004,7 @@ class MergeRequest < ApplicationRecord
 
   def has_terraform_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+      diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:terraform))&.any?
     else
       diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:terraform))
     end
@@ -2537,7 +2536,7 @@ class MergeRequest < ApplicationRecord
 
   def first_diffs_slice(limit, diff_options = {})
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-    diff.paginated_diffs(1, limit, diff_options).diff_files(sorted: true)
+    diff.paginated_diffs(1, limit, diff_options).diff_files
   end
 
   def squash_option

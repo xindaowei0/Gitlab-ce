@@ -158,7 +158,6 @@ GitLab documentation uses the following shortcodes:
 - [Version history](availability_details.md#history)
 - [Icons](#gitlab-svg-icons)
 - [Tabs](#tabs)
-- [Cards](#cards)
 
 ## Language
 
@@ -1396,7 +1395,7 @@ if you were helping someone read and interact with the page and they couldn't se
 
 Do:
 
-`![A runner sending a request to the Docker API.](img/document_image_title_vX_Y.png)`
+`![A runner sending a request to the Docker API](img/document_image_title_vX_Y.png)`
 
 Do not:
 
@@ -1408,7 +1407,9 @@ When writing alt text:
   Screen readers typically stop reading after this many characters.
 - If the image has complex information like a workflow diagram, use short alt text
   to identify the image and include detailed information in the text.
-- Use a period at the end of the string, whether it's a sentence or not.
+- Use punctuation.
+- Do not use a period if the text is not a full sentence.
+- Use a period after every full sentence.
 - Use sentence case and avoid using all caps.
   Some screen readers read capitals as individual letters.
 - Do not use phrases like **Image of** or **Graphic of**.
@@ -1938,27 +1939,6 @@ For more information, see [issue 225](https://gitlab.com/gitlab-org/technical-wr
 
 See [Pajamas](https://design.gitlab.com/components/tabs/#guidelines) for more
 details on tabs.
-
-## Cards
-
-Use cards to create landing pages with links to sub-pages.
-
-To create a set of cards, follow this example:
-
-```markdown
-{{</* cards */>}}
-
-- [The first page](first_page.md)
-- [Another page](another/page.md)
-- [One more page](one_more.md)
-
-{{</* /cards */>}}
-```
-
-Cards render only on the GitLab documentation site (`https://docs.gitlab.com`).
-In the GitLab product help, a set of cards appears as an unordered list of links.
-
-Card descriptions are populated from the `description` metadata on the Markdown page headers.
 
 ## Plagiarism
 

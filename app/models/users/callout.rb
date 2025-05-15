@@ -105,11 +105,7 @@ module Users
       pipeline_schedules_inputs_adoption_banner: 102,
       product_usage_data_collection_changes: 103,
       dora_dashboard_migration_group: 104,
-      dora_dashboard_migration_project: 105,
-      enable_duo_banner_admin_duo_settings_page: 106, # EE-only
-      enable_duo_banner_admin_dashboard: 107, # EE-only
-      explore_duo_core_banner: 108, # EE-only
-      merge_request_dashboard_display_preferences_popover: 109
+      dora_dashboard_migration_project: 105
     }
 
     validates :feature_name,

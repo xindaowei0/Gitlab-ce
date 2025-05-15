@@ -10,15 +10,19 @@ import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_
 import GroupListItemInactiveBadge from '~/vue_shared/components/groups_list/group_list_item_inactive_badge.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
-import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
 import {
   VISIBILITY_TYPE_ICON,
   VISIBILITY_LEVEL_INTERNAL_STRING,
   GROUP_VISIBILITY_TYPE,
 } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
+import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
+import {
+  ACTION_EDIT,
+  ACTION_DELETE,
+  ACTION_LEAVE,
+} from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
@@ -62,13 +66,15 @@ describe('GroupsListItem', () => {
   const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
   const findGroupDescription = () => wrapper.findByTestId('description');
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
-  const findGroupListItemActions = () => wrapper.findComponent(GroupListItemActions);
+  const findListActions = () => wrapper.findComponent(ListActions);
   const findDeleteConfirmationModal = () => wrapper.findComponent(GroupListItemDeleteModal);
   const findPreventDeleteModal = () => wrapper.findComponent(GroupListItemPreventDeleteModal);
   const findLeaveModal = () => wrapper.findComponent(GroupListItemLeaveModal);
   const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
 
+  const fireLeaveAction = () => findListActions().props('actions')[ACTION_LEAVE].action();
+  const fireDeleteAction = () => findListActions().props('actions')[ACTION_DELETE].action();
   const findInactiveBadge = () => wrapper.findComponent(GroupListItemInactiveBadge);
 
   const deleteModalFireConfirmEvent = async () => {
@@ -165,15 +171,25 @@ describe('GroupsListItem', () => {
     );
   });
 
-  describe.each`
-    accessLevel
-    ${{ accessLevel: undefined }}
-    ${{ accessLevel: { integerValue: null } }}
-    ${{ accessLevel: { integerValue: ACCESS_LEVEL_NO_ACCESS_INTEGER } }}
-  `('when access level is $accessLevel', ({ accessLevel }) => {
+  describe('when access level is not available', () => {
+    const { accessLevel, ...groupWithoutAccessLevel } = group;
     beforeEach(() => {
       createComponent({
-        propsData: { group: { ...group, accessLevel } },
+        propsData: { group: groupWithoutAccessLevel },
+      });
+    });
+
+    it('does not render level role badge', () => {
+      expect(findAccessLevelBadge().exists()).toBe(false);
+    });
+  });
+
+  describe('when access level is `No access`', () => {
+    beforeEach(() => {
+      createComponent({
+        propsData: {
+          group: { ...group, accessLevel: { integerValue: ACCESS_LEVEL_NO_ACCESS_INTEGER } },
+        },
       });
     });
 
@@ -251,68 +267,84 @@ describe('GroupsListItem', () => {
   });
 
   describe('when group has actions', () => {
-    beforeEach(createComponent);
+    const groupWithDeleteAction = {
+      ...group,
+      actionLoadingStates: { [ACTION_DELETE]: false },
+    };
 
-    it('renders list item actions with correct props', () => {
-      expect(findGroupListItemActions().props()).toMatchObject({ group });
-    });
+    it('displays actions dropdown', () => {
+      createComponent({
+        propsData: {
+          group: groupWithDeleteAction,
+        },
+      });
 
-    describe('when list item actions emits refetch', () => {
-      it('emits refetch', () => {
-        findGroupListItemActions().vm.$emit('refetch');
-
-        expect(wrapper.emitted('refetch')).toEqual([[]]);
+      expect(findListActions().props()).toMatchObject({
+        actions: {
+          [ACTION_EDIT]: {
+            href: group.editPath,
+          },
+          [ACTION_DELETE]: {
+            action: expect.any(Function),
+          },
+          [ACTION_LEAVE]: {
+            action: expect.any(Function),
+          },
+        },
+        availableActions: [ACTION_EDIT, ACTION_DELETE, ACTION_LEAVE],
       });
     });
 
-    describe('when list item actions emits leave', () => {
-      it('shows leave modal', async () => {
-        findGroupListItemActions().vm.$emit('leave');
-        await nextTick();
+    describe('when group has leave action', () => {
+      beforeEach(createComponent);
 
-        expect(findLeaveModal().props('visible')).toBe(true);
+      it('renders hidden leave modal', () => {
+        expect(findLeaveModal().props('visible')).toBe(false);
       });
 
-      describe('when leave modal emits visibility change', () => {
-        it("updates the modal's visibility prop", async () => {
-          findLeaveModal().vm.$emit('change', false);
+      describe('when leave action is fired', () => {
+        beforeEach(async () => {
+          await fireLeaveAction();
+        });
 
-          await nextTick();
+        it('shows leave modal', () => {
+          expect(findLeaveModal().props('visible')).toBe(true);
+        });
 
-          expect(findLeaveModal().props('visible')).toBe(false);
+        describe('when leave modal emits visibility change', () => {
+          it("updates the modal's visibility prop", async () => {
+            findLeaveModal().vm.$emit('change', false);
+
+            await nextTick();
+
+            expect(findLeaveModal().props('visible')).toBe(false);
+          });
+        });
+
+        describe('when leave modal emits success event', () => {
+          it('emits refetch event', () => {
+            findLeaveModal().vm.$emit('success');
+
+            expect(wrapper.emitted('refetch')).toEqual([[]]);
+          });
         });
       });
-
-      describe('when leave modal emits success event', () => {
-        it('emits refetch event', () => {
-          findLeaveModal().vm.$emit('success');
-
-          expect(wrapper.emitted('refetch')).toEqual([[]]);
-        });
-      });
     });
 
-    describe('when list item actions emits delete', () => {
-      const groupWithDeleteAction = {
-        ...group,
-        actionLoadingStates: { [ACTION_DELETE]: false },
-      };
-
+    describe('when delete action is fired', () => {
       describe('when group is linked to a subscription', () => {
         const groupLinkedToSubscription = {
           ...groupWithDeleteAction,
           isLinkedToSubscription: true,
         };
 
-        beforeEach(async () => {
+        beforeEach(() => {
           createComponent({
             propsData: {
               group: groupLinkedToSubscription,
             },
           });
-
-          findGroupListItemActions().vm.$emit('delete');
-          await nextTick();
+          fireDeleteAction();
         });
 
         it('displays prevent delete modal', () => {
@@ -333,15 +365,13 @@ describe('GroupsListItem', () => {
       });
 
       describe('when group can be deleted', () => {
-        beforeEach(async () => {
+        beforeEach(() => {
           createComponent({
             propsData: {
               group: groupWithDeleteAction,
             },
           });
-
-          findGroupListItemActions().vm.$emit('delete');
-          await nextTick();
+          fireDeleteAction();
         });
 
         it('displays confirmation modal with correct props', () => {
@@ -354,8 +384,8 @@ describe('GroupsListItem', () => {
 
         describe('when deletion is confirmed', () => {
           describe('when API call is successful', () => {
-            it('calls DELETE on group path, properly sets loading state, and emits refetch event', async () => {
-              axiosMock.onDelete(groupWithDeleteAction.webUrl).reply(200);
+            it('calls deleteProject, properly sets loading state, and emits refetch event', async () => {
+              axiosMock.onDelete(`/${groupWithDeleteAction.fullPath}`).reply(200);
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
@@ -371,8 +401,8 @@ describe('GroupsListItem', () => {
           });
 
           describe('when API call is not successful', () => {
-            it('calls DELETE on group path, properly sets loading state, and shows error alert', async () => {
-              axiosMock.onDelete(groupWithDeleteAction.webUrl).networkError();
+            it('calls deleteProject, properly sets loading state, and shows error alert', async () => {
+              axiosMock.onDelete(`/${groupWithDeleteAction.fullPath}`).networkError();
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
@@ -418,8 +448,8 @@ describe('GroupsListItem', () => {
       });
     });
 
-    it('does not render list item actions', () => {
-      expect(findGroupListItemActions().exists()).toBe(false);
+    it('does not display actions dropdown', () => {
+      expect(findListActions().exists()).toBe(false);
     });
 
     it('does not display confirmation modal', () => {

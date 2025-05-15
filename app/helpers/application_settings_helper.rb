@@ -76,7 +76,7 @@ module ApplicationSettingsHelper
     [
       form.gitlab_ui_checkbox_component(
         :global_search_block_anonymous_searches_enabled,
-        _("Restrict global search to authenticated users only"),
+        _("Restrict global search to authenticated users"),
         checkbox_options: {
           checked: @application_setting.global_search_block_anonymous_searches_enabled, multiple: false
         }
@@ -141,14 +141,18 @@ module ApplicationSettingsHelper
   end
 
   def import_sources_checkboxes(form)
-    Gitlab::ImportSources.options.map do |name, source|
-      checked = @application_setting.import_sources.include?(source)
+    import_sources = Gitlab::ImportSources.import_table.reject do |importer|
+      Gitlab::ImportSources.template?(importer.name)
+    end
+
+    import_sources.map do |source|
+      checked = @application_setting.import_sources.include?(source.name)
 
       form.gitlab_ui_checkbox_component(
         :import_sources,
-        name,
+        source.title,
         checkbox_options: { checked: checked, multiple: true, autocomplete: 'off' },
-        checked_value: source,
+        checked_value: source.name,
         unchecked_value: nil
       )
     end
@@ -291,7 +295,6 @@ module ApplicationSettingsHelper
       :default_snippet_visibility,
       :default_syntax_highlighting_theme,
       :delete_inactive_projects,
-      :deletion_adjourned_period,
       :deny_all_requests_except_allowed,
       :disable_admin_oauth_scopes,
       :disable_feed_token,
@@ -367,8 +370,6 @@ module ApplicationSettingsHelper
       :max_attachment_size,
       :max_decompressed_archive_size,
       :max_export_size,
-      :max_github_response_size_limit,
-      :max_github_response_json_value_count,
       :max_import_size,
       :max_import_remote_file_size,
       :max_login_attempts,
@@ -612,7 +613,6 @@ module ApplicationSettingsHelper
       :vscode_extension_marketplace_enabled,
       :reindexing_minimum_index_size,
       :reindexing_minimum_relative_bloat_size,
-      :anonymous_searches_allowed,
       :git_push_pipeline_limit
     ].tap do |settings|
       unless Gitlab.com?

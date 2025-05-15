@@ -71,15 +71,12 @@ export default {
 
 <template>
   <span>
-    <slot name="weight"></slot>
     <issuable-milestone v-if="milestone" :milestone="milestone" />
-    <slot name="iteration"></slot>
     <work-item-attribute
       v-if="dueDateText"
       anchor-id="issuable-due-date"
-      wrapper-component-class="issuable-due-date"
       :title="dueDateText"
-      title-component-class="gl-mr-3"
+      title-component-class="issuable-due-date gl-mr-3"
       :tooltip-text="dueDateTitle"
       tooltip-placement="top"
     >

@@ -39,7 +39,9 @@ to help you:
 
 - [Install the latest version of Python](https://www.python.org/downloads/) on your system.
   You can ask Chat how to do that for your operating system.
-- Confirm with an administrator, group owner, or project owner that you have access to GitLab Duo.
+- Make sure your organization has purchased a
+  [GitLab Duo add-on subscription (either GitLab Duo Pro or Duo Enterprise)](https://about.gitlab.com/gitlab-duo/#pricing),
+  and your administrator has [assigned you a seat](../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 - Install an extension in your preferred IDE:
   - [Web IDE](../../project/web_ide/_index.md): Access through your GitLab instance
   - [VS Code](../../../editor_extensions/visual_studio_code/setup.md)
@@ -57,7 +59,7 @@ web application. Multiple ways exist to use these features.
 
 ### Use GitLab Duo Chat
 
-Depending on your subscription add-on, you can use Chat in the GitLab UI, the Web IDE, or your IDE.
+You can use Chat in the GitLab UI, the Web IDE, or in your IDE.
 
 #### Use Chat in the GitLab UI
 
