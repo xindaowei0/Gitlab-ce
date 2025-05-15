@@ -70,6 +70,7 @@ class Issue < ApplicationRecord
   ignore_column :project_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :promoted_to_epic_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :updated_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
+  ignore_column :correct_work_item_type_id, remove_with: '18.0', remove_after: '2025-04-17'
 
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
@@ -151,14 +152,7 @@ class Issue < ApplicationRecord
   scope :in_projects, ->(project_ids) { where(project_id: project_ids) }
   scope :not_in_projects, ->(project_ids) { where.not(project_id: project_ids) }
 
-  scope :join_project_through_namespace, -> do
-    joins("JOIN projects ON projects.project_namespace_id = issues.namespace_id")
-  end
-
-  scope :non_archived, ->(use_existing_join: false) do
-    relation = use_existing_join ? self : left_joins(:project)
-    relation.where(project_id: nil).or(relation.where(projects: { archived: false }))
-  end
+  scope :non_archived, -> { left_joins(:project).where(project_id: nil).or(where(projects: { archived: false })) }
 
   scope :with_due_date, -> { where.not(due_date: nil) }
   scope :without_due_date, -> { where(due_date: nil) }
@@ -407,44 +401,20 @@ class Issue < ApplicationRecord
   # Alternative prefix for situations where the standard prefix would be
   # interpreted as a comment, most notably to begin commit messages with
   # (e.g. "GL-123: My commit")
-  def self.alternative_reference_prefix_without_postfix
+  def self.alternative_reference_prefix
     'GL-'
   end
 
-  def self.alternative_reference_prefix_with_postfix
-    if Feature.enabled?(:extensible_reference_filters, Feature.current_request)
-      '[issue:'
-    else
-      ''
-    end
-  end
-
-  def self.reference_postfix
-    ']'
-  end
-
-  # Pattern used to extract issue references from text
+  # Pattern used to extract `#123` issue references from text
+  #
   # This pattern supports cross-project references.
   def self.reference_pattern
-    prefix_with_postfix = alternative_reference_prefix_with_postfix
-    if prefix_with_postfix.empty?
-      @reference_pattern ||= %r{
+    @reference_pattern ||= %r{
       (?:
         (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-        #{Regexp.escape(alternative_reference_prefix_without_postfix)}
+        #{Regexp.escape(alternative_reference_prefix)}
       )#{Gitlab::Regex.issue}
     }x
-    else
-      %r{
-    ((?:
-      (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-      #{alternative_reference_prefix_without_postfix}
-    )#{Gitlab::Regex.issue}) |
-    ((?:
-      #{Regexp.escape(prefix_with_postfix)}(#{Project.reference_pattern}/)?
-    )#{Gitlab::Regex.issue(reference_postfix)})
-  }x
-    end
   end
 
   def self.link_reference_pattern

@@ -7,9 +7,6 @@ class ApplicationSetting < ApplicationRecord
   include ChronicDurationAttribute
   include Sanitizable
   include Gitlab::EncryptedAttribute
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :enforce_ci_inbound_job_token_scope_enabled
 
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
@@ -19,6 +16,18 @@ class ApplicationSetting < ApplicationRecord
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
     'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
+
+  ignore_columns %i[
+    package_registry_allow_anyone_to_pull_option
+    package_registry_cleanup_policies_worker_capacity
+    packages_cleanup_package_file_worker_capacity
+    npm_package_requests_forwarding
+    lock_npm_package_requests_forwarding
+    maven_package_requests_forwarding
+    lock_maven_package_requests_forwarding
+    pypi_package_requests_forwarding
+    lock_pypi_package_requests_forwarding
+  ], remove_with: '18.1', remove_after: '2025-05-20'
 
   ignore_column :duo_nano_features_enabled, remove_with: '18.1', remove_after: '2025-06-19'
 
@@ -704,7 +713,7 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :service_ping_settings,
     gitlab_environment_toolkit_instance: [:boolean, { default: false }],
-    gitlab_product_usage_data_enabled: [:boolean, { default: Settings.gitlab['initial_gitlab_product_usage_data'] }]
+    gitlab_product_usage_data_enabled: [:boolean, { default: true }]
 
   jsonb_accessor :rate_limits_unauthenticated_git_http,
     throttle_unauthenticated_git_http_enabled: [:boolean, { default: false }],

@@ -1302,7 +1302,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         enforce_auth_checks_on_uploads
         enforce_auth_checks_on_uploads?
         merge_request_title_regex
-        web_based_commit_signing_enabled
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).allow_nil }
       end
@@ -1314,7 +1313,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         warn_about_potentially_unwanted_characters=
         enforce_auth_checks_on_uploads=
         merge_request_title_regex=
-        web_based_commit_signing_enabled=
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).with_arguments(:args).allow_nil }
       end
@@ -1379,14 +1377,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
 
     describe '#ci_inbound_job_token_scope_enabled?' do
-      context 'when instance_level_token_scope_enabled is false' do
-        before do
-          allow(::Gitlab::CurrentSettings).to receive(:enforce_ci_inbound_job_token_scope_enabled?).and_return(false)
-        end
-
-        it_behaves_like 'a ci_cd_settings predicate method', prefix: 'ci_', default: true do
-          let(:delegated_method) { :inbound_job_token_scope_enabled? }
-        end
+      it_behaves_like 'a ci_cd_settings predicate method', prefix: 'ci_', default: true do
+        let(:delegated_method) { :inbound_job_token_scope_enabled? }
       end
 
       where(:ci_cd_settings_attrs, :instance_enabled, :expectation) do
@@ -3798,22 +3790,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         subject { project.latest_pipeline(project.default_branch, project.commit.parent.id) }
 
         it { is_expected.to eq(other_pipeline_for_default_branch) }
-      end
-
-      context 'with provided source' do
-        before do
-          stub_feature_flags(source_filter_pipelines: true)
-        end
-
-        subject { project.latest_pipeline(project.default_branch, project.commit.parent.id, :push) }
-
-        it { is_expected.to eq(other_pipeline_for_default_branch) }
-      end
-
-      context 'with provided source that does not contain any pipelines' do
-        subject { project.latest_pipeline(project.default_branch, project.commit.parent.id, :schedule) }
-
-        it { is_expected.to be_nil }
       end
     end
 

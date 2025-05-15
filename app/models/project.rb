@@ -600,7 +600,6 @@ class Project < ApplicationRecord
       delegate :duo_features_enabled, :duo_features_enabled=
       delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=
       delegate :merge_request_title_regex, :merge_request_title_regex=
-      delegate :web_based_commit_signing_enabled, :web_based_commit_signing_enabled=
     end
   end
 
@@ -1517,16 +1516,16 @@ class Project < ApplicationRecord
     latest_successful_build_for_ref(job_name, ref) || raise(ActiveRecord::RecordNotFound, "Couldn't find job #{job_name}")
   end
 
-  def latest_pipelines(ref: default_branch, sha: nil, limit: nil, source: nil)
+  def latest_pipelines(ref: default_branch, sha: nil, limit: nil)
     ref = ref.presence || default_branch
     sha ||= commit(ref)&.sha
     return ci_pipelines.none unless sha
 
-    ci_pipelines.newest_first(ref: ref, sha: sha, limit: limit, source: source)
+    ci_pipelines.newest_first(ref: ref, sha: sha, limit: limit)
   end
 
-  def latest_pipeline(ref = default_branch, sha = nil, source = nil)
-    latest_pipelines(ref: ref, sha: sha, source: source).take
+  def latest_pipeline(ref = default_branch, sha = nil)
+    latest_pipelines(ref: ref, sha: sha).take
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)
@@ -3862,12 +3861,6 @@ class Project < ApplicationRecord
     run_after_commit do
       ::Ci::Catalog::Resources::SyncEvent.enqueue_worker
     end
-  end
-
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :all_scheduled_for_deletion_in_hierarchy_chain
-  def all_scheduled_for_deletion_in_hierarchy_chain
-    ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

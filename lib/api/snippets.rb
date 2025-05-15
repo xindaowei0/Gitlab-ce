@@ -69,11 +69,7 @@ module API
 
         filter_params = declared_params(include_missing: false).merge(only_personal: true)
 
-        present(
-          paginate(find_snippets(user: nil, params: filter_params)),
-          with: Entities::PersonalSnippet,
-          current_user: current_user
-        )
+        present paginate(find_snippets(user: nil, params: filter_params)), with: Entities::PersonalSnippet, current_user: current_user
       end
 
       desc 'List all snippets current_user has access to' do
@@ -144,12 +140,8 @@ module API
 
         authorize! :create_snippet
 
-        attrs = process_create_params(declared_params(include_missing: false))
-        service_response = ::Snippets::CreateService.new(
-          project: nil,
-          current_user: current_user,
-          params: attrs
-        ).execute
+        attrs = process_create_params(declared_params(include_missing: false)).merge(organization_id: Current.organization.id)
+        service_response = ::Snippets::CreateService.new(project: nil, current_user: current_user, params: attrs).execute
         snippet = service_response.payload[:snippet]
 
         if service_response.success?
@@ -196,12 +188,7 @@ module API
         validate_params_for_multiple_files(snippet)
 
         attrs = process_update_params(declared_params(include_missing: false))
-        service_response = ::Snippets::UpdateService.new(
-          project: nil,
-          current_user: current_user,
-          params: attrs,
-          perform_spam_check: true
-        ).execute(snippet)
+        service_response = ::Snippets::UpdateService.new(project: nil, current_user: current_user, params: attrs, perform_spam_check: true).execute(snippet)
 
         snippet = service_response.payload[:snippet]
 

@@ -47,7 +47,7 @@ export const initGroupsListWithFilteredSearch = ({ filteredSearchNamespace, Empt
           initialSort,
         },
         scopedSlots: {
-          'empty-state': ({ search }) => createElement(EmptyState, { props: { search } }),
+          'empty-state': () => createElement(EmptyState),
         },
       });
     },

@@ -831,6 +831,8 @@
   - 1
 - - search_wiki_elastic_delete_group_wiki
   - 1
+- - search_zoekt_adjust_indices_reserved_storage_bytes_event
+  - 1
 - - search_zoekt_default_branch_changed
   - 1
 - - search_zoekt_delete_project_event
@@ -872,8 +874,6 @@
 - - search_zoekt_update_index_used_storage_bytes_event
   - 1
 - - secrets_management_provision_project_secrets_manager
-  - 1
-- - security_analyzers_status_process_archived_events
   - 1
 - - security_configuration_set_group_secret_push_protection
   - 1
