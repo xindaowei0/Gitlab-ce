@@ -4434,23 +4434,40 @@ RSpec.describe Repository, feature_category: :source_code_management do
   end
 
   describe '#commit_files' do
-    let_it_be(:project) { create(:project, :repository) }
+    let_it_be_with_refind(:project) { create(:project, :repository) }
     let(:target_sha) { repository.commit('master').sha }
     let(:expected_params) do
-      [user, 'master', 'commit message', [], 'author email', 'author name', nil, nil, true, nil, false, target_sha]
+      [
+        user,
+       'master', # branch_name
+       'commit message', # commit_message
+       [], # actions
+       'author email', # author_email
+       'author name', # author_name
+       nil, # start_branch_name
+       nil, # start_repository
+       true, # force
+       nil, # start_sha
+       expected_sign, # sign
+       target_sha # target_sha
+      ]
     end
 
-    subject do
-      repository.commit_files(
-        user,
+    let(:params) do
+      {
         branch_name: 'master',
         message: 'commit message',
         author_name: 'author name',
         author_email: 'author email',
         actions: [],
-        force: true,
-        sign: false
-      )
+        force: true
+      }
+    end
+
+    let(:expected_sign) { true }
+
+    subject do
+      repository.commit_files(user, **params)
     end
 
     it 'finds and passes the branches target_sha' do
@@ -4459,6 +4476,41 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
 
       subject
+    end
+
+    describe 'sign parameter with web_based_commit_signing_enabled' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(
+        :repositories_web_based_commit_signing,
+        :web_based_commit_signing_enabled,
+        :use_web_based_commit_signing_enabled,
+        :expected_sign) do
+        false | false | true | true
+        false | true  | true | true
+        true  | false | true | false
+        true  | true  | true | true
+        false | false | false | true
+        false | true  | false | true
+        true  | false | false | true
+        true  | true  | false | true
+      end
+
+      with_them do
+        before do
+          stub_saas_features(repositories_web_based_commit_signing: repositories_web_based_commit_signing)
+          stub_feature_flags(use_web_based_commit_signing_enabled: use_web_based_commit_signing_enabled)
+          project.web_based_commit_signing_enabled = web_based_commit_signing_enabled
+        end
+
+        it 'calls UserCommitFiles with the expected value for sign' do
+          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
+            expect(client).to receive(:user_commit_files).with(*expected_params)
+          end
+
+          subject
+        end
+      end
     end
 
     context 'with an empty branch' do
