@@ -18,16 +18,26 @@ raw_config = if File.exist?(Rails.root.join('config/session_store.yml'))
                {}
              end
 
-# If session_cookie_token_prefix is not set, we fall back to cell id
-# only if the instance was enabled as a cell
-cell_id = Gitlab.config.cell.id if Gitlab.config.cell.enabled
-session_cookie_token_prefix = if raw_config.fetch(:session_cookie_token_prefix, '').present?
-                                raw_config.fetch(:session_cookie_token_prefix)
-                              elsif cell_id.present?
-                                "cell-#{cell_id}"
-                              else
-                                ""
-                              end
+# NOTE: `session_cookie_token_prefix` may be optionally injected into the environment
+session_cookie_token_prefix = raw_config.fetch(:session_cookie_token_prefix, '')
+if Gitlab.config.cell.enabled?
+  # NOTE: in the context of cells, the `session_cookie_token_prefix` will be provisionned and it
+  #   must adhere to a specific format.
+  session_cookie_token_prefix_for_cell = "cell-#{Gitlab.config.cell.id}"
+  unless /^cell-\d+/.match?(session_cookie_token_prefix_for_cell)
+    # NOTE: https://gitlab.com/gitlab-org/cells/http-router/-/blob/a86e3bcfe1360803fad61522364a19a4106cb583/config/ruleset/session_prefix.json#L16
+    raise "Invalid `session_cookie_token_prefix` '#{session_cookie_token_prefix_for_cell}': it must match /^cell-\\d+$/"
+  end
+
+  # NOTE: we allow the `session_cookie_token_prefix` to be configured into the environment under cells as long as
+  #   it matches the expected format.
+  if !session_cookie_token_prefix.empty? && session_cookie_token_prefix != session_cookie_token_prefix_for_cell
+    raise "Configured `session_cookie_token_prefix` does not match expectation: " \
+      "'#{session_cookie_token_prefix}' vs. '#{session_cookie_token_prefix_for_cell}'"
+  end
+
+  session_cookie_token_prefix = session_cookie_token_prefix_for_cell
+end
 
 cookie_key = if Rails.env.development?
                cookie_key_prefix = raw_config.fetch(:cookie_key, "_gitlab_session")
