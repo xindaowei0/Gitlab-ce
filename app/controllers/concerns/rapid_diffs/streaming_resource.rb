@@ -9,16 +9,17 @@ module RapidDiffs
     def diffs
       return render_404 unless rapid_diffs_enabled?
 
+      offset = { offset_index: params.permit(:offset)[:offset].to_i }
+      options = streaming_diff_options.merge(offset)
+
+      return render_all_diff_files(options) if disable_streaming?
+
       streaming_start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
       stream_headers
-
-      offset = { offset_index: params.permit(:offset)[:offset].to_i }
-
       context = view_context
-
       # view_context calls are not memoized, with explicit passing we are able to reuse it across renders
-      stream_diff_files(streaming_diff_options.merge(offset), context)
+      stream_diff_files(options, context)
 
       streaming_time = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - streaming_start_time).round(2)
       response.stream.write "<server-timings streaming=\"#{streaming_time}\"></server-timings>"
@@ -44,6 +45,16 @@ module RapidDiffs
 
     def rapid_diffs_enabled?
       ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+    end
+
+    def disable_syntax_highlight?
+      Feature.enabled?(:rapid_diffs_debug, current_user) &&
+        params.permit(:disable_syntax_highlight)[:disable_syntax_highlight] == 'true'
+    end
+
+    def disable_streaming?
+      Feature.enabled?(:rapid_diffs_debug, current_user) &&
+        params.permit(:disable_streaming)[:disable_streaming] == 'true'
     end
 
     def resource
@@ -77,6 +88,18 @@ module RapidDiffs
       end
     end
 
+    def render_all_diff_files(options)
+      return unless resource
+
+      diffs = resource.diffs_for_streaming(options)
+
+      if params.permit(:offset)[:offset].blank? && diffs.diff_files.empty?
+        return render ::RapidDiffs::EmptyStateComponent.new, layout: false
+      end
+
+      render diff_component_collection(diffs.diff_files(sorted: sorted?)), layout: false
+    end
+
     def stream_diff_collection(diff_files, view_context)
       each_growing_slice(diff_files, 5, 2) do |slice|
         response.stream.write(render_diff_files_collection(slice, view_context))
@@ -96,9 +119,17 @@ module RapidDiffs
       end
     end
 
+    def diff_component_collection(diff_files)
+      ::RapidDiffs::DiffFileComponent
+        .with_collection(
+          diff_files,
+          parallel_view: view == :parallel,
+          disable_syntax_highlight: disable_syntax_highlight?
+        )
+    end
+
     def render_diff_files_collection(diff_files, view_context)
-      ::RapidDiffs::DiffFileComponent.with_collection(diff_files, parallel_view: view == :parallel)
-        .render_in(view_context)
+      diff_component_collection(diff_files).render_in(view_context)
     end
 
     def stream_diff_blobs(options, view_context)

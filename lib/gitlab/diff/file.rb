@@ -232,8 +232,9 @@ module Gitlab
         end
       end
 
-      def viewer_hunks
-        ViewerHunk.init_from_diff_lines(diff_lines_with_match_tail)
+      def viewer_hunks(disable_syntax_highlight: false)
+        lines = disable_syntax_highlight ? diff_lines_with_match_tail : highlighted_lines_with_match_tail
+        ViewerHunk.init_from_diff_lines(lines)
       end
 
       # Changes diff_lines according to the given position. That is,
@@ -398,28 +399,20 @@ module Gitlab
       # This adds the bottom match line to the array if needed. It contains
       # the data to load more context lines.
       def diff_lines_for_serializer
-        lines = diff_lines_with_match_tail
+        lines = highlighted_lines_with_match_tail
         return if lines.empty?
 
         lines
       end
 
       def diff_lines_with_match_tail
-        lines = highlighted_diff_lines
-
-        return [] if lines.empty?
-        return [] if blob.nil?
-
-        last_line = lines.last
-
-        if last_line.new_pos < total_blob_lines(blob) && !deleted_file?
-          match_line = Gitlab::Diff::Line.new("", 'match', nil, last_line.old_pos, last_line.new_pos)
-          lines.push(match_line)
-        end
-
-        lines
+        lines_with_tail(diff_lines)
       end
-      strong_memoize_attr(:diff_lines_with_match_tail)
+
+      def highlighted_lines_with_match_tail
+        lines_with_tail(highlighted_diff_lines)
+      end
+      strong_memoize_attr(:highlighted_lines_with_match_tail)
 
       def fully_expanded?
         return true if binary?
@@ -558,6 +551,20 @@ module Gitlab
         verify_binary = !stored_externally?
 
         classes.find { |viewer_class| viewer_class.can_render?(self, verify_binary: verify_binary) }
+      end
+
+      def lines_with_tail(lines)
+        return [] if lines.empty?
+        return [] if blob.nil?
+
+        last_line = lines.last
+
+        if last_line.new_pos < total_blob_lines(blob) && !deleted_file?
+          match_line = Gitlab::Diff::Line.new("", 'match', nil, last_line.old_pos, last_line.new_pos)
+          lines.push(match_line)
+        end
+
+        lines
       end
     end
   end

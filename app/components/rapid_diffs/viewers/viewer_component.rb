@@ -7,7 +7,8 @@ module RapidDiffs
         raise NotImplementedError
       end
 
-      def initialize(diff_file:)
+      # support custom arguments required by some child classes
+      def initialize(diff_file:, **_)
         @diff_file = diff_file
       end
     end

@@ -3,7 +3,7 @@
 module RapidDiffs
   module Viewers
     module Text
-      class InlineViewComponent < ViewerComponent
+      class InlineViewComponent < TextViewerComponent
         def self.viewer_name
           'text_inline'
         end

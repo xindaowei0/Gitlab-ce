@@ -30,8 +30,8 @@ module RapidDiffs
 
     def app_data
       {
-        diffs_stream_url: @stream_url,
-        reload_stream_url: @reload_stream_url,
+        diffs_stream_url: stream_url,
+        reload_stream_url: reload_stream_url,
         diffs_stats_endpoint: @diffs_stats_endpoint,
         diff_files_endpoint: @diff_files_endpoint,
         should_sort_metadata_files: @should_sort_metadata_files,
@@ -43,6 +43,36 @@ module RapidDiffs
 
     def parallel_view?
       @diff_view == :parallel
+    end
+
+    def stream_url
+      return unless @stream_url
+      return merge_params(@stream_url, **stream_params) unless stream_params.keys.empty?
+
+      @stream_url
+    end
+
+    def reload_stream_url
+      return merge_params(@reload_stream_url, **stream_params) unless stream_params.keys.empty?
+
+      @reload_stream_url
+    end
+
+    def stream_params
+      params = {}
+      params[:disable_syntax_highlight] = true if disable_syntax_highlight?
+      params[:disable_streaming] = true if disable_streaming?
+      params
+    end
+
+    def disable_syntax_highlight?
+      Feature.enabled?(:rapid_diffs_debug, helpers.current_user) &&
+        request.params[:disable_syntax_highlight] == 'true'
+    end
+
+    def disable_streaming?
+      Feature.enabled?(:rapid_diffs_debug, helpers.current_user) &&
+        request.params[:disable_streaming] == 'true'
     end
 
     def empty_diff?
@@ -64,6 +94,18 @@ module RapidDiffs
       styles << "width: #{initial_browser_width}px;" if initial_browser_width
       styles << "display: none;" unless browser_visible?
       styles.join(' ')
+    end
+
+    private
+
+    def merge_params(url, **params)
+      uri = URI(url)
+      query_params = URI.decode_www_form(uri.query || "")
+      params.each do |key, value|
+        query_params << [key.to_s, value.to_s]
+      end
+      uri.query = URI.encode_www_form(query_params)
+      uri.to_s
     end
   end
 end

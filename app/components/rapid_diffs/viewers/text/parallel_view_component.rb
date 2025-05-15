@@ -3,7 +3,7 @@
 module RapidDiffs
   module Viewers
     module Text
-      class ParallelViewComponent < ViewerComponent
+      class ParallelViewComponent < TextViewerComponent
         def self.viewer_name
           'text_parallel'
         end

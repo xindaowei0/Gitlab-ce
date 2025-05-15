@@ -6,5 +6,5 @@
     -# extra wrapper needed so content-visibility: hidden doesn't require removing border or other styles
     %div{ data: { file_body: '' } }
       .rd-diff-file-body
-        = render viewer_component.new(diff_file: @diff_file)
+        = render viewer_component.new(diff_file: @diff_file, disable_syntax_highlight: @disable_syntax_highlight)
   %diff-file-mounted

@@ -13,7 +13,12 @@ module Projects
 
       def render_diff_files_collection(diff_files, view_context)
         ::RapidDiffs::MergeRequestDiffFileComponent
-          .with_collection(diff_files, merge_request: @merge_request, parallel_view: view == :parallel)
+          .with_collection(
+            diff_files,
+            merge_request: @merge_request,
+            parallel_view: view == :parallel,
+            disable_syntax_highlight: disable_syntax_highlight?
+          )
           .render_in(view_context)
       end
 

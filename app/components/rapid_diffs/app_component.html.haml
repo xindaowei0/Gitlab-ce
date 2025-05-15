@@ -1,14 +1,14 @@
 - if !@lazy
   - helpers.add_page_startup_api_call @diffs_stats_endpoint
   - helpers.add_page_startup_api_call @diff_files_endpoint
-  - if @stream_url
+  - if stream_url
     - helpers.content_for :startup_js do
       - javascript_tag nonce: content_security_policy_nonce do
         :plain
           var controller = new AbortController();
           window.gl.rapidDiffsPreload = {
             controller: controller,
-            streamRequest: fetch('#{Gitlab::UrlSanitizer.sanitize(@stream_url)}', { signal: controller.signal })
+            streamRequest: fetch('#{Gitlab::UrlSanitizer.sanitize(stream_url)}', { signal: controller.signal })
           }
 
 .rd-app{ data: { rapid_diffs: true, app_data: app_data.to_json } }
@@ -40,7 +40,7 @@
               - if diffs_list?
                 = diffs_list
               - elsif !empty_diff?
-                = render RapidDiffs::DiffFileComponent.with_collection(@diffs_slice, parallel_view: parallel_view?)
+                = render RapidDiffs::DiffFileComponent.with_collection(@diffs_slice, parallel_view: parallel_view?, disable_syntax_highlight: disable_syntax_highlight?)
               - if @stream_url
                 %div{ data: { stream_remaining_diffs: true } }
               - else

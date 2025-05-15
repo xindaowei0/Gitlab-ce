@@ -1,4 +1,4 @@
-= render RapidDiffs::DiffFileComponent.new(diff_file:, parallel_view: @parallel_view) do |c|
+= render RapidDiffs::DiffFileComponent.new(diff_file:, parallel_view:, disable_syntax_highlight:) do |c|
   - c.with_header do
     = render RapidDiffs::DiffFileHeaderComponent.new(diff_file:, additional_menu_items:)
   end

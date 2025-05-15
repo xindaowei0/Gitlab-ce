@@ -4,12 +4,13 @@ module RapidDiffs
   class MergeRequestDiffFileComponent < ViewComponent::Base
     with_collection_parameter :diff_file
 
-    attr_reader :diff_file
+    attr_reader :diff_file, :parallel_view, :disable_syntax_highlight
 
-    def initialize(diff_file:, merge_request:, parallel_view: false)
+    def initialize(diff_file:, merge_request:, parallel_view: false, disable_syntax_highlight: false)
       @diff_file = diff_file
       @merge_request = merge_request
       @parallel_view = parallel_view
+      @disable_syntax_highlight = disable_syntax_highlight
     end
 
     def additional_menu_items

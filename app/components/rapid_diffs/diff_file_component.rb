@@ -6,9 +6,10 @@ module RapidDiffs
 
     renders_one :header
 
-    def initialize(diff_file:, parallel_view: false)
+    def initialize(diff_file:, parallel_view: false, disable_syntax_highlight: false)
       @diff_file = diff_file
       @parallel_view = parallel_view
+      @disable_syntax_highlight = disable_syntax_highlight
     end
 
     def id
