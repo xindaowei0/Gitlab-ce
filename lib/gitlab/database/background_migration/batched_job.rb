@@ -12,6 +12,7 @@ module Gitlab
 
         self.table_name = :batched_background_migration_jobs
 
+        MINIMUM_PAUSE_MS = 100
         MAX_ATTEMPTS = 3
         MAX_SIDEKIQ_SHUTDOWN_FAILURES = 15
         MIN_BATCH_SIZE = 1

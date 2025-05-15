@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+class EnsureMinimumPauseMsInBatchedBackgroundMigrations < Gitlab::Database::Migration[2.3]
+  milestone '18.1'
+
+  MINIMUM_PAUSE_MS = 100
+
+  def up
+    execute(<<~SQL)
+      UPDATE batched_background_migrations
+      SET pause_ms = #{MINIMUM_PAUSE_MS}
+      WHERE pause_ms < #{MINIMUM_PAUSE_MS};
+
+      UPDATE batched_background_migration_jobs
+      SET pause_ms = #{MINIMUM_PAUSE_MS}
+      WHERE pause_ms < #{MINIMUM_PAUSE_MS};
+    SQL
+  end
+
+  def down
+    # no-op
+  end
+end
