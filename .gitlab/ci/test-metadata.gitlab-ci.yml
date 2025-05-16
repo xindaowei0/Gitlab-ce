@@ -26,6 +26,7 @@ retrieve-tests-metadata:
   script:
     - run_with_custom_exit_code ruby scripts/setup/tests-metadata.rb retrieve
 
+# test trigger the job
 update-tests-metadata:
   extends:
     - .tests-metadata-state
