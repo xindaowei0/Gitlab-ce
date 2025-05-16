@@ -143,15 +143,9 @@
     "CiDeletedNamespace",
     "Namespace"
   ],
-  "NamespacesLinkPaths": [
-    "GroupNamespaceLinks",
-    "ProjectNamespaceLinks",
-    "UserNamespaceLinks"
-  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
-    "CountableVulnerability",
     "Design",
     "Epic",
     "EpicIssue",
@@ -172,7 +166,6 @@
     "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
-    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -194,13 +187,6 @@
   "PipelineInterface": [
     "Pipeline",
     "PipelineMinimalAccess"
-  ],
-  "PolicyAttributesUnion": [
-    "ApprovalPolicyAttributesType",
-    "PipelineExecutionPolicyAttributesType",
-    "PipelineExecutionScheduledPolicyAttributesType",
-    "ScanExecutionPolicyAttributesType",
-    "VulnerabilityManagementPolicyAttributesType"
   ],
   "ProjectInterface": [
     "Project",
@@ -258,7 +244,6 @@
     "AutocompletedUser",
     "BoardEpic",
     "Commit",
-    "CountableVulnerability",
     "CurrentUser",
     "Design",
     "Epic",

@@ -1,12 +1,12 @@
 ---
-stage: AI-powered
+stage: AI-Powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Gateway between GitLab and large language models.
+description: Set up your self-hosted model GitLab AI gateway
 title: Install the GitLab AI gateway
 ---
 
-The [AI gateway](../user/gitlab_duo/gateway.md)
+The [AI gateway](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/)
 is a standalone service that gives access to AI-native GitLab Duo features.
 
 ## Install by using Docker

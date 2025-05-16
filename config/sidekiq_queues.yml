@@ -75,8 +75,6 @@
   - 1
 - - authn_sync_group_scim_token_record
   - 1
-- - authn_sync_scim_group_members
-  - 1
 - - authn_sync_scim_identity_record
   - 1
 - - authn_sync_scim_token_record
@@ -831,6 +829,8 @@
   - 1
 - - search_wiki_elastic_delete_group_wiki
   - 1
+- - search_zoekt_adjust_indices_reserved_storage_bytes_event
+  - 1
 - - search_zoekt_default_branch_changed
   - 1
 - - search_zoekt_delete_project_event
@@ -844,6 +844,8 @@
 - - search_zoekt_index_marked_as_to_delete_event
   - 1
 - - search_zoekt_index_to_evict_event
+  - 1
+- - search_zoekt_index_watermark_changed_event
   - 1
 - - search_zoekt_indexing_task
   - 1
@@ -870,8 +872,6 @@
 - - search_zoekt_update_index_used_storage_bytes_event
   - 1
 - - secrets_management_provision_project_secrets_manager
-  - 1
-- - security_analyzers_status_process_archived_events
   - 1
 - - security_configuration_set_group_secret_push_protection
   - 1
@@ -1014,8 +1014,6 @@
 - - vulnerabilities_namespace_statistics_adjustment
   - 1
 - - vulnerabilities_namespace_statistics_process_group_transfer_events
-  - 1
-- - vulnerabilities_namespace_statistics_process_project_delete_events
   - 1
 - - vulnerabilities_namespace_statistics_process_project_transfer_events
   - 1

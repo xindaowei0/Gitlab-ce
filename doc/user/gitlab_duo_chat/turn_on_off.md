@@ -50,7 +50,7 @@ In GitLab 16.8, 16.9, and 16.10, GitLab Duo Chat is available in beta. To enable
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
-1. Expand **AI-native features** and select **Enable Experiment and Beta AI-native features**.
+1. Expand **AI-powered features** and select **Enable Experiment and Beta AI-powered features**.
 1. Select **Save changes**.
 1. To make sure GitLab Duo Chat works immediately, you must
    [manually synchronize your subscription](#manually-synchronize-your-subscription).
@@ -64,7 +64,7 @@ Learn about [data usage when using GitLab Duo Chat](../gitlab_duo/data_usage.md)
 
 ### Manually synchronize your subscription
 
-You can [manually synchronize your subscription](../../subscriptions/manage_subscription.md#manually-synchronize-subscription-data) if either:
+You can [manually synchronize your subscription](../../subscriptions/self_managed/_index.md#manually-synchronize-subscription-data) if either:
 
 - You have just purchased a subscription for the Premium or Ultimate tier, or have recently assigned seats for GitLab Duo Pro, and you have upgraded to GitLab 16.8.
 - You already have a subscription for the Premium or Ultimate tier, or you have recently assigned seats for GitLab Duo Pro, and you have upgraded to GitLab 16.8.
@@ -81,7 +81,7 @@ In GitLab 16.8, 16.9, and 16.10, on GitLab Dedicated, GitLab Duo Chat is availab
 ## Turn off GitLab Duo Chat
 
 To limit the data that GitLab Duo Chat has access to, follow the instructions for
-[turning off GitLab Duo features](../gitlab_duo/turn_on_off.md).
+[turning off GitLab Duo features](../gitlab_duo/turn_on_off.md#turn-gitlab-duo-features-on-or-off).
 
 ## Turn off Chat in VS Code
 

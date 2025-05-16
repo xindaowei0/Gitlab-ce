@@ -223,7 +223,7 @@ export default {
           variant="confirm"
           data-testid="new-group-runner-button"
         >
-          {{ s__('Runners|Create group runner') }}
+          {{ s__('Runners|New group runner') }}
         </gl-button>
         <registration-dropdown
           :allow-registration-token="allowRegistrationToken"
@@ -264,6 +264,7 @@ export default {
         :checkable="true"
         :loading="runnersLoading"
         @deleted="onDeleted"
+        @toggledPaused="onToggledPaused"
       >
         <template #runner-job-status-badge="{ runner }">
           <runner-job-status-badge

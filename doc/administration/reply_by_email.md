@@ -19,7 +19,7 @@ replying to notification emails.
 
 Make sure [incoming email](incoming_email.md) is set up.
 
-## How replying by email works
+## How it works
 
 Replying by email happens in three steps:
 

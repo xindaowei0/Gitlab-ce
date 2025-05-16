@@ -64,7 +64,7 @@ describe('useAccessTokens store', () => {
     const urlCreate = '/api/v4/groups/1/service_accounts/:id/personal_access_tokens';
     const urlRevoke = '/api/v4/groups/2/service_accounts/:id/personal_access_tokens';
     const urlRotate = '/api/v4/groups/3/service_accounts/:id/personal_access_tokens';
-    const urlShow = '/api/v4/personal_access_tokens?user_id=:id';
+    const urlShow = '/api/v4/groups/4/service_accounts/:id/personal_access_token';
 
     const headers = {
       'X-Page': 1,
@@ -173,6 +173,7 @@ describe('useAccessTokens store', () => {
               page: 1,
               sort: 'expires_asc',
               search: 'my token',
+              user_id: 235,
             },
           }),
         );
@@ -193,11 +194,12 @@ describe('useAccessTokens store', () => {
         expect(mockAxios.history.get).toHaveLength(1);
         expect(mockAxios.history.get[0]).toEqual(
           expect.objectContaining({
-            url: '/api/v4/personal_access_tokens?user_id=235',
+            url: '/api/v4/groups/4/service_accounts/235/personal_access_token',
             params: {
               page: 1,
               sort: 'expires_asc',
               search: 'dummy',
+              user_id: 235,
             },
           }),
         );
@@ -284,12 +286,13 @@ describe('useAccessTokens store', () => {
         expect(mockAxios.history.get).toHaveLength(1);
         expect(mockAxios.history.get[0]).toEqual(
           expect.objectContaining({
-            url: '/api/v4/personal_access_tokens?user_id=235',
+            url: '/api/v4/groups/4/service_accounts/235/personal_access_token',
             params: {
               page: 1,
               sort: 'expires_asc',
               state: 'inactive',
               search: 'my token',
+              user_id: 235,
             },
           }),
         );
@@ -402,6 +405,7 @@ describe('useAccessTokens store', () => {
               page: 1,
               sort: 'expires_asc',
               search: 'my token',
+              user_id: 235,
             },
           }),
         );
@@ -506,6 +510,7 @@ describe('useAccessTokens store', () => {
               page: 1,
               sort: 'expires_asc',
               search: 'my token',
+              user_id: 235,
             },
           }),
         );

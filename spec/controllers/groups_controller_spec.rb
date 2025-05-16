@@ -588,10 +588,11 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
           it 'returns json with message' do
             subject
 
+            # FIXME: Replace `group.marked_for_deletion_on` with `group` after https://gitlab.com/gitlab-org/gitlab/-/work_items/527085
             expect(json_response['message'])
             .to eq(
               "'#{group.name}' has been scheduled for deletion and will be deleted on " \
-                "#{permanent_deletion_date_formatted(group)}.")
+                "#{permanent_deletion_date_formatted(group.marked_for_deletion_on)}.")
           end
         end
       end
@@ -862,6 +863,26 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
         expect(assigns(:group).errors[:base].first).to match(/Docker images in their container registry/)
         expect(response).to have_gitlab_http_status(:ok)
+      end
+    end
+
+    context 'when request is JSON format' do
+      subject do
+        put :update, params: { id: group.to_param, group: { path: 'new_path' } }, format: :json
+      end
+
+      context 'when update service returns false' do
+        before do
+          allow_next_instance_of(::Groups::UpdateService) do |instance|
+            allow(instance).to receive(:execute).and_return(false)
+          end
+        end
+
+        it 'responds with :unprocess_entity' do
+          subject
+
+          expect(response).to have_gitlab_http_status(:unprocessable_entity)
+        end
       end
     end
   end

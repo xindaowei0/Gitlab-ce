@@ -183,14 +183,14 @@ export default {
 
       return url.href;
     },
-    onToggledPaused() {
-      // When a runner becomes Paused, the tab count can
+    onUpdated(event) {
+      // When a runner becomes paused or is deleted, the tab count can
       // become stale, refetch outdated counts.
       this.refetchCounts();
-    },
-    onDeleted({ message }) {
-      this.refetchCounts();
-      this.$root.$toast?.show(message);
+
+      if (event?.message) {
+        this.$root.$toast?.show(event.message);
+      }
     },
     refetchCounts() {
       this.$apollo.getClient().refetchQueries({ include: [allRunnersCountQuery] });
@@ -214,7 +214,7 @@ export default {
       <template #actions>
         <runner-dashboard-link />
         <gl-button v-if="canAdminRunners" :href="newRunnerPath" variant="confirm">
-          {{ s__('Runners|Create instance runner') }}
+          {{ s__('Runners|New instance runner') }}
         </gl-button>
         <registration-dropdown
           v-if="canAdminRunners"
@@ -251,7 +251,8 @@ export default {
         :runners="runners.items"
         :loading="runnersLoading"
         :checkable="canAdminRunners"
-        @deleted="onDeleted"
+        @toggledPaused="onUpdated"
+        @deleted="onUpdated"
       >
         <template #runner-job-status-badge="{ runner }">
           <runner-job-status-badge
@@ -268,8 +269,8 @@ export default {
           <runner-actions-cell
             :runner="runner"
             :edit-url="runner.editAdminUrl"
-            @toggledPaused="onToggledPaused"
-            @deleted="onDeleted"
+            @toggledPaused="onUpdated"
+            @deleted="onUpdated"
           />
         </template>
       </runner-list>

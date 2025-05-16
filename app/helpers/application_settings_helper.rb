@@ -76,7 +76,7 @@ module ApplicationSettingsHelper
     [
       form.gitlab_ui_checkbox_component(
         :global_search_block_anonymous_searches_enabled,
-        _("Restrict global search to authenticated users only"),
+        _("Restrict global search to authenticated users"),
         checkbox_options: {
           checked: @application_setting.global_search_block_anonymous_searches_enabled, multiple: false
         }
@@ -291,7 +291,6 @@ module ApplicationSettingsHelper
       :default_snippet_visibility,
       :default_syntax_highlighting_theme,
       :delete_inactive_projects,
-      :deletion_adjourned_period,
       :deny_all_requests_except_allowed,
       :disable_admin_oauth_scopes,
       :disable_feed_token,
@@ -367,8 +366,6 @@ module ApplicationSettingsHelper
       :max_attachment_size,
       :max_decompressed_archive_size,
       :max_export_size,
-      :max_github_response_size_limit,
-      :max_github_response_json_value_count,
       :max_import_size,
       :max_import_remote_file_size,
       :max_login_attempts,

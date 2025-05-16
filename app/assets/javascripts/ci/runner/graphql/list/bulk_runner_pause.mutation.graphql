@@ -1,0 +1,6 @@
+mutation runnerBulkPause($input: RunnerBulkPauseInput!) {
+  runnerBulkPause(input: $input) {
+    updatedCount
+    errors
+  }
+}

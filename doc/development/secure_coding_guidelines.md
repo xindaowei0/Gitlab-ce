@@ -269,7 +269,7 @@ end
 
 #### Ruby from 3.2.0
 
-Ruby released [Regexp improvements against ReDoS in 3.2.0](https://www.ruby-lang.org/en/news/2022/12/25/ruby-3-2-0-released/). ReDoS will no longer be an issue, with the exception of _"some kind of regular expressions, such as those including advanced features (like back-references or look-around), or with a huge fixed number of repetitions"_.
+Ruby released [Regexp improvements against ReDoS in 3.2.0](https://www.ruby-lang.org/en/news/2022/12/25/ruby-3-2-0-released/). ReDoS will no longer be an issue, with the exception of _"some kind of regular expressions, such as those including advanced features (e.g., back-references or look-around), or with a huge fixed number of repetitions"_.
 
 [Until GitLab enforces a global Regexp timeout](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145679) you should pass an explicit timeout parameter, particularly when using advanced features or a large number of repetitions. For example:
 
@@ -940,44 +940,6 @@ path.Clean("/../../etc/passwd")
 path.Clean("../../etc/passwd")
 // renders the path to "../../etc/passwd"; the file path will look back up to two parent directories!
 ```
-
-#### Safe File Operations in Go
-
-The Go standard library provides basic file operations like `os.Open`, `os.ReadFile`, `os.WriteFile`, and `os.Readlink`. However, these functions do not prevent path traversal attacks, where user-supplied paths can escape the intended directory and access sensitive system files.
-
-Example of unsafe usage:
-
-```go
-// Vulnerable: user input is directly used in the path
-os.Open(filepath.Join("/app/data", userInput))
-os.ReadFile(filepath.Join("/app/data", userInput))
-os.WriteFile(filepath.Join("/app/data", userInput), []byte("data"), 0644)
-os.Readlink(filepath.Join("/app/data", userInput))
-```
-
-To mitigate these risks, use the  [`safeopen`](https://pkg.go.dev/github.com/google/safeopen) library functions. These functions enforce a secure root directory and sanitize file paths:
-
-Example of safe usage:
-
-```go
-safeopen.OpenBeneath("/app/data", userInput)
-safeopen.ReadFileBeneath("/app/data", userInput)
-safeopen.WriteFileBeneath("/app/data", []byte("data"), 0644)
-safeopen.ReadlinkBeneath("/app/data", userInput)
-```
-
-Benefits:
-
-- Prevents path traversal attacks (`../` sequences).
-- Restricts file operations to trusted root directories.
-- Secures against unauthorized file reads, writes, and symlink resolutions.
-- Provides simple, developer-friendly replacements.
-
-References:
-
-- [Go Standard Library os Package](https://pkg.go.dev/os)
-- [Safe Go Libraries Announcement](https://bughunters.google.com/blog/4925068200771584/the-family-of-safe-golang-libraries-is-growing)
-- [OWASP Path Traversal Cheat Sheet](https://owasp.org/www-community/attacks/Path_Traversal)
 
 ## OS command injection guidelines
 

@@ -87,6 +87,7 @@ module Types
     mount_mutation Mutations::Issues::Move
     mount_mutation Mutations::Issues::LinkAlerts
     mount_mutation Mutations::Issues::UnlinkAlert
+    mount_mutation Mutations::Issues::BulkUpdate, experiment: { milestone: '15.9' }
     mount_mutation Mutations::Labels::Create
     mount_mutation Mutations::Members::Groups::BulkUpdate
     mount_mutation Mutations::Members::Projects::BulkUpdate
@@ -208,8 +209,6 @@ module Types
     mount_mutation Mutations::Ci::Runner::Create, experiment: { milestone: '15.10' }
     mount_mutation Mutations::Ci::Runner::Delete
     mount_mutation Mutations::Ci::Runner::Update
-    mount_mutation Mutations::Ci::Runner::AssignToProject, experiment: { milestone: '18.1' }
-    mount_mutation Mutations::Ci::Runner::UnassignFromProject, experiment: { milestone: '18.1' }
     mount_mutation Mutations::Ci::RunnersRegistrationToken::Reset, deprecated: {
       reason: 'Underlying feature was deprecated in 15.6 and will be removed in 18.0',
       milestone: '17.7'
