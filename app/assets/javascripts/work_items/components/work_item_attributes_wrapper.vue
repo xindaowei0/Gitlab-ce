@@ -242,7 +242,13 @@ export default {
       :work-item-iid="workItem.iid"
       :work-item-type="workItemType"
       @error="$emit('error', $event)"
-      @labelsUpdated="$emit('attributesUpdated', { type: $options.ListType.label, ids: $event })"
+      @labelsUpdated="
+        $emit('attributesUpdated', {
+          type: 'labels',
+          ids: $event.ids,
+          pendingMutation: $event.pendingMutation,
+        })
+      "
     />
     <work-item-weight
       v-if="workItemWeight"

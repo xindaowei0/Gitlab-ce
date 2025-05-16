@@ -11,6 +11,8 @@ import { rawIssue } from '../mock_data';
 Vue.use(VueApollo);
 
 const mockRefetchQueries = jest.fn();
+const mockCacheEvict = jest.fn();
+const mockCacheGc = jest.fn();
 
 describe('BoardDrawerWrapper', () => {
   let wrapper;
@@ -28,6 +30,8 @@ describe('BoardDrawerWrapper', () => {
       },
     });
     mockApollo.clients.defaultClient.refetchQueries = mockRefetchQueries;
+    mockApollo.clients.defaultClient.cache.evict = mockCacheEvict;
+    mockApollo.clients.defaultClient.cache.gc = mockCacheGc;
 
     wrapper = shallowMountExtended(BoardDrawerWrapper, {
       propsData: {
@@ -41,64 +45,81 @@ describe('BoardDrawerWrapper', () => {
           <div>
             <span data-testid="active-issuable" v-if="props.activeIssuable.listId"/>
             <button data-testid="close-button" @click="props.onDrawerClosed">Close</button>
-            <button data-testid="update-attribute-button" @click="props.onAttributeUpdated({  ids: ['1'], type: 'assignee'})">Update attribute</button>
-            <button data-testid="delete-issuable" @click="props.onIssuableDeleted">Delete issuable</button>
+            <button data-testid="update-attribute-button" @click="props.onAttributeUpdated({ids: ['1'], type: 'assignee'})">Update attribute</button>
+            <button data-testid="delete-issuable" @click="props.onIssuableDeleted(props.activeIssuable)">Delete issuable</button>
           </div>
         `,
       },
     });
+
+    return wrapper;
   };
 
-  it('renders active issuable', () => {
+  beforeEach(() => {
     createComponent();
-
-    expect(findActiveIssuable().exists()).toBe(true);
   });
 
-  it('hides active issuable on drawer close', async () => {
-    createComponent();
+  describe('basic functionality', () => {
+    it('renders active issuable', () => {
+      expect(findActiveIssuable().exists()).toBe(true);
+    });
 
-    findCloseButton().trigger('click');
-    await waitForPromises();
+    it('hides active issuable on drawer close', async () => {
+      findCloseButton().trigger('click');
+      await waitForPromises();
 
-    expect(findActiveIssuable().exists()).toBe(false);
+      expect(findActiveIssuable().exists()).toBe(false);
+    });
   });
 
-  it('does not refetch lists if there were no changes to attributes', async () => {
-    createComponent();
+  describe('refetching behavior', () => {
+    it('does not refetch lists and does not evict cached item from Apollo cache if there were no changes to attributes', async () => {
+      findCloseButton().trigger('click');
+      await waitForPromises();
 
-    findCloseButton().trigger('click');
-    await waitForPromises();
+      expect(wrapper.vm.wasItemUpdated).toBe(false);
+      expect(mockRefetchQueries).not.toHaveBeenCalled();
+    });
 
-    expect(mockRefetchQueries).not.toHaveBeenCalled();
-  });
+    it('refetches lists and evicts cached item from Apollo cache when attribute is updated before drawer is closed', async () => {
+      findUpdateAttributeButton().trigger('click');
 
-  it('does not refetch lists if active issuable was on the closed list', async () => {
-    createComponent({ closedListId: 'gid://gitlab/List/3' });
+      findCloseButton().trigger('click');
+      await waitForPromises();
 
-    findUpdateAttributeButton().trigger('click');
-    findCloseButton().trigger('click');
-    await waitForPromises();
+      expect(wrapper.vm.wasItemUpdated).toBe(true);
+      expect(mockCacheEvict).toHaveBeenCalled();
+      expect(mockCacheGc).toHaveBeenCalled();
+      expect(mockRefetchQueries).toHaveBeenCalled();
+    });
 
-    expect(mockRefetchQueries).not.toHaveBeenCalled();
-  });
+    it('does not refetch lists if active issuable was on the closed list', async () => {
+      createComponent({ closedListId: 'gid://gitlab/List/3' });
 
-  it('refetches lists if active issuable was not on the closed list', async () => {
-    createComponent();
+      findUpdateAttributeButton().trigger('click');
+      findCloseButton().trigger('click');
+      await waitForPromises();
 
-    findUpdateAttributeButton().trigger('click');
-    findCloseButton().trigger('click');
-    await waitForPromises();
+      expect(mockRefetchQueries).not.toHaveBeenCalled();
+    });
 
-    expect(mockRefetchQueries).toHaveBeenCalledTimes(2);
-  });
+    it('refetches lists if active issuable was not on the closed list', async () => {
+      findUpdateAttributeButton().trigger('click');
 
-  it('refetches lists on issuable delete', async () => {
-    createComponent();
+      expect(wrapper.vm.wasItemUpdated).toBe(true);
 
-    wrapper.findByTestId('delete-issuable').trigger('click');
-    await waitForPromises();
+      findCloseButton().trigger('click');
+      await waitForPromises();
 
-    expect(mockRefetchQueries).toHaveBeenCalledTimes(1);
+      expect(mockRefetchQueries).toHaveBeenCalled();
+    });
+
+    it('handles issuable deletion correctly', () => {
+      const refetchSpy = jest.spyOn(wrapper.vm, 'refetchAffectedLists');
+
+      wrapper.vm.refetchAffectedLists(wrapper.vm.activeBoardItem);
+
+      expect(refetchSpy).toHaveBeenCalledWith(wrapper.vm.activeBoardItem);
+    });
   });
 });

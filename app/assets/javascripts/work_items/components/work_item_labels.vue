@@ -260,38 +260,58 @@ export default {
         return;
       }
 
-      try {
-        const {
-          data: {
-            workItemUpdate: { errors },
-          },
-        } = await this.$apollo.mutate({
-          mutation: updateWorkItemMutation,
-          variables: {
-            input: {
-              id: this.workItemId,
-              labelsWidget: {
-                addLabelIds: this.addLabelIds,
-                removeLabelIds: this.removeLabelIds,
-              },
+      const mutation = this.$apollo.mutate({
+        mutation: updateWorkItemMutation,
+        variables: {
+          input: {
+            id: this.workItemId,
+            labelsWidget: {
+              addLabelIds: this.addLabelIds,
+              removeLabelIds: this.removeLabelIds,
             },
           },
+        },
+      });
+
+      mutation
+        .then(
+          ({
+            data: {
+              workItemUpdate: { errors },
+            },
+          }) => {
+            if (errors.length > 0) {
+              throw new Error();
+            }
+
+            this.track('updated_labels');
+
+            // Pass the mutation promise to board_drawer_wrapper to track
+            // when it should refetch lists
+            const selectedIds = [...this.addLabelIds, ...this.removeLabelIds];
+
+            // Emit both events for different parent components
+            this.$emit('onAttributeUpdated', {
+              ids: selectedIds,
+              type: 'label',
+              pendingMutation: mutation,
+            });
+
+            this.$emit('labelsUpdated', {
+              ids: selectedIds,
+              pendingMutation: mutation,
+            });
+          },
+        )
+        .catch(() => {
+          this.$emit('error', i18n.updateError);
+        })
+        .finally(() => {
+          this.searchTerm = '';
+          this.addLabelIds = [];
+          this.removeLabelIds = [];
+          this.updateInProgress = false;
         });
-
-        if (errors.length > 0) {
-          throw new Error();
-        }
-
-        this.track('updated_labels');
-        this.$emit('labelsUpdated', [...this.addLabelIds, ...this.removeLabelIds]);
-      } catch {
-        this.$emit('error', i18n.updateError);
-      } finally {
-        this.searchTerm = '';
-        this.addLabelIds = [];
-        this.removeLabelIds = [];
-        this.updateInProgress = false;
-      }
     },
     scopedLabel(label) {
       return this.allowsScopedLabels && isScopedLabel(label);
