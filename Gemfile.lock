@@ -793,7 +793,7 @@ GEM
       activesupport (>= 5.2.0)
       rake (~> 13.0)
       snowplow-tracker (~> 0.8.0)
-    gitlab-secret_detection (0.27.1)
+    gitlab-secret_detection (0.26.1)
       grpc (~> 1.63.0)
       grpc_reflection (~> 0.1)
       parallel (~> 1)
@@ -1500,7 +1500,7 @@ GEM
       coderay
       parser
       unparser
-    prometheus-client-mmap (1.2.10)
+    prometheus-client-mmap (1.2.9)
       base64
       bigdecimal
       logger
@@ -1739,7 +1739,7 @@ GEM
     ruby-fogbugz (0.3.0)
       crack (~> 0.4)
       multipart-post (~> 2.0)
-    ruby-lsp (0.23.17)
+    ruby-lsp (0.23.15)
       language_server-protocol (~> 3.17.0)
       prism (>= 1.2, < 2.0)
       rbs (>= 3, < 4)

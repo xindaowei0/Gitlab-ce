@@ -3354,9 +3354,6 @@ msgstr ""
 msgid "Account: %{account}"
 msgstr ""
 
-msgid "AccountTokens|Service Account/Tokens"
-msgstr ""
-
 msgid "Achievements"
 msgstr ""
 
@@ -14945,22 +14942,22 @@ msgstr ""
 msgid "CommandPalette|Project files"
 msgstr ""
 
-msgid "CommandPalette|Search by filename"
-msgstr ""
-
-msgid "CommandPalette|Search by project (minimum 3 characters)"
-msgstr ""
-
-msgid "CommandPalette|Search by username (minimum 3 characters)"
-msgstr ""
-
-msgid "CommandPalette|Search for a page or action"
-msgstr ""
-
 msgid "CommandPalette|Settings"
 msgstr ""
 
+msgid "CommandPalette|command"
+msgstr ""
+
+msgid "CommandPalette|go to project file"
+msgstr ""
+
 msgid "CommandPalette|issue (enter at least 3 chars)"
+msgstr ""
+
+msgid "CommandPalette|project (enter at least 3 chars)"
+msgstr ""
+
+msgid "CommandPalette|user (enter at least 3 chars)"
 msgstr ""
 
 msgid "Commands applied"
@@ -23625,6 +23622,9 @@ msgstr ""
 msgid "Edit Release"
 msgstr ""
 
+msgid "Edit Scheduled Pipeline"
+msgstr ""
+
 msgid "Edit Slack integration"
 msgstr ""
 
@@ -23716,9 +23716,6 @@ msgid "Edit release"
 msgstr ""
 
 msgid "Edit release (%{title})"
-msgstr ""
-
-msgid "Edit scheduled pipeline"
 msgstr ""
 
 msgid "Edit single file"
@@ -32178,6 +32175,9 @@ msgstr ""
 msgid "InProductMarketing|Invite unlimited colleagues"
 msgstr ""
 
+msgid "InProductMarketing|No credit card required"
+msgstr ""
+
 msgid "InProductMarketing|No credit card required."
 msgstr ""
 
@@ -35541,12 +35541,6 @@ msgid "LDAP|LDAP user filter"
 msgstr ""
 
 msgid "LDAP|No LDAP synchronizations"
-msgstr ""
-
-msgid "LDAP|Select server"
-msgstr ""
-
-msgid "LDAP|Server"
 msgstr ""
 
 msgid "LDAP|Sync method"
@@ -40215,6 +40209,9 @@ msgstr ""
 msgid "New Label"
 msgstr ""
 
+msgid "New Milestone"
+msgstr ""
+
 msgid "New Pipeline Schedule"
 msgstr ""
 
@@ -43971,13 +43968,7 @@ msgstr ""
 msgid "Pages|Files"
 msgstr ""
 
-msgid "Pages|Has error"
-msgstr ""
-
 msgid "Pages|Last updated"
-msgstr ""
-
-msgid "Pages|Never expires"
 msgstr ""
 
 msgid "Pages|No deployments yet"
@@ -43990,6 +43981,9 @@ msgid "Pages|Parallel deployments: %{count}"
 msgstr ""
 
 msgid "Pages|Path prefix"
+msgstr ""
+
+msgid "Pages|Primary deployment"
 msgstr ""
 
 msgid "Pages|Restore"
@@ -47128,9 +47122,6 @@ msgstr ""
 msgid "Profiles|Private contributions"
 msgstr ""
 
-msgid "Profiles|Private profile"
-msgstr ""
-
 msgid "Profiles|Profile was successfully updated"
 msgstr ""
 
@@ -47225,9 +47216,6 @@ msgid "Profiles|This information will appear on your profile."
 msgstr ""
 
 msgid "Profiles|Time settings"
-msgstr ""
-
-msgid "Profiles|Timezone"
 msgstr ""
 
 msgid "Profiles|Title"
@@ -47333,9 +47321,6 @@ msgid "Profiles|must contain only a bluesky did:plc identifier."
 msgstr ""
 
 msgid "Profiles|username"
-msgstr ""
-
-msgid "Profiles|what information is hidden?"
 msgstr ""
 
 msgid "Profiles|your account"
@@ -51761,9 +51746,6 @@ msgstr ""
 msgid "Roles and permissions"
 msgstr ""
 
-msgid "Roles|Groups"
-msgstr ""
-
 msgid "Roll up totals may reflect child items you don’t have access to."
 msgstr ""
 
@@ -53407,19 +53389,10 @@ msgstr ""
 msgid "ScanResultPolicy|%{listType} according to the %{buttonType}"
 msgstr ""
 
-msgid "ScanResultPolicy|Add exception"
-msgstr ""
-
-msgid "ScanResultPolicy|Add exception(s)"
-msgstr ""
-
 msgid "ScanResultPolicy|Add new criteria"
 msgstr ""
 
 msgid "ScanResultPolicy|Add new license"
-msgstr ""
-
-msgid "ScanResultPolicy|Add policy exception"
 msgstr ""
 
 msgid "ScanResultPolicy|Age criteria can only be added for pre-existing vulnerabilities"
@@ -53530,9 +53503,6 @@ msgstr ""
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
 msgstr ""
 
-msgid "ScanResultPolicy|Groups"
-msgstr ""
-
 msgid "ScanResultPolicy|If selected, the following choices will overwrite %{linkStart}project settings%{linkEnd} but only affect the branches selected in the policy."
 msgstr ""
 
@@ -53599,9 +53569,6 @@ msgstr ""
 msgid "ScanResultPolicy|Override project approval settings"
 msgstr ""
 
-msgid "ScanResultPolicy|Policy Exception settings"
-msgstr ""
-
 msgid "ScanResultPolicy|Pre-existing"
 msgstr ""
 
@@ -53644,9 +53611,6 @@ msgstr ""
 msgid "ScanResultPolicy|Required scanners defined in the condition did not run or produce any artifacts."
 msgstr ""
 
-msgid "ScanResultPolicy|Roles"
-msgstr ""
-
 msgid "ScanResultPolicy|Save allowlist"
 msgstr ""
 
@@ -53668,13 +53632,7 @@ msgstr ""
 msgid "ScanResultPolicy|Select list type"
 msgstr ""
 
-msgid "ScanResultPolicy|Service accounts/tokens"
-msgstr ""
-
 msgid "ScanResultPolicy|Severity is:"
-msgstr ""
-
-msgid "ScanResultPolicy|Source branch pattern"
 msgstr ""
 
 msgid "ScanResultPolicy|Specify the packages where this license requires approval before use"
@@ -58867,9 +58825,6 @@ msgstr ""
 msgid "Source-Branch"
 msgstr ""
 
-msgid "SourceBranchPattern|Source branch patterns"
-msgstr ""
-
 msgid "SourceEditor|\"el\" parameter is required for createInstance()"
 msgstr ""
 
@@ -62000,7 +61955,7 @@ msgstr ""
 msgid "Third Party Advisory Link"
 msgstr ""
 
-msgid "This %{context} has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this %{context}, including all its resources."
+msgid "This %{context} has been scheduled for deletion on %{strongStart}%{date}%{strongEnd}. To cancel the scheduled deletion, you can restore this %{context}, including all its resources."
 msgstr ""
 
 msgid "This %{issuableType} is confidential and should only be visible to team members with at least the Planner role."
@@ -62042,7 +61997,7 @@ msgstr ""
 msgid "This action will permanently delete this project, including all its resources."
 msgstr ""
 
-msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{date}."
+msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_delayed_period} days, and delete it permanently on %{date}."
 msgstr ""
 
 msgid "This action will place this project, including all its resources, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{date}."
@@ -62270,7 +62225,7 @@ msgstr ""
 msgid "This group is not permitted to create compliance violations"
 msgstr ""
 
-msgid "This group is scheduled for deletion on %{date}. This action will permanently delete this group, including its subgroups and projects, %{strongOpen}immediately%{strongClose}. This action cannot be undone."
+msgid "This group is scheduled for deletion on %{date}. This action will permanently delete this group, including its subgroups and projects, %{strong_open}immediately%{strong_close}. This action cannot be undone."
 msgstr ""
 
 msgid "This group is scheduled to be deleted on %{date}. You are about to delete this group, including its subgroups and projects, immediately. This action cannot be undone."
@@ -64276,10 +64231,10 @@ msgstr ""
 msgid "TrialsDiscover|Increase security"
 msgstr ""
 
-msgid "Trials|Create a new group and start your free trial."
+msgid "Trials|Create a new group and start your trial of Ultimate with GitLab Duo Enterprise."
 msgstr ""
 
-msgid "Trials|You can apply your free trial to a group."
+msgid "Trials|You can apply your trial of Ultimate with GitLab Duo Enterprise to a group."
 msgstr ""
 
 msgid "Trial|Activate my trial"
@@ -64309,6 +64264,9 @@ msgstr ""
 msgid "Trial|GitLab Subscription Agreement"
 msgstr ""
 
+msgid "Trial|Please provide the following information to start your trial."
+msgstr ""
+
 msgid "Trial|Privacy Statement"
 msgstr ""
 
@@ -64318,10 +64276,7 @@ msgstr ""
 msgid "Trial|Start your free Ultimate and GitLab Duo Enterprise trial"
 msgstr ""
 
-msgid "Trial|Start your free trial"
-msgstr ""
-
-msgid "Trial|Start your free trial on %{group_name}"
+msgid "Trial|Start your free Ultimate and GitLab Duo Enterprise trial on %{group_name}"
 msgstr ""
 
 msgid "Trial|State or province"
@@ -66009,9 +65964,6 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
-msgid "UserMapping|Confirm reassignment"
-msgstr ""
-
 msgid "UserMapping|Contribution and membership reassignment cannot be undone. Incorrect reassignment %{linkStart}poses a security risk%{linkEnd}, so check carefully before you reassign."
 msgstr ""
 
@@ -66186,9 +66138,6 @@ msgstr ""
 msgid "UserMapping|Reassignment waiting on user approval."
 msgstr ""
 
-msgid "UserMapping|Reassignments cannot be undone, so check all data carefully before you continue."
-msgstr ""
-
 msgid "UserMapping|Reassignments in %{group} rejected"
 msgstr ""
 
@@ -66217,9 +66166,6 @@ msgid "UserMapping|Something went wrong while uploading the CSV file."
 msgstr ""
 
 msgid "UserMapping|Source name"
-msgstr ""
-
-msgid "UserMapping|The %{strongStart}Skip confirmation when reassigning placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately."
 msgstr ""
 
 msgid "UserMapping|The file is being processed and you will receive an email when completed."

@@ -178,10 +178,9 @@ export default {
         this.currentStep = 1;
       }
     },
-    onSelectNamespace({ id, fullPath, visibility }) {
+    onSelectNamespace({ id, fullPath }) {
       this.namespace.id = id;
       this.namespace.fullPath = fullPath;
-      this.namespace.visibility = visibility;
       this.showValidation = false;
     },
   },

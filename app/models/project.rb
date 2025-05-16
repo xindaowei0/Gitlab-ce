@@ -3363,14 +3363,8 @@ class Project < ApplicationRecord
       end
   end
 
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :self_deletion_in_progress?
-  def self_deletion_in_progress?
-    pending_delete?
-  end
-
-  def self_deletion_in_progress_or_hidden?
-    self_deletion_in_progress? || hidden?
+  def pending_delete_or_hidden?
+    pending_delete? || hidden?
   end
 
   def work_items_feature_flag_enabled?
@@ -3388,6 +3382,10 @@ class Project < ApplicationRecord
   def work_item_status_feature_available?
     (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
       licensed_feature_available?(:work_item_status)
+  end
+
+  def work_item_status_transitions_enabled?
+    group&.work_item_status_transitions_enabled? || Feature.enabled?(:work_item_status_transitions, type: :wip)
   end
 
   def glql_integration_feature_flag_enabled?
@@ -3549,15 +3547,9 @@ class Project < ApplicationRecord
     end
   end
 
-  def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
-    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
-      container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
-    end
-  end
-
-  def has_container_registry_immutable_tag_rules?
-    strong_memoize_with(:has_container_registry_immutable_tag_rules) do
-      container_registry_protection_tag_rules.immutable.exists?
+  def has_container_registry_protected_tag_rules?(action:, access_level:)
+    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level) do
+      container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
     end
   end
 

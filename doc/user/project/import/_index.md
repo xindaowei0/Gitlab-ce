@@ -3,7 +3,6 @@ stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Import and migrate groups and projects
-description: Repository migration, third-party repositories, and user contribution mapping.
 ---
 
 {{< details >}}
@@ -299,12 +298,6 @@ subgroup on the destination instance do not create placeholder users.
 Instead, contributions are mapped automatically to the user.
 
 #### Placeholder user deletion
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/473256) in GitLab 18.0.
-
-{{< /history >}}
 
 When you delete a top-level group that contains placeholder users, those placeholder users are
 automatically removed. However, placeholder users remain in the system if they are also associated
