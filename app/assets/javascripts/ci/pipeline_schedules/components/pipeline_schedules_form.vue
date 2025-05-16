@@ -12,9 +12,11 @@ import { createAlert } from '~/alert';
 import { visitUrl, queryToObject } from '~/lib/utils/url_utility';
 import { REF_TYPE_BRANCHES, REF_TYPE_TAGS } from '~/ref/constants';
 import RefSelector from '~/ref/components/ref_selector.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import TimezoneDropdown from '~/vue_shared/components/timezone_dropdown/timezone_dropdown.vue';
 import IntervalPatternInput from '~/pages/projects/pipeline_schedules/shared/components/interval_pattern_input.vue';
 import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
+import PipelineVariablesPermissionsMixin from '~/ci/mixins/pipeline_variables_permissions_mixin';
 import createPipelineScheduleMutation from '../graphql/mutations/create_pipeline_schedule.mutation.graphql';
 import updatePipelineScheduleMutation from '../graphql/mutations/update_pipeline_schedule.mutation.graphql';
 import getPipelineSchedulesQuery from '../graphql/queries/get_pipeline_schedules.query.graphql';
@@ -36,6 +38,7 @@ export default {
     RefSelector,
     TimezoneDropdown,
   },
+  mixins: [glFeatureFlagsMixin(), PipelineVariablesPermissionsMixin],
   inject: [
     'projectPath',
     'projectId',
@@ -43,6 +46,7 @@ export default {
     'dailyLimit',
     'settingsLink',
     'schedulesPath',
+    'userRole',
   ],
   props: {
     timezoneData: {
@@ -55,10 +59,6 @@ export default {
       default: '',
     },
     editing: {
-      type: Boolean,
-      required: true,
-    },
-    canSetPipelineVariables: {
       type: Boolean,
       required: true,
     },
@@ -160,6 +160,9 @@ export default {
     filledVariables() {
       return this.updatedVariables.filter((variable) => variable.key !== '' && !variable.empty);
     },
+    isPipelineInputsFeatureAvailable() {
+      return this.glFeatures.ciInputsForPipelines;
+    },
     preparedVariablesUpdate() {
       return this.filledVariables.map((variable) => {
         return {
@@ -209,7 +212,7 @@ export default {
               variables: this.preparedVariablesCreate,
               active: this.activated,
               projectPath: this.projectPath,
-              inputs: this.pipelineInputs,
+              ...(this.isPipelineInputsFeatureAvailable && { inputs: this.pipelineInputs }),
             },
           },
         });
@@ -240,7 +243,7 @@ export default {
               ref: this.scheduleRef,
               variables: this.preparedVariablesUpdate,
               active: this.activated,
-              inputs: this.pipelineInputs,
+              ...(this.isPipelineInputsFeatureAvailable && { inputs: this.pipelineInputs }),
             },
           },
         });
@@ -293,7 +296,6 @@ export default {
           :value="cronTimezone"
           :timezone-data="timezoneData"
           name="schedule-timezone"
-          required
           @input="setTimezone"
         />
       </gl-form-group>
@@ -322,6 +324,7 @@ export default {
       </gl-form-group>
       <!--Pipeline inputs-->
       <pipeline-inputs-form
+        v-if="isPipelineInputsFeatureAvailable"
         :saved-inputs="savedInputs"
         :query-ref="scheduleRef"
         class="gl-mb-6"
@@ -329,7 +332,7 @@ export default {
       />
       <!--Variable List-->
       <pipeline-variables-form-group
-        v-if="canSetPipelineVariables"
+        v-if="canViewPipelineVariables"
         :initial-variables="variables"
         :editing="editing"
         @update-variables="updatedVariables = $event"
