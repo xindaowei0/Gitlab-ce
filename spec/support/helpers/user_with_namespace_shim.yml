@@ -608,6 +608,7 @@
 - spec/finders/personal_projects_finder_spec.rb
 - spec/finders/projects/topics_finder_spec.rb
 - spec/finders/work_items/work_items_finder_spec.rb
+- spec/finders/work_items/optimized/work_items_finder_spec.rb
 - spec/frontend/fixtures/autocomplete_sources.rb
 - spec/frontend/fixtures/issues.rb
 - spec/frontend/fixtures/namespaces.rb

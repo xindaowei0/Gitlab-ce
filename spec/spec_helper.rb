@@ -356,6 +356,9 @@ RSpec.configure do |config|
       # New approval rules cause tests to fail
       # Default false while we make them compatible
       stub_feature_flags(v2_approval_rules: false)
+
+      # Work is still in progress and not all cases might work
+      stub_feature_flags(work_items_optimized_in_query: false)
     else
       unstub_all_feature_flags
     end

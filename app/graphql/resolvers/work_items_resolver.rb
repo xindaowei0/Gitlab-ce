@@ -47,7 +47,7 @@ module Resolvers
     # When we search on a group level, this finder is being overwritten in
     # app/graphql/resolvers/namespaces/work_items_resolver.rb:32
     def finder(args)
-      ::WorkItems::WorkItemsFinder.new(current_user, args)
+      ::WorkItems::Optimized::WorkItemsFinder.new(current_user, args)
     end
 
     def prepare_finder_params(args)
