@@ -3363,8 +3363,14 @@ class Project < ApplicationRecord
       end
   end
 
-  def pending_delete_or_hidden?
-    pending_delete? || hidden?
+  # Overriding of Namespaces::AdjournedDeletable method
+  override :self_deletion_in_progress?
+  def self_deletion_in_progress?
+    pending_delete?
+  end
+
+  def self_deletion_in_progress_or_hidden?
+    self_deletion_in_progress? || hidden?
   end
 
   def work_items_feature_flag_enabled?
@@ -3385,7 +3391,7 @@ class Project < ApplicationRecord
   end
 
   def glql_integration_feature_flag_enabled?
-    group&.glql_integration_feature_flag_enabled? || Feature.enabled?(:glql_integration, self)
+    true
   end
 
   def glql_load_on_click_feature_flag_enabled?

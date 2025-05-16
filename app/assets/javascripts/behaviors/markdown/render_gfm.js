@@ -51,6 +51,4 @@ export function renderGFM(element) {
   renderJSONTableHTML(tableHTMLEls);
   highlightCurrentUser(userEls);
   initPopovers(popoverEls);
-
-  if (gon?.features?.glqlIntegration) renderGlql(glqlEls.map((e) => e.parentNode));
 }

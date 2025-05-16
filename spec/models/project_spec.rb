@@ -9182,7 +9182,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#pending_delete_or_hidden?' do
+  describe '#self_deletion_in_progress_or_hidden?' do
     let_it_be(:project) { create(:project, name: 'test-project') }
 
     where(:pending_delete, :hidden, :expected_result) do
@@ -9198,7 +9198,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project.hidden = hidden
         project.save!
 
-        expect(project.pending_delete_or_hidden?).to eq(expected_result)
+        expect(project.self_deletion_in_progress_or_hidden?).to eq(expected_result)
       end
     end
   end
@@ -9216,11 +9216,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#glql_integration_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
-    it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
-      let(:feature_flag) { :glql_integration }
-      let(:subject_project) { group_project }
-    end
+    it { expect(group_project.glql_integration_feature_flag_enabled?).to be_truthy }
   end
 
   describe '#glql_load_on_click_feature_flag_enabled?' do

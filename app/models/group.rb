@@ -1070,7 +1070,7 @@ class Group < Namespace
   end
 
   def glql_integration_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
+    true
   end
 
   def glql_load_on_click_feature_flag_enabled?
