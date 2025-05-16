@@ -230,7 +230,11 @@ export function parseChronicDuration(string, opts = {}) {
 // returns a formatted string representing elapsed time
 export function outputChronicDuration(seconds, opts = {}) {
   if (opts.hoursOnly) {
-    const hours = Math.round(seconds / 3600);
+    const hours = seconds / 3600;
+    if (hours % 1 !== 0) {
+      // eslint-disable-next-line @gitlab/require-i18n-strings
+      return `${Math.floor(hours)}h ${Math.round((hours % 1) * 60)}m`;
+    }
     return `${hours}h`;
   }
 
