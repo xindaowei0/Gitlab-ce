@@ -53500,6 +53500,9 @@ msgstr ""
 msgid "ScanResultPolicy|Allowlist or Denylist"
 msgstr ""
 
+msgid "ScanResultPolicy|Apply this approval rule to any branch or a specific protected branch."
+msgstr ""
+
 msgid "ScanResultPolicy|Attribute is:"
 msgstr ""
 
@@ -53510,6 +53513,9 @@ msgid "ScanResultPolicy|Attributes are automatically applied by the scanners"
 msgstr ""
 
 msgid "ScanResultPolicy|Block the merge request until all criteria are met"
+msgstr ""
+
+msgid "ScanResultPolicy|CI/CD Token"
 msgstr ""
 
 msgid "ScanResultPolicy|Choose a license"
@@ -53585,6 +53591,9 @@ msgid "ScanResultPolicy|Fix available is only applicable to container and depend
 msgstr ""
 
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
+msgstr ""
+
+msgid "ScanResultPolicy|Frequently Used/Recommended"
 msgstr ""
 
 msgid "ScanResultPolicy|Groups"
@@ -53710,6 +53719,9 @@ msgstr ""
 msgid "ScanResultPolicy|Save denylist"
 msgstr ""
 
+msgid "ScanResultPolicy|Security team project"
+msgstr ""
+
 msgid "ScanResultPolicy|Select a scan type before adding criteria"
 msgstr ""
 
@@ -53725,7 +53737,16 @@ msgstr ""
 msgid "ScanResultPolicy|Select list type"
 msgstr ""
 
-msgid "ScanResultPolicy|Service accounts/tokens"
+msgid "ScanResultPolicy|Select token exceptions"
+msgstr ""
+
+msgid "ScanResultPolicy|Select tokens"
+msgstr ""
+
+msgid "ScanResultPolicy|Service account: dependency bot"
+msgstr ""
+
+msgid "ScanResultPolicy|Service account: security-scanner"
 msgstr ""
 
 msgid "ScanResultPolicy|Severity is:"
@@ -53738,6 +53759,9 @@ msgid "ScanResultPolicy|Specify the packages where this license requires approva
 msgstr ""
 
 msgid "ScanResultPolicy|Status is:"
+msgstr ""
+
+msgid "ScanResultPolicy|Target project documentation"
 msgstr ""
 
 msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
