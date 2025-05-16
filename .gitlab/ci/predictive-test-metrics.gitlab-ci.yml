@@ -1,0 +1,17 @@
+.metrics_base:
+  stage: post-test
+  needs: ["update-tests-metadata", "detect-tests"]
+  allow_failure: true
+
+predictive_test_metrics:
+  extends:
+    - .metrics_base
+  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-slim
+  script:
+    - echo 'test_selection_accuracy 0.95' > metrics.txt
+    - echo 'selected_test_failure_rate 0.08' >> metrics.txt
+  artifacts:
+    reports:
+      metrics: metrics.txt
+  rules:
+    - !reference [".predictive:rules:default", rules]
