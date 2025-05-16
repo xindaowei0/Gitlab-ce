@@ -26,7 +26,7 @@ class PagesDomain < ApplicationRecord
 
   validates :project, presence: true
   validates :domain, hostname: { allow_numeric_hostname: true }
-  validates :domain, uniqueness: { case_sensitive: false }
+  validates :domain, uniqueness: { case_sensitive: false, conditions: -> { where.not(verified_at: nil) } }
   validates :certificate, :key, presence: true, if: :usage_serverless?
   validates :certificate, presence: { message: 'must be present if HTTPS-only is enabled' },
     if: :certificate_should_be_present?
@@ -42,6 +42,9 @@ class PagesDomain < ApplicationRecord
   # validate_intermediates must run after key validations to skip expensive SSL validation when there is a key error
   validate :validate_intermediates, if: ->(domain) { domain.certificate.present? && domain.certificate_changed? && errors[:key].blank? }
   validate :validate_custom_domain_count_per_project, on: :create
+  validate :no_verified_domain_exists, on: :create
+
+  after_save :invalidate_unverified_duplicates, if: -> { verified_at_previously_changed? && verified_at.present? }
 
   attribute :auto_ssl_enabled, default: -> { ::Gitlab::LetsEncrypt.enabled? }
   attribute :wildcard, default: false
@@ -80,6 +83,8 @@ class PagesDomain < ApplicationRecord
   scope :with_logging_info, -> { includes(project: [:namespace, :route]) }
 
   scope :instance_serverless, -> { where(wildcard: true, scope: :instance, usage: :serverless) }
+
+  scope :same_domain, ->(domain) { where("LOWER(domain) = LOWER(?)", domain) }
 
   def self.find_by_domain_case_insensitive(domain)
     find_by("LOWER(domain) = LOWER(?)", domain)
@@ -301,6 +306,21 @@ class PagesDomain < ApplicationRecord
 
   def certificate_should_be_present?
     !auto_ssl_enabled? && project&.pages_https_only?
+  end
+
+  def no_verified_domain_exists
+    return unless domain
+
+    if PagesDomain.where(domain: domain).where.not(verified_at: nil).exists?
+      errors.add(:domain, "has already been verified for another project")
+    end
+  end
+
+  def invalidate_unverified_duplicates
+    PagesDomain.same_domain(domain)
+               .where.not(id: id)
+               .where(verified_at: nil)
+               .delete_all
   end
 end
 

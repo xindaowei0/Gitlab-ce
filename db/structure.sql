@@ -19486,6 +19486,7 @@ CREATE TABLE packages_rpm_metadata (
     epoch integer DEFAULT 0 NOT NULL,
     project_id bigint,
     CONSTRAINT check_3798bae3d6 CHECK ((char_length(arch) <= 255)),
+    CONSTRAINT check_4506c26fc1 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_5d29ba59ac CHECK ((char_length(description) <= 5000)),
     CONSTRAINT check_6e8cbd536d CHECK ((char_length(url) <= 1000)),
     CONSTRAINT check_845ba4d7d0 CHECK ((char_length(license) <= 1000)),
@@ -25077,7 +25078,6 @@ CREATE TABLE vulnerability_occurrences (
     project_id bigint NOT NULL,
     scanner_id bigint NOT NULL,
     primary_identifier_id bigint NOT NULL,
-    project_fingerprint bytea,
     location_fingerprint bytea NOT NULL,
     name character varying NOT NULL,
     metadata_version character varying NOT NULL,
@@ -36486,8 +36486,6 @@ CREATE INDEX index_pages_domains_need_auto_ssl_renewal_user_provided ON pages_do
 
 CREATE INDEX index_pages_domains_need_auto_ssl_renewal_valid_not_after ON pages_domains USING btree (certificate_valid_not_after) WHERE ((auto_ssl_enabled = true) AND (auto_ssl_failed = false));
 
-CREATE UNIQUE INDEX index_pages_domains_on_domain_and_wildcard ON pages_domains USING btree (domain, wildcard);
-
 CREATE INDEX index_pages_domains_on_domain_lowercase ON pages_domains USING btree (lower((domain)::text));
 
 CREATE INDEX index_pages_domains_on_project_id ON pages_domains USING btree (project_id);
@@ -37673,6 +37671,8 @@ CREATE UNIQUE INDEX index_users_star_projects_on_user_id_and_project_id ON users
 CREATE UNIQUE INDEX index_verification_codes_on_phone_and_visitor_id_code ON ONLY verification_codes USING btree (visitor_id_code, phone, created_at);
 
 COMMENT ON INDEX index_verification_codes_on_phone_and_visitor_id_code IS 'JiHu-specific index';
+
+CREATE UNIQUE INDEX index_verified_pages_domains_on_domain_and_wildcard ON pages_domains USING btree (domain, wildcard) WHERE (verified_at IS NOT NULL);
 
 CREATE INDEX index_virtual_reg_pkgs_maven_reg_upstreams_on_group_id ON virtual_registries_packages_maven_registry_upstreams USING btree (group_id);
 

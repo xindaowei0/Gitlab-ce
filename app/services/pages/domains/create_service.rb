@@ -8,7 +8,7 @@ module Pages
 
         existing_domain = find_existing_domain
 
-        if existing_domain
+        if existing_domain && existing_domain.verified?
           domain = PagesDomain.new(domain: params[:domain])
           error_message = if current_user.can?(:admin_pages, existing_domain.project)
                             "is already in use by project #{existing_domain.project.full_path}"
