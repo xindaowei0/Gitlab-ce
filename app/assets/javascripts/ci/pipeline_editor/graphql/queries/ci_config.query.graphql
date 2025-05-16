@@ -1,7 +1,7 @@
 #import "~/ci/pipeline_details/graphql/fragments/pipeline_stages_connection.fragment.graphql"
 
-query getCiConfigData($projectPath: ID!, $sha: String, $content: String!) {
-  ciConfig(projectPath: $projectPath, sha: $sha, content: $content) {
+query getCiConfigData($projectPath: ID!, $ref: String, $sha: String, $content: String!) {
+  ciConfig(projectPath: $projectPath, ref: $ref, sha: $sha, content: $content) {
     errors
     includes {
       location

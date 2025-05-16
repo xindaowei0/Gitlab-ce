@@ -18,13 +18,17 @@ module Resolvers
         required: true,
         description: 'Project of the CI config.'
 
-      argument :sha, GraphQL::Types::String,
-        required: false,
-        description: "Sha for the pipeline."
-
       argument :content, GraphQL::Types::String,
         required: true,
         description: "Contents of `.gitlab-ci.yml`."
+
+      argument :ref, GraphQL::Types::String,
+        required: false,
+        description: "Ref for the pipeline."
+
+      argument :sha, GraphQL::Types::String,
+        required: false,
+        description: "Sha for the pipeline."
 
       argument :dry_run, GraphQL::Types::Boolean,
         required: false,
@@ -32,26 +36,43 @@ module Resolvers
 
       argument :skip_verify_project_sha, GraphQL::Types::Boolean,
         required: false,
-        experiment: { milestone: '16.5' },
         description: "If the provided `sha` is found in the project's repository but is not " \
           "associated with a Git reference (a detached commit), the verification fails and a " \
           "validation error is returned. Otherwise, verification passes, even if the `sha` is " \
-          "invalid. Set to `true` to skip this verification process."
+          "invalid. Set to `true` to skip this verification process.",
+        deprecated: { reason: 'Use `ref` instead of `sha`', milestone: '18.1' }
 
-      def resolve(project_path:, content:, sha: nil, dry_run: false, skip_verify_project_sha: false)
+      validates mutually_exclusive: [:ref, :sha]
+
+      # TODO: Write tests in spec/graphql/resolvers/ci/config_resolver_spec.rb and spec/requests/api/graphql/ci/config_spec.rb
+      def resolve(project_path:, content:, ref: nil, sha: nil, dry_run: false, skip_verify_project_sha: false)
         project = authorized_find!(project_path: project_path)
 
-        result = ::Gitlab::Ci::Lint
-          .new(project: project, current_user: context[:current_user], sha: sha,
-            verify_project_sha: !skip_verify_project_sha)
-          .validate(content, dry_run: dry_run)
+        result = if ref
+                   lint_validate(project, content, ref, dry_run)
+                 else
+                   lint_legacy_validate(project, content, sha, dry_run, skip_verify_project_sha)
+                 end
 
         response(result)
       rescue GRPC::InvalidArgument => e
-        Gitlab::ErrorTracking.track_and_raise_exception(e, sha: sha)
+        Gitlab::ErrorTracking.track_and_raise_exception(e, ref: ref, sha: sha)
       end
 
       private
+
+      def lint_validate(project, content, ref, dry_run)
+        ::Gitlab::Ci::Lint
+          .new(project: project, current_user: context[:current_user])
+          .validate_new(content, dry_run: dry_run, ref: ref)
+      end
+
+      def lint_legacy_validate(project, content, sha, dry_run, skip_verify_project_sha)
+        ::Gitlab::Ci::Lint
+          .new(project: project, current_user: context[:current_user], sha: sha,
+            verify_project_sha: !skip_verify_project_sha)
+          .validate(content, dry_run: dry_run)
+      end
 
       def response(result)
         {

@@ -1,0 +1,10 @@
+---
+name: ci_create_pipeline_service_for_linting
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/520681
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/542121
+milestone: '18.1'
+group: group::pipeline authoring
+type: gitlab_com_derisk
+default_enabled: false

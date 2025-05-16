@@ -6,6 +6,7 @@ import { __, s__ } from '~/locale';
 
 import { unwrapStagesWithNeeds } from '~/ci/pipeline_details/utils/unwrapping_utils';
 
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import ConfirmUnsavedChangesDialog from './components/ui/confirm_unsaved_changes_dialog.vue';
 import PipelineEditorEmptyState from './components/ui/pipeline_editor_empty_state.vue';
 import PipelineEditorMessages from './components/ui/pipeline_editor_messages.vue';
@@ -42,6 +43,7 @@ export default {
     PipelineEditorHome,
     PipelineEditorMessages,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['ciConfigPath', 'newMergeRequestPath', 'projectFullPath', 'usesExternalConfig'],
   data() {
     return {
@@ -135,6 +137,15 @@ export default {
         return this.shouldSkipCiConfigQuery;
       },
       variables() {
+        // TODO: Write tests in spec/frontend/ci/pipeline_editor/pipeline_editor_app_spec.js
+        if (this.glFeatures.ciCreatePipelineServiceForLinting) {
+          return {
+            projectPath: this.projectFullPath,
+            ref: this.currentBranch,
+            content: this.currentCiFileContent,
+          };
+        }
+
         return {
           projectPath: this.projectFullPath,
           sha: this.commitSha,
