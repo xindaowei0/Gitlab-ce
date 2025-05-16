@@ -865,28 +865,6 @@ CREATE FUNCTION sync_organization_push_rules_on_insert_update() RETURNS trigger
   END;
  $$;
 
-CREATE FUNCTION sync_project_authorizations_to_migration_table() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
-  INSERT INTO project_authorizations_for_migration (project_id, user_id, access_level)
-  VALUES (NEW.project_id, NEW.user_id, NEW.access_level::smallint)
-  ON CONFLICT (project_id, user_id) DO UPDATE
-    SET access_level = NEW.access_level::smallint;
-  RETURN NEW;
-
-ELSIF (TG_OP = 'DELETE') THEN
-  DELETE FROM project_authorizations_for_migration
-  WHERE project_id = OLD.project_id AND user_id = OLD.user_id;
-  RETURN OLD;
-END IF;
-
-RETURN NULL;
-
-END
-$$;
-
 CREATE FUNCTION sync_redirect_routes_namespace_id() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -13848,6 +13826,47 @@ CREATE SEQUENCE draft_notes_id_seq
 
 ALTER SEQUENCE draft_notes_id_seq OWNED BY draft_notes.id;
 
+CREATE TABLE duo_custom_instruction_features (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    duo_custom_instruction_id bigint NOT NULL,
+    feature smallint NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL
+);
+
+CREATE SEQUENCE duo_custom_instruction_features_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE duo_custom_instruction_features_id_seq OWNED BY duo_custom_instruction_features.id;
+
+CREATE TABLE duo_custom_instructions (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    name text NOT NULL,
+    target_paths text,
+    instruction text,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_096511c7f8 CHECK ((char_length(target_paths) <= 255)),
+    CONSTRAINT check_57b84be468 CHECK ((char_length(instruction) <= 600)),
+    CONSTRAINT check_b8ee67ff6a CHECK ((char_length(name) <= 200))
+);
+
+CREATE SEQUENCE duo_custom_instructions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE duo_custom_instructions_id_seq OWNED BY duo_custom_instructions.id;
+
 CREATE TABLE duo_workflows_checkpoint_writes (
     id bigint NOT NULL,
     workflow_id bigint NOT NULL,
@@ -20592,12 +20611,6 @@ CREATE TABLE project_authorizations (
     is_unique boolean
 );
 
-CREATE TABLE project_authorizations_for_migration (
-    user_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    access_level smallint NOT NULL
-);
-
 CREATE TABLE project_auto_devops (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
@@ -27147,6 +27160,10 @@ ALTER TABLE ONLY dora_performance_scores ALTER COLUMN id SET DEFAULT nextval('do
 
 ALTER TABLE ONLY draft_notes ALTER COLUMN id SET DEFAULT nextval('draft_notes_id_seq'::regclass);
 
+ALTER TABLE ONLY duo_custom_instruction_features ALTER COLUMN id SET DEFAULT nextval('duo_custom_instruction_features_id_seq'::regclass);
+
+ALTER TABLE ONLY duo_custom_instructions ALTER COLUMN id SET DEFAULT nextval('duo_custom_instructions_id_seq'::regclass);
+
 ALTER TABLE ONLY duo_workflows_checkpoint_writes ALTER COLUMN id SET DEFAULT nextval('duo_workflows_checkpoint_writes_id_seq'::regclass);
 
 ALTER TABLE ONLY duo_workflows_checkpoints ALTER COLUMN id SET DEFAULT nextval('duo_workflows_checkpoints_id_seq'::regclass);
@@ -29565,6 +29582,12 @@ ALTER TABLE ONLY dora_performance_scores
 ALTER TABLE ONLY draft_notes
     ADD CONSTRAINT draft_notes_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY duo_custom_instruction_features
+    ADD CONSTRAINT duo_custom_instruction_features_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY duo_custom_instructions
+    ADD CONSTRAINT duo_custom_instructions_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY duo_workflows_checkpoint_writes
     ADD CONSTRAINT duo_workflows_checkpoint_writes_pkey PRIMARY KEY (id);
 
@@ -30515,9 +30538,6 @@ ALTER TABLE ONLY project_aliases
 
 ALTER TABLE ONLY project_audit_events
     ADD CONSTRAINT project_audit_events_pkey PRIMARY KEY (id, created_at);
-
-ALTER TABLE ONLY project_authorizations_for_migration
-    ADD CONSTRAINT project_authorizations_for_migration_pkey PRIMARY KEY (user_id, project_id);
 
 ALTER TABLE ONLY project_authorizations
     ADD CONSTRAINT project_authorizations_pkey PRIMARY KEY (user_id, project_id, access_level);
@@ -34893,6 +34913,12 @@ CREATE INDEX index_draft_notes_on_merge_request_id ON draft_notes USING btree (m
 
 CREATE INDEX index_draft_notes_on_project_id ON draft_notes USING btree (project_id);
 
+CREATE UNIQUE INDEX index_duo_custom_instruction_feature_on_instruction_and_feature ON duo_custom_instruction_features USING btree (duo_custom_instruction_id, feature);
+
+CREATE INDEX index_duo_custom_instruction_features_project_id ON duo_custom_instruction_features USING btree (project_id);
+
+CREATE INDEX index_duo_custom_instructions_on_project_id ON duo_custom_instructions USING btree (project_id);
+
 CREATE INDEX index_duo_workflows_checkpoint_writes_on_project_id ON duo_workflows_checkpoint_writes USING btree (project_id);
 
 CREATE INDEX index_duo_workflows_checkpoint_writes_thread_ts ON duo_workflows_checkpoint_writes USING btree (workflow_id, thread_ts);
@@ -36612,8 +36638,6 @@ CREATE INDEX index_project_access_tokens_on_project_id ON project_access_tokens 
 CREATE UNIQUE INDEX index_project_aliases_on_name ON project_aliases USING btree (name);
 
 CREATE INDEX index_project_aliases_on_project_id ON project_aliases USING btree (project_id);
-
-CREATE INDEX index_project_authorizations_for_migration_on_project_user ON project_authorizations_for_migration USING btree (project_id, user_id);
 
 CREATE UNIQUE INDEX index_project_authorizations_on_project_user_access_level ON project_authorizations USING btree (project_id, user_id, access_level);
 
@@ -41171,8 +41195,6 @@ CREATE TRIGGER projects_loose_fk_trigger AFTER DELETE ON projects REFERENCING OL
 
 CREATE TRIGGER push_rules_loose_fk_trigger AFTER DELETE ON push_rules REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
-CREATE TRIGGER sync_project_authorizations_to_migration AFTER INSERT OR DELETE OR UPDATE ON project_authorizations FOR EACH ROW EXECUTE FUNCTION sync_project_authorizations_to_migration_table();
-
 CREATE TRIGGER table_sync_trigger_4ea4473e79 AFTER INSERT OR DELETE OR UPDATE ON uploads FOR EACH ROW EXECUTE FUNCTION table_sync_function_40ecbfb353();
 
 CREATE TRIGGER tags_loose_fk_trigger AFTER DELETE ON tags REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
@@ -42934,6 +42956,9 @@ ALTER TABLE ONLY oauth_access_tokens
 ALTER TABLE ONLY dast_site_profiles_builds
     ADD CONSTRAINT fk_94e80df60e FOREIGN KEY (dast_site_profile_id) REFERENCES dast_site_profiles(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY duo_custom_instruction_features
+    ADD CONSTRAINT fk_94f8fbeaab FOREIGN KEY (duo_custom_instruction_id) REFERENCES duo_custom_instructions(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY milestones
     ADD CONSTRAINT fk_95650a40d4 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -43422,6 +43447,9 @@ ALTER TABLE ONLY approvals
 
 ALTER TABLE ONLY slack_integrations
     ADD CONSTRAINT fk_cbe270434e FOREIGN KEY (integration_id) REFERENCES integrations(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY duo_custom_instruction_features
+    ADD CONSTRAINT fk_cbe57610ab FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY external_status_checks_protected_branches
     ADD CONSTRAINT fk_cc0dcc36d1 FOREIGN KEY (external_status_check_id) REFERENCES external_status_checks(id) ON DELETE CASCADE;
@@ -44349,6 +44377,9 @@ ALTER TABLE ONLY approval_project_rules_groups
 
 ALTER TABLE ONLY custom_fields
     ADD CONSTRAINT fk_rails_39d50cbb4e FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY duo_custom_instructions
+    ADD CONSTRAINT fk_rails_3a35cfed92 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY chat_teams
     ADD CONSTRAINT fk_rails_3b543909cb FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -45336,9 +45367,6 @@ ALTER TABLE ONLY approval_project_rules_protected_branches
 
 ALTER TABLE ONLY abuse_trust_scores
     ADD CONSTRAINT fk_rails_b903079eb4 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY project_authorizations_for_migration
-    ADD CONSTRAINT fk_rails_b91fc9995e FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
     ADD CONSTRAINT fk_rails_b991fff0be FOREIGN KEY (registry_id) REFERENCES virtual_registries_packages_maven_registries(id) ON DELETE CASCADE;

@@ -933,6 +933,7 @@ project:
 - approval_policies
 - project_requirement_compliance_statuses
 - analyzer_statuses
+- duo_custom_instructions
 award_emoji:
 - awardable
 - user
