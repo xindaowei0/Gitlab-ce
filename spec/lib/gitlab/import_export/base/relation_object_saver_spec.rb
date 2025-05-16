@@ -108,5 +108,59 @@ RSpec.describe Gitlab::ImportExport::Base::RelationObjectSaver, feature_category
         end
       end
     end
+
+    context 'when database timeout (ActiveRecord::QueryCanceled) occurs during batch processing' do
+      let(:notes) { build_list(:note, 10, project: project, importing: true) }
+      let(:relation_object) { build(:issue, project: project, notes: notes) }
+      let(:relation_definition) { { 'notes' => {} } }
+
+      it 'retries with smaller batch size' do
+        expect(saver).to receive(:save_valid_records).and_raise(ActiveRecord::QueryCanceled)
+        allow(saver).to receive(:save_valid_records).and_call_original
+
+        expect(saver).to receive(:save_batch_with_retry)
+          .with('notes', notes)
+          .and_call_original
+        smaller_batch_size = (notes.size / described_class::BATCH_SIZE_REDUCTION_FACTOR.to_f).ceil
+
+        (0...described_class::BATCH_SIZE_REDUCTION_FACTOR).each do |i|
+          start_index = i * smaller_batch_size
+          end_index = [start_index + smaller_batch_size, notes.size].min - 1
+          batch = notes[start_index..end_index]
+
+          next if batch.empty?
+
+          expect(saver).to receive(:save_batch_with_retry)
+            .with('notes', batch, 1)
+            .and_call_original
+        end
+
+        saver.execute
+      end
+
+      it 'tracks error with Gitlab::ErrorTracking when max retries exceeded' do
+        allow(saver).to receive(:save_valid_records).and_raise(ActiveRecord::QueryCanceled)
+
+        expect(Gitlab::ErrorTracking).to receive(:track_exception).at_least(:once).with(
+          instance_of(ActiveRecord::QueryCanceled),
+          hash_including(
+            relation_name: 'notes',
+            relation_key: 'issues',
+            batch_size: kind_of(Integer),
+            retry_count: described_class::MAX_RETRY_COUNT
+          )
+        )
+
+        saver.execute
+      end
+
+      it 'tracks failed subrelations when max retries exceeded' do
+        allow(saver).to receive(:save_valid_records).and_raise(ActiveRecord::QueryCanceled)
+
+        saver.execute
+
+        expect(saver.failed_subrelations).to match_array(notes)
+      end
+    end
   end
 end
