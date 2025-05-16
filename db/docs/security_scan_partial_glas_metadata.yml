@@ -1,0 +1,12 @@
+---
+table_name: security_scan_partial_glas_metadata
+classes:
+- Security::ScanPartialGlasMetadata
+feature_categories:
+- static_application_security_testing
+description: >
+  Stores metadata for GLAS diff-based scans. This is used to track when a SAST scan
+  is a differential scan that only analyzes modified files and their dependencies.
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/issues/536864
+milestone: '18.2'
+gitlab_schema: security_findings

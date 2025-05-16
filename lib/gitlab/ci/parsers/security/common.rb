@@ -100,6 +100,10 @@ module Gitlab
             @analyzer_data ||= report_data.dig('scan', 'analyzer')
           end
 
+          def partial_scan_data
+            @partial_scan_data ||= report_data.dig('scan', 'partial_scan')
+          end
+
           def tracking_data(data)
             data['tracking']
           end
@@ -187,6 +191,12 @@ module Gitlab
             return unless scan_data.is_a?(Hash)
 
             report.add_scan(::Gitlab::Ci::Reports::Security::Scan.new(scan_data))
+          end
+
+          def create_partial_scan
+            return unless partial_scan_datais_a?(Hash)
+
+            report.add_partial_scan(::Gitlab::Ci::Reports::Security::PartialScan.new(partial_scan_data))
           end
 
           def set_report_version

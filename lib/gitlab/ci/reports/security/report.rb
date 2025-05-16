@@ -49,6 +49,10 @@ module Gitlab
             scans[scan.start_time] ||= scan
           end
 
+          def add_partial_scan(partial_scan)
+            partial_scans[scan.partial_scan] ||= partial_scan
+          end
+
           def add_scanner(scanner)
             scanners[scanner.key] ||= scanner
           end
