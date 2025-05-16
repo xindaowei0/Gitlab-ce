@@ -13504,6 +13504,9 @@ msgstr ""
 msgid "CloudSeed|Create Postgres Instance"
 msgstr ""
 
+msgid "CloudSeed|Create SQL Server Instance"
+msgstr ""
+
 msgid "CloudSeed|Create cluster"
 msgstr ""
 
@@ -41770,6 +41773,9 @@ msgid "OWASP Top 10 2021"
 msgstr ""
 
 msgid "Object does not exist on the server or you don't have permissions to access it"
+msgstr ""
+
+msgid "Observability"
 msgstr ""
 
 msgid "ObservabilityLogs|Attribute"
