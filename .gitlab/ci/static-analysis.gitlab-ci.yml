@@ -277,6 +277,19 @@ audit-event-types-verify:
   script:
     - bundle exec rake gitlab:audit_event_types:check_docs
 
+compliance-schema-verify:
+  variables:
+    SETUP_DB: "false"
+  extends:
+    - .default-retry
+    - .ruby-cache
+    - .default-before_script
+    - .compliance-schema:rules:compliance-schema-verify
+  stage: lint
+  needs: []
+  script:
+    - bundle exec rake compliance_management:control_schema:verify
+
 custom-roles-verify:
   variables:
     SETUP_DB: "false"
