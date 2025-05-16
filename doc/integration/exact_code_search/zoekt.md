@@ -174,6 +174,7 @@ When you disable this setting:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/487162) in GitLab 17.5.
+- Configurable timeout [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/536178) in GitLab 18.1.
 
 {{< /history >}}
 
@@ -181,15 +182,22 @@ Prerequisites:
 
 - You must have administrator access to the instance.
 
-You can automatically delete Zoekt nodes that are offline for more than 12 hours
-and their related indices, repositories, and tasks.
+You can automatically delete Zoekt nodes that are offline for a period of time
+along with their related indices, repositories, and tasks.
 To delete offline nodes automatically:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
-1. Select the **Delete offline nodes after 12 hours** checkbox.
+1. In the **Delete offline nodes after** field, specify a duration using one of these formats:
+   - `30m` for 30 minutes
+   - `2h` for 2 hours
+   - `1d` for 1 day
+   - Set to `0` to disable automatic deletion
 1. Select **Save changes**.
+
+The default value is 12 hours (`12h`). This setting helps manage your Zoekt infrastructure by automatically
+removing nodes that have been offline for the specified duration, preventing orphaned data and resources.
 
 ## Cache search results
 

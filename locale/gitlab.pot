@@ -20969,7 +20969,7 @@ msgstr ""
 msgid "Delete label: %{labelName}"
 msgstr ""
 
-msgid "Delete offline nodes after %{label}"
+msgid "Delete offline nodes after"
 msgstr ""
 
 msgid "Delete one-time password authenticator"
@@ -39698,6 +39698,9 @@ msgid "Must be in the following format: `30m`, `2h`, or `1d`"
 msgstr ""
 
 msgid "Must be in the following format: `30m`, `2h`, or `1d`. Set to `%{val}` for no retries."
+msgstr ""
+
+msgid "Must be in the following format: `30m`, `2h`, or `1d`. Set to `%{val}` to disable."
 msgstr ""
 
 msgid "Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
