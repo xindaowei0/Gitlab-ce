@@ -122,6 +122,7 @@ title: Application Settings analysis
 | `default_projects_limit` | `false` | `integer` | `integer` | `false` | `null` | `true` | `false`| `true` |
 | `default_snippet_visibility` | `false` | `integer` | `string` | `true` | `0` | `false` | `false`| `true` |
 | `default_syntax_highlighting_theme` | `false` | `integer` | `integer` | `true` | `1` | `false` | `false`| `true` |
+| `default_dark_syntax_highlighting_theme` | `false` | `integer` | `integer` | `true` | `2` | `false` | `false`| `true` |
 | `delete_inactive_projects` | `false` | `boolean` | `` | `true` | `false` | `false` | `false`| `false` |
 | `delete_unconfirmed_users` | `false` | `boolean` | `boolean` | `true` | `false` | `true` | `false`| `true` |
 | `deletion_adjourned_period` | `false` | `integer` | `integer` | `true` | `7` | `false` | `false`| `true` |

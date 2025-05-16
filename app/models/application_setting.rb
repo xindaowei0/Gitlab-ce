@@ -959,6 +959,11 @@ class ApplicationSetting < ApplicationRecord
     numericality: { only_integer: true, greater_than: 0 },
     inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }
 
+  validates :default_dark_syntax_highlighting_theme,
+    allow_nil: false,
+    numericality: { only_integer: true, greater_than: 0 },
+    inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }
+
   validates :gitlab_dedicated_instance,
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
