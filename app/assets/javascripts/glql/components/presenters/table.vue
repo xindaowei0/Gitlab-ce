@@ -116,7 +116,7 @@ export default {
               :data-testid="`table-row-${itemIndex}`"
             >
               <td v-for="field in fields" :key="field.key">
-                <component :is="presenter.forField(item, field.key)" />
+                <component :is="presenter.forField(item, field.key, true)" />
               </td>
             </tr>
           </template>
