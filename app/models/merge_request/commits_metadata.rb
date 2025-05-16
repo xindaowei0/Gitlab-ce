@@ -25,5 +25,9 @@ class MergeRequest::CommitsMetadata < ApplicationRecord # rubocop:disable Style/
   belongs_to :commit_author, class_name: 'MergeRequest::DiffCommitUser'
   belongs_to :committer, class_name: 'MergeRequest::DiffCommitUser'
 
+  has_many :merge_request_diff_commits, inverse_of: :merge_request_commits_metadata
+
   sha_attribute :sha
+
+  include BulkInsertSafe
 end

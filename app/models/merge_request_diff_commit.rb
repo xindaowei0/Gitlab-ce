@@ -27,6 +27,11 @@ class MergeRequestDiffCommit < ApplicationRecord
   belongs_to :commit_author, class_name: 'MergeRequest::DiffCommitUser'
   belongs_to :committer, class_name: 'MergeRequest::DiffCommitUser'
 
+  belongs_to :merge_request_commits_metadata,
+    ->(mrdc) { where(project_id: mrdc.project.id) },
+    class_name: 'MergeRequest::CommitsMetadata',
+    inverse_of: :merge_request_diff_commits
+
   sha_attribute :sha
 
   attribute :trailers, ::Gitlab::Database::Type::IndifferentJsonb.new
@@ -39,15 +44,18 @@ class MergeRequestDiffCommit < ApplicationRecord
 
   # Deprecated; use `bulk_insert!` from `BulkInsertSafe` mixin instead.
   # cf. https://gitlab.com/gitlab-org/gitlab/issues/207989 for progress
-  def self.create_bulk(merge_request_diff_id, commits, skip_commit_data: false)
+  def self.create_bulk(merge_request_diff_id, project, commits, skip_commit_data: false)
     commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits)
     users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
+    dedup_enabled = Feature.enabled?(:merge_request_diff_commits_dedup, project)
+    metadata_objects = []
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
       sha = commit_hash.delete(:id)
       author = users[[commit_hash[:author_name], commit_hash[:author_email]]]
       committer =
         users[[commit_hash[:committer_name], commit_hash[:committer_email]]]
+      trailers = commit_hash.fetch(:trailers, {})
 
       # These fields are only used to determine the author/committer IDs, we
       # don't store them in the DB.
@@ -67,13 +75,47 @@ class MergeRequestDiffCommit < ApplicationRecord
         sha: Gitlab::Database::ShaAttribute.serialize(sha),
         authored_date: Gitlab::Database.sanitize_timestamp(commit_hash[:authored_date]),
         committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date]),
-        trailers: Gitlab::Json.dump(commit_hash.fetch(:trailers, {}))
+        trailers: Gitlab::Json.dump(trailers)
       )
 
-      if skip_commit_data
-        commit_hash.merge(message: '')
-      else
-        commit_hash
+      commit_hash = commit_hash.merge(message: '') if skip_commit_data
+
+      if dedup_enabled
+        commit_hash[:raw_sha] = sha
+
+        metadata_objects << MergeRequest::CommitsMetadata.new(
+          project_id: project.id,
+          commit_author_id: commit_hash[:commit_author_id],
+          committer_id: commit_hash[:committer_id],
+          authored_date: commit_hash[:authored_date],
+          committed_date: commit_hash[:committed_date],
+          sha: sha,
+          message: commit_hash[:message],
+          trailers: trailers
+        )
+      end
+
+      commit_hash
+    end
+
+    if dedup_enabled
+      return_values = MergeRequest::CommitsMetadata.bulk_upsert!(
+        metadata_objects,
+        returns: [:sha, :id],
+        unique_by: :index_merge_request_commits_metadata_on_project_id_and_sha
+      ) do |attributes|
+        # Delete `id` as it'll be `nil` and PostgreSQL will complain that we are
+        # inserting `id` as `NULL`.
+        attributes.delete('id')
+      end
+
+      metadata_map = Hash[*return_values.each_slice(2).to_a.flatten]
+
+      # Need to map the `merge_request_commits_metadata` records to the rows that
+      # will be inserted to `merge_request_diff_commits` table so they'll have
+      # `merge_request_commits_metadata_id` set.
+      rows.each do |row|
+        row[:merge_request_commits_metadata_id] = metadata_map[row.delete(:raw_sha)]
       end
     end
 
@@ -144,6 +186,13 @@ class MergeRequestDiffCommit < ApplicationRecord
     })
   end
 
+  # As of %17.10, we still don't have `project_id` on merge_request_diff_commit
+  #   records. Until we do, we have to fetch it from merge_request_diff.
+  #
+  def project
+    @_project ||= merge_request_diff.project
+  end
+
   private
 
   def fetch_message
@@ -152,12 +201,5 @@ class MergeRequestDiffCommit < ApplicationRecord
     else
       read_attribute("message")
     end
-  end
-
-  # As of %17.10, we still don't have `project_id` on merge_request_diff_commit
-  #   records. Until we do, we have to fetch it from merge_request_diff.
-  #
-  def project
-    @_project ||= merge_request_diff.project
   end
 end
