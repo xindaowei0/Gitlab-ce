@@ -532,6 +532,7 @@ RSpec.describe User, feature_category: :user_profile do
 
   describe 'validations' do
     describe 'password' do
+      # introduce merge conflict
       let!(:user) { build(:user) }
 
       before do

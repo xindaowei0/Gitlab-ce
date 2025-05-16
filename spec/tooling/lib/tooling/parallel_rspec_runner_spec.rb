@@ -7,7 +7,7 @@ require 'fileutils'
 require_relative '../../../../tooling/lib/tooling/parallel_rspec_runner'
 
 RSpec.describe Tooling::ParallelRSpecRunner, feature_category: :tooling do # rubocop:disable RSpec/SpecFilePathFormat -- parallel_r_spec_runner_spec.rb is too long
-  describe '#run' do
+  xdescribe '#run' do # rubocop:disable RSpec/PendingWithoutReason -- This won't be merged, attempt to replicate flakiness
     let(:test_dir) { 'spec' }
     let(:node_tests) { %w[01_spec.rb 03_spec.rb] }
     let(:allocator) { instance_double(Knapsack::Allocator, test_dir: test_dir, node_tests: node_tests) }
