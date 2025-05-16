@@ -72,16 +72,21 @@ module Gitlab
         if @relative_export_path == 'avatar'
           yield(@project.avatar)
         else
-          project_uploads_except_avatar(avatar_path).find_each(batch_size: UPLOADS_BATCH_SIZE) do |upload|
-            yield(upload.retrieve_uploader)
+          # We use keyset pagination here with [:created_at, :id] to allow the
+          # DB to take advantage of the index_uploads_on_model_id_model_type_uploader_created_at
+          # index.
+          scope = Upload.where(model_id: project.id, model_type: project.class.name).order(:created_at, :id)
+
+          upload_iterator = Gitlab::Pagination::Keyset::Iterator.new(scope: scope)
+          upload_iterator.each_batch(of: UPLOADS_BATCH_SIZE) do |upload_batch|
+            upload_batch_array = upload_batch.to_a
+            upload_batch_array.each do |upload|
+              next if avatar_path && upload.path == avatar_path
+
+              yield upload.retrieve_uploader
+            end
           end
         end
-      end
-
-      def project_uploads_except_avatar(avatar_path)
-        return @project.uploads unless avatar_path
-
-        @project.uploads.where.not(path: avatar_path)
       end
 
       def download_and_copy(upload)
