@@ -49,6 +49,12 @@ module ResolvesPipelines
   end
 
   def resolve_pipelines(project, params = {})
-    Ci::PipelinesFinder.new(project, context[:current_user], params).execute
+    pipelines = Ci::PipelinesFinder.new(project, context[:current_user], params).execute
+
+    if params[:scope] == 'branches' || params[:scope] == 'tags'
+      offset_pagination(pipelines)
+    else
+      pipelines
+    end
   end
 end
