@@ -4,8 +4,16 @@ module Spec
   module Support
     module Helpers
       module ModalHelpers
+        # Cache modal selector for better performance
+        MODAL_SELECTOR = '[role="dialog"]'
+
         def within_modal
-          page.within('[role="dialog"]') do
+          # Using page.find to ensure element is available before yielding
+          # This prevents potential race conditions
+          modal = page.find(MODAL_SELECTOR)
+
+          # Execute block within the found modal context
+          modal.within do
             yield
           end
         end
@@ -14,9 +22,7 @@ module Spec
           yield if block_given?
 
           within_modal do
-            unless text.nil?
-              expect(page).to have_content(text)
-            end
+            expect(page).to have_content(text) unless text.nil?
 
             click_button button_text
           end
