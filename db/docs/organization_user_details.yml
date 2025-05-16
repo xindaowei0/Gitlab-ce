@@ -1,0 +1,13 @@
+---
+table_name: organization_user_details
+classes:
+- Organizations::OrganizationUserDetail
+feature_categories:
+- cell
+description: |
+  Store username aliases and other per-organization information about users so that they can be referenced within organizations by organization-defined handles rather than globally-unique usernames
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189052
+milestone: '18.1'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  organization_id: organizations

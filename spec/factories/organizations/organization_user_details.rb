@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 FactoryBot.define do
-  factory :organization_user_alias, class: 'Organizations::OrganizationUserAlias' do
+  factory :organization_user_detail, class: 'Organizations::OrganizationUserDetail' do
     user
     organization
 
