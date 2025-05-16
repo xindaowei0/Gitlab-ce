@@ -10,11 +10,25 @@ RSpec.describe Mutations::Todos::DeleteAllDone, feature_category: :notifications
   let(:mutation) { described_class.new(object: nil, context: query_context, field: nil) }
 
   describe '#resolve', :freeze_time do
+    before do
+      allow(Gitlab::ApplicationRateLimiter).to(
+        receive(:throttled?).with(:delete_all_todos, scope: [current_user]).and_return(false)
+      )
+    end
+
     it 'schedules deleting worker' do
       expect(::Todos::DeleteAllDoneWorker).to receive(:perform_async)
                                                 .with(current_user.id, Time.now.utc.to_datetime.to_s)
 
       mutation.resolve
+    end
+
+    it 'schedules deleting worker with passed time' do
+      time = Time.now - 1.day
+      expect(::Todos::DeleteAllDoneWorker).to receive(:perform_async)
+                                                .with(current_user.id, time.utc.to_datetime.to_s)
+
+      mutation.resolve(updated_before: time)
     end
 
     context 'when the action is called too many times' do
