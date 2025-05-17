@@ -26,6 +26,7 @@ class UserPreference < ApplicationRecord
   validates :diffs_deletion_color, :diffs_addition_color,
     format: { with: ColorsHelper::HEX_COLOR_PATTERN },
     allow_blank: true
+  validate :timezone_valid, if: -> { timezone_changed? }
 
   validates :time_display_relative, allow_nil: false, inclusion: { in: [true, false] }
   validates :render_whitespace_in_code, allow_nil: false, inclusion: { in: [true, false] }
@@ -146,6 +147,14 @@ class UserPreference < ApplicationRecord
       end
 
     "#{field_key}_notes_filter"
+  end
+
+  def timezone_valid
+    return if timezone.nil?
+
+    return if ActiveSupport::TimeZone[timezone].present?
+
+    errors.add(:timezone, "timezone is not valid")
   end
 end
 
