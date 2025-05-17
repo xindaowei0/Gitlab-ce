@@ -14,19 +14,6 @@ describe('Diff File Toggle Behavior', () => {
     return elements[element]?.();
   }
 
-  const delegatedClick = (element) => {
-    let event;
-    element.addEventListener(
-      'click',
-      (e) => {
-        event = e;
-      },
-      { once: true },
-    );
-    element.click();
-    get('file').onClick(event);
-  };
-
   const mount = () => {
     const viewer = 'any';
     document.body.innerHTML = `
@@ -41,11 +28,7 @@ describe('Diff File Toggle Behavior', () => {
         </div>
       </diff-file>
     `;
-    get('file').mount({
-      adapterConfig: { [viewer]: [ToggleFileAdapter] },
-      appData: {},
-      unobserve: jest.fn(),
-    });
+    get('file').mount({ adapterConfig: { [viewer]: [ToggleFileAdapter] }, appData: {} });
   };
 
   beforeAll(() => {
@@ -65,7 +48,7 @@ describe('Diff File Toggle Behavior', () => {
     const hide = get('hide');
     const body = get('body');
 
-    delegatedClick(hide);
+    hide.click();
 
     expect(body.hidden).toEqual(true);
     expect(document.activeElement).toEqual(show);
@@ -89,12 +72,12 @@ describe('Diff File Toggle Behavior', () => {
       tick = () => cb();
     });
 
-    delegatedClick(get('hide'));
+    get('hide').click();
     expect(get('show').style.transition).toBe('none');
     tick();
     expect(get('show').style.transition).toBe('');
 
-    delegatedClick(get('show'));
+    get('show').click();
     expect(get('hide').style.transition).toBe('none');
     tick();
     expect(get('hide').style.transition).toBe('');

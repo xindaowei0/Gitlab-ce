@@ -20,7 +20,7 @@ module Types
         end
 
         def new_comment_template
-          url_helpers.new_comment_template_paths(group, project)&.dig(0, :href)
+          new_comment_template_paths(group, project)&.dig(0, :href)
         end
 
         private

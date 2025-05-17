@@ -127,6 +127,12 @@ PATH
       oj (~> 3.16, >= 3.16.10)
 
 PATH
+  remote: vendor/gems/attr_encrypted
+  specs:
+    attr_encrypted (3.2.4)
+      encryptor (~> 3.0.0)
+
+PATH
   remote: vendor/gems/bundler-checksum
   specs:
     bundler-checksum (0.1.0)
@@ -346,8 +352,6 @@ GEM
       traces (~> 0.15)
     atlassian-jwt (0.2.1)
       jwt (~> 2.1)
-    attr_encrypted (4.2.0)
-      encryptor (~> 3.0.0)
     attr_required (1.0.2)
     awesome_print (1.9.2)
     awrence (1.2.1)
@@ -749,7 +753,7 @@ GEM
     gitlab-cloud-connector (1.12.0)
       activesupport (~> 7.0)
       jwt (~> 2.9.3)
-    gitlab-crystalball (0.8.0)
+    gitlab-crystalball (0.7.2)
       git (< 4)
     gitlab-dangerfiles (4.9.1)
       danger (>= 9.3.0)
@@ -793,7 +797,7 @@ GEM
       activesupport (>= 5.2.0)
       rake (~> 13.0)
       snowplow-tracker (~> 0.8.0)
-    gitlab-secret_detection (0.27.1)
+    gitlab-secret_detection (0.26.1)
       grpc (~> 1.63.0)
       grpc_reflection (~> 0.1)
       parallel (~> 1)
@@ -1500,7 +1504,7 @@ GEM
       coderay
       parser
       unparser
-    prometheus-client-mmap (1.2.10)
+    prometheus-client-mmap (1.2.9)
       base64
       bigdecimal
       logger
@@ -1739,7 +1743,7 @@ GEM
     ruby-fogbugz (0.3.0)
       crack (~> 0.4)
       multipart-post (~> 2.0)
-    ruby-lsp (0.23.17)
+    ruby-lsp (0.23.15)
       language_server-protocol (~> 3.17.0)
       prism (>= 1.2, < 2.0)
       rbs (>= 3, < 4)
@@ -2075,7 +2079,7 @@ DEPENDENCIES
   asciidoctor-plantuml (~> 0.0.16)
   async (~> 2.23.0)
   atlassian-jwt (~> 0.2.1)
-  attr_encrypted (~> 4.2)
+  attr_encrypted (~> 3.2.4)!
   awesome_print
   aws-sdk-cloudformation (~> 1)
   aws-sdk-core (~> 3.223.0)
@@ -2160,7 +2164,7 @@ DEPENDENCIES
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
   gitlab-cloud-connector (~> 1.11)
-  gitlab-crystalball (~> 0.8.0)
+  gitlab-crystalball (~> 0.7.2)
   gitlab-dangerfiles (~> 4.9.0)
   gitlab-duo-workflow-service-client (~> 0.1)!
   gitlab-experiment (~> 0.9.1)
