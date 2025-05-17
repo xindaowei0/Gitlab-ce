@@ -94,7 +94,7 @@ might be available. To view all available suggestions:
    - Use keyboard shortcuts:
      - On a Mac, press <kbd>Option</kbd> + <kbd>\[</kbd> to view the previous suggestion,
        and press <kbd>Option</kbd> + <kbd>]</kbd> to view the next suggestion.
-     - On Linux and Windows, press <kbd>Alt</kbd> + <kbd>\[</kbd> to view the previous suggestion,
+     - On Windows, press <kbd>Alt</kbd> + <kbd>\[</kbd> to view the previous suggestion,
        and press <kbd>Alt</kbd> + <kbd>]</kbd> to view the next suggestion.
    - On the dialog that's displayed, select the right or left arrow to see next or previous options.
 1. Press <kbd>Tab</kbd> to apply the suggestion you prefer.
@@ -417,7 +417,7 @@ Prerequisites:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
-1. Expand **AI-native features**.
+1. Expand **AI-powered features**.
 1. Choose an option:
    - To enable direct connections and minimize latency for code completion requests, clear the **Disable direct connections for code suggestions** checkbox.
    - To disable direct connections, select the **Disable direct connections for code suggestions** checkbox.

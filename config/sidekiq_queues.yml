@@ -831,6 +831,8 @@
   - 1
 - - search_wiki_elastic_delete_group_wiki
   - 1
+- - search_zoekt_adjust_indices_reserved_storage_bytes_event
+  - 1
 - - search_zoekt_default_branch_changed
   - 1
 - - search_zoekt_delete_project_event
@@ -844,6 +846,8 @@
 - - search_zoekt_index_marked_as_to_delete_event
   - 1
 - - search_zoekt_index_to_evict_event
+  - 1
+- - search_zoekt_index_watermark_changed_event
   - 1
 - - search_zoekt_indexing_task
   - 1

@@ -23,8 +23,6 @@ class Namespace < ApplicationRecord
   include SafelyChangeColumnDefault
   include Todoable
 
-  extend Gitlab::Utils::Override
-
   ignore_column :unlock_membership_to_ldap, remove_with: '18.1', remove_after: '2025-05-20'
 
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
@@ -176,7 +174,7 @@ class Namespace < ApplicationRecord
     to: :package_settings
 
   delegate :add_creator, :deleted_at, :deleted_at=,
-    to: :namespace_details, allow_nil: true
+    to: :namespace_details
 
   with_options to: :namespace_settings do
     delegate :show_diff_preview_in_email, :show_diff_preview_in_email?, :show_diff_preview_in_email=
@@ -390,23 +388,15 @@ class Namespace < ApplicationRecord
   end
 
   def archive
-    return false if archived?
+    return false if namespace_settings.archived?
 
     namespace_settings.update(archived: true)
   end
 
   def unarchive
-    return false unless archived?
+    return false unless namespace_settings.archived?
 
     namespace_settings.update(archived: false)
-  end
-
-  def archived?
-    !!namespace_settings&.archived?
-  end
-
-  def self_or_ancestor_archived?
-    self_and_ancestors.archived.exists?
   end
 
   def to_reference_base(from = nil, full: false, absolute_path: false)
@@ -790,9 +780,7 @@ class Namespace < ApplicationRecord
     Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :self_deletion_in_progress?
-  def self_deletion_in_progress?
+  def deleted?
     !!deleted_at
   end
 
