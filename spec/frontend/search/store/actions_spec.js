@@ -174,7 +174,7 @@ describe('Global Search Store Actions', () => {
   });
 
   describe('setQuery', () => {
-    describe('when search type is zoekt and scope is blob', () => {
+    describe('when search type is zoekt and scope is blob with zoektMultimatchFrontend feature enabled', () => {
       const payload = { key: 'some-key', value: 'some-value' };
       let originalGon;
       let commit;
@@ -188,7 +188,7 @@ describe('Global Search Store Actions', () => {
           .spyOn(actions, 'fetchSidebarCount')
           .mockImplementation(() => Promise.resolve());
 
-        window.gon = { features: {} };
+        window.gon = { features: { zoektMultimatchFrontend: true } };
         storeUtils.isSidebarDirty = jest.fn().mockReturnValue(false);
 
         state = createState({
@@ -247,6 +247,19 @@ describe('Global Search Store Actions', () => {
         expect(setUrlParams).not.toHaveBeenCalled();
         expect(updateHistory).not.toHaveBeenCalled();
         expect(fetchSidebarCountSpy).not.toHaveBeenCalled();
+
+        setUrlParams.mockClear();
+        updateHistory.mockClear();
+        fetchSidebarCountSpy.mockClear();
+
+        getters = { currentScope: 'blobs' };
+        window.gon.features.zoektMultimatchFrontend = false;
+
+        await actions.setQuery({ state, commit, getters }, payload);
+
+        expect(setUrlParams).not.toHaveBeenCalled();
+        expect(updateHistory).not.toHaveBeenCalled();
+        expect(fetchSidebarCountSpy).not.toHaveBeenCalled();
       });
     });
 
@@ -258,7 +271,7 @@ describe('Global Search Store Actions', () => {
       describe(`when query param is ${payload.key}`, () => {
         beforeEach(() => {
           storeUtils.setDataToLS = jest.fn();
-          window.gon = { features: {} };
+          window.gon = { features: { zoektMultimatchFrontend: false } };
           const getters = { currentScope: 'not-blobs' };
           actions.setQuery({ state, commit: jest.fn(), getters }, payload);
         });

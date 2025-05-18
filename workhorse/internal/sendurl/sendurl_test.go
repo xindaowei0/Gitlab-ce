@@ -328,8 +328,7 @@ func TestSSRFFilter(t *testing.T) {
 	response := testEntryServer(t, "/get/request", nil, false, option{Key: "SSRFFilter", Value: true})
 
 	// Test uses loopback IP like 127.0.0.x and thus fails
-	require.Equal(t, http.StatusForbidden, response.Code)
-	require.Equal(t, "Forbidden\n", response.Body.String())
+	require.Equal(t, http.StatusInternalServerError, response.Code)
 }
 
 func TestSSRFFilterWithAllowLocalhost(t *testing.T) {

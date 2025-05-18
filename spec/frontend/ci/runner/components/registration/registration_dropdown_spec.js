@@ -326,7 +326,7 @@ describe('RegistrationDropdown', () => {
           positioningstrategy: 'absolute',
           size: 'small',
           textsronly: 'true',
-          toggleid: 'dropdown-toggle-btn-84',
+          toggleid: 'dropdown-toggle-btn-74',
           toggletext: 'Register an instance runner',
           variant: 'default',
         });
