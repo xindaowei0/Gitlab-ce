@@ -12,7 +12,7 @@ title: Service Ping API
 
 {{< /details >}}
 
-Use this API to interact with the GitLab Service Ping process.
+Use this API to interact with the GitLab Service Ping process. For more information, see the [Service Ping development guidelines](../development/internal_analytics/service_ping/_index.md).
 
 ## Export Service Ping data
 
@@ -26,7 +26,7 @@ Requires a personal access token with `read_service_ping` scope.
 
 Returns the JSON payload collected in Service Ping. If no payload data is available in the application cache, it returns empty response.
 If payload data is empty, make sure the [Service Ping feature is enabled](../administration/settings/usage_statistics.md#enable-or-disable-service-ping) and
-wait for the cron job to be executed, or generate payload data manually.
+wait for the cron job to be executed, or [generate payload data manually](../development/internal_analytics/service_ping/troubleshooting.md#generate-service-ping).
 
 Example request:
 
@@ -97,6 +97,8 @@ Example response:
 
 ## Export Service Ping SQL queries
 
+This action is behind the `usage_data_queries_api` feature flag and is available only for the GitLab instance [Administrator](../user/permissions.md) users.
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57016) in GitLab 13.11.
@@ -104,9 +106,7 @@ Example response:
 
 {{< /history >}}
 
-Return all of the raw SQL queries used to compute Service Ping. This action is behind the
-`usage_data_queries_api` feature flag and is available only for the GitLab instance
-[Administrator](../user/permissions.md) users.
+Return all of the raw SQL queries used to compute Service Ping.
 
 ```plaintext
 GET /usage_data/queries
@@ -167,6 +167,8 @@ Example response:
 
 ## UsageDataNonSqlMetrics API
 
+This action is behind the `usage_data_non_sql_metrics` feature flag and is available only for the GitLab instance [Administrator](../user/permissions.md) users.
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57050) in GitLab 13.11.
@@ -174,9 +176,7 @@ Example response:
 
 {{< /history >}}
 
-Return all non-SQL metrics data used in the Service ping. This action is behind the
-`usage_data_non_sql_metrics` feature flag and is available only for the GitLab instance
-[Administrator](../user/permissions.md) users.
+Return all non-SQL metrics data used in the Service ping.
 
 Example request:
 
