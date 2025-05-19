@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Latest version instructions.
 title: Upgrade paths
@@ -68,7 +68,7 @@ releases.
 
 To quickly calculate which upgrade stops are required based on your current and desired target GitLab version, see the
 [Upgrade Path tool](https://gitlab-com.gitlab.io/support/toolbox/upgrade-path/). This tool is
-maintained by the GitLab Support team.
+maintained by the [GitLab Support team](https://handbook.gitlab.com/handbook/support/#about-the-support-team).
 
 To share feedback and help improve the tool, create an issue or merge request in the [upgrade-path project](https://gitlab.com/gitlab-com/support/toolbox/upgrade-path).
 

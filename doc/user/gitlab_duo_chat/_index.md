@@ -311,17 +311,12 @@ To open GitLab Duo Chat in a chat window, use any of these methods:
 - From a keyboard shortcut, by pressing:
   - MacOS: <kbd>Option</kbd> + <kbd>d</kbd>
   - Windows and Linux: <kbd>ALT</kbd> + <kbd>d</kbd>
-- From an open editor file:
+- In the file that you have open in the editor:
+  1. Optional. Select some code.
   1. Right-click and select **GitLab Duo Chat**.
   1. Select **Open Chat Window**.
-- With selected code:
-  1. In an editor, select code to include with your command.
-  1. Right-click and select **GitLab Duo Chat**.
-  1. Select **Explain Code**, **Fix Code**, **Generate Tests**, or **Refactor Code**.
-- From a highlighted code issue:
-  1. Right-click and select **Show Context Actions**.
-  1. Select **Fix with Duo**.
-- With a keyboard or mouse shortcut for a GitLab Duo action, which you can set in **Settings > Keymap**.
+  1. Select **Explain Code**, **Generate Tests**, or **Refactor Code**.
+- Adding keyboard or mouse shortcuts for each action under **Keymap** in the **Settings**.
 
 After GitLab Duo Chat opens:
 
@@ -418,16 +413,6 @@ Different language models can be the source for GitLab Duo Chat.
   You cannot use all Chat features with GitLab Duo Self-Hosted. For more information, see [supported Chat features](../../administration/gitlab_duo_self_hosted/_index.md#supported-duo-chat-features).
 
   {{< /alert >}}
-
-## Input and output length
-
-For each Chat conversation, input and output length is limited:
-
-- Input is limited to 200,000 tokens (roughly 680,000 characters). The input tokens
-  include:
-  - All the [context that Chat is aware of](#the-context-chat-is-aware-of).
-  - All the previous questions and answers in that conversation.
-- Output is limited to 8,192 tokens (roughly 28,600 characters).
 
 ## Give feedback
 

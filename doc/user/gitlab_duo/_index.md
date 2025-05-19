@@ -23,6 +23,10 @@ Some features are also available as part of [GitLab Duo Chat](../gitlab_duo_chat
 - [Get started with GitLab Duo](../get_started/getting_started_gitlab_duo.md).
 - [View a walkthrough of GitLab Duo Enterprise features](https://gitlab.navattic.com/duo-enterprise).
 
+GitLab is [transparent](https://handbook.gitlab.com/handbook/values/#transparency).
+As GitLab Duo features mature, the documentation will be updated to clearly state
+how and where you can access these features.
+
 ## GitLab Duo language models
 
 The language models that are the source for GitLab Duo depend on where you're using it.
@@ -131,17 +135,11 @@ They require a Premium or Ultimate subscription and one of the available add-ons
 | [Vulnerability Resolution](../application_security/vulnerabilities/_index.md#vulnerability-resolution) | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
 | [AI Impact Dashboard](../analytics/ai_impact_analytics.md) | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
 
-### Features available in GitLab Duo Self-Hosted
+In addition:
 
-Your organization can use [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)
-to self-host the AI gateway and language models if you:
-
-- Have the GitLab Duo Enterprise add-on.
-- Are a GitLab Self-Managed customer.
-
-To check which GitLab Duo features are available for use with GitLab Duo Self-Hosted,
-and the status of those features, see the
-[supported GitLab Duo features for GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md#supported-gitlab-duo-features).
+- All GitLab Duo Core and Pro features include generally available support for
+ [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
+- All GitLab Duo Enterprise-only features include beta support for GitLab Duo Self-Hosted.
 
 ### Beta and experimental features
 
