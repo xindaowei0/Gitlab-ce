@@ -148,6 +148,10 @@
     "ProjectNamespaceLinks",
     "UserNamespaceLinks"
   ],
+  "NamespaceUserPermissions": [
+    "GroupNamespaceUserPermissions",
+    "ProjectNamespaceUserPermissions"
+  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
