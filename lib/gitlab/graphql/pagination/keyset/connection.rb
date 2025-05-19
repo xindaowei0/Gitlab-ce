@@ -129,7 +129,11 @@ module Gitlab
             order = order.reversed_order if before_or_after == :before
 
             decoded_cursor = ordering_from_encoded_json(encoded_cursor)
-            order.apply_cursor_conditions(sliced, decoded_cursor)
+            if sliced.is_a?(::WorkItems::Optimized::WorkItemsFinder::InOperatorQueryParams)
+              sliced.apply_cursor_conditions(decoded_cursor)
+            else
+              order.apply_cursor_conditions(sliced, decoded_cursor)
+            end
           end
 
           def limit_value

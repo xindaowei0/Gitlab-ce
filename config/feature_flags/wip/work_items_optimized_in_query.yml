@@ -1,0 +1,10 @@
+---
+name: work_items_optimized_in_query
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/542411
+introduced_by_url:
+rollout_issue_url:
+milestone: '18.1'
+group: group::product planning
+type: wip
+default_enabled: false

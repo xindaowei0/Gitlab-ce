@@ -32,7 +32,7 @@ module Resolvers
 
       override :finder
       def finder(args)
-        ::WorkItems::WorkItemsFinder.new(
+        ::WorkItems::Optimized::WorkItemsFinder.new(
           current_user,
           args.merge(group_id: resource_parent, **transform_timeframe_parameters(args))
         )

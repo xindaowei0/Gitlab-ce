@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.shared_examples 'issues or work items finder' do |factory, execute_context|
+RSpec.shared_examples 'issues or work items finder' do |factory, execute_context, options = {}|
   describe '#execute' do
     include_context execute_context, factory
 
@@ -1419,6 +1419,12 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
   end
 
   describe '#use_cte_for_search?' do
+    before do
+      if options[:skip_cte_for_search_specs].present? && options[:skip_cte_for_search_specs] == true
+        skip "Skipped use_cte_for_search specs as these specs are incompatible"
+      end
+    end
+
     let(:finder) { described_class.new(nil, params) }
 
     context 'when there is no search param' do

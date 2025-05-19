@@ -10,6 +10,10 @@ module Gitlab
             ::Gitlab::Graphql::Pagination::OffsetActiveRecordRelationConnection)
 
           schema.connections.add(
+            ::WorkItems::Optimized::WorkItemsFinder::InOperatorQueryParams,
+            Gitlab::Graphql::Pagination::Keyset::Connection)
+
+          schema.connections.add(
             ActiveRecord::Relation,
             Gitlab::Graphql::Pagination::Keyset::Connection)
 
