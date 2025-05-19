@@ -24,7 +24,7 @@ const tabData = Vue.observable({
 const initMrStickyHeader = () => {
   const el = document.getElementById('js-merge-sticky-header');
 
-  if (el) {
+  if (el && !CSS.supports('container-type: scroll-state')) {
     const { data } = el.dataset;
 
     let parsedData;
