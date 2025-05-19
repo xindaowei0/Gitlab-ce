@@ -52,12 +52,10 @@ query getEnvironmentDetails(
             ...DeploymentJob
             deploymentPipeline: pipeline {
               id
-              ... on Pipeline {
-                jobs(whenExecuted: ["manual"], retried: false) {
-                  nodes {
-                    ...DeploymentJob
-                    scheduledAt
-                  }
+              jobs(whenExecuted: ["manual"], retried: false) {
+                nodes {
+                  ...DeploymentJob
+                  scheduledAt
                 }
               }
             }

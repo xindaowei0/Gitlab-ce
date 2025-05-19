@@ -1,10 +1,9 @@
 <script>
 import { GlLink, GlIntersperse } from '@gitlab/ui';
-import initIssuablePopovers from '~/issuable/popover';
+import initIssuablePopovers from 'ee_else_ce/issuable/popover';
 import { extractGroupOrProject } from '../../utils/common';
 
 const types = {
-  WorkItem: 'issue',
   Issue: 'issue',
   Epic: 'epic',
   MergeRequest: 'merge_request',
@@ -21,16 +20,9 @@ export default {
       required: true,
       type: Object,
     },
-    displayAsLink: {
-      required: false,
-      default: false,
-      type: Boolean,
-    },
   },
   data() {
     return {
-      project: undefined,
-      group: undefined,
       ...extractGroupOrProject(this.data.webUrl),
     };
   },
@@ -55,8 +47,8 @@ export default {
   <gl-link
     ref="reference"
     class="gl-text-strong"
-    :class="[`gfm gfm-${type}`, { '!gl-text-link': displayAsLink }]"
-    :data-original="`${project || group}${data.reference}+`"
+    :class="`gfm gfm-${type}`"
+    :data-original="`${data.reference}+`"
     :data-reference-type="type"
     :title="data.title"
     :href="data.webUrl"

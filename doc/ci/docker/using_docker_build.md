@@ -277,6 +277,11 @@ variables:
   # The 'docker' hostname is the alias of the service container as described at
   # https://docs.gitlab.com/ee/ci/docker/using_docker_images.html#accessing-the-services
   #
+  # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+  # the variable must be set to tcp://localhost:2375 because of how the
+  # Kubernetes executor connects services to the job container
+  # DOCKER_HOST: tcp://localhost:2375
+  #
   DOCKER_HOST: tcp://docker:2375
   #
   # This instructs Docker not to start over TLS.
@@ -343,6 +348,10 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
      #
      # The 'docker' hostname is the alias of the service container as described at
      # https://docs.gitlab.com/ee/ci/services/#accessing-the-services.
+     # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+     # the variable must be set to tcp://localhost:2376 because of how the
+     # Kubernetes executor connects services to the job container
+     # DOCKER_HOST: tcp://localhost:2376
      #
      # Specify to Docker where to create the certificates. Docker
      # creates them automatically on boot, and creates
@@ -407,6 +416,10 @@ For example:
      #
      # The 'docker' hostname is the alias of the service container as described at
      # https://docs.gitlab.com/ee/ci/services/#accessing-the-services.
+     # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+     # the variable must be set to tcp://localhost:2376 because of how the
+     # Kubernetes executor connects services to the job container
+     # DOCKER_HOST: tcp://localhost:2376
      #
      # This instructs Docker not to start over TLS.
      DOCKER_TLS_CERTDIR: ""
@@ -748,8 +761,11 @@ and [using the OverlayFS storage driver](https://docs.docker.com/storage/storage
 
 ## Docker alternatives
 
-To build Docker images without enabling privileged mode on the runner,
-use [`buildah`](#buildah-example).
+To build Docker images without enabling privileged mode on the runner, you can
+use one of these alternatives:
+
+- [`kaniko`](using_kaniko.md).
+- [`buildah`](#buildah-example).
 
 ### Buildah example
 
@@ -984,7 +1000,7 @@ To resolve this issue:
      image:
        name: docker:19.03
      variables:
-       DOCKER_HOST: tcp://localhost:2375
+       DOCKER_HOST: tcp://localhost:2375  
        DOCKER_TLS_CERTDIR: ""
        CA_CERTIFICATE: "$CA_CERTIFICATE"
      services:
@@ -996,7 +1012,7 @@ To resolve this issue:
              echo "$CA_CERTIFICATE" > /usr/local/share/ca-certificates/custom-ca.crt && \
              update-ca-certificates && \
              dockerd-entrypoint.sh || exit
-     script:
+     script:  
        - docker info
        - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD $DOCKER_REGISTRY
        - docker build -t "${DOCKER_REGISTRY}/my-app:${CI_COMMIT_REF_NAME}" .

@@ -126,10 +126,6 @@ module Resolvers
       required: false,
       description: 'Merge requests updated before the timestamp.'
 
-    argument :ignored_reviewer_username, GraphQL::Types::String,
-      required: false,
-      description: 'Username of the reviewer to ignore when searching by reviewer state.',
-      experiment: { milestone: '18.0' }
     argument :label_name, [GraphQL::Types::String, { null: true }],
       required: false,
       description: 'Labels applied to the merge request.'
@@ -192,10 +188,6 @@ module Resolvers
       argument :my_reaction_emoji, GraphQL::Types::String,
         required: false,
         description: 'Filters merge requests to those without the given reaction from the authenticated user.'
-      argument :only_reviewer, GraphQL::Types::Boolean,
-        required: false,
-        description: 'Filters out merge requests to those that do not have the reviewer as the only assigned reviewer.',
-        experiment: { milestone: '17.11' }
       argument :release_tag, GraphQL::Types::String,
         required: false,
         description: 'Filters merge requests to those without the given release tag.'

@@ -12,11 +12,11 @@ import {
 import { localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { n__ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import DetailsRow from '~/vue_shared/components/registry/details_row.vue';
 import ListItem from '~/vue_shared/components/registry/list_item.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   REMOVE_TAG_BUTTON_TITLE,
   DIGEST_LABEL,
@@ -164,12 +164,10 @@ export default {
     },
     isProtected() {
       return (
-        this.tag.protection?.minimumAccessLevelForDelete != null ||
-        this.tag.protection?.minimumAccessLevelForPush != null
+        (this.tag.protection?.minimumAccessLevelForDelete != null ||
+          this.tag.protection?.minimumAccessLevelForPush != null) &&
+        this.glFeatures.containerRegistryProtectedTags
       );
-    },
-    isImmutable() {
-      return this.glFeatures.containerRegistryImmutableTags && this.tag.protection?.immutable;
     },
     tagRowId() {
       return `${this.tag.name}_badge`;
@@ -185,7 +183,7 @@ export default {
 </script>
 
 <template>
-  <list-item v-bind="$attrs" :selected="selected">
+  <list-item v-bind="$attrs" :selected="selected" :disabled="disabled">
     <template #left-action>
       <gl-form-checkbox
         v-if="tag.userPermissions.destroyContainerRepositoryTag"
@@ -232,22 +230,6 @@ export default {
           </gl-popover>
         </template>
 
-        <template v-if="isImmutable">
-          <gl-badge
-            :id="tagRowId"
-            boundary="viewport"
-            class="gl-ml-4"
-            data-testid="immutable-badge"
-          >
-            {{ s__('ContainerRegistry|immutable') }}
-          </gl-badge>
-          <gl-popover :target="tagRowId" data-testid="immutable-popover">
-            {{
-              s__('ContainerRegistry|This container image tag cannot be overwritten or deleted.')
-            }}
-          </gl-popover>
-        </template>
-
         <clipboard-button
           v-if="tag.location"
           :title="$options.i18n.COPY_IMAGE_PATH_TITLE"
@@ -266,11 +248,12 @@ export default {
           variant="warning"
         />
       </div>
+    </template>
 
+    <template v-if="signatures.length" #left-after-toggle>
       <gl-badge
-        v-if="signatures.length"
         v-gl-tooltip.d0="$options.i18n.SIGNATURE_BADGE_TOOLTIP"
-        class="sm:gl-ml-3"
+        class="gl-ml-4"
         data-testid="signed-badge"
       >
         {{ s__('ContainerRegistry|Signed') }}

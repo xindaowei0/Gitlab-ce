@@ -231,7 +231,7 @@ table {
 }
 
 .discussion-notes .disabled-comment {
-  @apply gl-p-0;
+  padding: 6px 0;
 }
 
 .notes.notes-form > li.timeline-entry {
@@ -432,6 +432,21 @@ table {
       float: none;
       width: 100%;
     }
+  }
+}
+
+.note-edit-warning.settings-message {
+  display: none;
+  padding: 5px 10px;
+  position: absolute;
+  left: 127px;
+  top: 2px;
+
+  @include media-breakpoint-down(xs) {
+    position: relative;
+    top: 0;
+    left: 0;
+    margin-bottom: 10px;
   }
 }
 

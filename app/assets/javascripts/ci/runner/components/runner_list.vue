@@ -1,7 +1,7 @@
 <script>
 import { GlFormCheckbox, GlTableLite, GlTooltipDirective, GlSkeletonLoader } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { __, s__ } from '~/locale';
+import { s__ } from '~/locale';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import checkedRunnerIdsQuery from '../graphql/list/checked_runner_ids.query.graphql';
 import { tableField } from '../utils';
@@ -16,7 +16,7 @@ const defaultFields = [
   tableField({ key: 'status', label: s__('Runners|Status'), thClasses: ['gl-w-3/20'] }),
   tableField({ key: 'summary', label: s__('Runners|Runner configuration') }),
   tableField({ key: 'owner', label: s__('Runners|Owner'), thClasses: ['gl-w-4/20'] }),
-  tableField({ key: 'actions', label: __('Actions'), thClasses: ['md:gl-invisible', 'gl-w-3/20'] }),
+  tableField({ key: 'actions', label: '', thClasses: ['gl-w-3/20'] }),
 ];
 
 export default {
@@ -43,21 +43,12 @@ export default {
       },
     },
   },
-  inject: {
-    localMutations: {
-      default: null,
-    },
-  },
+  inject: ['localMutations'],
   props: {
     checkable: {
       type: Boolean,
       required: false,
       default: false,
-    },
-    fixed: {
-      type: Boolean,
-      required: false,
-      default: true,
     },
     loading: {
       type: Boolean,
@@ -88,7 +79,7 @@ export default {
       if (this.checkable) {
         const checkboxField = tableField({
           key: 'checkbox',
-          label: __('Select'),
+          label: s__('Runners|Checkbox'),
           thClasses: ['gl-w-9'],
           tdClass: ['gl-text-center'],
         });
@@ -133,10 +124,10 @@ export default {
       :items="runners"
       :fields="fields"
       :tbody-tr-attr="runnerTrAttr"
-      :fixed="fixed"
       data-testid="runner-list"
       stacked="md"
       primary-key="id"
+      fixed
     >
       <template #head(checkbox)>
         <runner-bulk-delete-checkbox :runners="runners" />
@@ -145,7 +136,6 @@ export default {
       <template #cell(checkbox)="{ item }">
         <gl-form-checkbox
           v-if="canDelete(item)"
-          class="gl-flex"
           :checked="isChecked(item)"
           @change="onCheckboxChange(item, $event)"
         />

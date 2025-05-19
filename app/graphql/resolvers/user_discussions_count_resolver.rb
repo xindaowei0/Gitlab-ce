@@ -2,12 +2,19 @@
 
 module Resolvers
   class UserDiscussionsCountResolver < BaseResolver
-    # This resolver does not need to authorize object(Issue, MR, Epic, Work Item), because if object is not authorized
-    # in the first place we'll not even get to query the count of discussions
+    include Gitlab::Graphql::Authorize::AuthorizeResource
+
     type GraphQL::Types::Int, null: true
 
     def resolve
+      authorize!(object)
+
       load_discussions_counts
+    end
+
+    def authorized_resource?(object)
+      ability = "read_#{object.class.name.underscore}".to_sym
+      context[:current_user].present? && Ability.allowed?(context[:current_user], ability, object)
     end
 
     private

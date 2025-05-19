@@ -17,7 +17,7 @@ GitLab Dedicated offers enterprise-grade infrastructure and performance in a sec
 
 ## Data residency
 
-During [onboarding](../../administration/dedicated/create_instance/_index.md#step-2-create-your-gitlab-dedicated-instance), you select the AWS region for your instance deployment and data storage.
+During [onboarding](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance), you select the AWS region for your instance deployment and data storage.
 
 Some AWS regions have limited features and may not be available for production instances.
 
@@ -54,7 +54,7 @@ If you're interested in a region not listed here, contact your account represent
 When setting up GitLab Dedicated, you select a secondary region to host a failover instance for
 disaster recovery. Some AWS regions are available only as secondary regions because they do not fully support certain AWS
 features that GitLab Dedicated relies on. If GitLab initiates a failover to your secondary region during
-a disaster recovery event or test, these limitations impact available features.
+a disaster recovery event or test, these limitations may impact available features.
 
 The following regions are verified for use as a secondary region but with known limitations:
 
@@ -80,15 +80,13 @@ The following regions are verified for use as a secondary region but with known 
 
 These limitations may affect your service in the following ways:
 
-- **No io2 volume support**: In regions where AWS does not support io2 volumes, GitLab Dedicated uses GP3
-  volumes instead. GP3 volumes have lower durability (99.8-99.9% compared to 99.999% for io2), which
-  increases the risk of disk failures in your replica region. This can affect availability during failover
-  or while operating in the failed-over state. As a result, these regions are not covered by our standard
-  recovery time objective (RTO) and recovery point objective (RPO) targets.
+- **No io2 volume support**: Regions without io2 volume support use gp3 volumes instead, which offer lower
+  data durability (99.8-99.9% compared to 99.999% for io2), potentially longer [RTO and RPO](https://handbook.gitlab.com/handbook/engineering/infrastructure/team/gitlab-dedicated/slas/) recovery times, and
+  may affect failover capabilities if rebuilding is necessary.
 
-- **No SES support**: In regions where AWS does not support Simple Email Service (SES), GitLab
-  cannot send email notifications using the default configuration. To maintain email functionality
-  in these regions, set up your own [external SMTP mail service](../../administration/dedicated/configure_instance/users_notifications.md#smtp-email-service).
+- **No SES support**: Regions without AWS Simple Email Service (SES) support cannot send email
+  notifications using the default configuration. To maintain email functionality in these regions,
+  you must set up your own [external SMTP mail service](../../administration/dedicated/configure_instance/users_notifications.md#smtp-email-service).
 
 During onboarding, regions with these limitations are clearly marked. You must acknowledge the
 associated risks before selecting one as your secondary region.
@@ -108,7 +106,7 @@ You administer the application while GitLab manages the underlying infrastructur
 
 GitLab Dedicated uses modified versions of the [Cloud Native Hybrid reference architectures](../../administration/reference_architectures/_index.md#cloud-native-hybrid) with high availability.
 
-During [onboarding](../../administration/dedicated/create_instance/_index.md#step-2-create-your-gitlab-dedicated-instance), GitLab matches you to the closest reference architecture size based on the number of users.
+During [onboarding](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance), GitLab matches you to the closest reference architecture size based on the number of users.
 
 {{< alert type="note" >}}
 
@@ -116,9 +114,11 @@ While the reference architectures serve as a foundation for GitLab Dedicated env
 
 {{< /alert >}}
 
+For more information, see the [Current Service Level Objective](https://handbook.gitlab.com/handbook/engineering/infrastructure/team/gitlab-dedicated/slas/#current-service-level-objective).
+
 ## Disaster recovery
 
-During [onboarding](../../administration/dedicated/create_instance/_index.md#step-2-create-your-gitlab-dedicated-instance),
+During [onboarding](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance),
 you specify a secondary AWS region for data storage and recovery. Regular backups of all GitLab Dedicated datastores (including databases and Git repositories) are taken, tested, and stored in your chosen secondary region.
 
 {{< alert type="note" >}}
@@ -128,3 +128,5 @@ Some secondary regions have [limited support](#secondary-regions-with-limited-su
 {{< /alert >}}
 
 You can also opt to store backup copies in a separate cloud region for increased redundancy.
+
+For more information, including Recovery Point Objective (RPO) and Recovery Time Objective (RTO) targets, see the [disaster recovery plan](https://handbook.gitlab.com/handbook/engineering/infrastructure/team/gitlab-dedicated/slas/#disaster-recovery-plan).

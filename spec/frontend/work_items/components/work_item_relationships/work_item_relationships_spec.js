@@ -1,6 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlAlert } from '@gitlab/ui';
+import { GlAlert, GlLoadingIcon } from '@gitlab/ui';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -52,7 +52,6 @@ describe('WorkItemRelationships', () => {
     workItemLinkedItemsHandler = workItemLinkedItemsSuccessHandler,
     removeLinkedWorkItemMutationHandler = removeLinkedWorkItemSuccessMutationHandler,
     canAdminWorkItemLink = true,
-    hasBlockedWorkItemsFeature = true,
   } = {}) => {
     const mockApollo = createMockApollo([
       [workItemLinkedItemsQuery, workItemLinkedItemsHandler],
@@ -67,7 +66,6 @@ describe('WorkItemRelationships', () => {
         workItemFullPath: 'gitlab-org/gitlab-test',
         canAdminWorkItemLink,
         workItemType,
-        hasBlockedWorkItemsFeature,
       },
       mocks: {
         $toast,
@@ -83,7 +81,7 @@ describe('WorkItemRelationships', () => {
     await waitForPromises();
   };
 
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
+  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findErrorMessage = () => wrapper.findComponent(GlAlert);
   const findEmptyRelatedMessageContainer = () => wrapper.findByTestId('crud-empty');
   const findLinkedItemsCountBadge = () => wrapper.findByTestId('linked-items-count-bage');
@@ -103,10 +101,10 @@ describe('WorkItemRelationships', () => {
     expect(workItemLinkedItemsSuccessHandler).toHaveBeenCalled();
   });
 
-  it('shows loader when query is not processed', () => {
+  it('shows loading icon when query is not processed', () => {
     createComponent();
 
-    expect(findCrudComponent().props('isLoading')).toBe(true);
+    expect(findLoadingIcon().exists()).toBe(true);
   });
 
   it('renders the component with defaults if no linked items exist', async () => {
@@ -119,32 +117,6 @@ describe('WorkItemRelationships', () => {
     expect(findAddButton().exists()).toBe(true);
     expect(findWorkItemRelationshipForm().exists()).toBe(false);
   });
-
-  it('does not render the component if there are no linked items and user does not have permission to admin work item link', async () => {
-    await createComponent({
-      workItemLinkedItemsHandler: jest.fn().mockResolvedValue(workItemEmptyLinkedItemsResponse),
-      canAdminWorkItemLink: false,
-    });
-
-    expect(wrapper.findByTestId('work-item-relationships').exists()).toBe(false);
-  });
-
-  it.each`
-    hasBlockedWorkItemsFeature | emptyStateMessage
-    ${true}                    | ${"Link items together to show that they're related or that one is blocking others."}
-    ${false}                   | ${"Link items together to show that they're related."}
-  `(
-    'renders the component with correct empty state message when hasBlockedWorkItemsFeature is $hasBlockedWorkItemsFeature',
-    async ({ hasBlockedWorkItemsFeature, emptyStateMessage }) => {
-      await createComponent({
-        workItemLinkedItemsHandler: jest.fn().mockResolvedValue(workItemEmptyLinkedItemsResponse),
-        hasBlockedWorkItemsFeature,
-      });
-
-      expect(findEmptyRelatedMessageContainer().exists()).toBe(true);
-      expect(findEmptyRelatedMessageContainer().text()).toBe(emptyStateMessage);
-    },
-  );
 
   it('renders blocking, blocked by and related to linked item lists with proper count', async () => {
     await createComponent();
@@ -176,7 +148,6 @@ describe('WorkItemRelationships', () => {
 
     await findAddButton().vm.$emit('click');
     expect(findWorkItemRelationshipForm().exists()).toBe(true);
-    expect(findWorkItemRelationshipForm().props('hasBlockedWorkItemsFeature')).toBe(true);
 
     await findWorkItemRelationshipForm().vm.$emit('cancel');
     expect(findWorkItemRelationshipForm().exists()).toBe(false);

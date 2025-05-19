@@ -35,7 +35,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_one :namespace_route }
     it { is_expected.to have_many :namespace_members }
     it { is_expected.to have_one :cluster_enabled_grant }
-    it { is_expected.to have_one :placeholder_user_detail }
     it { is_expected.to have_many(:work_items) }
     it { is_expected.to have_many(:work_items_dates_source) }
     it { is_expected.to have_many :achievements }
@@ -645,7 +644,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:archived).to(:namespace_settings).allow_nil }
     it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
     it { is_expected.to delegate_method(:deleted_at).to(:namespace_details) }
     it { is_expected.to delegate_method(:deleted_at=).to(:namespace_details).with_arguments(:args) }
@@ -653,10 +651,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked_by_ancestor?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked_by_application_setting?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:web_based_commit_signing_enabled).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -789,101 +783,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
 
-  describe 'archive and unarchive' do
-    let_it_be(:namespace) { create(:group) }
-
-    describe '#archive' do
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'archives the namespace' do
-          expect(namespace.archive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(true)
-        end
-      end
-
-      context 'when namespace is already archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
-
-        it 'returns false' do
-          expect(namespace.archive).to be false
-        end
-      end
-    end
-
-    describe '#unarchive' do
-      context 'when namespace is archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
-
-        it 'unarchives the namespace' do
-          expect(namespace.unarchive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(false)
-        end
-      end
-
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'returns false' do
-          expect(namespace.unarchive).to be false
-        end
-      end
-    end
-  end
-
-  describe '#self_or_ancestor_archived?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:grandparent) { create(:group) }
-    let(:parent) { create(:group, parent: grandparent) }
-    let(:namespace) { create(:group, parent: parent) }
-
-    where(:namespace_archived, :parent_archived, :grandparent_archived, :expected_result) do
-      true  | false | false | true
-      true  | false | true  | true
-      true  | true  | false | true
-      true  | true  | true  | true
-      false | true  | true  | true
-      false | true  | false | true
-      false | false | true  | true
-      false | false | false | false
-    end
-
-    with_them do
-      before do
-        namespace.namespace_settings.update!(archived: namespace_archived)
-        parent.namespace_settings.update!(archived: parent_archived)
-        grandparent.namespace_settings.update!(archived: grandparent_archived)
-      end
-
-      it 'returns the expected result' do
-        expect(namespace.self_or_ancestor_archived?).to eq(expected_result)
-      end
-    end
-
-    context 'when group has no parent' do
-      let_it_be(:root) { create(:group) }
-
-      it 'returns true when archived' do
-        root.namespace_settings.update!(archived: true)
-        expect(root.self_or_ancestor_archived?).to eq(true)
-      end
-
-      it 'returns false when not archived' do
-        root.namespace_settings.update!(archived: false)
-        expect(root.self_or_ancestor_archived?).to eq(false)
-      end
-    end
-  end
-
   describe '#traversal_ids' do
     let(:namespace) { build(:group) }
 
@@ -956,15 +855,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(group.traversal_ids).to be_empty
         end
       end
-    end
-  end
-
-  describe '#traversal_ids_as_sql' do
-    let!(:parent_namespace) { create(:group) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    it 'returns concatenated list of traversal IDs' do
-      expect(namespace.traversal_ids_as_sql).to eq("#{parent_namespace.id},#{namespace.id}")
     end
   end
 
@@ -1042,26 +932,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it 'calls schedule_sync_event_worker on the updated namespace' do
       expect(namespace1).to receive(:schedule_sync_event_worker)
       namespace1.update!(parent: namespace2)
-    end
-  end
-
-  describe 'traversal_path' do
-    it 'formats the traversal ids with slashes' do
-      expect(namespace.traversal_path).to eq("#{namespace.id}/")
-    end
-
-    context 'for subgroup' do
-      let(:subgroup) { Group.new(traversal_ids: [1, 2, 3], organization_id: 1111) }
-
-      it 'formats the traversal ids with slashes' do
-        expect(subgroup.traversal_path).to eq("1/2/3/")
-      end
-
-      context 'when with_organization option is enabled' do
-        it 'prepends the organization id' do
-          expect(subgroup.traversal_path(with_organization: true)).to eq("1111/1/2/3/")
-        end
-      end
     end
   end
 
@@ -2747,71 +2617,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
   describe '#uploads_sharding_key' do
     it 'returns organization_id' do
-      namespace = build_stubbed(:namespace)
+      organization = build_stubbed(:organization)
+      namespace = build_stubbed(:namespace, organization: organization)
 
-      expect(namespace.uploads_sharding_key).to eq(namespace_id: namespace.id)
-    end
-  end
-
-  describe '#pages_access_control_trie' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:child_namespace) { create(:group, parent: namespace) }
-    let!(:unrelated_namespace) { create(:group) }
-
-    it 'returns a TrieNode containing the descendants' do
-      expect(namespace.pages_access_control_trie.covered?(child_namespace.traversal_ids)).to be(true)
-      expect(namespace.pages_access_control_trie.covered?(unrelated_namespace.traversal_ids)).to be(false)
-    end
-  end
-
-  describe '#pages_access_control_forced_by_self_or_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_self_or_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(true) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
-    end
-  end
-
-  describe '#pages_access_control_forced_by_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(false) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
+      expect(namespace.uploads_sharding_key).to eq(organization_id: organization.id)
     end
   end
 end

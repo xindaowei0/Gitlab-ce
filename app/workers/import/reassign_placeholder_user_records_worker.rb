@@ -13,6 +13,8 @@ module Import
     deduplicate :until_executed
     sidekiq_options retry: 5, dead: false
     sidekiq_options max_retries_after_interruption: 20
+
+    # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
     concurrency_limit -> { 4 }
 
     sidekiq_retries_exhausted do |msg, exception|
@@ -29,8 +31,7 @@ module Import
         return self.class.perform_in(BACKOFF_PERIOD, import_source_user.id, params)
       end
 
-      Import::DeletePlaceholderUserWorker.perform_async(import_source_user.placeholder_user_id,
-        type: 'placeholder_user')
+      Import::DeletePlaceholderUserWorker.perform_async(import_source_user.id)
     end
 
     def perform_failure(exception, import_source_user_id)

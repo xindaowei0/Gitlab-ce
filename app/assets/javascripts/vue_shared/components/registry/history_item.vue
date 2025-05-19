@@ -26,7 +26,7 @@ export default {
     </div>
     <div class="timeline-content">
       <div class="note-header">
-        <div class="note-header-info gl-mt-1">
+        <div class="note-header-info">
           <slot></slot>
         </div>
       </div>

@@ -11,7 +11,6 @@ import { initTokenAccess } from '~/token_access';
 import { initCiSecureFiles } from '~/ci_secure_files';
 import initDeployTokens from '~/deploy_tokens';
 import { initProjectRunnersRegistrationDropdown } from '~/ci/runner/project_runners/register';
-import { initProjectRunnersSettings } from '~/ci/runner/project_runners_settings/index';
 import { initGeneralPipelinesOptions } from '~/ci_settings_general_pipeline';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 
@@ -44,6 +43,5 @@ initRefSwitcherBadges();
 initTokenAccess();
 initCiSecureFiles();
 initGeneralPipelinesOptions();
-initProjectRunnersSettings();
 
 renderGFM(document.getElementById('js-shared-runners-markdown'));
