@@ -44,7 +44,7 @@ Here, you'll create a project for a Hugo website.
 
 To create a project:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **Create project/repository**.
 1. Select **Create from template**.
 1. Select the **Pages/Hugo** template.
 1. In the **Project name** text box, enter a name (for example `My website`).

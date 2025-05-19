@@ -152,7 +152,7 @@ a lot of user accounts to have public email addresses, see
 On the destination GitLab instance, create the group you want to import to and connect the source GitLab instance:
 
 1. Create either:
-   - A new group. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. Then select **Import group**.
+   - A new group. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **Create group**. Then select **Import group**.
    - A new subgroup. On existing group's page, either:
      - Select **New subgroup**.
      - On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New subgroup**. Then select the **import an existing group** link.
@@ -224,7 +224,7 @@ You can view all groups migrated by you by direct transfer listed on the group i
 To view group import history:
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **Create group**.
 1. Select **Import group**.
 1. In the upper-right corner, select **View import history**.
 1. If there are any errors for a particular import, select **Show errors** to see their details.

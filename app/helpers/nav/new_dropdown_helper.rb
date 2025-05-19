@@ -30,7 +30,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'new_project',
-            title: _('New project/repository'),
+            title: _('Create project/repository'),
             href: new_project_path(namespace_id: group.id),
             data: {
               track_action: 'click_link_new_project_group',
@@ -45,7 +45,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'new_subgroup',
-            title: _('New subgroup'),
+            title: _('Create subgroup'),
             href: new_group_path(parent_id: group.id, anchor: 'create-group-pane'),
             data: {
               track_action: 'click_link_new_subgroup',
@@ -60,7 +60,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'new_group_work_item',
-            title: _('New work item'),
+            title: _('Create work item'),
             component: 'create_new_group_work_item_modal',
             data: {
               track_action: 'click_link_new_group_work_item',
@@ -93,7 +93,7 @@ module Nav
           menu_items.push(
             ::Gitlab::Nav::TopNavMenuItem.build(
               id: 'new_work_item',
-              title: _('New work item'),
+              title: _('Create work item'),
               component: 'create_new_work_item_modal',
               data: {
                 track_action: 'click_link_new_work_item',
@@ -107,7 +107,7 @@ module Nav
           menu_items.push(
             ::Gitlab::Nav::TopNavMenuItem.build(
               id: 'new_issue',
-              title: _('New issue'),
+              title: _('Create issue'),
               href: new_project_issue_path(project),
               data: {
                 track_action: 'click_link_new_issue',
@@ -124,7 +124,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'new_mr',
-            title: _('New merge request'),
+            title: _('Create merge request'),
             href: project_new_merge_request_path(merge_project),
             data: {
               track_action: 'click_link_new_mr',
@@ -139,7 +139,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'new_snippet',
-            title: _('New snippet'),
+            title: _('Create snippet'),
             href: new_project_snippet_path(project),
             data: {
               track_action: 'click_link_new_snippet_project',
@@ -167,7 +167,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'general_new_project',
-            title: _('New project/repository'),
+            title: _('Create project/repository'),
             href: new_project_path,
             data: {
               track_action: 'click_link_new_project',
@@ -183,7 +183,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'general_new_group',
-            title: _('New group'),
+            title: _('Create group'),
             href: new_group_path,
             data: {
               track_action: 'click_link_new_group',
@@ -201,7 +201,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'general_new_organization',
-            title: s_('Organization|New organization'),
+            title: s_('Organization|Create organization'),
             href: new_organization_path,
             data: {
               track_action: 'click_link_new_organization_parent',
@@ -217,7 +217,7 @@ module Nav
         menu_items.push(
           ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'general_new_snippet',
-            title: _('New snippet'),
+            title: _('Create snippet'),
             href: new_snippet_path,
             data: {
               track_action: 'click_link_new_snippet_parent',

@@ -3,15 +3,15 @@ export const COMMANDS = [
     name: 'Global',
     items: [
       {
-        text: 'New project/repository',
+        text: 'Create project/repository',
         href: '/projects/new',
       },
       {
-        text: 'New group',
+        text: 'Create group',
         href: '/groups/new',
       },
       {
-        text: 'New snippet',
+        text: 'Create snippet',
         href: '/-/snippets/new',
       },
       {

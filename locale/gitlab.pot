@@ -18620,6 +18620,9 @@ msgstr ""
 msgid "Create project label"
 msgstr ""
 
+msgid "Create project/repository"
+msgstr ""
+
 msgid "Create release"
 msgstr ""
 
@@ -18630,6 +18633,9 @@ msgid "Create service account"
 msgstr ""
 
 msgid "Create snippet"
+msgstr ""
+
+msgid "Create subgroup"
 msgstr ""
 
 msgid "Create testing scenarios by defining project conditions in your development platform."
@@ -18645,6 +18651,9 @@ msgid "Create wildcard"
 msgstr ""
 
 msgid "Create wildcard: %{searchTerm}"
+msgstr ""
+
+msgid "Create work item"
 msgstr ""
 
 msgid "Create your first page"
@@ -40381,9 +40390,6 @@ msgstr ""
 msgid "New project pages"
 msgstr ""
 
-msgid "New project/repository"
-msgstr ""
-
 msgid "New public deploy key"
 msgstr ""
 
@@ -40418,9 +40424,6 @@ msgid "New topic"
 msgstr ""
 
 msgid "New users set to external"
-msgstr ""
-
-msgid "New work item"
 msgstr ""
 
 msgid "New! Suggest changes directly"
@@ -54782,6 +54785,9 @@ msgid "SecurityInventory|IaC"
 msgstr ""
 
 msgid "SecurityInventory|Infrastructure as code scanning (IaC)"
+msgstr ""
+
+msgid "SecurityInventory|Load more"
 msgstr ""
 
 msgid "SecurityInventory|Manage security configuration"
