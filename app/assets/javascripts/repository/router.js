@@ -97,7 +97,7 @@ export default function createRouter(base, baseRef, fullName) {
       ),
     );
 
-    setTitle(normalizedPath, baseRef, fullName);
+    setTitle(path, baseRef, fullName);
   });
 
   return router;
