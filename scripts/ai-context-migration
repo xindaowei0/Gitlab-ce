@@ -1,0 +1,113 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Generate an AI Context migration file and spec with the current timestamp.
+
+require 'fileutils'
+require 'readline'
+require 'active_support'
+require 'active_support/core_ext/string'
+
+class AIContextMigrationCreator
+  attr_reader :options
+
+  Options = Struct.new(
+    :name,
+    :milestone,
+    :feature_category
+  )
+
+  def initialize
+    @options = Options.new
+  end
+
+  def execute
+    options.name = read_name
+    options.milestone = read_milestone
+    options.feature_category = read_feature_category
+
+    $stdout.puts "\e[32mcreated\e[0m #{file_path}"
+    $stdout.puts "\e[32mcreated\e[0m #{spec_file_path}"
+
+    write
+  end
+
+  private
+
+  def read_name
+    read_variable('name', 'Name of the migration in CamelCase').camelize
+  end
+
+  def read_milestone
+    read_variable('milestone', 'Milestone').camelize
+  end
+
+  def read_feature_category
+    read_variable('feature_category', 'The feature category, like: `code_suggestions`')
+  end
+
+  def read_variable(name, description)
+    $stdout.puts "\n>> #{description}:"
+
+    loop do
+      variable = Readline.readline('?> ', false)&.strip
+      return variable unless variable.empty?
+
+      warn "Error: #{name} is required."
+    end
+  end
+
+  def write
+    FileUtils.mkdir_p(File.dirname(file_path))
+    File.write(file_path, file_contents)
+
+    FileUtils.mkdir_p(File.dirname(spec_file_path))
+    File.write(spec_file_path, spec_contents)
+  end
+
+  def timestamp
+    @timestamp ||= Time.now.strftime('%Y%m%d%H%M%S')
+  end
+
+  def file_name
+    @file_name ||= "#{timestamp}_#{options.name.dup.underscore}"
+  end
+
+  def file_path
+    "ee/db/active_context/migrate/#{file_name}.rb"
+  end
+
+  def spec_file_path
+    "ee/spec/db/active_context/migrate/#{file_name}_spec.rb"
+  end
+
+  def file_contents
+    "# frozen_string_literal: true
+
+class #{options.name} < ActiveContext::Migration[1.0]
+  milestone '#{options.milestone}'
+
+  def migrate!
+    # TODO: Implement migration logic
+  end
+end
+"
+  end
+
+  def spec_contents
+    "# frozen_string_literal: true
+
+require 'spec_helper'
+require File.expand_path('#{file_path}')
+
+RSpec.describe #{options.name}, feature_category: :#{options.feature_category.parameterize.underscore} do
+  let(:version) { #{timestamp} }
+  let(:migration) { ::ActiveContext::Migration::Dictionary.instance.find_by_version(version) }
+
+  subject(:migrate) { migration.new.migrate! }
+end
+"
+  end
+end
+
+AIContextMigrationCreator.new.execute if $PROGRAM_NAME == __FILE__
