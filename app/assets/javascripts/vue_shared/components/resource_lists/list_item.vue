@@ -2,6 +2,7 @@
 import { GlAvatarLabeled, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 
 import { __ } from '~/locale';
+import { joinPaths } from '~/lib/utils/url_utility';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
@@ -35,7 +36,7 @@ export default {
       type: Object,
       required: true,
       validator(resource) {
-        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'webUrl'];
+        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'fullPath'];
 
         return requiredKeys.every((key) => Object.prototype.hasOwnProperty.call(resource, key));
       },
@@ -92,6 +93,9 @@ export default {
         (Object.keys(this.actions).length && this.resource.availableActions?.length)
       );
     },
+    relativeResourceUrl() {
+      return joinPaths(gon.relative_url_root || '/', this.resource.fullPath);
+    },
   },
 };
 </script>
@@ -110,7 +114,7 @@ export default {
             :entity-id="resource.id"
             :entity-name="resource.avatarLabel"
             :label="resource.avatarLabel"
-            :label-link="resource.webUrl"
+            :label-link="relativeResourceUrl"
             :src="resource.avatarUrl"
             shape="rect"
             :size="32"
