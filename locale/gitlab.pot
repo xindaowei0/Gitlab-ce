@@ -28360,6 +28360,9 @@ msgstr ""
 msgid "GitLabPages|Domains"
 msgstr ""
 
+msgid "GitLabPages|Domains & settings"
+msgstr ""
+
 msgid "GitLabPages|Don’t enforce a primary domain"
 msgstr ""
 
@@ -39464,6 +39467,9 @@ msgid "Model experiments"
 msgstr ""
 
 msgid "Model registry"
+msgstr ""
+
+msgid "Model selection is only available for top-level namespaces."
 msgstr ""
 
 msgid "Model version not found"
