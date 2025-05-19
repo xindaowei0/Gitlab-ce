@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Sharing projects and groups
-description: Invitations, group inheritance, and project visibility.
 ---
 
 {{< details >}}
@@ -40,15 +39,10 @@ The following table provides an overview of the group members that get access to
 
 | Group member source                                                 | Access to shared project |
 |---------------------------------------------------------------------|--------------------------|
-| Direct member of the group that is invited                           | {{< icon name="check-circle" >}} Yes   |
-| Inherited member of the group that is invited                        | {{< icon name="check-circle" >}} Yes   |
-| Shared member of the group that is invited <sup>1</sup>              | {{< icon name="dotted-circle" >}} Yes  |
-| Direct member of a subgroup, but not of the group that is invited    | {{< icon name="dotted-circle" >}} No   |
-| Inherited member of a subgroup, but not of the group that is invited | {{< icon name="dotted-circle" >}} No   |
-
-**Footnotes**:
-
-1. GitLab supports extending project access to shared group members, but this approach is not recommended. [Epic 122](https://gitlab.com/groups/gitlab-org/-/epics/122) proposes changing this behavior and transitioning to a teams model for sharing groups.
+| Direct member of the group that is shared                           | {{< icon name="check-circle" >}} Yes   |
+| Inherited member of the group that is shared                        | {{< icon name="check-circle" >}} Yes   |
+| Direct member of a subgroup, but not of the group that is shared    | {{< icon name="dotted-circle" >}} No   |
+| Inherited member of a subgroup, but not of the group that is shared | {{< icon name="dotted-circle" >}} No   |
 
 The [visibility level](../../public_access.md) of the group you're inviting must be at least as restrictive as that of the project.
 For example, you can invite:
@@ -71,14 +65,15 @@ When you invite a group to a project, the following members get access to the pr
 - Inherited group members.
 - Members of other [groups that are shared](sharing_projects_groups.md#invite-a-group-to-a-group) with the invited group.
 
-Each member's access depends on:
+Each member's access is based on the:
 
-- Their role in the group.
-- The maximum role you choose when you invite the group.
+- Role they're assigned in the group.
+- Maximum role you choose when you invite the group.
 
-Invited members keep the lower of these two roles. For example, if a member has the Guest
-role in their group, and you add their group to a project with a maximum role of Maintainer,
-they keep the Guest role in the project.
+If a group member has a role for the group with fewer permissions than the maximum project role,
+the member keeps the permissions of their group role.
+For example, if you add a member with the Guest role to a project with a maximum role of Maintainer,
+the member has only the permissions of the Guest role for the project.
 
 In addition:
 
@@ -128,7 +123,7 @@ For a project that was created by `Group 1`:
 
 Prerequisites:
 
-- You must have at least the Maintainer role.
+- You must have the Maintainer or Owner role.
 - Sharing the project with other groups must not be prevented.
 - You must be a member of the invited group or subgroup.
 
@@ -138,11 +133,7 @@ To invite a group to a project:
 1. Select **Manage > Members**.
 1. Select **Invite a group**.
 1. In the **Select a group to invite** list, select the group you want to invite.
-1. From the **Select maximum role** list, select the [role](../../permissions.md) the invited group's members can have in the project. Invited members receive the lower of:
-   - The maximum role you select
-   - Their existing role in the group
-
-   Invited group members cannot have a higher role in the project than they have in the group. For more information, see [member access and roles](#member-access-and-roles).
+1. From the **Select maximum role** list, select the highest [role](../../permissions.md) the invited group's members can have in the project. Group members with a higher role are limited to this role, while members with a lower role keep their existing role.
 1. Optional. Select an **Access expiration date**.
    From that date onward, the invited group can no longer access the project.
 1. Select **Invite**.
@@ -234,27 +225,26 @@ When you want another group's members to have access to your group,
 you can invite the [group](../../group/_index.md) to your group.
 The group's direct members get access to the group, which becomes a **shared group**.
 
-Only direct members of the invited group get access to the shared group, not inherited, shared or subgroup members. To grant subgroup members access, invite the subgroup directly.
+Only direct members of the invited group get access to the shared group, not inherited or subgroup members. To grant subgroup members access, invite the subgroup directly.
 
 The following table provides an overview of the group members that get access to a shared group:
 
 | Group member source                                          | Access to shared group |
 |--------------------------------------------------------------|------------------------|
-| Direct member of the group that is invited                   | {{< icon name="check-circle" >}} Yes    |
+| Direct member of the group that is invited                   | {{< icon name="check-circle" >}} Yes   |
 | Inherited member of the group that is invited                | {{< icon name="dotted-circle" >}} No    |
-| Shared member of the group that is invited                   | {{< icon name="dotted-circle" >}} No    |
-| Member of a subgroup, but not of the group that is invited   | {{< icon name="dotted-circle" >}} No    |
+| Member of a subgroup, but not of the group that is invited    | {{< icon name="dotted-circle" >}} No    |
 
 ### Member access and roles
 
-Each member's access depends on:
+Each member's access is based on the:
 
-- Their role in the invited group.
-- The maximum role you choose when you invite the group.
+- Role they're assigned in the invited group.
+- Maximum role you choose when you invite the group.
 
-Invited members keep the lower of these two roles. For example, if a member has the Guest
-role in their group, and you invite their group to another group with a maximum role of Maintainer,
-they keep the Guest role in the new group.
+If a group member has a role for the invited group with fewer permissions than the maximum role for your group,
+the member keeps the permissions of their invited group role.
+The least access is granted between the access in the invited group and the access in the inviting group.
 
 After you invite a group to your group:
 
@@ -307,11 +297,6 @@ To invite a group to your group:
 1. Select **Manage > Members**.
 1. Select **Invite a group**.
 1. In the **Select a group to invite** list, select the group you want to invite.
-1. From the **Select maximum role** list, select the [role](../../permissions.md) the invited group's members can have in the group. Invited members receive the lower of:
-   - The maximum role you select
-   - Their existing role in the invited group
-
-   Invited members cannot have a higher role than they have in the invited group. For more information, see [member access and roles](#member-access-and-roles-1).
 1. Select the highest [role](../../permissions.md) or [custom role](../../custom_roles/_index.md#assign-a-custom-role-to-an-invited-group) for users in the group.
 1. Optional. Select an **Access expiration date**.
    From that date onward, the invited group can no longer access the group.

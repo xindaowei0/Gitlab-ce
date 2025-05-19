@@ -62,7 +62,7 @@
     }
 
     &:first-child {
-      @apply gl-border-t;
+      border-top: 1px solid $gray-100;
     }
   }
 

@@ -16,29 +16,20 @@ module VsCode
         # machines.
         return ServiceResponse.success(payload: DEFAULT_MACHINE) if params[:setting_type] == 'machines'
 
-        settings = VsCodeSetting.by_user(current_user)
+        setting = VsCodeSetting.by_user(current_user)
         additional_params = { uuid: SecureRandom.uuid }
 
         if params[:setting_type] == EXTENSIONS
-          settings = settings.by_setting_types([EXTENSIONS], settings_context_hash)
+          setting = setting.by_setting_types([EXTENSIONS], settings_context_hash).first
           additional_params[:settings_context_hash] = settings_context_hash
         else
-          settings = settings.by_setting_types([params[:setting_type]])
+          setting = setting.by_setting_types([params[:setting_type]]).first
         end
 
-        ApplicationRecord.transaction do
-          remove_duplicate_settings(settings: settings)
-          create_or_update(setting: settings.first, additional_params: additional_params)
-        end
+        create_or_update(setting: setting, additional_params: additional_params)
       end
 
       private
-
-      def remove_duplicate_settings(settings:)
-        return unless settings && settings.length > 1
-
-        settings[1...].each(&:destroy)
-      end
 
       def create_or_update(setting:, additional_params: {})
         if setting.nil?

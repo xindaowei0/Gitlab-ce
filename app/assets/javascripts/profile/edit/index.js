@@ -3,7 +3,7 @@ import { parseBoolean } from '~/lib/utils/common_utils';
 import ProfileEditApp from './components/profile_edit_app.vue';
 
 export const initProfileEdit = () => {
-  const mountEl = document.querySelector('.js-user-profile-edit');
+  const mountEl = document.querySelector('.js-user-profile');
 
   if (!mountEl) return false;
 
@@ -17,18 +17,6 @@ export const initProfileEdit = () => {
     currentClearStatusAfter,
     timezones,
     userTimezone,
-    userId,
-    name,
-    pronouns,
-    pronunciation,
-    websiteUrl,
-    location,
-    jobTitle,
-    organization,
-    bio,
-    privateProfile,
-    includePrivateContributions,
-    achievementsEnabled,
     ...provides
   } = mountEl.dataset;
 
@@ -37,17 +25,6 @@ export const initProfileEdit = () => {
     name: 'ProfileEditRoot',
     provide: {
       ...provides,
-      name,
-      pronouns,
-      pronunciation,
-      websiteUrl,
-      location,
-      jobTitle,
-      organization,
-      bio,
-      privateProfile: parseBoolean(privateProfile),
-      includePrivateContributions: parseBoolean(includePrivateContributions),
-      achievementsEnabled: parseBoolean(achievementsEnabled),
       currentEmoji,
       currentMessage,
       currentAvailability,
@@ -58,20 +35,6 @@ export const initProfileEdit = () => {
       gravatarLink: JSON.parse(provides.gravatarLink),
       timezones: JSON.parse(timezones),
       userTimezone,
-      userMainSettings: {
-        id: provides.id,
-        name,
-        pronouns,
-        pronunciation,
-        websiteUrl,
-        location,
-        jobTitle,
-        organization,
-        bio,
-        privateProfile,
-        includePrivateContributions,
-        achievementsEnabled,
-      },
     },
     render(createElement) {
       return createElement(ProfileEditApp, {

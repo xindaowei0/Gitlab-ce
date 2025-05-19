@@ -31,6 +31,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   it { is_expected.to belong_to(:runner) }
+  it { is_expected.to belong_to(:trigger_request) }
   it { is_expected.to belong_to(:erased_by) }
   it { is_expected.to belong_to(:pipeline).inverse_of(:builds) }
   it { is_expected.to belong_to(:execution_config).class_name('Ci::BuildExecutionConfig').inverse_of(:builds) }
@@ -69,6 +70,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   it { is_expected.to respond_to(:has_trace?) }
   it { is_expected.to respond_to(:trace) }
+  it { is_expected.to respond_to(:set_cancel_gracefully) }
   it { is_expected.to respond_to(:cancel_gracefully?) }
 
   it { is_expected.to delegate_method(:merge_request?).to(:pipeline) }
@@ -171,18 +173,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           )
       end
     end
-
-    describe 'job status update subscription trigger' do
-      %w[cancel! drop! run! skip! success!].each do |action|
-        context "when build receives #{action} event" do
-          it 'triggers GraphQL subscription ciJobStatusUpdated' do
-            expect(GraphqlTriggers).to receive(:ci_job_status_updated).with(build)
-
-            build.public_send(action)
-          end
-        end
-      end
-    end
   end
 
   describe 'status' do
@@ -208,6 +198,32 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   it_behaves_like 'a triggerable processable', :ci_build
+
+  describe '.ref_protected' do
+    subject { described_class.ref_protected }
+
+    context 'when protected is true' do
+      let!(:job) { create(:ci_build, :protected, pipeline: pipeline) }
+
+      it { is_expected.to include(job) }
+    end
+
+    context 'when protected is false' do
+      let!(:job) { create(:ci_build, pipeline: pipeline) }
+
+      it { is_expected.not_to include(job) }
+    end
+
+    context 'when protected is nil' do
+      let!(:job) { create(:ci_build, pipeline: pipeline) }
+
+      before do
+        job.update_attribute(:protected, nil)
+      end
+
+      it { is_expected.not_to include(job) }
+    end
+  end
 
   describe '.with_downloadable_artifacts' do
     subject { described_class.with_downloadable_artifacts }
@@ -312,10 +328,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '.with_live_trace' do
     subject { described_class.with_live_trace }
 
-    before do
-      stub_application_setting(ci_job_live_trace_enabled: true)
-    end
-
     context 'when build has live trace' do
       let!(:build) { create(:ci_build, :success, :trace_live, pipeline: pipeline) }
 
@@ -335,10 +347,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe '.with_stale_live_trace' do
     subject { described_class.with_stale_live_trace }
-
-    before do
-      stub_application_setting(ci_job_live_trace_enabled: true)
-    end
 
     context 'when build has a stale live trace' do
       let!(:build) { create(:ci_build, :success, :trace_live, finished_at: 1.day.ago, pipeline: pipeline) }
@@ -3636,9 +3644,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
         build.metadata.update!(id_tokens: {
-          'ID_TOKEN_1' => { aud: 'developers' },
-          'ID_TOKEN_2' => { aud: 'maintainers' }
-        })
+                                 'ID_TOKEN_1' => { aud: 'developers' },
+                                 'ID_TOKEN_2' => { aud: 'maintainers' }
+                               })
         build.runner = build_stubbed(:ci_runner)
       end
 
@@ -3684,10 +3692,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
         build.metadata.update!(id_tokens: {
-          'ID_TOKEN_1' => { aud: '$CI_SERVER_URL' },
-          'ID_TOKEN_2' => { aud: 'https://$CI_SERVER_HOST' },
-          'ID_TOKEN_3' => { aud: ['developers', '$CI_SERVER_URL', 'https://$CI_SERVER_HOST'] }
-        })
+                                 'ID_TOKEN_1' => { aud: '$CI_SERVER_URL' },
+                                 'ID_TOKEN_2' => { aud: 'https://$CI_SERVER_HOST' },
+                                 'ID_TOKEN_3' => { aud: ['developers', '$CI_SERVER_URL', 'https://$CI_SERVER_HOST'] }
+                               })
         build.runner = build_stubbed(:ci_runner)
       end
 
@@ -3726,9 +3734,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
         build.metadata.update!(id_tokens: {
-          'ID_TOKEN_1' => { aud: '$ENVIRONMENT_SCOPED_VAR' },
-          'ID_TOKEN_2' => { aud: ['$CI_ENVIRONMENT_NAME', '$ENVIRONMENT_SCOPED_VAR'] }
-        })
+                                 'ID_TOKEN_1' => { aud: '$ENVIRONMENT_SCOPED_VAR' },
+                                 'ID_TOKEN_2' => { aud: ['$CI_ENVIRONMENT_NAME', '$ENVIRONMENT_SCOPED_VAR'] }
+                               })
         build.runner = build_stubbed(:ci_runner)
       end
 
@@ -5787,7 +5795,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     context 'when the builds runner supports canceling' do
       include_context 'when canceling support'
 
-      specify { expect(job.supports_canceling?).to be true }
+      it 'returns true' do
+        expect(job.supports_canceling?).to be true
+      end
     end
   end
 
@@ -5796,36 +5806,38 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when the builds runner supports canceling' do
       include_context 'when canceling support'
-
-      specify { expect(job.supports_force_cancel?).to be true }
+      it 'returns true' do
+        expect(job.supports_force_cancel?).to be true
+      end
     end
   end
 
-  describe 'loose foreign keys' do
-    it_behaves_like 'it has loose foreign keys' do
-      let(:factory_name) { :ci_build }
+  describe '#runtime_runner_features' do
+    subject do
+      build.save!
+      build.reload.cancel_gracefully?
     end
 
-    context 'with loose foreign key on users.id' do
-      it_behaves_like 'cleanup by a loose foreign key' do
-        let!(:model) { create(:ci_build, user: create(:user), pipeline: pipeline) }
-        let!(:parent) { model.user }
-      end
+    let(:build) { create(:ci_build, pipeline: pipeline) }
+
+    it 'cannot cancel gracefully' do
+      expect(subject).to be false
     end
 
-    context 'with loose foreign key on projects.id' do
-      it_behaves_like 'cleanup by a loose foreign key' do
-        let!(:model) { create(:ci_build, pipeline: pipeline) }
-        let!(:parent) { model.project }
-      end
-    end
+    it 'can cancel gracefully' do
+      build.set_cancel_gracefully
 
-    context 'with loose foreign key on ci_runners.id' do
-      it_behaves_like 'cleanup by a loose foreign key' do
-        let!(:model) { create(:ci_build, runner: create(:ci_runner), pipeline: pipeline) }
-        let!(:parent) { model.runner }
-      end
+      expect(subject).to be true
     end
+  end
+
+  it_behaves_like 'it has loose foreign keys' do
+    let(:factory_name) { :ci_build }
+  end
+
+  it_behaves_like 'cleanup by a loose foreign key' do
+    let!(:model) { create(:ci_build, user: create(:user), pipeline: pipeline) }
+    let!(:parent) { model.user }
   end
 
   describe '#clone' do
@@ -6206,6 +6218,23 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     with_them do
       it { is_expected.to eq(expected_token) }
+    end
+  end
+
+  describe '#valid_token?' do
+    subject { build.valid_token?(token) }
+
+    let_it_be(:build) { create(:ci_build, :running) }
+    let(:token) { build.token }
+
+    it { is_expected.to be(true) }
+
+    context 'when the token is a database token' do
+      before do
+        stub_feature_flags(ci_job_token_jwt: false)
+      end
+
+      it { is_expected.to be(true) }
     end
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class DropCiRunnerMachinesArchived < Gitlab::Database::Migration[2.3]
+class DropCiRunnerMachinesArchived < Gitlab::Database::Migration[2.2]
   include Gitlab::Database::PartitioningMigrationHelpers::IndexHelpers
   include Gitlab::Database::PartitioningMigrationHelpers::TableManagementHelpers
 

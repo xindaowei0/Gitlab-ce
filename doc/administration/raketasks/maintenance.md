@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Maintenance Rake tasks
 ---
@@ -360,7 +360,7 @@ database: gitlabhq_production
 ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Run incomplete database migrations
 
@@ -383,21 +383,20 @@ status in the output of the `sudo gitlab-rake db:migrate:status` command.
    ```
 
 Starting with GitLab 17.1, migrations are executed in an
-order that conforms to the GitLab release cadence.
+[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Rebuild database indexes
 
-{{< history >}}
+{{< details >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/42705) in GitLab 13.5 [with a flag](../../administration/feature_flags.md) named `database_reindexing`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/3989) in GitLab 13.9.
-- [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188548) in GitLab 18.0.
+- Status: Experiment
 
-{{< /history >}}
+{{< /details >}}
 
 {{< alert type="warning" >}}
 
-Use with caution when running in a production environment, and run during off-peak times.
+This feature is experimental, and isn't enabled by default. Use caution when
+running in a production environment, and run during off-peak times.
 
 {{< /alert >}}
 
@@ -410,77 +409,26 @@ should be below 30%.
 Prerequisites:
 
 - This feature requires PostgreSQL 12 or later.
-- These index types are **not supported**: expression indexes and indexes used for constraint exclusion.
+- These index types are not supported: expression indexes, partitioned indexes,
+  and indexes used for constraint exclusion.
 
-### Run reindexing
+To manually rebuild a database index:
 
-The following task rebuilds only the two indexes in each database with the highest bloat. To rebuild more than two indexes, run the task again until all desired indexes have been rebuilt.
+1. Optional. To send annotations to a Grafana (4.6 or later) endpoint, enable annotations
+   with these custom environment variables (see [setting custom environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html)):
 
-1. Run the reindexing task:
+   1. `GRAFANA_API_URL`: The base URL for Grafana, such as `http://some-host:3000`.
+   1. `GRAFANA_API_KEY`: A Grafana API key with at least `Editor role`.
+
+1. Run the Rake task to rebuild the two indexes with the highest estimated bloat:
 
    ```shell
    sudo gitlab-rake gitlab:db:reindex
    ```
 
-1. Check [application_json.log](../../administration/logs/_index.md#application_jsonlog) to verify execution or to troubleshoot.
-
-### Customize reindexing settings
-
-For smaller instances or to adjust reindexing behavior, you can modify these settings using the Rails console:
-
-```shell
-sudo gitlab-rails console
-```
-
-Then customize the configuration:
-
-```ruby
-# Lower minimum index size to 100 MB (default is 1 GB)
-Gitlab::Database::Reindexing.minimum_index_size!(100.megabytes)
-
-# Change minimum bloat threshold to 30% (default is 20%, there is no benefit from setting it lower)
-Gitlab::Database::Reindexing.minimum_relative_bloat_size!(0.3)
-```
-
-### Automated reindexing
-
-For larger instances with significant database size, automate database reindexing by scheduling it to run during periods of low activity.
-
-#### Schedule with crontab
-
-For packaged GitLab installations, use crontab:
-
-1. Edit the crontab:
-
-   ```shell
-   sudo crontab -e
-   ```
-
-1. Add an entry based on your preferred schedule:
-
-   1. Option 1: Run daily during quiet periods
-
-   ```shell
-   # Run database reindexing every day at 21:12
-   # The log will be rotated by the packaged logrotate daemon
-   12 21 * * * /opt/gitlab/bin/gitlab-rake gitlab:db:reindex >> /var/log/gitlab/gitlab-rails/cron_reindex.log 2>&1
-   ```
-
-   1. Option 2: Run on weekends only
-
-   ```shell
-   # Run database reindexing at 01:00 AM on weekends
-   0 1 * * 0,6 /opt/gitlab/bin/gitlab-rake gitlab:db:reindex >> /var/log/gitlab/gitlab-rails/cron_reindex.log 2>&1
-   ```
-
-   1. Option 3: Run frequently during low-traffic hours
-
-   ```shell
-   # Run database reindexing every 3 hours during night hours (22:00-07:00)
-   0 22,1,4,7 * * * /opt/gitlab/bin/gitlab-rake gitlab:db:reindex >> /var/log/gitlab/gitlab-rails/cron_reindex.log 2>&1
-   ```
-
-For Kubernetes deployments, you can create a similar schedule using the CronJob resource to run the reindexing task.
+1. The reindexing task (`gitlab:db:reindex`) rebuilds only the two indexes in each database
+   with the highest bloat. To rebuild more than two indexes, run the task again
+   until all desired indexes have been rebuilt.
 
 ### Notes
 
@@ -492,8 +440,6 @@ For Kubernetes deployments, you can create a similar schedule using the CronJob 
   task cleans up the temporary indexes.
 - The time it takes for database index rebuilding to complete depends on the size
   of the target database. It can take between several hours and several days.
-- The task uses Redis locks, it's safe to schedule it to run frequently.
-  It's a no-op if another reindexing task is already running.
 
 ## Dump the database schema
 
@@ -531,123 +477,6 @@ You should not use the task for routine checks as database inconsistencies might
 gitlab-rake gitlab:db:schema_checker:run
 ```
 
-## Collect information and statistics about the database
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-com/-/epics/2456) in GitLab 17.11.
-
-{{< /history >}}
-
-The `gitlab:db:sos` command gathers configuration, performance, and diagnostic data about your GitLab
-database to help you troubleshoot issues. Where you run this command depends on your configuration:
-
-- **Scaled GitLab**: on your Puma or Sidekiq server.
-- **Cloud native install**: on the toolbox pod.
-- **All other configurations**: on your GitLab server.
-
-Modify the command as needed:
-
-- **Default path** - To run the command with the default file path (`/var/opt/gitlab/gitlab-rails/tmp/sos.zip`), run `gitlab-rake gitlab:db:sos`.
-- **Custom path** - To change the file path, run `gitlab-rake gitlab:db:sos["custom/path/to/file.zip"]`.
-- **Zsh users** - If you have not modified your Zsh configuration, you must add quotation marks
-  around the entire command, like this: `gitlab-rake "gitlab:db:sos[custom/path/to/file.zip]"`
-
-The Rake task runs for five minutes. It creates a compressed folder in the path you specify.
-The compressed folder contains a large number of files.
-
-### Enable optional query statistics data
-
-The `gitlab:db:sos` Rake task can also gather data for troubleshooting slow queries using the
-[`pg_stat_statements` extension](https://www.postgresql.org/docs/16/pgstatstatements.html).
-
-Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is
-likely required for troubleshooting GitLab performance issues caused by slow database queries.
-
-Prerequisites:
-
-- You must be a PostgreSQL user with superuser privileges to enable or disable an extension.
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
-1. Modify `/etc/gitlab/gitlab.rb` to add the following line:
-
-   ```ruby
-   postgresql['shared_preload_libraries'] = 'pg_stat_statements'
-   ```
-
-1. Run reconfigure:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-1. PostgreSQL needs to restart to load this extension, requiring a GitLab restart as well:
-
-   ```shell
-   sudo gitlab-ctl restart postgresql
-   sudo gitlab-ctl restart sidekiq
-   sudo gitlab-ctl restart puma
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-1. Modify `/etc/gitlab/gitlab.rb` to add the following line:
-
-   ```ruby
-   postgresql['shared_preload_libraries'] = 'pg_stat_statements'
-   ```
-
-1. Run reconfigure:
-
-   ```shell
-   docker exec -it <container-id> gitlab-ctl reconfigure
-   ```
-
-1. PostgreSQL needs to restart to load this extension, requiring a GitLab restart as well:
-
-   ```shell
-   docker exec -it <container-id> gitlab-ctl restart postgresql
-   docker exec -it <container-id> gitlab-ctl restart sidekiq
-   docker exec -it <container-id> gitlab-ctl restart puma
-   ```
-
-{{< /tab >}}
-
-{{< tab title="External PostgreSQL service" >}}
-
-1. Add or uncomment the following parameters in your `postgresql.conf` file
-
-   ```shell
-   shared_preload_libraries = 'pg_stat_statements'
-   pg_stat_statements.track = all
-   ```
-
-1. Restart PostgreSQL for the changes to take effect.
-
-1. Restart GitLab: the web (Puma) and Sidekiq services should be restarted.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-1. On the [database console](../troubleshooting/postgresql.md) run:
-
-   ```SQL
-   CREATE EXTENSION pg_stat_statements;
-   ```
-
-1. Check the extension is working:
-
-   ```SQL
-   SELECT extname FROM pg_extension WHERE extname = 'pg_stat_statements';
-   SELECT * FROM pg_stat_statements LIMIT 10;
-   ```
-
 ## Check the database for deduplicate CI/CD tags
 
 {{< history >}}
@@ -682,7 +511,7 @@ The messages returned are informational and can be ignored.
 
 ### PostgreSQL socket errors when executing the `gitlab:env:info` Rake task
 
-After running `sudo gitlab-rake gitlab:env:info` on Gitaly or other non-Rails nodes, you might see the following error:
+After running `sudo gitlab-rake gitlab:env:info` on Gitaly or other non-Rails nodes , you might see the following error:
 
 ```plaintext
 PG::ConnectionBad: could not connect to server: No such file or directory

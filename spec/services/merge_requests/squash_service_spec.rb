@@ -6,11 +6,10 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { project.first_owner }
 
+  let(:service) { described_class.new(merge_request: merge_request, current_user: user, commit_message: commit_message) }
   let(:commit_message) { nil }
   let(:repository) { project.repository.raw }
-  let(:service) do
-    described_class.new(merge_request: merge_request, current_user: user, commit_message: commit_message)
-  end
+  let(:log_error) { "Failed to squash merge request #{merge_request.to_reference(full: true)}:" }
 
   let(:squash_dir_path) do
     File.join(Gitlab.config.shared.path, 'tmp/squash', repository.gl_repository, merge_request.id.to_s)
@@ -41,11 +40,16 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
   end
 
   shared_examples 'the squash succeeds' do
-    it 'returns the squashed commit SHA', :aggregate_failures do
+    it 'returns the squashed commit SHA' do
       result = service.execute
 
       expect(result).to match(status: :success, squash_sha: a_string_matching(/\h{40}/))
       expect(result[:squash_sha]).not_to eq(merge_request.diff_head_sha)
+    end
+
+    it 'cleans up the temporary directory' do
+      service.execute
+
       expect(File.exist?(squash_dir_path)).to be(false)
     end
 
@@ -54,76 +58,84 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
     end
 
     context 'when there is a single commit in the merge request' do
-      let(:mock_sha) { 'sha' }
-
       before do
-        allow(merge_request).to receive(:commits_count).and_return(1)
-        allow(merge_request.target_project.repository).to receive(:squash).and_return(mock_sha)
+        expect(merge_request).to receive(:commits_count).at_least(:once).and_return(1)
       end
 
-      subject(:result) { service.execute }
+      it 'will still perform the squash' do
+        expect(merge_request.target_project.repository).to receive(:squash).and_return('sha')
 
-      context 'and the squash message does not match the commit message' do
-        it 'squashes the commit' do
-          expect(result).to match(status: :success, squash_sha: mock_sha)
-        end
+        service.execute
       end
 
       context 'when squash message matches commit message' do
         let(:commit_message) { merge_request.first_commit.safe_message }
 
-        it 'returns that commit SHA', :aggregate_failures do
+        it 'returns that commit SHA' do
+          result = service.execute
+
           expect(result).to match(status: :success, squash_sha: merge_request.diff_head_sha)
-          expect(merge_request.target_project.repository).not_to have_received(:squash)
+        end
+
+        it 'does not perform any git actions' do
+          expect(repository).not_to receive(:squash)
+
+          service.execute
         end
       end
 
       context 'when squash message matches commit message but without trailing new line' do
         let(:commit_message) { merge_request.first_commit.safe_message.strip }
 
-        it 'returns that commit SHA', :aggregate_failures do
+        it 'returns that commit SHA' do
+          result = service.execute
+
           expect(result).to match(status: :success, squash_sha: merge_request.diff_head_sha)
-          expect(merge_request.target_project.repository).not_to have_received(:squash)
+        end
+
+        it 'does not perform any git actions' do
+          expect(repository).not_to receive(:squash)
+
+          service.execute
         end
       end
     end
 
     describe 'the squashed commit' do
       let(:squash_sha) { service.execute[:squash_sha] }
+      let(:squash_commit) { project.repository.commit(squash_sha) }
 
-      subject(:squash_commit) { project.repository.commit(squash_sha) }
-
-      it 'assigns the correct details to the new commit and has a matching diff', :aggregate_failures do
+      it 'copies the author info from the merge request' do
         expect(squash_commit.author_name).to eq(merge_request.author.name)
         expect(squash_commit.author_email).to eq(merge_request.author.email)
+      end
 
+      it 'sets the current user as the committer' do
         expect(squash_commit.committer_name).to eq(user.name.chomp('.'))
         expect(squash_commit.committer_email).to eq(user.email)
+      end
 
-        expect(squash_commit.message.chomp).to eq(merge_request.default_squash_commit_message.chomp)
-
+      it 'has the same diff as the merge request, but a different SHA' do
         mr_diff = project.repository.diff(merge_request.diff_base_sha, merge_request.diff_head_sha)
         squash_diff = project.repository.diff(merge_request.diff_start_sha, squash_sha)
+
         expect(squash_diff.size).to eq(mr_diff.size)
         expect(squash_commit.sha).not_to eq(merge_request.diff_head_sha)
       end
 
+      it 'has a default squash commit message if no message was provided' do
+        expect(squash_commit.message.chomp).to eq(merge_request.default_squash_commit_message.chomp)
+      end
+
       context 'if a message was provided' do
-        let(:commit_message) { 'My custom message' }
+        let(:commit_message) { message }
+        let(:message) { 'My custom message' }
+        let(:squash_sha) { service.execute[:squash_sha] }
 
         it 'has the same message as the message provided' do
-          expect(squash_commit.message.chomp).to eq(commit_message)
+          expect(squash_commit.message.chomp).to eq(message)
         end
       end
-    end
-  end
-
-  shared_examples 'the squash is forbidden' do
-    it 'raises a squash error' do
-      expect(service.execute).to match(
-        status: :error,
-        message: "Squashing not allowed: This project doesn't allow you to squash commits when merging."
-      )
     end
   end
 
@@ -131,13 +143,13 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
     context 'when there is only one commit in the merge request' do
       let(:merge_request) { merge_request_with_one_commit }
 
-      it_behaves_like 'the squash succeeds'
+      include_examples 'the squash succeeds'
     end
 
     context 'when squashing only new files' do
       let(:merge_request) { merge_request_with_only_new_files }
 
-      it_behaves_like 'the squash succeeds'
+      include_examples 'the squash succeeds'
     end
 
     context 'when squashing is disabled by default on the project' do
@@ -149,17 +161,21 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
         merge_request.project.project_setting.squash_default_off!
       end
 
-      it_behaves_like 'the squash succeeds'
+      include_examples 'the squash succeeds'
     end
 
     context 'when squashing is forbidden on the project' do
       let(:merge_request) { merge_request_with_only_new_files }
 
       before do
-        allow(merge_request.target_project.project_setting).to receive(:squash_never?).and_return(true)
+        merge_request.project.project_setting.squash_never!
       end
 
-      it_behaves_like 'the squash is forbidden'
+      it 'raises a squash error' do
+        expect(service.execute).to match(
+          status: :error,
+          message: a_string_including('allow you to squash commits when merging'))
+      end
     end
 
     context 'when squashing is enabled by default on the project' do
@@ -169,13 +185,13 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
         merge_request.project.project_setting.squash_always!
       end
 
-      it_behaves_like 'the squash succeeds'
+      include_examples 'the squash succeeds'
     end
 
     context 'when squashing with files too large to display' do
       let(:merge_request) { merge_request_with_large_files }
 
-      it_behaves_like 'the squash succeeds'
+      include_examples 'the squash succeeds'
     end
 
     describe 'git errors' do
@@ -184,26 +200,18 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
 
       context 'with an error in Gitaly UserSquash RPC' do
         before do
-          allow(merge_request.target_project.repository.gitaly_operation_client)
-            .to receive(:user_squash)
+          allow(repository.gitaly_operation_client).to receive(:user_squash)
             .and_raise(Gitlab::Git::Repository::GitError, error)
-          allow(service).to receive(:log_error)
         end
 
-        it 'logs and returns an error and cleans up the temp dir\cp', :aggregate_failures do
-          response = service.execute
+        it 'logs the error' do
+          expect(service).to receive(:log_error).with(exception: an_instance_of(Gitlab::Git::Repository::GitError), message: 'Failed to squash merge request')
 
-          expect(response).to match(
-            status: :error,
-            message: 'Squashing failed: Squash the commits locally, resolve any conflicts, then push the branch.'
-          )
+          service.execute
+        end
 
-          expect(service).to have_received(:log_error).with(
-            exception: an_instance_of(Gitlab::Git::Repository::GitError),
-            message: 'Failed to squash merge request'
-          )
-
-          expect(File.exist?(squash_dir_path)).to be(false)
+        it 'returns an error' do
+          expect(service.execute).to match(status: :error, message: a_string_including('Squash'))
         end
       end
     end
@@ -212,35 +220,31 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
       let(:merge_request) { merge_request_with_only_new_files }
       let(:merge_request_ref) { merge_request.to_reference(full: true) }
       let(:exception) { RuntimeError.new('A test error') }
-      let(:error_message) do
-        'Squashing failed: Squash the commits locally, resolve any conflicts, then push the branch.'
-      end
-
-      let(:message) do
-        <<~MSG.chomp
-          MergeRequests::SquashService error (#{merge_request.to_reference(full: true)}): Failed to squash merge request
-        MSG
-      end
 
       before do
         allow(merge_request.target_project.repository).to receive(:squash).and_raise(exception)
-        allow(Gitlab::ErrorTracking).to receive(:track_exception).and_call_original
       end
 
-      it 'logs and returns an error and cleans up the temp dir' do
-        expect(service.execute).to match(status: :error, message: error_message)
-
-        expect(Gitlab::ErrorTracking).to have_received(:track_exception).with(
-          exception,
+      it 'logs the error' do
+        expect(service).to receive(:log_error).with(exception: exception, message: 'Failed to squash merge request').and_call_original
+        expect(Gitlab::ErrorTracking).to receive(:track_exception).with(exception,
           {
-            'exception.message': exception.message,
             class: described_class.to_s,
             merge_request: merge_request_ref,
             merge_request_id: merge_request.id,
-            message: message,
+            message: 'Failed to squash merge request',
             save_message_on_model: false
-          }
-        )
+          }).and_call_original
+
+        service.execute
+      end
+
+      it 'returns an error' do
+        expect(service.execute).to match(status: :error, message: a_string_including('Squash'))
+      end
+
+      it 'cleans up the temporary directory' do
+        service.execute
 
         expect(File.exist?(squash_dir_path)).to be(false)
       end

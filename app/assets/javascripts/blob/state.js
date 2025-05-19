@@ -1,9 +1,9 @@
 import Vue from 'vue';
 
-export const hashState = Vue.observable({
-  currentHash: window.location.hash,
+export const lineState = Vue.observable({
+  currentLineNumber: null,
 });
 
 export const updateLineNumber = (lineNumber) => {
-  hashState.currentHash = lineNumber;
+  lineState.currentLineNumber = lineNumber;
 };

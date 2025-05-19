@@ -936,7 +936,6 @@ Use `detailed_merge_status` instead of `merge_status` to account for all potenti
   - `unchecked`: Git has not yet tested if a valid merge is possible.
   - `locked_paths`: Paths locked by other users must be unlocked before merging to default branch.
   - `locked_lfs_files`: LFS files locked by other users must be unlocked before merge.
-  - `title_regex`: Checks whether the title matches the expected regex, if configured in project settings.
 
 ### Preparation steps
 
@@ -1783,7 +1782,7 @@ returned by the API or viewed through the UI. When these limits impact the resul
 field contains a value of `true`. Retrieve the diff data without these limits by
 adding the `access_raw_diffs` parameter, which accesses diffs not from the database, but from Gitaly directly.
 This approach is generally slower and more resource-intensive, but isn't subject to size limits
-placed on database-backed diffs. Limits inherent to Gitaly
+placed on database-backed diffs. [Limits inherent to Gitaly](../development/merge_request_concepts/diffs/_index.md#diff-limits)
 still apply.
 
 Example response:
@@ -2503,9 +2502,8 @@ Supported attributes:
 |--------------------------------|----------------|----------|-------------|
 | `id`                           | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `merge_request_iid`            | integer        | Yes      | The internal ID of the merge request. |
-| `auto_merge`                   | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `merge_commit_message`         | string         | No       | Custom merge commit message. |
-| `merge_when_pipeline_succeeds` | boolean        | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/521291) in GitLab 17.11. Use `auto_merge` instead. |
+| `merge_when_pipeline_succeeds` | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `sha`                          | string         | No       | If present, then this SHA must match the HEAD of the source branch, otherwise the merge fails. |
 | `should_remove_source_branch`  | boolean        | No       | If `true`, removes the source branch. |
 | `squash_commit_message`        | string         | No       | Custom squash commit message. |

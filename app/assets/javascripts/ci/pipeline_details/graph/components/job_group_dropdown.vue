@@ -2,13 +2,11 @@
 import {
   GlBadge,
   GlDisclosureDropdown,
-  GlDisclosureDropdownGroup,
   GlTooltipDirective,
   GlResizeObserverDirective,
 } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import JobDropdownItem from '~/ci/common/private/job_dropdown_item.vue';
-import { FAILED_STATUS } from '~/ci/constants';
 import { JOB_DROPDOWN } from '../constants';
 import JobItem from './job_item.vue';
 
@@ -24,7 +22,6 @@ export default {
     JobItem,
     GlBadge,
     GlDisclosureDropdown,
-    GlDisclosureDropdownGroup,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -75,18 +72,6 @@ export default {
       // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2615
       return this.isMobile ? 'bottom-start' : 'right-start';
     },
-    isFailed() {
-      return this.group?.status?.group === 'failed';
-    },
-    nonFailedJobs() {
-      return this.group?.jobs.filter((job) => job.status?.group !== FAILED_STATUS);
-    },
-    failedJobs() {
-      return this.group?.jobs.filter((job) => job.status?.group === FAILED_STATUS);
-    },
-    hasFailedJobs() {
-      return this.failedJobs.length > 0;
-    },
   },
   methods: {
     handleResize() {
@@ -115,45 +100,27 @@ export default {
     @hidden="hideDropdown"
   >
     <template #toggle>
-      <button
-        type="button"
-        :class="[cssClassJobName, { 'ci-job-item-failed': isFailed }]"
-        class="gl-bg-transparent"
-      >
-        <div class="gl-flex gl-items-center gl-justify-between">
+      <button type="button" :class="cssClassJobName" class="gl-w-full gl-bg-transparent gl-pr-4">
+        <div class="gl-flex gl-items-stretch gl-justify-between">
           <job-item
             :type="$options.jobItemTypes.jobDropdown"
             :job="group"
             :stage-name="stageName"
             hide-tooltip
           />
-          <gl-badge variant="muted">
+          <gl-badge variant="muted" class="-gl-ml-5 -gl-mr-2 gl-self-center">
             {{ group.size }}
           </gl-badge>
         </div>
       </button>
     </template>
     <ul class="gl-m-0 gl-w-34 gl-overflow-y-auto gl-p-0" @click.stop>
-      <gl-disclosure-dropdown-group v-if="hasFailedJobs" data-testid="failed-jobs">
-        <template #group-label>
-          {{ s__('Pipelines|Failed jobs') }}
-        </template>
-        <job-dropdown-item
-          v-for="job in failedJobs"
-          :key="job.id"
-          :job="job"
-          @jobActionExecuted="$emit('pipelineActionRequestComplete')"
-        />
-      </gl-disclosure-dropdown-group>
-
-      <gl-disclosure-dropdown-group :bordered="hasFailedJobs">
-        <job-dropdown-item
-          v-for="job in nonFailedJobs"
-          :key="job.id"
-          :job="job"
-          @jobActionExecuted="$emit('pipelineActionRequestComplete')"
-        />
-      </gl-disclosure-dropdown-group>
+      <job-dropdown-item
+        v-for="job in group.jobs"
+        :key="job.id"
+        :job="job"
+        @jobActionExecuted="$emit('pipelineActionRequestComplete')"
+      />
     </ul>
   </gl-disclosure-dropdown>
 </template>

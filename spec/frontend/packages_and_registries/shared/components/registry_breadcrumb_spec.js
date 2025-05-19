@@ -1,5 +1,4 @@
-import { shallowMount } from '@vue/test-utils';
-import { GlBreadcrumb } from '@gitlab/ui';
+import { mount, RouterLinkStub } from '@vue/test-utils';
 
 import component from '~/packages_and_registries/shared/components/registry_breadcrumb.vue';
 
@@ -12,11 +11,11 @@ describe('Registry Breadcrumb', () => {
 
   const routes = [
     { name: 'list', path: '/', meta: { nameGenerator, root: true } },
-    { name: 'details', path: '/:id', meta: { nameGenerator, path: '/details' } },
+    { name: 'details', path: '/:id', meta: { nameGenerator } },
   ];
 
   const mountComponent = ($route) => {
-    wrapper = shallowMount(component, {
+    wrapper = mount(component, {
       mocks: {
         $route,
         $router: {
@@ -24,6 +23,9 @@ describe('Registry Breadcrumb', () => {
             routes,
           },
         },
+      },
+      stubs: {
+        RouterLink: RouterLinkStub,
       },
     });
   };
@@ -37,13 +39,18 @@ describe('Registry Breadcrumb', () => {
       mountComponent(routes[0]);
     });
 
-    it('only passes root to `items` prop', () => {
-      expect(wrapper.findComponent(GlBreadcrumb).props('items')).toEqual([
-        {
-          text: 'mock name',
-          to: '/',
-        },
-      ]);
+    it('renders', () => {
+      expect(wrapper.element).toMatchSnapshot();
+    });
+
+    it('contains only a single router-link to list', () => {
+      const links = wrapper.findAll('a');
+
+      expect(links).toHaveLength(1);
+    });
+
+    it('the link text is calculated by nameGenerator', () => {
+      expect(nameGenerator).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -52,14 +59,19 @@ describe('Registry Breadcrumb', () => {
       mountComponent(routes[1]);
     });
 
-    it('passes root and details to `items` prop', () => {
-      const breadcrumbItems = wrapper.findComponent(GlBreadcrumb).props('items');
-      expect(breadcrumbItems).toHaveLength(2);
-      expect(breadcrumbItems[0]).toEqual({
-        text: 'mock name',
-        to: '/',
-      });
-      expect(breadcrumbItems[1].href).toBe('/:id');
+    it('renders', () => {
+      expect(wrapper.element).toMatchSnapshot();
+    });
+
+    it('contains two router-links to list and details', () => {
+      const links = wrapper.findAll('a');
+
+      expect(links).toHaveLength(2);
+      expect(links.at(1).attributes('href')).toBe('#');
+    });
+
+    it('the link text is calculated by nameGenerator', () => {
+      expect(nameGenerator).toHaveBeenCalledTimes(2);
     });
   });
 });

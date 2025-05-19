@@ -8,7 +8,7 @@ import {
   GlFormSelect,
   GlToggle,
 } from '@gitlab/ui';
-import SecretManagerSettings from 'ee_component/pages/projects/shared/permissions/secrets_manager/secrets_manager_settings.vue';
+import SecretManagerSettings from 'ee_component/pages/projects/shared/permissions/components/secret_manager_settings.vue';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
 import settingsMixin from 'ee_else_ce/pages/projects/shared/permissions/mixins/settings_pannel_mixin';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -217,11 +217,6 @@ export default {
       required: false,
       default: false,
     },
-    amazonQAutoReviewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     duoFeaturesLocked: {
       type: Boolean,
       required: false,
@@ -311,11 +306,6 @@ export default {
       type: String,
       required: true,
     },
-    isSecretsManagerAvailable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     showVisibilityConfirmModal: {
       type: Boolean,
       required: false,
@@ -368,7 +358,6 @@ export default {
       extendedPratExpiryWebhooksExecute: false,
       cveIdRequestEnabled: true,
       duoFeaturesEnabled: false,
-      autoReviewEnabled: this.amazonQAutoReviewEnabled,
       sppRepositoryPipelineAccess: false,
       featureAccessLevelEveryone,
       featureAccessLevelMembers,
@@ -484,6 +473,7 @@ export default {
       return this.currentSettings.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
     },
     duoEnabledSetting() {
+      // TODO(Q): What if both Amazon Q and Duo are available??
       if (this.amazonQAvailable) {
         return {
           label: s__('ProjectSettings|Amazon Q'),
@@ -494,7 +484,7 @@ export default {
       if (this.licensedAiFeaturesAvailable) {
         return {
           label: s__('ProjectSettings|GitLab Duo'),
-          helpText: s__('ProjectSettings|Use AI-native features in this project.'),
+          helpText: s__('ProjectSettings|Use AI-powered features in this project.'),
           helpPath: duoHelpPath,
         };
       }
@@ -503,11 +493,6 @@ export default {
     },
   },
   watch: {
-    duoFeaturesEnabled(isEnabled) {
-      if (this.amazonQAvailable) {
-        this.autoReviewEnabled = isEnabled;
-      }
-    },
     visibilityLevel(value, oldValue) {
       if (value === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
         if (
@@ -1115,28 +1100,6 @@ export default {
           name="project[project_setting_attributes][duo_features_enabled]"
           data-testid="duo_features_enabled_toggle"
         />
-        <div
-          v-if="amazonQAvailable"
-          class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7"
-        >
-          <project-setting-row
-            :label="s__('AI|Enable Auto Review')"
-            class="gl-mt-5"
-            :help-text="
-              s__('AI|When a merge request is created, automatically starts an Amazon Q review')
-            "
-          >
-            <gl-toggle
-              v-model="autoReviewEnabled"
-              class="gl-mt-2"
-              :disabled="duoFeaturesLocked || !duoFeaturesEnabled"
-              :label="s__('AI|Auto Review')"
-              label-position="hidden"
-              name="project[amazon_q_auto_review_enabled]"
-              data-testid="amazon_q_auto_review_enabled"
-            />
-          </project-setting-row>
-        </div>
       </project-setting-row>
 
       <project-setting-row v-if="canDisableEmails" ref="email-settings">
@@ -1227,11 +1190,7 @@ export default {
         </gl-form-checkbox>
       </project-setting-row>
       <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
-      <secret-manager-settings
-        v-if="isSecretsManagerAvailable"
-        :can-manage-secrets-manager="canManageSecretManager"
-        :full-path="confirmationPhrase"
-      />
+      <secret-manager-settings v-if="canManageSecretManager" :full-path="confirmationPhrase" />
       <other-project-settings />
       <project-setting-row
         v-if="policySettingsAvailable"

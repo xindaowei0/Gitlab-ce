@@ -13,7 +13,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   include Gitlab::Cache::Helpers
   include MergeRequestsHelper
   include ParseCommitDate
-  include RapidDiffs::Resource
+  include RapidDiffsResource
 
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
   skip_before_action :merge_request, only: [:index, :bulk_update, :export_csv]
@@ -42,7 +42,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:mr_experience_survey, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
-    push_frontend_feature_flag(:improved_review_experience, current_user)
+    push_frontend_feature_flag(:mr_show_reports_immediately, project)
   end
 
   around_action :allow_gitaly_ref_name_caching, only: [:index, :show, :diffs, :rapid_diffs, :discussions]
@@ -105,15 +105,12 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def rapid_diffs
-    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_mr_show, current_user, type: :wip)
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
     streaming_offset = 5
     @reload_stream_url = diffs_stream_url(@merge_request)
     @stream_url = diffs_stream_url(@merge_request, streaming_offset, diff_view)
-    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset, diff_options)
-    @diff_files_endpoint = diff_files_metadata_namespace_project_merge_request_path
-    @diffs_stats_endpoint = diffs_stats_namespace_project_merge_request_path
+    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset)
 
     show_merge_request
   end
@@ -412,7 +409,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       )
     end
 
-    display_limit_warnings
+    display_max_limit_warning
 
     respond_to do |format|
       format.html do
@@ -689,31 +686,16 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     )
   end
 
-  def display_limit_warnings
-    if @merge_request.reached_versions_limit?
-      flash[:alert] = format(
-        _("This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. " \
-          "Close this merge request and create a new one instead."), limit: MergeRequest::DIFF_VERSION_LIMIT)
-      return
-    end
+  def display_max_limit_warning
+    return unless @merge_request.reached_versions_limit?
 
-    return unless @merge_request.reached_diff_commits_limit?
-
-    flash[:alert] =
-      _("This merge request has too many diff commits, and can't be updated. " \
-        "Close this merge request and create a new one.")
+    flash[:alert] = format(
+      _("This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. " \
+        "Close this merge request and create a new one instead."), limit: MergeRequest::DIFF_VERSION_LIMIT)
   end
 
   def diffs_resource
     @merge_request.latest_diffs
-  end
-
-  def complete_diff_path
-    merge_request_path(merge_request, format: :diff)
-  end
-
-  def email_format_path
-    merge_request_path(merge_request, format: :patch)
   end
 end
 
