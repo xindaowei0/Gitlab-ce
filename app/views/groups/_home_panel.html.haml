@@ -29,12 +29,12 @@
         - if can_create_subgroups
           .sm:gl-w-auto.gl-w-full
             = render Pajamas::ButtonComponent.new(href: new_group_path(parent_id: @group.id, anchor: 'create-group-pane'), button_options: { data: { testid: 'new-subgroup-button' }, class: 'sm:gl-w-auto gl-w-full'}) do
-              = _("New subgroup")
+              = _("Create subgroup")
 
         - if can_create_projects
           .sm:gl-w-auto.gl-w-full
             = render Pajamas::ButtonComponent.new(href: new_project_path(namespace_id: @group.id), variant: :confirm, button_options: { data: { testid: 'new-project-button' }, class: 'sm:gl-w-auto gl-w-full' }) do
-              = _('New project')
+              = _('Create project')
 
         = render 'groups/more_actions_dropdown', source: @group
 

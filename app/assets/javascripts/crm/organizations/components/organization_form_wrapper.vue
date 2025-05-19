@@ -42,7 +42,7 @@ export default {
     title() {
       if (this.isEditMode) return s__('Crm|Edit organization');
 
-      return s__('Crm|New organization');
+      return s__('Crm|Create organization');
     },
     successMessage() {
       if (this.isEditMode) return s__('Crm|Organization has been updated.');

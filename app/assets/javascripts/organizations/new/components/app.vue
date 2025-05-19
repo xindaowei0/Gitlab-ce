@@ -12,7 +12,7 @@ export default {
   name: 'OrganizationNewApp',
   components: { NewEditForm, GlSprintf, GlLink, FormErrorsAlert },
   i18n: {
-    pageTitle: s__('Organization|New organization'),
+    pageTitle: s__('Organization|Create organization'),
     pageDescription: s__(
       'Organization|%{linkStart}Organizations%{linkEnd} are a top-level container to hold your groups and projects.',
     ),

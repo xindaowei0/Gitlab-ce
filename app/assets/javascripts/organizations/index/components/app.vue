@@ -10,7 +10,7 @@ export default {
   name: 'OrganizationsIndexApp',
   i18n: {
     organizations: __('Organizations'),
-    newOrganization: s__('Organization|New organization'),
+    newOrganization: s__('Organization|Create organization'),
     errorMessage: s__(
       'Organization|An error occurred loading user organizations. Please refresh the page to try again.',
     ),

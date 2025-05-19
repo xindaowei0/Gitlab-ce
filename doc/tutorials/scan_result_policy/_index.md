@@ -30,7 +30,7 @@ The namespace used for this tutorial must:
 
 ## Create a test project
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **Create project/repository**.
 1. Select **Create blank project**.
 1. Complete the fields.
    - **Project name**: `sast-scan-result-policy`.

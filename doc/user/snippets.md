@@ -52,15 +52,15 @@ You can create snippets in multiple ways, depending on whether you want to creat
 1. Select the kind of snippet you want to create:
    - To create a personal snippet, do one of the following:
      - On the [Snippets dashboard](https://gitlab.com/dashboard/snippets), select **New snippet**.
-     - From a project: On the left sidebar, select **Create new** ({{< icon name="plus" >}}). Below **In GitLab**, select **New snippet**.
-     - From any other page: On the left sidebar, select **Create new** ({{< icon name="plus" >}}) and then **New snippet**.
+     - From a project: On the left sidebar, select **Create new** ({{< icon name="plus" >}}). Below **In GitLab**, select **Create snippet**.
+     - From any other page: On the left sidebar, select **Create new** ({{< icon name="plus" >}}) and then **Create snippet**.
      - From the `glab` CLI, using the
        [`glab snippet create`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/snippet/create.md) command.
        For full instructions, see the command's documentation.
      - If you installed the [GitLab Workflow extension for VS Code](../editor_extensions/visual_studio_code/_index.md),
        use the [`Gitlab: Create snippet` command](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#create-snippet).
    - To create a project snippet: Go to your project's page. Select
-     **Create new** ({{< icon name="plus" >}}). Below **In this project**, select **New snippet**.
+     **Create new** ({{< icon name="plus" >}}). Below **In this project**, select **Create snippet**.
 1. In **Title**, add a title.
 1. Optional. In **Description**, describe the snippet.
 1. In **Files**, give your file an appropriate name and extension, such as `example.rb` or `index.html`.

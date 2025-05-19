@@ -52,7 +52,7 @@ Groups let you manage member access and share settings across projects.
 
 To create a group:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **Create group**.
 1. Select **Create group**.
 1. Complete the fields:
    - In **Group name**, enter `Paperclip Software Factory`.

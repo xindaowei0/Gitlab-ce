@@ -5,4 +5,4 @@
 
     - if current_user.can_create_group?
       = render Pajamas::ButtonComponent.new(href: new_group_path, variant: :confirm, button_options: { data: { testid: "new-group-button" } }) do
-        = _("New group")
+        = _("Create group")

@@ -5,15 +5,15 @@ export const createNewMenuGroups = [
     name: 'This group',
     items: [
       {
-        text: 'New project/repository',
+        text: 'Create project/repository',
         href: '/projects/new?namespace_id=22',
       },
       {
-        text: 'New subgroup',
+        text: 'Create subgroup',
         href: '/groups/new?parent_id=22#create-group-pane',
       },
       {
-        text: 'New work item',
+        text: 'Create work item',
         component: 'create_new_group_work_item_modal',
       },
       {
@@ -26,15 +26,15 @@ export const createNewMenuGroups = [
     name: 'GitLab',
     items: [
       {
-        text: 'New project/repository',
+        text: 'Create project/repository',
         href: '/projects/new',
       },
       {
-        text: 'New group',
+        text: 'Create group',
         href: '/groups/new',
       },
       {
-        text: 'New snippet',
+        text: 'Create snippet',
         href: '/-/snippets/new',
       },
     ],
@@ -46,7 +46,7 @@ export const createNewMenuProjects = [
     name: 'This project',
     items: [
       {
-        text: 'New work item',
+        text: 'Create work item',
         component: 'create_new_work_item_modal',
       },
       {
@@ -59,15 +59,15 @@ export const createNewMenuProjects = [
     name: 'GitLab',
     items: [
       {
-        text: 'New project/repository',
+        text: 'Create project/repository',
         href: '/projects/new',
       },
       {
-        text: 'New group',
+        text: 'Create group',
         href: '/groups/new',
       },
       {
-        text: 'New snippet',
+        text: 'Create snippet',
         href: '/-/snippets/new',
       },
     ],
@@ -79,15 +79,15 @@ export const createNewMenuGroupsLegacy = [
     name: 'This group',
     items: [
       {
-        text: 'New project/repository',
+        text: 'Create project/repository',
         href: '/projects/new?namespace_id=22',
       },
       {
-        text: 'New subgroup',
+        text: 'Create subgroup',
         href: '/groups/new?parent_id=22#create-group-pane',
       },
       {
-        text: 'New epic',
+        text: 'Create epic',
         href: '/groups/gitlab-org/-/epics/new',
       },
       {
@@ -100,15 +100,15 @@ export const createNewMenuGroupsLegacy = [
     name: 'GitLab',
     items: [
       {
-        text: 'New project/repository',
+        text: 'Create project/repository',
         href: '/projects/new',
       },
       {
-        text: 'New group',
+        text: 'Create group',
         href: '/groups/new',
       },
       {
-        text: 'New snippet',
+        text: 'Create snippet',
         href: '/-/snippets/new',
       },
     ],

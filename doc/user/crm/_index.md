@@ -182,7 +182,7 @@ To create an organization:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan > Customer relations**.
 1. In the upper right, select **Organizations**.
-1. Select **New organization**.
+1. Select **Create organization**.
 1. Complete all required fields.
 1. Select **Create new organization**.
 

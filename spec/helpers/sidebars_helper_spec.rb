@@ -229,7 +229,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       it { is_expected.to include({ is_admin: true }) }
     end
 
-    describe "what's new information" do
+    describe "what's Create information" do
       context 'when display_whats_new? is true' do
         before do
           allow(helper).to receive(:display_whats_new?).and_return(true)
@@ -329,7 +329,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
             expect(subject[:shortcut_links]).to eq([
               *global_shortcut_links,
               {
-                title: _('Create a new issue'),
+                title: _('Create a Create issue'),
                 href: new_project_issue_path(project),
                 css_class: 'shortcuts-new-issue'
               }
@@ -398,16 +398,16 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         {
           name: "",
           items: [
-            { href: "/projects/new", text: "New project/repository",
+            { href: "/projects/new", text: "Create project/repository",
               component: nil,
               extraAttrs: extra_attrs.call("general_new_project") },
-            { href: "/groups/new", text: "New group",
+            { href: "/groups/new", text: "Create group",
               component: nil,
               extraAttrs: extra_attrs.call("general_new_group") },
-            { href: "/-/organizations/new", text: s_('Organization|New organization'),
+            { href: "/-/organizations/new", text: s_('Organization|Create organization'),
               component: nil,
               extraAttrs: extra_attrs.call("general_new_organization") },
-            { href: "/-/snippets/new", text: "New snippet",
+            { href: "/-/snippets/new", text: "Create snippet",
               component: nil,
               extraAttrs: extra_attrs.call("general_new_snippet") }
           ]
@@ -433,10 +433,10 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         a_hash_including(
           name: "In this group",
           items: array_including(
-            { href: "/projects/new", text: "New project/repository",
+            { href: "/projects/new", text: "Create project/repository",
               component: nil,
               extraAttrs: extra_attrs.call("new_project") },
-            { href: "/groups/new#create-group-pane", text: "New subgroup",
+            { href: "/groups/new#create-group-pane", text: "Create subgroup",
               component: nil,
               extraAttrs: extra_attrs.call("new_subgroup") },
             { href: nil, text: "Invite members",
@@ -447,13 +447,13 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         a_hash_including(
           name: "In GitLab",
           items: array_including(
-            { href: "/projects/new", text: "New project/repository",
+            { href: "/projects/new", text: "Create project/repository",
               component: nil,
               extraAttrs: extra_attrs.call("general_new_project") },
-            { href: "/groups/new", text: "New group",
+            { href: "/groups/new", text: "Create group",
               component: nil,
               extraAttrs: extra_attrs.call("general_new_group") },
-            { href: "/-/snippets/new", text: "New snippet",
+            { href: "/-/snippets/new", text: "Create snippet",
               component: nil,
               extraAttrs: extra_attrs.call("general_new_snippet") }
           )

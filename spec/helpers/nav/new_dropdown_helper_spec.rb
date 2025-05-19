@@ -78,7 +78,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
               title: _('In GitLab'),
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'general_new_project',
-                title: 'New project/repository',
+                title: 'Create project/repository',
                 href: '/projects/new',
                 data: {
                   track_action: 'click_link_new_project',
@@ -101,7 +101,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
               title: _('In GitLab'),
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'general_new_group',
-                title: 'New group',
+                title: 'Create group',
                 href: '/groups/new',
                 data: {
                   track_action: 'click_link_new_group',
@@ -118,13 +118,13 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
       context 'when can create snippet' do
         let(:with_can_create_snippet) { true }
 
-        it 'has new snippet menu item' do
+        it 'has create snippet menu item' do
           expect(view_model[:menu_sections]).to eq(
             expected_menu_section(
               title: _('In GitLab'),
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'general_new_snippet',
-                title: 'New snippet',
+                title: 'Create snippet',
                 href: '/-/snippets/new',
                 data: {
                   track_action: 'click_link_new_snippet_parent',
@@ -141,13 +141,13 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
       context 'when can create organization' do
         let(:with_can_create_organization) { true }
 
-        it 'has new organization menu item' do
+        it 'has create organization menu item' do
           expect(view_model[:menu_sections]).to eq(
             expected_menu_section(
               title: _('In GitLab'),
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'general_new_organization',
-                title: s_('Organization|New organization'),
+                title: s_('Organization|Create organization'),
                 href: '/-/organizations/new',
                 data: {
                   track_action: 'click_link_new_organization_parent',
@@ -165,7 +165,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
             stub_feature_flags(ui_for_organizations: false)
           end
 
-          it 'does not have new organization menu item' do
+          it 'does not have create organization menu item' do
             expect(view_model[:menu_sections]).to be_empty
           end
         end
@@ -175,7 +175,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
             stub_feature_flags(allow_organization_creation: false)
           end
 
-          it 'does not have new organization menu item' do
+          it 'does not have create organization menu item' do
             expect(view_model[:menu_sections]).to be_empty
           end
         end
@@ -211,13 +211,13 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
       context 'when can create projects in group' do
         let(:with_can_create_projects_in_group) { true }
 
-        it 'has new project menu item' do
+        it 'has create project menu item' do
           expect(view_model[:menu_sections]).to eq(
             expected_menu_section(
               title: 'In this group',
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'new_project',
-                title: 'New project/repository',
+                title: 'Create project/repository',
                 href: "/projects/new?namespace_id=#{group.id}",
                 data: {
                   track_action: 'click_link_new_project_group',
@@ -233,13 +233,13 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
       context 'when can create subgroup' do
         let(:with_can_create_subgroup_in_group) { true }
 
-        it 'has new subgroup menu item' do
+        it 'has Create subgroup menu item' do
           expect(view_model[:menu_sections]).to eq(
             expected_menu_section(
               title: 'In this group',
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'new_subgroup',
-                title: 'New subgroup',
+                title: 'Create subgroup',
                 href: "/groups/new?parent_id=#{group.id}#create-group-pane",
                 data: {
                   track_action: 'click_link_new_subgroup',
@@ -290,13 +290,13 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
       context 'with show_new_issue_link?' do
         let(:with_show_new_issue_link) { true }
 
-        it 'shows new issue menu item' do
+        it 'shows create issue menu item' do
           expect(view_model[:menu_sections]).to eq(
             expected_menu_section(
               title: 'In this project',
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'new_work_item',
-                title: 'New work item',
+                title: 'Create work item',
                 component: 'create_new_work_item_modal',
                 data: {
                   track_action: 'click_link_new_work_item',
@@ -314,13 +314,13 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
             stub_feature_flags(work_item_planning_view: false)
           end
 
-          it 'shows new issue menu item' do
+          it 'shows create issue menu item' do
             expect(view_model[:menu_sections]).to eq(
               expected_menu_section(
                 title: 'In this project',
                 menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                   id: 'new_issue',
-                  title: 'New issue',
+                  title: 'Create issue',
                   href: "/#{project.path_with_namespace}/-/issues/new",
                   data: {
                     track_action: 'click_link_new_issue',
@@ -344,7 +344,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
               title: 'In this project',
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'new_mr',
-                title: 'New merge request',
+                title: 'Create merge request',
                 href: "/#{merge_project.path_with_namespace}/-/merge_requests/new",
                 data: {
                   track_action: 'click_link_new_mr',
@@ -360,13 +360,13 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
       context 'when can create snippet' do
         let(:with_can_create_snippet_in_project) { true }
 
-        it 'shows new snippet' do
+        it 'shows create snippet' do
           expect(view_model[:menu_sections]).to eq(
             expected_menu_section(
               title: 'In this project',
               menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
                 id: 'new_snippet',
-                title: 'New snippet',
+                title: 'Create snippet',
                 href: "/#{project.path_with_namespace}/-/snippets/new",
                 data: {
                   track_action: 'click_link_new_snippet_project',
@@ -405,7 +405,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
           title: 'In this project',
           menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
             id: 'new_work_item',
-            title: 'New work item',
+            title: 'Create work item',
             component: 'create_new_work_item_modal',
             data: {
               track_action: 'click_link_new_work_item',
@@ -433,7 +433,7 @@ RSpec.describe Nav::NewDropdownHelper, feature_category: :navigation do
             title: 'In this project',
             menu_item: ::Gitlab::Nav::TopNavMenuItem.build(
               id: 'new_issue',
-              title: 'New issue',
+              title: 'Create issue',
               href: "/#{project.path_with_namespace}/-/issues/new",
               data: {
                 track_action: 'click_link_new_issue',

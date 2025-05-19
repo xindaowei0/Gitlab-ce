@@ -4,7 +4,7 @@ import { __ } from '~/locale';
 
 export default {
   i18n: {
-    newGroup: __('New group'),
+    newGroup: __('Create group'),
   },
   components: {
     GlButton,

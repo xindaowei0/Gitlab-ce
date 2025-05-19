@@ -143,7 +143,7 @@ export default {
     issuesButtonLabel: __('View issues'),
     editButtonLabel: __('Edit'),
     title: s__('Crm|Customer relations organizations'),
-    newOrganization: s__('Crm|New organization'),
+    newOrganization: s__('Crm|Create organization'),
     errorMsg: __('Something went wrong. Please try again.'),
     contacts: s__('Crm|Contacts'),
   },

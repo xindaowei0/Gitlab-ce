@@ -18620,6 +18620,9 @@ msgstr ""
 msgid "Create project label"
 msgstr ""
 
+msgid "Create project/repository"
+msgstr ""
+
 msgid "Create release"
 msgstr ""
 
@@ -18630,6 +18633,9 @@ msgid "Create service account"
 msgstr ""
 
 msgid "Create snippet"
+msgstr ""
+
+msgid "Create subgroup"
 msgstr ""
 
 msgid "Create testing scenarios by defining project conditions in your development platform."
@@ -18645,6 +18651,9 @@ msgid "Create wildcard"
 msgstr ""
 
 msgid "Create wildcard: %{searchTerm}"
+msgstr ""
+
+msgid "Create work item"
 msgstr ""
 
 msgid "Create your first page"
@@ -19013,6 +19022,9 @@ msgstr ""
 msgid "Crm|Contacts"
 msgstr ""
 
+msgid "Crm|Create organization"
+msgstr ""
+
 msgid "Crm|Customer relations contacts"
 msgstr ""
 
@@ -19029,9 +19041,6 @@ msgid "Crm|Edit organization"
 msgstr ""
 
 msgid "Crm|New contact"
-msgstr ""
-
-msgid "Crm|New organization"
 msgstr ""
 
 msgid "Crm|No contacts found"
@@ -40381,9 +40390,6 @@ msgstr ""
 msgid "New project pages"
 msgstr ""
 
-msgid "New project/repository"
-msgstr ""
-
 msgid "New public deploy key"
 msgstr ""
 
@@ -40405,9 +40411,6 @@ msgstr ""
 msgid "New snippet"
 msgstr ""
 
-msgid "New subgroup"
-msgstr ""
-
 msgid "New tag"
 msgstr ""
 
@@ -40418,9 +40421,6 @@ msgid "New topic"
 msgstr ""
 
 msgid "New users set to external"
-msgstr ""
-
-msgid "New work item"
 msgstr ""
 
 msgid "New! Suggest changes directly"
@@ -42867,9 +42867,6 @@ msgid "Organization|Must start with a letter, digit, emoji, or underscore. Can a
 msgstr ""
 
 msgid "Organization|My organization"
-msgstr ""
-
-msgid "Organization|New organization"
 msgstr ""
 
 msgid "Organization|No organizations available to switch to."

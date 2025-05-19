@@ -7,7 +7,7 @@ export default {
     newProjectButtonDisabledTooltip: s__(
       'Organization|Projects are hosted/created in groups. Before creating a project, you must create a group.',
     ),
-    newProject: __('New project'),
+    newProject: __('Create project'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,

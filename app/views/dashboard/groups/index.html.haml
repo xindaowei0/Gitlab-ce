@@ -12,7 +12,7 @@
       = render 'dashboard/groups_head'
       = render 'groups'
     - else
-      - button_text = _("New group") if current_user.can_create_group?
+      - button_text = _("Create group") if current_user.can_create_group?
       - button_link = new_group_path if current_user.can_create_group?
       = render Pajamas::EmptyStateComponent.new(svg_path: 'illustrations/empty-state/empty-groups-md.svg',
         title: s_('GroupsEmptyState|A group is a collection of several projects'),

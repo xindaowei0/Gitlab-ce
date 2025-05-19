@@ -11,7 +11,7 @@ export default {
     emptyStateDescription: s__(
       'Organization|Create an organization to contain all of your groups and projects.',
     ),
-    emptyStateButtonText: s__('Organization|New organization'),
+    emptyStateButtonText: s__('Organization|Create organization'),
   },
   components: {
     GlLoadingIcon,

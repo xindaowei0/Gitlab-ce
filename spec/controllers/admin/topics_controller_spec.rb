@@ -185,7 +185,7 @@ RSpec.describe Admin::TopicsController, :with_current_organization do
     let_it_be(:source_topic) { create(:topic, name: 'source_topic', organization: current_organization) }
     let_it_be(:project) { create(:project, topic_list: source_topic.name, organization: current_organization) }
 
-    let_it_be(:new_organization) { create(:organization, name: 'New Organization') }
+    let_it_be(:new_organization) { create(:organization, name: 'Create organization') }
     let_it_be(:new_organization_topic) { create(:topic, name: 'new_org_topic', organization: new_organization) }
 
     it 'merges source topic into target topic' do

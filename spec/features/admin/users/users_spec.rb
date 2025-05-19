@@ -461,11 +461,11 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     end
 
     context 'when instance has multiple organizations', :js do
-      let_it_be(:organization) { create(:organization, name: 'New Organization', users: [admin]) }
+      let_it_be(:organization) { create(:organization, name: 'Create organization', users: [admin]) }
 
       it 'creates user in the selected organization' do
         within_testid 'organization-section' do
-          select_from_listbox 'New Organization', from: current_organization.name
+          select_from_listbox 'Create organization', from: current_organization.name
         end
 
         expect { click_button 'Create user' }.to change { organization.users.count }.by(1)
