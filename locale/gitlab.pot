@@ -28357,6 +28357,9 @@ msgstr ""
 msgid "GitLabPages|Configure pages"
 msgstr ""
 
+msgid "GitLabPages|Delete Pages"
+msgstr ""
+
 msgid "GitLabPages|Domains"
 msgstr ""
 
@@ -28381,7 +28384,7 @@ msgstr ""
 msgid "GitLabPages|New domain"
 msgstr ""
 
-msgid "GitLabPages|Only project maintainers can remove pages"
+msgid "GitLabPages|Only project maintainers can remove pages."
 msgstr ""
 
 msgid "GitLabPages|Pages"
@@ -28405,9 +28408,6 @@ msgstr ""
 msgid "GitLabPages|Remove pages"
 msgstr ""
 
-msgid "GitLabPages|Removing pages will prevent them from being exposed to the public internet."
-msgstr ""
-
 msgid "GitLabPages|Restrict access to only project members on all group projects"
 msgstr ""
 
@@ -28421,6 +28421,12 @@ msgid "GitLabPages|Start over"
 msgstr ""
 
 msgid "GitLabPages|Support for domains and certificates is disabled. Ask your GitLab administrator to enable it."
+msgstr ""
+
+msgid "GitLabPages|This action will permanently delete all Pages deployments."
+msgstr ""
+
+msgid "GitLabPages|This is permanent and cannot be undone. To deploy this Pages site again, run a new pipeline."
 msgstr ""
 
 msgid "GitLabPages|Unverified"
@@ -39464,6 +39470,9 @@ msgid "Model experiments"
 msgstr ""
 
 msgid "Model registry"
+msgstr ""
+
+msgid "Model selection is only available for top-level namespaces."
 msgstr ""
 
 msgid "Model version not found"
