@@ -142,6 +142,15 @@ type RemoteObject struct {
 	ObjectStorage *ObjectStorageParams
 }
 
+type DuoWorkflow struct {
+	Id int
+	Goal string
+	Definition string
+	Headers map[string]string
+	ServiceUrl string
+	Secure bool
+}
+
 // Response represents a structure containing various GitLab-related environment variables.
 type Response struct {
 	// GL_ID is an environment variable used by gitlab-shell hooks during 'git
@@ -198,6 +207,8 @@ type Response struct {
 	NeedAudit bool `json:"NeedAudit"`
 	// Gob contains settings for the GitLab Observability Backend (GOB).
 	Gob GOBSettings `json:"gob"`
+
+	DuoWorkflow *DuoWorkflow
 }
 
 // GitalyServer represents configuration parameters for a Gitaly server,
