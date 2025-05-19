@@ -258,6 +258,8 @@ module Types
       description: 'Check if a feature flag is enabled',
       resolver: Resolvers::FeatureFlagResolver
 
+    field :job_analytics, resolver: Resolvers::JobAnalyticsResolver
+
     def design_management
       DesignManagementObject.new(nil)
     end
