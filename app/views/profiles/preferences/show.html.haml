@@ -44,11 +44,11 @@
               theme.name,
               radio_options: { checked: user_theme_id == theme.id }
 
-  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Syntax highlighting theme'),
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Code syntax highlighting theme'),
     id: 'syntax-highlighting-theme',
     options: { class: 'js-preferences-form' }) do |c|
     - c.with_description do
-      = s_('Preferences|Choose the syntax highlighting theme used when viewing or editing code in GitLab.')
+      = s_('Preferences|Choose the code syntax highlighting theme used when viewing or editing code in GitLab.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'change-the-syntax-highlighting-theme'), target: '_blank', rel: 'noopener noreferrer'
     - c.with_body do
