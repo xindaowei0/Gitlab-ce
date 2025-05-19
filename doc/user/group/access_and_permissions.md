@@ -93,6 +93,21 @@ address. This top-level group setting applies to:
 Administrators can combine restricted access by IP address with
 [globally-allowed IP addresses](../../administration/settings/visibility_and_access_controls.md#configure-globally-allowed-ip-address-ranges).
 
+{{< alert type="warning" >}}
+
+You must ensure that the first server in your infrastructure that receives
+requests directly from users sets `X-Forwarded-For` header to capture the
+user's original IP address.
+This makes sure that the `X-Forwarded-For` header cannot be misused.
+
+In NGINX, this can be achieved by the following setting:
+
+```plaintext
+proxy_set_header X-Forwarded-For $remote_addr;
+```
+
+{{< /alert >}}
+
 To restrict group access by IP address:
 
 1. On the left sidebar, select **Search or go to** and find your group.
