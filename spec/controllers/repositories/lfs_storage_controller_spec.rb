@@ -76,9 +76,9 @@ RSpec.describe Repositories::LfsStorageController, feature_category: :source_cod
     end
   end
 
-  shared_examples 'an error response' do |http_status, error_message|
+  shared_examples 'an error response' do |http_status, error_message, http_method, action|
     it "returns #{http_status} and includes '#{error_message}'" do
-      put :upload_finalize, params: params
+      send(http_method, action, params: params)
 
       expect(response).to have_gitlab_http_status(http_status)
       expect(response.body).to include(error_message)
@@ -113,7 +113,7 @@ RSpec.describe Repositories::LfsStorageController, feature_category: :source_cod
         context "when #{reason} raised" do
           let(:service_response) { ServiceResponse.error(reason: reason, message: message) }
 
-          it_behaves_like "an error response", :forbidden, 'Check your access level'
+          it_behaves_like "an error response", :forbidden, 'Check your access level', :put, :upload_finalize
         end
       end
     end
@@ -121,13 +121,61 @@ RSpec.describe Repositories::LfsStorageController, feature_category: :source_cod
     context 'when bad_request' do
       let(:service_response) { ServiceResponse.error(reason: :invalid_uploaded_file, message: 'SHA256 or size mismatch') }
 
-      it_behaves_like "an error response", :bad_request, 'SHA256 or size mismatch'
+      it_behaves_like "an error response", :bad_request, 'SHA256 or size mismatch', :put, :upload_finalize
     end
 
     context 'when unprocessable_entity' do
       let(:service_response) { ServiceResponse.error(reason: :unprocessable_entity, message: 'Unprocessable entity') }
 
-      it_behaves_like "an error response", :unprocessable_entity, 'Unprocessable entity'
+      it_behaves_like "an error response", :unprocessable_entity, 'Unprocessable entity', :put, :upload_finalize
+    end
+  end
+
+  describe 'GET #download' do
+    let(:private_project) { create(:project, :private) }
+    let(:repository_path) { "#{private_project.full_path}.git" }
+    let(:lfs_object) { create(:lfs_object, :with_file) }
+    let(:token) { create(:personal_access_token, user: user, scopes: ['read_repository']) }
+    let(:extra_headers) { { 'HTTP_AUTHORIZATION' => ActionController::HttpAuthentication::Basic.encode_credentials(user.username, token.token) } }
+
+    before do
+      create(:lfs_objects_project, project: private_project, lfs_object: lfs_object)
+      request.headers.merge!(extra_headers)
+    end
+
+    context 'with permission to download the file' do
+      before do
+        private_project.add_developer(user)
+      end
+
+      context 'when the LFS object exists in the project' do
+        it 'returns the file' do
+          get :download, params: { repository_path: repository_path, oid: lfs_object.oid }
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response.body).to eq lfs_object.file.read
+        end
+      end
+
+      context 'when the LFS doesn not exist in the project' do
+        let(:other_lfs_object) { create(:lfs_object, :with_file) }
+        let(:params) { { repository_path: repository_path, oid: other_lfs_object.oid } }
+
+        it_behaves_like "an error response", :not_found, 'Not found', :get, :download
+      end
+    end
+
+    # When an user doesn't have download access permission,
+    # it returns a 404 to avoid exposing the existence of the container.
+    # Refer to LfsRequet#lfs_check_access!
+    context 'without permission' do
+      let(:params) { { repository_path: repository_path, oid: lfs_object.oid } }
+
+      before do
+        private_project.add_guest(user)
+      end
+
+      it_behaves_like "an error response", :not_found, 'Not found', :get, :download
     end
   end
 end
