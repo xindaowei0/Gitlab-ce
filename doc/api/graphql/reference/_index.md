@@ -3407,6 +3407,34 @@ Input type: `BranchRuleUpdateInput`
 | <a id="mutationbranchruleupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationbranchruleupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
+### `Mutation.bulkAddComplianceFrameworks`
+
+Assign given compliance frameworks to all projects under a group.
+
+{{< details >}}
+**Introduced** in GitLab 18.1.
+**Status**: Experiment.
+{{< /details >}}
+
+Input type: `BulkAddComplianceFrameworksInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationbulkaddcomplianceframeworksclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationbulkaddcomplianceframeworkscomplianceframeworkids"></a>`complianceFrameworkIds` | [`[ComplianceManagementFrameworkID!]!`](#compliancemanagementframeworkid) | IDs of compliance frameworks to add to each project. |
+| <a id="mutationbulkaddcomplianceframeworksgroupid"></a>`groupId` | [`GroupID!`](#groupid) | ID of the group containing projects. |
+| <a id="mutationbulkaddcomplianceframeworksincludesubgroups"></a>`includeSubgroups` | [`Boolean`](#boolean) | Flag indicating whether to include subgroups in the bulk operation. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationbulkaddcomplianceframeworksclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationbulkaddcomplianceframeworkserrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered performing action. |
+| <a id="mutationbulkaddcomplianceframeworksgroup"></a>`group` | [`Group`](#group) | Group of the projects affected by the bulk operation. |
+
 ### `Mutation.bulkDestroyJobArtifacts`
 
 {{< details >}}

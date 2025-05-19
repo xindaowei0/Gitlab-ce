@@ -249,6 +249,8 @@
   - 1
 - - clusters_agents_auto_flow_work_items_updated_event
   - 1
+- - compliance_management_bulk_add_frameworks
+  - 1
 - - compliance_management_chain_of_custody_report
   - 1
 - - compliance_management_compliance_framework_project_compliance_statuses_removal
