@@ -21,6 +21,8 @@ import { POLL_INTERVAL } from '../graph/constants';
 import { MERGE_TRAIN_EVENT_TYPE } from './constants';
 import HeaderActions from './components/header_actions.vue';
 import HeaderBadges from './components/header_badges.vue';
+import PipelineApprovalAlert from './components/pipeline_approval_alert.vue';
+import PipelineErrorAlert from './components/pipeline_error_alert.vue';
 import getPipelineQuery from './graphql/queries/get_pipeline_header_data.query.graphql';
 
 export default {
@@ -41,6 +43,8 @@ export default {
     PageHeading,
     HeaderActions,
     HeaderBadges,
+    PipelineApprovalAlert,
+    PipelineErrorAlert,
     TimeAgoTooltip,
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
@@ -143,14 +147,35 @@ export default {
     };
   },
   computed: {
+    aiReviewMessage() {
+      const aiMessage = this.pipeline?.errorMessages?.nodes?.find(
+        (message) =>
+          message.content && message.content.includes('code should be reviewed by a non-AI user'),
+      );
+
+      return aiMessage ? aiMessage.content : null;
+    },
     loading() {
       return this.$apollo.queries.pipeline.loading;
+    },
+    pipelineErrorMessages() {
+      // We need to filter out the AI error related to reviewing the pipeline
+      // This is temporary until we implement a formal review flow
+      return this.pipeline?.errorMessages?.nodes?.filter(
+        (message) => !message.content.includes('code should be reviewed by a non-AI user'),
+      );
+    },
+    hasPipelineErrorMessages() {
+      return Boolean(this.pipelineErrorMessages.length);
     },
     hasError() {
       return this.failureType;
     },
     hasPipelineData() {
       return Boolean(this.pipeline);
+    },
+    hasAiReviewMessage() {
+      return Boolean(this.aiReviewMessage);
     },
     isLoadingInitialQuery() {
       return this.$apollo.queries.pipeline.loading && !this.hasPipelineData;
@@ -208,6 +233,9 @@ export default {
     },
     commitTitle() {
       return this.pipeline?.commit?.title || '';
+    },
+    pipelineRef() {
+      return this.pipeline?.ref || '';
     },
     totalJobsText() {
       const totalJobs = this.pipeline?.totalJobs || 0;
@@ -470,6 +498,20 @@ export default {
         />
       </template>
     </page-heading>
+    <pipeline-error-alert
+      v-if="hasPipelineErrorMessages"
+      class="gl-my-4"
+      :commit-path="commitPath"
+      :error-messages="pipelineErrorMessages"
+      :pipeline-ref="pipelineRef"
+    />
+    <pipeline-approval-alert
+      v-if="hasAiReviewMessage"
+      class="gl-my-4"
+      :commit-path="commitPath"
+      :message="aiReviewMessage"
+      :pipeline-ref="pipelineRef"
+    />
 
     <pipeline-account-verification-alert class="gl-mt-4" />
   </div>

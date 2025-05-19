@@ -51,6 +51,7 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
       name
       totalJobs
       refText
+      ref
       type
       triggeredByPath
       stuck

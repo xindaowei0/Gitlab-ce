@@ -13,6 +13,7 @@ export const createPipelineHeaderApp = (elSelector, apolloProvider, graphqlResou
   }
 
   const {
+    canViewPipelineEditor,
     fullPath,
     pipelineIid,
     pipelinesPath,
@@ -21,6 +22,7 @@ export const createPipelineHeaderApp = (elSelector, apolloProvider, graphqlResou
     mergeTrainsAvailable,
     canReadMergeTrain,
     mergeTrainsPath,
+    pipelineEditorPath,
   } = el.dataset;
 
   // eslint-disable-next-line no-new
@@ -33,7 +35,9 @@ export const createPipelineHeaderApp = (elSelector, apolloProvider, graphqlResou
         fullProject: fullPath,
         graphqlResourceEtag,
         pipelinesPath,
+        pipelineEditorPath,
       },
+      canViewPipelineEditor,
       pipelineIid,
       identityVerificationPath,
       identityVerificationRequired: parseBoolean(identityVerificationRequired),

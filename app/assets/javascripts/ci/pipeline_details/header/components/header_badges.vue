@@ -51,14 +51,21 @@ export default {
     failureReason() {
       return this.pipeline.failureReason;
     },
+    filteredErrorMessages() {
+      // We need to filter out the AI error related to reviewing the pipeline because
+      // it is not a yaml error. This is temporary
+      return this.pipeline?.errorMessages?.nodes?.filter(
+        (message) => !message.content.includes('code should be reviewed by a non-AI user'),
+      );
+    },
     hasPipelineErrorMessages() {
-      return this.pipeline?.errorMessages?.nodes?.length;
+      return this.filteredErrorMessages.length;
     },
     isAutoDevopsPipeline() {
       return this.pipeline.configSource === AUTO_DEVOPS_SOURCE;
     },
     yamlErrorMessage() {
-      return this.pipeline?.errorMessages.nodes[0].content || '';
+      return this.filteredErrorMessages || '';
     },
     triggeredByPath() {
       return this.pipeline?.triggeredByPath;

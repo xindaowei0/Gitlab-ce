@@ -34,8 +34,10 @@ module Projects
 
     def js_pipeline_header_data(project, pipeline)
       {
+        can_view_pipeline_editor: can_view_pipeline_editor?(project).to_s,
         full_path: project.full_path,
         graphql_resource_etag: graphql_etag_pipeline_path(pipeline),
+        pipeline_editor_path: project_ci_pipeline_editor_path(project),
         pipeline_iid: pipeline.iid,
         pipelines_path: project_pipelines_path(project)
       }

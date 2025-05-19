@@ -14,8 +14,10 @@ module Gitlab
             def perform!
               return if Feature.disabled?(:forbid_composite_identities_to_run_pipelines, :instance)
 
+              composite_identity = true
+
               if !@pipeline.project.allow_composite_identities_to_run_pipelines &&
-                  current_user.has_composite_identity?
+                  (current_user.has_composite_identity? || composite_identity)
 
                 error(ERROR_MESSAGE, failure_reason: :composite_identity_forbidden)
               end
