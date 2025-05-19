@@ -762,11 +762,6 @@ msgid_plural "%{count} events have ocurred"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} file"
-msgid_plural "%{count} files"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{count} files touched"
 msgstr ""
 
@@ -4015,7 +4010,7 @@ msgstr ""
 msgid "Admin notes"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|AI-native features"
+msgid "AdminAIPoweredFeatures|AI-powered features"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
@@ -4366,7 +4361,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-native features."
+msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-powered features."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model family"
@@ -4384,7 +4379,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Model uses an API token"
 msgstr ""
 
-msgid "AdminSelfHostedModels|More features are available in beta. You can %{linkStart}turn on AI-native beta features%{linkEnd}."
+msgid "AdminSelfHostedModels|More features are available in beta. You can %{linkStart}turn on AI-powered beta features%{linkEnd}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|More models are available in beta. You can %{linkStart}turn on self-hosted model beta features%{linkEnd}."
@@ -5776,9 +5771,6 @@ msgstr ""
 msgid "AiPowered|Are you sure you want to turn off GitLab Duo Workflow?"
 msgstr ""
 
-msgid "AiPowered|Assign models to AI-native features."
-msgstr ""
-
 msgid "AiPowered|Assign seats"
 msgstr ""
 
@@ -5809,13 +5801,10 @@ msgstr ""
 msgid "AiPowered|Configure AI features"
 msgstr ""
 
-msgid "AiPowered|Configure AI-native GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
+msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
 msgid "AiPowered|Configure GitLab Duo Self-Hosted"
-msgstr ""
-
-msgid "AiPowered|Configure features"
 msgstr ""
 
 msgid "AiPowered|Configure how long GitLab Duo Chat conversations persist before they expire:"
@@ -5947,9 +5936,6 @@ msgstr ""
 msgid "AiPowered|Might result in requests having higher latency."
 msgstr ""
 
-msgid "AiPowered|Model Selection"
-msgstr ""
-
 msgid "AiPowered|Monitor, manage, and customize AI features to ensure efficient utilization and alignment."
 msgstr ""
 
@@ -6013,7 +5999,7 @@ msgstr ""
 msgid "AiPowered|Turn on prompt caching to improve Duo performance. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiPowered|Unlock advanced AI-native capabilities with the Premium or Ultimate tier designed for your development needs."
+msgid "AiPowered|Unlock advanced AI-powered capabilities with the Premium or Ultimate tier designed for your development needs."
 msgstr ""
 
 msgid "AiPowered|Upgrade to"
@@ -6052,7 +6038,7 @@ msgstr ""
 msgid "AiPowered|When you turn on GitLab Duo Workflow, a service account is created."
 msgstr ""
 
-msgid "AiPowered|Workflow is an AI-native coding agent in the Visual Studio Code (VS Code) IDE."
+msgid "AiPowered|Workflow is an AI-powered coding agent in the Visual Studio Code (VS Code) IDE."
 msgstr ""
 
 msgid "AiPowered|You now have access to GitLab Duo Chat and Code Suggestions in supported IDEs. To start using these features, %{link1Start}install the GitLab extension in your IDE%{link1End}. If you already have this extension installed, %{link2Start}explore what you can do with GitLab Duo Core%{link2End}."
@@ -9931,10 +9917,10 @@ msgstr ""
 msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
 msgstr ""
 
-msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-native features."
+msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features."
 msgstr ""
 
-msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-native features. You can try it for free, no credit card required."
+msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features. You can try it for free, no credit card required."
 msgstr ""
 
 msgid "BillingPlans|Start free trial of GitLab Ultimate and GitLab Duo Enterprise"
@@ -13516,9 +13502,6 @@ msgid "CloudSeed|Create MySQL Instance"
 msgstr ""
 
 msgid "CloudSeed|Create Postgres Instance"
-msgstr ""
-
-msgid "CloudSeed|Create SQL Server Instance"
 msgstr ""
 
 msgid "CloudSeed|Create cluster"
@@ -23289,7 +23272,7 @@ msgstr ""
 msgid "DuoEnterpriseDiscover|AI-assisted root cause analysis for CI/CD job failures, and suggested fixes to quickly remedy broken pipelines."
 msgstr ""
 
-msgid "DuoEnterpriseDiscover|AI-native vulnerability explanation and resolution features to remediate vulnerabilities and uplevel skills."
+msgid "DuoEnterpriseDiscover|AI-powered vulnerability explanation and resolution features to remediate vulnerabilities and uplevel skills."
 msgstr ""
 
 msgid "DuoEnterpriseDiscover|Advanced troubleshooting"
@@ -23328,7 +23311,7 @@ msgstr ""
 msgid "DuoEnterpriseDiscover|Why GitLab Duo Enterprise?"
 msgstr ""
 
-msgid "DuoEnterpriseDiscover|Write secure code faster with AI-native suggestions in more than 20 languages, and chat with your AI companion throughout development."
+msgid "DuoEnterpriseDiscover|Write secure code faster with AI-powered suggestions in more than 20 languages, and chat with your AI companion throughout development."
 msgstr ""
 
 msgid "DuoEnterpriseDiscover|Your end-to-end AI partner"
@@ -23460,7 +23443,7 @@ msgstr ""
 msgid "DuoProDiscover|Real-time guidance"
 msgstr ""
 
-msgid "DuoProDiscover|Refactor code into modern languages with AI-native GitLab Duo"
+msgid "DuoProDiscover|Refactor code into modern languages with AI-powered GitLab Duo"
 msgstr ""
 
 msgid "DuoProDiscover|Ship software faster and more securely with AI integrated into your entire DevSecOps lifecycle."
@@ -23469,13 +23452,13 @@ msgstr ""
 msgid "DuoProDiscover|Streamline communication, facilitate knowledge sharing, and improve project management."
 msgstr ""
 
-msgid "DuoProDiscover|Streamline the refactoring process with AI-native recommendations to optimize code structure and improve readability."
+msgid "DuoProDiscover|Streamline the refactoring process with AI-powered recommendations to optimize code structure and improve readability."
 msgstr ""
 
-msgid "DuoProDiscover|The GitLab %{link_start}AI Transparency Center%{link_end} details how GitLab upholds ethics and transparency in its AI-native features."
+msgid "DuoProDiscover|The GitLab %{link_start}AI Transparency Center%{link_end} details how GitLab upholds ethics and transparency in its AI-powered features."
 msgstr ""
 
-msgid "DuoProDiscover|The GitLab %{link_start}AI Transparency Center%{link_end} details how we uphold ethics and transparency in our AI-native features."
+msgid "DuoProDiscover|The GitLab %{link_start}AI Transparency Center%{link_end} details how we uphold ethics and transparency in our AI-powered features."
 msgstr ""
 
 msgid "DuoProDiscover|Transparent AI"
@@ -27961,7 +27944,7 @@ msgstr ""
 msgid "Get a support subscription"
 msgstr ""
 
-msgid "Get access to all Ultimate and GitLab Duo AI-native features, free for 60 days. No credit card required."
+msgid "Get access to all Ultimate and GitLab Duo AI-powered features, free for 60 days. No credit card required."
 msgstr ""
 
 msgid "Get free trial"
@@ -32165,7 +32148,7 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
-msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_start}GitLab Ultimate & GitLab Duo Enterprise%{lower_end} %{last_start}Sign up for a free trial of the most comprehensive AI-native DevSecOps Platform%{last_end}"
+msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_start}GitLab Ultimate & GitLab Duo Enterprise%{lower_end} %{last_start}Sign up for a free trial of the most comprehensive AI-powered DevSecOps Platform%{last_end}"
 msgstr ""
 
 msgid "InProductMarketing|60-day trial period"
@@ -36024,7 +36007,7 @@ msgstr ""
 msgid "LearnGitLab|GitLab works best as a team. Invite your colleague to enjoy all features."
 msgstr ""
 
-msgid "LearnGitLab|In this tutorial, we explore 10 tips and best practices to integrate GitLab Duo Chat into your AI-native DevSecOps workflows and refine your prompts for the best results."
+msgid "LearnGitLab|In this tutorial, we explore 10 tips and best practices to integrate GitLab Duo Chat into your AI-powered DevSecOps workflows and refine your prompts for the best results."
 msgstr ""
 
 msgid "LearnGitLab|Included in trial"
@@ -37598,9 +37581,6 @@ msgstr ""
 msgid "MemberRole|Failed to save role: %{error}"
 msgstr ""
 
-msgid "MemberRole|Failed to schedule LDAP sync. Please retry syncing."
-msgstr ""
-
 msgid "MemberRole|Group cn:"
 msgstr ""
 
@@ -37700,9 +37680,6 @@ msgstr ""
 msgid "MemberRole|Sync all"
 msgstr ""
 
-msgid "MemberRole|Sync scheduled"
-msgstr ""
-
 msgid "MemberRole|The CSV report contains a list of users, assigned role and access in all groups, subgroups, and projects. When the export is completed, it will be sent as an attachment to %{email}."
 msgstr ""
 
@@ -37710,9 +37687,6 @@ msgid "MemberRole|The Developer role gives users access to contribute code while
 msgstr ""
 
 msgid "MemberRole|The Guest role is for users who need visibility into a project or group but should not have the ability to make changes, such as external stakeholders."
-msgstr ""
-
-msgid "MemberRole|The LDAP sync has been scheduled. Refresh the page to view sync status."
 msgstr ""
 
 msgid "MemberRole|The Maintainer role is primarily used for managing code reviews, approvals, and administrative settings for projects. This role can also manage project memberships."
@@ -41796,9 +41770,6 @@ msgid "OWASP Top 10 2021"
 msgstr ""
 
 msgid "Object does not exist on the server or you don't have permissions to access it"
-msgstr ""
-
-msgid "Observability"
 msgstr ""
 
 msgid "ObservabilityLogs|Attribute"
@@ -48537,7 +48508,7 @@ msgstr ""
 msgid "ProjectSettings|Upstream project"
 msgstr ""
 
-msgid "ProjectSettings|Use AI-native features in this project."
+msgid "ProjectSettings|Use AI-powered features in this project."
 msgstr ""
 
 msgid "ProjectSettings|Used for every new merge request."
@@ -50049,11 +50020,6 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
-msgid "RapidDiffs|Added %d line."
-msgid_plural "RapidDiffs|Added %d lines."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "RapidDiffs|Added line %d"
 msgstr ""
 
@@ -50077,11 +50043,6 @@ msgstr ""
 
 msgid "RapidDiffs|Original line number"
 msgstr ""
-
-msgid "RapidDiffs|Removed %d line."
-msgid_plural "RapidDiffs|Removed %d lines."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "RapidDiffs|Removed line %d"
 msgstr ""
@@ -52627,13 +52588,7 @@ msgstr ""
 msgid "Runners|Runner"
 msgstr ""
 
-msgid "Runners|Runner %{name} was assigned to this project."
-msgstr ""
-
 msgid "Runners|Runner %{name} was deleted"
-msgstr ""
-
-msgid "Runners|Runner %{name} was unassigned from this project."
 msgstr ""
 
 msgid "Runners|Runner %{runnerName} failed to delete"
@@ -53026,9 +52981,6 @@ msgid_plural "Runner|%d days selected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Runner|Assign to project"
-msgstr ""
-
 msgid "Runner|Assigned Projects"
 msgstr ""
 
@@ -53038,12 +52990,6 @@ msgstr ""
 msgid "Runner|Export runner usage for selected dates"
 msgstr ""
 
-msgid "Runner|Failed to assign runner to project."
-msgstr ""
-
-msgid "Runner|Failed to unassign runner from project."
-msgstr ""
-
 msgid "Runner|Runner actions"
 msgstr ""
 
@@ -53051,9 +52997,6 @@ msgid "Runner|Something went wrong while generating the CSV export. Please try a
 msgstr ""
 
 msgid "Runner|The CSV export contains a list of projects, the number of minutes used by instance runners, and the number of jobs that ran. When the export is completed, it is sent as an attachment to your email."
-msgstr ""
-
-msgid "Runner|Unassign from project"
 msgstr ""
 
 msgid "Runner|Your CSV export has started. It will be sent to your email inbox when its ready."
@@ -63731,7 +63674,7 @@ msgstr ""
 msgid "Todos|You"
 msgstr ""
 
-msgid "Todos|You now have access to AI-native features. Learn how to set up Code Suggestions and Chat in your IDE"
+msgid "Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE"
 msgstr ""
 
 msgid "Todos|Your SSH key has expired"
@@ -67183,9 +67126,6 @@ msgstr ""
 msgid "VirtualRegistry|Add upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Are you sure you want to delete %{strongOpen}%{name}%{strongClose}?"
-msgstr ""
-
 msgid "VirtualRegistry|Cache: %{size}"
 msgstr ""
 
@@ -67204,19 +67144,10 @@ msgstr ""
 msgid "VirtualRegistry|Create upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Delete Maven registry"
-msgstr ""
-
-msgid "VirtualRegistry|Delete registry"
-msgstr ""
-
 msgid "VirtualRegistry|Delete upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Description (optional)"
-msgstr ""
-
-msgid "VirtualRegistry|Edit registry"
 msgstr ""
 
 msgid "VirtualRegistry|Edit upstream"
@@ -67244,12 +67175,6 @@ msgid "VirtualRegistry|Maven virtual registry"
 msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registry was created"
-msgstr ""
-
-msgid "VirtualRegistry|Maven virtual registry was deleted"
-msgstr ""
-
-msgid "VirtualRegistry|Maven virtual registry was updated"
 msgstr ""
 
 msgid "VirtualRegistry|Move upstream down"
@@ -70619,10 +70544,7 @@ msgstr ""
 msgid "You cannot impersonate an internal user"
 msgstr ""
 
-msgid "You cannot invite a new member to %{strong_start}%{group_name}%{strong_end}. User invitations are disabled by the %{actor}."
-msgstr ""
-
-msgid "You cannot invite a new member to %{strong_start}%{project_name}%{strong_end}. User invitations are disabled by the %{actor}."
+msgid "You cannot invite a new member to %{strong_start}%{group_name}%{strong_end} since its disabled by %{actor}."
 msgstr ""
 
 msgid "You cannot play this scheduled pipeline at the moment. Please wait a minute."

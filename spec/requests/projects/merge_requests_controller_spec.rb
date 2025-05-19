@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe Projects::MergeRequestsController, feature_category: :source_code_management do
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:merge_request) { create(:merge_request) }
   let_it_be(:project) { merge_request.project }
   let_it_be(:user) { merge_request.author }

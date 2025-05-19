@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe API::Notes, feature_category: :team_planning do
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let!(:user) { create(:user) }
   let!(:project) { create(:project, :public) }
   let(:private_user) { create(:user) }

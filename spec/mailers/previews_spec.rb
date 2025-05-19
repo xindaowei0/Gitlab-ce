@@ -4,6 +4,10 @@ require 'spec_helper'
 
 RSpec.describe 'Mailer previews', feature_category: :shared do
   # Setup needed for email previews
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, :import_failed, group: group, import_last_error: 'some error') }
   let_it_be(:user) { create(:user) }

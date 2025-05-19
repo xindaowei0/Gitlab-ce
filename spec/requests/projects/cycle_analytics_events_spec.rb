@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe 'value stream analytics events', feature_category: :team_planning do
   include CycleAnalyticsHelpers
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let(:user) { create(:user) }
   let(:project) { create(:project, :repository, public_builds: false, developers: user) }
   let(:issue) { create(:issue, project: project, created_at: 2.days.ago) }

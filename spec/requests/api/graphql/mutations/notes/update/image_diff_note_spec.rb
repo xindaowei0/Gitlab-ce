@@ -6,6 +6,10 @@ RSpec.describe 'Updating an image DiffNote', feature_category: :team_planning do
   include GraphqlHelpers
   using RSpec::Parameterized::TableSyntax
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:noteable) { create(:merge_request) }
   let_it_be(:original_body) { 'Original body' }
   let_it_be(:original_position) do

@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe API::Todos, feature_category: :source_code_management do
   include DesignManagementTestHelpers
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:group) { create(:group) }
   let_it_be(:group_2) { create(:group) }
   let_it_be(:project_1) { create(:project, :repository, group: group) }

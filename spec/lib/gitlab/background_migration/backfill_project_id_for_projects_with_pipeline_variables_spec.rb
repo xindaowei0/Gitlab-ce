@@ -2,8 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillProjectIdForProjectsWithPipelineVariables,
-  feature_category: :ci_variables do
+RSpec.describe Gitlab::BackgroundMigration::BackfillProjectIdForProjectsWithPipelineVariables, feature_category: :ci_variables do
   let(:projects_table) { table(:projects) }
   let(:namespaces_table) { table(:namespaces) }
   let(:organizations_table) { table(:organizations) }

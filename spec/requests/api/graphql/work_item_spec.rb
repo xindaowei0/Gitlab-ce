@@ -5,6 +5,11 @@ require 'spec_helper'
 RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
   include GraphqlHelpers
 
+  # Using before(:all) instead of let_it_be to avoid exceeding RuboCop's memoized helpers limit
+  before_all do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:group) { create(:group) }
   let_it_be_with_reload(:project) { create(:project, :repository, :private, group: group) }
   let_it_be(:developer) { create(:user, developer_of: group) }

@@ -7,6 +7,10 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
   include Gitlab::Routing
   using RSpec::Parameterized::TableSyntax
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be_with_refind(:project) { create(:project, :repository) }
   let_it_be_with_reload(:project_public_with_private_builds) { create(:project, :repository, :public, :builds_private) }
 

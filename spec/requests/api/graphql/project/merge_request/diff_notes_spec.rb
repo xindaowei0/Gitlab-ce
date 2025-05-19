@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe 'getting notes for a merge request', feature_category: :code_review_workflow do
   include GraphqlHelpers
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:noteable) { create(:merge_request) }
 
   def noteable_query(noteable_fields)

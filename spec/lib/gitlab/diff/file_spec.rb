@@ -1253,16 +1253,20 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
 
   describe '#ai_reviewable?' do
     let(:diffable?) { true }
-    let(:text?) { true }
+    let(:deleted_file?) { false }
 
     before do
       allow(diff_file).to receive(:diffable?).and_return(diffable?)
-      allow(diff_file).to receive(:text?).and_return(text?)
+      allow(diff_file).to receive(:deleted_file?).and_return(deleted_file?)
     end
 
     subject(:ai_reviewable?) { diff_file.ai_reviewable? }
 
     it { is_expected.to eq(true) }
+
+    it 'returns true' do
+      expect(diff_file.ai_reviewable?).to eq(true)
+    end
 
     context 'when not diffable' do
       let(:diffable?) { false }
@@ -1270,8 +1274,8 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
       it { is_expected.to eq(false) }
     end
 
-    context 'when not text' do
-      let(:text?) { false }
+    context 'when deleted file' do
+      let(:deleted_file?) { true }
 
       it { is_expected.to eq(false) }
     end

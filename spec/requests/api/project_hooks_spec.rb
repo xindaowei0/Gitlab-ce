@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe API::ProjectHooks, 'ProjectHooks', feature_category: :webhooks do
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:user) { create(:user) }
   let_it_be(:user3) { create(:user) }
   let_it_be_with_reload(:project) do

@@ -13,6 +13,10 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
   include_context 'gitlab email notification'
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let(:current_user_sanitized) { 'www_example_com' }
 
   let_it_be(:user, reload: true) { create(:user) }

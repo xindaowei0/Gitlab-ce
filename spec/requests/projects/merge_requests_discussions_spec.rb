@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe 'merge requests discussions', feature_category: :source_code_management do
   # Further tests can be found at merge_requests_controller_spec.rb
   describe 'GET /:namespace/:project/-/merge_requests/:iid/discussions' do
+    let_it_be(:default_organization) do
+      Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+    end
+
     let(:project) { create(:project, :repository, :public) }
     let(:owner) { project.first_owner }
     let(:user) { create(:user) }

@@ -6,6 +6,16 @@ RSpec.describe Projects::MergeRequests::DiffsController, feature_category: :code
   include ProjectForksHelper
   include TrackingHelpers
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
+  let(:project) { create(:project, :repository) }
+  let(:maintainer) { true }
+  let(:merge_request) { create(:merge_request_with_diffs, target_project: project, source_project: project) }
+  let_it_be_with_reload(:user) { create(:user) }
+  let_it_be(:other_project) { create(:project, maintainers: user) }
+
   shared_examples '404 for unexistent diffable' do
     context 'when diffable does not exists' do
       it 'returns 404' do
@@ -136,13 +146,6 @@ RSpec.describe Projects::MergeRequests::DiffsController, feature_category: :code
       end
     end
   end
-
-  let(:project) { create(:project, :repository) }
-  let(:maintainer) { true }
-  let(:merge_request) { create(:merge_request_with_diffs, target_project: project, source_project: project) }
-
-  let_it_be_with_reload(:user) { create(:user) }
-  let_it_be(:other_project) { create(:project, maintainers: user) }
 
   before do
     project.add_maintainer(user) if maintainer

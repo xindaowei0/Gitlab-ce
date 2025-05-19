@@ -6,6 +6,10 @@ RSpec.describe 'Recursive webhook detection', :sidekiq_inline, :clean_gitlab_red
   feature_category: :webhooks do
   include StubRequests
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :repository, namespace: user.namespace, creator: user) }
   let_it_be(:merge_request) { create(:merge_request, source_project: project) }

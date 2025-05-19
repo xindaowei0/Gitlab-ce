@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe API::MergeRequestApprovals, feature_category: :source_code_management do
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
   let_it_be(:bot) { create(:user, :project_bot) }

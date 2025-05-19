@@ -9,6 +9,10 @@ RSpec.describe 'Query.ciConfig', feature_category: :continuous_integration do
 
   subject(:post_graphql_query) { post_graphql(query, current_user: user) }
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :repository, creator: user, namespace: user.namespace) }
 

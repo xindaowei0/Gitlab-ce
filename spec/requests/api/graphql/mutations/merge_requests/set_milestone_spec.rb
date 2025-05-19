@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe 'Setting milestone of a merge request', feature_category: :code_review_workflow do
   include GraphqlHelpers
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let(:current_user) { create(:user) }
   let(:merge_request) { create(:merge_request) }
   let(:project) { merge_request.project }

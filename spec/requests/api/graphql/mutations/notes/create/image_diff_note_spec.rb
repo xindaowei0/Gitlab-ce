@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe 'Adding an image DiffNote', feature_category: :team_planning do
   include GraphqlHelpers
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:current_user) { create(:user) }
 
   let(:noteable) { create(:merge_request, source_project: project, target_project: project) }

@@ -16,6 +16,10 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   end
 
   describe '/api/v4/jobs' do
+    let_it_be(:default_organization) do
+      Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+    end
+
     let_it_be(:group) { create(:group, :nested) }
     let_it_be(:user) { create(:user) }
 

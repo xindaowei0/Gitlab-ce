@@ -40,7 +40,8 @@ class MergeRequestDiffCommit < ApplicationRecord
   # Deprecated; use `bulk_insert!` from `BulkInsertSafe` mixin instead.
   # cf. https://gitlab.com/gitlab-org/gitlab/issues/207989 for progress
   def self.create_bulk(merge_request_diff_id, commits, skip_commit_data: false)
-    commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits)
+    organization_id = MergeRequestDiff.find(merge_request_diff_id).project.organization_id
+    commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits, organization_id)
     users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
@@ -80,7 +81,7 @@ class MergeRequestDiffCommit < ApplicationRecord
     ApplicationRecord.legacy_bulk_insert(self.table_name, rows) # rubocop:disable Gitlab/BulkInsert
   end
 
-  def self.prepare_commits_for_bulk_insert(commits)
+  def self.prepare_commits_for_bulk_insert(commits, organization_id)
     user_tuples = Set.new
     hashes = commits.map do |commit|
       hash = commit.to_hash.except(:parent_ids, :referenced_by)
@@ -89,8 +90,8 @@ class MergeRequestDiffCommit < ApplicationRecord
         hash[key] = MergeRequest::DiffCommitUser.prepare(hash[key])
       end
 
-      user_tuples << [hash[:author_name], hash[:author_email]]
-      user_tuples << [hash[:committer_name], hash[:committer_email]]
+      user_tuples << [hash[:author_name], hash[:author_email], organization_id]
+      user_tuples << [hash[:committer_name], hash[:committer_email], organization_id]
 
       hash
     end

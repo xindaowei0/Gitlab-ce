@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe MergeRequest::DiffCommitUser do
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   describe 'validations' do
     it 'requires that names are less than 512 characters long' do
       expect(described_class.new(name: 'a' * 1000)).not_to be_valid

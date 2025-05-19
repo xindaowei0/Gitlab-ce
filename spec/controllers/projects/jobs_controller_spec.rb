@@ -5,6 +5,10 @@ RSpec.describe Projects::JobsController, :clean_gitlab_redis_shared_state, featu
   include ApiHelpers
   include HttpIOHelpers
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:namespace) { create_default(:namespace) }
   let_it_be(:project) { create(:project, :public, :repository) }
   let_it_be(:merge_request) { create(:merge_request, source_project: project) }

@@ -6,6 +6,10 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
   include ProjectForksHelper
   include_context 'includes Spam constants'
 
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:project, reload: true) { create(:project) }
   let_it_be(:user, reload: true) { create(:user) }
 

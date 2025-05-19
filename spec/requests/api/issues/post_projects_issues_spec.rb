@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe API::Issues, :aggregate_failures, feature_category: :team_planning do
+  let_it_be(:default_organization) do
+    Organizations::Organization.find_by(id: 1) || create(:organization, id: 1)
+  end
+
   let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) do
     create(:project, :public, creator_id: user.id, namespace: user.namespace, reporters: user)
