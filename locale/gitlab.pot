@@ -53281,6 +53281,9 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{branchExceptions} %{agents} %{namespaces}"
 msgstr ""
 
+msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{sources} %{branchExceptions} %{agents} %{namespaces}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{strategySelector} pipeline file to run from %{projectSelector}"
 msgstr ""
 
@@ -54929,6 +54932,9 @@ msgstr ""
 msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxScanExecutionPolicySchedules} scheduled rules per policy. Remove or consolidate rules across policies to reduce the total number of rules."
 msgstr ""
 
+msgid "SecurityOrchestration|API call"
+msgstr ""
+
 msgid "SecurityOrchestration|Actions"
 msgstr ""
 
@@ -55053,6 +55059,9 @@ msgid "SecurityOrchestration|Can't find project: %{boldStart}%{projectName}%{bol
 msgstr ""
 
 msgid "SecurityOrchestration|Cannot create an empty policy"
+msgstr ""
+
+msgid "SecurityOrchestration|Chat integration"
 msgstr ""
 
 msgid "SecurityOrchestration|Choose a project"
@@ -55223,6 +55232,12 @@ msgstr ""
 msgid "SecurityOrchestration|Excluded projects"
 msgstr ""
 
+msgid "SecurityOrchestration|External integration"
+msgstr ""
+
+msgid "SecurityOrchestration|External pull request event"
+msgstr ""
+
 msgid "SecurityOrchestration|Failed to fetch the scope information. Please refresh the page to try again."
 msgstr ""
 
@@ -55263,6 +55278,9 @@ msgid "SecurityOrchestration|For any merge request on %{branches}%{commitType}%{
 msgstr ""
 
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
+msgstr ""
+
+msgid "SecurityOrchestration|Git push"
 msgstr ""
 
 msgid "SecurityOrchestration|Group ID: %{id}"
@@ -55364,6 +55382,9 @@ msgstr ""
 msgid "SecurityOrchestration|Merge request approval policy syntax changes"
 msgstr ""
 
+msgid "SecurityOrchestration|Merge request event"
+msgstr ""
+
 msgid "SecurityOrchestration|Never"
 msgstr ""
 
@@ -55444,10 +55465,16 @@ msgstr ""
 msgid "SecurityOrchestration|Override the following project settings:"
 msgstr ""
 
+msgid "SecurityOrchestration|Parent pipeline"
+msgstr ""
+
 msgid "SecurityOrchestration|Pipeline execution"
 msgstr ""
 
 msgid "SecurityOrchestration|Pipeline execution policy"
+msgstr ""
+
+msgid "SecurityOrchestration|Pipeline trigger"
 msgstr ""
 
 msgid "SecurityOrchestration|Please remove duplicated values"
@@ -55582,6 +55609,9 @@ msgstr ""
 msgid "SecurityOrchestration|Scan will automatically choose a runner to run on because there are no tags exist on runners. You can %{linkStart}create a new tag in settings%{linkEnd}."
 msgstr ""
 
+msgid "SecurityOrchestration|Schedule"
+msgstr ""
+
 msgid "SecurityOrchestration|Schedule a new"
 msgstr ""
 
@@ -55646,6 +55676,9 @@ msgid "SecurityOrchestration|Select security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|Select suffix"
+msgstr ""
+
+msgid "SecurityOrchestration|Select the source"
 msgstr ""
 
 msgid "SecurityOrchestration|Send a bot message when the conditions match."
@@ -55795,6 +55828,9 @@ msgstr ""
 msgid "SecurityOrchestration|Type in custom variable"
 msgstr ""
 
+msgid "SecurityOrchestration|Unknown"
+msgstr ""
+
 msgid "SecurityOrchestration|Unlink project"
 msgstr ""
 
@@ -55880,6 +55916,9 @@ msgid "SecurityOrchestration|Warn in merge request"
 msgstr ""
 
 msgid "SecurityOrchestration|Warn users with a bot comment and contact the following users as security consultants for support: %{approvers}"
+msgstr ""
+
+msgid "SecurityOrchestration|Web UI"
 msgstr ""
 
 msgid "SecurityOrchestration|What does an example message look like?"
