@@ -5986,10 +5986,10 @@ msgstr ""
 msgid "AiPowered|Tanuki AI icon"
 msgstr ""
 
-msgid "AiPowered|This setting applies to the whole instance. Group and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
+msgid "AiPowered|This settings applies to the whole instance. Subgroup and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
 msgstr ""
 
-msgid "AiPowered|This setting applies to the whole top-level group. Subgroup and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
+msgid "AiPowered|This settings applies to the whole top-level group. Subgroup and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
 msgstr ""
 
 msgid "AiPowered|Turn off GitLab Duo Workflow"
@@ -39466,9 +39466,6 @@ msgstr ""
 msgid "Model registry"
 msgstr ""
 
-msgid "Model selection is only available for top-level namespaces."
-msgstr ""
-
 msgid "Model version not found"
 msgstr ""
 
@@ -52630,13 +52627,7 @@ msgstr ""
 msgid "Runners|Runner"
 msgstr ""
 
-msgid "Runners|Runner %{name} was assigned to this project."
-msgstr ""
-
 msgid "Runners|Runner %{name} was deleted"
-msgstr ""
-
-msgid "Runners|Runner %{name} was unassigned from this project."
 msgstr ""
 
 msgid "Runners|Runner %{runnerName} failed to delete"
@@ -53029,9 +53020,6 @@ msgid_plural "Runner|%d days selected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Runner|Assign to project"
-msgstr ""
-
 msgid "Runner|Assigned Projects"
 msgstr ""
 
@@ -53041,12 +53029,6 @@ msgstr ""
 msgid "Runner|Export runner usage for selected dates"
 msgstr ""
 
-msgid "Runner|Failed to assign runner to project."
-msgstr ""
-
-msgid "Runner|Failed to unassign runner from project."
-msgstr ""
-
 msgid "Runner|Runner actions"
 msgstr ""
 
@@ -53054,9 +53036,6 @@ msgid "Runner|Something went wrong while generating the CSV export. Please try a
 msgstr ""
 
 msgid "Runner|The CSV export contains a list of projects, the number of minutes used by instance runners, and the number of jobs that ran. When the export is completed, it is sent as an attachment to your email."
-msgstr ""
-
-msgid "Runner|Unassign from project"
 msgstr ""
 
 msgid "Runner|Your CSV export has started. It will be sent to your email inbox when its ready."
@@ -54782,9 +54761,6 @@ msgid "SecurityInventory|IaC"
 msgstr ""
 
 msgid "SecurityInventory|Infrastructure as code scanning (IaC)"
-msgstr ""
-
-msgid "SecurityInventory|Load more"
 msgstr ""
 
 msgid "SecurityInventory|Manage security configuration"
