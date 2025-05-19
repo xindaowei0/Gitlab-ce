@@ -20,6 +20,9 @@ module Types
           field :inputs, [Types::Ci::Inputs::SpecType], null: true,
             description: 'Inputs for the component.'
 
+          field :last_30_day_usage_count, GraphQL::Types::Int, null: true,
+            description: 'Number of times component has been used in 30 days.'
+
           def inputs
             object.spec.fetch('inputs', {}).map do |key, value|
               {
