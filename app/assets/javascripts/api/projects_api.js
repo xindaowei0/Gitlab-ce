@@ -7,6 +7,7 @@ const PROJECT_PATH = '/api/:version/projects/:id';
 const PROJECT_MEMBERS_PATH = '/api/:version/projects/:id/members';
 const PROJECT_ALL_MEMBERS_PATH = '/api/:version/projects/:id/members/all';
 const PROJECT_IMPORT_MEMBERS_PATH = '/api/:version/projects/:id/import_project_members/:project_id';
+const PROJECT_REPOSITORY_HEALTH_PATH = '/api/:version/projects/:id/repository/health';
 const PROJECT_REPOSITORY_SIZE_PATH = '/api/:version/projects/:id/repository_size';
 const PROJECT_TRANSFER_LOCATIONS_PATH = 'api/:version/projects/:id/transfer_locations';
 const PROJECT_SHARE_LOCATIONS_PATH = 'api/:version/projects/:id/share_locations';
@@ -69,6 +70,11 @@ export function importProjectMembers(sourceId, targetId) {
     .replace(':id', sourceId)
     .replace(':project_id', targetId);
   return axios.post(url);
+}
+
+export function getRepositoryHealth(projectId, generate = false) {
+  const url = buildApiUrl(PROJECT_REPOSITORY_HEALTH_PATH).replace(':id', projectId);
+  return axios.get(url, { params: { generate } });
 }
 
 export function updateRepositorySize(projectPath) {

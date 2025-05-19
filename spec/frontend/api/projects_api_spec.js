@@ -160,6 +160,24 @@ describe('~/api/projects_api.js', () => {
     });
   });
 
+  describe('getRepositoryHealth', () => {
+    beforeEach(() => {
+      jest.spyOn(axios, 'get');
+    });
+
+    it('gets the repository health for a project', async () => {
+      const expectedUrl = `/api/v7/projects/${projectId}/repository/health`;
+
+      mock.onGet(expectedUrl).replyOnce(HTTP_STATUS_OK, { data: { size: 42002816 } });
+
+      await expect(projectsApi.getRepositoryHealth(projectId)).resolves.toMatchObject({
+        data: { data: { size: 42002816 } },
+      });
+
+      expect(axios.get).toHaveBeenCalledWith(expectedUrl, { params: { generate: false } });
+    });
+  });
+
   describe('getTransferLocations', () => {
     beforeEach(() => {
       jest.spyOn(axios, 'get');
