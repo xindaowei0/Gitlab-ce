@@ -295,6 +295,12 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
           ]
         end
 
+        it 'returns creator_id and created_by in the response' do
+          perform_request
+
+          expect(json_response).to all(include('creator_id', 'created_at'))
+        end
+
         context 'with request authorized with access token' do
           include_context 'access token setup' do
             let(:pat_user) { admin }

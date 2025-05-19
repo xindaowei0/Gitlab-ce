@@ -45713,6 +45713,14 @@ definitions:
       online:
         type: boolean
         example: true
+      creator_id:
+        type: integer
+        format: int32
+        example: 1
+      created_at:
+        type: string
+        format: date-time
+        example: '2025-05-03T00:00:00.000Z'
       status:
         type: string
         example: online
@@ -63337,6 +63345,14 @@ definitions:
       online:
         type: boolean
         example: true
+      creator_id:
+        type: integer
+        format: int32
+        example: 1
+      created_at:
+        type: string
+        format: date-time
+        example: '2025-05-03T00:00:00.000Z'
       status:
         type: string
         example: online
