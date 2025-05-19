@@ -132,9 +132,9 @@ export default {
     searchLabels(searchLabels) {
       this.updateLabelsCache(searchLabels);
     },
-    selectedLabelsIds(selectedLabelsIds) {
-      this.selectedIds = selectedLabelsIds;
-    },
+    // selectedLabelsIds(selectedLabelsIds) {
+    //   this.selectedIds = selectedLabelsIds;
+    // },
   },
   created() {
     this.setSearchTermDebounced = debounce(this.setSearchTerm, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
@@ -147,7 +147,7 @@ export default {
     handleSelect(items) {
       this.selectedIds = items;
       this.clearSearch();
-      this.$emit('select', this.selectedIds);
+      this.$emit('select', items);
     },
     handleShown() {
       this.searchTerm = '';

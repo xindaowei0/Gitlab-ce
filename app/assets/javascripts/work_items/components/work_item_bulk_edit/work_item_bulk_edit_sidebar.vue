@@ -6,12 +6,14 @@ import axios from '~/lib/utils/axios_utils';
 import { s__ } from '~/locale';
 import workItemBulkUpdateMutation from '../../graphql/list/work_item_bulk_update.mutation.graphql';
 import workItemParent from '../../graphql/list/work_item_parent.query.graphql';
+import WorkItemBulkEditAssignee from './work_item_bulk_edit_assignee.vue';
 import WorkItemBulkEditLabels from './work_item_bulk_edit_labels.vue';
 import WorkItemBulkEditState from './work_item_bulk_edit_state.vue';
 
 export default {
   components: {
     GlForm,
+    WorkItemBulkEditAssignee,
     WorkItemBulkEditLabels,
     WorkItemBulkEditState,
   },
@@ -37,6 +39,7 @@ export default {
   },
   data() {
     return {
+      assigneeId: undefined,
       addLabelIds: [],
       parentId: undefined,
       removeLabelIds: [],
@@ -102,8 +105,15 @@ export default {
       });
     },
     performLegacyBulkEdit() {
+      let assigneeIds;
+      if (this.assigneeId === 'unassigned') {
+        assigneeIds = [0];
+      } else if (this.assigneeId) {
+        assigneeIds = [getIdFromGraphQLId(this.assigneeId)];
+      }
       const update = {
         add_label_ids: this.addLabelIds.map(getIdFromGraphQLId),
+        assignee_ids: assigneeIds,
         issuable_ids: this.checkedItems.map((item) => getIdFromGraphQLId(item.id)).join(','),
         remove_label_ids: this.removeLabelIds.map(getIdFromGraphQLId),
         state_event: this.state,
@@ -111,6 +121,7 @@ export default {
       return axios.post(this.legacyBulkEditEndpoint, { update });
     },
     resetData() {
+      this.assigneeId = undefined;
       this.addLabelIds = [];
       this.removeLabelIds = [];
       this.state = undefined;
@@ -122,6 +133,12 @@ export default {
 <template>
   <gl-form id="work-item-list-bulk-edit" class="gl-p-5" @submit.prevent="handleFormSubmitted">
     <work-item-bulk-edit-state v-if="!isEpicsList" v-model="state" />
+    <work-item-bulk-edit-assignee
+      v-if="!isEpicsList"
+      v-model="assigneeId"
+      :full-path="fullPath"
+      :is-group="isGroup"
+    />
     <work-item-bulk-edit-labels
       :form-label="__('Add labels')"
       :full-path="fullPath"
