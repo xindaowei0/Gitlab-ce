@@ -7,38 +7,82 @@ module InvokeRopSteps
 
   include Gitlab::Fp::RopHelpers
 
+  # @param [Hash] err_result_for_step
+  # @param [Hash] err_results_for_steps
+  # @return [void]
   def add_err_result_for_step(err_result_for_step, err_results_for_steps)
     result_type = :err
+
+    case err_result_for_step
+    in { returned_message: Hash }
+
+      unless err_result_for_step.fetch(:returned_message).keys.sort == %i[context message]
+        raise "if 'with_#{result_type}_result_for_step' argument entry 'returned_message' is a Hash, " \
+          "it may only contain the keys 'message:' and 'context:'"
+      end
+
+      unless err_result_for_step.fetch(:returned_message).fetch(:message).is_a?(Gitlab::Fp::Message)
+        raise "'with_#{result_type}_result_for_step' argument entry 'returned_message.message' be a subclass of " \
+          "'RemoteDevelopment::Messages'"
+      end
+
+    in { returned_message: Gitlab::Fp::Message }
+      # no-op
+    in { returned_message: Object }
+      raise "'with_#{result_type}_result_for_step' argument entry 'returned_message' be a subclass of " \
+        "'RemoteDevelopment::Messages'"
+    else
+      raise "'with_#{result_type}_result_for_step' argument missing 'returned_message' key"
+    end
+
     step_class, returned_message = parse_result_for_step(err_result_for_step, result_type)
 
     err_results_for_steps[step_class] = Gitlab::Fp::Result.err(returned_message)
+
+    nil
   end
 
+  # @param [Hash] ok_result_for_step
+  # @param [Hash] ok_results_for_steps
+  # @return [void]
   def add_ok_result_for_step(ok_result_for_step, ok_results_for_steps)
+    # Allow nil to be passed, for cases where there is a matrix test of error scenarios, and in some scenarios
+    # the same step_class may be used multiple times, once for an ok result and again for an err result.
+    return unless ok_result_for_step.present?
+
     result_type = :ok
+
+    returned_message = ok_result_for_step[:returned_message]
+    unless returned_message.is_a?(Hash) || returned_message.is_a?(Gitlab::Fp::Message)
+      raise "'with_#{result_type}_result_for_step' argument entry 'returned_message' be a Hash or " \
+        "a subclass of 'RemoteDevelopment::Messages'"
+    end
+
     step_class, returned_message = parse_result_for_step(ok_result_for_step, result_type)
 
     ok_results_for_steps[step_class] = Gitlab::Fp::Result.ok(returned_message)
+
+    nil
   end
 
+  # @param [Hash] result_for_step
+  # @param [Symbol] result_type
+  # @return [Array]
   def parse_result_for_step(result_for_step, result_type)
     unless result_for_step[:step_class].is_a?(Class)
       raise "'with_#{result_type}_result_for_step' argument entry 'step_class' be of type 'Class'"
     end
 
-    unless result_for_step[:returned_message].is_a?(Gitlab::Fp::Message)
-      raise "'with_#{result_type}_result_for_step' argument entry 'returned_message' be a subclass of " \
-        "'RemoteDevelopment::Messages'"
-    end
-
     result_for_step => {
       step_class: Class => step_class,
-      returned_message: Gitlab::Fp::Message => returned_message
+      returned_message: Hash | Gitlab::Fp::Message => returned_message
     }
 
     [step_class, returned_message]
   end
 
+  # @param [Array] rop_steps
+  # @return [void]
   def validate_rop_steps(rop_steps)
     raise "'invoke_rop_steps' argument must be an Array, but was a #{rop_steps.class}" unless rop_steps.is_a?(Array)
 
@@ -69,26 +113,39 @@ module InvokeRopSteps
           ":and_then, :map, :map_err, :inspect_ok, or :inspect_err, but was :#{step_action}"
       end
     end
+
+    nil
   end
 
+  # @param [Class] main_class
+  # @return [void]
   def validate_main_class(main_class)
     raise "'main_class' argument must be a Class, but was a #{main_class.class}" unless main_class.is_a?(Class)
   end
 
+  # @param [Class] main_class
+  # @return [void]
   def validate_main_class_was_specified_in_chain(main_class)
     raise "'from_main_class' chain must be specified on all 'invoke_rop_steps' matchers" unless main_class
   end
 
+  # @param [Hash] context
+  # @return [void]
   def validate_context_passed_along_steps(context)
     raise "'context_passed_along_steps' argument must be a Hash, but was a #{context.class}" unless context.is_a?(Hash)
   end
 
+  # @param [Hash] context
+  # @return [void]
   def validate_context_passed_along_steps_was_specified_in_chain(context)
     raise "'context_passed_along_steps' chain must be specified on all 'invoke_rop_steps' matchers" unless context
   end
 
+  # @param [Object] expected_return_value
+  # @return [nil]
   def validate_expected_return_value(expected_return_value)
-    return_value_is_valid = expected_return_value.is_a?(Hash) ||
+    return_value_is_valid =
+      expected_return_value.is_a?(Hash) ||
       expected_return_value.is_a?(Gitlab::Fp::Result) ||
       expected_return_value < RuntimeError
 
@@ -98,12 +155,19 @@ module InvokeRopSteps
       "but was a #{expected_return_value.class}"
   end
 
+  # @param [Object] expected_return_value_matcher
+  # @return [void]
   def validate_expected_return_value_matcher_was_specified_in_chain(expected_return_value_matcher)
     return if expected_return_value_matcher
 
     raise "'and_return_expected_value' chain must be specified on all 'invoke_rop_steps' matchers"
   end
 
+  # @param [Array] rop_steps
+  # @param [Hash] err_results_for_steps
+  # @param [Hash] ok_results_for_steps
+  # @param [Hash] context_passed_along_steps
+  # @return [Array]
   def build_expected_rop_steps(
     rop_steps:,
     err_results_for_steps:,
@@ -111,6 +175,9 @@ module InvokeRopSteps
     context_passed_along_steps:
   )
     expected_rop_steps = []
+    # 'already_processed_ok_result_step_classes' is to handle the case where the same step class is used multiple times,
+    # with one or more ok results, and then with an err result.
+    already_processed_ok_result_step_classes = []
 
     rop_steps.each do |rop_step|
       step_class = rop_step[0]
@@ -118,21 +185,22 @@ module InvokeRopSteps
       expected_rop_step = {
         step_class: step_class,
         step_class_method: retrieve_single_public_singleton_method(step_class),
-        step_action: step_action
+        step_action: step_action,
+        is_err_result: false
       }
 
-      if err_results_for_steps.key?(step_class)
-        expected_rop_step[:returned_object] = err_results_for_steps[step_class]
-
-        # Currently, only a single error step is supported, so we assign expected_rop_step as the last entry
-        # in expected_rop_steps, break out of the loop early, and do not add any more steps
-        expected_rop_steps << expected_rop_step
-        break
-      elsif ok_results_for_steps.key?(step_class)
+      if ok_results_for_steps.key?(step_class) && already_processed_ok_result_step_classes.exclude?(step_class)
+        already_processed_ok_result_step_classes << step_class
         expected_rop_step[:returned_object] = ok_results_for_steps[step_class]
+      elsif err_results_for_steps.key?(step_class)
+        expected_rop_step[:returned_object] = err_results_for_steps[step_class]
+        # noinspection RubyMismatchedArgumentType
+        expected_rop_step[:is_err_result] = true
       elsif step_action == :and_then
+        # noinspection RubyMismatchedArgumentType
         expected_rop_step[:returned_object] = Gitlab::Fp::Result.ok(context_passed_along_steps)
       elsif [:map, :map_err].freeze.include?(step_action)
+        # noinspection RubyMismatchedArgumentType
         expected_rop_step[:returned_object] = context_passed_along_steps
       elsif [:inspect_ok, :inspect_err].freeze.include?(step_action)
         expected_rop_step[:returned_object] = nil
@@ -146,32 +214,62 @@ module InvokeRopSteps
     expected_rop_steps
   end
 
+  # @param [Array] steps
+  # @param [Hash] context_passed_along_steps
+  # @return [void]
   def setup_mock_expectations_for_steps(steps:, context_passed_along_steps:)
+    on_error_track = false
+
     steps.each do |step|
       step => {
         step_class: Class => step_class,
         step_class_method: Symbol => step_class_method,
-        returned_object: Gitlab::Fp::Result | Hash | nil => returned_object
+        returned_object: Gitlab::Fp::Result | Hash | nil => returned_object,
+        is_err_result: TrueClass | FalseClass => is_err_result
       }
 
       set_up_step_class_expectation(
         step_class: step_class,
         step_class_method: step_class_method,
         context_passed_along_steps: context_passed_along_steps,
-        returned_object: returned_object
+        returned_object: returned_object,
+        on_error_track: on_error_track
       )
+
+      on_error_track = is_err_result
     end
+
+    nil
   end
 
+  # @param [Class] step_class
+  # @param [Symbol] step_class_method
+  # @param [Hash] context_passed_along_steps
+  # @param [Object, nil] returned_object
+  # @param [TrueClass, FalseClass] on_error_track
+  # @return [void]
   def set_up_step_class_expectation(
     step_class:,
     step_class_method:,
     context_passed_along_steps:,
-    returned_object:
+    returned_object:,
+    on_error_track:
   )
-    expect(step_class).to receive(step_class_method).with(context_passed_along_steps).ordered do
+    expected_step_class_argument_expectation =
+      if on_error_track
+        hash_including(
+          message: kind_of(Gitlab::Fp::Message),
+          context: context_passed_along_steps
+        )
+      else
+        context_passed_along_steps
+      end
+
+    expect(step_class).to receive(step_class_method).with(expected_step_class_argument_expectation).ordered do
       returned_object
     end
+
+    nil
   end
 end
 
@@ -223,13 +321,13 @@ RSpec::Matchers.define :invoke_rop_steps do |rop_steps|
   end
 
   chain :with_err_result_for_step do |err_result_for_step|
-    # For now, only one 'with_err_result_for_step' is allowed, since our current implementation of
-    # Result does not have any support for "*or*" methods which could continue after an
-    # error result (e.g. https://doc.rust-lang.org/std/result/enum.Result.html#method.or)
-    raise "Only one 'with_err_result_for_step' is allowed" unless err_results_for_steps.empty?
-
-    # noinspection RubyResolve -- TODO: open issue and add to https://handbook.gitlab.com/handbook/tools-and-tips/editors-and-ides/jetbrains-ides/tracked-jetbrains-issues
     add_err_result_for_step(err_result_for_step, err_results_for_steps)
+  end
+
+  chain :with_err_results_for_steps do |err_results_for_steps_to_add|
+    err_results_for_steps_to_add.each do |err_result_for_step|
+      add_err_result_for_step(err_result_for_step, err_results_for_steps)
+    end
   end
 
   chain :with_ok_result_for_step do |ok_result_for_step|
