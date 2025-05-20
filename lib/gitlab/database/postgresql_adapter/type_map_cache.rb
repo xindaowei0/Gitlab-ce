@@ -32,7 +32,7 @@ module Gitlab
         end
 
         def reload_type_map
-          if ::Gitlab.next_rails? && @type_map.blank?
+          if @type_map.blank?
             @type_map = ActiveRecord::Type::HashLookupTypeMap.new
 
             return initialize_type_map

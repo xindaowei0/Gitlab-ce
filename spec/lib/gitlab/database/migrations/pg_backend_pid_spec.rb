@@ -74,11 +74,7 @@ RSpec.describe Gitlab::Database::Migrations::PgBackendPid, feature_category: :da
 
   describe '.patch!' do
     it 'patches ActiveRecord::Migrator' do
-      if ::Gitlab.next_rails?
-        expect(ActiveRecord::Migrator).to receive(:prepend).with(described_class::MigratorPgBackendPid)
-      else
-        expect(ActiveRecord::Migrator).to receive(:prepend).with(described_class::OldMigratorPgBackendPid)
-      end
+      expect(ActiveRecord::Migrator).to receive(:prepend).with(described_class::MigratorPgBackendPid)
 
       described_class.patch!
     end
