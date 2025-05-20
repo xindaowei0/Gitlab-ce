@@ -67,6 +67,10 @@ RSpec.describe Admin::UsersHelper, feature_category: :user_management do
     context 'when instance has one organization' do
       let_it_be(:organization) { create(:organization) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- spec needs organization persisted to database
 
+      before do
+        allow(Current).to receive(:organization).and_return(organization)
+      end
+
       it do
         is_expected.to eq({
           'has_multiple_organizations' => false,
@@ -81,14 +85,19 @@ RSpec.describe Admin::UsersHelper, feature_category: :user_management do
 
     context 'when instance has multiple organizations' do
       let_it_be(:organizations) { create_list(:organization, 2) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- spec needs organization persisted to database
+      let_it_be(:current_organization) { organizations.last }
+
+      before do
+        allow(Current).to receive(:organization).and_return(current_organization)
+      end
 
       it do
         is_expected.to eq({
           'has_multiple_organizations' => true,
           'initial_organization' => {
-            'id' => organizations.first.id,
-            'name' => organizations.first.name,
-            'avatar_url' => organizations.first.avatar_url(size: 96)
+            'id' => current_organization.id,
+            'name' => current_organization.name,
+            'avatar_url' => current_organization.avatar_url(size: 96)
           }
         })
       end

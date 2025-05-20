@@ -11,7 +11,7 @@ module Admin
     end
 
     def admin_new_user_organization_field_app_data
-      initial_organization = ::Organizations::Organization.first
+      initial_organization = ::Current.organization
 
       {
         has_multiple_organizations: ::Organizations::Organization.limit(2).count > 1
