@@ -42,6 +42,10 @@ module Mutations
         required: false,
         description: 'Minimum role required to set variables when creating a pipeline or running a job.'
 
+      argument :group_runners_enabled, GraphQL::Types::Boolean,
+        required: false,
+        description: 'Enables group runners for the project.'
+
       field :ci_cd_settings,
         Types::Ci::CiCdSettingType,
         null: false,
@@ -84,7 +88,8 @@ module Mutations
           ci_inbound_job_token_scope_enabled: args[:inbound_job_token_scope_enabled],
           ci_push_repository_for_job_token_allowed: args[:push_repository_for_job_token_allowed],
           restrict_user_defined_variables: args[:restrict_user_defined_variables],
-          ci_pipeline_variables_minimum_override_role: args[:pipeline_variables_minimum_override_role]
+          ci_pipeline_variables_minimum_override_role: args[:pipeline_variables_minimum_override_role],
+          group_runners_enabled: args[:group_runners_enabled]
         }.compact
       end
     end
