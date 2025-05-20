@@ -8,7 +8,7 @@ class DependencyProxy::Manifest < ApplicationRecord
   include UpdateNamespaceStatistics
 
   belongs_to :group
-  alias_attribute :namespace, :group
+  alias_method :namespace, :group
 
   MAX_FILE_SIZE = 10.megabytes.freeze
   DIGEST_HEADER = 'Docker-Content-Digest'
