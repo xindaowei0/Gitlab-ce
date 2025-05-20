@@ -558,6 +558,10 @@ export default {
       <issue-card-statistics :issue="issuable" />
     </template>
 
+    <template #custom-status="{ issuable = {} }">
+      <slot name="custom-status" v-bind="{ issuable }"></slot>
+    </template>
+
     <template #empty-state>
       <gl-empty-state
         :description="emptyStateDescription"
