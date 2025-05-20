@@ -4,7 +4,6 @@ group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Create and maintain a custom feature flag for your GitLab application.
 title: Feature flags
-description: Progressive delivery, controlled deployment, and risk reduction.
 ---
 
 {{< details >}}
@@ -28,7 +27,14 @@ For an example of feature flags in action, see [Eliminating risk with feature fl
 For a click-through demo, see [Feature Flags](https://tech-marketing.gitlab.io/static-demos/feature-flags/feature-flags-html.html).
 <!-- Demo published on 2023-07-13 -->
 
-## Using feature flags
+{{< alert type="note" >}}
+
+To contribute to the development of the GitLab product, view
+[this feature flag content](../development/feature_flags/_index.md) instead.
+
+{{< /alert >}}
+
+## How it works
 
 GitLab offers an [Unleash](https://github.com/Unleash/unleash)-compatible API for feature flags.
 
@@ -349,7 +355,7 @@ unleash = Unleash::Client.new({
 
 unleash_context = Unleash::Context.new
 # Replace "123" with the ID of an authenticated user.
-# The context's user ID must be a string:
+# Note that the context's user ID must be a string:
 # https://unleash.github.io/docs/unleash_context
 unleash_context.user_id = "123"
 
@@ -412,7 +418,7 @@ This feature is similar to the [linked issues](../user/project/issues/related_is
 GitLab feature flags can be used in any application. Large applications might require advance configuration.
 This section explains the performance factors to help your organization to identify
 what's needed to be done before using the feature.
-For more information, see [using feature flags](#using-feature-flags).
+Read [How it works](#how-it-works) section before diving into the details.
 
 ### Maximum supported clients in application nodes
 
