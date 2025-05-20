@@ -2,7 +2,6 @@
 
 class WorkItem < Issue
   include Gitlab::Utils::StrongMemoize
-  include Import::HasImportSource
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
@@ -73,34 +72,13 @@ class WorkItem < Issue
       }xo
     end
 
-    def alternative_reference_prefix_with_postfix
-      if Feature.enabled?(:extensible_reference_filters, Feature.current_request)
-        '[work_item:'
-      else
-        ''
-      end
-    end
-
     def reference_pattern
-      prefix_with_postfix = alternative_reference_prefix_with_postfix
-      if prefix_with_postfix.empty?
-        @reference_pattern ||= %r{
+      @reference_pattern ||= %r{
         (?:
           (#{namespace_reference_pattern})?#{Regexp.escape(reference_prefix)} |
-          #{Regexp.escape(alternative_reference_prefix_without_postfix)}
+          #{Regexp.escape(alternative_reference_prefix)}
         )#{Gitlab::Regex.work_item}
       }x
-      else
-        %r{
-        ((?:
-          (#{namespace_reference_pattern})?#{Regexp.escape(reference_prefix)} |
-          #{alternative_reference_prefix_without_postfix}
-        )#{Gitlab::Regex.work_item}) |
-        ((?:
-          #{Regexp.escape(prefix_with_postfix)}(#{namespace_reference_pattern}/)?
-        )#{Gitlab::Regex.work_item(reference_postfix)})
-      }x
-      end
     end
 
     def link_reference_pattern

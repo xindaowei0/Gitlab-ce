@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Vulnerability details
-description: Vulnerability details, status, resolution, and linking issues.
 ---
 
 {{< details >}}
@@ -64,8 +63,6 @@ GitLab can help you with a vulnerability by using a large language model to:
 - Summarize the vulnerability.
 - Help developers and security analysts to understand the vulnerability, how it could be exploited, and how to fix it.
 - Provide a suggested mitigation.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=MMVFvGrmMzw&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
 
 ### Vulnerability Explanation
 
@@ -138,8 +135,6 @@ You should always review the proposed change before merging it. When reviewing, 
 
 - Your application's existing functionality is preserved.
 - The vulnerability is resolved in accordance with your organization's standards.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=VJmsw_C125E&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
 
 Prerequisites:
 
