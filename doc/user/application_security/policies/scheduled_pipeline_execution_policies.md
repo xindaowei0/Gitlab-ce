@@ -92,6 +92,7 @@ The `schedules` section supports the following options:
 | `time_window.value` | Duration in seconds (minimum: 600, maximum: 2629746) |
 | `time_window.distribution` | Distribution method (currently, only `random` is supported) |
 | `timezone` | IANA timezone identifier (defaults to UTC if not specified) |
+| `branches` | Optional array specifying branch names to run pipelines for (maximum: 5 unique branch names). If not specified, pipelines run only on the default branch. If specified, pipelines run for each branch that exists in the project. |
 | `days` | Use with weekly schedules only: Array of days when the schedule runs (for example, `["Monday", "Friday"]`) |
 | `days_of_month` | Use with monthly schedules only: Array of dates when the schedule runs (for example, `[1, 15]`, can include values from 1 to 31) |
 | `snooze` | Optional configuration to temporarily pause the schedule |
@@ -112,6 +113,10 @@ schedules:
       value: 3600  # 1 hour window
       distribution: random
     timezone: "America/New_York"
+    branches:
+      - main
+      - develop
+      - staging
 ```
 
 #### Weekly schedule example
@@ -207,6 +212,48 @@ For example, `2025-06-26T16:27:00+00:00` represents June 26, 2025, at 4:27 PM UT
 
 To remove a snooze before its expiration time, remove the `snooze` section from the policy configuration or set a date in the past for the `until` value.
 
+## Branch filtering for scheduled pipeline execution policies
+
+Scheduled pipeline execution policies support branch filtering, allowing you to create pipelines for specific branches on a schedule. This is useful when you want to perform regular scans or checks on multiple important branches in your project.
+
+### How branch filtering works
+
+When you configure the `branches` property in your schedule:
+
+- If you don't specify any branches, the scheduled pipeline runs only on the default branch.
+- If you specify branches, GitLab will check if each branch exists in the project.
+- Pipelines are created only for the branches that exist in the project.
+- Non-existent branches are ignored.
+- You can specify up to 5 unique branch names.
+
+### Branch filtering example
+
+```yaml
+pipeline_execution_schedule_policy:
+- name: Scan Multiple Branches
+  description: 'Run security scans on main, staging and develop branches'
+  enabled: true
+  content:
+    include:
+    - project: your-group/your-project
+      file: security-scan.yml
+  schedules:
+  - type: weekly
+    days:
+      - Monday
+    start_time: '02:00'
+    time_window:
+      value: 3600
+      distribution: random
+    branches:
+      - main
+      - staging
+      - develop
+      - feature/new-authentication
+```
+
+In this example, the policy will create four separate pipelines (one for each branch) if all the specified branches exist in the project. If any of the branches don't exist, pipelines will only be created for the existing branches.
+
 ## Requirements
 
 To use scheduled pipeline execution policies:
@@ -219,7 +266,8 @@ The security policy bot is a system account that GitLab automatically creates to
 
 Note these limitations:
 
-- Scheduled pipeline execution policies can only run on default branches.
+- If no branches are specified, scheduled pipeline execution policies only run on the default branch.
+- You can specify up to 5 unique branch names in the `branches` array. Pipelines will only be created for branches that actually exist in the project.
 - Time windows must be at least 10 minutes (600 seconds) to ensure proper distribution of pipelines.
 - The maximum number of scheduled pipeline execution policies per security policy project is limited to 1 policy with 1 schedule.
 - This feature is experimental and may change in future releases.
@@ -239,7 +287,8 @@ If your scheduled pipelines are not running as expected, follow these troublesho
    - Ensure the configuration includes appropriate workflow rules for scheduled pipelines.
 1. **Verify policy configuration**:
    - Ensure the policy is enabled (`enabled: true`).
-   - Verify taht the schedule configuration has the correct format and valid values.
+   - Verify that the schedule configuration has the correct format and valid values.
+   - If you've specified branches, verify that they exist in the project.
    - Verify that the time zone setting is correct (if specified).
 1. **Review logs and activity**:
    - Check the security policy project's CI/CD pipeline logs for any errors.
