@@ -577,6 +577,12 @@ Gitlab/RSpec/AvoidSetup:
     - 'ee/spec/features/gitlab_subscriptions/trials/duo_pro/**/*'
     - 'ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/**/*'
 
+Gitlab/RSpec/AvoidCreateDefaultOrganization:
+  Enabled: true
+  Include:
+    - 'spec/**/*.rb'
+    - 'ee/spec/**/*.rb'
+
 RSpec/DuplicateSpecLocation:
   Enabled: true
 
