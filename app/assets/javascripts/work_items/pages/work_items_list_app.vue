@@ -589,6 +589,9 @@ export default {
     enableClientSideBoardsExperiment() {
       return this.glFeatures.workItemsClientSideBoards;
     },
+    isPlanningViewsEnabled() {
+      return this.glFeatures.workItemPlanningView;
+    },
     preselectedWorkItemType() {
       return this.isEpicsList ? WORK_ITEM_TYPE_NAME_EPIC : WORK_ITEM_TYPE_NAME_ISSUE;
     },
@@ -637,7 +640,7 @@ export default {
     },
     calculateDocumentTitle(data) {
       const middleCrumb = this.isGroup ? data.group.name : data.project.name;
-      if (this.glFeatures.workItemPlanningView) {
+      if (this.isPlanningViewsEnabled) {
         return `${s__('WorkItem|Work items')} · ${middleCrumb} · GitLab`;
       }
       if (this.isGroup && this.isEpicsList) {
@@ -938,6 +941,12 @@ export default {
               @workItemCreated="refetchItems"
             />
           </div>
+        </template>
+
+        <template v-if="isPlanningViewsEnabled" #title>
+          <h1 class="my-2 gl-heading-2" data-testid="work-item-list-title">
+            {{ s__('WorkItem|Work items') }}
+          </h1>
         </template>
 
         <template #timeframe="{ issuable = {} }">
