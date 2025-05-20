@@ -206,7 +206,8 @@ module Ci
     end
 
     def enforce_jobs_limit?
-      Feature.enabled?(:ci_limit_commit_statuses, project)
+      Feature.enabled?(:ci_limit_commit_statuses, project) ||
+        Feature.enabled?(:ci_limit_commit_statuses, project.group)
     end
 
     def not_found(message)
