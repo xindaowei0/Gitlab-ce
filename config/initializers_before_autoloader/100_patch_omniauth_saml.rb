@@ -25,6 +25,13 @@ module OmniAuth
       #       IDP doesn't return the correct ACS URL for us to validate
       #       See: https://gitlab.com/gitlab-org/gitlab/-/issues/491634
       def callback_url
+        Gitlab::AppLogger.info(
+          message: "#ISSUE49163 Resetting the callback url for SAML",
+          full_host: full_host,
+          callback_path: callback_path,
+          query_string: query_string
+        )
+
         full_host + callback_path
       end
 
