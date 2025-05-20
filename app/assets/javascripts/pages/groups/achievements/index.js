@@ -36,7 +36,7 @@ const init = () => {
     name: 'AchievementsAppRoot',
     router,
     apolloProvider,
-    provide: convertObjectPropsToCamelCase(provide),
+    provide: { ...convertObjectPropsToCamelCase(provide), searchUrl: '' },
     render(createElement) {
       return createElement(AchievementsApp);
     },

@@ -7,6 +7,7 @@ import {
   GlEmptyState,
   GlKeysetPagination,
   GlLoadingIcon,
+  GlModal,
 } from '@gitlab/ui';
 import { uniqBy } from 'lodash';
 import { s__ } from '~/locale';
@@ -15,6 +16,7 @@ import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import UserAvatarList from '~/vue_shared/components/user_avatar/user_avatar_list.vue';
 import { NEW_ROUTE_NAME } from '../constants';
 import getGroupAchievements from './graphql/get_group_achievements.query.graphql';
+import MembersTokenSelect from '~/invite_members/components/members_token_select.vue';
 
 const ENTRIES_PER_PAGE = 20;
 
@@ -27,6 +29,8 @@ export default {
     GlEmptyState,
     GlKeysetPagination,
     GlLoadingIcon,
+    GlModal,
+    MembersTokenSelect,
     UserAvatarList,
   },
   inject: {
@@ -53,6 +57,7 @@ export default {
         before: null,
       },
       pageInfo: {},
+      usersToReward: [],
     };
   },
   apollo: {
@@ -98,6 +103,9 @@ export default {
         before: null,
       };
     },
+    openModal() {
+      this.$refs.modal.show();
+    },
     prevPage(item) {
       this.cursor = {
         first: null,
@@ -108,6 +116,9 @@ export default {
     },
     uniqueRecipients(userAchievements) {
       return uniqBy(userAchievements, 'user.id').map(({ user }) => user);
+    },
+    log(e) {
+      console.log(e);
     },
   },
   i18n: {
@@ -163,7 +174,9 @@ export default {
             :sub-label="achievement.description"
           />
         </template>
-
+        <template #actions>
+          <gl-button @click="openModal">{{ s__('Achievements|Award') }}</gl-button>
+        </template>
         <user-avatar-list
           v-if="achievement.userAchievements.nodes.length"
           :items="uniqueRecipients(achievement.userAchievements.nodes)"
@@ -180,5 +193,23 @@ export default {
       />
     </template>
     <router-view :store-query="query" />
+
+    <gl-modal
+      ref="modal"
+      modal-id="award-achievement-modal"
+      :title="s__('Achievements|Award achievements')"
+      @primary="log(usersToReward)"
+      @canceled="usersToReward = []"
+    >
+      <members-token-select
+        v-model="usersToReward"
+        class="gl-mb-2"
+        aria-labelledby="empty-invites-alert"
+        users-filter="all"
+        :invalid-members="{}"
+        @clear="log($event)"
+        @token-remove="log($event)"
+      />
+    </gl-modal>
   </div>
 </template>
