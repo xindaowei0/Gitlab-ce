@@ -76,9 +76,15 @@ To enable [exact code search](../../user/search/exact_code_search.md) in GitLab:
 
 - Stopping indexing when Zoekt node storage exceeds the critical watermark [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/504945) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `zoekt_critical_watermark_stop_indexing`. Disabled by default.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/505334) in GitLab 18.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505334) in GitLab 18.1. Feature flag `zoekt_critical_watermark_stop_indexing` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -243,32 +249,6 @@ To set the number of concurrent indexing tasks:
    For example, if a Zoekt node has `4` CPU cores and the multiplier is `1.5`,
    the number of concurrent tasks for the node is `6`.
 
-1. Select **Save changes**.
-
-## Set the number of parallel processes per indexing task
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/539526) in GitLab 18.1.
-
-{{< /history >}}
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-You can set the number of parallel processes per indexing task.
-
-A higher number would improve indexing time at the cost of increased CPU and memory usage.
-The default value is `1` (one process per indexing task).
-
-You can adjust this value based on the node's performance and workload.
-To set the number of parallel processes per indexing task:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Exact code search configuration**.
-1. In the **Number of parallel processes per indexing task** text box, enter a value.
 1. Select **Save changes**.
 
 ## Set the number of namespaces per indexing rollout
