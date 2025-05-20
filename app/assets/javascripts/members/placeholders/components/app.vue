@@ -14,6 +14,7 @@ import {
   GlLink,
   GlSprintf,
 } from '@gitlab/ui';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__, __, n__, sprintf } from '~/locale';
 import { queryToObject, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
@@ -78,14 +79,8 @@ export default {
   directives: {
     GlModal: GlModalDirective,
   },
-  inject: {
-    group: {
-      default: {},
-    },
-    allowBypassPlaceholderConfirmation: {
-      default: false,
-    },
-  },
+  mixins: [glFeatureFlagsMixin()],
+  inject: ['group'],
   data() {
     return {
       selectedTabIndex: 0,
@@ -145,6 +140,9 @@ export default {
       }
 
       return PLACEHOLDER_USER_STATUS.REASSIGNED;
+    },
+    isCsvReassignmentEnabled() {
+      return this.glFeatures.importerUserMappingReassignmentCsv;
     },
     sortOptions() {
       return [
@@ -325,7 +323,7 @@ export default {
 
 <template>
   <div>
-    <gl-alert variant="warning" :dismissible="false" class="gl-mt-3">
+    <gl-alert variant="warning" :dismissible="false" class="mt-3">
       <gl-sprintf
         :message="
           s__(
@@ -337,20 +335,6 @@ export default {
           <gl-link :href="$options.helpUrl" target="_blank">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
-
-      <p v-if="allowBypassPlaceholderConfirmation" class="gl-mb-0 gl-mt-3">
-        <gl-sprintf
-          :message="
-            s__(
-              'UserMapping|The %{strongStart}Skip confirmation when reassigning placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately.',
-            )
-          "
-        >
-          <template #strong="{ content }">
-            <strong>{{ content }}</strong>
-          </template>
-        </gl-sprintf>
-      </p>
     </gl-alert>
     <gl-tabs
       v-model="selectedTabIndex"
@@ -419,15 +403,17 @@ export default {
 
       <template #tabs-end>
         <div class="gl-ml-auto gl-flex gl-gap-2">
-          <gl-button
-            v-gl-modal="$options.uploadCsvModalId"
-            variant="link"
-            icon="media"
-            data-testid="reassign-csv-button"
-          >
-            {{ s__('UserMapping|Reassign with CSV file') }}
-          </gl-button>
-          <csv-upload-modal :modal-id="$options.uploadCsvModalId" />
+          <template v-if="isCsvReassignmentEnabled">
+            <gl-button
+              v-gl-modal="$options.uploadCsvModalId"
+              variant="link"
+              icon="media"
+              data-testid="reassign-csv-button"
+            >
+              {{ s__('UserMapping|Reassign with CSV file') }}
+            </gl-button>
+            <csv-upload-modal :modal-id="$options.uploadCsvModalId" />
+          </template>
           <gl-disclosure-dropdown
             icon="ellipsis_v"
             placement="bottom-end"

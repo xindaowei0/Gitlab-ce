@@ -19,7 +19,6 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
       description_html
       id
       iid
-      imported
       lock_version
       namespace
       project

@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Redis replication and failover with the Linux package
 ---
@@ -676,7 +676,7 @@ persistence classes.
 | `actioncable`      | Pub/Sub queue backend for ActionCable. |
 | `trace_chunks`     | Store [CI trace chunks](../cicd/job_logs.md#incremental-logging) data. |
 | `rate_limiting`    | Store [rate limiting](../settings/user_and_ip_rate_limits.md) state. |
-| `sessions`         | Store sessions. |
+| `sessions`         | Store [sessions](../../development/session.md#gitlabsession). |
 | `repository_cache` | Store cache data specific to repositories. |
 
 To make this work with Sentinel:
