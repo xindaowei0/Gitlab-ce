@@ -116,10 +116,10 @@ all projects that have visibility level set to [Internal](../../public_access.md
 
 {{< /history >}}
 
-In GitLab 17.9 and later, you can view both active and inactive project
+In GitLab 17.9 and later, you can view both active and dormant project
 access tokens on the access tokens page.
 
-The inactive project access tokens table displays revoked and expired tokens for 30 days after they became inactive.
+The dormant project access tokens table displays revoked and expired tokens for 30 days after they became dormant.
 
 Tokens that belong to [an active token family](../../../api/personal_access_tokens.md#automatic-reuse-detection) are displayed for 30 days after the latest active token from the family is expired or revoked.
 
@@ -226,7 +226,7 @@ GitLab runs a check every day at 1:00 AM UTC to identify project access tokens t
   - The [group setting](../../group/manage.md#expiry-emails-for-group-and-project-access-tokens) in any of the parent groups of the project.
   - On GitLab Self-Managed, the [instance setting](../../../administration/settings/email.md#group-and-project-access-token-expiry-emails-to-inherited-members).
 
-Your expired access tokens are listed in the [inactive project access tokens table](#revoke-or-rotate-a-project-access-token) for 30 days after the tokens expire.
+Your expired access tokens are listed in the [dormant project access tokens table](#revoke-or-rotate-a-project-access-token) for 30 days after the tokens expire.
 
 ## Bot users for projects
 
