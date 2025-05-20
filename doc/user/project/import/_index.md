@@ -381,6 +381,10 @@ On the destination instance, users with the Owner role for a top-level group can
   [accepts the reassignment request](#accept-contribution-reassignment).
 - Choose not to reassign contributions and memberships and [keep them assigned to placeholder users](#keep-as-placeholder).
 
+On GitLab Self-Managed, GitLab Dedicated, instance administrators can:
+
+- Configure the "Skip confirmation when reassigning placeholder users" setting to bypass the email confirmation step, allowing for immediate reassignment without requiring user acceptance.
+
 #### Reassigning contributions from multiple placeholder users
 
 All the contributions initially assigned to a single placeholder user can only be reassigned to a single active regular
@@ -620,6 +624,35 @@ In the **Reassigned** tab, possible statuses are:
 
 By default, the table is sorted alphabetically by placeholder user name.
 You can also sort the table by reassignment status.
+
+### Skip confirmation of contribution and membership reassignment
+
+#### By instance administrators
+
+{{< details >}}
+
+- Offering: GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/534330) in GitLab 18.1 [with a flag](../../../administration/feature_flags.md) named `importer_user_mapping_allow_bypass_of_confirmation`. Disabled by default.
+
+{{< /history >}}
+
+Prerequisites:
+
+- User impersonation is enabled on the instance.
+- You must have administrator access to the instance.
+
+Instance administrators can enable the "Skip confirmation when reassigning placeholder users" setting to skip confirmation of contribution and membership reassignment.
+
+When this setting is enabled:
+
+- Instance administrators can reassign contributions without requiring user confirmation.
+- The reassignment process starts immediately after an administrator initiates it.
+- Users receive an email after reassignment is completed to inform them that contributions were reassigned to them.
 
 ### Accept contribution reassignment
 
