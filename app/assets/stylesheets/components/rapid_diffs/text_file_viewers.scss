@@ -277,6 +277,14 @@
   all: unset;
 }
 
+[data-change] .rd-line-text span {
+  color: oklch(from var(--token-color, currentColor) calc(l - var(--code-lightness-adjust, 0.05)) c h);
+}
+
+.rd-line-text .idiff {
+  --code-lightness-adjust: 0.15;
+}
+
 // Select text only within one side of the parallel diff
 .rd-diff-file:has([data-position=new]:where(:active, :focus)) [data-position=old],
 .rd-diff-file:has([data-position=old]:where(:active, :focus)) [data-position=new] {

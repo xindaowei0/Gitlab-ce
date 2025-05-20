@@ -1,0 +1,148 @@
+@use 'highlight/constants';
+
+@mixin token-color($token) {
+  --token-color: var(--code-#{$token});
+  color: var(--token-color);
+}
+
+.rd-line-text {
+  @each $token in constants.$syntax-tokens {
+    .#{$token} {
+      @include token-color($token);
+    }
+  }
+
+  .o,
+  .k,
+  .cp,
+  .cs,
+  .gh,
+  .gs,
+  .kc,
+  .kd,
+  .kn,
+  .kp,
+  .kr,
+  .ow,
+  .gu,
+  .kt,
+  .nc,
+  .ne,
+  .nf,
+  .hljs-title,
+  .hljs-title.function_,
+  .hljs-title.class_,
+  .hljs-built_in,
+  .hljs-type,
+  .hljs-keyword,
+  .hljs-section,
+  .hljs-meta,
+  .hljs-variable.language_,
+  .hljs-built_in {
+    font-weight: $gl-font-weight-bold;
+  }
+
+  .c,
+  .c1,
+  .cs,
+  .cm,
+  .cd,
+  .ge,
+  .hljs-comment {
+    font-style: italic;
+  }
+
+  .hljs-symbol,
+  .hljs-link {
+    text-decoration: underline;
+  }
+
+  .hljs-comment {
+    @include token-color('c');
+  }
+
+  .hljs-meta {
+    @include token-color('cp');
+  }
+
+  .hljs-section {
+    @include token-color('gh');
+  }
+
+  .hljs-quote {
+    @include token-color('go');
+  }
+
+  .hljs-quote {
+    @include token-color('gt');
+  }
+
+  .hljs-type {
+    @include token-color('kt');
+  }
+
+  .hljs-built_in {
+    @include token-color('n');
+  }
+
+  .hljs-attr,
+  .hljs-property,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-title.function_ {
+    @include token-color('na');
+  }
+
+  .hljs-title.class_,
+  .hljs-literal {
+    @include token-color('nb');
+  }
+
+  .hljs-title.class_,
+  .hljs-built_in {
+    @include token-color('nc');
+  }
+
+  .hljs-title,
+  .hljs-title.function_ {
+    @include token-color('nf');
+  }
+
+  .hljs-number {
+    @include token-color('mi');
+  }
+
+  .hljs-link {
+    @include token-color('sx');
+  }
+
+  .hljs-string {
+    @include token-color('s1');
+  }
+
+  .gd {
+    background-color: var(--code-gd-bg);
+
+    .x {
+      @include token-color('gd-x');
+      background-color: var(--code-gd-x-bg);
+    }
+  }
+
+  .gi {
+    background-color: var(--code-gi-bg);
+
+    .x {
+      @include token-color('gi-x');
+      background-color: var(--code-gi-x-bg);
+    }
+  }
+
+  .err {
+    background-color: var(--code-err-bg);
+  }
+
+  .gc {
+    background-color: var(--code-gc-bg);
+  }
+}

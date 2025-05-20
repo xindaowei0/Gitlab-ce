@@ -1,5 +1,90 @@
 @import '../white_base';
 
+$token-map: (
+  c:  $white-c,
+  err: $white-err,
+  cm: $white-cm,
+  cp: $white-cp,
+  c1: $white-c1,
+  cs: $white-cs,
+  cd: $white-cd,
+  gd: $white-gd,
+  gr: $white-gr,
+  gh: $white-gh,
+  gi: $white-gi,
+  go: $white-go,
+  gp: $white-gp,
+  gu: $white-gu,
+  gt: $white-gt,
+  kt: $white-kt,
+  m: $white-m,
+  s: $white-s,
+  n: $white-n,
+  na: $white-na,
+  nb: $white-nb,
+  nc: $white-nc,
+  no: $white-no,
+  ni: $white-ni,
+  ne: $white-ne,
+  nf: $white-nf,
+  nn: $white-nn,
+  nt: $white-nt,
+  nv: $white-nv,
+  w: $white-w,
+  gd-x: $white-gd-x,
+  gi-x: $white-gi-x,
+  mf: $white-mf,
+  mh: $white-mh,
+  mi: $white-mi,
+  mo: $white-mo,
+  sb: $white-sb,
+  sc: $white-sc,
+  sd: $white-sd,
+  s2: $white-s2,
+  se: $white-se,
+  sh: $white-sh,
+  si: $white-si,
+  sx: $white-sx,
+  sr: $white-sr,
+  s1: $white-s1,
+  ss: $white-ss,
+  bp: $white-bp,
+  vc: $white-vc,
+  vg: $white-vg,
+  vi: $white-vi,
+  il: $white-il,
+  gc: $white-gc-color,
+  err-bg: $white-err-bg,
+  gd-bg: $white-gd-bg,
+  gd-x-bg: $white-gd-x-bg,
+  gi-bg: $white-gi-bg,
+  gi-x-bg: $white-gi-x-bg,
+  gc-bg: $white-gc-bg,
+);
+
+.global-code-theme {
+  --code-light-theme: 1;
+
+  --code-background: #{$gl-color-neutral-0};
+  --code-old-diff-line-number-background-color: #{$line-number-old};
+  --code-old-diff-background-color: #{$line-removed};
+  --code-new-diff-line-number-background-color: #{$line-number-new};
+  --code-new-diff-background-color: #{$line-added};
+  --code-old-inline-diff-background-color: #fac5cd;
+  --code-new-inline-diff-background-color: #c7f0d2;
+  --code-meta-diff-background-color: #{$gl-color-neutral-10};
+  --code-meta-diff-color: #{$gl-color-alpha-dark-24};
+
+  @each $token, $color in $token-map {
+    --code-#{$token}: #{$color};
+  }
+}
+
+.global-code-theme,
+.code.white {
+  --diff-expansion-background-color: #{$gl-color-neutral-100};
+}
+
 .code.white {
   @include white-base;
   @include conflict-colors('white');
