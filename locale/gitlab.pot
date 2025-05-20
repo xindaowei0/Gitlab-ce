@@ -71567,6 +71567,9 @@ msgstr ""
 msgid "Your top-level group is over the user limit and has been placed in a read-only state."
 msgstr ""
 
+msgid "Your trial will be applied to this group."
+msgstr ""
+
 msgid "Your update failed. You can only upload one design when dropping onto an existing design."
 msgstr ""
 
