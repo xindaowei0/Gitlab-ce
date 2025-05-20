@@ -17,6 +17,10 @@ fragment WorkItem on WorkItem {
   createNoteEmail
   movedToWorkItemUrl
   duplicatedToWorkItemUrl
+  newCommentTemplatePaths {
+    text
+    href
+  }
   project {
     id
   }

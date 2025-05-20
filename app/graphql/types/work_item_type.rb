@@ -4,6 +4,8 @@ module Types
   class WorkItemType < BaseObject
     graphql_name 'WorkItem'
 
+    include ::IssuablesHelper
+
     implements Types::TodoableInterface
     connection_type_class Types::CountableConnectionType
 
@@ -88,6 +90,8 @@ module Types
       description: 'URL of the work item that the work item is marked as a duplicate of.'
     field :moved_to_work_item_url, GraphQL::Types::String, null: true,
       description: 'URL of the work item that the work item was moved to.'
+    field :new_comment_templates_paths, [Types::WorkItems::NewCommentTemplatesPathsType], null: false,
+      description: 'Path of the comment template.'
     field :show_plan_upgrade_promotion, GraphQL::Types::Boolean, null: false,
       description: 'Whether to show the promotional message for the work item.',
       experiment: { milestone: '17.11' }
@@ -103,6 +107,11 @@ module Types
       context.scoped_set!(:resource_parent, object.resource_parent)
 
       object.work_item_type
+    end
+
+    def new_comment_templates_paths
+      new_comment_template_paths(object.namespace.group_namespace? ? object.namespace : nil,
+        object.project)
     end
 
     def create_note_email
