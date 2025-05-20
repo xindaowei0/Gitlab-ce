@@ -18,10 +18,7 @@ export default {
       class="gl-mx-3"
       icon="close"
       category="tertiary"
-      :to="{
-        name: $options.DESIGNS_ROUTE_NAME,
-        query: $route.query,
-      }"
+      :to="$options.DESIGNS_ROUTE_NAME"
     />
   </div>
 </template>

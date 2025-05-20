@@ -3,7 +3,6 @@
 query namespaceWorkItemTypes($fullPath: ID!, $name: IssueType) {
   workspace: namespace(fullPath: $fullPath) {
     id
-    webUrl
     workItemTypes(name: $name) {
       nodes {
         ...WorkItemTypeFragment
