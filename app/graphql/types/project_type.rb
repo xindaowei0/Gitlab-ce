@@ -149,7 +149,8 @@ module Types
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
-      description: 'Date when project will be deleted if delayed project deletion is enabled.',
+      description: 'When project is marked for deletion, returns the date the project will be deleted.' \
+        'When project is not marked for deletion, returns the theoretical date the project would be deleted.',
       experiment: { milestone: '16.11' }
 
     field :visibility, GraphQL::Types::String,
@@ -1058,7 +1059,7 @@ module Types
     def permanent_deletion_date
       return unless project.adjourned_deletion_configured?
 
-      permanent_deletion_date_formatted
+      permanent_deletion_date_formatted(project.marked_for_deletion_on || Date.current)
     end
 
     private

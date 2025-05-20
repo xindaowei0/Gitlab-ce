@@ -373,7 +373,8 @@ module Types
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
-      description: 'Date when group will be deleted if delayed group deletion is enabled.',
+      description: 'When group is marked for deletion, returns the date the group will be deleted.' \
+        'When group is not marked for deletion, returns the theoretical date the group would be deleted.',
       experiment: { milestone: '16.11' }
 
     def label(title:)
@@ -480,7 +481,7 @@ module Types
     def permanent_deletion_date
       return unless group.adjourned_deletion?
 
-      permanent_deletion_date_formatted
+      permanent_deletion_date_formatted(group.marked_for_deletion_on || Date.current)
     end
 
     private
