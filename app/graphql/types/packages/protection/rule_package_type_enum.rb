@@ -11,10 +11,6 @@ module Types
           value: 'conan',
           description: 'Packages of the Conan format.'
 
-        value 'HELM',
-          value: 'helm',
-          description: 'Packages of the Helm format.'
-
         value 'MAVEN',
           value: 'maven',
           description: 'Packages of the Maven format.'

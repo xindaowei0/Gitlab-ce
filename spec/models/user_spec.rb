@@ -150,9 +150,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:skype).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:skype=).to(:user_detail).with_arguments(:args).allow_nil }
 
-    it { is_expected.to delegate_method(:orcid).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:orcid=).to(:user_detail).with_arguments(:args).allow_nil }
-
     it { is_expected.to delegate_method(:website_url).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:website_url=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -2523,7 +2520,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'with instance prefix configured' do
-      let(:instance_prefix) { 'instanceprefix' }
+      let(:instance_prefix) { 'instance-prefix-' }
 
       before do
         stub_application_setting(instance_token_prefix: instance_prefix)
@@ -2532,7 +2529,7 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns feed token with instance prefix' do
         user = create(:user)
 
-        expect(user.feed_token).to start_with("#{instance_prefix}glft-")
+        expect(user.feed_token).to start_with("#{instance_prefix}ft-")
       end
     end
 

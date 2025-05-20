@@ -243,7 +243,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
     end
   end
 
-  shared_examples 'Allowed endpoints' do |empty: false|
+  shared_examples 'Allowed Endpoints' do |empty: false|
     let(:allowed_endpoints) do
       ['http://127.0.0.1:9000']
     end
@@ -429,7 +429,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints', empty: true
+            it_behaves_like 'Allowed Endpoints', empty: true
           end
         end
 
@@ -473,7 +473,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+            it_behaves_like 'Allowed Endpoints'
           end
         end
       end
@@ -574,7 +574,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints', empty: true
+            it_behaves_like 'Allowed Endpoints', empty: true
           end
         end
 
@@ -610,7 +610,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+            it_behaves_like 'Allowed Endpoints'
           end
         end
       end

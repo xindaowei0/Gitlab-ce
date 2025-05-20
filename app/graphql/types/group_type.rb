@@ -8,8 +8,6 @@ module Types
 
     implements ::Types::Namespaces::GroupInterface
 
-    connection_type_class Types::CountableConnectionType
-
     authorize :read_group
 
     expose_permissions Types::PermissionTypes::Group
@@ -480,7 +478,7 @@ module Types
     def permanent_deletion_date
       return unless group.adjourned_deletion?
 
-      permanent_deletion_date_formatted
+      permanent_deletion_date_formatted(Date.current)
     end
 
     private
