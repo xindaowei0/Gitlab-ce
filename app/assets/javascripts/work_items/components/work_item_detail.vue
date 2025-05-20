@@ -451,6 +451,9 @@ export default {
     showWorkItemTree() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
     },
+    showWorkItemVulnerabilities() {
+      return this.glFeatures.workItemRelatedVulnerabilities;
+    },
     titleClassHeader() {
       return {
         'sm:!gl-hidden gl-mt-3': this.shouldShowAncestors,
@@ -1191,7 +1194,6 @@ export default {
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
               :is-drawer="isDrawer"
-              :contextual-view-enabled="contextualViewEnabled"
               @show-modal="openContextualView"
               @addChild="$emit('addChild')"
             />
@@ -1205,7 +1207,6 @@ export default {
               :can-admin-work-item-link="canAdminWorkItemLink"
               :active-child-item-id="activeChildItemId"
               :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
-              :contextual-view-enabled="contextualViewEnabled"
               @showModal="openContextualView"
             />
 
@@ -1218,6 +1219,7 @@ export default {
             />
 
             <work-item-vulnerabilities
+              v-if="showWorkItemVulnerabilities"
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
               data-testid="work-item-vulnerabilities"

@@ -1,8 +1,7 @@
 <script>
-import { GlIcon, GlButton, GlBadge, GlTooltipDirective } from '@gitlab/ui';
+import { GlIcon, GlButton, GlBadge } from '@gitlab/ui';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
 import UserDate from '~/vue_shared/components/user_date.vue';
-import TimeAgo from '~/vue_shared/components/time_ago_tooltip.vue';
 import { SHORT_DATE_FORMAT_WITH_TIME } from '~/vue_shared/constants';
 import { s__ } from '~/locale';
 import { joinPaths } from '~/lib/utils/url_utility';
@@ -17,10 +16,6 @@ export default {
     GlIcon,
     GlButton,
     GlBadge,
-    TimeAgo,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   i18n: {
     deleteError: s__(
@@ -29,9 +24,10 @@ export default {
     restoreError: s__(
       'Pages|Restoring the deployment failed. The deployment might be permanently deleted.',
     ),
-    error: s__('Pages|Has error'),
     activeState: s__('Pages|Active'),
     stoppedState: s__('Pages|Stopped'),
+    primaryDeploymentTitle: s__('Pages|Primary deployment'),
+    pathPrefixLabel: s__('Pages|Path prefix'),
     createdLabel: s__('Pages|Created'),
     deployJobLabel: s__('Pages|Deploy job'),
     rootDirLabel: s__('Pages|Root directory'),
@@ -42,7 +38,6 @@ export default {
     deleteBtnLabel: s__('Pages|Delete'),
     restoreBtnLabel: s__('Pages|Restore'),
     expiresAtLabel: s__('Pages|Expires at'),
-    neverExpires: s__('Pages|Never expires'),
   },
   static: {
     SHORT_DATE_FORMAT_WITH_TIME,
@@ -57,12 +52,25 @@ export default {
   data() {
     return {
       hasError: false,
+      showDetail: false,
       deleteInProgress: false,
       restoreInProgress: false,
       detailContainerHeight: 0,
     };
   },
   computed: {
+    isPrimary() {
+      return !this.deployment.pathPrefix;
+    },
+    detailHeight() {
+      return this.showDetail ? this.detailContainerHeight : 0;
+    },
+    detailStyle() {
+      return {
+        height: `${this.detailHeight}px`,
+        visibility: this.showDetail ? 'visible' : 'hidden',
+      };
+    },
     ciBuildUrl() {
       return joinPaths(
         gon.relative_url_root || '/',
@@ -71,14 +79,14 @@ export default {
         `${this.deployment.ciBuildId}`,
       );
     },
-    formattedRootDirectory() {
-      return `/${this.deployment.rootDirectory || 'public'}`;
-    },
   },
   mounted() {
     this.calculateDetailHeight();
   },
   methods: {
+    toggleDetail() {
+      this.showDetail = !this.showDetail;
+    },
     calculateDetailHeight() {
       this.detailContainerHeight = this.$refs.details?.scrollHeight;
     },
@@ -128,150 +136,197 @@ export default {
 </script>
 
 <template>
-  <li
-    class="!gl-grid gl-grid-cols-[1fr,1fr] gl-gap-2 gl-py-4 md:gl-grid-cols-[1fr,3fr,2fr] md:gl-gap-0"
+  <div
+    class="gl-border gl-flex gl-flex-col gl-gap-2 gl-rounded-lg gl-p-4"
+    :class="{ 'gl-bg-blue-50': isPrimary, 'gl-border-red-500': hasError }"
+    @click="toggleDetail"
   >
-    <div
-      class="gl-flex gl-flex-col gl-items-start gl-justify-center gl-gap-2 md:gl-justify-start"
-      data-testid="deployment-state"
-    >
-      <gl-badge
-        v-if="hasError"
-        variant="danger"
-        size="sm"
-        icon="error"
-        icon-size="sm"
-        data-testid="error-badge"
-      >
-        {{ $options.i18n.error }}
-      </gl-badge>
-      <gl-badge
-        v-if="deployment.active"
-        variant="success"
-        size="sm"
-        icon="check-circle-filled"
-        icon-size="sm"
-      >
-        {{ $options.i18n.activeState }}
-      </gl-badge>
-      <gl-badge v-else variant="neutral" size="sm" icon="status-stopped" icon-size="sm">
-        {{ $options.i18n.stoppedState }}
-      </gl-badge>
-    </div>
-
-    <div
-      class="gl-col-start-1 gl-row-start-2 gl-flex gl-flex-col gl-gap-2 md:gl-col-start-2 md:gl-row-start-1"
-    >
-      <div data-testid="deployment-url">
-        <a
-          v-if="deployment.active"
-          :href="deployment.url"
-          target="_blank"
-          class="gl-w-full gl-truncate !gl-text-link"
-          @click.stop
-        >
-          {{ deployment.url }}
-        </a>
-        <span v-else class="gl-w-full gl-truncate gl-text-subtle">
-          {{ deployment.url }}
-        </span>
+    <div class="gl-flex gl-items-center gl-justify-start gl-gap-3">
+      <div class="gl-flex gl-justify-center gl-gap-3">
+        <div data-testid="deployment-state">
+          <gl-badge
+            v-if="deployment.active"
+            variant="info"
+            size="sm"
+            icon="status_success"
+            icon-size="sm"
+          >
+            {{ $options.i18n.activeState }}
+          </gl-badge>
+          <gl-badge v-else variant="neutral" size="sm" icon="status_canceled" icon-size="sm">
+            {{ $options.i18n.stoppedState }}
+          </gl-badge>
+        </div>
       </div>
-
-      <p class="gl-mb-0" data-testid="deployment-ci-build-id">
-        <gl-icon name="deployments" />
-        <span class="gl-text-subtle">{{ $options.i18n.deployJobLabel }}:</span>
-        <a :href="ciBuildUrl" class="!gl-text-link" @click.stop>
-          {{ deployment.ciBuildId }}
-        </a>
-      </p>
-
-      <p class="gl-mb-0 gl-flex gl-items-center gl-gap-2 gl-text-subtle">
-        <gl-icon name="folder" />
-        <span
-          v-gl-tooltip
-          :title="$options.i18n.rootDirLabel"
-          data-testid="deployment-root-directory"
-          >{{ formattedRootDirectory }}</span
-        >
-        <span aria-hidden="true">·</span>
-
-        <span data-testid="deployment-file-count"
-          >{{ deployment.fileCount }} {{ $options.i18n.filesLabel }}</span
-        >
-        <span aria-hidden="true">·</span>
-
-        <span data-testid="deployment-size">
-          {{ deployment.sizeLabel }}
-          <number-to-human-size :value="deployment.size" />
-        </span>
-      </p>
     </div>
-
     <div
-      class="gl-col-start-1 gl-row-start-3 gl-mt-3 gl-flex gl-flex-col gl-gap-2 md:gl-col-start-2 md:gl-flex-row md:gl-items-center"
+      class="gl-flex gl-flex-col gl-gap-4 gl-overflow-hidden md:gl-flex-row md:gl-items-center md:gl-justify-between md:gl-gap-7"
     >
-      <p class="gl-mb-0 gl-text-sm gl-text-subtle" data-testid="deployment-created-at">
-        {{ $options.i18n.createdLabel }}
-        <time-ago :time="deployment.createdAt" />
-      </p>
-
-      <template v-if="deployment.updatedAt">
-        <span class="gl-hidden md:gl-inline" aria-hidden="true">·</span>
-        <p class="gl-mb-0 gl-text-sm gl-text-subtle" data-testid="deployment-updated-at">
-          {{ $options.i18n.lastUpdatedLabel }}
-          <time-ago :time="deployment.updatedAt" />
-        </p>
-      </template>
+      <div class="gl-flex gl-items-center gl-gap-4">
+        <div>
+          <gl-icon
+            name="chevron-lg-right"
+            :class="{ 'gl-rotate-90': showDetail }"
+            class="reduce-motion:gl-transition-none gl-transition-transform"
+            variant="subtle"
+          />
+        </div>
+        <div data-testid="deployment-type" class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap">
+          <template v-if="isPrimary">
+            <gl-icon name="home" class="mr-1" variant="subtle" />
+            <span class="sr-only">
+              {{ $options.i18n.primaryDeploymentTitle }}
+            </span>
+          </template>
+          <template v-else>
+            <div class="gl-sr-only">{{ $options.i18n.pathPrefixLabel }}</div>
+            <div>
+              <gl-icon name="environment" class="mr-1" variant="subtle" />
+              {{ deployment.pathPrefix }}
+            </div>
+          </template>
+        </div>
+        <div class="gl-flex gl-flex-col gl-gap-2 gl-truncate gl-text-nowrap">
+          <div class="gl-flex gl-items-center gl-gap-2" data-testid="deployment-url">
+            <a
+              v-if="deployment.active"
+              :href="deployment.url"
+              target="_blank"
+              class="gl-w-full gl-truncate"
+              @click.stop
+            >
+              {{ deployment.url }}
+            </a>
+            <span v-else class="gl-w-full gl-truncate gl-text-subtle">
+              {{ deployment.url }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-5 md:gl-items-end">
+        <div class="gl-flex gl-items-end gl-justify-between gl-gap-6 md:gl-justify-end">
+          <div
+            class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap"
+            data-testid="deployment-created-at"
+          >
+            <div class="gl-text-sm gl-text-subtle">{{ $options.i18n.createdLabel }}</div>
+            <div>
+              <gl-icon name="play" class="mr-1" variant="subtle" />
+              <user-date
+                :date="deployment.createdAt"
+                :date-format="$options.static.SHORT_DATE_FORMAT_WITH_TIME"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-
     <div
-      class="gl-col-start-2 gl-row-start-1 gl-flex gl-flex-col gl-items-end gl-justify-between gl-gap-2 md:gl-col-start-3"
+      ref="details"
+      :style="detailStyle"
       data-testid="deployment-details"
+      class="gl-flex gl-flex-col gl-gap-4 gl-overflow-hidden gl-transition-all motion-reduce:gl-transition-none md:gl-flex-row md:gl-gap-7"
     >
-      <gl-button
-        v-if="deployment.active"
-        v-gl-tooltip
-        icon="remove"
-        category="tertiary"
-        :title="$options.i18n.deleteBtnLabel"
-        :loading="deleteInProgress"
-        data-testid="deployment-delete"
-        @click.stop="deleteDeployment"
-      />
-      <gl-button
-        v-else
-        v-gl-tooltip
-        icon="redo"
-        category="tertiary"
-        :title="$options.i18n.restoreBtnLabel"
-        :loading="restoreInProgress"
-        data-testid="deployment-restore"
-        @click.stop="restoreDeployment"
-      />
-    </div>
-
-    <div
-      class="gl-col-start-1 gl-row-start-4 gl-flex gl-flex-col gl-justify-between gl-gap-2 md:gl-col-start-3 md:gl-row-start-3 md:gl-mt-3 md:gl-items-end"
-    >
-      <template v-if="!deployment.active">
-        <p class="gl-mb-0 gl-text-sm gl-text-danger">
-          {{ $options.i18n.deleteScheduledAtLabel }}
+      <div class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap" data-testid="deployment-ci-build-id">
+        <div class="gl-text-sm gl-text-subtle">{{ $options.i18n.deployJobLabel }}</div>
+        <div>
+          <gl-icon name="deployments" class="mr-1" variant="subtle" />
+          <a :href="ciBuildUrl" @click.stop>
+            {{ deployment.ciBuildId }}
+          </a>
+        </div>
+      </div>
+      <div
+        class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap"
+        data-testid="deployment-root-directory"
+      >
+        <div class="gl-text-sm gl-text-subtle">{{ $options.i18n.rootDirLabel }}</div>
+        <div>
+          <gl-icon name="folder" class="mr-1" variant="subtle" />
+          /{{ deployment.rootDirectory || 'public' }}
+        </div>
+      </div>
+      <div class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap" data-testid="deployment-file-count">
+        <div class="gl-text-sm gl-text-subtle">{{ $options.i18n.filesLabel }}</div>
+        <div>
+          <gl-icon name="documents" class="mr-1" variant="subtle" />
+          {{ deployment.fileCount }}
+        </div>
+      </div>
+      <div class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap" data-testid="deployment-size">
+        <div class="gl-text-sm gl-text-subtle">{{ $options.i18n.sizeLabel }}</div>
+        <div>
+          <gl-icon name="disk" class="mr-1" variant="subtle" />
+          <number-to-human-size :value="deployment.size" />
+        </div>
+      </div>
+      <div class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap" data-testid="deployment-updated-at">
+        <div class="gl-text-sm gl-text-subtle">{{ $options.i18n.lastUpdatedLabel }}</div>
+        <div>
+          <gl-icon name="clear-all" class="mr-1" variant="subtle" />
           <user-date
-            :date="deployment.deletedAt"
+            :date="deployment.updatedAt"
             :date-format="$options.static.SHORT_DATE_FORMAT_WITH_TIME"
           />
-        </p>
-      </template>
-      <p v-else class="gl-mb-0 gl-text-sm gl-text-subtle" data-testid="deployment-expires-at">
-        <template v-if="deployment.expiresAt">
+        </div>
+      </div>
+      <div
+        v-if="deployment.active && deployment.expiresAt"
+        class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap"
+        data-testid="deployment-expires-at"
+      >
+        <div class="gl-text-sm gl-text-subtle">
           {{ $options.i18n.expiresAtLabel }}
+        </div>
+        <div>
+          <gl-icon name="remove" class="gl-mr-2" variant="subtle" />
           <user-date
             :date="deployment.expiresAt"
             :date-format="$options.static.SHORT_DATE_FORMAT_WITH_TIME"
           />
-        </template>
-        <template v-else>{{ $options.i18n.neverExpires }}</template>
-      </p>
+        </div>
+      </div>
+      <div v-if="!deployment.active" class="gl-flex gl-flex-col gl-gap-2 gl-text-nowrap">
+        <div class="gl-text-sm gl-text-subtle">
+          {{ $options.i18n.deleteScheduledAtLabel }}
+        </div>
+        <div>
+          <gl-icon name="remove" class="mr-1" variant="subtle" />
+          <user-date
+            :date="deployment.deletedAt"
+            :date-format="$options.static.SHORT_DATE_FORMAT_WITH_TIME"
+          />
+        </div>
+      </div>
+      <div class="gl-hidden gl-flex-grow md:gl-block"></div>
+      <div class="gl-flex gl-items-end md:gl-h-full">
+        <gl-button
+          v-if="deployment.active"
+          icon="remove"
+          category="secondary"
+          variant="danger"
+          size="small"
+          :loading="deleteInProgress"
+          data-testid="deployment-delete"
+          @click.stop="deleteDeployment"
+        >
+          {{ $options.i18n.deleteBtnLabel }}
+        </gl-button>
+        <gl-button
+          v-else
+          icon="redo"
+          category="secondary"
+          variant="confirm"
+          size="small"
+          :loading="restoreInProgress"
+          data-testid="deployment-restore"
+          @click.stop="restoreDeployment"
+        >
+          {{ $options.i18n.restoreBtnLabel }}
+        </gl-button>
+      </div>
     </div>
-  </li>
+  </div>
 </template>
+
+<style scoped></style>
