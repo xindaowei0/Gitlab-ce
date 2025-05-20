@@ -158,7 +158,6 @@ GitLab documentation uses the following shortcodes:
 - [Version history](availability_details.md#history)
 - [Icons](#gitlab-svg-icons)
 - [Tabs](#tabs)
-- [Cards](#cards)
 
 ## Language
 
@@ -380,9 +379,9 @@ These constructions are more casual than the alternatives:
 
 If you use an acronym, spell it out on first use on a page. You do not need to spell it out more than once on a page.
 
-- **Titles**: Try to avoid acronyms in topic titles, especially if the acronym is not widely used.
-- **Plurals**: Try not to make acronyms plural. For example, use `YAML files`, not `YAMLs`. If you must make an acronym plural, do not use an apostrophe. For example, use `APIs`, not `API's`.
-- **Possessives**: Use caution when making an acronym possessive. If possible,
+- **Titles:** Try to avoid acronyms in topic titles, especially if the acronym is not widely used.
+- **Plurals:** Try not to make acronyms plural. For example, use `YAML files`, not `YAMLs`. If you must make an acronym plural, do not use an apostrophe. For example, use `APIs`, not `API's`.
+- **Possessives:** Use caution when making an acronym possessive. If possible,
   write the sentence to avoid making the acronym possessive. If you must make the
   acronym possessive, consider spelling out the words.
 
@@ -1012,11 +1011,6 @@ Sometimes links are required. They might clarify troubleshooting steps or help p
 Sometimes they are more precise and will be maintained more actively.
 
 For each external link you add, weigh the customer benefit with the maintenance difficulties.
-
-### Links to handbook
-
-Limit links to the handbook. Some links are unavoidable, like licensing terms, data usage and access policies,
-testing agreements, and terms and conditions.
 
 ### Confidential or restricted access links
 
@@ -1943,27 +1937,6 @@ For more information, see [issue 225](https://gitlab.com/gitlab-org/technical-wr
 
 See [Pajamas](https://design.gitlab.com/components/tabs/#guidelines) for more
 details on tabs.
-
-## Cards
-
-Use cards to create landing pages with links to sub-pages.
-
-To create a set of cards, follow this example:
-
-```markdown
-{{</* cards */>}}
-
-- [The first page](first_page.md)
-- [Another page](another/page.md)
-- [One more page](one_more.md)
-
-{{</* /cards */>}}
-```
-
-Cards render only on the GitLab documentation site (`https://docs.gitlab.com`).
-In the GitLab product help, a set of cards appears as an unordered list of links.
-
-Card descriptions are populated from the `description` metadata on the Markdown page headers.
 
 ## Plagiarism
 

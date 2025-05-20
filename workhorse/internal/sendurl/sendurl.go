@@ -30,7 +30,7 @@ type entryParams struct {
 	URL                              string
 	AllowRedirects                   bool
 	AllowLocalhost                   bool
-	AllowedEndpoints                 []string
+	AllowedURIs                      []string
 	SSRFFilter                       bool
 	DialTimeout                      config.TomlDuration
 	ResponseHeaderTimeout            config.TomlDuration
@@ -44,12 +44,12 @@ type entryParams struct {
 }
 
 type cacheKey struct {
-	requestTimeout   time.Duration
-	responseTimeout  time.Duration
-	allowRedirects   bool
-	allowLocalhost   bool
-	ssrfFilter       bool
-	allowedEndpoints string
+	requestTimeout  time.Duration
+	responseTimeout time.Duration
+	allowRedirects  bool
+	allowLocalhost  bool
+	ssrfFilter      bool
+	allowedURIs     string
 }
 
 var httpClients sync.Map
@@ -211,12 +211,12 @@ func (e *entry) streamResponse(w http.ResponseWriter, body io.Reader) error {
 
 func cachedClient(params entryParams) *http.Client {
 	key := cacheKey{
-		requestTimeout:   params.DialTimeout.Duration,
-		responseTimeout:  params.ResponseHeaderTimeout.Duration,
-		allowRedirects:   params.AllowRedirects,
-		allowLocalhost:   params.AllowLocalhost,
-		ssrfFilter:       params.SSRFFilter,
-		allowedEndpoints: strings.Join(params.AllowedEndpoints, ","),
+		requestTimeout:  params.DialTimeout.Duration,
+		responseTimeout: params.ResponseHeaderTimeout.Duration,
+		allowRedirects:  params.AllowRedirects,
+		allowLocalhost:  params.AllowLocalhost,
+		ssrfFilter:      params.SSRFFilter,
+		allowedURIs:     strings.Join(params.AllowedURIs, ","),
 	}
 	cachedClient, found := httpClients.Load(key)
 	if found {
@@ -232,7 +232,7 @@ func cachedClient(params entryParams) *http.Client {
 		options = append(options, transport.WithResponseHeaderTimeout(params.ResponseHeaderTimeout.Duration))
 	}
 	if params.SSRFFilter {
-		options = append(options, transport.WithSSRFFilter(params.AllowLocalhost, params.AllowedEndpoints))
+		options = append(options, transport.WithSSRFFilter(params.AllowLocalhost, params.AllowedURIs))
 	}
 
 	client := &http.Client{

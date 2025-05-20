@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Container Scanning
-description: Image vulnerability scanning, configuration, customization, and reporting.
 ---
 
 {{< details >}}
@@ -276,7 +275,6 @@ positives.
 | `CS_DISABLE_LANGUAGE_VULNERABILITY_SCAN` | `"true"` | Disable scanning for language-specific packages installed in the scanned image. |
 | `CS_DOCKER_INSECURE`           | `"false"`     | Allow access to secure Docker registries using HTTPS without validating the certificates. |
 | `CS_DOCKERFILE_PATH`           | `Dockerfile`  | The path to the `Dockerfile` to use for generating remediations. By default, the scanner looks for a file named `Dockerfile` in the root directory of the project. You should configure this variable only if your `Dockerfile` is in a non-standard location, such as a subdirectory. See [Solutions for vulnerabilities](#solutions-for-vulnerabilities-auto-remediation) for more details. |
-| `CS_INCLUDE_LICENSES`           | `""` | If set, this variable includes licenses for each component. It is only applicable to cyclonedx reports and those licenses are provided by [trivy](https://trivy.dev/v0.60/docs/scanner/license/)|
 | `CS_IGNORE_STATUSES`           | `""` | Force the analyzer to ignore findings with specified statuses in a comma-delimited list. The following values are allowed: `unknown,not_affected,affected,fixed,under_investigation,will_not_fix,fix_deferred,end_of_life`. <sup>1</sup> |
 | `CS_IGNORE_UNFIXED`            | `"false"`     | Ignore findings that are not fixed. Ignored findings are not included in the report. |
 | `CS_IMAGE`                 | `$CI_APPLICATION_REPOSITORY:$CI_APPLICATION_TAG` | The Docker image to be scanned. If set, this variable overrides the `$CI_APPLICATION_REPOSITORY` and `$CI_APPLICATION_TAG` variables. |
@@ -674,52 +672,6 @@ container_scanning:
     CS_TRIVY_JAVA_DB: gitlab.example.com/trivy-java-db-mirror
 ```
 
-## Scanning archive formats
-
-Container Scanning supports images in archive formats (`.tar`, `.tar.gz`).
-Such images may be created, for example, using `docker save` or `docker buildx build -o - . > out.tar`.
-
-To scan an archive file, set the environment variable `CS_IMAGE` to the format `archive://path/to/archive`:
-
-- The `archive://` scheme prefix specifies that the analyzer is to scan an archive.
-- `path/to/archive` specifies the path to the archive to scan, whether an absolute path or a relative path.
-
-### Scanning archives built in a previous job
-
-To scan an archive built in a CI/CD job, you must pass the archive artifact from the build job to the container scanning job.
-Use the [`artifacts:paths`](../../../ci/yaml/_index.md#artifactspaths) and [`dependencies`](../../../ci/yaml/_index.md#dependencies) keywords to pass artifacts from one job to a following one:
-
-```yaml
-build_job:
-  script:
-    - docker buildx build -o - . > out.tar
-  artifacts:
-    paths:
-      - "out.tar"
-
-container_scanning:
-  variables:
-    CS_IMAGE: "archive://out.tar"
-  dependencies:
-    - build_job
-```
-
-### Scanning archives from the project repository
-
-To scan an archive found in your project repository, ensure that your [Git strategy](../../../ci/runners/configure_runners.md#git-strategy) enables access to your repository.
-Set the `GIT_STRATEGY` keyword to either `clone` or `fetch` in the `container_scanning` job because it is set to `none` by default.
-
-```yaml
-container_scanning:
-  variables:
-    GIT_STRATEGY: fetch
-```
-
-### Limitations
-
-Archive container scanning [does not support collecting location information](https://gitlab.com/gitlab-org/gitlab/-/issues/541110) for scanned dependencies.
-Moreover, there is a [known bug](https://gitlab.com/gitlab-org/gitlab/-/issues/501077) where vulnerability locations do not contain the image name, which may deduplicate vulnerabilities from different archives.
-
 ## Running the standalone container scanning tool
 
 It's possible to run the [GitLab container scanning tool](https://gitlab.com/gitlab-org/security-products/analyzers/container-scanning)
@@ -773,32 +725,6 @@ In addition to the [JSON report file](#reports-json-format), the [Container Scan
 This report can be viewed in the [Dependency List](../dependency_list/_index.md).
 
 You can download CycloneDX SBOMs [the same way as other job artifacts](../../../ci/jobs/job_artifacts.md#download-job-artifacts).
-
-#### License Information in CycloneDX Reports
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/472064) in GitLab 18.0.
-
-{{< /history >}}
-
-Container scanning can include license information in CycloneDX reports. This feature is disabled by default to maintain backward compatibility.
-
-To enable license scanning in your container scanning results:
-
-- Set the `CS_INCLUDE_LICENSES` variable in your `.gitlab-ci.yml` file:
-
-```yaml
-container_scanning:
-  variables:
-    CS_INCLUDE_LICENSES: "true"
-```
-
-- After enabling this feature, the generated CycloneDX report will include license information for components detected in your container images.
-
-- You can view this license information in the dependency list page or as part of the downloadable CycloneDX job artifact.
-
-It is important to mention that only SPDX licenses are supported. However, licenses that are non-compliant with SPDX will still be ingested without any user-facing error.
 
 ## Container Scanning for Registry
 

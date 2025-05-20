@@ -242,7 +242,7 @@ module Types
       end
 
       def web_path
-        ::Gitlab::Routing.url_helpers.project_job_path(object.project, object) unless object.is_a?(::Ci::Bridge)
+        ::Gitlab::Routing.url_helpers.project_job_path(object.project, object)
       end
 
       def play_path
@@ -258,8 +258,8 @@ module Types
       end
 
       def manual_variables
-        if object.action?
-          object.manual_variables
+        if object.action? && object.respond_to?(:job_variables)
+          object.job_variables
         else
           []
         end
