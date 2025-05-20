@@ -389,11 +389,6 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
         @apply gl-max-w-full;
       }
     }
-
-    // stylelint-disable-next-line gitlab/no-gl-class
-    .work-item-sidebar-dropdown .gl-new-dropdown-panel {
-      @apply gl-min-w-0 gl-max-w-[calc(100%-1rem)] #{!important};
-    }
   }
 }
 
@@ -445,12 +440,4 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
 // Firefox
 @-moz-document url-prefix() {
   @include browser-specific-overrides;
-}
-
-ul.content-list {
-  .issue-clickable {
-    a, span {
-      @apply gl-relative gl-z-2;
-    }
-  }
 }

@@ -196,16 +196,9 @@ The following migration helpers are available in `ee/app/workers/concerns/elasti
 
 #### `Search::Elastic::MigrationBackfillHelper`
 
-Backfills a specific field in an index. 
+Backfills a specific field in an index. In most cases, the mapping for the field should already be added.
 
-Requirements:
-
-- The mapping for the field should already be added
-- The field must always have a value. If the field can be null, use `Search::Elastic::MigrationReindexBasedOnSchemaVersion`
-- For single fields, define `field_name` method and `DOCUMENT_TYPE` constant
-- For multiple fields, define`field_names` method and `DOCUMENT_TYPE` constant
-
-Single field example:
+Requires the `field_name` method and `DOCUMENT_TYPE` constant to backfill a single field.
 
 ```ruby
 class MigrationName < Elastic::Migration
@@ -221,7 +214,7 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-Multiple fields example:
+Requires the `field_names` method and `DOCUMENT_TYPE` constant to backfill multiple fields if any field is null.
 
 ```ruby
 class MigrationName < Elastic::Migration

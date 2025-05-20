@@ -63,7 +63,11 @@ describe('PipelineVariablesForm', () => {
     },
   ];
 
-  const createComponent = async ({ props = {}, configVariables = [] } = {}) => {
+  const createComponent = async ({
+    props = {},
+    configVariables = [],
+    ciInputsForPipelines = false,
+  } = {}) => {
     mockCiConfigVariables = jest.fn().mockResolvedValue({
       data: {
         project: {
@@ -80,6 +84,9 @@ describe('PipelineVariablesForm', () => {
       propsData: { ...defaultProps, ...props },
       provide: {
         ...defaultProvide,
+        glFeatures: {
+          ciInputsForPipelines,
+        },
       },
     });
 
@@ -104,13 +111,29 @@ describe('PipelineVariablesForm', () => {
     });
   });
 
-  it('displays the inputs adoption banner', async () => {
-    await createComponent();
+  describe('Feature flag', () => {
+    describe('when the ciInputsForPipelines flag is disabled', () => {
+      beforeEach(async () => {
+        await createComponent();
+      });
 
-    expect(findInputsAdoptionBanner().exists()).toBe(true);
-    expect(findInputsAdoptionBanner().props('featureName')).toBe(
-      'pipeline_new_inputs_adoption_banner',
-    );
+      it('does not display the inputs adoption banner', () => {
+        expect(findInputsAdoptionBanner().exists()).toBe(false);
+      });
+    });
+
+    describe('when the ciInputsForPipelines flag is enabled', () => {
+      beforeEach(async () => {
+        await createComponent({ ciInputsForPipelines: true });
+      });
+
+      it('displays the inputs adoption banner', () => {
+        expect(findInputsAdoptionBanner().exists()).toBe(true);
+        expect(findInputsAdoptionBanner().props('featureName')).toBe(
+          'pipeline_new_inputs_adoption_banner',
+        );
+      });
+    });
   });
 
   describe('loading states', () => {

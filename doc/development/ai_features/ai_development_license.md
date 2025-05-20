@@ -147,13 +147,6 @@ gdk restart
 
 - For self-managed mode, you need to configure environment variables for self-signing tokens:
 
-{{< alert type="warning" >}}
-
-Engineers working on [Self-Hosted Duo](../../administration/gitlab_duo_self_hosted/_index.md) should not set the `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` environment variable.
-Historically, setting this variable during the development phase has caused bugs and customer facing issues in Self-Hosted Duo.
-
-{{< /alert >}}
-
 ```shell
 # <GDK-root>/env.runit
 
@@ -248,7 +241,7 @@ This approach uses a real cloud license through CustomersDot, providing the most
 
 When working in staging environments, you may need to set up Duo add-ons for your staging account. This is different from setting up your local development environment.
 
-> **Note:** This section contains the same information as the previous [Staging account setup](ai_development_license.md) document, which now redirects here.
+> **Note:** This section contains the same information as the previous [Staging account setup](staging_accounts.md) document, which now redirects here.
 
 ### Duo Pro
 

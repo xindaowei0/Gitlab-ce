@@ -56,7 +56,7 @@ GET /projects/:id/repository/commits
 | `until` | string | no | Only commits before or on this date are returned in ISO 8601 format `YYYY-MM-DDTHH:MM:SSZ` |
 | `path` | string | no | The file path |
 | `author` | string | no | Search commits by commit author.|
-| `all` | boolean | no | Retrieve every commit from the repository. When set to `true`, the `ref_name` parameter is ignored |
+| `all` | boolean | no | Retrieve every commit from the repository |
 | `with_stats` | boolean | no | Stats about each commit are added to the response |
 | `first_parent` | boolean | no | Follow only the first parent commit upon seeing a merge commit |
 | `order` | string | no | List commits in order. Possible values: `default`, [`topo`](https://git-scm.com/docs/git-log#Documentation/git-log.txt---topo-order). Defaults to `default`, the commits are shown in reverse chronological order. |
@@ -819,11 +819,6 @@ Example response:
 
 Add or update the pipeline status of a commit. If the commit is associated with a merge request,
 the API call must target the commit in the merge request's source branch.
-
-If a pipeline already exists and it exceeds the [maximum number of jobs in a single pipeline limit](../administration/instance_limits.md#maximum-number-of-jobs-in-a-pipeline):
-
-- If `pipeline_id` is specified, a `422` error is returned: `The number of jobs has exceeded the limit`.
-- Otherwise, a new pipeline is created.
 
 ```plaintext
 POST /projects/:id/statuses/:sha

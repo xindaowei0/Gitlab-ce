@@ -77,7 +77,7 @@ For GitLab.com push size limits, see [accounts and limit settings](../../user/gi
 {{< alert type="note" >}}
 
 When you [add files to a repository](../../user/project/repository/web_editor.md#create-a-file)
-through the web UI, the maximum attachment size is the limiting factor. This happens
+through the web UI, the maximum **attachment** size is the limiting factor. This happens
 because the web server
 must receive the file before GitLab can generate the commit.
 Use [Git LFS](../../topics/git/lfs/_index.md) to add large files to a repository.
@@ -171,7 +171,7 @@ You can change how long users can remain signed in without activity.
 
    {{< /alert >}}
 
-If [Remember me](#configure-the-remember-me-option) is enabled, users' sessions can remain active for an indefinite period of time.
+If [Remember me](#turn-remember-me-on-or-off) is enabled, users' sessions can remain active for an indefinite period of time.
 
 For details, see [cookies used for sign-in](../../user/profile/_index.md#cookies-used-for-sign-in).
 
@@ -195,7 +195,7 @@ By default, sessions expire a set amount of time after the session becomes inact
 When the session duration is met, the session ends and the user is signed out even if:
 
 - The user is still actively using the session.
-- The user selected [remember me](#configure-the-remember-me-option) during sign in.
+- The user selected [remember me](#turn-remember-me-on-or-off) during sign in.
 
 1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
@@ -204,7 +204,7 @@ When the session duration is met, the session ends and the user is signed out ev
 
 After a session ends, a window prompts the user to sign in again.
 
-### Configure the Remember me option
+### Turn **Remember me** on or off
 
 {{< history >}}
 
@@ -371,7 +371,8 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-You can set a custom prefix that is prepended to all tokens generated on your instance.
+You can set a custom prefix for all tokens generated on your instance.
+By default, GitLab uses `gl` as the instance prefix.
 
 Custom token prefixes apply only to the following tokens:
 
