@@ -2,18 +2,16 @@
 
 require 'spec_helper'
 
-RSpec.describe 'load_balancing', :delete, :reestablished_active_record_base, feature_category: :cell do
-  subject(:initialize_load_balancer) do
-    load Rails.root.join('config/initializers/load_balancing.rb')
-  end
+RSpec.describe 'load_balancing', feature_category: :cell do
+  context 'with replica hosts configured', :delete, :reestablished_active_record_base do
+    subject(:initialize_load_balancer) do
+      load Rails.root.join('config/initializers/load_balancing.rb')
+    end
 
-  before do
-    # Stub out middleware call, as not idempotent
-    allow(Gitlab::Application.instance.middleware).to receive(:use)
-  end
-
-  context 'with replica hosts configured' do
     before do
+      # Stub out middleware call, as not idempotent
+      allow(Gitlab::Application.instance.middleware).to receive(:use)
+
       # Setup host-based load balancing
       # Patch in our load balancer config, simply pointing at the test database twice
       allow(Gitlab::Database::LoadBalancing::Configuration).to receive(:for_model) do |base_model|
@@ -94,6 +92,93 @@ RSpec.describe 'load_balancing', :delete, :reestablished_active_record_base, fea
 
           group.reload
         end.to change(group, :updated_at)
+      end
+    end
+  end
+
+  describe Gitlab::Database::LoadBalancing do
+    describe '.base_models' do
+      it 'returns the models to apply load balancing to' do
+        models = described_class.base_models
+
+        expect(models).to include(ActiveRecord::Base)
+        expect(models).to include(Ci::ApplicationRecord) if Gitlab::Database.has_config?(:ci)
+      end
+
+      it 'returns the models as a frozen array' do
+        expect(described_class.base_models).to be_frozen
+      end
+    end
+  end
+
+  describe Gitlab::Database::LoadBalancing::Callbacks do
+    describe '.metrics_host_gauge' do
+      it 'sets prometheus metric', :reestablished_active_record_base do
+        expect(described_class).to receive(:metrics_host_gauge)
+          .with({}, 1).and_call_original
+
+        # Metric will be set once configured host list:
+        # - 1 host since we only have primary
+        # - this test will fail if running CI against replicas
+        model = Gitlab::Database::LoadBalancing.base_models.first
+        Gitlab::Database::LoadBalancing::Setup.new(model).setup
+
+        metric = ::Prometheus::Client.registry.get(:db_load_balancing_hosts)
+        expect(metric).not_to be_nil
+        expect(metric.values[{}].get).to eq(1)
+      end
+    end
+
+    context 'when sticking connection', :database_replica, :redis, :request_store do
+      let(:key) { 'database-load-balancing/write-location/main/user/100' }
+      let(:wal) { '0/D525E3A8' }
+
+      it 'does set latest WAL and unstick once caught-up' do
+        allow(ApplicationRecord.load_balancer).to receive(:primary_write_location).and_return(wal)
+
+        expect(described_class).to receive(:set_wal_for)
+          .with(key, wal, ex: 30)
+          .and_call_original
+
+        expect { ApplicationRecord.sticking.stick(:user, 100) }
+          .to change { described_class.get_wal_for(key) }.from(nil).to(wal)
+
+        expect(described_class).to receive(:del_wal_for)
+          .with(key).and_call_original
+
+        expect(ApplicationRecord.load_balancer).to receive(:select_up_to_date_host)
+          .with(wal).and_return(Gitlab::Database::LoadBalancing::LoadBalancer::ALL_CAUGHT_UP)
+
+        expect { ApplicationRecord.sticking.find_caught_up_replica(:user, 100) }
+          .to change { described_class.get_wal_for(key) }.from(wal).to(nil)
+      end
+
+      describe '.set_wal_for' do
+        it 'does get latest set value' do
+          expect { described_class.set_wal_for(key, wal, ex: 30) }
+            .to change { described_class.get_wal_for(key) }.from(nil).to(wal)
+        end
+      end
+
+      describe '.del_wal_for' do
+        it 'does delete set value' do
+          described_class.set_wal_for(key, wal, ex: 30)
+
+          expect { described_class.del_wal_for(key) }
+            .to change { described_class.get_wal_for(key) }.from(wal).to(nil)
+        end
+      end
+    end
+
+    describe '.track_exception' do
+      it 'forwards exception to ErrorTracking' do
+        expect(Gitlab::ErrorTracking).to receive(:track_exception)
+          .with(Gitlab::Utils::ConcurrentRubyThreadIsUsedError)
+
+        Gitlab::Utils.restrict_within_concurrent_ruby do
+          expect { ApplicationRecord.connection.execute("SELECT 1") }
+            .to raise_error(Gitlab::Utils::ConcurrentRubyThreadIsUsedError)
+        end
       end
     end
   end

@@ -1,0 +1,42 @@
+Lint/AssignmentInCondition:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/configuration.rb'
+    - 'lib/gitlab/database/load_balancing/host.rb'
+    - 'lib/gitlab/database/load_balancing/load_balancer.rb'
+
+Lint/DuplicateBranch:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/load_balancer.rb'
+
+Lint/EmptyBlock:
+  Exclude:
+    - 'spec/gitlab/database/load_balancing/load_balancer_spec.rb'
+
+Lint/RedundantCopDisableDirective:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing.rb'
+
+Lint/UnusedMethodArgument:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/connection_proxy.rb'
+    - 'lib/gitlab/database/load_balancing/primary_host.rb'
+
+Naming/RescuedExceptionsVariableName:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/load_balancer.rb'
+    - 'lib/gitlab/database/load_balancing/service_discovery.rb'
+    - 'spec/gitlab/database/load_balancing/host_spec.rb'
+    - 'spec/gitlab/database/load_balancing/load_balancer_spec.rb'
+
+Style/GuardClause:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/load_balancer.rb'
+
+Style/Lambda:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/action_cable_callbacks.rb'
+
+Style/RedundantSelf:
+  Exclude:
+    - 'spec/gitlab/database/load_balancing_spec.rb'
+    - 'lib/gitlab/database/load_balancing/service_discovery.rb'

@@ -1,6 +1,54 @@
 inherit_from:
+  - .rubocop_todo.yml
   - ../config/rubocop.yml
 
 Gemfile/MissingFeatureCategory:
   Exclude:
     - 'Gemfile'
+
+Database/MultipleDatabases:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/load_balancer.rb'
+    - 'spec/gitlab/database/load_balancing_spec.rb'
+    - 'spec/gitlab/database/load_balancing/host_list_spec.rb'
+    - 'spec/gitlab/database/load_balancing/host_spec.rb'
+    - 'spec/gitlab/database/load_balancing/load_balancer_spec.rb'
+    - 'spec/gitlab/database/load_balancing/setup_spec.rb'
+    - 'spec/gitlab/database/load_balancing/sticking_spec.rb'
+
+Graphql/ResolverType:
+  Exclude:
+    - 'lib/gitlab/database/load_balancing/resolver.rb'
+    - 'lib/gitlab/database/load_balancing/srv_resolver.rb'
+
+Rails/SkipsModelValidations:
+  Exclude:
+    - 'spec/gitlab/database/load_balancing/connection_proxy_spec.rb'
+    - 'spec/gitlab/database/load_balancing_spec.rb'
+
+RSpec/ExpectInHook:
+  Exclude:
+    - 'spec/gitlab/database/load_balancing/host_spec.rb'
+    - 'spec/gitlab/database/load_balancing/load_balancer_spec.rb'
+
+RSpec/ImplicitSubject:
+  Exclude:
+    - 'spec/gitlab/database/load_balancing/configuration_spec.rb'
+
+RSpec/MultipleMemoizedHelpers:
+  Max: 9
+
+RSpec/VerifiedDoubles:
+  Exclude:
+    - 'spec/gitlab/database/load_balancing/configuration_spec.rb'
+    - 'spec/gitlab/database/load_balancing/connection_proxy_spec.rb'
+    - 'spec/gitlab/database/load_balancing/host_list_spec.rb'
+    - 'spec/gitlab/database/load_balancing/host_spec.rb'
+    - 'spec/gitlab/database/load_balancing/load_balancer_spec.rb'
+    - 'spec/gitlab/database/load_balancing/resolver_spec.rb'
+    - 'spec/gitlab/database/load_balancing/service_discovery_spec.rb'
+    - 'spec/gitlab/database/load_balancing/setup_spec.rb'
+    - 'spec/gitlab/database/load_balancing_spec.rb'
+
+Layout/LineLength:
+  Max: 129

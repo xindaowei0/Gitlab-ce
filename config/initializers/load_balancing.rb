@@ -1,5 +1,36 @@
 # frozen_string_literal: true
 
+# Configure Load Balancing
+Gitlab::Database::LoadBalancing.configure! do |load_balancer|
+  load_balancer.enabled = !Gitlab::Runtime.rake?
+  load_balancer.default_pool_size = Gitlab::Database.default_pool_size
+  load_balancer.base_models = ::Gitlab::Database.database_base_models_using_load_balancing.values.freeze
+  load_balancer.all_database_names = ::Gitlab::Database.all_database_names.freeze
+
+  Gitlab::Cluster::LifecycleEvents.on_worker_start do
+    load_balancer.enabled = !Gitlab::Runtime.rake?
+    load_balancer.default_pool_size = Gitlab::Database.default_pool_size
+  end
+end
+
+# Configure Load Balancing interface callbacks
+Gitlab::Database::LoadBalancing::Callbacks.configure! do |callbacks|
+  hosts_gauge = Gitlab::Metrics.gauge(:db_load_balancing_hosts, 'Current number of load balancing hosts')
+
+  callbacks.logger_proc = -> { Gitlab::Database::LoadBalancing::Logger.build }
+  callbacks.metrics_host_gauge_proc = ->(labels, value) { hosts_gauge.set(labels, value) }
+  callbacks.track_exception_proc = ->(exception) { Gitlab::ErrorTracking.track_exception(exception) }
+  callbacks.get_wal_for_proc = ->(key) { Gitlab::Redis::DbLoadBalancing.with { |redis| redis.get(key) } }
+  callbacks.del_wal_for_proc = ->(key) { Gitlab::Redis::DbLoadBalancing.with { |redis| redis.del(key) } }
+  callbacks.set_wal_for_proc = ->(key, value, ex:) do
+    Gitlab::Redis::DbLoadBalancing.with { |redis| redis.set(key, value, ex: ex) }
+  end
+
+  callbacks.check_feature_flag = ->(key, thing, type: nil) do
+    Feature.enabled?(key, thing, type: type)
+  end
+end
+
 Gitlab::Application.configure do |config|
   config.middleware.use(Gitlab::Database::LoadBalancing::RackMiddleware)
 

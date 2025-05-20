@@ -49,7 +49,7 @@ group :monorepo do
 end
 
 gem 'gitlab-backup-cli', path: 'gems/gitlab-backup-cli', require: 'gitlab/backup/cli', feature_category: :backup_restore
-
+gem 'gitlab-database-load_balancing', path: 'gems/gitlab-database-load_balancing', feature_category: :database
 gem 'gitlab-secret_detection', '< 1.0', feature_category: :secret_detection
 
 # Responders respond_to and respond_with
