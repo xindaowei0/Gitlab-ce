@@ -113,7 +113,7 @@ module WebHooks
     # Don't actually back-off until a grace level of TEMPORARILY_DISABLED_FAILURE_THRESHOLD failures have been seen
     # tracked in the recent_failures counter
     def backoff!
-      return unless executable?
+      return unless auto_disabling_enabled? && executable?
 
       new_recent_failures = next_failure_count
 

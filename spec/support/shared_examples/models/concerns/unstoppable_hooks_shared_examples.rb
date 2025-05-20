@@ -78,12 +78,30 @@ RSpec.shared_examples 'a hook that does not get automatically disabled on failur
 
       expect(sql_count).to eq(0)
     end
+
+    it 'does not write any logs' do
+      expect(Gitlab::WebHooks::Logger).not_to receive(:new)
+
+      hook.enable!
+    end
   end
 
   describe '#backoff!' do
     context 'when we have not backed off before' do
       it 'does not disable the hook' do
         expect { hook.backoff! }.not_to change { hook.executable? }.from(true)
+      end
+
+      it 'does not make a database request' do
+        sql_count = ActiveRecord::QueryRecorder.new { hook.backoff! }.count
+
+        expect(sql_count).to eq(0)
+      end
+
+      it 'does not write any logs' do
+        expect(Gitlab::WebHooks::Logger).not_to receive(:new)
+
+        hook.backoff!
       end
     end
 
