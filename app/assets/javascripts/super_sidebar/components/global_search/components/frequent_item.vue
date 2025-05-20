@@ -27,17 +27,14 @@ export default {
       :project-id="item.id"
       :project-name="item.title"
       :project-avatar-url="item.avatar"
-      :size="32"
+      :size="16"
       aria-hidden="true"
     />
 
-    <div class="gl-grow gl-truncate">
+    <div class="gl-flex gl-min-w-0 gl-grow gl-items-center gl-gap-2 gl-truncate">
       {{ item.title }}
-      <div
-        v-if="item.subtitle"
-        data-testid="subtitle"
-        class="gl-truncate gl-text-sm gl-text-subtle"
-      >
+      <span class="gl-text-subtle" aria-hidden="true">·</span>
+      <div v-if="item.subtitle" data-testid="subtitle" class="gl-truncate gl-text-subtle">
         {{ item.subtitle }}
       </div>
     </div>
