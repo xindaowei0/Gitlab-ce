@@ -1996,6 +1996,9 @@ msgid_plural "%d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "1 month"
+msgstr ""
+
 msgid "1 month remaining"
 msgid_plural "%d months remaining"
 msgstr[0] ""
@@ -2025,6 +2028,9 @@ msgid "1 week remaining"
 msgid_plural "%d weeks remaining"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "1 year"
+msgstr ""
 
 msgid "1 year remaining"
 msgid_plural "%d years remaining"
@@ -50090,6 +50096,15 @@ msgstr[1] ""
 msgid "RapidDiffs|Added line %d"
 msgstr ""
 
+msgid "RapidDiffs|Changes view"
+msgstr ""
+
+msgid "RapidDiffs|Diff file controls"
+msgstr ""
+
+msgid "RapidDiffs|Diff files"
+msgstr ""
+
 msgid "RapidDiffs|Diff line"
 msgstr ""
 
@@ -50129,6 +50144,9 @@ msgid "RapidDiffs|Show lines before"
 msgstr ""
 
 msgid "RapidDiffs|Show options"
+msgstr ""
+
+msgid "RapidDiffs|View controls"
 msgstr ""
 
 msgid "Rate Limits"
@@ -52543,6 +52561,9 @@ msgid "Runners|Only administrators can view this."
 msgstr ""
 
 msgid "Runners|Operating systems"
+msgstr ""
+
+msgid "Runners|Optional configuration details"
 msgstr ""
 
 msgid "Runners|Other projects"
@@ -55549,6 +55570,9 @@ msgstr ""
 msgid "SecurityOrchestration|Project cannot be deleted because it is linked as a security policy project"
 msgstr ""
 
+msgid "SecurityOrchestration|Reason for snoozing policy (optional)"
+msgstr ""
+
 msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
 msgstr ""
 
@@ -55657,6 +55681,9 @@ msgstr ""
 msgid "SecurityOrchestration|Select a variable"
 msgstr ""
 
+msgid "SecurityOrchestration|Select date"
+msgstr ""
+
 msgid "SecurityOrchestration|Select days"
 msgstr ""
 
@@ -55703,6 +55730,12 @@ msgid "SecurityOrchestration|Show more projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Show only linked security policy projects"
+msgstr ""
+
+msgid "SecurityOrchestration|Snooze policy"
+msgstr ""
+
+msgid "SecurityOrchestration|Snooze the policy until %{until} because %{reason}"
 msgstr ""
 
 msgid "SecurityOrchestration|Some settings may be affected by policy %{policyName} based on its rules."
@@ -62129,6 +62162,9 @@ msgstr ""
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
 msgstr ""
 
+msgid "This action cannot be undone."
+msgstr ""
+
 msgid "This action will permanently delete this group, including its subgroups and projects."
 msgstr ""
 
@@ -63513,6 +63549,12 @@ msgstr ""
 msgid "Todos|Could not merge"
 msgstr ""
 
+msgid "Todos|Delete done todos"
+msgstr ""
+
+msgid "Todos|Delete done todos older than..."
+msgstr ""
+
 msgid "Todos|Design"
 msgstr ""
 
@@ -63726,6 +63768,9 @@ msgid "Todos|There are no done to-do items yet."
 msgstr ""
 
 msgid "Todos|There are no snoozed to-do items yet."
+msgstr ""
+
+msgid "Todos|This will delete all done todos older than %{date}."
 msgstr ""
 
 msgid "Todos|To Do"

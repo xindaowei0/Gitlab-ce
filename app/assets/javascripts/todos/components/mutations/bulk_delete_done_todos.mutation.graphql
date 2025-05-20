@@ -1,0 +1,5 @@
+mutation bulkDeleteDoneTodos($updatedBefore: [Time!]!) {
+  bulkDeleteDoneTodos: todoDeleteAllDone(input: { updatedBefore: $updatedBefore }) {
+    errors
+  }
+}

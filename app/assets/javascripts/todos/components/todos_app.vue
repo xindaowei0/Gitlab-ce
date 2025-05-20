@@ -29,6 +29,7 @@ import TodosEmptyState from './todos_empty_state.vue';
 import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
 import TodosBulkBar from './todos_bulk_bar.vue';
 import TodosPagination from './todos_pagination.vue';
+import TodosDeleteDoneButton from './todos_delete_done_button.vue';
 
 export default {
   components: {
@@ -44,6 +45,7 @@ export default {
     TodoItem,
     TodosBulkBar,
     TodosPagination,
+    TodosDeleteDoneButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -140,6 +142,9 @@ export default {
     },
     isOnSnoozedTab() {
       return this.currentTab === TABS_INDICES.snoozed;
+    },
+    isOnDoneTab() {
+      return this.currentTab === TABS_INDICES.done;
     },
     isOnAllTab() {
       return this.currentTab === TABS_INDICES.all;
@@ -366,6 +371,10 @@ export default {
       </gl-tabs>
 
       <div class="gl-my-3 gl-mr-5 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-3">
+        <Transition name="fade">
+          <todos-delete-done-button v-show="isOnDoneTab" />
+        </Transition>
+
         <gl-button
           id="todo-refresh-btn"
           v-gl-tooltip.hover
