@@ -19,7 +19,17 @@ module QA
 
         it "has owner role and permissions", testcase: testcase do
           Page::Dashboard::Projects.perform do |projects|
-            projects.click_member_tab
+            # Because project authorization updates are async it is possible that we get to this page before
+            # project authorizations have been updated and therefore the empty state is shown.
+            # Retry until project authorizations have been updated.
+            QA::Support::Retrier.retry_until(
+              max_duration: 60,
+              retry_on_exception: true,
+              reload_page: true,
+              sleep_interval: 2
+            ) do
+              projects.click_member_tab
+            end
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Owner')
           end
 
