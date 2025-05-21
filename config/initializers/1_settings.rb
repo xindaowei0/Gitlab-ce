@@ -837,7 +837,7 @@ Gitlab.ee do
   Settings.cron_jobs['ldap_sync_worker']['cron'] ||= '30 1 * * *'
   Settings.cron_jobs['ldap_sync_worker']['job_class'] = 'LdapSyncWorker'
   Settings.cron_jobs['ldap_admin_sync_worker'] ||= {}
-  Settings.cron_jobs['ldap_admin_sync_worker']['cron'] ||= '0 * * * *'
+  Settings.cron_jobs['ldap_admin_sync_worker']['cron'] ||= '30 3 * * *'
   Settings.cron_jobs['ldap_admin_sync_worker']['job_class'] = 'Authz::LdapAdminRoleWorker'
   Settings.cron_jobs['queue_refresh_of_broken_adherence_groups_worker'] ||= {}
   Settings.cron_jobs['queue_refresh_of_broken_adherence_groups_worker']['cron'] ||= '*/20 * * * *'
@@ -1365,8 +1365,7 @@ Settings.prometheus['server_address'] ||= nil
 # Bullet settings
 #
 Settings['bullet'] ||= {}
-Settings.bullet['enabled'] = Gitlab::Utils.to_boolean(ENV['ENABLE_BULLET'], default: Settings.bullet['enabled'])
-Settings.bullet['enabled'] = Rails.env.development? if Settings.bullet['enabled'].nil?
+Settings.bullet['enabled'] ||= Rails.env.development?
 
 #
 # Shutdown settings
