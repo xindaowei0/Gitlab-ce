@@ -106,7 +106,16 @@ module Ci
     # second partition.
     def builds_relation
       if Feature.enabled?(:disable_ci_partition_pruning, pipeline.project, type: :wip)
-        Ci::Build.in_pipelines(pipeline)
+        # CTE is used to force the query to use btree index starting with (commit_id, type)
+        # e.g. p_ci_builds_commit_id_type_ref_idx
+        # rubocop: disable CodeReuse/ActiveRecord
+        cte = Gitlab::SQL::CTE.new(
+          :build_ids,
+          Ci::Build.in_pipelines(pipeline).select(:id))
+        Ci::Build
+          .with(cte.to_arel)
+          .where('id IN (SELECT id FROM build_ids)')
+        # rubocop: enable CodeReuse/ActiveRecord
       else
         pipeline.builds
       end
