@@ -33,7 +33,11 @@ export default {
     title: __('Keep sidebar visible'),
   },
   data() {
-    return sidebarState;
+    return {
+      ...sidebarState,
+      isHovered: false,
+      isFocused: false,
+    };
   },
   computed: {
     isTypeCollapse() {
@@ -48,6 +52,21 @@ export default {
     ariaExpanded() {
       return String(this.isTypeCollapse);
     },
+    currentIcon() {
+      // Default icon when not interacting
+      if (!this.isHovered && !this.isFocused) {
+        return 'sidebar';
+      }
+
+      // Interactive state - choose chevron direction based on sidebar state
+      if (this.isCollapsed) {
+        // When collapsed, the chevron should point right (to expand)
+        return 'chevron-double-lg-right';
+      }
+
+      // When expanded, the chevron should point left (to collapse)
+      return 'chevron-double-lg-left';
+    },
   },
   mounted() {
     this.$root.$on('bv::tooltip::show', this.onTooltipShow);
@@ -57,6 +76,8 @@ export default {
   },
   methods: {
     toggle() {
+      // We don't need to track active state with isActive
+      // The sidebar's collapsed state already indicates this
       this.track(this.isTypeExpand ? 'nav_show' : 'nav_hide', {
         label: 'nav_toggle',
         property: 'nav_sidebar',
@@ -83,6 +104,12 @@ export default {
 
       bvEvent.preventDefault();
     },
+    handleHover(isHovering) {
+      this.isHovered = isHovering;
+    },
+    handleFocus(isFocused) {
+      this.isFocused = isFocused;
+    },
   },
 };
 </script>
@@ -93,8 +120,12 @@ export default {
     aria-controls="super-sidebar"
     :aria-expanded="ariaExpanded"
     :aria-label="$options.i18n.primaryNavigationSidebar"
-    icon="sidebar"
+    :icon="currentIcon"
     category="tertiary"
     @click="toggle"
+    @mouseenter="handleHover(true)"
+    @mouseleave="handleHover(false)"
+    @focus="handleFocus(true)"
+    @blur="handleFocus(false)"
   />
 </template>

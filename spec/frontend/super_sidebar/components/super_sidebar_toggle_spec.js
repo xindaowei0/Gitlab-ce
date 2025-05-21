@@ -18,13 +18,18 @@ describe('SuperSidebarToggle component', () => {
   const findButton = () => wrapper.findComponent(GlButton);
   const getTooltip = () => getBinding(wrapper.element, 'gl-tooltip').value;
 
-  const createWrapper = (props = {}) => {
+  const createWrapper = (props = {}, data = {}) => {
     wrapper = shallowMountExtended(SuperSidebarToggle, {
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
       },
       propsData: {
         ...props,
+      },
+      data() {
+        return {
+          ...data,
+        };
       },
     });
   };
@@ -89,6 +94,63 @@ describe('SuperSidebarToggle component', () => {
         label: 'nav_toggle',
         property: 'nav_sidebar',
       });
+    });
+  });
+
+  describe('icon behavior', () => {
+    it('shows sidebar icon by default', () => {
+      createWrapper();
+      expect(findButton().props('icon')).toBe('sidebar');
+    });
+
+    it('shows chevron-double-lg-right when hovered and sidebar is collapsed', async () => {
+      createWrapper({}, { isCollapsed: true });
+      findButton().vm.$emit('mouseenter');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('chevron-double-lg-right');
+    });
+
+    it('shows chevron-double-lg-left when hovered and sidebar is expanded', async () => {
+      createWrapper({}, { isCollapsed: false });
+      findButton().vm.$emit('mouseenter');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('chevron-double-lg-left');
+    });
+
+    it('shows chevron-double-lg-right when focused and sidebar is collapsed', async () => {
+      createWrapper({}, { isCollapsed: true });
+      findButton().vm.$emit('focus');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('chevron-double-lg-right');
+    });
+
+    it('shows chevron-double-lg-left when focused and sidebar is expanded', async () => {
+      createWrapper({}, { isCollapsed: false });
+      findButton().vm.$emit('focus');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('chevron-double-lg-left');
+    });
+
+    it('reverts to sidebar icon when mouse leaves', async () => {
+      createWrapper({}, { isCollapsed: true });
+      findButton().vm.$emit('mouseenter');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('chevron-double-lg-right');
+
+      findButton().vm.$emit('mouseleave');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('sidebar');
+    });
+
+    it('reverts to sidebar icon when focus is lost', async () => {
+      createWrapper({}, { isCollapsed: true });
+      findButton().vm.$emit('focus');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('chevron-double-lg-right');
+
+      findButton().vm.$emit('blur');
+      await nextTick();
+      expect(findButton().props('icon')).toBe('sidebar');
     });
   });
 });
