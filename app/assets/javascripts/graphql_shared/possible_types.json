@@ -143,11 +143,6 @@
     "CiDeletedNamespace",
     "Namespace"
   ],
-  "NamespacesLinkPaths": [
-    "GroupNamespaceLinks",
-    "ProjectNamespaceLinks",
-    "UserNamespaceLinks"
-  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
@@ -172,7 +167,6 @@
     "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
-    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -194,13 +188,6 @@
   "PipelineInterface": [
     "Pipeline",
     "PipelineMinimalAccess"
-  ],
-  "PolicyAttributesUnion": [
-    "ApprovalPolicyAttributesType",
-    "PipelineExecutionPolicyAttributesType",
-    "PipelineExecutionScheduledPolicyAttributesType",
-    "ScanExecutionPolicyAttributesType",
-    "VulnerabilityManagementPolicyAttributesType"
   ],
   "ProjectInterface": [
     "Project",
@@ -287,11 +274,6 @@
     "MergeRequestParticipant",
     "MergeRequestReviewer",
     "UserCore"
-  ],
-  "UserLevelPermissions": [
-    "GroupNamespaceUserLevelPermissions",
-    "ProjectNamespaceUserLevelPermissions",
-    "UserNamespaceUserLevelPermissions"
   ],
   "VulnerabilityDetail": [
     "VulnerabilityDetailBase",

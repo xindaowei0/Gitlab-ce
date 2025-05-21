@@ -1169,10 +1169,6 @@ module Ci
       complete? && has_reports?(reports_scope)
     end
 
-    def complete_and_has_self_or_descendant_reports?(reports_scope)
-      complete? && latest_report_builds_in_self_and_project_descendants(reports_scope).exists?
-    end
-
     def complete_or_manual_and_has_reports?(reports_scope)
       complete_or_manual? && has_reports?(reports_scope)
     end
@@ -1186,11 +1182,7 @@ module Ci
     end
 
     def can_generate_codequality_reports?
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
-      else
-        complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
-      end
+      complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
     end
 
     def test_report_summary
@@ -1216,17 +1208,9 @@ module Ci
     end
 
     def codequality_reports
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
-          latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
-            build.collect_codequality_reports!(codequality_reports)
-          end
-        end
-      else
-        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
-          latest_report_builds(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
-            build.collect_codequality_reports!(codequality_reports)
-          end
+      Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
+        latest_report_builds(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
+          build.collect_codequality_reports!(codequality_reports)
         end
       end
     end

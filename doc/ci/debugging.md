@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Debugging CI/CD pipelines
-description: Configuration validation, warnings, errors, and troubleshooting.
 ---
 
 {{< details >}}
@@ -243,7 +242,7 @@ as they could be viewed by any user with access to the pipelines.
 
 ### Run the job's commands locally
 
-You can use a tool like [Rancher Desktop](https://rancherdesktop.io/) or similar alternatives
+You can use a tool like [Rancher Desktop](https://rancherdesktop.io/) or [similar alternatives](https://handbook.gitlab.com/handbook/tools-and-tips/mac/#docker-desktop)
 to run the job's container image on your local machine. Then, run the job's `script` commands
 in the container and verify the behavior.
 
