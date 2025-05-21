@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Self-compiled installation
 ---
@@ -79,14 +79,16 @@ The following directories are created as you go through the installation steps:
 - `/home/git/repositories` - Bare repositories for all projects organized by
   namespace. This directory is where the Git repositories which are pushed/pulled are
   maintained for all projects. **This area contains critical data for projects.
-  [Keep a backup](../administration/backup_restore/_index.md)**.
+  [Keep a backup](../administration/backup_restore/_index.md).**
 
 The default locations for repositories can be configured in `config/gitlab.yml`
 of GitLab and `config.yml` of GitLab Shell.
 
 It is not necessary to create these directories manually now, and doing so can cause errors later in the installation.
 
-## Installation workflow
+For a more in-depth overview, see the GitLab architecture in the development documentation.
+
+## Overview
 
 The GitLab installation consists of setting up the following components:
 

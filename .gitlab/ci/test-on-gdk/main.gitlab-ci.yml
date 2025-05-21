@@ -17,13 +17,8 @@ workflow:
 
 .rules:test:gdk-gitaly-version-change:
   rules:
-    - if: '$PARENT_PIPELINE_SOURCE == "schedule"'
-      when: manual
-      allow_failure: true
-    - changes:
-        - "GITALY_SERVER_VERSION"
-    - when: manual
-      allow_failure: true
+    changes:
+      - "GITALY_SERVER_VERSION"
 
 .with-parallel:
   parallel: 15
@@ -103,6 +98,7 @@ gdk-instance-gitaly-transactions:
   variables:
     QA_GITALY_TRANSACTIONS_ENABLED: "true"
   rules:
+    - !reference [.rules:test:never-schedule-pipeline, rules]
     - !reference [.rules:test:gdk-gitaly-version-change, rules]
 
 # Take the existing GDK docker image and reconfigure it with Postgres load

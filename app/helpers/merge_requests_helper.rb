@@ -518,9 +518,8 @@ module MergeRequestsHelper
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   or: {
-                    reviewerWildcard: "NONE",
-                    onlyReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
-                    reviewStates: %w[REVIEWED REQUESTED_CHANGES]
+                    reviewerWildcard: 'NONE',
+                    reviewStates: %w[REQUESTED_CHANGES REVIEWED]
                   },
                   perPage: 10
                 }
