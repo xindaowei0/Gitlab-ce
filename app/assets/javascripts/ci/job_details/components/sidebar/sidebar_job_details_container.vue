@@ -106,7 +106,7 @@ export default {
     },
     testReportUrlWithJobName() {
       const urlParams = {
-        job_name: this.job.name,
+        job_name: this.job.test_suite_name,
       };
 
       return mergeUrlParams(urlParams, this.pipelineTestReportUrl);
