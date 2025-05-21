@@ -1,0 +1,10 @@
+---
+name: project_commits_refactor
+description:
+feature_issue_url: https://gitlab.com/groups/gitlab-org/-/epics/17482
+introduced_by_url:
+rollout_issue_url:
+milestone: '18.1'
+group: group::source code
+type: wip
+default_enabled: false
