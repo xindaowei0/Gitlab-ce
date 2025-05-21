@@ -1,0 +1,10 @@
+---
+name: read_organization_push_rules
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/498940
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/544651
+milestone: '18.1'
+group: group::source code
+type: gitlab_com_derisk
+default_enabled: false
