@@ -229,10 +229,12 @@ module MergeRequestsHelper
   def how_merge_modal_data(merge_request)
     {
       is_fork: merge_request.for_fork?.to_s,
+      can_merge: merge_request.can_be_merged_by?(current_user).to_s,
       source_branch: merge_request.source_branch,
       source_project_path: merge_request.source_project&.path,
       source_project_full_path: merge_request.source_project&.full_path,
       source_project_default_url: merge_request.source_project && default_url_to_repo(merge_request.source_project),
+      target_branch: merge_request.target_branch,
       reviewing_docs_path: help_page_path(
         'user/project/merge_requests/merge_request_troubleshooting.md',
         anchor: "check-out-merge-requests-locally-through-the-head-ref"
@@ -490,7 +492,7 @@ module MergeRequestsHelper
               {
                 id: 'reviews',
                 title: _('Reviewer (Active)'),
-                helpContent: _('Merge requests awaiting your review.'),
+                helpContent: _(''),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[UNREVIEWED REVIEW_STARTED UNAPPROVED],
@@ -501,7 +503,7 @@ module MergeRequestsHelper
                 id: 'reviews_inactive',
                 title: _('Reviewer (Inactive)'),
                 hideCount: true,
-                helpContent: _("Merge requests you've reviewed."),
+                helpContent: _(''),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[APPROVED REQUESTED_CHANGES REVIEWED],
@@ -510,36 +512,22 @@ module MergeRequestsHelper
               },
               {
                 id: 'assigned',
-                title: _('Your merge requests (Active)'),
-                helpContent: _(
-                  "Your merge requests that need reviewers assigned, " \
-                    "or has feedback to address."
-                ),
+                title: _('Assigned (Active)'),
+                helpContent: _(''),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  or: {
-                    reviewerWildcard: "NONE",
-                    onlyReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
-                    reviewStates: %w[REVIEWED REQUESTED_CHANGES]
-                  },
+                  reviewStates: %w[REQUESTED_CHANGES REVIEWED],
                   perPage: 10
                 }
               },
               {
                 id: 'assigned_inactive',
-                title: _('Your merge requests (Inactive)'),
+                title: _('Assigned (Inactive)'),
                 hideCount: true,
-                helpContent: _(
-                  "Your merge requests awaiting approvals, " \
-                    "or has been approved by all assigned reviewers."
-                ),
+                helpContent: _(''),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[APPROVED UNAPPROVED UNREVIEWED REVIEW_STARTED],
-                  not: {
-                    reviewStates: %w[REQUESTED_CHANGES REVIEWED]
-                  },
-                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                   perPage: 10
                 }
               }
@@ -554,7 +542,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_reviews',
                 title: _('Reviews'),
-                helpContent: _('Your review requests that have been merged.'),
+                helpContent: _(''),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   state: 'merged',
@@ -565,7 +553,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_assigned',
                 title: _('Assigned'),
-                helpContent: _('Your merge requests that have been merged.'),
+                helpContent: _(''),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   state: 'merged',
@@ -603,7 +591,10 @@ module MergeRequestsHelper
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[REVIEWED REQUESTED_CHANGES],
-                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username
+                  not: {
+                    onlyReviewer: true,
+                    reviewerUsername: 'GitlabDuo'
+                  }
                 }
               },
               {
@@ -630,7 +621,7 @@ module MergeRequestsHelper
                 variables: {
                   or: {
                     reviewerWildcard: 'NONE',
-                    onlyReviewerUsername: ::Users::Internal.duo_code_review_bot.username
+                    onlyReviewerUsername: 'GitlabDuo'
                   }
                 }
               }
@@ -656,7 +647,6 @@ module MergeRequestsHelper
                 helpContent: _('Your merge requests that are waiting for approvals.'),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                   reviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED],
                   not: {
                     reviewStates: %w[REQUESTED_CHANGES REVIEWED]
@@ -680,7 +670,6 @@ module MergeRequestsHelper
                 helpContent: _('Your merge requests with approvals by all assigned reviewers.'),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                   reviewState: 'APPROVED',
                   not: {
                     reviewStates: %w[REQUESTED_CHANGES REVIEWED UNREVIEWED REVIEW_STARTED UNAPPROVED]

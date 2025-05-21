@@ -24,23 +24,23 @@ RSpec.describe Gitlab::EncryptedAttribute, feature_category: :shared do
       describe key_method do
         context 'when encrypting' do
           before do
-            record.attr_encrypted_encrypted_attributes[:token][:operation] = :encrypting
+            record.attr_encrypted_attributes[:token][:operation] = :encrypting
           end
 
-          it 'returns the encryption key secret' do
-            expect(record.__send__(key_method))
+          it 'returns correct secret' do
+            expect(record.__send__(key_method, :token))
               .to eq(Gitlab::Encryption::KeyProvider[key_method].encryption_key.secret)
           end
         end
 
         context 'when decrypting' do
           before do
-            record.attr_encrypted_encrypted_attributes[:token][:operation] = :decrypting
+            record.attr_encrypted_attributes[:token][:operation] = :decrypting
           end
 
-          it 'returns the encryption key secret' do
-            expect(record.__send__(key_method))
-              .to eq(Gitlab::Encryption::KeyProvider[key_method].encryption_key.secret)
+          it 'returns correct secrets' do
+            expect(record.__send__(key_method, :token))
+              .to eq(Gitlab::Encryption::KeyProvider[key_method].decryption_keys.map(&:secret))
           end
         end
       end

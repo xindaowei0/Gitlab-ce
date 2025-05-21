@@ -2,7 +2,7 @@
 stage: AI-powered
 group: AI Model Validation
 info: This page is maintained by Developer Relations, author @dnsmichi, see https://handbook.gitlab.com/handbook/marketing/developer-relations/developer-advocacy/content/#maintained-documentation
-description: AI-native features and functionality.
+description: AI-powered features and functionality.
 title: GitLab Duo use cases
 ---
 
@@ -24,7 +24,7 @@ If you have GitLab Self-Managed: GitLab Duo requires GitLab 17.2 and later for t
 ### Start with a C# application
 
 In these examples, open your C# IDE, ensure that [GitLab Duo is enabled](turn_on_off.md),
-and explore how to use GitLab Duo AI-native features for more efficiency.
+and explore how to use GitLab Duo AI-powered features for more efficiency.
 
 #### CLI tool for querying the GitLab REST API
 
@@ -55,7 +55,7 @@ you need to configure CI/CD.
 - Chat can help with best practices for a `.gitignore` file for C#:
 
   ```markdown
-  Show a .gitignore and .gitlab-ci.yml configuration for a C# project.
+  Please show a .gitignore and .gitlab-ci.yml configuration for a C# project.
   ```
 
 - If your CI/CD job fails, use Root Cause Analysis to [troubleshoot failed CI/CD jobs](../gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
@@ -63,7 +63,7 @@ you need to configure CI/CD.
   GitLab Duo Chat, and ask for help:
 
   ```markdown
-  Explain the CI/CD error: The current .NET SDK does not support targeting
+  Please explain the CI/CD error: The current .NET SDK does not support targeting
   .NET 8.0
   ```
 
@@ -90,7 +90,7 @@ solutions level to avoid import problems.
   ```markdown
   In C# and VS Code, how can I add a reference to a project from a test project?
 
-  Provide the XML configuration which I can add to a C# .csproj file to add a
+  Please provide the XML configuration which I can add to a C# .csproj file to add a
   reference to another project in the existing solution?
   ```
 
@@ -662,6 +662,7 @@ The `solution/` directory provides two possible solutions.
 GitLab Duo usage focuses on contributing to the GitLab codebase, and how customers can contribute more efficiently.
 
 The GitLab codebase is large, and requires to understand sometimes complex algorithms or application specific implementations.
+Review the [architecture components](../../development/architecture.md) to learn more.
 
 ### Contribute to frontend: Profile Settings
 
@@ -691,7 +692,7 @@ The refactoring examples involve the following:
 GitLab Duo Chat helped with error debugging, prefixing the error message:
 
 ```markdown
-Explain this error: undefined method `icon` for
+please explain this error: undefined method `icon` for
 ```
 
 ## Code generation prompts
@@ -1520,6 +1521,7 @@ The AI-generated source code examples are available in the [`typescript` directo
 ## Resources
 
 Many of the use cases are available as hands-on recordings in the [GitLab Duo Coffee Chat YouTube playlist](https://www.youtube.com/playlist?list=PL05JrBw4t0Kp5uj_JgQiSvHw1jQu0mSVZ).
+The [GitLab Duo Coffee Chat](https://handbook.gitlab.com/handbook/marketing/developer-relations/developer-advocacy/projects/#gitlab-duo-coffee-chat) is a learning series maintained by the [Developer Relations team](https://handbook.gitlab.com/handbook/marketing/developer-relations/).
 
 ### Blog resources
 

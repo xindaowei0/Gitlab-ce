@@ -301,10 +301,6 @@ module DiffHelper
     hide_whitespace? ? safe_params.except(:w) : safe_params.merge(w: 1)
   end
 
-  def file_heading_id(diff_file)
-    "#{diff_file.file_hash}-heading"
-  end
-
   private
 
   def cached_conflicts_with_types
@@ -351,9 +347,7 @@ module DiffHelper
   end
 
   def hide_whitespace?
-    return params[:w] == '1' if params.key?(:w)
-
-    current_user.nil? || !current_user.show_whitespace_in_diffs
+    params[:w] == '1'
   end
 
   def toggle_whitespace_link(url, options)

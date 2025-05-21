@@ -238,7 +238,7 @@ FactoryBot.define do
     end
 
     trait :triggered do
-      pipeline factory: :ci_pipeline, traits: [:triggered]
+      trigger_request { association :ci_trigger_request, project_id: pipeline.project_id }
     end
 
     trait :tag do

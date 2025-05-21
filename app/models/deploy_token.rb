@@ -40,7 +40,7 @@ class DeployToken < ApplicationRecord
 
   validates :expires_at, iso8601_date: true, on: :create
   validates :deploy_token_type, presence: true
-  enum :deploy_token_type, {
+  enum deploy_token_type: {
     group_type: 1,
     project_type: 2
   }
@@ -50,11 +50,6 @@ class DeployToken < ApplicationRecord
   accepts_nested_attributes_for :project_deploy_tokens
 
   scope :active, -> { where("revoked = false AND expires_at >= NOW()") }
-  scope :with_encrypted_tokens, ->(tokens) {
-    return none if tokens.empty?
-
-    where(token_encrypted: tokens)
-  }
 
   def self.gitlab_deploy_token
     active.find_by(name: GITLAB_DEPLOY_TOKEN_NAME)
@@ -63,13 +58,15 @@ class DeployToken < ApplicationRecord
   def self.prefix_for_deploy_token
     return DEPLOY_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
 
-    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(DEPLOY_TOKEN_PREFIX)
+    # Manually remove gl - we'll add this from the configuration.
+    # Once the feature flag has been removed, we can change DEPLOY_TOKEN_PREFIX to `ft-`
+    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(DEPLOY_TOKEN_PREFIX.delete_prefix('gl'))
   end
 
   def valid_for_dependency_proxy?
     group_type? &&
       active? &&
-      (has_scopes?(Gitlab::Auth::REGISTRY_SCOPES) || has_scopes?(Gitlab::Auth::VIRTUAL_REGISTRY_SCOPES))
+      (Gitlab::Auth::REGISTRY_SCOPES & scopes).size == Gitlab::Auth::REGISTRY_SCOPES.size
   end
 
   def revoke!
@@ -179,9 +176,5 @@ class DeployToken < ApplicationRecord
 
   def no_projects
     errors.add(:deploy_token, 'cannot have projects assigned') if project_deploy_tokens.any?
-  end
-
-  def has_scopes?(required_scopes)
-    (required_scopes & scopes).size == required_scopes.size
   end
 end

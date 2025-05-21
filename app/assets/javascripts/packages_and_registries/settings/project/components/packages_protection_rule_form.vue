@@ -118,19 +118,10 @@ export default {
         { value: 'NPM', text: s__('PackageRegistry|Npm') },
         { value: 'PYPI', text: s__('PackageRegistry|PyPI') },
         { value: 'MAVEN', text: s__('PackageRegistry|Maven') },
-        { value: 'CONAN', text: s__('PackageRegistry|Conan') },
       ];
 
-      if (this.glFeatures.packagesProtectedPackagesNuget) {
-        packageTypeOptions.push({ value: 'NUGET', text: s__('PackageRegistry|NuGet') });
-      }
-
-      if (this.glFeatures.packagesProtectedPackagesHelm) {
-        packageTypeOptions.push({ value: 'HELM', text: s__('PackageRegistry|Helm') });
-      }
-
-      if (this.glFeatures.packagesProtectedPackagesGeneric) {
-        packageTypeOptions.push({ value: 'GENERIC', text: s__('PackageRegistry|Generic') });
+      if (this.glFeatures.packagesProtectedPackagesConan) {
+        packageTypeOptions.push({ value: 'CONAN', text: s__('PackageRegistry|Conan') });
       }
 
       return packageTypeOptions.sort((a, b) => a.text.localeCompare(b.text));
@@ -223,7 +214,6 @@ export default {
         v-model.trim="packageProtectionRuleFormData.packageNamePattern"
         type="text"
         required
-        autofocus
         :disabled="isFieldDisabled"
       />
       <template #description>

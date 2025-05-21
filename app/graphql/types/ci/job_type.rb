@@ -7,8 +7,6 @@ module Types
     class JobType < BaseObject
       graphql_name 'CiJob'
 
-      implements ::Types::Ci::JobInterface
-
       present_using ::Ci::BuildPresenter
       field_class Types::Ci::JobBaseField
 
@@ -163,6 +161,10 @@ module Types
         object.tags.map(&:name) if object.is_a?(::Ci::Build)
       end
 
+      def detailed_status
+        object.detailed_status(context[:current_user])
+      end
+
       def artifacts
         object.job_artifacts if object.is_a?(::Ci::Build)
       end
@@ -237,12 +239,16 @@ module Types
         ::Gitlab::Routing.url_helpers.project_commit_path(object.project, object.sha)
       end
 
+      def ref_name
+        object&.ref
+      end
+
       def ref_path
         ::Gitlab::Routing.url_helpers.project_commits_path(object.project, ref_name)
       end
 
       def web_path
-        ::Gitlab::Routing.url_helpers.project_job_path(object.project, object) unless object.is_a?(::Ci::Bridge)
+        ::Gitlab::Routing.url_helpers.project_job_path(object.project, object)
       end
 
       def play_path
@@ -257,9 +263,21 @@ module Types
         object&.coverage
       end
 
+      def manual_job
+        object.try(:action?)
+      end
+
+      def triggered
+        if Feature.enabled?(:ci_read_trigger_from_ci_pipeline, object.project)
+          object.pipeline.trigger_id.present?
+        else
+          object.try(:trigger_request).present?
+        end
+      end
+
       def manual_variables
-        if object.action?
-          object.manual_variables
+        if object.action? && object.respond_to?(:job_variables)
+          object.job_variables
         else
           []
         end

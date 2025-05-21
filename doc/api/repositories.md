@@ -116,6 +116,8 @@ Allows you to receive information, such as size and content, about blobs in a re
 Blob content is Base64 encoded. This endpoint can be accessed without authentication,
 if the repository is publicly accessible.
 
+For blobs larger than 10 MB, this endpoint has a rate limit of 5 requests per minute.
+
 ```plaintext
 GET /projects/:id/repository/blobs/:sha
 ```
@@ -188,7 +190,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 
 This endpoint can be accessed without authentication if the repository is
 publicly accessible. Diffs can have an empty diff string if
-diff limits are reached.
+[diff limits](../development/merge_request_concepts/diffs/_index.md#diff-limits) are reached.
 
 ```plaintext
 GET /projects/:id/repository/compare
@@ -579,3 +581,4 @@ Example response:
 ## Related topics
 
 - User documentation for [changelogs](../user/project/changelogs.md)
+- Developer documentation for [changelog entries](../development/changelog.md) in GitLab
