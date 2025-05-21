@@ -109,7 +109,7 @@ RSpec.describe Gitlab::UntrustedRegexp, feature_category: :shared do
       let(:regexp) { 'foo' }
       let(:text) { 'foo' }
 
-      it 'returns an array of nil matches' do
+      it 'returns an array of matches' do
         is_expected.to eq(true)
       end
     end
@@ -120,6 +120,26 @@ RSpec.describe Gitlab::UntrustedRegexp, feature_category: :shared do
 
       it 'returns an array of nil matches' do
         is_expected.to eq(false)
+      end
+    end
+
+    context 'empty string' do
+      let(:regexp) { '\w{0,2}' }
+      let(:text) { '' }
+
+      it 'returns an array of nil matches' do
+        is_expected.to eq(false)
+      end
+    end
+
+    context 'empty string with allow_empty_string' do
+      subject { create_regex(regexp).match?(text, allow_empty_string: true) }
+
+      let(:regexp) { '\w{0,2}' }
+      let(:text) { '' }
+
+      it 'returns an array of matches' do
+        is_expected.to eq(true)
       end
     end
   end

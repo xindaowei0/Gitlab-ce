@@ -74,8 +74,15 @@ module Gitlab
       scan_regexp.match(text)
     end
 
-    def match?(text)
-      text.present? && scan(text).present?
+    def match?(text, allow_empty_string: false)
+      if text.empty? && allow_empty_string
+        # If text is empty and we allow empty string matching, we need to do a
+        # `nil?` check instead of `present?` (which returns false on empty values)
+        !match(text).nil?
+      else
+        # Behavior before allow_empty_string was introduced for backwards compatibility.
+        text.present? && scan(text).present?
+      end
     end
 
     def replace(text, rewrite)
