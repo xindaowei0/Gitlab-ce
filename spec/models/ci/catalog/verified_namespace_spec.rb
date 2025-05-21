@@ -3,6 +3,14 @@
 require 'spec_helper'
 
 RSpec.describe Ci::Catalog::VerifiedNamespace, feature_category: :pipeline_composition do
+  context 'when a verified creator for self-managed namespace is created' do
+    let_it_be(:verified_self_managed_namespace) { create(:catalog_verified_namespace, :verified_creator_self_managed) }
+
+    it 'sets verification level to gitlab maintained' do
+      expect(verified_self_managed_namespace.verification_level).to eq('verified_creator_self_managed')
+    end
+  end
+
   context 'when gitlab maintained namespace is created' do
     let_it_be(:gitlab_catalog_namespace) { create(:catalog_verified_namespace, :gitlab_maintained) }
 
