@@ -14,10 +14,12 @@ module Gitlab
       def perform
         each_sub_batch do |sub_batch|
           # First get the user IDs from the identities query
-          user_ids = sub_batch
-                       .joins("INNER JOIN users ON users.id = identities.user_id")
-                       .where(provider: 'group_saml', users: { onboarding_in_progress: true })
-                       .pluck(:user_id)
+          user_ids = ::Gitlab::Database.allow_cross_joins_across_databases(url: 'TODO') do
+            sub_batch
+              .joins("INNER JOIN users ON users.id = identities.user_id")
+              .where(provider: 'group_saml', users: { onboarding_in_progress: true })
+              .pluck(:user_id)
+          end
 
           # Then update those users
           User.where(id: user_ids).update_all(onboarding_in_progress: false)
