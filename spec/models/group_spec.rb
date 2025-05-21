@@ -1298,28 +1298,50 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '.aimed_for_deletion' do
-      let!(:date) { 10.days.ago }
+      let_it_be(:group_not_marked_for_deletion) { create(:group) }
+      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
+      let_it_be(:group_marked_for_deletion_subgroup) { create(:group, parent: group_marked_for_deletion) }
 
-      subject(:relation) { described_class.aimed_for_deletion(date) }
+      subject(:relation) { described_class.aimed_for_deletion }
+
+      it 'only includes groups marked for deletion and its subgroups', :aggregate_failures do
+        is_expected.to include(group_marked_for_deletion, group_marked_for_deletion_subgroup)
+        is_expected.not_to include(group_not_marked_for_deletion)
+      end
+    end
+
+    describe '.not_aimed_for_deletion' do
+      let_it_be(:group_not_marked_for_deletion) { create(:group) }
+      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
+      let_it_be(:group_marked_for_deletion_subgroup) { create(:group, parent: group_marked_for_deletion) }
+
+      subject(:relation) { described_class.not_aimed_for_deletion }
+
+      it 'only includes groups not marked for deletion', :aggregate_failures do
+        is_expected.to include(group_not_marked_for_deletion)
+        is_expected.not_to include(group_marked_for_deletion, group_marked_for_deletion_subgroup)
+      end
+    end
+
+    describe '.by_marked_for_deletion_before' do
+      let_it_be(:date) { 10.days.ago }
+
+      let_it_be(:group_not_marked_for_deletion) { create(:group) }
+      let_it_be(:group_marked_for_deletion_after_specified_date) do
+        create(:group_with_deletion_schedule, marked_for_deletion_on: date + 2.days)
+      end
+
+      let_it_be(:group_marked_for_deletion_before_specified_date) do
+        create(:group_with_deletion_schedule, marked_for_deletion_on: date - 2.days)
+      end
+
+      let_it_be(:group_marked_for_deletion_on_specified_date) do
+        create(:group_with_deletion_schedule, marked_for_deletion_on: date)
+      end
+
+      subject(:relation) { described_class.by_marked_for_deletion_before(date) }
 
       it 'only includes groups that are marked for deletion on or before the specified date' do
-        group_not_marked_for_deletion = create(:group)
-
-        group_marked_for_deletion_after_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date + 2.days
-        )
-
-        group_marked_for_deletion_before_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date - 2.days
-        )
-
-        group_marked_for_deletion_on_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date
-        )
-
         expect(relation).to include(
           group_marked_for_deletion_before_specified_date,
           group_marked_for_deletion_on_specified_date

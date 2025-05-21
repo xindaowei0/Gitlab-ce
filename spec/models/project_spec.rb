@@ -2454,12 +2454,45 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '.not_aimed_for_deletion' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:delayed_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
+  describe '.aimed_for_deletion' do
+    let_it_be(:project_not_aimed_for_deletion) { create(:project) }
+    let_it_be(:project_aimed_for_deletion) { create(:project, marked_for_deletion_at: Date.current) }
 
-    it do
-      expect(described_class.not_aimed_for_deletion).to contain_exactly(project)
+    subject { described_class.aimed_for_deletion }
+
+    it 'returns project aimed for deletion', :aggregate_failures do
+      is_expected.to include(project_aimed_for_deletion)
+      is_expected.not_to include(project_not_aimed_for_deletion)
+    end
+
+    context 'when group is aimed for deletion' do
+      let_it_be(:group) { create(:group_with_deletion_schedule) }
+      let_it_be(:project) { create(:project, group: group) }
+
+      it 'return project from group' do
+        is_expected.to include(project)
+      end
+    end
+  end
+
+  describe '.not_aimed_for_deletion' do
+    let_it_be(:project_not_aimed_for_deletion) { create(:project) }
+    let_it_be(:project_aimed_for_deletion) { create(:project, marked_for_deletion_at: Date.current) }
+
+    subject { described_class.not_aimed_for_deletion }
+
+    it 'returns project not aimed for deletion', :aggregate_failures do
+      is_expected.to include(project_not_aimed_for_deletion)
+      is_expected.not_to include(project_aimed_for_deletion)
+    end
+
+    context 'when group is aimed for deletion' do
+      let_it_be(:group) { create(:group_with_deletion_schedule) }
+      let_it_be(:project) { create(:project, group: group) }
+
+      it 'does not return project from group' do
+        is_expected.not_to include(project)
+      end
     end
   end
 
@@ -2476,6 +2509,78 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     context 'when marked_for_deletion_on is not present' do
       it 'return projects not marked for deletion' do
         expect(described_class.by_marked_for_deletion_on(nil)).to contain_exactly(project)
+      end
+    end
+  end
+
+  describe '.by_marked_for_deletion_before' do
+    let_it_be(:date) { 10.days.ago }
+
+    let_it_be(:project_not_marked_for_deletion) { create(:project) }
+    let_it_be(:project_marked_for_deletion_after_specified_date) do
+      create(:project, marked_for_deletion_at: date + 2.days)
+    end
+
+    let_it_be(:project_marked_for_deletion_before_specified_date) do
+      create(:project, marked_for_deletion_at: date - 2.days)
+    end
+
+    let_it_be(:project_marked_for_deletion_on_specified_date) do
+      create(:project, marked_for_deletion_at: date)
+    end
+
+    subject(:relation) { described_class.by_marked_for_deletion_before(date) }
+
+    it 'only includes projects that are marked for deletion on or before the specified date' do
+      expect(relation).to include(
+        project_marked_for_deletion_before_specified_date,
+        project_marked_for_deletion_on_specified_date
+      )
+      expect(relation).not_to include(
+        project_marked_for_deletion_after_specified_date,
+        project_not_marked_for_deletion
+      )
+    end
+  end
+
+  describe '.archived' do
+    let_it_be(:project_non_archived) { create(:project, archived: false) }
+    let_it_be(:project_archived) { create(:project, archived: true) }
+
+    subject { described_class.archived }
+
+    it 'returns project archived', :aggregate_failures do
+      is_expected.to include(project_archived)
+      is_expected.not_to include(project_non_archived)
+    end
+
+    context 'when group is archived' do
+      let_it_be(:group) { create(:group, :archived) }
+      let_it_be(:project) { create(:project, group: group) }
+
+      it 'return project from group' do
+        is_expected.to include(project)
+      end
+    end
+  end
+
+  describe '.non_archived' do
+    let_it_be(:project_non_archived) { create(:project, archived: false) }
+    let_it_be(:project_archived) { create(:project, archived: true) }
+
+    subject { described_class.non_archived }
+
+    it 'returns project not archived', :aggregate_failures do
+      is_expected.to include(project_non_archived)
+      is_expected.not_to include(project_archived)
+    end
+
+    context 'when group is archived' do
+      let_it_be(:group) { create(:group, :archived) }
+      let_it_be(:project) { create(:project, group: group) }
+
+      it 'does not return project from group' do
+        is_expected.not_to include(project)
       end
     end
   end

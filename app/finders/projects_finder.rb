@@ -229,7 +229,7 @@ class ProjectsFinder < UnionFinder
 
   def by_aimed_for_deletion(items)
     if ::Gitlab::Utils.to_boolean(params[:aimed_for_deletion])
-      items.aimed_for_deletion(Date.current)
+      items.aimed_for_deletion
     else
       items
     end
@@ -318,7 +318,7 @@ class ProjectsFinder < UnionFinder
   end
 
   def inactive(items)
-    items.archived.or(items.aimed_for_deletion(Date.current))
+    items.archived.or(items.aimed_for_deletion)
   end
 
   def finder_params
