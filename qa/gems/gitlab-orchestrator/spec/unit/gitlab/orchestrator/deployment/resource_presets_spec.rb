@@ -87,8 +87,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
           concurrency: 30,
           minReplicas: 1,
           resources: {
-            requests: { cpu: "1200m", memory: "2Gi" },
-            limits: { cpu: "1200m", memory: "2Gi" }
+            requests: { cpu: 2, memory: "3Gi" },
+            limits: { cpu: 2, memory: "3Gi" }
           },
           hpa: {
             cpu: {
@@ -100,8 +100,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
         kas: {
           minReplicas: 1,
           resources: {
-            requests: { cpu: "100m", memory: "256Mi" },
-            limits: { cpu: "100m", memory: "256Mi" }
+            requests: { cpu: "200m", memory: "256Mi" },
+            limits: { cpu: "200m", memory: "256Mi" }
           },
           hpa: {
             cpu: {
@@ -113,8 +113,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
         gitlab_shell: {
           minReplicas: 1,
           resources: {
-            requests: { cpu: "24m", memory: "32Mi" },
-            limits: { cpu: "24m", memory: "32Mi" }
+            requests: { cpu: "48m", memory: "32Mi" },
+            limits: { cpu: "48m", memory: "32Mi" }
           },
           hpa: {
             cpu: {
@@ -125,15 +125,15 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
         },
         gitaly: {
           resources: {
-            requests: { cpu: "450m", memory: "450Mi" },
-            limits: { cpu: "450m", memory: "450Mi" }
+            requests: { cpu: "900m", memory: "450Mi" },
+            limits: { cpu: "900m", memory: "450Mi" }
           }
         }
       },
       registry: {
         resources: {
-          requests: { cpu: "100m", memory: "200Mi" },
-          limits: { cpu: "100m", memory: "200Mi" }
+          requests: { cpu: "200m", memory: "200Mi" },
+          limits: { cpu: "200m", memory: "200Mi" }
         },
         hpa: {
           minReplicas: 1,
@@ -145,8 +145,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
       },
       minio: {
         resources: {
-          requests: { cpu: "15m", memory: "256Mi" },
-          limits: { cpu: "15m", memory: "256Mi" }
+          requests: { cpu: "30m", memory: "256Mi" },
+          limits: { cpu: "30m", memory: "256Mi" }
         }
       }
     })

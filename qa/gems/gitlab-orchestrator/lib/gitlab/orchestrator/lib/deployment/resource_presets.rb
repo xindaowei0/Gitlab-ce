@@ -67,7 +67,7 @@ module Gitlab
                   resources: resources("9m", "128Mi")
                 }
               },
-              # This preset is optimised for running e2e tests in parallel
+              # This preset is optimized for running e2e tests in parallel
               HIGH => {
                 gitlab: {
                   webservice: {
@@ -79,32 +79,32 @@ module Gitlab
                   sidekiq: {
                     concurrency: 30,
                     minReplicas: 1,
-                    resources: resources("1200m", "2Gi"),
+                    resources: resources(2, "3Gi"),
                     hpa: cpu_utilization
                   },
                   kas: {
                     minReplicas: 1,
-                    resources: resources("100m", "256Mi"),
+                    resources: resources("200m", "256Mi"),
                     hpa: cpu_utilization
                   },
                   gitlab_shell: {
                     minReplicas: 1,
-                    resources: resources("24m", "32Mi"),
+                    resources: resources("48m", "32Mi"),
                     hpa: cpu_utilization
                   },
                   gitaly: {
-                    resources: resources("450m", "450Mi")
+                    resources: resources("900m", "450Mi")
                   }
                 },
                 registry: {
-                  resources: resources("100m", "200Mi"),
+                  resources: resources("200m", "200Mi"),
                   hpa: {
                     minReplicas: 1,
                     **cpu_utilization
                   }
                 },
                 minio: {
-                  resources: resources("15m", "256Mi")
+                  resources: resources("30m", "256Mi")
                 }
               }
             }
