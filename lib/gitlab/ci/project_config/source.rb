@@ -57,8 +57,29 @@ module Gitlab
         end
 
         def ci_yaml_include(config)
-          YAML.dump('include' => [config.merge(include_inputs)])
+          yaml_content = ::Gitlab::Ci::Config::Yaml.load!(YAML.dump('include' => [config]))
+          yaml_result = yaml_result_of_internal_include(yaml_content)
+
+          YAML.dump(yaml_result.content)
         end
+
+        def yaml_result_of_internal_include(content)
+          locations = content[:include]
+          return if locations.blank?
+
+          files = ::Gitlab::Ci::Config::External::Mapper::Matcher.new(context).process(locations)
+
+          ::Gitlab::Ci::Config::External::Mapper::Verifier.new(context).skip_load_content!.process(files)
+
+          files.first&.load_uninterpolated_yaml
+        end
+
+        def context
+          ::Gitlab::Ci::Config::External::Context.new(
+            project: project,
+            sha: sha)
+        end
+        strong_memoize_attr :context
 
         def include_inputs
           { inputs: inputs }

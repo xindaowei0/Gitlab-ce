@@ -14,7 +14,7 @@ module Gitlab
         end
 
         def internal_include_prepended?
-          true
+          false
         end
 
         def source

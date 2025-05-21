@@ -7,12 +7,12 @@ module Gitlab
         def content
           return unless pipeline_source_bridge
 
-          pipeline_source_bridge.yaml_for_downstream
+          ci_yaml_include(pipeline_source_bridge.yaml_for_downstream)
         end
 
         # Bridge.yaml_for_downstream injects an `include`
         def internal_include_prepended?
-          true
+          false
         end
 
         def source

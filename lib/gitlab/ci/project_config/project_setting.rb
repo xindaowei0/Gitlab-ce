@@ -24,7 +24,7 @@ module Gitlab
         strong_memoize_attr :content
 
         def internal_include_prepended?
-          true
+          false
         end
 
         def source

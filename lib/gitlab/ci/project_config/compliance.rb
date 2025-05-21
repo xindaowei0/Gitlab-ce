@@ -13,7 +13,7 @@ module Gitlab
         # rubocop:enable Gitlab/NoCodeCoverageComment
 
         def internal_include_prepended?
-          true
+          false
         end
 
         def source
