@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Reference architecture: Up to 40 RPS or 2,000 users'
 ---
@@ -17,11 +17,11 @@ This page describes the GitLab reference architecture designed to target a peak 
 For a full list of reference architectures, see
 [Available reference architectures](_index.md#available-reference-architectures).
 
-> - **Target Load**: API: 40 RPS, Web: 4 RPS, Git (Pull): 4 RPS, Git (Push): 1 RPS
-> - **High Availability**: No. For a highly-available environment, you can
+> - **Target Load:** API: 40 RPS, Web: 4 RPS, Git (Pull): 4 RPS, Git (Push): 1 RPS
+> - **High Availability:** No. For a highly-available environment, you can
 >   follow a modified [3K or 60 RPS reference architecture](3k_users.md#supported-modifications-for-lower-user-counts-ha).
-> - **Cost calculator template**: [See cost calculator templates section](_index.md#cost-calculator-templates)
-> - **Cloud Native Hybrid**: [Yes](#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)
+> - **Cost calculator template:** [See cost calculator templates section](_index.md#cost-calculator-templates)
+> - **Cloud Native Hybrid:** [Yes](#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)
 > - **Unsure which Reference Architecture to use?** [Go to this guide for more info](_index.md#deciding-which-architecture-to-start-with).
 
 | Service                            | Nodes | Configuration          | GCP example<sup>1</sup> | AWS example<sup>1</sup> | Azure example<sup>1</sup> |
@@ -35,7 +35,7 @@ For a full list of reference architectures, see
 | Monitoring node                    | 1     | 2 vCPU, 1.8 GB memory  | `n1-highcpu-2`  | `c5.large`   | `F2s v2` |
 | Object storage<sup>5</sup>         | -     | -                      | -               | -            | -        |
 
-**Footnotes**:
+**Footnotes:**
 
 <!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
 <!-- markdownlint-disable MD029 -->
@@ -444,8 +444,8 @@ specifically the number of projects and those projects' sizes.
 
 {{< alert type="warning" >}}
 
-**Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health**.
-**However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can *significantly* impact the performance of the environment and further adjustments may be required**.
+**Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.**
+**However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can *significantly* impact the performance of the environment and further adjustments may be required.**
 If you believe this applies to you, contact us for additional guidance as required.
 
 {{< /alert >}}
@@ -1198,7 +1198,7 @@ services where applicable):
 | Gitaly<sup>5</sup>          | 1     | 4 vCPU, 15 GB memory   | `n1-standard-4` | `m5.xlarge` |
 | Object storage<sup>4</sup>  | -     | -                      | -               | -           |
 
-**Footnotes**:
+**Footnotes:**
 
 <!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
 <!-- markdownlint-disable MD029 -->

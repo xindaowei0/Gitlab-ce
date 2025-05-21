@@ -210,8 +210,7 @@ module Users
         :user_type,
         :username,
         :view_diffs_file_by_file,
-        :website_url,
-        :github
+        :website_url
       ]
     end
 
