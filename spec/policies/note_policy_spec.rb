@@ -96,6 +96,31 @@ RSpec.describe NotePolicy, feature_category: :team_planning do
 
         it_behaves_like 'user cannot read or act on the note'
       end
+
+      context 'when user is a guest' do
+        let(:user) { create(:user) }
+        let(:other_user) { create(:user) }
+
+        before do
+          project.add_member(user, GroupMember::GUEST)
+        end
+
+        context 'when the note is authored by the user' do
+          let(:note) { create(:note, noteable: noteable, author: user, project: project) }
+
+          it 'can reposition the note' do
+            expect(policy).to be_allowed(:reposition_note)
+          end
+        end
+
+        context 'when the note is authored by another user' do
+          let(:note) { create(:note, noteable: noteable, author: other_user, project: project) }
+
+          it 'cannot reposition the note' do
+            expect(policy).to be_disallowed(:reposition_note)
+          end
+        end
+      end
     end
 
     context 'when the noteable is a personal snippet' do

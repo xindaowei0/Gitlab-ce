@@ -17,6 +17,8 @@ class NotePolicy < BasePolicy
 
   condition(:for_design) { @subject.for_design? }
 
+  condition(:is_guest) { @user && @subject.project && @subject.project.team.guest?(@user) }
+
   condition(:is_visible) { @subject.system_note_visible_for?(@user) }
 
   condition(:internal, scope: :subject) { @subject.confidential? }
@@ -80,7 +82,7 @@ class NotePolicy < BasePolicy
     prevent :award_emoji
   end
 
-  rule { can?(:admin_note) | (for_design & can?(:create_note)) }.policy do
+  rule { can?(:admin_note) | (for_design & can?(:create_note) & (~is_guest | (is_guest & is_author))) }.policy do
     enable :reposition_note
   end
 
