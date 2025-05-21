@@ -86,6 +86,7 @@ module Users
 
     def migrate_notes
       batched_migrate(Note, :author_id)
+      batched_migrate(ResourceLabelEvent, :user_id)
     end
 
     def migrate_abuse_reports

@@ -90,6 +90,12 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
       end
     end
 
+    context 'for label change events' do
+      include_examples 'migrating records to the ghost user', ResourceLabelEvent, [:user] do
+        let(:created_record) { create(:resource_label_event, issue: create(:issue), user: user) }
+      end
+    end
+
     context 'for abuse reports' do
       include_examples 'migrating records to the ghost user', AbuseReport do
         let(:created_record) { create(:abuse_report, reporter: user, user: create(:user)) }
