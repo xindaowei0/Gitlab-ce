@@ -823,6 +823,9 @@ msgid_plural "%{count} projects have access"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%{count} registries is the maximum allowed per group."
+msgstr ""
+
 msgid "%{count} related %{pluralized_subject}: %{links}"
 msgstr ""
 
@@ -5740,9 +5743,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Duo Chat: Unique users"
 msgstr ""
 
-msgid "AiImpactAnalytics|Duo RCA: Unique users"
-msgstr ""
-
 msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
@@ -5753,9 +5753,6 @@ msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Perce
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
-msgstr ""
-
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users."
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
@@ -33086,9 +33083,6 @@ msgstr ""
 msgid "Integrations|Trigger"
 msgstr ""
 
-msgid "Integrations|URL must point to discord.com"
-msgstr ""
-
 msgid "Integrations|Unable to post to %{channel_list}, please add the GitLab Slack app to any private Slack channels"
 msgstr ""
 
@@ -35557,9 +35551,6 @@ msgstr ""
 msgid "LDAP|Config for LDAP server %{provider} is not present in GitLab"
 msgstr ""
 
-msgid "LDAP|Could not fetch LDAP groups. Please try again."
-msgstr ""
-
 msgid "LDAP|Default, minimum permission level for LDAP group members of %{group_name}."
 msgstr ""
 
@@ -35585,9 +35576,6 @@ msgid "LDAP|LDAP user filter"
 msgstr ""
 
 msgid "LDAP|No LDAP synchronizations"
-msgstr ""
-
-msgid "LDAP|Select LDAP group"
 msgstr ""
 
 msgid "LDAP|Select server"
@@ -44816,12 +44804,6 @@ msgstr ""
 msgid "PipelineScheduleIntervalPattern|Custom"
 msgstr ""
 
-msgid "PipelineScheduleIntervalPattern|Learn more."
-msgstr ""
-
-msgid "PipelineScheduleIntervalPattern|Pipelines cannot run more frequently than the pipeline schedule worker cron setting (%{workerCronExpression}) allows."
-msgstr ""
-
 msgid "PipelineScheduleIntervalPattern|Set a custom interval with Cron syntax."
 msgstr ""
 
@@ -48621,7 +48603,7 @@ msgstr ""
 msgid "ProjectSettings|View and edit files in this project."
 msgstr ""
 
-msgid "ProjectSettings|View and edit files in this project. When set to %{em_start}Everyone With Access%{em_end} non-project members have only read access."
+msgid "ProjectSettings|View and edit files in this project. When set to **Everyone With Access** non-project members have only read access."
 msgstr ""
 
 msgid "ProjectSettings|View project analytics."
