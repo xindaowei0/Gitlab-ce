@@ -87,6 +87,13 @@ module ClickHouse
       end
     end
 
+    def order_by_raw_sql(sql)
+      deep_clone.tap do |new_instance|
+        new_instance.manager = manager.clone
+        new_instance.manager.order(Arel::Nodes::SqlLiteral.new(sql))
+      end
+    end
+
     def group(*columns)
       deep_clone.tap do |new_instance|
         new_instance.manager.group(*columns)

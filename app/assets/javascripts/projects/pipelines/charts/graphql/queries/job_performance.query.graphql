@@ -1,0 +1,22 @@
+query getJobPerformance(
+  # $fullPath: ID!
+  # $fromTime: Time!
+  # $toTime: Time!
+  # $source: CiPipelineSources
+  # $branch: String
+  $analyticsInput: AnalyticsInput!
+) {
+  jobAnalytics(
+    # fromTime: $fromTime
+    # toTime: $toTime
+    # source: $source
+    # ref: $branch
+    query: $analyticsInput
+  ) {
+    results
+    sql
+  }
+  # project(fullPath: $fullPath) {
+  #   id
+  # }
+}

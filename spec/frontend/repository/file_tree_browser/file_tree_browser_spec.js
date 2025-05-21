@@ -9,14 +9,8 @@ describe('FileTreeBrowser', () => {
   const findFileBrowserHeight = () => wrapper.findComponent(FileBrowserHeight);
   const findTreeList = () => wrapper.findComponent(TreeList);
 
-  const createComponent = () => {
-    wrapper = shallowMount(FileTreeBrowser, {
-      propsData: {
-        projectPath: 'group/project',
-        currentRef: 'main',
-        refType: 'branch',
-      },
-    });
+  const createComponent = (props = {}) => {
+    wrapper = shallowMount(FileTreeBrowser, { propsData: props });
   };
 
   beforeEach(() => createComponent());
@@ -26,6 +20,6 @@ describe('FileTreeBrowser', () => {
   });
 
   it('renders the tree list component when not loading', () => {
-    expect(findTreeList().exists()).toBe(true);
+    expect(findTreeList().props('totalFilesCount')).toBe(0);
   });
 });

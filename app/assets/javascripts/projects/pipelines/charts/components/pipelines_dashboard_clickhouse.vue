@@ -11,6 +11,7 @@ import PipelinesDashboardClickhouseFilters from './pipelines_dashboard_clickhous
 import PipelinesStats from './pipelines_stats.vue';
 import PipelineDurationChart from './pipeline_duration_chart.vue';
 import PipelineStatusChart from './pipeline_status_chart.vue';
+import JobPerformanceTable from './job_performance_table.vue';
 
 export default {
   name: 'PipelinesDashboardClickhouse',
@@ -20,6 +21,7 @@ export default {
     PipelinesStats,
     PipelineDurationChart,
     PipelineStatusChart,
+    JobPerformanceTable,
   },
   inject: {
     defaultBranch: {
@@ -124,9 +126,10 @@ export default {
       @input="onFiltersInput($event)"
     />
     <div>
-      <pipelines-stats :loading="loading" :aggregate="pipelineAnalytics.aggregate" />
-      <pipeline-duration-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
-      <pipeline-status-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
+      <pipelines-stats class="gl-mb-6" :loading="loading" :aggregate="pipelineAnalytics.aggregate" />
+      <pipeline-duration-chart class="gl-mb-5" :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
+      <pipeline-status-chart class="gl-mb-5" :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
+      <job-performance-table :variables="variables" />
     </div>
   </div>
 </template>
