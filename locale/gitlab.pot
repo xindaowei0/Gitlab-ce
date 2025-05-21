@@ -17424,6 +17424,12 @@ msgstr ""
 msgid "ContainerRegistry|Protected container repositories"
 msgstr ""
 
+msgid "ContainerRegistry|Protection rule created."
+msgstr ""
+
+msgid "ContainerRegistry|Protection rule updated."
+msgstr ""
+
 msgid "ContainerRegistry|Protection type"
 msgstr ""
 
@@ -33084,6 +33090,9 @@ msgid "Integrations|To keep this project going, create a new issue."
 msgstr ""
 
 msgid "Integrations|Trigger"
+msgstr ""
+
+msgid "Integrations|URL must point to discord.com"
 msgstr ""
 
 msgid "Integrations|Unable to post to %{channel_list}, please add the GitLab Slack app to any private Slack channels"
