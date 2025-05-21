@@ -45556,8 +45556,6 @@ definitions:
         type: string
       website_url:
         type: string
-      github:
-        type: string
       organization:
         type: string
       job_title:
@@ -49948,8 +49946,6 @@ definitions:
       discord:
         type: string
       website_url:
-        type: string
-      github:
         type: string
       organization:
         type: string
@@ -59370,7 +59366,6 @@ definitions:
         description: Package type protected by the rule. For example npm.
         enum:
         - conan
-        - generic
         - helm
         - maven
         - npm
@@ -59413,7 +59408,6 @@ definitions:
         description: Package type protected by the rule. For example npm.
         enum:
         - conan
-        - generic
         - helm
         - maven
         - npm
@@ -65127,8 +65121,6 @@ definitions:
       discord:
         type: string
       website_url:
-        type: string
-      github:
         type: string
       organization:
         type: string

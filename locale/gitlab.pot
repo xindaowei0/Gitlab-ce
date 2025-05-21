@@ -5374,9 +5374,6 @@ msgstr ""
 msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
 msgstr ""
 
-msgid "AdminUsers|This user's access level is managed with LDAP. Remove user's mapping or change group's role in %{linkStart}LDAP synchronization%{linkEnd} to modify access."
-msgstr ""
-
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr ""
 
@@ -12369,9 +12366,6 @@ msgstr ""
 msgid "Change confidentiality"
 msgstr ""
 
-msgid "Change display preferences"
-msgstr ""
-
 msgid "Change failure rate"
 msgstr ""
 
@@ -13734,7 +13728,7 @@ msgstr ""
 msgid "ClusterAgents|Allow configuring agents in receptive mode."
 msgstr ""
 
-msgid "ClusterAgents|Allow configuring agents to be authorized for the entire instance and across top level groups."
+msgid "ClusterAgents|Allow configuring agents to be authorized for the entire instance."
 msgstr ""
 
 msgid "ClusterAgents|An error occurred while loading your agent"
@@ -20987,6 +20981,9 @@ msgstr ""
 msgid "Delete label: %{labelName}"
 msgstr ""
 
+msgid "Delete offline nodes after %{label}"
+msgstr ""
+
 msgid "Delete one-time password authenticator"
 msgstr ""
 
@@ -22852,6 +22849,9 @@ msgid "Display milestones"
 msgstr ""
 
 msgid "Display name"
+msgstr ""
+
+msgid "Display preferences"
 msgstr ""
 
 msgid "Display progress of child issues"
@@ -26605,9 +26605,6 @@ msgstr ""
 msgid "File tree"
 msgstr ""
 
-msgid "File tree browser"
-msgstr ""
-
 msgid "File upload error."
 msgstr ""
 
@@ -28108,9 +28105,6 @@ msgstr ""
 msgid "GitHub repository URL."
 msgstr ""
 
-msgid "GitHub:"
-msgstr ""
-
 msgid "GitHubImporter|*Merged by: %{author} at %{timestamp}*"
 msgstr ""
 
@@ -28339,13 +28333,13 @@ msgstr ""
 msgid "GitLabPagesDomains|Retry"
 msgstr ""
 
+msgid "GitLabPages|%{domain} is not verified. To learn how to verify ownership, visit your %{link_start}domain details%{link_end}."
+msgstr ""
+
 msgid "GitLabPages|Access Control is enabled for this Pages website; only authorized users will be able to access it. To make your website publicly available, navigate to your project's %{strong_start}Settings &gt; General &gt; Visibility%{strong_end} and select %{strong_start}Everyone%{strong_end} in pages section. Read the %{link_start}documentation%{link_end} for more information."
 msgstr ""
 
 msgid "GitLabPages|Access pages"
-msgstr ""
-
-msgid "GitLabPages|Add domain"
 msgstr ""
 
 msgid "GitLabPages|Are you sure you want to regenerate the unique domain? The previous URL will stop working."
@@ -28357,25 +28351,16 @@ msgstr ""
 msgid "GitLabPages|Can be overridden per project. For no limit, enter 0. To inherit the value, leave empty."
 msgstr ""
 
+msgid "GitLabPages|Certificate: %{subject}"
+msgstr ""
+
 msgid "GitLabPages|Check the Pipeline Status"
 msgstr ""
 
 msgid "GitLabPages|Configure pages"
 msgstr ""
 
-msgid "GitLabPages|DNS check successful"
-msgstr ""
-
-msgid "GitLabPages|DNS check unsuccessful"
-msgstr ""
-
-msgid "GitLabPages|Domain ownership verification required. Add a TXT record to verify ownership at your domain provider."
-msgstr ""
-
 msgid "GitLabPages|Domains"
-msgstr ""
-
-msgid "GitLabPages|Domains & settings"
 msgstr ""
 
 msgid "GitLabPages|Don’t enforce a primary domain"
@@ -28384,7 +28369,7 @@ msgstr ""
 msgid "GitLabPages|Edit"
 msgstr ""
 
-msgid "GitLabPages|Edit domain"
+msgid "GitLabPages|Expired"
 msgstr ""
 
 msgid "GitLabPages|Force HTTPS (requires valid certificates)"
@@ -28441,10 +28426,16 @@ msgstr ""
 msgid "GitLabPages|Support for domains and certificates is disabled. Ask your GitLab administrator to enable it."
 msgstr ""
 
+msgid "GitLabPages|Unverified"
+msgstr ""
+
 msgid "GitLabPages|Updating your Pages configuration…"
 msgstr ""
 
 msgid "GitLabPages|Use unique domain"
+msgstr ""
+
+msgid "GitLabPages|Verified"
 msgstr ""
 
 msgid "GitLabPages|Waiting for the Pages Pipeline to complete…"
@@ -29786,6 +29777,9 @@ msgstr ""
 msgid "Group membership expiration date removed"
 msgstr ""
 
+msgid "Group merge requests by workflow or by your role ('Reviews and Your Merge Requests'), and manage label visibility."
+msgstr ""
+
 msgid "Group milestone"
 msgstr ""
 
@@ -29835,9 +29829,6 @@ msgid "Group wikis"
 msgstr ""
 
 msgid "Group work item bulk edit is a licensed feature not available for this group."
-msgstr ""
-
-msgid "Group your merge requests by %{boldStart}workflow%{boldEnd} or your %{boldStart}role%{boldEnd}, and manage label visibility."
 msgstr ""
 
 msgid "Group-level MFA enforcement"
@@ -39538,9 +39529,6 @@ msgstr ""
 msgid "ModelRegistry|versions"
 msgstr ""
 
-msgid "ModelSelection|An error occurred while loading the AI feature settings. Please try again."
-msgstr ""
-
 msgid "ModelSelection|Manage GitLab Duo by configuring and assigning models to AI-native features."
 msgstr ""
 
@@ -39752,9 +39740,6 @@ msgid "Must be in the following format: `30m`, `2h`, or `1d`"
 msgstr ""
 
 msgid "Must be in the following format: `30m`, `2h`, or `1d`. Set to `%{val}` for no retries."
-msgstr ""
-
-msgid "Must be in the following format: `30m`, `2h`, or `1d`. Set to `%{val}` to disable."
 msgstr ""
 
 msgid "Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
@@ -42108,9 +42093,6 @@ msgid "Offline"
 msgstr ""
 
 msgid "Offline license"
-msgstr ""
-
-msgid "Offline nodes automatically deleted after"
 msgstr ""
 
 msgid "Oh no!"
@@ -44799,12 +44781,6 @@ msgid "PipelineGraph|What is a downstream pipeline?"
 msgstr ""
 
 msgid "PipelineScheduleIntervalPattern|Custom"
-msgstr ""
-
-msgid "PipelineScheduleIntervalPattern|Learn more."
-msgstr ""
-
-msgid "PipelineScheduleIntervalPattern|Pipelines cannot run more frequently than the pipeline schedule worker cron setting (%{workerCronExpression}) allows."
 msgstr ""
 
 msgid "PipelineScheduleIntervalPattern|Set a custom interval with Cron syntax."
@@ -50105,15 +50081,6 @@ msgstr[1] ""
 msgid "RapidDiffs|Added line %d"
 msgstr ""
 
-msgid "RapidDiffs|Changes view"
-msgstr ""
-
-msgid "RapidDiffs|Diff file controls"
-msgstr ""
-
-msgid "RapidDiffs|Diff files"
-msgstr ""
-
 msgid "RapidDiffs|Diff line"
 msgstr ""
 
@@ -50153,9 +50120,6 @@ msgid "RapidDiffs|Show lines before"
 msgstr ""
 
 msgid "RapidDiffs|Show options"
-msgstr ""
-
-msgid "RapidDiffs|View controls"
 msgstr ""
 
 msgid "Rate Limits"
@@ -51378,9 +51342,6 @@ msgstr ""
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
 msgstr ""
 
-msgid "Repository|Filter (e.g. *.vue)"
-msgstr ""
-
 msgid "Repository|New branch"
 msgstr ""
 
@@ -51391,6 +51352,9 @@ msgid "Repository|New file"
 msgstr ""
 
 msgid "Repository|New tag"
+msgstr ""
+
+msgid "Repository|Search (e.g. *.vue) (%{modifierKey}P)"
 msgstr ""
 
 msgid "Repository|This directory"
@@ -52570,9 +52534,6 @@ msgid "Runners|Only administrators can view this."
 msgstr ""
 
 msgid "Runners|Operating systems"
-msgstr ""
-
-msgid "Runners|Optional configuration details"
 msgstr ""
 
 msgid "Runners|Other projects"
@@ -55579,9 +55540,6 @@ msgstr ""
 msgid "SecurityOrchestration|Project cannot be deleted because it is linked as a security policy project"
 msgstr ""
 
-msgid "SecurityOrchestration|Reason for snoozing policy (optional)"
-msgstr ""
-
 msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
 msgstr ""
 
@@ -55690,9 +55648,6 @@ msgstr ""
 msgid "SecurityOrchestration|Select a variable"
 msgstr ""
 
-msgid "SecurityOrchestration|Select date"
-msgstr ""
-
 msgid "SecurityOrchestration|Select days"
 msgstr ""
 
@@ -55739,12 +55694,6 @@ msgid "SecurityOrchestration|Show more projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Show only linked security policy projects"
-msgstr ""
-
-msgid "SecurityOrchestration|Snooze policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Snooze the policy until %{until} because %{reason}"
 msgstr ""
 
 msgid "SecurityOrchestration|Some settings may be affected by policy %{policyName} based on its rules."
@@ -68515,7 +68464,7 @@ msgstr ""
 msgid "Webhooks|URL preview"
 msgstr ""
 
-msgid "Webhooks|Used to validate received payloads. Sent with the request in the %{codeStart}X-Gitlab-Token%{codeEnd} HTTP header."
+msgid "Webhooks|Used to validate received payloads. Sent with the request in the %{code_start}X-Gitlab-Token%{code_end} HTTP header."
 msgstr ""
 
 msgid "Webhooks|Vulnerability events"

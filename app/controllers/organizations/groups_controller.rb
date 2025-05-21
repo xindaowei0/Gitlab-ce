@@ -4,7 +4,7 @@ module Organizations
   class GroupsController < ApplicationController
     include ::Groups::Params
 
-    feature_category :organization
+    feature_category :cell
     urgency :low, [:create, :new, :destroy]
 
     before_action :authorize_create_group!, only: [:new]

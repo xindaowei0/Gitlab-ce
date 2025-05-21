@@ -1365,8 +1365,7 @@ Settings.prometheus['server_address'] ||= nil
 # Bullet settings
 #
 Settings['bullet'] ||= {}
-Settings.bullet['enabled'] = Gitlab::Utils.to_boolean(ENV['ENABLE_BULLET'], default: Settings.bullet['enabled'])
-Settings.bullet['enabled'] = Rails.env.development? if Settings.bullet['enabled'].nil?
+Settings.bullet['enabled'] ||= Rails.env.development?
 
 #
 # Shutdown settings
