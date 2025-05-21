@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlFormInput, GlFormGroup, GlIcon, GlExperimentBadge } from '@gitlab/ui';
+import { GlButton, GlFormInput, GlFormGroup, /* GlIcon, */ GlExperimentBadge } from '@gitlab/ui';
 import { isEqual } from 'lodash';
 import { createAlert } from '~/alert';
 import { cloneWithoutReferences } from '~/lib/utils/common_utils';
@@ -9,8 +9,8 @@ import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER } from './constants';
-import GridstackWrapper from './gridstack_wrapper.vue';
 import AvailableVisualizationsDrawer from './dashboard_editor/available_visualizations_drawer.vue';
+import DashboardLayout from './dashboard_layout.vue';
 import {
   getDashboardConfig,
   availableVisualizationsValidator,
@@ -22,11 +22,11 @@ export default {
   components: {
     GlButton,
     GlFormInput,
-    GlIcon,
+    // GlIcon,
     GlFormGroup,
     GlExperimentBadge,
     AvailableVisualizationsDrawer,
-    GridstackWrapper,
+    DashboardLayout,
   },
   mixins: [InternalEvents.mixin(), glFeatureFlagsMixin()],
   props: {
@@ -251,9 +251,9 @@ export default {
       });
     },
 
-    toggleVisualizationDrawer() {
-      this.visualizationDrawerOpen = !this.visualizationDrawerOpen;
-    },
+    // toggleVisualizationDrawer() {
+    //   this.visualizationDrawerOpen = !this.visualizationDrawerOpen;
+    // },
     closeVisualizationDrawer() {
       this.visualizationDrawerOpen = false;
     },
@@ -275,8 +275,8 @@ export default {
 
 <template>
   <div>
-    <section class="gl-my-4 gl-flex gl-items-center">
-      <div class="gl-flex gl-w-full gl-flex-col">
+    <dashboard-layout :config="dashboard">
+      <template #title>
         <h2 v-if="showEditControls" data-testid="edit-mode-title" class="gl-mb-6 gl-mt-0">
           {{
             isNewDashboard
@@ -284,22 +284,26 @@ export default {
               : s__('Analytics|Edit your dashboard')
           }}
         </h2>
-        <div v-else class="gl-flex gl-items-center">
+        <template v-else>
           <h2 data-testid="dashboard-title" class="gl-my-0">{{ dashboard.title }}</h2>
           <gl-experiment-badge v-if="statusBadgeType" class="gl-ml-3" :type="statusBadgeType" />
-        </div>
-
-        <div
-          v-if="showDashboardDescription"
-          class="gl-mt-3 gl-flex"
-          data-testid="dashboard-description"
+        </template>
+      </template>
+      <template v-if="showDashboardDescription" #description>
+        <p class="gl-mb-0" data-testid="dashboard-description">
+          {{ dashboardDescription }}
+          <slot name="after-description"></slot>
+        </p>
+      </template>
+      <template #actions>
+        <gl-button
+          v-if="showEditDashboardButton"
+          icon="pencil"
+          class="gl-mr-2"
+          data-testid="dashboard-edit-btn"
+          @click="startEdit"
+          >{{ s__('Analytics|Edit') }}</gl-button
         >
-          <p class="gl-mb-0">
-            {{ dashboardDescription }}
-            <slot name="after-description"></slot>
-          </p>
-        </div>
-
         <div v-if="showEditControls" class="flex-fill gl-flex gl-flex-col">
           <gl-form-group
             :label="s__('Analytics|Dashboard title')"
@@ -342,78 +346,72 @@ export default {
             />
           </gl-form-group>
         </div>
-      </div>
-      <div>
-        <gl-button
-          v-if="showEditDashboardButton"
-          icon="pencil"
-          class="gl-mr-2"
-          data-testid="dashboard-edit-btn"
-          @click="startEdit"
-          >{{ s__('Analytics|Edit') }}</gl-button
-        >
-      </div>
-    </section>
-    <div class="-gl-mx-3">
-      <div class="gl-flex">
-        <div class="gl-flex gl-grow gl-flex-col">
-          <section
-            v-if="showFilters"
-            data-testid="dashboard-filters"
-            class="gl-flex gl-flex-row gl-flex-wrap gl-gap-5 gl-px-3 gl-pb-3 gl-pt-4"
+        <div>
+          <gl-button
+            v-if="showEditDashboardButton"
+            icon="pencil"
+            class="gl-mr-2"
+            data-testid="dashboard-edit-btn"
+            @click="startEdit"
+            >{{ s__('Analytics|Edit') }}</gl-button
           >
-            <slot name="filters"></slot>
-          </section>
+        </div>
+      </template>
+      <template v-if="showFilters" #filters>
+        <slot name="filters" data-testid="dashboard-filters"></slot>
 
-          <button
-            v-if="showEditControls"
-            class="card upload-dropzone-card upload-dropzone-border gl-m-3 gl-flex gl-items-center gl-px-5 gl-py-3"
-            data-testid="add-visualization-button"
-            @click="toggleVisualizationDrawer"
-          >
-            <div class="gl-flex gl-items-center gl-font-bold gl-text-subtle">
-              <div
+        <!-- TODO: This doesn't make sense as part of the filters section, but it's supposed to be inline with the filters. So how to render this without affecting the layout component? -->
+        <!--<button
+        v-if="showEditControls"
+        class="card upload-dropzone-card upload-dropzone-border gl-m-3 gl-flex gl-items-center gl-px-5 gl-py-3"
+        data-testid="add-visualization-button"
+        @click="toggleVisualizationDrawer"
+      >
+            <span class="gl-flex gl-items-center gl-font-bold gl-text-subtle">
+              <span
                 class="gl-mr-3 gl-inline-flex gl-h-7 gl-w-7 gl-items-center gl-justify-center gl-rounded-full gl-bg-gray-100"
               >
                 <gl-icon name="plus" />
-              </div>
+              </span>
               {{ s__('Analytics|Add visualization') }}
-            </div>
-          </button>
-          <slot name="alert"></slot>
-          <gridstack-wrapper v-model="dashboard" :editing="editing">
-            <template #panel="{ panel }">
-              <slot
-                name="panel"
-                v-bind="{ panel, editing, deletePanel: () => deletePanel(panel) }"
-              ></slot>
-            </template>
-          </gridstack-wrapper>
-
-          <available-visualizations-drawer
-            :visualizations="availableVisualizations.visualizations"
-            :loading="availableVisualizations.loading"
-            :has-error="availableVisualizations.hasError"
-            :open="visualizationDrawerOpen"
-            @select="addPanels"
-            @close="closeVisualizationDrawer"
-          />
-        </div>
-      </div>
-    </div>
-    <template v-if="editing">
-      <gl-button
-        :loading="isSaving"
-        class="gl-my-4 gl-mr-2"
-        category="primary"
-        variant="confirm"
-        data-testid="dashboard-save-btn"
-        @click="saveEdit"
-        >{{ s__('Analytics|Save your dashboard') }}</gl-button
-      >
-      <gl-button category="secondary" data-testid="dashboard-cancel-edit-btn" @click="cancelEdit">{{
-        s__('Analytics|Cancel')
-      }}</gl-button>
-    </template>
+            </span>
+      </button>-->
+      </template>
+      <template #alert>
+        <slot name="alert"></slot>
+      </template>
+      <!-- TODO: The GridStack wrapper looks for `editing` as a prop, but the dashboard layout doesn't support that. How to set this? -->
+      <template #panel="{ panel }">
+        <slot
+          name="panel"
+          v-bind="{ panel, editing, deletePanel: () => deletePanel(panel) }"
+        ></slot>
+      </template>
+      <template v-if="editing" #footer>
+        <gl-button
+          :loading="isSaving"
+          class="gl-my-4 gl-mr-2"
+          category="primary"
+          variant="confirm"
+          data-testid="dashboard-save-btn"
+          @click="saveEdit"
+          >{{ s__('Analytics|Save your dashboard') }}</gl-button
+        >
+        <gl-button
+          category="secondary"
+          data-testid="dashboard-cancel-edit-btn"
+          @click="cancelEdit"
+          >{{ s__('Analytics|Cancel') }}</gl-button
+        >
+      </template>
+    </dashboard-layout>
+    <available-visualizations-drawer
+      :visualizations="availableVisualizations.visualizations"
+      :loading="availableVisualizations.loading"
+      :has-error="availableVisualizations.hasError"
+      :open="visualizationDrawerOpen"
+      @select="addPanels"
+      @close="closeVisualizationDrawer"
+    />
   </div>
 </template>

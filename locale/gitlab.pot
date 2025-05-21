@@ -7426,9 +7426,6 @@ msgstr ""
 msgid "Analytics|Add to dashboard"
 msgstr ""
 
-msgid "Analytics|Add visualization"
-msgstr ""
-
 msgid "Analytics|Add visualizations"
 msgstr ""
 
