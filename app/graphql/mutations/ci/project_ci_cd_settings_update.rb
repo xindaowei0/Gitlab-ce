@@ -14,6 +14,10 @@ module Mutations
         required: true,
         description: 'Full Path of the project the settings belong to.'
 
+      argument :group_runners_enabled, GraphQL::Types::Boolean,
+        required: false,
+        description: 'Enables or disables the use of group runners for the project.'
+
       argument :keep_latest_artifact, GraphQL::Types::Boolean,
         required: false,
         description: 'Indicates if the latest artifact should be kept for the project.'
@@ -79,6 +83,7 @@ module Mutations
 
       def project_update_params(_project, **args)
         {
+          group_runners_enabled: args[:group_runners_enabled],
           keep_latest_artifact: args[:keep_latest_artifact],
           ci_outbound_job_token_scope_enabled: args[:job_token_scope_enabled],
           ci_inbound_job_token_scope_enabled: args[:inbound_job_token_scope_enabled],

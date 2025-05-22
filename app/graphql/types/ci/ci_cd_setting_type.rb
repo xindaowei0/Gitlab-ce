@@ -7,6 +7,11 @@ module Types
 
       authorize :manage_merge_request_settings
 
+      field :group_runners_enabled,
+        GraphQL::Types::Boolean,
+        null: true,
+        description: 'Enables or disables the use of group runners for the project.',
+        authorize: :admin_project
       field :inbound_job_token_scope_enabled,
         GraphQL::Types::Boolean,
         null: true,
