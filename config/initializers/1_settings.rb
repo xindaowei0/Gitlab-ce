@@ -357,9 +357,6 @@ Settings.pages['protocol'] ||= Settings.pages.https ? "https" : "http"
 Settings.pages['url'] ||= Settings.__send__(:build_pages_url)
 Settings.pages['external_http'] ||= false unless Settings.pages['external_http'].present?
 Settings.pages['external_https'] ||= false unless Settings.pages['external_https'].present?
-Settings.pages['custom_domain_mode'] = 'http' if Settings.pages['external_http'].present?
-Settings.pages['custom_domain_mode'] = 'https' if Settings.pages['external_https'].present?
-Settings.pages['custom_domain_mode'] = nil unless Settings.pages['custom_domain_mode'].present?
 Settings.pages['artifacts_server'] ||= Settings.pages['enabled'] if Settings.pages['artifacts_server'].nil?
 Settings.pages['secret_file'] ||= Rails.root.join('.gitlab_pages_secret')
 # We want pages zip archives to be stored on the same directory as old pages hierarchical structure
@@ -1067,10 +1064,6 @@ Gitlab.ee do
     Settings.cron_jobs['delete_pipl_users_worker']['cron'] ||= '0 8 * * *'
     Settings.cron_jobs['delete_pipl_users_worker']['job_class'] =
       'ComplianceManagement::Pipl::DeletePiplUsersWorker'
-
-    Settings.cron_jobs['cleanup_build_name_worker'] ||= {}
-    Settings.cron_jobs['cleanup_build_name_worker']['cron'] ||= '0 1 * * *'
-    Settings.cron_jobs['cleanup_build_name_worker']['job_class'] = 'Ci::CleanupBuildNameWorker'
   end
 
   Gitlab.jh do
@@ -1372,8 +1365,7 @@ Settings.prometheus['server_address'] ||= nil
 # Bullet settings
 #
 Settings['bullet'] ||= {}
-Settings.bullet['enabled'] = Gitlab::Utils.to_boolean(ENV['ENABLE_BULLET'], default: Settings.bullet['enabled'])
-Settings.bullet['enabled'] = Rails.env.development? if Settings.bullet['enabled'].nil?
+Settings.bullet['enabled'] ||= Rails.env.development?
 
 #
 # Shutdown settings

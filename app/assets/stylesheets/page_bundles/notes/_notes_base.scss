@@ -29,7 +29,7 @@
 
       .timeline-content {
         margin-left: $note-spacing-left;
-        @apply gl-bg-section gl-border gl-border-section gl-rounded-lg;
+        @apply gl-bg-section gl-border gl-border-section gl-rounded-base;
         padding: $gl-padding-4 $gl-padding-8;
       }
 
@@ -59,7 +59,7 @@
 
             .timeline-content {
               margin-left: $note-spacing-left;
-              @apply gl-bg-section gl-border gl-border-b-subtle dark:gl-border-section gl-rounded-t-lg;
+              @apply gl-bg-section gl-border gl-border-b-subtle dark:gl-border-section gl-rounded-t-base;
               padding: $gl-padding-4 $gl-padding-8;
             }
           }
@@ -82,7 +82,7 @@
           }
 
           &:last-of-type .timeline-entry-inner {
-            @apply gl-border-b gl-rounded-b-lg;
+            @apply gl-border-b gl-rounded-b-base;
           }
         }
       }
@@ -278,7 +278,7 @@
 
   .timeline-content {
     padding: $gl-padding-8 !important;
-    @apply gl-bg-section gl-border gl-border-section gl-rounded-lg;
+    @apply gl-bg-section gl-border gl-border-section gl-rounded-base;
 
     &.expanded {
       @apply gl-border-b-0;
