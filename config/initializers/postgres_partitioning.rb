@@ -54,7 +54,8 @@ if Gitlab.ee?
       Ai::TroubleshootJobEvent,
       Vulnerabilities::Archive,
       Vulnerabilities::ArchivedRecord,
-      Vulnerabilities::ArchiveExport
+      Vulnerabilities::ArchiveExport,
+      Vulnerabilities::ChangeLog
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

@@ -545,6 +545,28 @@ BEGIN
 END
 $$;
 
+CREATE FUNCTION insert_log_to_vulnerability_change_logs() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+    DECLARE
+      int_op smallint;
+    BEGIN
+      int_op := CASE TG_OP
+                  WHEN 'INSERT' THEN 0
+                  WHEN 'UPDATE' THEN 1
+                  WHEN 'DELETE' THEN 2
+                  ELSE 3
+                END;
+
+      INSERT INTO vulnerability_change_logs (vulnerability_id, date, project_id, status, op, created_at, updated_at)
+        VALUES (COALESCE(NEW.id, OLD.id), CURRENT_DATE, COALESCE(NEW.project_id, OLD.project_id), 0, int_op, NOW(), NOW());
+
+      NOTIFY vulnerability_changed;
+
+      RETURN NULL;
+    END
+  $$;
+
 CREATE FUNCTION insert_namespaces_sync_event() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -779,6 +801,82 @@ RETURN NULL;
 END
 $$;
 
+CREATE FUNCTION sync_namespace_to_group_push_rules() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  push_rule RECORD;
+BEGIN
+  IF NEW.type != 'Group' THEN
+    RETURN NEW;
+  END IF;
+
+  IF OLD.push_rule_id IS NOT NULL AND NEW.push_rule_id IS NULL THEN
+    DELETE FROM group_push_rules WHERE group_id = NEW.id;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.push_rule_id IS NOT NULL AND (OLD.push_rule_id IS NULL OR OLD.push_rule_id != NEW.push_rule_id) THEN
+    SELECT * INTO push_rule FROM push_rules WHERE id = NEW.push_rule_id;
+
+    IF FOUND THEN
+      INSERT INTO group_push_rules (
+        group_id,
+        max_file_size,
+        member_check,
+        prevent_secrets,
+        commit_committer_name_check,
+        deny_delete_tag,
+        reject_unsigned_commits,
+        commit_committer_check,
+        reject_non_dco_commits,
+        commit_message_regex,
+        branch_name_regex,
+        commit_message_negative_regex,
+        author_email_regex,
+        file_name_regex,
+        created_at,
+        updated_at
+      ) VALUES (
+        NEW.id,
+        push_rule.max_file_size,
+        push_rule.member_check,
+        push_rule.prevent_secrets,
+        push_rule.commit_committer_name_check,
+        push_rule.deny_delete_tag,
+        push_rule.reject_unsigned_commits,
+        push_rule.commit_committer_check,
+        push_rule.reject_non_dco_commits,
+        push_rule.commit_message_regex,
+        push_rule.branch_name_regex,
+        push_rule.commit_message_negative_regex,
+        push_rule.author_email_regex,
+        push_rule.file_name_regex,
+        push_rule.created_at,
+        push_rule.updated_at
+      )
+      ON CONFLICT (group_id) DO UPDATE SET
+        max_file_size = push_rule.max_file_size,
+        member_check = push_rule.member_check,
+        prevent_secrets = push_rule.prevent_secrets,
+        reject_unsigned_commits = push_rule.reject_unsigned_commits,
+        commit_committer_check = push_rule.commit_committer_check,
+        deny_delete_tag = push_rule.deny_delete_tag,
+        reject_non_dco_commits = push_rule.reject_non_dco_commits,
+        commit_committer_name_check = push_rule.commit_committer_name_check,
+        commit_message_regex = push_rule.commit_message_regex,
+        branch_name_regex = push_rule.branch_name_regex,
+        commit_message_negative_regex = push_rule.commit_message_negative_regex,
+        author_email_regex = push_rule.author_email_regex,
+        file_name_regex = push_rule.file_name_regex,
+        updated_at = push_rule.updated_at;
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
 CREATE FUNCTION sync_organization_push_rules_on_delete() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -870,6 +968,36 @@ END IF;
 RETURN NULL;
 
 END
+$$;
+
+CREATE FUNCTION sync_push_rules_to_group_push_rules() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  UPDATE group_push_rules
+  SET
+    max_file_size = NEW.max_file_size,
+    member_check = NEW.member_check,
+    prevent_secrets = NEW.prevent_secrets,
+    commit_committer_name_check = NEW.commit_committer_name_check,
+    deny_delete_tag = NEW.deny_delete_tag,
+    reject_unsigned_commits = NEW.reject_unsigned_commits,
+    commit_committer_check = NEW.commit_committer_check,
+    reject_non_dco_commits = NEW.reject_non_dco_commits,
+    commit_message_regex = NEW.commit_message_regex,
+    branch_name_regex = NEW.branch_name_regex,
+    commit_message_negative_regex = NEW.commit_message_negative_regex,
+    author_email_regex = NEW.author_email_regex,
+    file_name_regex = NEW.file_name_regex,
+    updated_at = NEW.updated_at
+  FROM namespaces
+  WHERE
+    namespaces.push_rule_id = NEW.id
+    AND namespaces.type = 'Group'
+    AND group_push_rules.group_id = namespaces.id;
+
+  RETURN NEW;
+END;
 $$;
 
 CREATE FUNCTION sync_redirect_routes_namespace_id() RETURNS trigger
@@ -4902,6 +5030,18 @@ CREATE TABLE vulnerability_archives (
     archived_records_count integer DEFAULT 0 NOT NULL,
     date date NOT NULL,
     CONSTRAINT chk_rails_6b9e2d707f CHECK ((archived_records_count >= 0))
+)
+PARTITION BY RANGE (date);
+
+CREATE TABLE vulnerability_change_logs (
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    id bigint NOT NULL,
+    vulnerability_id bigint NOT NULL,
+    date date NOT NULL,
+    project_id integer NOT NULL,
+    status smallint DEFAULT 0 NOT NULL,
+    op smallint NOT NULL
 )
 PARTITION BY RANGE (date);
 
@@ -24686,6 +24826,15 @@ CREATE SEQUENCE vulnerability_archives_id_seq
 
 ALTER SEQUENCE vulnerability_archives_id_seq OWNED BY vulnerability_archives.id;
 
+CREATE SEQUENCE vulnerability_change_logs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE vulnerability_change_logs_id_seq OWNED BY vulnerability_change_logs.id;
+
 CREATE TABLE vulnerability_export_part_uploads (
     id bigint NOT NULL,
     size bigint NOT NULL,
@@ -28006,6 +28155,8 @@ ALTER TABLE ONLY vulnerability_archived_records ALTER COLUMN id SET DEFAULT next
 
 ALTER TABLE ONLY vulnerability_archives ALTER COLUMN id SET DEFAULT nextval('vulnerability_archives_id_seq'::regclass);
 
+ALTER TABLE ONLY vulnerability_change_logs ALTER COLUMN id SET DEFAULT nextval('vulnerability_change_logs_id_seq'::regclass);
+
 ALTER TABLE ONLY vulnerability_export_parts ALTER COLUMN id SET DEFAULT nextval('vulnerability_export_parts_id_seq'::regclass);
 
 ALTER TABLE ONLY vulnerability_exports ALTER COLUMN id SET DEFAULT nextval('vulnerability_exports_id_seq'::regclass);
@@ -31156,6 +31307,9 @@ ALTER TABLE ONLY vulnerability_archived_records
 
 ALTER TABLE ONLY vulnerability_archives
     ADD CONSTRAINT vulnerability_archives_pkey PRIMARY KEY (id, date);
+
+ALTER TABLE ONLY vulnerability_change_logs
+    ADD CONSTRAINT vulnerability_change_logs_pkey PRIMARY KEY (id, date);
 
 ALTER TABLE ONLY vulnerability_export_part_uploads
     ADD CONSTRAINT vulnerability_export_part_uploads_pkey PRIMARY KEY (id, model_type);
@@ -35233,7 +35387,7 @@ CREATE INDEX index_group_import_states_on_user_id ON group_import_states USING b
 
 CREATE UNIQUE INDEX index_group_microsoft_applications_on_temp_source_id ON system_access_group_microsoft_applications USING btree (temp_source_id);
 
-CREATE INDEX index_group_push_rules_on_group_id ON group_push_rules USING btree (group_id);
+CREATE UNIQUE INDEX index_group_push_rules_on_group_id ON group_push_rules USING btree (group_id);
 
 CREATE INDEX index_group_repository_storage_moves_on_group_id ON group_repository_storage_moves USING btree (group_id);
 
@@ -37804,6 +37958,8 @@ CREATE INDEX index_vulnerability_archived_records_on_project_id ON ONLY vulnerab
 CREATE UNIQUE INDEX index_vulnerability_archived_records_on_unique_attributes ON ONLY vulnerability_archived_records USING btree (vulnerability_identifier, date);
 
 CREATE UNIQUE INDEX index_vulnerability_archives_on_project_id_and_date ON ONLY vulnerability_archives USING btree (project_id, date);
+
+CREATE INDEX index_vulnerability_change_logs_on_status_and_date_and_id ON ONLY vulnerability_change_logs USING btree (status, date, id);
 
 CREATE INDEX index_vulnerability_export_parts_on_organization_id ON vulnerability_export_parts USING btree (organization_id);
 
@@ -41519,6 +41675,8 @@ CREATE TRIGGER trigger_a4e4fb2451d9 BEFORE INSERT OR UPDATE ON epic_user_mention
 
 CREATE TRIGGER trigger_a7e0fb195210 BEFORE INSERT OR UPDATE ON vulnerability_finding_evidences FOR EACH ROW EXECUTE FUNCTION trigger_a7e0fb195210();
 
+CREATE TRIGGER trigger_adding_logs_to_vulnerability_change_logs AFTER INSERT OR DELETE OR UPDATE ON vulnerabilities FOR EACH ROW EXECUTE FUNCTION insert_log_to_vulnerability_change_logs();
+
 CREATE TRIGGER trigger_af3f17817e4d BEFORE INSERT OR UPDATE ON protected_tag_create_access_levels FOR EACH ROW EXECUTE FUNCTION trigger_af3f17817e4d();
 
 CREATE TRIGGER trigger_b046dd50c711 BEFORE INSERT OR UPDATE ON incident_management_oncall_rotations FOR EACH ROW EXECUTE FUNCTION trigger_b046dd50c711();
@@ -41653,9 +41811,13 @@ CREATE TRIGGER trigger_projects_parent_id_on_update AFTER UPDATE ON projects FOR
 
 CREATE TRIGGER trigger_sync_issues_dates_with_work_item_dates_sources AFTER INSERT OR UPDATE OF start_date, due_date ON work_item_dates_sources FOR EACH ROW EXECUTE FUNCTION sync_issues_dates_with_work_item_dates_sources();
 
+CREATE TRIGGER trigger_sync_namespace_to_group_push_rules AFTER UPDATE ON namespaces FOR EACH ROW WHEN ((old.push_rule_id IS DISTINCT FROM new.push_rule_id)) EXECUTE FUNCTION sync_namespace_to_group_push_rules();
+
 CREATE TRIGGER trigger_sync_organization_push_rules_delete BEFORE DELETE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_organization_push_rules_on_delete();
 
 CREATE TRIGGER trigger_sync_organization_push_rules_insert_update AFTER INSERT OR UPDATE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_organization_push_rules_on_insert_update();
+
+CREATE TRIGGER trigger_sync_push_rules_to_group_push_rules AFTER UPDATE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_push_rules_to_group_push_rules();
 
 CREATE TRIGGER trigger_sync_redirect_routes_namespace_id BEFORE INSERT OR UPDATE ON redirect_routes FOR EACH ROW WHEN ((new.namespace_id IS NULL)) EXECUTE FUNCTION sync_redirect_routes_namespace_id();
 

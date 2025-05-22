@@ -899,6 +899,9 @@ Gitlab.ee do
   Settings.cron_jobs['iterations_generator_worker'] ||= {}
   Settings.cron_jobs['iterations_generator_worker']['cron'] ||= '5 0 * * *'
   Settings.cron_jobs['iterations_generator_worker']['job_class'] = 'Iterations::Cadences::ScheduleCreateIterationsWorker'
+  Settings.cron_jobs['vulnerability_change_log_processing_worker'] ||= {}
+  Settings.cron_jobs['vulnerability_change_log_processing_worker']['cron'] ||= '* * * * *'
+  Settings.cron_jobs['vulnerability_change_log_processing_worker']['job_class'] = 'Vulnerabilities::ProcessChangeLogsWorker'
   Settings.cron_jobs['vulnerability_archival_schedule_worker'] ||= {}
   Settings.cron_jobs['vulnerability_archival_schedule_worker']['cron'] ||= '0 0 1 * *'
   Settings.cron_jobs['vulnerability_archival_schedule_worker']['job_class'] = 'Vulnerabilities::Archival::ScheduleWorker'
