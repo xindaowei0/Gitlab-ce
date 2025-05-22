@@ -6,6 +6,7 @@ module Projects
       before_action :authorize_admin_project!
       before_action do
         push_frontend_feature_flag(:edit_branch_rules, @project)
+        push_licensed_feature(:branch_rule_squash_options, @project)
       end
 
       feature_category :source_code_management
