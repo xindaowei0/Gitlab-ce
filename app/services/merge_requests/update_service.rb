@@ -11,6 +11,8 @@ module MergeRequests
     end
 
     def execute(merge_request)
+      add_v2_approval_rules_attributes if Feature.enabled?(:v2_approval_rules, project)
+
       if Gitlab::Utils.to_boolean(params[:draft])
         merge_request.title = merge_request.draft_title
       end
@@ -397,6 +399,10 @@ module MergeRequests
     def delete_approvals_on_target_branch_change(_merge_request)
       # Overridden in EE. No-op since we only want to delete approvals in EE.
     end
+  end
+
+  def set_v2_approval_rules_attributes
+    # Implemented in EE
   end
 end
 
