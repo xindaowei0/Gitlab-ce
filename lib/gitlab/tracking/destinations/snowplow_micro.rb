@@ -31,13 +31,13 @@ module Gitlab
         end
 
         def uri
-          strong_memoize(:snowplow_uri) do
-            base = base_uri
-            uri = URI(base)
-            uri = URI("http://#{base}") unless %w[http https].include?(uri.scheme)
-            uri
-          end
+          url = Gitlab.config.snowplow_micro.address
+          scheme = Gitlab.config.gitlab.https ? 'https' : 'http'
+          URI("#{scheme}://#{url}")
+        rescue GitlabSettings::MissingSetting
+          URI(DEFAULT_URI)
         end
+        strong_memoize_attr :uri
 
         private
 
@@ -49,14 +49,6 @@ module Gitlab
         override :protocol
         def protocol
           uri.scheme
-        end
-
-        def base_uri
-          url = Gitlab.config.snowplow_micro.address
-          scheme = Gitlab.config.gitlab.https ? 'https' : 'http'
-          "#{scheme}://#{url}"
-        rescue GitlabSettings::MissingSetting
-          DEFAULT_URI
         end
       end
     end
