@@ -779,82 +779,6 @@ RETURN NULL;
 END
 $$;
 
-CREATE FUNCTION sync_namespace_to_group_push_rules() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-  push_rule RECORD;
-BEGIN
-  IF NEW.type != 'Group' THEN
-    RETURN NEW;
-  END IF;
-
-  IF OLD.push_rule_id IS NOT NULL AND NEW.push_rule_id IS NULL THEN
-    DELETE FROM group_push_rules WHERE group_id = NEW.id;
-    RETURN NEW;
-  END IF;
-
-  IF NEW.push_rule_id IS NOT NULL AND (OLD.push_rule_id IS NULL OR OLD.push_rule_id != NEW.push_rule_id) THEN
-    SELECT * INTO push_rule FROM push_rules WHERE id = NEW.push_rule_id;
-
-    IF FOUND THEN
-      INSERT INTO group_push_rules (
-        group_id,
-        max_file_size,
-        member_check,
-        prevent_secrets,
-        commit_committer_name_check,
-        deny_delete_tag,
-        reject_unsigned_commits,
-        commit_committer_check,
-        reject_non_dco_commits,
-        commit_message_regex,
-        branch_name_regex,
-        commit_message_negative_regex,
-        author_email_regex,
-        file_name_regex,
-        created_at,
-        updated_at
-      ) VALUES (
-        NEW.id,
-        push_rule.max_file_size,
-        push_rule.member_check,
-        push_rule.prevent_secrets,
-        push_rule.commit_committer_name_check,
-        push_rule.deny_delete_tag,
-        push_rule.reject_unsigned_commits,
-        push_rule.commit_committer_check,
-        push_rule.reject_non_dco_commits,
-        push_rule.commit_message_regex,
-        push_rule.branch_name_regex,
-        push_rule.commit_message_negative_regex,
-        push_rule.author_email_regex,
-        push_rule.file_name_regex,
-        push_rule.created_at,
-        push_rule.updated_at
-      )
-      ON CONFLICT (group_id) DO UPDATE SET
-        max_file_size = push_rule.max_file_size,
-        member_check = push_rule.member_check,
-        prevent_secrets = push_rule.prevent_secrets,
-        reject_unsigned_commits = push_rule.reject_unsigned_commits,
-        commit_committer_check = push_rule.commit_committer_check,
-        deny_delete_tag = push_rule.deny_delete_tag,
-        reject_non_dco_commits = push_rule.reject_non_dco_commits,
-        commit_committer_name_check = push_rule.commit_committer_name_check,
-        commit_message_regex = push_rule.commit_message_regex,
-        branch_name_regex = push_rule.branch_name_regex,
-        commit_message_negative_regex = push_rule.commit_message_negative_regex,
-        author_email_regex = push_rule.author_email_regex,
-        file_name_regex = push_rule.file_name_regex,
-        updated_at = push_rule.updated_at;
-    END IF;
-  END IF;
-
-  RETURN NEW;
-END;
-$$;
-
 CREATE FUNCTION sync_organization_push_rules_on_delete() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -946,36 +870,6 @@ END IF;
 RETURN NULL;
 
 END
-$$;
-
-CREATE FUNCTION sync_push_rules_to_group_push_rules() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-  UPDATE group_push_rules
-  SET
-    max_file_size = NEW.max_file_size,
-    member_check = NEW.member_check,
-    prevent_secrets = NEW.prevent_secrets,
-    commit_committer_name_check = NEW.commit_committer_name_check,
-    deny_delete_tag = NEW.deny_delete_tag,
-    reject_unsigned_commits = NEW.reject_unsigned_commits,
-    commit_committer_check = NEW.commit_committer_check,
-    reject_non_dco_commits = NEW.reject_non_dco_commits,
-    commit_message_regex = NEW.commit_message_regex,
-    branch_name_regex = NEW.branch_name_regex,
-    commit_message_negative_regex = NEW.commit_message_negative_regex,
-    author_email_regex = NEW.author_email_regex,
-    file_name_regex = NEW.file_name_regex,
-    updated_at = NEW.updated_at
-  FROM namespaces
-  WHERE
-    namespaces.push_rule_id = NEW.id
-    AND namespaces.type = 'Group'
-    AND group_push_rules.group_id = namespaces.id;
-
-  RETURN NEW;
-END;
 $$;
 
 CREATE FUNCTION sync_redirect_routes_namespace_id() RETURNS trigger
@@ -9494,8 +9388,7 @@ ALTER SEQUENCE approval_project_rules_id_seq OWNED BY approval_project_rules.id;
 CREATE TABLE approval_project_rules_protected_branches (
     approval_project_rule_id bigint NOT NULL,
     protected_branch_id bigint NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_3cae655261 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE TABLE approval_project_rules_users (
@@ -10130,7 +10023,6 @@ CREATE TABLE batched_background_migration_jobs (
     min_cursor jsonb,
     max_cursor jsonb,
     CONSTRAINT check_18d498ea58 CHECK (((jsonb_typeof(min_cursor) = 'array'::text) AND (jsonb_typeof(max_cursor) = 'array'::text))),
-    CONSTRAINT check_ba39c36ddb CHECK ((pause_ms >= 100)),
     CONSTRAINT check_c1ce96fe3b CHECK (((num_nonnulls(min_value, max_value) = 2) OR (num_nonnulls(min_cursor, max_cursor) = 2)))
 );
 
@@ -10171,7 +10063,6 @@ CREATE TABLE batched_background_migrations (
     CONSTRAINT check_0406d9776f CHECK ((char_length(gitlab_schema) <= 255)),
     CONSTRAINT check_122750e705 CHECK (((jsonb_typeof(min_cursor) = 'array'::text) AND (jsonb_typeof(max_cursor) = 'array'::text))),
     CONSTRAINT check_5bb0382d6f CHECK ((char_length(column_name) <= 63)),
-    CONSTRAINT check_69e4fcc53b CHECK ((pause_ms >= 100)),
     CONSTRAINT check_6b6a06254a CHECK ((char_length(table_name) <= 63)),
     CONSTRAINT check_713f147aea CHECK ((char_length(queued_migration_version) <= 14)),
     CONSTRAINT check_batch_size_in_range CHECK ((batch_size >= sub_batch_size)),
@@ -16303,8 +16194,7 @@ CREATE TABLE issue_user_mentions (
     mentioned_projects_ids bigint[],
     mentioned_groups_ids bigint[],
     note_id bigint,
-    namespace_id bigint,
-    CONSTRAINT check_34b2c10b9c CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE issue_user_mentions_id_seq
@@ -22820,24 +22710,6 @@ CREATE SEQUENCE security_policy_requirements_id_seq
 
 ALTER SEQUENCE security_policy_requirements_id_seq OWNED BY security_policy_requirements.id;
 
-CREATE TABLE security_policy_settings (
-    id bigint NOT NULL,
-    csp_namespace_id bigint,
-    singleton boolean DEFAULT true NOT NULL,
-    CONSTRAINT check_singleton CHECK ((singleton IS TRUE))
-);
-
-COMMENT ON COLUMN security_policy_settings.singleton IS 'Always true, used for singleton enforcement';
-
-CREATE SEQUENCE security_policy_settings_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE security_policy_settings_id_seq OWNED BY security_policy_settings.id;
-
 CREATE TABLE security_scans (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -27946,8 +27818,6 @@ ALTER TABLE ONLY security_policy_project_links ALTER COLUMN id SET DEFAULT nextv
 
 ALTER TABLE ONLY security_policy_requirements ALTER COLUMN id SET DEFAULT nextval('security_policy_requirements_id_seq'::regclass);
 
-ALTER TABLE ONLY security_policy_settings ALTER COLUMN id SET DEFAULT nextval('security_policy_settings_id_seq'::regclass);
-
 ALTER TABLE ONLY security_scans ALTER COLUMN id SET DEFAULT nextval('security_scans_id_seq'::regclass);
 
 ALTER TABLE ONLY security_training_providers ALTER COLUMN id SET DEFAULT nextval('security_training_providers_id_seq'::regclass);
@@ -30956,9 +30826,6 @@ ALTER TABLE ONLY security_policy_project_links
 
 ALTER TABLE ONLY security_policy_requirements
     ADD CONSTRAINT security_policy_requirements_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY security_policy_settings
-    ADD CONSTRAINT security_policy_settings_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY security_scans
     ADD CONSTRAINT security_scans_pkey PRIMARY KEY (id);
@@ -35339,7 +35206,7 @@ CREATE INDEX index_group_import_states_on_user_id ON group_import_states USING b
 
 CREATE UNIQUE INDEX index_group_microsoft_applications_on_temp_source_id ON system_access_group_microsoft_applications USING btree (temp_source_id);
 
-CREATE UNIQUE INDEX index_group_push_rules_on_group_id ON group_push_rules USING btree (group_id);
+CREATE INDEX index_group_push_rules_on_group_id ON group_push_rules USING btree (group_id);
 
 CREATE INDEX index_group_repository_storage_moves_on_group_id ON group_repository_storage_moves USING btree (group_id);
 
@@ -37305,10 +37172,6 @@ CREATE INDEX index_security_policy_requirements_on_compliance_requirement_id ON 
 
 CREATE INDEX index_security_policy_requirements_on_namespace_id ON security_policy_requirements USING btree (namespace_id);
 
-CREATE INDEX index_security_policy_settings_on_csp_namespace_id ON security_policy_settings USING btree (csp_namespace_id);
-
-CREATE UNIQUE INDEX index_security_policy_settings_on_singleton ON security_policy_settings USING btree (singleton);
-
 CREATE INDEX index_security_scans_for_non_purged_records ON security_scans USING btree (created_at, id) WHERE (status <> 6);
 
 CREATE INDEX index_security_scans_on_created_at ON security_scans USING btree (created_at);
@@ -38837,7 +38700,7 @@ CREATE INDEX user_uploads_uploader_path_idx ON user_uploads USING btree (uploade
 
 CREATE UNIQUE INDEX virtual_reg_packages_maven_reg_upstreams_on_unique_upstream_ids ON virtual_registries_packages_maven_registry_upstreams USING btree (upstream_id);
 
-CREATE UNIQUE INDEX virtual_reg_pkgs_mvn_registries_on_unique_group_id_and_name ON virtual_registries_packages_maven_registries USING btree (group_id, name);
+CREATE UNIQUE INDEX virtual_registries_pkgs_maven_registries_on_unique_group_ids ON virtual_registries_packages_maven_registries USING btree (group_id);
 
 CREATE INDEX vulnerability_archive_export__model_id_model_type_uploader__idx ON vulnerability_archive_export_uploads USING btree (model_id, model_type, uploader, created_at);
 
@@ -41759,13 +41622,9 @@ CREATE TRIGGER trigger_projects_parent_id_on_update AFTER UPDATE ON projects FOR
 
 CREATE TRIGGER trigger_sync_issues_dates_with_work_item_dates_sources AFTER INSERT OR UPDATE OF start_date, due_date ON work_item_dates_sources FOR EACH ROW EXECUTE FUNCTION sync_issues_dates_with_work_item_dates_sources();
 
-CREATE TRIGGER trigger_sync_namespace_to_group_push_rules AFTER UPDATE ON namespaces FOR EACH ROW WHEN ((old.push_rule_id IS DISTINCT FROM new.push_rule_id)) EXECUTE FUNCTION sync_namespace_to_group_push_rules();
-
 CREATE TRIGGER trigger_sync_organization_push_rules_delete BEFORE DELETE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_organization_push_rules_on_delete();
 
 CREATE TRIGGER trigger_sync_organization_push_rules_insert_update AFTER INSERT OR UPDATE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_organization_push_rules_on_insert_update();
-
-CREATE TRIGGER trigger_sync_push_rules_to_group_push_rules AFTER UPDATE ON push_rules FOR EACH ROW EXECUTE FUNCTION sync_push_rules_to_group_push_rules();
 
 CREATE TRIGGER trigger_sync_redirect_routes_namespace_id BEFORE INSERT OR UPDATE ON redirect_routes FOR EACH ROW WHEN ((new.namespace_id IS NULL)) EXECUTE FUNCTION sync_redirect_routes_namespace_id();
 

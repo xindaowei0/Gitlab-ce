@@ -793,7 +793,7 @@ update the Epic entry to use only the `#` symbol. -->
 | [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
 | [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
 
-**Footnotes**:
+**Footnotes:**
 
 1. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384885) in GitLab 16.9.
    Iteration cadence references are always rendered following the format `[cadence:<ID>]`.
@@ -964,7 +964,7 @@ When rendered, the example looks similar to:
 
 To add [task lists](#task-lists) with checkboxes, use HTML formatting. Using either:
 
-- **An HTML table with Markdown in the cells**. Tables formatted this way result in fully functioning
+- **An HTML table with Markdown in the cells.** Tables formatted this way result in fully functioning
   task lists.
 
   ```html
@@ -990,7 +990,7 @@ To add [task lists](#task-lists) with checkboxes, use HTML formatting. Using eit
   </table>
   ```
 
-- **A Markdown table with HTML list tags**. These tasks don't save their state when selected.
+- **A Markdown table with HTML list tags.** These tasks don't save their state when selected.
   Tables formatted this way do not render properly on `docs.gitlab.com`.
 
   ```markdown

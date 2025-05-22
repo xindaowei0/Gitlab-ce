@@ -2,16 +2,17 @@
 
 module API
   class Issues < ::API::Base
-    include ::API::Concerns::AiWorkflowsAccess
-    include APIGuard
     include PaginationParams
-
-    allow_ai_workflows_access
+    include APIGuard
 
     helpers Helpers::IssuesHelpers
     helpers SpammableActions::CaptchaCheck::RestApiActionsSupport
 
     before { authenticate_non_get! }
+
+    allow_access_with_scope :ai_workflows, if: ->(request) do
+      request.get? || request.head? || request.post? || request.put?
+    end
 
     feature_category :team_planning
     urgency :low

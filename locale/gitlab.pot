@@ -823,9 +823,6 @@ msgid_plural "%{count} projects have access"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} registries is the maximum allowed per group."
-msgstr ""
-
 msgid "%{count} related %{pluralized_subject}: %{links}"
 msgstr ""
 
@@ -5377,9 +5374,6 @@ msgstr ""
 msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
 msgstr ""
 
-msgid "AdminUsers|This user's access level is managed with LDAP. Remove user's mapping or change group's role in %{linkStart}LDAP synchronization%{linkEnd} to modify access."
-msgstr ""
-
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr ""
 
@@ -5743,9 +5737,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Duo Chat: Unique users"
 msgstr ""
 
-msgid "AiImpactAnalytics|Duo RCA: Unique users"
-msgstr ""
-
 msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
@@ -5756,9 +5747,6 @@ msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Perce
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
-msgstr ""
-
-msgid "AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users."
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
@@ -13743,7 +13731,7 @@ msgstr ""
 msgid "ClusterAgents|Allow configuring agents in receptive mode."
 msgstr ""
 
-msgid "ClusterAgents|Allow configuring agents to be authorized for the entire instance and across top level groups."
+msgid "ClusterAgents|Allow configuring agents to be authorized for the entire instance."
 msgstr ""
 
 msgid "ClusterAgents|An error occurred while loading your agent"
@@ -23379,6 +23367,9 @@ msgstr ""
 msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial on %{group_name}"
 msgstr ""
 
+msgid "DuoEnterpriseTrial|Start your free GitLab Duo Pro trial"
+msgstr ""
+
 msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hosted model deployment"
 msgstr ""
 
@@ -23454,6 +23445,9 @@ msgstr ""
 msgid "DuoProDiscover|Improve developer experience"
 msgstr ""
 
+msgid "DuoProDiscover|Maintain control over the data that's sent to an external large language model (LLM) service. Your organization's proprietary data and code are never used to train external AI models."
+msgstr ""
+
 msgid "DuoProDiscover|Maintain control over the data that's sent to an external large language model (LLM) service. Your organization's proprietary data or code are never used to train external AI models."
 msgstr ""
 
@@ -23476,6 +23470,9 @@ msgid "DuoProDiscover|Streamline communication, facilitate knowledge sharing, an
 msgstr ""
 
 msgid "DuoProDiscover|Streamline the refactoring process with AI-native recommendations to optimize code structure and improve readability."
+msgstr ""
+
+msgid "DuoProDiscover|The GitLab %{link_start}AI Transparency Center%{link_end} details how GitLab upholds ethics and transparency in its AI-native features."
 msgstr ""
 
 msgid "DuoProDiscover|The GitLab %{link_start}AI Transparency Center%{link_end} details how we uphold ethics and transparency in our AI-native features."
@@ -28369,9 +28366,6 @@ msgstr ""
 msgid "GitLabPages|DNS check unsuccessful"
 msgstr ""
 
-msgid "GitLabPages|Delete Pages"
-msgstr ""
-
 msgid "GitLabPages|Domain ownership verification required. Add a TXT record to verify ownership at your domain provider."
 msgstr ""
 
@@ -28402,7 +28396,7 @@ msgstr ""
 msgid "GitLabPages|New domain"
 msgstr ""
 
-msgid "GitLabPages|Only project maintainers can remove pages."
+msgid "GitLabPages|Only project maintainers can remove pages"
 msgstr ""
 
 msgid "GitLabPages|Pages"
@@ -28426,6 +28420,9 @@ msgstr ""
 msgid "GitLabPages|Remove pages"
 msgstr ""
 
+msgid "GitLabPages|Removing pages will prevent them from being exposed to the public internet."
+msgstr ""
+
 msgid "GitLabPages|Restrict access to only project members on all group projects"
 msgstr ""
 
@@ -28441,12 +28438,6 @@ msgstr ""
 msgid "GitLabPages|Support for domains and certificates is disabled. Ask your GitLab administrator to enable it."
 msgstr ""
 
-msgid "GitLabPages|This action will permanently delete all Pages deployments."
-msgstr ""
-
-msgid "GitLabPages|This is permanent and cannot be undone. To deploy this Pages site again, run a new pipeline."
-msgstr ""
-
 msgid "GitLabPages|Updating your Pages configuration…"
 msgstr ""
 
@@ -28456,10 +28447,10 @@ msgstr ""
 msgid "GitLabPages|Waiting for the Pages Pipeline to complete…"
 msgstr ""
 
-msgid "GitLabPages|When enabled, adds a unique identifier to your domain (for example: %{domain}). When disabled, uses your namespace (username/group name) as the domain (for example: %{unique_domain}). %{docs_link_start}How do Pages URLs work?%{link_end}"
+msgid "GitLabPages|When enabled, a unique domain is generated to access pages."
 msgstr ""
 
-msgid "GitLabPages|When enabled, all access to domains will use HTTPS with %{redirect_code} redirects. Requires valid certificates for all domains. %{docs_link_start}How does HTTPS redirection work?%{link_end}"
+msgid "GitLabPages|When enabled, all attempts to visit your website through HTTP are automatically redirected to HTTPS using a response with status code 301. Requires a valid certificate for all domains. %{docs_link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "GitLabPages|When enabled, all projects in the group and its subgroups become visible only to members."
@@ -33086,9 +33077,6 @@ msgstr ""
 msgid "Integrations|Trigger"
 msgstr ""
 
-msgid "Integrations|URL must point to discord.com"
-msgstr ""
-
 msgid "Integrations|Unable to post to %{channel_list}, please add the GitLab Slack app to any private Slack channels"
 msgstr ""
 
@@ -35557,12 +35545,6 @@ msgstr ""
 msgid "LDAP|Config for LDAP server %{provider} is not present in GitLab"
 msgstr ""
 
-msgid "LDAP|Could not fetch LDAP groups. Please try again."
-msgstr ""
-
-msgid "LDAP|Custom admin role"
-msgstr ""
-
 msgid "LDAP|Default, minimum permission level for LDAP group members of %{group_name}."
 msgstr ""
 
@@ -35588,9 +35570,6 @@ msgid "LDAP|LDAP user filter"
 msgstr ""
 
 msgid "LDAP|No LDAP synchronizations"
-msgstr ""
-
-msgid "LDAP|Select LDAP group"
 msgstr ""
 
 msgid "LDAP|Select server"
@@ -39508,6 +39487,9 @@ msgstr ""
 msgid "Model registry"
 msgstr ""
 
+msgid "Model selection is only available for top-level namespaces."
+msgstr ""
+
 msgid "Model version not found"
 msgstr ""
 
@@ -39553,19 +39535,10 @@ msgstr ""
 msgid "ModelRegistry|versions"
 msgstr ""
 
-msgid "ModelSelection|An error occurred while loading the AI feature settings. Please try again."
-msgstr ""
-
-msgid "ModelSelection|An error occurred while updating the feature setting. Please try again."
-msgstr ""
-
 msgid "ModelSelection|Manage GitLab Duo by configuring and assigning models to AI-native features."
 msgstr ""
 
 msgid "ModelSelection|Model Selection"
-msgstr ""
-
-msgid "ModelSelection|Successfully updated %{mainFeature} / %{title}"
 msgstr ""
 
 msgid "Modified"
@@ -43224,10 +43197,7 @@ msgstr ""
 msgid "Owasp|A9:2017 Using Components with Known Vulnerabilities"
 msgstr ""
 
-msgid "Owasp|Non-OWASP Top 10 2017"
-msgstr ""
-
-msgid "Owasp|Non-OWASP Top 10 2021"
+msgid "Owasp|Non-OWASP Top 10"
 msgstr ""
 
 msgid "Owned by %{image_tag}"
@@ -44126,13 +44096,7 @@ msgstr ""
 msgid "Pages|URL"
 msgstr ""
 
-msgid "Pages|Visit site"
-msgstr ""
-
 msgid "Pages|We did not find any projects with parallel Pages deployments in this namespace."
-msgstr ""
-
-msgid "Pages|Your Pages site is live at"
 msgstr ""
 
 msgid "Pagination|First"
@@ -44829,12 +44793,6 @@ msgid "PipelineGraph|What is a downstream pipeline?"
 msgstr ""
 
 msgid "PipelineScheduleIntervalPattern|Custom"
-msgstr ""
-
-msgid "PipelineScheduleIntervalPattern|Learn more."
-msgstr ""
-
-msgid "PipelineScheduleIntervalPattern|Pipelines cannot run more frequently than the pipeline schedule worker cron setting (%{workerCronExpression}) allows."
 msgstr ""
 
 msgid "PipelineScheduleIntervalPattern|Set a custom interval with Cron syntax."
@@ -48636,7 +48594,7 @@ msgstr ""
 msgid "ProjectSettings|View and edit files in this project."
 msgstr ""
 
-msgid "ProjectSettings|View and edit files in this project. When set to %{em_start}Everyone With Access%{em_end} non-project members have only read access."
+msgid "ProjectSettings|View and edit files in this project. When set to **Everyone With Access** non-project members have only read access."
 msgstr ""
 
 msgid "ProjectSettings|View project analytics."
@@ -53371,9 +53329,6 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{branchExceptions} %{agents} %{namespaces}"
 msgstr ""
 
-msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{sources} %{branchExceptions} %{agents} %{namespaces}"
-msgstr ""
-
 msgid "ScanExecutionPolicy|%{strategySelector} pipeline file to run from %{projectSelector}"
 msgstr ""
 
@@ -54832,12 +54787,6 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventoryFilter|Search for project name"
-msgstr ""
-
-msgid "SecurityInventoryFilter|Search projects…"
-msgstr ""
-
 msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
 msgstr ""
 
@@ -55028,9 +54977,6 @@ msgstr ""
 msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxScanExecutionPolicySchedules} scheduled rules per policy. Remove or consolidate rules across policies to reduce the total number of rules."
 msgstr ""
 
-msgid "SecurityOrchestration|API request"
-msgstr ""
-
 msgid "SecurityOrchestration|Actions"
 msgstr ""
 
@@ -55133,9 +55079,6 @@ msgstr ""
 msgid "SecurityOrchestration|Automate %{strongStart}vulnerability management%{strongEnd} workflows."
 msgstr ""
 
-msgid "SecurityOrchestration|Automatically configures scans to run only where needed for MR approval policies"
-msgstr ""
-
 msgid "SecurityOrchestration|Automatically selected runners"
 msgstr ""
 
@@ -55160,9 +55103,6 @@ msgstr ""
 msgid "SecurityOrchestration|Cannot create an empty policy"
 msgstr ""
 
-msgid "SecurityOrchestration|ChatOps command"
-msgstr ""
-
 msgid "SecurityOrchestration|Choose a project"
 msgstr ""
 
@@ -55181,9 +55121,6 @@ msgstr ""
 msgid "SecurityOrchestration|Clear all"
 msgstr ""
 
-msgid "SecurityOrchestration|Code push"
-msgstr ""
-
 msgid "SecurityOrchestration|Compliance framework has no projects"
 msgstr ""
 
@@ -55191,9 +55128,6 @@ msgid "SecurityOrchestration|Compliance pipeline migration to pipeline execution
 msgstr ""
 
 msgid "SecurityOrchestration|Configuration"
-msgstr ""
-
-msgid "SecurityOrchestration|Configure exactly when and where scans should run"
 msgstr ""
 
 msgid "SecurityOrchestration|Configure policies to control whether individual users or service accounts can use %{linkStart}skip_ci%{linkEnd} to skip pipelines."
@@ -55215,9 +55149,6 @@ msgid "SecurityOrchestration|Create new project with the new policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Create security policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Custom configuration"
 msgstr ""
 
 msgid "SecurityOrchestration|Custom roles"
@@ -55340,12 +55271,6 @@ msgstr ""
 msgid "SecurityOrchestration|Excluded projects"
 msgstr ""
 
-msgid "SecurityOrchestration|External event"
-msgstr ""
-
-msgid "SecurityOrchestration|External pull request"
-msgstr ""
-
 msgid "SecurityOrchestration|Failed to fetch the scope information. Please refresh the page to try again."
 msgstr ""
 
@@ -55463,9 +55388,6 @@ msgstr ""
 msgid "SecurityOrchestration|Logic error"
 msgstr ""
 
-msgid "SecurityOrchestration|Manual pipeline run"
-msgstr ""
-
 msgid "SecurityOrchestration|Maximum action limit for scan execution policies will be enabled in 18.0"
 msgstr ""
 
@@ -55488,12 +55410,6 @@ msgid "SecurityOrchestration|Merge request approval policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Merge request approval policy syntax changes"
-msgstr ""
-
-msgid "SecurityOrchestration|Merge request pipeline"
-msgstr ""
-
-msgid "SecurityOrchestration|Merge request security"
 msgstr ""
 
 msgid "SecurityOrchestration|Never"
@@ -55726,9 +55642,6 @@ msgstr ""
 msgid "SecurityOrchestration|Schedule to run for %{branchSelector}"
 msgstr ""
 
-msgid "SecurityOrchestration|Scheduled pipeline"
-msgstr ""
-
 msgid "SecurityOrchestration|Scheduled pipeline execution"
 msgstr ""
 
@@ -55754,9 +55667,6 @@ msgid "SecurityOrchestration|Security policy project will be unlinked soon"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "SecurityOrchestration|Security scans to execute"
 msgstr ""
 
 msgid "SecurityOrchestration|Select a cadence"
@@ -55790,9 +55700,6 @@ msgid "SecurityOrchestration|Select security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|Select suffix"
-msgstr ""
-
-msgid "SecurityOrchestration|Select the source"
 msgstr ""
 
 msgid "SecurityOrchestration|Send a bot message when the conditions match."
@@ -55942,16 +55849,10 @@ msgstr ""
 msgid "SecurityOrchestration|To widen your search, change filters above or select a different security policy project."
 msgstr ""
 
-msgid "SecurityOrchestration|Trigger"
-msgstr ""
-
 msgid "SecurityOrchestration|Turn off default mode to edit scope."
 msgstr ""
 
 msgid "SecurityOrchestration|Type in custom variable"
-msgstr ""
-
-msgid "SecurityOrchestration|Unknown source"
 msgstr ""
 
 msgid "SecurityOrchestration|Unlink project"
@@ -56039,9 +55940,6 @@ msgid "SecurityOrchestration|Warn in merge request"
 msgstr ""
 
 msgid "SecurityOrchestration|Warn users with a bot comment and contact the following users as security consultants for support: %{approvers}"
-msgstr ""
-
-msgid "SecurityOrchestration|Web UI"
 msgstr ""
 
 msgid "SecurityOrchestration|What does an example message look like?"
@@ -64414,6 +64312,42 @@ msgstr ""
 msgid "Trending"
 msgstr ""
 
+msgid "TrialDiscover|Deliver value faster with metrics derived from a unified data store to increase revenue, accelerate speed."
+msgstr ""
+
+msgid "TrialDiscover|Discover"
+msgstr ""
+
+msgid "TrialDiscover|Duo Enterprise"
+msgstr ""
+
+msgid "TrialDiscover|End-to-end security and compliance, built right into the platform your developers already use."
+msgstr ""
+
+msgid "TrialDiscover|GitLab Value Streams Dashboard"
+msgstr ""
+
+msgid "TrialDiscover|How to use GitLab for Agile software development"
+msgstr ""
+
+msgid "TrialDiscover|One platform to empower Dev, Sec, and Ops teams"
+msgstr ""
+
+msgid "TrialDiscover|Reliable and feature rich automations help remove cognitive load and unnecessary repetitive work."
+msgstr ""
+
+msgid "TrialDiscover|Security Dashboard - Advanced Security Testing"
+msgstr ""
+
+msgid "TrialDiscover|Ship software faster and more securely with AI integrated into your entire DevSecOps lifecycle."
+msgstr ""
+
+msgid "TrialDiscover|Streamline communication to build, test, package, and deploy secure software in a fraction of the time."
+msgstr ""
+
+msgid "TrialDiscover|Why Ultimate & GitLab Duo Enterprise?"
+msgstr ""
+
 msgid "TrialWidget|%{daysLeft} days left in trial"
 msgstr ""
 
@@ -64451,6 +64385,18 @@ msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
+msgstr ""
+
+msgid "TrialsDiscover|Enhance productivity"
+msgstr ""
+
+msgid "TrialsDiscover|Gain actionable insights"
+msgstr ""
+
+msgid "TrialsDiscover|Improve collaboration"
+msgstr ""
+
+msgid "TrialsDiscover|Increase security"
 msgstr ""
 
 msgid "Trials|Create a new group and start your free trial."
@@ -68557,7 +68503,7 @@ msgstr ""
 msgid "Webhooks|URL preview"
 msgstr ""
 
-msgid "Webhooks|Used to validate received payloads. Sent with the request in the %{codeStart}X-Gitlab-Token%{codeEnd} HTTP header."
+msgid "Webhooks|Used to validate received payloads. Sent with the request in the %{code_start}X-Gitlab-Token%{code_end} HTTP header."
 msgstr ""
 
 msgid "Webhooks|Vulnerability events"

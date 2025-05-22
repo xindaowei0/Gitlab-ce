@@ -445,8 +445,6 @@
   - 1
 - - gitlab_subscriptions_refresh_seats
   - 1
-- - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
-  - 1
 - - gitlab_subscriptions_self_managed_duo_core_todo_notification
   - 1
 - - gitlab_subscriptions_trials_apply_trial
@@ -636,6 +634,8 @@
 - - ml_experiment_tracking_associate_ml_candidate_to_package
   - 1
 - - namespaces_cascade_duo_features_enabled
+  - 1
+- - namespaces_cascade_web_based_commit_signing_enabled
   - 1
 - - namespaces_free_user_cap_group_over_limit_notification
   - 1
