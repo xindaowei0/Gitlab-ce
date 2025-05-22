@@ -205,8 +205,8 @@ export default {
       </template>
     </gl-table-lite>
 
-    <template v-if="!runners.length && loading">
+    <div v-if="!runners.length && loading" class="gl-m-5">
       <gl-skeleton-loader v-for="i in 4" :key="i" />
-    </template>
+    </div>
   </div>
 </template>
