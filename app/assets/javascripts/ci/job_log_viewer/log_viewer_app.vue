@@ -3,6 +3,7 @@ import { s__ } from '~/locale';
 import { scrollToElement } from '~/lib/utils/common_utils';
 import { createAlert } from '~/alert';
 
+import PageHeading from '~/vue_shared/components/page_heading.vue';
 import LogViewer from './components/log_viewer.vue';
 import LogViewerTopBar from './components/log_viewer_top_bar.vue';
 
@@ -13,8 +14,13 @@ export default {
   components: {
     LogViewerTopBar,
     LogViewer,
+    PageHeading,
   },
   props: {
+    heading: {
+      type: String,
+      required: true,
+    },
     rawLogPath: {
       required: true,
       type: String,
@@ -73,7 +79,8 @@ export default {
 };
 </script>
 <template>
-  <div class="build-page gl-m-3">
+  <div class="build-page">
+    <page-heading :heading="heading" />
     <log-viewer-top-bar :has-timestamps="hasTimestamps" />
     <log-viewer :log="log" :loading="loading" />
   </div>
