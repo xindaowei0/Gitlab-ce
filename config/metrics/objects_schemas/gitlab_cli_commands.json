@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "properties": {
+    "instrumentation_class": {
+      "const": "UniqueTotalsMetric"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unique": {
+            "type": "string",
+            "enum": [
+              "property",
+              "value",
+              "command_and_subcommand"
+            ]
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "property": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "total",
+              "sum(value)"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "oneOf": [
+      {
+        "label": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "property": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "command_and_subcommand": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    ]
+  }
+}

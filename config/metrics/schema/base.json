@@ -181,7 +181,18 @@
   ],
   "allOf": [
     {
-      "$ref": "internal_events.json"
+      "if": {
+        "properties": {
+          "value_json_schema": {
+            "not": {
+              "const": "config/metrics/objects_schemas/gitlab_cli_commands.json"
+            }
+          }
+        }
+      },
+      "then": {
+        "$ref": "internal_events.json"
+      }
     },
     {
       "$ref": "redis_hll.json"

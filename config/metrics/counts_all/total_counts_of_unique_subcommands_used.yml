@@ -1,0 +1,24 @@
+data_category: optional
+instrumentation_class: UniqueTotalsMetric
+key_path: gitlab_cli_commands.total_counts_of_unique_subcommands_used
+description: Counts of each subcommand used from the GitLab CLI
+product_group: code_review
+product_categories:
+  - gitlab_cli
+value_type: object
+status: active
+time_frame:
+  - 28d
+  - 7d
+data_source: internal_events
+tiers:
+  - free
+  - premium
+  - ultimate
+milestone: "18.0"
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190595
+value_json_schema: "config/metrics/objects_schemas/gitlab_cli_commands.json"
+events:
+  - name: gitlab_cli_command_used
+    unique: property
+    operator: 'total'
