@@ -35560,6 +35560,9 @@ msgstr ""
 msgid "LDAP|Could not fetch LDAP groups. Please try again."
 msgstr ""
 
+msgid "LDAP|Custom admin role"
+msgstr ""
+
 msgid "LDAP|Default, minimum permission level for LDAP group members of %{group_name}."
 msgstr ""
 
@@ -48861,6 +48864,9 @@ msgid "ProjectsNew|An error occurred while checking group path. Please refresh a
 msgstr ""
 
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
+msgstr ""
+
+msgid "ProjectsNew|Analyze your source code for known security vulnerabilities. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "ProjectsNew|Authenticate through GitHub"
