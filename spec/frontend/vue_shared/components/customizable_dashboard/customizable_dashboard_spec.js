@@ -139,33 +139,6 @@ describe('CustomizableDashboard', () => {
     panelSlotSpy.mockRestore();
   });
 
-  describe('when mounted updates', () => {
-    let wrapperLimited;
-
-    beforeEach(() => {
-      wrapperLimited = document.createElement('div');
-      wrapperLimited.classList.add('container-fluid', 'container-limited');
-      document.body.appendChild(wrapperLimited);
-
-      createWrapper();
-    });
-
-    afterEach(() => {
-      document.body.removeChild(wrapperLimited);
-    });
-
-    it('body container', () => {
-      expect(document.querySelectorAll('.container-fluid.not-container-limited').length).toBe(1);
-    });
-
-    it('body container after destroy', () => {
-      wrapper.destroy();
-
-      expect(document.querySelectorAll('.container-fluid.not-container-limited').length).toBe(0);
-      expect(document.querySelectorAll('.container-fluid.container-limited').length).toBe(1);
-    });
-  });
-
   describe('default behaviour', () => {
     beforeEach(() => {
       createWrapper();

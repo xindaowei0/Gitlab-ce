@@ -138,23 +138,9 @@ export default {
     },
   },
   mounted() {
-    const wrappers = document.querySelectorAll('.container-fluid.container-limited');
-
-    wrappers.forEach((el) => {
-      el.classList.add('not-container-limited');
-      el.classList.remove('container-limited');
-    });
-
     window.addEventListener('beforeunload', this.onPageUnload);
   },
   beforeDestroy() {
-    const wrappers = document.querySelectorAll('.container-fluid.not-container-limited');
-
-    wrappers.forEach((el) => {
-      el.classList.add('container-limited');
-      el.classList.remove('not-container-limited');
-    });
-
     this.alert?.dismiss();
 
     window.removeEventListener('beforeunload', this.onPageUnload);
