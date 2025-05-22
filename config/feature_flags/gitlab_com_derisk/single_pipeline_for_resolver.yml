@@ -1,0 +1,10 @@
+---
+name: single_pipeline_for_resolver
+description: Returning only the top result when filtering a pipeline
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/461470
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/544930
+milestone: '18.1'
+group: group::pipeline execution
+type: gitlab_com_derisk
+default_enabled: false

@@ -34,6 +34,8 @@ module Resolvers
       def resolve(id: nil, iid: nil, sha: nil, **args)
         self.lookahead = args.delete(:lookahead)
 
+        return resolve_v2(id, iid, sha) if Feature.enabled?(:single_pipeline_for_resolver, project)
+
         if id
           BatchLoader::GraphQL.for(id).batch(key: project) do |ids, loader|
             finder = ::Ci::PipelinesFinder.new(project, current_user, ids: ids)
@@ -52,6 +54,18 @@ module Resolvers
 
             apply_lookahead(finder.execute).each { |pipeline| loader.call(pipeline.sha.to_s, pipeline) }
           end
+        else
+          project.last_pipeline
+        end
+      end
+
+      def resolve_v2(id, iid, sha)
+        if id
+          ::Ci::PipelinesFinder.new(project, current_user, ids: id).execute.first
+        elsif iid
+          ::Ci::PipelinesFinder.new(project, current_user, iids: iid).execute.first
+        elsif sha
+          ::Ci::PipelinesFinder.new(project, current_user, sha: sha).execute.first
         else
           project.last_pipeline
         end

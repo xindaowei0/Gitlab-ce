@@ -24,12 +24,10 @@ RSpec.describe Resolvers::Ci::ProjectPipelineResolver, feature_category: :contin
   it 'resolves pipeline for the passed id' do
     expect(Ci::PipelinesFinder)
       .to receive(:new)
-      .with(project, current_user, ids: [project_pipeline_1.id.to_s])
+      .with(project, current_user, ids: project_pipeline_1.id.to_s)
       .and_call_original
 
-    result = batch_sync do
-      resolve_pipeline(project, { id: project_pipeline_1.to_global_id })
-    end
+    result = resolve_pipeline(project, { id: project_pipeline_1.to_global_id })
 
     expect(result).to eq(project_pipeline_1)
   end
@@ -37,12 +35,10 @@ RSpec.describe Resolvers::Ci::ProjectPipelineResolver, feature_category: :contin
   it 'resolves pipeline for the passed iid' do
     expect(Ci::PipelinesFinder)
       .to receive(:new)
-      .with(project, current_user, iids: [project_pipeline_1.iid.to_s])
+      .with(project, current_user, iids: project_pipeline_1.iid.to_s)
       .and_call_original
 
-    result = batch_sync do
-      resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s })
-    end
+    result = resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s })
 
     expect(result).to eq(project_pipeline_1)
   end
@@ -50,76 +46,62 @@ RSpec.describe Resolvers::Ci::ProjectPipelineResolver, feature_category: :contin
   it 'resolves pipeline for the passed sha' do
     expect(Ci::PipelinesFinder)
       .to receive(:new)
-      .with(project, current_user, sha: ['sha'])
+      .with(project, current_user, sha: 'sha')
       .and_call_original
 
-    result = batch_sync do
-      resolve_pipeline(project, { sha: 'sha' })
-    end
+    result = resolve_pipeline(project, { sha: 'sha' })
 
     expect(result).to eq(project_pipeline_2)
   end
 
   it 'keeps the queries under the threshold for id' do
     control = ActiveRecord::QueryRecorder.new do
-      batch_sync { resolve_pipeline(project, { id: project_pipeline_1.to_global_id }) }
+      resolve_pipeline(project, { id: project_pipeline_1.to_global_id })
     end
 
     expect do
-      batch_sync do
-        resolve_pipeline(project, { id: project_pipeline_1.to_global_id })
-        resolve_pipeline(project, { id: project_pipeline_2.to_global_id })
-      end
+      resolve_pipeline(project, { id: project_pipeline_1.to_global_id })
+      resolve_pipeline(project, { id: project_pipeline_2.to_global_id })
     end.not_to exceed_query_limit(control)
   end
 
   it 'keeps the queries under the threshold for iid' do
     control = ActiveRecord::QueryRecorder.new do
-      batch_sync { resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s }) }
+      resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s })
     end
 
     expect do
-      batch_sync do
-        resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s })
-        resolve_pipeline(project, { iid: other_pipeline.iid.to_s })
-      end
+      resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s })
+      resolve_pipeline(project, { iid: other_pipeline.iid.to_s })
     end.not_to exceed_query_limit(control)
   end
 
   it 'keeps the queries under the threshold for sha' do
     control = ActiveRecord::QueryRecorder.new do
-      batch_sync { resolve_pipeline(project, { sha: 'sha' }) }
+      resolve_pipeline(project, { sha: 'sha' })
     end
 
     expect do
-      batch_sync do
-        resolve_pipeline(project, { sha: 'sha' })
-        resolve_pipeline(project, { sha: 'sha2' })
-      end
+      resolve_pipeline(project, { sha: 'sha' })
+      resolve_pipeline(project, { sha: 'sha2' })
     end.not_to exceed_query_limit(control)
   end
 
   it 'does not resolve a pipeline outside the project' do
-    result = batch_sync do
-      resolve_pipeline(other_pipeline.project, { iid: project_pipeline_1.iid.to_s })
-    end
+    result = resolve_pipeline(other_pipeline.project, { iid: project_pipeline_1.iid.to_s })
 
     expect(result).to be_nil
   end
 
   it 'does not resolve a pipeline outside the project' do
-    result = batch_sync do
-      resolve_pipeline(other_pipeline.project, { id: project_pipeline_1.to_global_id })
-    end
+    result = resolve_pipeline(other_pipeline.project, { id: project_pipeline_1.to_global_id })
 
     expect(result).to be_nil
   end
 
   context 'when no id, iid or sha is passed' do
     it 'returns latest pipeline' do
-      result = batch_sync do
-        resolve_pipeline(project, {})
-      end
+      result = resolve_pipeline(project, {})
 
       expect(result).to eq(project_pipeline_1)
     end
@@ -185,8 +167,44 @@ RSpec.describe Resolvers::Ci::ProjectPipelineResolver, feature_category: :contin
     end
 
     it 'resolves pipeline for the passed iid' do
+      result = resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s })
+
+      expect(result).to eq(project_pipeline_1)
+    end
+  end
+
+  context 'when feature flag `single_pipeline_for_resolver` is disabled' do
+    before do
+      stub_feature_flags(single_pipeline_for_resolver: false)
+    end
+
+    it 'resolves id correctly' do
+      result = batch_sync do
+        resolve_pipeline(project, { id: project_pipeline_1.to_global_id })
+      end
+
+      expect(result).to eq(project_pipeline_1)
+    end
+
+    it 'resolves iid correctly' do
       result = batch_sync do
         resolve_pipeline(project, { iid: project_pipeline_1.iid.to_s })
+      end
+
+      expect(result).to eq(project_pipeline_1)
+    end
+
+    it 'resolves sha correctly' do
+      result = batch_sync do
+        resolve_pipeline(project, { sha: 'sha' })
+      end
+
+      expect(result).to eq(project_pipeline_2)
+    end
+
+    it 'returns latest pipeline when no params are passed in' do
+      result = batch_sync do
+        resolve_pipeline(project, {})
       end
 
       expect(result).to eq(project_pipeline_1)
