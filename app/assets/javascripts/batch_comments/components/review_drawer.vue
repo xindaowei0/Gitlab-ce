@@ -14,6 +14,7 @@ import {
 } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PreviewItem from '~/batch_comments/components/preview_item.vue';
 import { useBatchComments } from '~/batch_comments/store';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
@@ -69,8 +70,10 @@ export default {
     ApprovalPassword: () => import('ee_component/batch_comments/components/approval_password.vue'),
     SummarizeMyReview: () =>
       import('ee_component/batch_comments/components/summarize_my_review.vue'),
+    NextMergeRequests: () => import('./next_merge_requests.vue'),
   },
   directives: { GlTooltip },
+  mixins: [glFeatureFlagsMixin()],
   inject: {
     canSummarize: { default: false },
   },
@@ -90,6 +93,7 @@ export default {
       },
       discarding: false,
       showDiscardModal: false,
+      reviewSubmitted: false,
     };
   },
   computed: {
@@ -138,6 +142,13 @@ export default {
           value: REVIEW_STATES.REQUESTED_CHANGES,
         },
       ];
+    },
+  },
+  watch: {
+    drawerOpened(val) {
+      if (!val) {
+        this.reviewSubmitted = false;
+      }
     },
   },
   mounted() {
@@ -190,6 +201,7 @@ export default {
         this.noteData.note = '';
         this.noteData.reviewer_state = REVIEW_STATES.REVIEWED;
         this.noteData.approval_password = '';
+        this.reviewSubmitted = this.glFeatures.mergeRequestDashboard;
 
         if (note) {
           this.userLastNoteWatcher = this.$watch(
@@ -205,7 +217,9 @@ export default {
                 scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`));
 
                 this.clearDrafts();
-                this.setDrawerOpened(false);
+                if (!this.glFeatures.mergeRequestDashboard) {
+                  this.setDrawerOpened(false);
+                }
                 this.isSubmitting = false;
               });
 
@@ -219,7 +233,9 @@ export default {
           }
 
           this.clearDrafts();
-          this.setDrawerOpened(false);
+          if (!this.glFeatures.mergeRequestDashboard) {
+            this.setDrawerOpened(false);
+          }
           this.isSubmitting = false;
         }
       } catch (e) {
@@ -284,128 +300,138 @@ export default {
     @close="setDrawerOpened(false)"
   >
     <template #title>
-      <h4 class="gl-m-0">{{ __('Submit your review') }}</h4>
-    </template>
-    <div class="gl-border-b-0">
-      <h5 class="h6 gl-mb-5 gl-mt-0">
-        {{ __('Review approval') }}
-      </h5>
-      <gl-form data-testid="submit-gl-form" @submit.prevent="submitReview">
-        <gl-form-radio-group
-          v-model="noteData.reviewer_state"
-          :options="radioGroupOptions"
-          class="gl-mt-4"
-          data-testid="reviewer_states"
-        />
-        <approval-password
-          v-if="userPermissions.canApprove && getNoteableData.require_password_to_approve"
-          v-show="noteData.reviewer_state === $options.REVIEW_STATES.APPROVED"
-          v-model="noteData.approval_password"
-          class="gl-mt-3"
-          data-testid="approve_password"
-        />
-        <div v-if="showMarkdownEditor" class="common-note-form gfm-form gl-mb-5 gl-mt-3">
-          <markdown-editor
-            ref="markdownEditor"
-            v-model="noteData.note"
-            class="js-no-autosize"
-            :is-submitting="isSubmitting"
-            :render-markdown-path="getNoteableData.preview_note_path"
-            :markdown-docs-path="getNotesData.markdownDocsPath"
-            :form-field-props="$options.formFieldProps"
-            enable-autocomplete
-            :autocomplete-data-sources="autocompleteDataSources"
-            :disabled="isSubmitting"
-            :restricted-tool-bar-items="$options.restrictedToolbarItems"
-            :force-autosize="false"
-            :autosave-key="autosaveKey"
-            supports-quick-actions
-            autofocus
-            @input="$emit('input', $event)"
-            @keydown.meta.enter="submitReview"
-            @keydown.ctrl.enter="submitReview"
-          >
-            <template v-if="canSummarize" #header-buttons>
-              <markdown-header-divider class="gl-ml-2" />
-              <summarize-my-review
-                :id="getNoteableData.id"
-                v-model="summarizeReviewLoading"
-                @input="updateNote"
-              />
-            </template>
-            <template v-if="summarizeReviewLoading" #toolbar>
-              <div class="gl-ml-auto gl-mr-2 gl-inline-flex">
-                {{ __('Generating review summary') }}
-                <gl-loading-icon class="gl-ml-2 gl-mt-2" />
-              </div>
-            </template>
-          </markdown-editor>
-        </div>
-        <gl-form-input
-          v-else
-          class="reply-placeholder-input-field gl-mb-5 gl-mt-3"
-          :placeholder="__('Add optional summary content…')"
-          data-testid="placeholder-input-field"
-          @focus="showMarkdownEditor = true"
-        />
-        <div class="gl-mt-3 gl-flex gl-gap-3">
-          <gl-button
-            type="submit"
-            variant="confirm"
-            :loading="isSubmitting"
-            data-testid="submit-review-button"
-          >
-            {{ __('Submit review') }}
-          </gl-button>
-          <gl-button @click="setDrawerOpened(false)">{{ __('Continue review') }}</gl-button>
-          <gl-button
-            v-if="draftsCount > 0"
-            v-gl-tooltip
-            icon="remove"
-            category="tertiary"
-            class="gl-ml-auto"
-            :title="__('Discard review')"
-            :aria-label="__('Discard review')"
-            :loading="discarding"
-            data-testid="discard-review-btn"
-            @click="showDiscardModal = true"
-          />
-        </div>
-      </gl-form>
-    </div>
-    <div>
-      <h5 class="h6 gl-mb-5 gl-mt-0" data-testid="reviewer-drawer-heading">
-        <template v-if="draftsCount > 0">
-          {{ n__('%d pending comment', '%d pending comments', draftsCount) }}
+      <h4 class="gl-m-0">
+        <template v-if="reviewSubmitted">
+          {{ __('Review submitted') }}
         </template>
         <template v-else>
-          {{ __('No pending comments') }}
+          {{ __('Submit your review') }}
         </template>
-      </h5>
-      <preview-item
-        v-for="draft in sortedDrafts"
-        :key="draft.id"
-        :draft="draft"
-        class="gl-mb-3 gl-block"
-        @click="onClickDraft"
-      />
-    </div>
-    <gl-modal
-      v-model="showDiscardModal"
-      modal-id="discard-review-modal"
-      :title="__('Discard pending review?')"
-      :action-primary="$options.modal.primaryAction"
-      :action-cancel="$options.modal.cancelAction"
-      data-testid="discard-review-modal"
-      static
-      lazy
-      @primary="discardReviews"
-    >
-      {{
-        __(
-          'Are you sure you want to discard your pending review comments? This action cannot be undone.',
-        )
-      }}
-    </gl-modal>
+      </h4>
+    </template>
+    <next-merge-requests v-if="reviewSubmitted" class="gl-border-b-0" />
+    <template v-else>
+      <div class="gl-border-b-0">
+        <h5 class="h6 gl-mb-5 gl-mt-0">
+          {{ __('Review approval') }}
+        </h5>
+        <gl-form data-testid="submit-gl-form" @submit.prevent="submitReview">
+          <gl-form-radio-group
+            v-model="noteData.reviewer_state"
+            :options="radioGroupOptions"
+            class="gl-mt-4"
+            data-testid="reviewer_states"
+          />
+          <approval-password
+            v-if="userPermissions.canApprove && getNoteableData.require_password_to_approve"
+            v-show="noteData.reviewer_state === $options.REVIEW_STATES.APPROVED"
+            v-model="noteData.approval_password"
+            class="gl-mt-3"
+            data-testid="approve_password"
+          />
+          <div v-if="showMarkdownEditor" class="common-note-form gfm-form gl-mb-5 gl-mt-3">
+            <markdown-editor
+              ref="markdownEditor"
+              v-model="noteData.note"
+              class="js-no-autosize"
+              :is-submitting="isSubmitting"
+              :render-markdown-path="getNoteableData.preview_note_path"
+              :markdown-docs-path="getNotesData.markdownDocsPath"
+              :form-field-props="$options.formFieldProps"
+              enable-autocomplete
+              :autocomplete-data-sources="autocompleteDataSources"
+              :disabled="isSubmitting"
+              :restricted-tool-bar-items="$options.restrictedToolbarItems"
+              :force-autosize="false"
+              :autosave-key="autosaveKey"
+              supports-quick-actions
+              autofocus
+              @input="$emit('input', $event)"
+              @keydown.meta.enter="submitReview"
+              @keydown.ctrl.enter="submitReview"
+            >
+              <template v-if="canSummarize" #header-buttons>
+                <markdown-header-divider class="gl-ml-2" />
+                <summarize-my-review
+                  :id="getNoteableData.id"
+                  v-model="summarizeReviewLoading"
+                  @input="updateNote"
+                />
+              </template>
+              <template v-if="summarizeReviewLoading" #toolbar>
+                <div class="gl-ml-auto gl-mr-2 gl-inline-flex">
+                  {{ __('Generating review summary') }}
+                  <gl-loading-icon class="gl-ml-2 gl-mt-2" />
+                </div>
+              </template>
+            </markdown-editor>
+          </div>
+          <gl-form-input
+            v-else
+            class="reply-placeholder-input-field gl-mb-5 gl-mt-3"
+            :placeholder="__('Add optional summary content…')"
+            data-testid="placeholder-input-field"
+            @focus="showMarkdownEditor = true"
+          />
+          <div class="gl-mt-3 gl-flex gl-gap-3">
+            <gl-button
+              type="submit"
+              variant="confirm"
+              :loading="isSubmitting"
+              data-testid="submit-review-button"
+            >
+              {{ __('Submit review') }}
+            </gl-button>
+            <gl-button @click="setDrawerOpened(false)">{{ __('Continue review') }}</gl-button>
+            <gl-button
+              v-if="draftsCount > 0"
+              v-gl-tooltip
+              icon="remove"
+              category="tertiary"
+              class="gl-ml-auto"
+              :title="__('Discard review')"
+              :aria-label="__('Discard review')"
+              :loading="discarding"
+              data-testid="discard-review-btn"
+              @click="showDiscardModal = true"
+            />
+          </div>
+        </gl-form>
+      </div>
+      <div>
+        <h5 class="h6 gl-mb-5 gl-mt-0" data-testid="reviewer-drawer-heading">
+          <template v-if="draftsCount > 0">
+            {{ n__('%d pending comment', '%d pending comments', draftsCount) }}
+          </template>
+          <template v-else>
+            {{ __('No pending comments') }}
+          </template>
+        </h5>
+        <preview-item
+          v-for="draft in sortedDrafts"
+          :key="draft.id"
+          :draft="draft"
+          class="gl-mb-3 gl-block"
+          @click="onClickDraft"
+        />
+      </div>
+      <gl-modal
+        v-model="showDiscardModal"
+        modal-id="discard-review-modal"
+        :title="__('Discard pending review?')"
+        :action-primary="$options.modal.primaryAction"
+        :action-cancel="$options.modal.cancelAction"
+        data-testid="discard-review-modal"
+        static
+        lazy
+        @primary="discardReviews"
+      >
+        {{
+          __(
+            'Are you sure you want to discard your pending review comments? This action cannot be undone.',
+          )
+        }}
+      </gl-modal>
+    </template>
   </gl-drawer>
 </template>

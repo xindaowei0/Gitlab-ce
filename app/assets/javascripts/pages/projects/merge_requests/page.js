@@ -93,6 +93,7 @@ const initReviewDrawer = () => {
     apolloProvider,
     provide: {
       newCommentTemplatePaths: JSON.parse(el.dataset.newCommentTemplatePaths),
+      mergeRequestDashboardPath: el.dataset.mergeRequestDashboardPath,
       canSummarize: parseBoolean(el.dataset.canSummarize),
     },
     render(h) {

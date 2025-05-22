@@ -455,7 +455,10 @@ module MergeRequestsHelper
   end
 
   def review_bar_data(_merge_request, _user)
-    { new_comment_template_paths: new_comment_template_paths(@project.group, @project).to_json }
+    {
+      new_comment_template_paths: new_comment_template_paths(@project.group, @project).to_json,
+      merge_request_dashboard_path: merge_requests_dashboard_path
+    }
   end
 
   def merge_request_dashboard_role_based_data
