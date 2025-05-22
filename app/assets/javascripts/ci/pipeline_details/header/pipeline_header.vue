@@ -206,6 +206,11 @@ export default {
     commitPath() {
       return this.pipeline?.commit?.webPath || '';
     },
+
+    pipelineId() {
+      return `#${getIdFromGraphQLId(this.pipeline?.id)}`;
+    },
+
     commitTitle() {
       return this.pipeline?.commit?.title || '';
     },
@@ -358,11 +363,9 @@ export default {
 
     <page-heading v-else inline-actions class="gl-mb-0 gl-gap-y-5 sm:gl-gap-y-3">
       <template #heading>
+        {{ pipelineId }}
         <span v-if="pipelineName" data-testid="pipeline-name">
           {{ pipelineName }}
-        </span>
-        <span v-else data-testid="pipeline-commit-title">
-          {{ commitTitle }}
         </span>
       </template>
 
@@ -417,6 +420,9 @@ export default {
           </template>
         </div>
 
+        <div v-if="commitTitle" class="gl-mb-3 sm:gl-mt-0" data-testid="pipeline-commit-title">
+          {{ commitTitle }}
+        </div>
         <div v-safe-html="refText" class="gl-my-3 sm:gl-mt-0" data-testid="pipeline-ref-text"></div>
         <div>
           <header-badges :pipeline="pipeline" />
