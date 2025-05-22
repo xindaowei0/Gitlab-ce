@@ -216,7 +216,6 @@ module Ci
 
     scope :with_pipeline_source_type, ->(pipeline_source_type) { joins(:pipeline).where(pipeline: { source: pipeline_source_type }) }
     scope :created_after, ->(time) { where(arel_table[:created_at].gt(time)) }
-    scope :created_before, ->(time) { where(arel_table[:created_at].lt(time)) }
     scope :updated_after, ->(time) { where(arel_table[:updated_at].gt(time)) }
     scope :for_project_ids, ->(project_ids) { where(project_id: project_ids) }
 
@@ -1195,6 +1194,11 @@ module Ci
       build_source&.source || pipeline.source
     end
     strong_memoize_attr :source
+
+    # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
+    def to_partial_path
+      'jobs/job'
+    end
 
     def token
       return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?

@@ -29,6 +29,8 @@ class Note < ApplicationRecord
   include EachBatch
   include Spammable
 
+  ignore_column :attachment, remove_with: '18.1', remove_after: '2025-05-15'
+
   cache_markdown_field :note, pipeline: :note, issuable_reference_expansion_enabled: true
 
   redact_field :note
@@ -116,9 +118,6 @@ class Note < ApplicationRecord
   end
 
   validate :does_not_exceed_notes_limit?, on: :create, unless: [:system?, :importing?]
-
-  validates :position, :original_position, :change_position,
-    'notes/position_serialized_size': { max_bytesize: 100.kilobytes }
 
   # Scopes
   scope :for_commit_id, ->(commit_id) { where(noteable_type: "Commit", commit_id: commit_id) }

@@ -89,7 +89,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
       | `--model-identifier` | Model identifier. | - | `--model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1` |
       | `--api-key` | Model API key. | - | `--api-key=your-api-key` |
 
-     **Examples**:
+     **Examples:**
 
      For a `claude_3` model running on AWS Bedrock:
 
@@ -515,7 +515,7 @@ If a feature is not working or a feature button (for example, **`/troubleshoot`*
 
    {{< alert type="warning" >}}
 
-   **Do not use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1` in production**. Development environments should closely mirror production, with no hidden flags or internal-only workarounds.
+   **Do not use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1` in production.** Development environments should closely mirror production, with no hidden flags or internal-only workarounds.
 
    {{< /alert >}}
 
