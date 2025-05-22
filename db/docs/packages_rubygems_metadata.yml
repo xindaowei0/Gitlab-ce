@@ -8,6 +8,14 @@ description: Ruby gems metadata
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52639
 milestone: '13.9'
 gitlab_schema: gitlab_main_cell
-sharding_key:
-  project_id: projects
+desired_sharding_key:
+  project_id:
+    references: projects
+    backfill_via:
+      parent:
+        foreign_key: package_id
+        table: packages_packages
+        sharding_key: project_id
+        belongs_to: package
+desired_sharding_key_migration_job_name: BackfillPackagesRubygemsMetadataProjectId
 table_size: small

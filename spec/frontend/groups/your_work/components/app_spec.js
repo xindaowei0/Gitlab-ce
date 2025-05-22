@@ -1,4 +1,4 @@
-import { shallowMount } from '@vue/test-utils';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import YourWorkGroupsApp from '~/groups/your_work/components/app.vue';
 import {
   GROUP_DASHBOARD_TABS,
@@ -24,7 +24,7 @@ describe('YourWorkGroupsApp', () => {
   };
 
   const createComponent = () => {
-    wrapper = shallowMount(YourWorkGroupsApp, { propsData: defaultPropsData });
+    wrapper = shallowMountExtended(YourWorkGroupsApp, { propsData: defaultPropsData });
   };
 
   beforeEach(() => {

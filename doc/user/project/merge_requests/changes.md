@@ -267,9 +267,6 @@ If you spend a lot of time trying to understand code that others have created, o
 you struggle to understand code written in a language you are not familiar with,
 you can ask GitLab Duo to explain the code to you.
 
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://youtu.be/1izKaLmmaCA?si=O2HDokLLujRro_3O)
-<!-- Video published on 2023-11-18 -->
-
 Prerequisites:
 
 - You must belong to at least one group with the
@@ -288,7 +285,7 @@ To explain the code in a merge request:
 1. On the new tab, select the lines you want to have explained.
 1. On the left side, select the question mark ({{< icon name="question" >}}). You might have to scroll to the first line of your selection to view it.
 
-   ![explain code in a merge request](img/explain_code_v17_1.png)
+   ![explain code in a merge request](../repository/img/explain_code_v17_1.png)
 
 Duo Chat explains the code. It might take a moment for the explanation to be generated.
 

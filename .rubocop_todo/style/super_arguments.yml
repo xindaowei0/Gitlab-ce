@@ -68,6 +68,7 @@ Style/SuperArguments:
     - 'ee/app/finders/ee/group_projects_finder.rb'
     - 'ee/app/finders/ee/groups_finder.rb'
     - 'ee/app/finders/ee/issuables/label_filter.rb'
+    - 'ee/app/finders/ee/issues_finder.rb'
     - 'ee/app/finders/ee/merge_requests_finder.rb'
     - 'ee/app/finders/ee/namespaces/projects_finder.rb'
     - 'ee/app/finders/ee/projects_finder.rb'
@@ -173,4 +174,5 @@ Style/SuperArguments:
     - 'qa/qa/service/docker_run/smocker.rb'
     - 'spec/lib/gitlab/database/no_overrides_for_through_associations_spec.rb'
     - 'spec/support/shared_examples/graphql/sorted_paginated_query_shared_examples.rb'
+    - 'tooling/lib/tooling/crystalball/coverage_lines_strategy.rb'
     - 'tooling/lib/tooling/debug.rb'

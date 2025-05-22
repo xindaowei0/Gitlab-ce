@@ -3,7 +3,6 @@ stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Import and migrate groups and projects
-description: Repository migration, third-party repositories, and user contribution mapping.
 ---
 
 {{< details >}}
@@ -160,11 +159,6 @@ When the user accepts the reassignment:
 - In subsequent imports from the same source instance to the same top-level group or subgroup
   on the destination instance, contributions are mapped automatically to the user.
 
-[In GitLab 18.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/510673), if your top-level group
-has at least one [enterprise user](../../enterprise_user/_index.md), you can reassign contributions
-only to enterprise users in your organization in the UI or by using a CSV file.
-This feature is meant to prevent accidental reassignment to users outside your organization.
-
 {{< alert type="note" >}}
 
 User contribution mapping is not supported when you import projects to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
@@ -299,12 +293,6 @@ subgroup on the destination instance do not create placeholder users.
 Instead, contributions are mapped automatically to the user.
 
 #### Placeholder user deletion
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/473256) in GitLab 18.0.
-
-{{< /history >}}
 
 When you delete a top-level group that contains placeholder users, those placeholder users are
 automatically removed. However, placeholder users remain in the system if they are also associated

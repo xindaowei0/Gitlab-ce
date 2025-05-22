@@ -33,11 +33,7 @@ class Projects::JobsController < Projects::ApplicationController
 
   def show
     if @build.instance_of?(::Ci::Bridge)
-      if @build.downstream_pipeline&.project
-        redirect_to project_pipeline_path(@build.downstream_pipeline&.project, @build.downstream_pipeline&.id)
-      else
-        redirect_to project_pipeline_path(@build.project, @build.pipeline.id)
-      end
+      redirect_to project_pipeline_path(@build.downstream_pipeline.project, @build.downstream_pipeline.id)
     end
 
     respond_to do |format|
