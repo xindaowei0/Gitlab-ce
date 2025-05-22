@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Groups::ObservabilityController, feature_category: :observability do
   let(:group) { create(:group, :public) }
-  let(:user) { create(:user) }
+  let(:user) { create(:user, color_mode_id: Gitlab::ColorModes::APPLICATION_DARK) }
 
   before do
     group.add_maintainer(user)
@@ -25,9 +25,11 @@ RSpec.describe Groups::ObservabilityController, feature_category: :observability
     context 'when feature flag is enabled' do
       before do
         stub_feature_flags(observability_sass_features: group)
+        stub_env('O11Y_URL', 'https://o11y.gitlab.com')
+        allow(JSONWebToken::O11yToken).to receive(:generate_tokens).and_return({ 'testToken' => 'value' })
       end
 
-      context 'with incorrect permissons' do
+      context 'with incorrect permissions' do
         let(:user) { create(:user) }
 
         before do
@@ -44,14 +46,13 @@ RSpec.describe Groups::ObservabilityController, feature_category: :observability
         subject(:services_page) { get group_observability_path(group, 'services') }
 
         before do
-          stub_env('O11Y_URL', 'http://localhost:3301/')
+          stub_env('O11Y_URL', nil)
         end
 
-        it 'sets the o11y url' do
+        it 'returns 404' do
           services_page
-          expect(response).to render_template(:show)
-          expect(assigns(:path)).to eq('services')
-          expect(assigns(:o11y_url)).to eq('http://localhost:3301/')
+
+          expect(response).to have_gitlab_http_status(:not_found)
         end
       end
 
@@ -64,7 +65,40 @@ RSpec.describe Groups::ObservabilityController, feature_category: :observability
               observability_page
 
               expect(response).to have_gitlab_http_status(:ok)
-              expect(assigns(:path)).to eq(path)
+              expect(assigns(:data)).to be_a(Groups::ObservabilityController::ObservabilityData)
+              expect(assigns(:data).path).to eq(path)
+              expect(assigns(:data).o11y_url).to eq('https://o11y.gitlab.com')
+              expect(assigns(:data).title).to eq('Observability')
+              expect(assigns(:data).auth_tokens).to eq({ 'testToken' => 'value' })
+              expect(assigns(:data).color_mode).to eq(Gitlab::ColorModes::APPLICATION_DARK)
+            end
+
+            it 'transforms auth token keys to snake case' do
+              observability_page
+
+              expect(assigns(:data).to_h[:auth_tokens]).to eq({ 'test_token' => 'value' })
+            end
+
+            context 'with color mode' do
+              context 'when user has dark mode' do
+                let(:user) { create(:user, color_mode_id: Gitlab::ColorModes::APPLICATION_DARK) }
+
+                it 'sets color mode to dark' do
+                  observability_page
+
+                  expect(assigns(:data).color_mode).to eq(Gitlab::ColorModes::APPLICATION_DARK)
+                end
+              end
+
+              context 'when user has light mode' do
+                let(:user) { create(:user, color_mode_id: Gitlab::ColorModes::APPLICATION_DEFAULT) }
+
+                it 'sets color mode to light' do
+                  observability_page
+
+                  expect(assigns(:data).color_mode).to eq(Gitlab::ColorModes::APPLICATION_DEFAULT)
+                end
+              end
             end
           end
         end

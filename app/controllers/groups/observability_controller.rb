@@ -2,6 +2,12 @@
 
 module Groups
   class ObservabilityController < Groups::ApplicationController
+    ObservabilityData = Data.define(:o11y_url, :path, :auth_tokens, :title, :color_mode) do
+      def to_h
+        super.merge({ auth_tokens: auth_tokens.transform_keys { |key| key.to_s.underscore } })
+      end
+    end
+
     before_action :authenticate_user!
     before_action :authorize_read_observability!
 
@@ -23,11 +29,16 @@ module Groups
     ].freeze
 
     def show
-      @o11y_url = ENV['O11Y_URL']
+      path = permitted_params[:id]
+      return render_404 unless VALID_PATHS.include?(path) && ENV['O11Y_URL'].present?
 
-      @path = permitted_params[:id]
-
-      return render_404 unless VALID_PATHS.include?(@path)
+      @data = ObservabilityData.new(
+        o11y_url: ENV['O11Y_URL'],
+        path: path,
+        auth_tokens: JSONWebToken::O11yToken.generate_tokens,
+        title: "Observability",
+        color_mode: current_user.color_mode_id || Gitlab::ColorModes::APPLICATION_DEFAULT
+      )
 
       render
     end

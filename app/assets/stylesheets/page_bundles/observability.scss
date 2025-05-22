@@ -1,0 +1,19 @@
+@import 'mixins_and_variables_and_functions';
+
+.observability-container {
+  height: $calc-application-viewport-height;
+  min-height: 600px;
+}
+
+.is-loading {
+  display: none;
+}
+
+.o11y-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 16px;
+  color: var(--gray-700, #525252);
+}
