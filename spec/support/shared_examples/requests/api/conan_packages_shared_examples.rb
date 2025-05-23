@@ -312,16 +312,16 @@ RSpec.shared_examples 'handling validation error for package' do
   end
 end
 
-RSpec.shared_examples 'handling empty values for username and channel' do |success_status: :ok|
+RSpec.shared_examples 'handling empty values for username and channel' do
   using RSpec::Parameterized::TableSyntax
 
   let(:recipe_path) { "#{package.name}/#{package.version}/#{package_username}/#{channel}" }
 
   where(:username, :channel, :status) do
-    'username' | 'channel' | success_status
+    'username' | 'channel' | :ok
     'username' | '_'       | :bad_request
     '_'        | 'channel' | :bad_request_or_not_found
-    '_'        | '_'       | :success_status_or_not_found
+    '_'        | '_'       | :ok_or_not_found
   end
 
   with_them do
@@ -341,15 +341,15 @@ RSpec.shared_examples 'handling empty values for username and channel' do |succe
       project_level = example.full_description.include?('api/v4/projects')
 
       expected_status = case status
-                        when :success_status_or_not_found
-                          project_level ? success_status : :not_found
+                        when :ok_or_not_found
+                          project_level ? :ok : :not_found
                         when :bad_request_or_not_found
                           project_level ? :bad_request : :not_found
                         else
                           status
                         end
 
-      if expected_status == success_status
+      if expected_status == :ok
         package.conan_metadatum.update!(package_username: package_username, package_channel: channel)
       end
 
@@ -1234,7 +1234,7 @@ RSpec.shared_examples 'packages feature check' do
   it_behaves_like 'returning response status', :not_found
 end
 
-RSpec.shared_examples 'GET package references metadata endpoint' do |with_recipe_revision: false|
+RSpec.shared_examples 'GET package references metadata endpoint' do
   subject(:request) { get api(url), headers: headers }
 
   let_it_be(:reference1) { package.conan_package_references.first }
@@ -1294,32 +1294,6 @@ RSpec.shared_examples 'GET package references metadata endpoint' do |with_recipe
         subject
 
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-  end
-
-  if with_recipe_revision
-    context 'when recipe revision does not exist' do
-      let(:recipe_revision) { OpenSSL::Digest.hexdigest('MD5', 'nonexistent-revision') }
-
-      it_behaves_like 'returning response status with message', status: :not_found,
-        message: '404 Revision Not Found'
-    end
-
-    context 'with different recipe revisions' do
-      let_it_be(:recipe_revision2) { create(:conan_recipe_revision, package: package) }
-      let_it_be(:reference2) do
-        create(:conan_package_reference, package: package, info: { 'settings' => { 'os' => 'Linux' } },
-          recipe_revision: recipe_revision2)
-      end
-
-      it 'returns only the package references for the requested recipe revision' do
-        request
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to include(
-          reference1.reference => reference1.info
-        )
       end
     end
   end

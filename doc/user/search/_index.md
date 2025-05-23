@@ -3,7 +3,6 @@ stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Searching in GitLab
-description: Basic, advanced, exact, search scope, and commit SHA search.
 ---
 
 {{< details >}}
@@ -20,9 +19,9 @@ Choose from three types of search to match your needs: **basic search**,
 
 For code search, GitLab uses these types in this order:
 
-- **Exact code search**: where you can use exact match and regular expression modes.
-- **Advanced search**: when exact code search is not available.
-- **Basic search**: when exact code search and advanced search are not available
+- **Exact code search:** where you can use exact match and regular expression modes.
+- **Advanced search:** when exact code search is not available.
+- **Basic search:** when exact code search and advanced search are not available
   or when you search against a non-default branch.
   This type does not support group or global search.
 

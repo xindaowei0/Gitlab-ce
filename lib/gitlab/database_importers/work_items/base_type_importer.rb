@@ -60,8 +60,7 @@ module Gitlab
             :start_and_due_date,
             :time_tracking,
             :vulnerabilities,
-            [:weight, { editable: true, rollup: false }],
-            :status
+            [:weight, { editable: true, rollup: false }]
           ],
           incident: [
             :assignees,

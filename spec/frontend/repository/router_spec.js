@@ -61,17 +61,17 @@ describe('Repository router spec', () => {
     const branch = 'main';
 
     it.each`
-      path                         | expectedPathParam
-      ${'/'}                       | ${''}
-      ${'/tree/main'}              | ${''}
+      path                         | expectedPath
+      ${'/'}                       | ${'/'}
+      ${'/tree/main'}              | ${'/'}
       ${'/-/tree/main/app/assets'} | ${'app/assets'}
       ${'/-/blob/main/file.md'}    | ${'file.md'}
-    `('sets title with correct parameters for $path', async ({ path, expectedPathParam }) => {
+    `('sets title with correct parameters for $path', async ({ path, expectedPath }) => {
       const router = createRouter(projectPath, branch, projectName);
 
       await router.push(path);
 
-      expect(setTitle).toHaveBeenCalledWith(expectedPathParam, branch, projectName);
+      expect(setTitle).toHaveBeenCalledWith(expectedPath, branch, projectName);
     });
   });
 });
