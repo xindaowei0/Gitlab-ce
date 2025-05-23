@@ -47,8 +47,12 @@
 
       - if git_import_enabled?
         %div
-          = render Pajamas::ButtonComponent.new(icon: 'link', button_options: { class: 'js-toggle-button js-import-git-toggle-button js-import-project-btn', data: { platform: 'repo_url', toggle_open_class: 'active', **tracking_attrs_data('import_project', 'click_button', 'repo_url') } }) do
-            = _('Repository by URL')
+          - if Feature.enabled?(:import_by_url_new_page, current_user)
+            = render Pajamas::ButtonComponent.new(href: new_import_url_path(namespace_id: namespace_id), icon: 'link', button_options: { class: ' js-import-project-btn', data: { platform: 'repo_url', **tracking_attrs_data('import_project', 'click_button', 'repo_url') } }) do
+              = _('Repository by URL')
+          - else
+            = render Pajamas::ButtonComponent.new(icon: 'link', button_options: { class: 'js-toggle-button js-import-git-toggle-button js-import-project-btn', data: { platform: 'repo_url', toggle_open_class: 'active', **tracking_attrs_data('import_project', 'click_button', 'repo_url') } }) do
+              = _('Repository by URL')
 
       - if manifest_import_enabled?
         %div
