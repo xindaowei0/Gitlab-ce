@@ -67,7 +67,6 @@ module UserSettings
         :username,
         :validation_password,
         :website_url,
-        :github,
         { status: [:emoji, :message, :availability, :clear_status_after] }
       ]
     end

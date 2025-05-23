@@ -142,35 +142,6 @@ Do not add an `H1` heading in Markdown, as there can be only one per page.
 - If you use code in topic titles, ensure the code is in backticks.
 - Do not use bold text in topic titles.
 
-### Description lists in Markdown
-
-To define terms, use [description lists](../../../user/markdown.md#description-lists).
-
-```markdown
-Term 1
-: Definition of Term 1
-
-Term 2
-: Definition of Term 2
-```
-
-These lists render like this:
-
-Term 1
-: Definition of Term 1
-
-Term 2
-: Definition of Term 2
-
-You can also use description lists to differentiate between options.
-For example:
-
-On GitLab Self-Managed
-: This feature works this way.
-
-On GitLab.com
-: This feature works this way.
-
 ### Shortcodes
 
 [Shortcodes](https://gohugo.io/content-management/shortcodes/) are snippets of template code that we can include in our Markdown content to display non-standard elements on a page, such as alert boxes or tabs.
@@ -187,7 +158,6 @@ GitLab documentation uses the following shortcodes:
 - [Version history](availability_details.md#history)
 - [Icons](#gitlab-svg-icons)
 - [Tabs](#tabs)
-- [Cards](#cards)
 
 ## Language
 
@@ -353,17 +323,17 @@ documentation even if the probability of a token being exploited is low.
 
 Use these fake tokens as examples:
 
-| Token type            | Token value |
-|:----------------------|:------------|
-| Personal access token | `<your_access_token>` |
+| Token type            | Token value                                                        |
+|:----------------------|:-------------------------------------------------------------------|
+| Personal access token | `<your_access_token>`                                             |
 | Application ID        | `2fcb195768c39e9a94cec2c2e32c59c0aad7a3365c10892e8116b5d83d4096b6` |
 | Application secret    | `04f294d1eaca42b8692017b426d53bbc8fe75f827734f0260710b83a556082df` |
-| CI/CD variable        | `Li8j-mLUVA3eZYjPfd_H` |
-| Project runner token  | `yrnZW46BrtBFqM7xDzE7dddd` |
-| Instance runner token | `6Vk7ZsosqQyfreAxXTZr` |
-| Trigger token         | `be20d8dcc028677c931e04f3871a9b` |
-| Webhook secret token  | `6XhDroRcYPM5by_h-HLY` |
-| Health check token    | `Tu7BgjR9qeZTEyRzGG2P` |
+| CI/CD variable        | `Li8j-mLUVA3eZYjPfd_H`                                             |
+| Project runner token  | `yrnZW46BrtBFqM7xDzE7dddd`                                         |
+| Instance runner token | `6Vk7ZsosqQyfreAxXTZr`                                             |
+| Trigger token         | `be20d8dcc028677c931e04f3871a9b`                                   |
+| Webhook secret token  | `6XhDroRcYPM5by_h-HLY`                                             |
+| Health check token    | `Tu7BgjR9qeZTEyRzGG2P`                                             |
 
 ### Contractions
 
@@ -375,12 +345,12 @@ Some contractions, however, should be avoided:
 
 <!-- vale gitlab_base.Possessive = NO -->
 
-| Do not use a contraction      | Example                                   | Use instead |
-|-------------------------------|-------------------------------------------|-------------|
-| With a proper noun and a verb | **Terraform's** a helpful tool.           | **Terraform** is a helpful tool. |
-| To emphasize a negative       | **Don't** install X with Y.               | **Do not** install X with Y. |
-| In reference documentation    | **Don't** set a limit.                    | **Do not** set a limit. |
-| In error messages             | Requests to localhost **aren't** allowed. | Requests to localhost **are not** allowed. |
+| Do not use a contraction      | Example                                          | Use instead                                                      |
+|-------------------------------|--------------------------------------------------|------------------------------------------------------------------|
+| With a proper noun and a verb | **Terraform's** a helpful tool.                  | **Terraform** is a helpful tool.                                  |
+| To emphasize a negative       | **Don't** install X with Y.                      | **Do not** install X with Y.                                     |
+| In reference documentation    | **Don't** set a limit.                           | **Do not** set a limit.                                          |
+| In error messages             | Requests to localhost **aren't** allowed.        | Requests to localhost **are not** allowed.                       |
 
 <!-- vale gitlab_base.Possessive = YES -->
 
@@ -409,9 +379,9 @@ These constructions are more casual than the alternatives:
 
 If you use an acronym, spell it out on first use on a page. You do not need to spell it out more than once on a page.
 
-- **Titles**: Try to avoid acronyms in topic titles, especially if the acronym is not widely used.
-- **Plurals**: Try not to make acronyms plural. For example, use `YAML files`, not `YAMLs`. If you must make an acronym plural, do not use an apostrophe. For example, use `APIs`, not `API's`.
-- **Possessives**: Use caution when making an acronym possessive. If possible,
+- **Titles:** Try to avoid acronyms in topic titles, especially if the acronym is not widely used.
+- **Plurals:** Try not to make acronyms plural. For example, use `YAML files`, not `YAMLs`. If you must make an acronym plural, do not use an apostrophe. For example, use `APIs`, not `API's`.
+- **Possessives:** Use caution when making an acronym possessive. If possible,
   write the sentence to avoid making the acronym possessive. If you must make the
   acronym possessive, consider spelling out the words.
 
@@ -774,10 +744,6 @@ To make tables easier to maintain:
   | Setting 3 | `0`     | Another short description. |
   ```
 
-Always align the delimiter (second) row of the table with the header (first) row.
-Avoid using shortened delimiter rows like `|-|-|-|` or `|--|--|`.
-If a large table does not auto-format well, you should still align the delimiter row with the header row.
-
 ### Editor extensions for table formatting
 
 To ensure consistent table formatting across all Markdown files, consider formatting your tables
@@ -808,8 +774,7 @@ plugin, but it does not have a **Follow header row length** setting.
 
 ### Updates to existing tables
 
-When you add or edit rows in an existing table, some rows might not be aligned anymore.
-You do not need to realign the entire table if only changing a few rows.
+When you add or edit rows in an existing table, the cells in the new rows might be wider.
 If you realign the columns to account for the width, the diff becomes difficult to read,
 because the entire table shows as modified.
 
@@ -827,9 +792,9 @@ When creating tables of lists of features (such the features
 available to each role on the [Permissions](../../../user/permissions.md#project-members-permissions)
 page), use these phrases:
 
-| Option | Markdown                                          | Displayed result |
-|--------|---------------------------------------------------|------------------|
-| No     | `{{</* icon name="dash-circle" */>}} No`          | {{< icon name="dash-circle" >}} No |
+| Option | Markdown                 | Displayed result       |
+|--------|--------------------------|------------------------|
+| No     | `{{</* icon name="dash-circle" */>}} No` | {{< icon name="dash-circle" >}} No |
 | Yes    | `{{</* icon name="check-circle-filled" */>}} Yes` | {{< icon name="check-circle-filled" >}} Yes |
 
 Do not use these SVG icons in API documentation.
@@ -851,20 +816,20 @@ Put the tag at the end of the sentence. Leave one space between the sentence and
 For example:
 
 ```markdown
-| App name | Description |
-|:---------|:------------|
+| App name | Description                    |
+|:---------|:-------------------------------|
 | App A    | Description text. <sup>1</sup> |
 | App B    | Description text. <sup>2</sup> |
 ```
 
 When you add a footnote, do not re-sort the existing tags in the table.
 
-For the footnotes below the table, use `**Footnotes**:` followed by an ordered list.
+For the footnotes below the table, use `**Footnotes:**` followed by an ordered list.
 
 For example:
 
 ```markdown
-**Footnotes**:
+**Footnotes:**
 
 1. This is the first footnote.
 1. This is the second footnote.
@@ -872,12 +837,12 @@ For example:
 
 The table and footnotes would render as follows:
 
-| App name | Description |
-|:---------|:------------|
+| App name | Description                    |
+|:---------|:-------------------------------|
 | App A    | Description text. <sup>1</sup> |
 | App B    | Description text. <sup>2</sup> |
 
-**Footnotes**:
+**Footnotes:**
 
 1. This is the first footnote.
 1. This is the second footnote.
@@ -889,7 +854,7 @@ use consecutive numbers for the list items.
 If you use consecutive numbers, you must disable Markdown rule `029`:
 
 ```markdown
-**Footnotes**:
+**Footnotes:**
 
 <!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
 <!-- markdownlint-disable MD029 -->
@@ -1046,11 +1011,6 @@ Sometimes links are required. They might clarify troubleshooting steps or help p
 Sometimes they are more precise and will be maintained more actively.
 
 For each external link you add, weigh the customer benefit with the maintenance difficulties.
-
-### Links to handbook
-
-Limit links to the handbook. Some links are unavoidable, like licensing terms, data usage and access policies,
-testing agreements, and terms and conditions.
 
 ### Confidential or restricted access links
 
@@ -1527,15 +1487,15 @@ GUI diagramming tools can help authors overcome Mermaid's complexity and layout 
 the preferred GUI tool because, when using the editor, both the diagram and its definition are
 stored in the SVG file, so it can be easily edited. Draw.io is also integrated with the GitLab wiki.
 
-| Feature                                   | Mermaid                                                                 | Draw.io |
-|-------------------------------------------|-------------------------------------------------------------------------|---------|
-| **Editor required**                       | Text editor                                                             | Draw.io editor |
-| **WYSIWYG editing**                       | {{< icon name="dash-circle" >}} No                                      | {{< icon name="check-circle-filled" >}} Yes |
-| **Text content findable by `grep`**       | {{< icon name="check-circle-filled" >}} Yes                             | {{< icon name="dash-circle" >}} No |
-| **Appearance controlled by**              | Web site's CSS                                                          | Diagram's author |
-| **File format**                           | SVG                                                                     | SVG     |
+| Feature| Mermaid | Draw.io |
+|--------|---------|---------|
+| **Editor required** | Text editor | Draw.io editor |
+| **WYSIWYG editing** | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
+| **Text content findable by `grep`** | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| **Appearance controlled by** | Web site's CSS | Diagram's author |
+| **File format** | SVG | SVG |
 | **VS Code integration (with extensions)** | {{< icon name="check-circle-filled" >}} Yes (Preview and local editing) | {{< icon name="check-circle-filled" >}} Yes (Preview and local editing) |
-| **Generated dynamically**                 | {{< icon name="check-circle-filled" >}} Yes                             | {{< icon name="dash-circle" >}} No |
+| **Generated dynamically** | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
 
 #### Guidelines
 
@@ -1977,27 +1937,6 @@ For more information, see [issue 225](https://gitlab.com/gitlab-org/technical-wr
 
 See [Pajamas](https://design.gitlab.com/components/tabs/#guidelines) for more
 details on tabs.
-
-## Cards
-
-Use cards to create landing pages with links to sub-pages.
-
-To create a set of cards, follow this example:
-
-```markdown
-{{</* cards */>}}
-
-- [The first page](first_page.md)
-- [Another page](another/page.md)
-- [One more page](one_more.md)
-
-{{</* /cards */>}}
-```
-
-Cards render only on the GitLab documentation site (`https://docs.gitlab.com`).
-In the GitLab product help, a set of cards appears as an unordered list of links.
-
-Card descriptions are populated from the `description` metadata on the Markdown page headers.
 
 ## Plagiarism
 

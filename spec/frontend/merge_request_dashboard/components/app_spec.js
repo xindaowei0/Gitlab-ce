@@ -219,17 +219,12 @@ describe('Merge requests app component', () => {
                 },
               ],
             },
-            author: { id: 'gid://gitlab/User/1' },
             reviewers: { nodes: [] },
           },
         },
       });
 
       expect(eventHub.$emit).toHaveBeenCalledWith('refetch.mergeRequests', 'assignedMergeRequests');
-      expect(eventHub.$emit).toHaveBeenCalledWith(
-        'refetch.mergeRequests',
-        'authorOrAssigneeMergeRequests',
-      );
     });
 
     it('emits refetch.mergeRequests with assignedMergeRequests when current user is a reviewer', async () => {
@@ -248,7 +243,6 @@ describe('Merge requests app component', () => {
                 },
               ],
             },
-            author: { id: 'gid://gitlab/User/1' },
             assignees: { nodes: [] },
           },
         },
@@ -274,7 +268,7 @@ describe('Merge requests app component', () => {
       createComponent(null, { listTypeToggleEnabled: true });
       await waitForPromises();
       expect(findFeedbackLink().attributes('href')).toBe(
-        'https://gitlab.com/gitlab-org/gitlab/-/issues/542823',
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/533850',
       );
     });
   });

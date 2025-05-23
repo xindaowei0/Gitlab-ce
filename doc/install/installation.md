@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Self-compiled installation
 ---
@@ -79,14 +79,16 @@ The following directories are created as you go through the installation steps:
 - `/home/git/repositories` - Bare repositories for all projects organized by
   namespace. This directory is where the Git repositories which are pushed/pulled are
   maintained for all projects. **This area contains critical data for projects.
-  [Keep a backup](../administration/backup_restore/_index.md)**.
+  [Keep a backup](../administration/backup_restore/_index.md).**
 
 The default locations for repositories can be configured in `config/gitlab.yml`
 of GitLab and `config.yml` of GitLab Shell.
 
 It is not necessary to create these directories manually now, and doing so can cause errors later in the installation.
 
-## Installation workflow
+For a more in-depth overview, see the GitLab architecture in the development documentation.
+
+## Overview
 
 The GitLab installation consists of setting up the following components:
 
@@ -834,7 +836,7 @@ For example, if you're running Redis and PostgreSQL on the same machine as GitLa
   After=redis-server.service postgresql.service
   ```
 
-`systemctl edit` installs drop-in configuration files at `/etc/systemd/system/<name of the unit>.d/override.conf`, so your local configuration is not overwritten when updating the unit files later. To split up your drop-in configuration files, you can add the previous snippets to `.conf` files under `/etc/systemd/system/<name of the unit>.d/`.
+`systemctl edit` installs drop-in configuration files at `/etc/systemd/system/<name of the unit>.d/override.conf`, so your local configuration is not overwritten when updating the unit files later. To split up your drop-in configuration files, you can add the above snippets to `.conf` files under `/etc/systemd/system/<name of the unit>.d/`.
 
 If you manually made changes to the unit files or added drop-in configuration files (without using `systemctl edit`), run the following command for them to take effect:
 
@@ -1224,7 +1226,7 @@ bundle check | grep google-protobuf
 ```
 
 Below, `3.2.0` is used as an example. Replace it with the version number
-you found prevously:
+you found above:
 
 ```shell
 cd /home/git/gitlab

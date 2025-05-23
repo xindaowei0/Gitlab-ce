@@ -681,14 +681,6 @@ class Group < Namespace
     return false unless user
 
     all_owners = member_owners_excluding_project_bots
-    last_owner_in_list?(user, all_owners)
-  end
-
-  # This is used in BillableMember Entity to
-  # avoid multiple "member_owners_excluding_project_bots" calls
-  # for each billable members
-  def last_owner_in_list?(user, all_owners)
-    return false unless user
 
     all_owners.size == 1 && all_owners.first.user_id == user.id
   end
@@ -1068,17 +1060,9 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
 
-  def work_item_epic_milestones_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_epic_milestones, type: :beta)
-  end
-
   def work_item_status_feature_available?
     feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :wip) &&
       licensed_feature_available?(:work_item_status)
-  end
-
-  def work_item_status_transitions_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_transitions, type: :wip)
   end
 
   def continue_indented_text_feature_flag_enabled?
@@ -1198,10 +1182,6 @@ class Group < Namespace
 
   def cluster_agents
     ::Clusters::Agent.for_projects(all_projects)
-  end
-
-  def active?
-    self_and_ancestors.inactive.none?
   end
 
   def pending_delete?
