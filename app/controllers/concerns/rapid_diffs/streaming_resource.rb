@@ -61,13 +61,13 @@ module RapidDiffs
     def stream_diff_files(options, view_context)
       return unless resource
 
-      diffs = resource.diffs_for_streaming(options)
-
-      if params.permit(:offset)[:offset].blank? && diffs.diff_files.empty?
+      if params.permit(:offset)[:offset].blank? && resource.first_diffs_slice(1, options).empty?
         empty_state_component = ::RapidDiffs::EmptyStateComponent.new
         response.stream.write empty_state_component.render_in(view_context)
         return
       end
+
+      diffs = resource.diffs_for_streaming(options)
 
       # NOTE: This is a temporary flag to test out the new diff_blobs
       if !!ActiveModel::Type::Boolean.new.cast(params.permit(:diff_blobs)[:diff_blobs])

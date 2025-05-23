@@ -220,4 +220,14 @@ RSpec.describe Compare, feature_category: :source_code_management do
       let(:resource) { compare }
     end
   end
+
+  describe '#first_diffs_slice' do
+    let(:limit) { 5 }
+
+    subject(:first_diffs_slice) { compare.first_diffs_slice(limit) }
+
+    it 'returns limited diffs' do
+      expect(first_diffs_slice.count).to eq(limit)
+    end
+  end
 end

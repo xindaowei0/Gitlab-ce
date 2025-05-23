@@ -118,4 +118,10 @@ class Compare
     end
     paths.to_a
   end
+
+  def first_diffs_slice(limit, diff_options = {})
+    diff_options[:max_files] = limit
+
+    diffs(diff_options).diff_files
+  end
 end
