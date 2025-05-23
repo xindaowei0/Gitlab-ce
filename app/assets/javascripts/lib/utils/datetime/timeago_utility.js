@@ -1,4 +1,5 @@
 import * as timeago from 'timeago.js';
+import { diffSec } from 'timeago.js/lib/utils/date';
 import { newDate } from '~/lib/utils/datetime/date_calculation_utility';
 import { DEFAULT_DATE_TIME_FORMAT, localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import { languageCode, getPluralFormIndex, s__, n__ } from '~/locale';
@@ -149,10 +150,24 @@ timeago.register(timeagoLanguageCode, memoizedLocale());
 timeago.register(`${timeagoLanguageCode}-remaining`, memoizedLocaleRemaining());
 timeago.register(`${timeagoLanguageCode}-duration`, memoizedLocaleDuration());
 
+const oneYearInSeconds = 60 * 60 * 24 * 365;
+
+const relativeTimeFormatter = {
+  format: (date, locale, opts) => {
+    const diffInSeconds = diffSec(date, opts && opts.relativeDate);
+
+    if (Math.abs(diffInSeconds) > oneYearInSeconds) {
+      return localeDateFormat[DEFAULT_DATE_TIME_FORMAT].format(date);
+    }
+
+    return timeago.format(date, locale, opts);
+  },
+};
+
 export const getTimeago = (formatName) =>
   window.gon?.time_display_relative === false
     ? localeDateFormat[formatName] ?? localeDateFormat[DEFAULT_DATE_TIME_FORMAT]
-    : timeago;
+    : relativeTimeFormatter;
 
 /**
  * For the given elements, sets a tooltip with a formatted date.
