@@ -40,6 +40,19 @@ RSpec.describe Packages::Composer::Package, type: :model, feature_category: :pac
     describe '#version' do
       it_behaves_like 'validating version to be SemVer compliant for', :composer_package
     end
+
+    describe '#name' do
+      subject { build(:composer_package) }
+
+      it 'allows accepted values' do
+        is_expected.to allow_values('MyPackage', 'My.Package.Mvc', '@My/Package.Name', '1.0.0', 'my.package/name.1.0.0',
+          'my-test-package@0.6.4', 'my.app-11.07.2018', 'my/domain/com/my-app').for(:name)
+      end
+
+      it 'does not allow unaccepted values' do
+        is_expected.not_to allow_values('@@scope/../../package', 'my(dom$$$ain)com.my-app').for(:name)
+      end
+    end
   end
 
   describe '.with_composer_target' do

@@ -74,6 +74,19 @@ RSpec.describe Packages::Pypi::Package, type: :model, feature_category: :package
       it { is_expected.not_to allow_value('../../../../../1.2.3').for(:version) }
       it { is_expected.not_to allow_value('%2e%2e%2f1.2.3').for(:version) }
     end
+
+    describe '#name' do
+      subject { build(:pypi_package) }
+
+      it 'allows accepted values' do
+        is_expected.to allow_values('MyPackage', 'My.Package.Mvc', '@My/Package.Name', '1.0.0', 'my.package/name.1.0.0',
+          'my-test-package@0.6.4', 'my.app-11.07.2018', 'my/domain/com/my-app').for(:name)
+      end
+
+      it 'does not allow unaccepted values' do
+        is_expected.not_to allow_values('@@scope/../../package', 'my(dom$$$ain)com.my-app').for(:name)
+      end
+    end
   end
 
   describe '.with_normalized_pypi_name' do

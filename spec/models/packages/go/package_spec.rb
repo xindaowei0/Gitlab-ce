@@ -26,6 +26,19 @@ RSpec.describe Packages::Go::Package, type: :model, feature_category: :package_r
         it { is_expected.not_to allow_value(version).for(:version) }
       end
     end
+
+    describe '#name' do
+      subject { build(:golang_package) }
+
+      it 'allows accepted values' do
+        is_expected.to allow_values('MyPackage', 'My.Package.Mvc', '@My/Package.Name', '1.0.0', 'my.package/name.1.0.0',
+          'my-test-package@0.6.4', 'my.app-11.07.2018', 'my/domain/com/my-app').for(:name)
+      end
+
+      it 'does not allow unaccepted values' do
+        is_expected.not_to allow_values('@@scope/../../package', 'my(dom$$$ain)com.my-app').for(:name)
+      end
+    end
   end
 
   describe '.installable' do
