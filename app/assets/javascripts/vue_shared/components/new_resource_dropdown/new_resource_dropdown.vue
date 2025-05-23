@@ -1,11 +1,5 @@
 <script>
-import {
-  GlDropdown,
-  GlDropdownItem,
-  GlDropdownText,
-  GlLoadingIcon,
-  GlSearchBoxByType,
-} from '@gitlab/ui';
+import { GlButton, GlButtonGroup, GlCollapsibleListbox } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { DASH_SCOPE, joinPaths } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
@@ -20,11 +14,9 @@ export default {
     toggleButtonLabel: __('Toggle project select'),
   },
   components: {
-    GlDropdown,
-    GlDropdownItem,
-    GlDropdownText,
-    GlLoadingIcon,
-    GlSearchBoxByType,
+    GlButton,
+    GlButtonGroup,
+    GlCollapsibleListbox,
     LocalStorageSync,
   },
   props: {
@@ -91,6 +83,13 @@ export default {
     },
   },
   computed: {
+    mappedProjects() {
+      return this.projects.map((project) => ({
+        value: project.nameWithNamespace,
+        text: project.nameWithNamespace || project.name,
+        webUrl: project.webUrl,
+      }));
+    },
     localStorageKey() {
       return `group-${this.groupId}-new-${this.resourceType}-recent-project`;
     },
@@ -116,9 +115,6 @@ export default {
     hasSelectedProject() {
       return this.selectedProject.webUrl;
     },
-    showNoSearchResultsText() {
-      return !this.projects.length && this.search;
-    },
     selectedProjectForLocalStorage() {
       const { webUrl, name } = this.selectedProject;
 
@@ -128,17 +124,18 @@ export default {
   methods: {
     handleDropdownClick() {
       if (!this.dropdownHref) {
-        this.$refs.dropdown.show();
+        this.$refs.dropdown.open();
       }
     },
     handleDropdownShown() {
       if (this.shouldSkipQuery) {
         this.shouldSkipQuery = false;
       }
-      this.$refs.search.focusInput();
     },
     selectProject(project) {
-      this.selectedProject = project;
+      const selectedProject = this.mappedProjects.find((p) => p.value === project);
+
+      this.selectedProject = { webUrl: selectedProject.webUrl, name: selectedProject.value };
     },
     initFromLocalStorage(storedProject) {
       // Historically, the selected project was saved with the URL as the `url` property, so we are
@@ -168,34 +165,31 @@ export default {
     :value="selectedProjectForLocalStorage"
     @input="initFromLocalStorage"
   >
-    <gl-dropdown
-      ref="dropdown"
-      right
-      split
-      :split-href="dropdownHref"
-      :text="dropdownText"
-      :toggle-text="$options.i18n.toggleButtonLabel"
-      variant="confirm"
-      data-testid="new-resource-dropdown"
-      class="!gl-flex !gl-w-auto"
-      toggle-class="!gl-m-0 !gl-w-auto !gl-grow-0"
-      @click="handleDropdownClick"
-      @shown="handleDropdownShown"
-    >
-      <gl-search-box-by-type ref="search" v-model.trim="search" />
-      <gl-loading-icon v-if="$apollo.queries.projects.loading" />
-      <template v-else>
-        <gl-dropdown-item
-          v-for="project of projects"
-          :key="project.id"
-          @click="selectProject(project)"
-        >
-          {{ project.nameWithNamespace || project.name }}
-        </gl-dropdown-item>
-        <gl-dropdown-text v-if="showNoSearchResultsText">
-          {{ $options.i18n.noMatchesFound }}
-        </gl-dropdown-text>
-      </template>
-    </gl-dropdown>
+    <gl-button-group>
+      <gl-button variant="confirm" :href="dropdownHref" @click="handleDropdownClick">
+        {{ dropdownText }}
+      </gl-button>
+      <gl-collapsible-listbox
+        ref="dropdown"
+        :selected="selectedProject.name"
+        :items="mappedProjects"
+        :searching="$apollo.queries.projects.loading"
+        searchable
+        variant="confirm"
+        :no-results-text="$options.i18n.noMatchesFound"
+        @shown="handleDropdownShown"
+        @search="(searchTerm) => (search = searchTerm)"
+        @select="selectProject"
+      >
+        <template #toggle>
+          <gl-button
+            variant="confirm"
+            class="!gl-rounded-bl-none !gl-rounded-tl-none"
+            icon="chevron-down"
+            :aria-label="$options.i18n.toggleButtonLabel"
+          />
+        </template>
+      </gl-collapsible-listbox>
+    </gl-button-group>
   </local-storage-sync>
 </template>
