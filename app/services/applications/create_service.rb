@@ -19,8 +19,14 @@ module Applications
         return @application
       end
 
+      @application.ropc_enabled = false if disable_ropc?
       @application.save
       @application
+    end
+
+    ## Overridden in EE
+    def disable_ropc?
+      false
     end
   end
 end

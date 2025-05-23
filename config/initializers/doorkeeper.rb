@@ -32,6 +32,15 @@ Doorkeeper.configure do
     Gitlab::Auth.find_with_user_password(params[:username], params[:password], increment_failed_attempts: true)
   end
 
+  # rubocop:disable Gitlab/FeatureFlagWithoutActor -- Must be instance-level
+  allow_grant_flow_for_client do |grant_flow, client|
+    next true unless grant_flow == 'password' && ::Gitlab::Saas.feature_available?(:disable_ropc_for_new_applications)
+    next true unless Feature.enabled?(:disable_ropc_for_new_applications)
+
+    client.ropc_enabled?
+  end
+  # rubocop:enable Gitlab/FeatureFlagWithoutActor
+
   # If you want to restrict access to the web interface for adding oauth authorized applications, you need to declare the block below.
   # admin_authenticator do
   #   # Put your admin authentication logic here.
