@@ -49,10 +49,9 @@ Prerequisites:
 
   {{< /alert >}}
 
-- A SSH key with the usage type of either **Authentication & Signing** or **Signing**.
-  The SSH key must be one of these types:
-  - [ED25519](../../../ssh.md#ed25519-ssh-keys) (recommended)
-  - [RSA](../../../ssh.md#rsa-ssh-keys)
+- An SSH key with the usage type of either **Authentication & Signing** or **Signing**.
+  - [ED25519](../../../ssh.md#ed25519-ssh-keys) is recommended but other key types also work.
+  - Unlike Git, GitLab marks commits signed with `ed25519-sk` and `ecdsa-sk` as **Unverified** if the keys were generated with the `no-touch-required` option.
 
 To configure Git to use your key:
 
