@@ -63,6 +63,8 @@ module Auth
     end
 
     def has_required_abilities?
+      return false if params[:deploy_token] && !deploy_token&.valid_for_dependency_proxy?
+
       [REQUIRED_CI_ABILITIES, REQUIRED_USER_ABILITIES].any? do |required_abilities|
         (required_abilities & authentication_abilities).size == required_abilities.size
       end
