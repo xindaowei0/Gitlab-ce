@@ -73,8 +73,8 @@ describe('Token access table', () => {
   describe('when item is the current project', () => {
     beforeEach(() => createComponent({ items: [mockProjects.at(-1)] }));
 
-    it('does not show edit button', () => {
-      expect(findEditButton().exists()).toBe(false);
+    it('shows the edit button', () => {
+      expect(findEditButton().exists()).toBe(true);
     });
 
     it('does not show remove button', () => {

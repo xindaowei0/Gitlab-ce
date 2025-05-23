@@ -127,6 +127,22 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
               expect(project_link.job_token_policies).to eq(%w[read_deployments])
             end
           end
+
+          context 'when the job token scope does not exist but the target project is the same as the current project' do
+            let_it_be(:project_scope_link) { nil }
+            let(:target) { project }
+
+            it 'creates a job token scope', :aggregate_failures do
+              expect(execute).to be_success
+
+              project_link = execute.payload
+
+              expect(project_link.source_project).to eq(project)
+              expect(project_link.target_project).to eq(project)
+              expect(project_link.default_permissions).to be(false)
+              expect(project_link.job_token_policies).to eq(%w[read_deployments read_packages])
+            end
+          end
         end
       end
     end

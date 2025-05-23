@@ -12,6 +12,7 @@ module Ci
         validate_permissions!(target)
 
         link = find_link_using_source_and_target(target)
+        link ||= create_scope_for_self_target(target)
 
         return error_link_not_found unless link
 
@@ -67,6 +68,17 @@ module Ci
         else
           ::Ci::JobToken::ProjectScopeLink.with_access_direction(:inbound).for_source_and_target(project, target)
         end
+      end
+
+      def create_scope_for_self_target(target)
+        return unless project == target
+
+        ::Ci::JobToken::ProjectScopeLink.new(
+          source_project: project,
+          target_project: project,
+          direction: :inbound,
+          added_by: current_user
+        )
       end
     end
   end

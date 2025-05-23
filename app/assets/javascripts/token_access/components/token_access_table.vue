@@ -89,8 +89,8 @@ export default {
     isCurrentProject(item) {
       return item.fullPath === this.fullPath;
     },
-    shouldShowEditButton(item) {
-      return this.showPolicies && !this.isCurrentProject(item);
+    shouldShowEditButton() {
+      return this.showPolicies;
     },
   },
 };
@@ -159,7 +159,7 @@ export default {
     <template #cell(actions)="{ item }">
       <div class="gl-flex gl-gap-2">
         <gl-button
-          v-if="shouldShowEditButton(item)"
+          v-if="shouldShowEditButton"
           icon="pencil"
           :aria-label="__('Edit')"
           data-testid="token-access-table-edit-button"
