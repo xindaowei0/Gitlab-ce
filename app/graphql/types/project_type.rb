@@ -143,9 +143,9 @@ module Types
 
     field :is_adjourned_deletion_enabled, GraphQL::Types::Boolean,
       null: false,
+      deprecated: { reason: 'It is always enabled since 18.0', milestone: '18.0' },
       description: 'Indicates if delayed project deletion is enabled.',
-      method: :adjourned_deletion?,
-      experiment: { milestone: '16.11' }
+      method: :adjourned_deletion_enabled?
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
@@ -1047,17 +1047,17 @@ module Types
       )
     end
 
+    # marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
+    # https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
     def marked_for_deletion_on
-      ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
-      ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
-      return unless project.adjourned_deletion?
-
       project.marked_for_deletion_at
     end
 
-    def permanent_deletion_date
-      return unless project.adjourned_deletion_configured?
+    def adjourned_deletion_enabled?
+      true
+    end
 
+    def permanent_deletion_date
       permanent_deletion_date_formatted
     end
 

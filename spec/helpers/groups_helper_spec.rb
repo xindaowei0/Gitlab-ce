@@ -758,17 +758,14 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     let_it_be(:group) { create(:group, path: "foo") }
 
     fake_form_id = "fake_form_id"
-    where(:prevent_delete_response, :adjourned_deletion, :is_button_disabled, :form_value_id, :permanently_remove, :button_text, :has_security_policy_project) do
-      true  | false | "true"  | nil           | false | "Delete"       | true
+    where(:prevent_delete_response, :is_button_disabled, :form_value_id, :permanently_remove, :button_text, :has_security_policy_project) do
       true  | true  | "true"  | fake_form_id  | true  | nil            | false
-      false | false | "true"  | nil           | false | "Delete group" | true
       false | true  | "false" | fake_form_id  | true  | nil            | false
     end
 
     with_them do
       it "returns expected parameters" do
         allow(group).to receive(:linked_to_subscription?).and_return(prevent_delete_response)
-        allow(group).to receive(:adjourned_deletion?).and_return(adjourned_deletion)
 
         expected = helper.group_confirm_modal_data(group: group, remove_form_id: form_value_id, button_text: button_text, has_security_policy_project: has_security_policy_project, permanently_remove: permanently_remove)
         expect(expected).to eq({
@@ -869,7 +866,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
       context "'permanently_remove' argument is set to 'true'" do
         it "displays permanent deletion message" do
           allow(group).to receive(:marked_for_deletion?).and_return(false)
-          allow(group).to receive(:adjourned_deletion?).and_return(true)
 
           expect(subject).to include(delayed_deletion_message)
           expect(helper.remove_group_message(group, true)).to include(*permanent_deletion_message)

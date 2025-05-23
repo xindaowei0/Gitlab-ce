@@ -367,9 +367,9 @@ module Types
 
     field :is_adjourned_deletion_enabled, GraphQL::Types::Boolean,
       null: false,
+      deprecated: { reason: 'It is always enabled since 18.0', milestone: '18.0' },
       description: 'Indicates if delayed group deletion is enabled.',
-      method: :adjourned_deletion?,
-      experiment: { milestone: '16.11' }
+      method: :adjourned_deletion_enabled?
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
@@ -472,14 +472,14 @@ module Types
     end
 
     def marked_for_deletion_on
-      return unless group.adjourned_deletion?
-
       group.marked_for_deletion_on
     end
 
-    def permanent_deletion_date
-      return unless group.adjourned_deletion?
+    def adjourned_deletion_enabled?
+      true
+    end
 
+    def permanent_deletion_date
       permanent_deletion_date_formatted
     end
 

@@ -113,7 +113,6 @@ module GroupsHelper
 
   def remove_group_message(group, permanently_remove)
     return permanently_delete_group_message(group) if permanently_remove
-    return permanently_delete_group_message(group) unless group.adjourned_deletion?
     return permanently_delete_group_message(group) if group.marked_for_deletion?
 
     safe_format(
