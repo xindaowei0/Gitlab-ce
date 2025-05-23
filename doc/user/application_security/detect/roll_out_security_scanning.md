@@ -56,10 +56,10 @@ number of false positives.
 
 Most of the GitLab application security tools have two template editions:
 
-- **Stable**: The stable template is the default. It offers a reliable and consistent application
+- **Stable:** The stable template is the default. It offers a reliable and consistent application
   security experience. You should use the stable template for most users and projects that require
   stability and predictable behavior in their CI/CD pipelines.
-- **Latest**: The latest template is for those who want to access and test cutting-edge features. It
+- **Latest:** The latest template is for those who want to access and test cutting-edge features. It
   is identified by the word `latest` in the template's name. It is not considered stable and may
   include breaking changes that are planned for the next major release. This template allows you to
   try new features and updates before they become part of the stable release.
@@ -86,19 +86,14 @@ the instructions for
 
 By default, the application security jobs are configured to run for branch pipelines only.
 To use them with [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md),
-you must set the CI/CD variable `AST_ENABLE_MR_PIPELINES` to `"true"` ([introduced in 18.0](https://gitlab.com/gitlab-org/gitlab/-/issues/410880)).
+you must reference their [`latest` edition template](#template-editions).
 
-Alternatively, you can use the [`latest` edition template](#template-editions) which enables merge request pipelines by default.
-
-For example, to run both SAST and Dependency Scanning with merge request pipelines enabled, the following configuration is used:
+For example, to run both SAST and Dependency Scanning, the following template is used:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-
-variables:
-  AST_ENABLE_MR_PIPELINES: "true"
+  - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
+  - template: Jobs/SAST.latest.gitlab-ci.yml
 ```
 
 ### Use a custom scanning stage

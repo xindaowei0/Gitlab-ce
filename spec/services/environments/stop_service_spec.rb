@@ -24,14 +24,6 @@ RSpec.describe Environments::StopService, feature_category: :continuous_delivery
         review_job.success!
       end
 
-      it 'calls the managed resource deletion service' do
-        expect_next_instance_of(Environments::DeleteManagedResourcesService, environment, current_user: user) do |service|
-          expect(service).to receive(:execute).and_call_original
-        end
-
-        subject
-      end
-
       context 'without stop action' do
         let!(:environment) { create(:environment, :available, project: project) }
 
@@ -53,21 +45,11 @@ RSpec.describe Environments::StopService, feature_category: :continuous_delivery
         end
       end
 
-      context 'when the environment has already been stopped' do
+      context 'when an environment has already been stopped' do
         let!(:environment) { create(:environment, :stopped, project: project) }
 
-        it 'does not play the stop action and returns a success status' do
+        it 'does not play the stop action' do
           expect { subject }.not_to change { stop_review_job.reload.status }
-          expect(subject.status).to eq(:success)
-        end
-      end
-
-      context 'when the environment is currently stopping' do
-        let!(:environment) { create(:environment, :stopping, project: project) }
-
-        it 'does not change the environment state and returns a success status' do
-          expect { subject }.not_to change { environment.state }
-          expect(subject.status).to eq(:success)
         end
       end
     end
@@ -248,18 +230,6 @@ RSpec.describe Environments::StopService, feature_category: :continuous_delivery
 
         it 'does not affect environments that are not associated to the merge request' do
           expect(environment3.reload).to be_available
-        end
-      end
-
-      context 'and merge request has legacy associated environments' do
-        before do
-          review_job.persisted_environment.update_column(:merge_request_id, nil)
-
-          subject
-        end
-
-        it 'stops the associated environments' do
-          expect(review_job.persisted_environment.reload).to be_stopping
         end
       end
 

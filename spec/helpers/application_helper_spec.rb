@@ -281,28 +281,6 @@ RSpec.describe ApplicationHelper do
     end
   end
 
-  describe '#github_url?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:user) { build_stubbed(:user) }
-
-    subject { helper.github_url(user) }
-
-    before do
-      user.github = github_name
-    end
-
-    where(:github_name, :github_url) do
-      nil      | ''
-      ''       | ''
-      'dosire' | 'https://github.com/dosire'
-    end
-
-    with_them do
-      it { is_expected.to eq(github_url) }
-    end
-  end
-
   unless Gitlab.jh?
     describe '#promo_host' do
       subject { helper.promo_host }
@@ -790,8 +768,22 @@ RSpec.describe ApplicationHelper do
   end
 
   describe '#body_scroll_classes' do
+    before do
+      stub_feature_flags(force_scrollbar: true)
+    end
+
     it 'fixes body scroll by default' do
       expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
+    end
+
+    context 'with feature disabled' do
+      before do
+        stub_feature_flags(force_scrollbar: false)
+      end
+
+      it 'does nothing' do
+        expect(helper.body_scroll_classes).to eq('')
+      end
     end
   end
 

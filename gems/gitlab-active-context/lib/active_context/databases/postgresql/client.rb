@@ -22,7 +22,7 @@ module ActiveContext
         end
 
         def search(user:, collection:, query:)
-          sql = Processor.transform(collection: collection, node: query, user: user)
+          sql = Processor.transform(collection.collection_name, query)
 
           result = with_connection do |conn|
             conn.execute(sql)

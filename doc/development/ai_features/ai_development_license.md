@@ -17,14 +17,6 @@ should be based on your specific testing requirements.
 
 {{< /alert >}}
 
-{{< alert type="warning" >}}
-
-When adding a Duo Addon license to your local GDK, by default only the root account gets
-a subscription seat to use GitLab Duo features. If you want to test with other users, make
-sure to [assign them a seat](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
-
-{{< /alert >}}
-
 ## Overview
 
 GitLab Duo features require either Duo Pro or Duo Enterprise licensing. When developing locally, there are multiple approaches to set up licensing, each serving different development needs.
@@ -109,7 +101,7 @@ gdk restart
 - If you need to set up a Duo Pro add-on instead, run this Rake task:
 
 ```shell
-GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[duo_pro]'
+GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[pro]'
 ```
 
 ### Pros
@@ -154,13 +146,6 @@ gdk restart
 > **Note:** This Rake task primarily creates database records to simulate licensing in your development environment.
 
 - For self-managed mode, you need to configure environment variables for self-signing tokens:
-
-{{< alert type="warning" >}}
-
-Engineers working on [Self-Hosted Duo](../../administration/gitlab_duo_self_hosted/_index.md) should not set the `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` environment variable.
-Historically, setting this variable during the development phase has caused bugs and customer facing issues in Self-Hosted Duo.
-
-{{< /alert >}}
 
 ```shell
 # <GDK-root>/env.runit
@@ -210,7 +195,6 @@ This approach uses a real cloud license through CustomersDot, providing the most
       ```shell
       export GITLAB_LICENSE_MODE=test
       export CUSTOMER_PORTAL_URL=https://customers.staging.gitlab.com
-      export GITLAB_SIMULATE_SAAS=0
       ```
 
   - **Note on GDK and AI Gateway:** While GDK can include AI Gateway as part of its distribution, developers may run AI Gateway with different configurations or ports. Currently, GitLab instances need explicit configuration of the AI Gateway URL, even in development environments.
@@ -250,13 +234,13 @@ This approach uses a real cloud license through CustomersDot, providing the most
 
 ### Future improvements
 
-> **Note:** There are ongoing plans to streamline the configuration of AI Gateway in development environments to reduce manual setup steps. In the future, we aim to automate this process as part of the GDK setup. For now, follow the manual configuration steps described above.
+> **Note:** There are ongoing plans to streamline the configuration of AI Gateway in development environments to reduce manual setup steps. In the future, we aim to automate this process as part of the GDK setup. For now, please follow the manual configuration steps described above.
 
 ## Setting up Duo on your GitLab.com staging account
 
 When working in staging environments, you may need to set up Duo add-ons for your staging account. This is different from setting up your local development environment.
 
-> **Note:** This section contains the same information as the previous [Staging account setup](ai_development_license.md) document, which now redirects here.
+> **Note:** This section contains the same information as the previous [Staging account setup](staging_accounts.md) document, which now redirects here.
 
 ### Duo Pro
 

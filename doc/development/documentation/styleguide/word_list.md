@@ -178,17 +178,6 @@ The token generated when you create an agent for Kubernetes. Use **agent access 
 - secret token
 - authentication token
 
-## Agentic Chat, GitLab Duo Agentic Chat
-
-GitLab Duo Agentic Chat is an experimental, enhanced version of [GitLab Duo Chat](#chat-gitlab-duo-chat).
-
-Use **Agentic Chat** with a capital `a` and `c` for **Agentic Chat** or **GitLab Duo Agentic Chat**.
-
-On first use on a page, use **GitLab Duo Agentic Chat**.
-Thereafter, use **Agentic Chat** by itself.
-
-Do not use **Duo Agentic Chat**.
-
 ## agnostic
 
 Instead of **agnostic**, use **platform-independent** or **vendor-neutral**.
@@ -209,9 +198,9 @@ Use title case for **AI Impact Dashboard**.
 On first mention on a page, use **GitLab Duo AI Impact Dashboard**.
 Thereafter, use **AI Impact Dashboard** by itself.
 
-## AI-powered, AI-native
+## AI-powered DevSecOps platform
 
-Use **AI-native** instead of **AI-powered**. For example, **Code Suggestions is an AI-native feature**.
+If preceded by GitLab, capitalize **Platform**. For example, the GitLab AI-powered DevSecOps Platform.
 
 ## air gap, air-gapped
 
@@ -419,11 +408,6 @@ Instead of:
 - On the **Seat utilization** card, select **Assign seats**.
 
 ## Chat, GitLab Duo Chat
-
-GitLab Duo Chat is an AI-native assistant that helps developers with contextual,
-conversational code explanations, troubleshooting, and guidance.
-
-It is different from [GitLab Duo Agentic Chat](#agentic-chat-gitlab-duo-agentic-chat).
 
 Use **Chat** with a capital `c` for **Chat** or **GitLab Duo Chat**.
 
@@ -697,10 +681,6 @@ Instead of:
 - Data are collected.
 - The data show a performance increase.
 
-## deadline
-
-Do not use **deadline**. Use **due date** instead.
-
 ## default role
 
 Use **default role** when referring to the following predefined roles that have
@@ -762,6 +742,10 @@ When writing about the Developer role:
 Do not use bold.
 
 Do not use **Developer permissions**. A user who is assigned the Developer role has a set of associated permissions.
+
+## DevSecOps platform
+
+If preceded by GitLab, capitalize **Platform**. For example, the GitLab DevSecOps Platform.
 
 ## dialog
 
@@ -1543,10 +1527,7 @@ Instead of:
 
 ## limitations
 
-Do not use **Limitations** as a topic title. For more information,
-see [reference topic titles](../topic_types/reference.md#reference-topic-titles).
-
-If you must, you can use the title **Known issues**.
+Do not use **limitations**. Use **known issues** instead.
 
 ## log in, log on
 
@@ -2760,7 +2741,6 @@ Instead of:
 ## you can
 
 When possible, start sentences with an active verb instead of **you can**.
-
 For example:
 
 - Use code review analytics to view merge request data.

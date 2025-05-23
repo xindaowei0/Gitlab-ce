@@ -38,11 +38,14 @@ describe('Environments detail header component', () => {
     ['Destroy', findDestroyButton],
   ];
 
-  const createWrapper = ({ props }) => {
+  const createWrapper = ({ props, glFeatures = {} }) => {
     wrapper = shallowMountExtended(EnvironmentsDetailHeader, {
       stubs: {
         GlSprintf,
         TimeAgo,
+      },
+      provide: {
+        glFeatures,
       },
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),

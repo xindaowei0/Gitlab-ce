@@ -5,7 +5,6 @@ module ActiveContext
     extend Concerns::ReferenceUtils
     extend Concerns::Preprocessor
     include Preprocessors::Chunking
-    include Preprocessors::ContentFetcher
     include Preprocessors::Embeddings
     include Preprocessors::Preload
 
@@ -40,7 +39,6 @@ module ActiveContext
     end
 
     attr_reader :collection_id, :collection, :routing, :serialized_args, :ref_version
-    attr_accessor :include_ref_fields
     attr_writer :documents
 
     def initialize(collection_id:, routing:, args: [])
@@ -49,7 +47,6 @@ module ActiveContext
       @routing = routing
       @serialized_args = Array(args)
       @ref_version = Time.now.to_i
-      @include_ref_fields = @collection.respond_to?(:include_ref_fields) ? @collection.include_ref_fields : true
       init
     end
 
@@ -82,16 +79,11 @@ module ActiveContext
       end
 
       docs.map.with_index do |json, index|
-        result = json.merge(unique_identifier: unique_identifier(index))
-
-        if include_ref_fields
-          result.merge!(
-            ref_id: identifier,
-            ref_version: ref_version
-          )
-        end
-
-        result
+        json.merge(
+          unique_identifier: unique_identifier(index),
+          ref_id: identifier,
+          ref_version: ref_version
+        )
       end
     end
 
@@ -115,14 +107,6 @@ module ActiveContext
 
     def unique_identifiers
       [identifier]
-    end
-
-    def embedding_versions
-      collection_class&.current_indexing_embedding_versions || []
-    end
-
-    def collection_class
-      collection.collection_class&.safe_constantize
     end
 
     def partition_name

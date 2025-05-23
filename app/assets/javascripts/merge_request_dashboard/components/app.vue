@@ -28,12 +28,9 @@ export default {
           if (!mergeRequest) return;
 
           const isAssignee = mergeRequest.assignees.nodes.some((u) => u.id === this.currentUserId);
-          const isAuthor = mergeRequest.author.id === this.currentUserId;
           const isReviewer = mergeRequest.reviewers.nodes.some((u) => u.id === this.currentUserId);
 
           if (isAssignee) eventHub.$emit('refetch.mergeRequests', 'assignedMergeRequests');
-          if (isAssignee || isAuthor)
-            eventHub.$emit('refetch.mergeRequests', 'authorOrAssigneeMergeRequests');
           if (isReviewer) eventHub.$emit('refetch.mergeRequests', 'reviewRequestedMergeRequests');
         },
       },
@@ -78,8 +75,6 @@ export default {
       this.isVisible = !Visibility.hidden();
     },
     clickTab({ key }) {
-      if (this.currentTab === key) return;
-
       this.currentTab = key;
       this.$router.push({ path: key || '/' });
     },
@@ -124,7 +119,6 @@ export default {
         :key="tab.title"
         :active="tab.key === currentTab"
         lazy
-        data-testid="merge-request-dashboard-tab"
         @click="clickTab(tab)"
       >
         <template #title>
@@ -266,7 +260,7 @@ export default {
       <gl-link
         :href="
           listTypeToggleEnabled
-            ? 'https://gitlab.com/gitlab-org/gitlab/-/issues/542823'
+            ? 'https://gitlab.com/gitlab-org/gitlab/-/issues/533850'
             : 'https://gitlab.com/gitlab-org/gitlab/-/issues/515912'
         "
       >
