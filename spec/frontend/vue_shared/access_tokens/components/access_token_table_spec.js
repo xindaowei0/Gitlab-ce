@@ -123,7 +123,7 @@ describe('AccessTokenTable', () => {
       describe('when token is expiring', () => {
         it('shows an expiring status badge', () => {
           const tokens = [
-            { ...defaultToken, expiresAt: new Date(Date.now() + 10 * 366000).toString() },
+            { ...defaultToken, expiresAt: new Date(Date.now() + 13 * 24 * 60 * 60 * 1000) }, // 13 days
           ];
           createComponent({ tokens });
 

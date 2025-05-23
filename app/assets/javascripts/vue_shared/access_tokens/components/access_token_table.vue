@@ -11,7 +11,7 @@ import {
 } from '@gitlab/ui';
 import { mapActions } from 'pinia';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { fallsBefore, nWeeksAfter } from '~/lib/utils/datetime_utility';
+import { fallsBefore, nWeeksAfter, removeTime } from '~/lib/utils/datetime_utility';
 import { __, s__, sprintf } from '~/locale';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
@@ -85,7 +85,7 @@ export default {
     },
     isExpiring(expiresAt) {
       if (expiresAt) {
-        return fallsBefore(new Date(expiresAt), nWeeksAfter(new Date(), 2));
+        return fallsBefore(removeTime(new Date(expiresAt)), removeTime(nWeeksAfter(new Date(), 2)));
       }
 
       return false;
