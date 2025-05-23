@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: CI/CD pipelines
-description: Configuration, automation, stages, schedules, and efficiency.
 ---
 
 {{< details >}}
@@ -263,7 +262,7 @@ See [issue 39503](https://gitlab.com/gitlab-org/gitlab/-/issues/39503) for more 
 
 Deleting a pipeline expires all pipeline caches, and deletes all immediately
 related objects, such as jobs, logs, artifacts, and triggers.
-**This action cannot be undone**.
+**This action cannot be undone.**
 
 {{< /alert >}}
 

@@ -9182,7 +9182,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#self_deletion_in_progress_or_hidden?' do
+  describe '#pending_delete_or_hidden?' do
     let_it_be(:project) { create(:project, name: 'test-project') }
 
     where(:pending_delete, :hidden, :expected_result) do
@@ -9198,7 +9198,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project.hidden = hidden
         project.save!
 
-        expect(project.self_deletion_in_progress_or_hidden?).to eq(expected_result)
+        expect(project.pending_delete_or_hidden?).to eq(expected_result)
       end
     end
   end
@@ -9268,24 +9268,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it "return false" do
       expect(group_project.work_item_status_feature_available?).to be false
-    end
-  end
-
-  describe '#work_item_status_transitions_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    subject { group_project.work_item_status_transitions_enabled? }
-
-    context "when FF is enabled" do
-      it { is_expected.to eq(true) }
-    end
-
-    context "when the FF is diabled" do
-      before do
-        stub_feature_flags(work_item_status_transitions: false)
-      end
-
-      it { is_expected.to eq(false) }
     end
   end
 

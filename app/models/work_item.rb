@@ -2,7 +2,6 @@
 
 class WorkItem < Issue
   include Gitlab::Utils::StrongMemoize
-  include Import::HasImportSource
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
@@ -52,11 +51,6 @@ class WorkItem < Issue
     joins(work_item_type: :enabled_widget_definitions)
       .merge(::WorkItems::WidgetDefinition.by_enabled_widget_type(type))
   end
-
-  scope :with_work_item_parent_ids, ->(parent_ids) {
-    joins("INNER JOIN work_item_parent_links ON work_item_parent_links.work_item_id = issues.id")
-      .where(work_item_parent_links: { work_item_parent_id: parent_ids })
-  }
 
   class << self
     def find_by_namespace_and_iid!(namespace, iid)

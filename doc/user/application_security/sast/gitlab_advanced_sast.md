@@ -77,12 +77,12 @@ After enabling Advanced SAST scanning in the **default branch** (see [Enable Git
 
 #### Conditions for deduplication
 
-1. **Matching Identifier**:
+1. **Matching Identifier:**
    - At least one of the GitLab Advanced SAST vulnerability's identifiers (excluding CWE and OWASP) must match the **primary identifier** of an existing Semgrep vulnerability.
    - The primary identifier is the first identifier in the vulnerability's identifiers array in the [SAST report](_index.md#download-a-sast-report).
    - For example, if a GitLab Advanced SAST vulnerability has identifiers including `bandit.B506` and a Semgrep vulnerability's primary identifier is also `bandit.B506`, this condition is met.
 
-1. **Matching Location**:
+1. **Matching Location:**
    - The vulnerabilities must be associated with the **same location** in the code. This is determined using one of the following fields in a vulnerability in the [SAST report](_index.md#download-a-sast-report):
      - Tracking field (if present)
      - Location field (if the Tracking field is absent)
@@ -175,7 +175,7 @@ To enable GitLab Advanced SAST by using the pipeline editor:
        - In GitLab 17.1, you must manually copy the contents of the GitLab Advanced SAST job into your CI/CD pipeline definition.
    - Set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
 
-   See the [minimal YAML example](#edit-the-cicd-pipeline-definition-manually).
+   See the [minimal YAML example above](#edit-the-cicd-pipeline-definition-manually).
 1. Select the **Validate** tab, then select **Validate pipeline**.
 
    The message **Simulation completed successfully** confirms the file is valid.
@@ -221,7 +221,7 @@ The code flow information is shown the **Code flow** tab and includes:
 - The steps from source to sink.
 - The relevant files, including code snippets.
 
-![A code flow of a Python application across two files](img/code_flow_view_v17_7.png)
+![A code flow of a Python application across two files](../vulnerabilities/img/code_flow_view_v17_7.png)
 
 ## Troubleshooting
 

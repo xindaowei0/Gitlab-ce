@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Members of a project
-description: User management, roles, permissions, and access levels.
 ---
 
 {{< details >}}
@@ -71,7 +70,7 @@ flowchart RL
 
 ![Project members page](img/project_members_v17_4.png)
 
-In the previous example:
+In the above example:
 
 - **Administrator** is an inherited member from the **demo** group.
 - **User 0** is an inherited member from the **demo** group.
@@ -338,7 +337,7 @@ The following table lists the membership and visibility rights of project member
 | Be imported into other projects | {{< icon name="check-circle" >}} Yes | {{< icon name="dotted-circle" >}} No | {{< icon name="dotted-circle" >}} No | {{< icon name="dotted-circle" >}} No |
 | Share the project with other members | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
 
-**Footnotes**:
+**Footnotes:**
 
 1. Users can view only issues of projects they have access to.
 

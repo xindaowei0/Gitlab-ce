@@ -2,7 +2,7 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Seat assignment, GitLab Duo subscription add-on.
+description: Seat assignment, GitLab Duo add-on
 title: GitLab Duo add-ons
 ---
 
@@ -26,7 +26,7 @@ and gain deeper insights across your projects.
 Three add-ons are available: GitLab Duo Core, Pro, and Enterprise.
 
 Each add-on provides access to
-[a set of GitLab Duo features](../user/gitlab_duo/feature_summary.md).
+[a set of GitLab Duo features](../user/gitlab_duo/_index.md#summary-of-gitlab-duo-features).
 
 ## GitLab Duo Core
 

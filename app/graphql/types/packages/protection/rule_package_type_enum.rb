@@ -13,15 +13,7 @@ module Types
 
         value 'HELM',
           value: 'helm',
-          experiment: { milestone: '18.1' },
-          description: 'Packages of the Helm format.' \
-            'Available only when feature flag `packages_protected_packages_helm` is enabled.'
-
-        value 'GENERIC',
-          value: 'generic',
-          experiment: { milestone: '18.1' },
-          description: 'Packages of the Generic format. ' \
-            'Available only when feature flag `packages_protected_packages_generic` is enabled.'
+          description: 'Packages of the Helm format.'
 
         value 'MAVEN',
           value: 'maven',

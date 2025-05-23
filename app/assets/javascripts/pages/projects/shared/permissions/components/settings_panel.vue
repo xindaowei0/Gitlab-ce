@@ -438,7 +438,7 @@ export default {
       }
 
       return s__(
-        'ProjectSettings|View and edit files in this project. When set to %{em_start}Everyone With Access%{em_end} non-project members have only read access.',
+        'ProjectSettings|View and edit files in this project. When set to **Everyone With Access** non-project members have only read access.',
       );
     },
     cveIdRequestIsDisabled() {
@@ -494,7 +494,7 @@ export default {
       if (this.licensedAiFeaturesAvailable) {
         return {
           label: s__('ProjectSettings|GitLab Duo'),
-          helpText: s__('ProjectSettings|Use AI-native features in this project.'),
+          helpText: s__('ProjectSettings|Use AI-powered features in this project.'),
           helpPath: duoHelpPath,
         };
       }
