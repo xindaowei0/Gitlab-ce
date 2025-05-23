@@ -268,7 +268,7 @@ module Gitlab
               schema = Gitlab::Database::STATIC_PARTITIONS_SCHEMA
 
               execute(<<~SQL)
-                CREATE TABLE #{schema}.#{partition_name}
+                CREATE TABLE IF NOT EXISTS #{schema}.#{partition_name}
                 PARTITION OF #{table_name}
                 FOR VALUES WITH (MODULUS #{number_of_partitions}, REMAINDER #{partition});
               SQL
@@ -481,7 +481,7 @@ module Gitlab
 
           transaction do
             execute(<<~SQL)
-              CREATE TABLE #{partitioned_table_name} (
+              CREATE TABLE IF NOT EXISTS #{partitioned_table_name} (
                 LIKE #{source_table_name} INCLUDING ALL EXCLUDING INDEXES,
                  #{temporary_columns_statement},
                 PRIMARY KEY (#{temporary_columns})
@@ -518,7 +518,7 @@ module Gitlab
           tmp_column_name = object_name(partition_column.name, 'partition_key')
           transaction do
             execute(<<~SQL)
-              CREATE TABLE #{partitioned_table_name} (
+              CREATE TABLE IF NOT EXISTS #{partitioned_table_name} (
                 LIKE #{source_table_name} INCLUDING ALL EXCLUDING INDEXES,
                 #{tmp_column_name} #{partition_column.sql_type} NOT NULL,
                 PRIMARY KEY (#{[primary_key, tmp_column_name].join(', ')})
