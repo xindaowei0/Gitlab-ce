@@ -11,12 +11,13 @@ RSpec.describe Terraform::StateVersion, feature_category: :infrastructure_as_cod
   it { is_expected.to belong_to(:build).class_name('Ci::Build').optional }
 
   it_behaves_like 'object storable' do
-    let(:create_local) do
+    let(:locally_stored) do
       create(:terraform_state_version, described_class::STORE_COLUMN => ObjectStorage::Store::LOCAL)
     end
 
-    let(:create_remote) do
-      create_local.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
+    let(:remotely_stored) do
+      locally_stored.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
+      locally_stored
     end
   end
 

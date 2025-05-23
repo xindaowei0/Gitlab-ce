@@ -97,21 +97,14 @@ RSpec.describe Ci::Artifactable do
       end
     end
 
-    describe '.with_files_stored_locally' do
-      it 'returns artifacts stored locally' do
-        expect(Ci::JobArtifact.with_files_stored_locally).to contain_exactly(recently_expired_artifact, later_expired_artifact, not_expired_artifact)
-      end
-    end
+    it_behaves_like 'object storable' do
+      let(:described_class) { Ci::JobArtifact }
 
-    describe '.with_files_stored_remotely' do
-      let(:remote_artifact) { create(:ci_job_artifact, :remote_store) }
+      let(:locally_stored) { [recently_expired_artifact, later_expired_artifact, not_expired_artifact] }
 
-      before do
+      let(:remotely_stored) do
         stub_artifacts_object_storage
-      end
-
-      it 'returns artifacts stored remotely' do
-        expect(Ci::JobArtifact.with_files_stored_remotely).to contain_exactly(remote_artifact)
+        create(:ci_job_artifact, :remote_store)
       end
     end
 

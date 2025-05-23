@@ -219,4 +219,14 @@ RSpec.describe Ci::SecureFile, factory_default: :keep, feature_category: :mobile
       expect(secure_file.local?).to be false
     end
   end
+
+  it_behaves_like 'object storable' do
+    let(:locally_stored) do
+      secure_file = create(:ci_secure_file)
+      secure_file.update!(file_store: ObjectStorage::Store::LOCAL)
+      secure_file
+    end
+
+    let(:remotely_stored) { create(:ci_secure_file, file_store: ::ObjectStorage::Store::REMOTE) }
+  end
 end
