@@ -1,5 +1,6 @@
 fragment DesignNotePermissions on NotePermissions {
   adminNote
   repositionNote
+  resolveNote
   awardEmoji
 }

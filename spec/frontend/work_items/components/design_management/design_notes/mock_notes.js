@@ -42,6 +42,7 @@ export const DISCUSSION_1 = {
       imported: false,
       userPermissions: {
         repositionNote: true,
+        resolveNote: true,
         awardEmoji: true,
       },
       resolved: false,

@@ -17,6 +17,20 @@ RSpec.describe NotePolicy, feature_category: :team_planning do
       end
     end
 
+    shared_examples_for 'guest user cannot resolve the note' do
+      context 'when user is a guest' do
+        let(:guest_user) { create(:user) }
+
+        before do
+          project.add_member(guest_user, GroupMember::GUEST)
+        end
+
+        it 'cannot resolve the note' do
+          expect(policy).to be_disallowed(:resolve_note)
+        end
+      end
+    end
+
     shared_examples_for 'a discussion with a private noteable' do
       context 'when the note author can no longer see the noteable' do
         it_behaves_like 'user cannot read or act on the note'
@@ -65,6 +79,8 @@ RSpec.describe NotePolicy, feature_category: :team_planning do
         let(:project) { create(:project, :private, :repository) }
 
         it_behaves_like 'a discussion with a private noteable'
+
+        it_behaves_like 'guest user cannot resolve the note'
       end
 
       context 'when the project is public' do
@@ -96,6 +112,8 @@ RSpec.describe NotePolicy, feature_category: :team_planning do
 
         it_behaves_like 'user cannot read or act on the note'
       end
+
+      it_behaves_like 'guest user cannot resolve the note'
     end
 
     context 'when the noteable is a personal snippet' do
@@ -104,6 +122,8 @@ RSpec.describe NotePolicy, feature_category: :team_planning do
       let(:note) { create(:note_on_personal_snippet, noteable: noteable) }
 
       it_behaves_like 'a note on a public noteable'
+
+      it_behaves_like 'guest user cannot resolve the note'
 
       context 'when user is the author of the personal snippet' do
         let(:noteable) { create(:personal_snippet, :public, author: user) }

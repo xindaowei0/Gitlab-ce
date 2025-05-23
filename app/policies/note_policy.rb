@@ -17,6 +17,8 @@ class NotePolicy < BasePolicy
 
   condition(:for_design) { @subject.for_design? }
 
+  condition(:is_guest) { @user && @subject.project && @subject.project.team.guest?(@user) }
+
   condition(:is_visible) { @subject.system_note_visible_for?(@user) }
 
   condition(:internal, scope: :subject) { @subject.confidential? }
@@ -50,6 +52,10 @@ class NotePolicy < BasePolicy
     enable :read_note
     enable :admin_note
     enable :resolve_note
+  end
+
+  rule { is_guest }.policy do
+    prevent :resolve_note
   end
 
   rule { is_noteable_author & for_personal_snippet }.policy do

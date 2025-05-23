@@ -161,6 +161,13 @@ export default {
     isFormVisible() {
       return this.isFormRendered && this.discussionWithOpenForm === this.discussion.id;
     },
+    canResolve() {
+      return (
+        this.$options.isLoggedIn &&
+        this.discussion.resolvable &&
+        this.firstNote.userPermissions.resolveNote
+      );
+    },
   },
   mounted() {
     this.$nextTick(() => {
@@ -322,7 +329,7 @@ export default {
         :design-variables="designVariables"
         @delete-note="showDeleteNoteConfirmationModal($event)"
       >
-        <template v-if="$options.isLoggedIn && discussion.resolvable" #resolve-discussion>
+        <template v-if="canResolve" #resolve-discussion>
           <gl-button
             v-gl-tooltip
             :aria-label="resolveCheckboxText"
