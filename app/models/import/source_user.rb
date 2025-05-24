@@ -11,9 +11,7 @@ module Import
       source_name_asc: { order_by: 'source_name', sort: 'asc' },
       source_name_desc: { order_by: 'source_name', sort: 'desc' },
       status_asc: { order_by: 'status', sort: 'asc' },
-      status_desc: { order_by: 'status', sort: 'desc' },
-      id_asc: { order_by: 'id', sort: 'asc' },
-      id_desc: { order_by: 'id', sort: 'desc' }
+      status_desc: { order_by: 'status', sort: 'desc' }
     }.freeze
 
     belongs_to :placeholder_user, class_name: 'User', optional: true
@@ -37,12 +35,11 @@ module Import
         s_('Import|already assigned to another placeholder')
       }
     }
-    validate :validate_source_hostname, if: :source_hostname_changed?
+    validate :validate_source_hostname
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
     scope :by_source_hostname, ->(source_hostname) { where(source_hostname: source_hostname) }
     scope :by_import_type, ->(import_type) { where(import_type: import_type) }
-    scope :for_placeholder_user, ->(user) { where(placeholder_user: user) }
     scope :by_statuses, ->(statuses) { where(status: statuses) }
     scope :awaiting_reassignment, -> { where(status: [0, 1, 2, 3, 4]) }
     scope :reassigned, -> { where(status: [5, 6]) }
@@ -76,10 +73,6 @@ module Import
 
       event :reassign do
         transition REASSIGNABLE_STATUSES => :awaiting_approval
-      end
-
-      event :reassign_without_confirmation do
-        transition REASSIGNABLE_STATUSES => :reassignment_in_progress, if: :bypass_placeholder_confirmation_allowed?
       end
 
       event :cancel_reassignment do
@@ -174,12 +167,6 @@ module Import
       return if uri && uri.scheme && uri.host && uri.path.blank?
 
       errors.add(:source_hostname, :invalid, message: 'must contain scheme and host, and not path')
-    end
-
-    private
-
-    def bypass_placeholder_confirmation_allowed?
-      Import::UserMapping::AdminBypassAuthorizer.new(reassigned_by_user).allowed?
     end
   end
 end

@@ -28,7 +28,7 @@ module Resolvers
 
       def preloads
         {
-          user: [{ user: [:identities] }]
+          user: [:user]
         }
       end
     end

@@ -1,28 +1,30 @@
 import { GlButton } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import ListItem from '~/vue_shared/components/registry/list_item.vue';
+import component from '~/vue_shared/components/registry/list_item.vue';
 
 describe('list item', () => {
   let wrapper;
 
-  const findLeftActionSlot = () => wrapper.findByTestId('left-action');
-  const findLeftPrimarySlot = () => wrapper.findByTestId('left-primary');
-  const findLeftSecondarySlot = () => wrapper.findByTestId('left-secondary');
-  const findRightPrimarySlot = () => wrapper.findByTestId('right-primary');
-  const findRightSecondarySlot = () => wrapper.findByTestId('right-secondary');
-  const findRightActionSlot = () => wrapper.findByTestId('right-action');
+  const findLeftActionSlot = () => wrapper.find('[data-testid="left-action"]');
+  const findLeftPrimarySlot = () => wrapper.find('[data-testid="left-primary"]');
+  const findLeftSecondarySlot = () => wrapper.find('[data-testid="left-secondary"]');
+  const findLeftAfterToggleSlot = () => wrapper.find('[data-testid="left-after-toggle"]');
+  const findRightPrimarySlot = () => wrapper.find('[data-testid="right-primary"]');
+  const findRightSecondarySlot = () => wrapper.find('[data-testid="right-secondary"]');
+  const findRightActionSlot = () => wrapper.find('[data-testid="right-action"]');
   const findDetailsSlot = (name) => wrapper.find(`[data-testid="${name}"]`);
   const findToggleDetailsButton = () => wrapper.findComponent(GlButton);
 
   const mountComponent = (propsData, slots) => {
-    wrapper = shallowMountExtended(ListItem, {
+    wrapper = shallowMount(component, {
       propsData,
       slots: {
         'left-action': '<div data-testid="left-action" />',
         'left-primary': '<div data-testid="left-primary" />',
         'left-secondary': '<div data-testid="left-secondary" />',
+        'left-after-toggle': '<div data-testid="left-after-toggle" />',
         'right-primary': '<div data-testid="right-primary" />',
         'right-secondary': '<div data-testid="right-secondary" />',
         'right-action': '<div data-testid="right-action" />',
@@ -35,13 +37,14 @@ describe('list item', () => {
   };
 
   describe.each`
-    slotName             | finderFunction
-    ${'left-primary'}    | ${findLeftPrimarySlot}
-    ${'left-secondary'}  | ${findLeftSecondarySlot}
-    ${'right-primary'}   | ${findRightPrimarySlot}
-    ${'right-secondary'} | ${findRightSecondarySlot}
-    ${'left-action'}     | ${findLeftActionSlot}
-    ${'right-action'}    | ${findRightActionSlot}
+    slotName               | finderFunction
+    ${'left-primary'}      | ${findLeftPrimarySlot}
+    ${'left-secondary'}    | ${findLeftSecondarySlot}
+    ${'left-after-toggle'} | ${findLeftAfterToggleSlot}
+    ${'right-primary'}     | ${findRightPrimarySlot}
+    ${'right-secondary'}   | ${findRightSecondarySlot}
+    ${'left-action'}       | ${findLeftActionSlot}
+    ${'right-action'}      | ${findRightActionSlot}
   `('$slotName slot', ({ finderFunction, slotName }) => {
     it('exist when the slot is filled', () => {
       mountComponent();

@@ -135,6 +135,20 @@ module IssuablesHelper
     html.html_safe
   end
 
+  def assigned_issuables_count(issuable_type)
+    case issuable_type
+    when :issues
+      ::Users::AssignedIssuesCountService.new(
+        current_user: current_user,
+        max_limit: User::MAX_LIMIT_FOR_ASSIGNEED_ISSUES_COUNT
+      ).count
+    when :merge_requests
+      current_user.assigned_open_merge_requests_count
+    else
+      raise ArgumentError, "invalid issuable `#{issuable_type}`"
+    end
+  end
+
   def issuable_reference(issuable)
     @show_full_reference ? issuable.to_reference(full: true) : issuable.to_reference(@group || @project)
   end
@@ -325,7 +339,7 @@ module IssuablesHelper
       zoomMeetingUrl: ZoomMeeting.canonical_meeting_url(issuable),
       **incident_only_initial_data(issuable),
       **issue_header_data(issuable),
-      **work_items_only_data
+      **work_items_data
     }
   end
 
@@ -362,7 +376,7 @@ module IssuablesHelper
     end
   end
 
-  def work_items_only_data
+  def work_items_data
     {
       registerPath: new_user_registration_path(redirect_to_referer: 'yes'),
       signInPath: new_session_path(:user, redirect_to_referer: 'yes')
@@ -394,7 +408,7 @@ module IssuablesHelper
   def new_comment_template_paths(group, project = nil)
     [{
       text: _('Your comment templates'),
-      href: ::Gitlab::Routing.url_helpers.profile_comment_templates_path
+      href: profile_comment_templates_path
     }]
   end
 end

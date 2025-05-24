@@ -301,12 +301,14 @@ describe('HeaderActions component', () => {
 
           it(`${isItemVisible ? 'shows' : 'hides'} "${itemText}" item`, () => {
             expect(
-              findDropdownItems().filter((item) => {
-                return item.props('item')
-                  ? item.props('item').text === itemText
-                  : item.text() === itemText;
-              }),
-            ).toHaveLength(isItemVisible ? 1 : 0);
+              findDropdownItems()
+                .filter((item) => {
+                  return item.props('item')
+                    ? item.props('item').text === itemText
+                    : item.text() === itemText;
+                })
+                .exists(),
+            ).toBe(isItemVisible);
           });
         },
       );
@@ -433,7 +435,7 @@ describe('HeaderActions component', () => {
 
       it('shows a success message and tells the user they are being redirected', () => {
         expect(createAlert).toHaveBeenCalledWith({
-          message: 'The issue was successfully promoted to an epic. Redirecting to epic…',
+          message: 'The issue was successfully promoted to an epic. Redirecting to epic...',
           variant: VARIANT_SUCCESS,
         });
       });

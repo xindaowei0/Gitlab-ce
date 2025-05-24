@@ -8,6 +8,7 @@ import { __ } from '~/locale';
 import { DRAG_DELAY } from '~/sortable/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 import issuableEventHub from '~/issues/list/eventhub';
 import { DEFAULT_SKELETON_COUNT, PAGE_SIZE_STORAGE_KEY } from '../constants';
@@ -43,6 +44,7 @@ export default {
     LocalStorageSync,
     EmptyResult,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     namespace: {
       type: String,
@@ -232,11 +234,6 @@ export default {
       required: false,
       default: false,
     },
-    detailLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -263,6 +260,9 @@ export default {
     },
     issuablesWrapper() {
       return this.isManualOrdering ? VueDraggable : 'ul';
+    },
+    gridViewFeatureEnabled() {
+      return Boolean(this.glFeatures?.issuesGridView);
     },
     hasItems() {
       return this.issuables.length > 0;
@@ -340,9 +340,6 @@ export default {
       <template #nav-actions>
         <slot name="nav-actions"></slot>
       </template>
-      <template #title>
-        <slot name="title"></slot>
-      </template>
     </issuable-tabs>
     <filtered-search-bar
       :namespace="namespace"
@@ -411,7 +408,6 @@ export default {
           :show-work-item-type-icon="showWorkItemTypeIcon"
           :prevent-redirect="preventRedirect"
           :is-active="isIssuableActive(issuable)"
-          :detail-loading="detailLoading"
           @checked-input="handleIssuableCheckedInput(issuable, $event)"
           @select-issuable="$emit('select-issuable', $event)"
         >
@@ -450,9 +446,6 @@ export default {
           </template>
           <template #health-status>
             <slot name="health-status" :issuable="issuable"></slot>
-          </template>
-          <template #custom-status>
-            <slot name="custom-status" :issuable="issuable"></slot>
           </template>
         </issuable-item>
       </component>

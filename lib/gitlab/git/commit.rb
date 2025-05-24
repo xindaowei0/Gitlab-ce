@@ -425,8 +425,6 @@ module Gitlab
       def init_from_hash(hash)
         raw_commit = hash.symbolize_keys
 
-        self.log_message = raw_commit[:log_message] if raw_commit[:log_message]
-
         serialize_keys.each do |key|
           send("#{key}=", raw_commit[key]) # rubocop:disable GitlabSecurity/PublicSend
         end

@@ -12,19 +12,8 @@ title: GitLab Pages administration
 
 {{< /details >}}
 
-GitLab Pages provides static site hosting for GitLab projects and groups.
-Server administrators must configure Pages before users can access this feature.
-With GitLab Pages, administrators:
-
-- Host static websites securely with custom domains and SSL/TLS certificates.
-- Enable authentication to control access to Pages sites through GitLab permissions.
-- Scale deployments using object storage or network storage in multi-node environments.
-- Monitor and manage traffic with rate limiting and custom headers.
-- Support IPv4 and IPv6 addresses for all Pages sites.
-
-The GitLab Pages daemon runs as a separate process and can be configured either on the same server
-as GitLab or on its own dedicated infrastructure.
-For user documentation, see [GitLab Pages](../../user/project/pages/_index.md).
+GitLab Pages allows for hosting of static sites. It must be configured by an
+administrator. Separate [user documentation](../../user/project/pages/_index.md) is available.
 
 {{< alert type="note" >}}
 
@@ -152,7 +141,7 @@ IPv6 address. If you don't have IPv6, you can omit the `AAAA` record.
 To configure GitLab Pages DNS for single-domain sites without wildcard DNS:
 
 1. Enable the GitLab Pages flag for this feature by adding
-   `gitlab_pages['namespace_in_path'] = true` to `/etc/gitlab/gitlab.rb`.
+   `gitlab_pages["namespace_in_path"] = true` to `/etc/gitlab/gitlab.rb`.
 1. In your DNS provider, add entries for `example.io`.
    Replace `example.io` with your domain name, and `192.0.0.0` with
    the IPv4 version of your IP address. The entries look like this:
@@ -268,7 +257,7 @@ To configure GitLab Pages to use single-domain sites:
    pages_external_url 'http://example.io' # Important: not a subdomain of external_url, so cannot be http://pages.example.com
 
    # Set this flag to enable this feature
-   gitlab_pages['namespace_in_path'] = true
+   gitlab_pages["namespace_in_path"] = true
    ```
 
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
@@ -363,7 +352,7 @@ daemon doesn't listen to the public internet:
    pages_nginx['redirect_http_to_https'] = true
 
    # Set this flag to enable this feature
-   gitlab_pages['namespace_in_path'] = true
+   gitlab_pages["namespace_in_path"] = true
    ```
 
 1. If your TLS certificate and key don't match the name of your domain, like
@@ -453,7 +442,6 @@ control over how the Pages daemon runs and serves content in your environment.
 | `enable`                                | Enable or disable GitLab Pages on the current system.                                                                                                                                                                                                                                                      |
 | `external_http`                         | Configure Pages to bind to one or more secondary IP addresses, serving HTTP requests. Multiple addresses can be given as an array, along with exact ports, for example `['1.2.3.4', '1.2.3.5:8063']`. Sets value for `listen_http`. If running GitLab Pages behind a reverse proxy with TLS termination, specify `listen_proxy` instead of `external_http`. |
 | `external_https`                        | Configure Pages to bind to one or more secondary IP addresses, serving HTTPS requests. Multiple addresses can be given as an array, along with exact ports, for example `['1.2.3.4', '1.2.3.5:8063']`. Sets value for `listen_https`.                                                                      |
-| `custom_domain_mode`                    | Configure Pages to enable custom domain: `http` or `https`. When running a [separate Pages server](#running-gitlab-pages-on-a-separate-server), configure this setting on the GitLab server as well. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/285089) in GitLab 18.1.|
 | `server_shutdown_timeout`               | GitLab Pages server shutdown timeout in seconds (default: `30s`).                                                                                                                                                                                                                                          |
 | `gitlab_client_http_timeout`            | GitLab API HTTP client connection timeout in seconds (default: `10s`).                                                                                                                                                                                                                                     |
 | `gitlab_client_jwt_expiry`              | JWT Token expiry time in seconds (default: `30s`).                                                                                                                                                                                                                                                         |
@@ -490,7 +478,7 @@ control over how the Pages daemon runs and serves content in your environment.
 | `sentry_dsn`                            | The address for sending Sentry crash reporting to.                                                                                                                                                                                                                                                         |
 | `sentry_enabled`                        | Enable reporting and logging with Sentry, true/false.                                                                                                                                                                                                                                                      |
 | `sentry_environment`                    | The environment for Sentry crash reporting.                                                                                                                                                                                                                                                                |
-| `status_uri`                            | The URL path for a status page, for example, `/@status`. Configure to enable health check endpoint on GitLab Pages.                                                                                                                                                                                                                                                   |
+| `status_uri`                            | The URL path for a status page, for example, `/@status`.                                                                                                                                                                                                                                                   |
 | `tls_max_version`                       | Specifies the maximum TLS version ("tls1.2" or "tls1.3").                                                                                                                                                                                                                                                  |
 | `tls_min_version`                       | Specifies the minimum TLS version ("tls1.2" or "tls1.3").                                                                                                                                                                                                                                                  |
 | `use_http2`                             | Enable HTTP2 support.                                                                                                                                                                                                                                                                                      |
@@ -525,7 +513,7 @@ In addition to the wildcard domains, you can also have the option to configure
 GitLab Pages to work with custom domains. Again, there are two options here:
 support custom domains with and without TLS certificates. The easiest setup is
 that without TLS certificates. In either case, you need a **secondary IP**. If
-you have IPv6 and IPv4 addresses, you can use them both.
+you have IPv6 as well as IPv4 addresses, you can use them both.
 
 ### Custom domains
 
@@ -535,7 +523,7 @@ Prerequisites:
 - Secondary IP
 
 In that case, the Pages daemon is running, NGINX still proxies requests to
-the daemon but the daemon can receive requests from the outside
+the daemon but the daemon is also able to receive requests from the outside
 world. Custom domains are supported, but no TLS.
 
 1. In `/etc/gitlab/gitlab.rb` specify the following configuration:
@@ -546,7 +534,6 @@ world. Custom domains are supported, but no TLS.
    nginx['listen_addresses'] = ['192.0.2.1'] # The primary IP of the GitLab instance
    pages_nginx['enable'] = false
    gitlab_pages['external_http'] = ['192.0.2.2:80', '[2001:db8::2]:80'] # The secondary IPs for the GitLab Pages daemon
-   gitlab_pages['custom_domain_mode'] = 'http' # Enable custom domain
    ```
 
    If you don't have IPv6, you can omit the IPv6 address.
@@ -577,7 +564,6 @@ world. Custom domains and TLS are supported.
    pages_nginx['enable'] = false
    gitlab_pages['external_http'] = ['192.0.2.2:80', '[2001:db8::2]:80'] # The secondary IPs for the GitLab Pages daemon
    gitlab_pages['external_https'] = ['192.0.2.2:443', '[2001:db8::2]:443'] # The secondary IPs for the GitLab Pages daemon
-   gitlab_pages['custom_domain_mode'] = 'https' # Enable custom domain
    # Redirect pages from HTTP to HTTPS
    gitlab_pages['redirect_http'] = true
    ```
@@ -696,11 +682,6 @@ this:
 
 #### Disable public access to all Pages sites
 
-Prerequisites:
-
-- You must have administrator access to the instance.
-- You must enable [Access Control](#access-control) first for the setting to show in the **Admin** area.
-
 You can enforce [Access Control](#access-control) for all GitLab Pages websites hosted
 on your GitLab instance. By doing so, only authenticated users have access to them.
 This setting overrides Access Control set by users in individual projects.
@@ -714,6 +695,12 @@ To do that:
 1. Expand **Pages**.
 1. Select the **Disable public access to Pages sites** checkbox.
 1. Select **Save changes**.
+
+{{< alert type="note" >}}
+
+You must enable [Access Control](#access-control) first for the setting to show in the **Admin** area.
+
+{{< /alert >}}
 
 ### Running behind a proxy
 
@@ -814,7 +801,7 @@ archive. You can modify the cache behavior by changing the following configurati
 | `zip_cache_expiration` | The cache expiration interval of ZIP archives. Must be greater than zero to avoid serving stale content. Default is `60s`. |
 | `zip_cache_cleanup` | The interval at which archives are cleaned from memory if they have already expired. Default is `30s`. |
 | `zip_cache_refresh` | The time interval in which an archive is extended in memory if accessed before `zip_cache_expiration`. This works together with `zip_cache_expiration` to determine if an archive is extended in memory. See the [example below](#zip-cache-refresh-example) for important details. Default is `30s`. |
-| `zip_open_timeout` | The maximum time allowed to open a ZIP archive. Increase this time for big archives or slow network connections because doing so may affect the latency of serving Pages. Default is 30 s. |
+| `zip_open_timeout` | The maximum time allowed to open a ZIP archive. Increase this time for big archives or slow network connections, as doing so may affect the latency of serving Pages. Default is 30 s. |
 | `zip_http_client_timeout` | The maximum time for the ZIP HTTP client. Default is `30m`. |
 
 #### ZIP cache refresh example
@@ -1129,11 +1116,6 @@ database encryption. Proceed with caution.
    cp /etc/gitlab/gitlab-secrets.json /etc/gitlab/gitlab-secrets.json.bak
    ```
 
-1. To enable custom domains for individual GitLab Pages sites, set up the **Pages server** using either:
-
-   - [Custom domains](#custom-domains)
-   - [Custom domains with TLS support](#custom-domains-with-tls-support)
-
 1. Copy the `/etc/gitlab/gitlab-secrets.json` file from the **GitLab server**
    to the **Pages server**.
 
@@ -1154,21 +1136,6 @@ database encryption. Proceed with caution.
    gitlab_pages['enable'] = false
    pages_nginx['enable'] = false
    ```
-
-1. To enable custom domains for individual GitLab Pages sites, on the **GitLab server**,
-   make the following changes to `/etc/gitlab/gitlab.rb`:
-
-   - Custom domains
-
-     ```ruby
-        gitlab_pages['custom_domain_mode'] = 'http' # Enable custom domain mode to http
-     ```
-
-   - Custom domains with TLS support
-
-     ```ruby
-        gitlab_pages['custom_domain_mode'] = 'https' # Enable custom domain mode to https
-     ```
 
 1. [Reconfigure the **GitLab server**](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
@@ -1363,7 +1330,7 @@ HTTP request-based rate limits are enforced using the following:
 
 - `rate_limit_source_ip`: Sets the maximum threshold in number of requests per client IP per second. Set to 0 to disable this feature.
 - `rate_limit_source_ip_burst`: Sets the maximum threshold of number of requests allowed in an initial outburst of requests per client IP.
-  For example, when you load a web page that loads multiple resources at the same time.
+  For example, when you load a web page that loads a number of resources at the same time.
 - `rate_limit_domain`: Sets the maximum threshold in number of requests per hosted pages domain per second. Set to 0 to disable this feature.
 - `rate_limit_domain_burst`: Sets the maximum threshold of number of requests allowed in an initial outburst of requests per hosted pages domain.
 

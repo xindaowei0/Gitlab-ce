@@ -8,8 +8,7 @@ title: Troubleshooting Code Suggestions
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
+- Tier: Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
@@ -17,7 +16,6 @@ title: Troubleshooting Code Suggestions
 {{< history >}}
 
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Changed to include GitLab Duo Core in GitLab 18.0.
 
 {{< /history >}}
 
@@ -25,18 +23,12 @@ When working with GitLab Duo Code Suggestions, you might encounter the following
 
 You can run a [health check](../../../gitlab_duo/turn_on_off.md) to test if your instance meets the requirements to run Code Suggestions.
 
-For more information on troubleshooting GitLab Duo, see:
-
-- [Troubleshooting GitLab Duo](../../../gitlab_duo/troubleshooting.md).
-- [GitLab Duo Chat troubleshooting](../../../gitlab_duo_chat/troubleshooting.md).
-- [Troubleshooting GitLab Duo Self-Hosted](../../../../administration/gitlab_duo_self_hosted/troubleshooting.md).
-
 ## Suggestions are not displayed
 
 If suggestions are not displayed, ensure that you:
 
 - Have [configured GitLab Duo correctly](../../../gitlab_duo/turn_on_off.md).
-- Are using a [supported language](supported_extensions.md#supported-languages-by-ide)
+- Are using a [supported language](supported_extensions.md#supported-languages)
   and [editor extension](supported_extensions.md#supported-editor-extensions).
 - Have [configured your editor extension correctly](set_up.md#configure-editor-extension).
 
@@ -61,7 +53,7 @@ Token validation failed in Language Server:
 ```
 
 If GitLab has access to the [cloud server](../../../ai_features.md), try
-[manually synchronizing your license](../../../../subscriptions/manage_subscription.md#manually-synchronize-subscription-data).
+[manually synchronizing your license](../../../../subscriptions/self_managed/_index.md#manually-synchronize-subscription-data).
 
 ## Authentication troubleshooting
 
@@ -111,7 +103,7 @@ as taking longer to resolve. To disable streaming:
 1. In VS Code, on the top bar, go to **Code > Settings > Settings**.
 1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file:
 
-   ![The icons on the top right corner of VS Code, including 'Open Settings.'](img/open_settings_v17_5.png)
+   ![The icons on the top right corner of VS Code, including 'Open Settings.'](../../../../editor_extensions/visual_studio_code/img/open_settings_v17_5.png)
 1. In your `settings.json` file, add this line, or set it to `false` it already exists:
 
    ```json
@@ -192,7 +184,7 @@ For non-Code Suggestions troubleshooting for Microsoft Visual Studio, see
 
 ### IntelliCode is missing
 
-Code Suggestions requires the IntelliCode component of Visual Studio. If the component
+Code Suggestions requires the **IntelliCode** component of Visual Studio. If the component
 is missing, you might see an error like this when you start Visual Studio:
 
 ```plaintext
@@ -212,7 +204,7 @@ but found 0 after applying applicable constraints.
 [...]
 ```
 
-To fix this problem, install the IntelliCode component:
+To fix this problem, install the **IntelliCode** component:
 
 1. In the Windows start menu, search for the **Visual Studio Installer** and open it.
 1. Select your Visual Studio instance, then select **Modify**.

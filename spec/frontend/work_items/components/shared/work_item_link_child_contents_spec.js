@@ -10,7 +10,7 @@ import { createAlert } from '~/alert';
 import RichTimestampTooltip from '~/work_items/components/rich_timestamp_tooltip.vue';
 import WorkItemStateBadge from '~/work_items/components/work_item_state_badge.vue';
 import WorkItemLinkChildContents from '~/work_items/components/shared/work_item_link_child_contents.vue';
-import { WORK_ITEM_TYPE_NAME_OBJECTIVE } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '~/work_items/constants';
 import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 
 import {
@@ -35,7 +35,6 @@ describe('WorkItemLinkChildContents', () => {
   const mockLabels = LABELS.labels.nodes;
 
   const mockRouterPush = jest.fn();
-  const defaultGetRoutesMock = jest.fn().mockReturnValue([{ name: 'workItem' }]);
 
   const findLinkChild = () => wrapper.findByTestId('links-child');
   const findStatusBadgeComponent = () =>
@@ -49,7 +48,6 @@ describe('WorkItemLinkChildContents', () => {
   const findScopedLabel = () => findAllLabels().at(1);
   const findRemoveButton = () => wrapper.findComponent(GlButton);
   const findRelationshipIconsComponent = () => wrapper.findComponent(WorkItemRelationshipIcons);
-  const findIssuableCardLinkOverlay = () => wrapper.findByTestId('issuable-card-link-overlay');
 
   const createComponent = ({
     canUpdate = true,
@@ -57,8 +55,6 @@ describe('WorkItemLinkChildContents', () => {
     showLabels = true,
     workItemFullPath = 'test-project-path',
     isGroup = false,
-    getRoutesMock = defaultGetRoutesMock,
-    contextualViewEnabled = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
@@ -66,7 +62,6 @@ describe('WorkItemLinkChildContents', () => {
         childItem,
         showLabels,
         workItemFullPath,
-        contextualViewEnabled,
       },
       provide: {
         isGroup,
@@ -74,7 +69,6 @@ describe('WorkItemLinkChildContents', () => {
       mocks: {
         $router: {
           push: mockRouterPush,
-          getRoutes: getRoutesMock,
         },
       },
     });
@@ -177,37 +171,17 @@ describe('WorkItemLinkChildContents', () => {
         expect(wrapper.emitted('click')).not.toBeDefined();
       });
     });
-
-    describe('when the router is missing the workItem route', () => {
-      beforeEach(() => {
-        createComponent({
-          childItem: workItemEpic,
-          isGroup: true,
-          workItemFullPath: 'gitlab-org/gitlab-test',
-          getRoutesMock: jest.fn().mockReturnValue([]),
-        });
-
-        findLinkChild().trigger('click');
-      });
-
-      it('does not push router state', () => {
-        expect(mockRouterPush).not.toHaveBeenCalled();
-      });
-
-      it('emits a click event', () => {
-        expect(wrapper.emitted('click')).toBeDefined();
-      });
-    });
   });
 
   describe('item metadata', () => {
     it('renders item metadata component when item has metadata present', () => {
       createComponent({
         childItem: workItemObjectiveWithoutChild,
-        workItemType: WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        workItemType: WORK_ITEM_TYPE_VALUE_OBJECTIVE,
       });
 
       expect(findMetadataComponent().props()).toMatchObject({
+        iid: '12',
         reference: '#12',
         metadataWidgets: workItemObjectiveMetadataWidgets,
       });
@@ -217,7 +191,10 @@ describe('WorkItemLinkChildContents', () => {
         childItem: otherNamespaceChild,
       });
 
-      expect(findMetadataComponent().props('reference')).toBe('test-project-path/other#24');
+      expect(findMetadataComponent().props()).toMatchObject({
+        iid: '24',
+        reference: 'test-project-path/other#24',
+      });
     });
   });
 
@@ -277,22 +254,6 @@ describe('WorkItemLinkChildContents', () => {
       createComponent({ showLabels, childItem: workItemObjectiveWithChild });
 
       expect(findAllLabels().exists()).toBe(showLabels);
-    });
-  });
-
-  describe('Anchor overlay rendering based on contextual view state', () => {
-    it('renders anchor overlay on card when contextual view is enabled', () => {
-      createComponent({
-        contextualViewEnabled: true,
-      });
-      expect(findIssuableCardLinkOverlay().exists()).toBe(true);
-      expect(findIssuableCardLinkOverlay().element.tagName).toBe('A');
-      expect(findIssuableCardLinkOverlay().attributes('href')).toBe(workItemTask.webUrl);
-    });
-
-    it('does not render anchor overlay when contextual view is disabled', () => {
-      createComponent();
-      expect(findIssuableCardLinkOverlay().exists()).toBe(false);
     });
   });
 });

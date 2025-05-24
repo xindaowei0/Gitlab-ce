@@ -25,7 +25,7 @@ user's sessions and include:
 When you add a Jupyter Notebook (with `.ipynb` extension) to your repository,
 it's rendered into HTML when you view it:
 
-![Jupyter Notebook Rich Output](img/jupyter_notebook_v17_10.png)
+![Jupyter Notebook Rich Output](../img/jupyter_notebook_v13_11.png)
 
 Interactive features, including JavaScript plots, don't work when viewed in
 GitLab.
@@ -49,6 +49,8 @@ When commits include changes to Jupyter Notebook files, GitLab:
 Code Suggestions is not available on diffs and merge requests for `.ipynb` files.
 
 Cleaner notebook diffs are not generated when the notebook is too large.
+
+![Jupyter Notebook Clean Diff](../img/jupyter_notebook_diff_v14_5.png)
 
 ## Jupyter Git integration
 

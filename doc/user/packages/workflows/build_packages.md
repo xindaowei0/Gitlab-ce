@@ -5,9 +5,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Build packages
 ---
 
-Use the GitLab package registry to install and build packages for different package formats.
-
-The following package managers are supported:
+Learn how to install and build packages different package formats.
 
 - [Composer](#composer)
 - [Conan](#conan)
@@ -116,7 +114,7 @@ To build a package:
 
    {{< alert type="note" >}}
 
-   If you use an [instance remote](../conan_repository/_index.md#add-a-remote-for-your-instance), you must
+If you use an [instance remote](../conan_repository/_index.md#add-a-remote-for-your-instance), you must
    follow a specific [naming convention](../conan_repository/_index.md#package-recipe-naming-convention-for-instance-remotes).
 
    {{< /alert >}}

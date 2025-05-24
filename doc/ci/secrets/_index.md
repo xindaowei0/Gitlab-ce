@@ -40,7 +40,7 @@ can [use Vault secrets in a CI job](#use-vault-secrets-in-a-ci-job).
 The flow for using GitLab with HashiCorp Vault
 is summarized by this diagram:
 
-![Flow between GitLab and HashiCorp](img/gitlab_vault_workflow_v13_4.png "How GitLab authenticates with HashiCorp Vault")
+![Flow between GitLab and HashiCorp](../img/gitlab_vault_workflow_v13_4.png "How GitLab authenticates with HashiCorp Vault")
 
 1. Configure your vault and secrets.
 1. Generate your JWT and provide it to your CI job.
@@ -69,14 +69,14 @@ You must replace the `vault.example.com` URL below with the URL of your Vault se
 
 {{< /history >}}
 
-The Vault Secrets Engines supported by GitLab Runner with the [`secrets:engine:name`](../yaml/_index.md#secretsvault) keyword:
+The Vault Secrets Engines supported by GitLab Runner are:
 
-| Secrets engine                                                                                                                                     | `secrets:engine:name` value | Runner version | Details |
-|----------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|----------------|---------|
-| [KV secrets engine - version 2](https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v2)                                                       | `kv-v2`                     | 13.4           | `kv-v2` is the default engine GitLab Runner uses when no engine type is explicitly specified. |
-| [KV secrets engine - version 1](https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v1)                                                       | `kv-v1` or `generic`        | 13.4           | Support for the `generic` keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366492) in GitLab 15.11. |
-| [The AWS secrets engine](https://developer.hashicorp.com/vault/docs/secrets/aws)                                                                   | `generic`                   | 16.11          |         |
-| [HashiCorp Vault Artifactory Secrets Plugin](https://jfrog.com/help/r/jfrog-integrations-documentation/hashicorp-vault-artifactory-secrets-plugin) | `generic`                   | 16.11          | This secrets backend talks to JFrog Artifactory server (5.0.0 or later) and dynamically provisions access tokens with specified scopes. |
+| Secrets engine                                                                                                                                     | [`secrets:engine:name`](../yaml/_index.md#secretsvault) value | Runner version | Details |
+|----------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|----------------|---------|
+| [KV secrets engine - version 2](https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v2)                                                       | `kv-v2`                                                      | 13.4           | `kv-v2` is the default engine GitLab Runner uses when no engine type is explicitly specified. |
+| [KV secrets engine - version 1](https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v1)                                                       | `kv-v1` or `generic`                                         | 13.4           | Support for the `generic` keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366492) in GitLab 15.11. |
+| [The AWS secrets engine](https://developer.hashicorp.com/vault/docs/secrets/aws)                                                                   | `generic`                                                    | 16.11          |         |
+| [Hashicorp Vault Artifactory Secrets Plugin](https://jfrog.com/help/r/jfrog-integrations-documentation/hashicorp-vault-artifactory-secrets-plugin) | `generic`                                                    | 16.11          | This secrets backend talks to JFrog Artifactory server (5.0.0 or later) and dynamically provisions access tokens with specified scopes. |
 
 ## Configure your Vault server
 
@@ -129,7 +129,7 @@ To configure your Vault server:
 
    {{< alert type="note" >}}
 
-   Support for providing these values in the user interface [is tracked in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/218677).
+Support for providing these values in the user interface [is tracked in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/218677).
 
    {{< /alert >}}
 
@@ -152,17 +152,15 @@ job_using_vault:
       aud: https://vault.example.com
   secrets:
     DATABASE_PASSWORD:
-      vault: production/db/password@ops
+      vault: production/db/password@ops  # translates to secret `ops/data/production/db`, field `password`
       token: $VAULT_ID_TOKEN
 ```
 
 In this example:
 
-- `production/db` is the path to the secret.
-- `password` is the field.
-- `ops` is the path where the secrets engine is mounted.
-- `production/db/password@ops` translates to a path of `ops/data/production/db`.
-- Authentication is with `$VAULT_ID_TOKEN`.
+- `production/db` - The secret.
+- `password` The field.
+- `ops` - The path where the secrets engine is mounted.
 
 After GitLab fetches the secret from Vault, the value is saved in a temporary file.
 The path to this file is stored in a CI/CD variable named `DATABASE_PASSWORD`,
@@ -264,9 +262,7 @@ IP address range, and number of uses. The full list of options is available in
 [Vault's documentation on creating roles](https://developer.hashicorp.com/vault/api-docs/auth/jwt#create-role)
 for the JSON web token method.
 
-## Troubleshooting
-
-### Self-signed certificate error: `certificate signed by unknown authority`
+## Using a self-signed Vault server
 
 When the Vault server is using a self-signed certificate, you see the following error in the job logs:
 
@@ -295,10 +291,7 @@ You have two options to solve this error:
            value: "/home/gitlab-runner/.gitlab-runner/certs/<VAULT_CERTIFICATE>"
        ```
 
-If you are running vault server in development mode locally with [GitLab Development Kit (GDK)](https://gitlab.com/gitlab-org/gitlab-development-kit),
-you might also get this error. You can manually ask the system to trust the self signed certificate of Vault server.
-This [sample tutorial](https://iboysoft.com/tips/how-to-trust-a-certificate-on-mac.html)
-explains how to do this on macOS.
+## Troubleshooting
 
 ### `resolving secrets: secret not found: MY_SECRET` error
 

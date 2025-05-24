@@ -4,8 +4,11 @@ require 'spec_helper'
 
 RSpec.describe API::ResourceAccessTokens::SelfRotation, feature_category: :system_access do
   let(:token) { create(:personal_access_token, user: current_user) }
-  let(:expiry_date) { 1.week.from_now }
+  let(:expiry_date) { Time.zone.today + 1.week }
   let(:params) { {} }
+
+  let_it_be(:current_user) { create(:user, :project_bot) }
+  let_it_be(:other_user) { create(:user, :project_bot) }
 
   subject(:rotate_token) { post(api(path, personal_access_token: token), params: params) }
 
@@ -15,7 +18,7 @@ RSpec.describe API::ResourceAccessTokens::SelfRotation, feature_category: :syste
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['token']).not_to eq(token.token)
-      expect(json_response['expires_at']).to eq(expiry_date.to_date.iso8601)
+      expect(json_response['expires_at']).to eq(expiry_date.to_s)
       expect(token.reload).to be_revoked
     end
   end
@@ -123,7 +126,7 @@ RSpec.describe API::ResourceAccessTokens::SelfRotation, feature_category: :syste
         it_behaves_like 'rotating token succeeds'
 
         context 'when expiry is defined' do
-          let(:expiry_date) { 1.week.from_now }
+          let(:expiry_date) { Time.zone.today + 1.month }
           let(:params) { { expires_at: expiry_date } }
 
           it_behaves_like 'rotating token succeeds'
@@ -170,9 +173,6 @@ RSpec.describe API::ResourceAccessTokens::SelfRotation, feature_category: :syste
 
   context 'when the resource is a project' do
     let_it_be(:resource) { create(:project) }
-    let_it_be(:namespace) { resource.project_namespace }
-    let_it_be(:current_user) { create(:user, :project_bot, bot_namespace: namespace) }
-    let_it_be(:other_user) { create(:user, :project_bot, bot_namespace: namespace) }
 
     before_all { resource.add_guest(current_user) }
 
@@ -181,9 +181,6 @@ RSpec.describe API::ResourceAccessTokens::SelfRotation, feature_category: :syste
 
   context 'when the resource is a group' do
     let_it_be(:resource) { create(:group) }
-    let_it_be(:namespace) { resource }
-    let_it_be(:current_user) { create(:user, :project_bot, bot_namespace: namespace) }
-    let_it_be(:other_user) { create(:user, :project_bot, bot_namespace: namespace) }
 
     before_all { resource.add_guest(current_user) }
 

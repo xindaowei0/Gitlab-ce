@@ -41,7 +41,7 @@ You can manage your branches:
 
 {{< /history >}}
 
-The branch rules overview page shows all branches with any configured protections,
+The **Branch rules overview** page shows all branches with any configured protections,
 and their protection methods:
 
 ![Example of a branch with configured protections](img/view_branch_protections_v15_10.png)
@@ -50,7 +50,7 @@ Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-To view the branch rules overview list:
+To view the **Branch rules overview** list:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Repository**.
@@ -161,20 +161,18 @@ For additional information, see [Approval rules](../../merge_requests/approvals/
 
 ### Edit squash commits option
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181370) in GitLab 17.9 with a flag named `branch_rule_squash_settings`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/506542) in GitLab 17.10.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/524860) in GitLab 17.11. Feature flag `branch_rule_squash_settings` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -189,7 +187,7 @@ To edit a squash option:
    - **Do not allow**: Squashing is never allowed and the checkbox is hidden.
    - **Allow**: Checkbox is visible and unselected by default.
    - **Encourage**: Checkbox is visible and selected by default.
-   - **Require**: Squashing is always performed. Checkbox is visible and selected, and users cannot change it.
+   - **Require**: Squashing is almost performed. Checkbox is visible and selected, and users cannot change it.
 
 1. Select **Save changes**.
 
@@ -308,12 +306,6 @@ For additional information about branch protection controls, see [Protected bran
 
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
-
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-Deleting a branch rule is not available for rules targeting `all branches`.
 
 {{< /alert >}}
 

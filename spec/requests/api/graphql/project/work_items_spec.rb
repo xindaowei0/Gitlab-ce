@@ -3,18 +3,19 @@
 require 'spec_helper'
 
 RSpec.describe 'getting a work item list for a project', feature_category: :team_planning do
-  include_context 'with work items list request'
+  include GraphqlHelpers
 
+  let_it_be(:group) { create(:group) }
+  let_it_be(:project) { create(:project, :repository, :public, group: group) }
+  let_it_be(:current_user) { create(:user) }
+  let_it_be(:reporter) { create(:user, reporter_of: project) }
   let_it_be(:label1) { create(:label, project: project) }
   let_it_be(:label2) { create(:label, project: project) }
-  let_it_be(:milestone1) { create(:milestone, project: project, due_date: 5.days.ago) }
-  let_it_be(:milestone2) { create(:milestone, project: project, due_date: 3.days.from_now) }
+  let_it_be(:milestone1) { create(:milestone, project: project) }
+  let_it_be(:milestone2) { create(:milestone, project: project) }
 
   let_it_be_with_reload(:item1) do
-    create(
-      :work_item, project: project, discussion_locked: true,
-      title: 'item1', milestone: milestone2, labels: [label1]
-    )
+    create(:work_item, project: project, discussion_locked: true, title: 'item1', labels: [label1])
   end
 
   let_it_be_with_reload(:item2) do
@@ -34,6 +35,14 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
 
   let(:items_data) { graphql_data['project']['workItems']['nodes'] }
   let(:item_filter_params) { {} }
+
+  let(:fields) do
+    <<~QUERY
+      nodes {
+        #{all_graphql_fields_for('workItems'.classify, max_depth: 2)}
+      }
+    QUERY
+  end
 
   before_all do
     # Ensure support bot user is created so creation doesn't count towards query limit
@@ -379,14 +388,6 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
         let(:all_records) { [confidential_item, item2, item1].map { |item| item.to_global_id.to_s } }
       end
     end
-
-    context 'when sorting by MILESTONE_DUE_ASC' do
-      it_behaves_like 'sorted paginated query' do
-        let(:sort_param) { :MILESTONE_DUE_ASC }
-        let(:first_param) { 2 }
-        let(:all_records) { [item2, item1, confidential_item].map { |item| item.to_global_id.to_s } }
-      end
-    end
   end
 
   context 'when fetching work item notifications widget' do
@@ -502,35 +503,21 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       create(:work_item_link, source: item2, target: related_items[0], link_type: 'relates_to')
     end
 
-    shared_examples 'query with limited N+1 queries' do |threshold: 0|
-      it :use_sql_query_cache do
-        post_graphql(query, current_user: current_user) # warm-up
+    it 'executes limited number of N+1 queries', :use_sql_query_cache do
+      post_graphql(query, current_user: current_user) # warm-up
 
-        control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-          post_graphql(query, current_user: current_user)
-        end
-
-        item3 = create(:work_item, project: project, discussion_locked: true, title: 'item1', labels: [label1])
-
-        [item1, item2, item3].each do |item|
-          create(:work_item_link, source: item, target: related_items[1], link_type: 'relates_to')
-          create(:work_item_link, source: item, target: related_items[2], link_type: 'relates_to')
-        end
-
-        expect_graphql_errors_to_be_empty
-        expect { post_graphql(query, current_user: current_user) }
-          .not_to exceed_all_query_limit(control).with_threshold(threshold)
-      end
-    end
-
-    it_behaves_like 'query with limited N+1 queries'
-
-    context 'when batch_load_linked_items feature flag is disabled' do
-      before do
-        stub_feature_flags(batch_load_linked_items: false)
+      control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
+        post_graphql(query, current_user: current_user)
       end
 
-      it_behaves_like 'query with limited N+1 queries', threshold: 33
+      [item1, item2].each do |item|
+        create(:work_item_link, source: item, target: related_items[1], link_type: 'relates_to')
+        create(:work_item_link, source: item, target: related_items[2], link_type: 'relates_to')
+      end
+
+      expect_graphql_errors_to_be_empty
+      expect { post_graphql(query, current_user: current_user) }
+        .not_to exceed_all_query_limit(control)
     end
   end
 
@@ -584,7 +571,16 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
 
   context 'with development widget' do
     context 'for closing merge requests field' do
-      let(:work_items) { [item1, item2] }
+      before do
+        [item1, item2].each do |item|
+          create(
+            :merge_requests_closing_issues,
+            issue: item,
+            merge_request: create(:merge_request, source_project: project, target_branch: "feature#{item.id}")
+          )
+        end
+      end
+
       let(:fields) do
         <<~GRAPHQL
           nodes {
@@ -593,7 +589,6 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
               type
               ... on WorkItemWidgetDevelopment {
                 closingMergeRequests {
-                  count
                   nodes {
                     id
                     fromMrDescription
@@ -604,16 +599,6 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
             }
           }
         GRAPHQL
-      end
-
-      before do
-        work_items.each do |item|
-          create(
-            :merge_requests_closing_issues,
-            issue: item,
-            merge_request: create(:merge_request, source_project: project, target_branch: "feature#{item.id}")
-          )
-        end
       end
 
       it 'avoids N+1 queries' do
@@ -694,171 +679,6 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
         expect_graphql_errors_to_include(
           '"relatedBranches" field can be requested only for 1 WorkItemWidgetDevelopment(s) at a time.'
         )
-      end
-    end
-  end
-
-  context 'with error tracking widget' do
-    context "when we call the widget for many work items" do
-      let(:fields) do
-        <<~QUERY
-          nodes {
-            id
-            widgets {
-             type
-              ... on WorkItemWidgetErrorTracking {
-                identifier
-                status
-                stackTrace {
-                  nodes {
-                    filename
-                  }
-                }
-              }
-            }
-          }
-        QUERY
-      end
-
-      it 'returns the stack trace', :aggregate_failures do
-        post_graphql(query, current_user: current_user)
-
-        expect_graphql_errors_to_include(
-          "\"identifier\" field can be requested only for 1 WorkItemWidgetErrorTracking(s) at a time."
-        )
-        expect_graphql_errors_to_include(
-          "\"status\" field can be requested only for 1 WorkItemWidgetErrorTracking(s) at a time."
-        )
-        expect_graphql_errors_to_include(
-          "\"stackTrace\" field can be requested only for 1 WorkItemWidgetErrorTracking(s) at a time."
-        )
-      end
-    end
-
-    context "when we call the widget for one work item" do
-      let(:widget_data) { graphql_data['workItem']['widgets'].find { |widget| widget['type'] == 'ERROR_TRACKING' } }
-
-      let(:latest_event) do
-        instance_double(Gitlab::ErrorTracking::ErrorEvent,
-          issue_id: sentry_issue.sentry_issue_identifier,
-          date_received: 1.day.ago,
-          stack_trace_entries: [
-            {
-              "filename" => "test.rb",
-              "lineNo" => 54,
-              "absPath" => "test.rb",
-              "function" => "<main>",
-              "colNo" => nil,
-              "context" => [[51, "  end\n"], [52, "end\n"], [53, "\n"], [54, "yes"], [55, ""], [56, ""], [57, ""]]
-            }
-          ]
-        )
-      end
-
-      let(:expected_response) do
-        {
-          "absolutePath" => "test.rb",
-          "columnNumber" => nil,
-          "context" => [
-            { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\">  <span class=\"k\">end</span></span>",
-              "lineNumber" => 51 },
-            { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\"><span class=\"k\">end</span></span>",
-              "lineNumber" => 52 },
-            { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\"></span>", "lineNumber" => 53 },
-            { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\"><span class=\"n\">yes</span></span>",
-              "lineNumber" => 54 },
-            { "line" => "", "lineNumber" => 55 },
-            { "line" => "", "lineNumber" => 56 },
-            { "line" => "", "lineNumber" => 57 }
-          ],
-          "filename" => "test.rb",
-          "function" => "<main>",
-          "lineNumber" => 54
-        }
-      end
-
-      let(:fields) do
-        <<~QUERY
-        id
-        widgets {
-          type
-          ... on WorkItemWidgetErrorTracking {
-            identifier
-            status
-            stackTrace {
-              nodes {
-                filename
-                columnNumber
-                function
-                lineNumber
-                absolutePath
-                context {
-                  line
-                  lineNumber
-                }
-              }
-            }
-          }
-        }
-        QUERY
-      end
-
-      let(:query) do
-        graphql_query_for(
-          'work_item',
-          { 'id' => item1.to_global_id.to_s },
-          fields
-        )
-      end
-
-      context "when sentry issue does not exist" do
-        let_it_be(:sentry_issue) { nil }
-
-        it 'returns not_found status and empty stack trace' do
-          post_graphql(query, current_user: current_user)
-          expect(widget_data.fetch("status")).to eq("NOT_FOUND")
-          expect(widget_data["stackTrace"]["nodes"]).to be_empty
-        end
-      end
-
-      context "when sentry issue exists and the service is beings called" do
-        let_it_be(:sentry_issue) { create(:sentry_issue, issue: item1) }
-
-        before do
-          allow_next_instance_of(ErrorTracking::IssueLatestEventService) do |instance|
-            allow(instance).to receive(:execute).and_return(service_response)
-          end
-        end
-
-        context "when service reply with success" do
-          let(:service_response) { { status: :success, latest_event: latest_event } }
-
-          it 'returns the stack trace' do
-            post_graphql(query, current_user: current_user)
-            expect(widget_data.fetch("status")).to eq("SUCCESS")
-            expect(widget_data["stackTrace"]["nodes"].first).to match_array(expected_response)
-          end
-        end
-
-        context "when service reply with error with bad request" do
-          let(:service_response) { { status: :error, http_status: :bad_request } }
-
-          it 'returns error status and empty stack trace' do
-            post_graphql(query, current_user: current_user)
-            expect(widget_data.fetch("status")).to eq("ERROR")
-            expect(widget_data["stackTrace"]["nodes"]).to be_empty
-          end
-        end
-
-        context "when service reply with error with no content" do
-          let(:service_response) { { status: :error, http_status: :no_content } }
-
-          it 'returns retry status and empty stack trace' do
-            post_graphql(query, current_user: current_user)
-            expect(widget_data.fetch("status")).to eq("RETRY")
-            expect(widget_data["stackTrace"]["nodes"]).to be_empty
-          end
-        end
       end
     end
   end
@@ -1063,28 +883,6 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
 
         it 'returns items without the reaction emoji' do
           expect(item_ids).to contain_exactly(item2.to_global_id.to_s, confidential_item.to_global_id.to_s)
-        end
-      end
-    end
-
-    context 'when filtering by types' do
-      let(:item_filter_params) { { types: [:TASK] } }
-
-      let_it_be(:task) { create(:work_item, :task, project: project) }
-
-      before do
-        post_graphql(query, current_user: current_user)
-      end
-
-      it 'returns items with selected types' do
-        expect(item_ids).to contain_exactly(task.to_global_id.to_s)
-      end
-
-      context 'when using NOT' do
-        let(:item_filter_params) { { not: { types: [:ISSUE] } } }
-
-        it 'returns items without selected types' do
-          expect(item_ids).to contain_exactly(task.to_global_id.to_s)
         end
       end
     end

@@ -244,22 +244,22 @@ Ruby's garbage collector (GC) can be tuned via a variety of environment variable
 
 The following table lists these variables along with their default values.
 
-| Environment variable                    | Default value |
-|-----------------------------------------|---------------|
-| `RUBY_GC_HEAP_INIT_SLOTS`               | `10000`       |
-| `RUBY_GC_HEAP_FREE_SLOTS`               | `4096`        |
-| `RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIO`     | `0.20`        |
-| `RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO`    | `0.40`        |
-| `RUBY_GC_HEAP_FREE_SLOTS_MAX_RATIO`     | `0.65`        |
-| `RUBY_GC_HEAP_GROWTH_FACTOR`            | `1.8`         |
-| `RUBY_GC_HEAP_GROWTH_MAX_SLOTS`         | `0 (disable)` |
-| `RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR`   | `2.0`         |
-| `RUBY_GC_MALLOC_LIMIT(_MIN)`            | `(16 * 1024 * 1024 /* 16MB */)` |
-| `RUBY_GC_MALLOC_LIMIT_MAX`              | `(32 * 1024 * 1024 /* 32MB */)` |
-| `RUBY_GC_MALLOC_LIMIT_GROWTH_FACTOR`    | `1.4`         |
-| `RUBY_GC_OLDMALLOC_LIMIT(_MIN)`         | `(16 * 1024 * 1024 /* 16MB */)` |
-| `RUBY_GC_OLDMALLOC_LIMIT_MAX`           | `(128 * 1024 * 1024 /* 128MB */)` |
-| `RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR` | `1.2`         |
+| Environment variable | Default value |
+|--|--|
+| `RUBY_GC_HEAP_INIT_SLOTS` | `10000` |
+| `RUBY_GC_HEAP_FREE_SLOTS` | `4096` |
+| `RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIO` | `0.20` |
+| `RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO` | `0.40` |
+| `RUBY_GC_HEAP_FREE_SLOTS_MAX_RATIO` | `0.65` |
+| `RUBY_GC_HEAP_GROWTH_FACTOR` | `1.8` |
+| `RUBY_GC_HEAP_GROWTH_MAX_SLOTS` | `0 (disable)` |
+| `RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR` | `2.0` |
+| `RUBY_GC_MALLOC_LIMIT(_MIN)` | `(16 * 1024 * 1024 /* 16MB */)` |
+| `RUBY_GC_MALLOC_LIMIT_MAX` | `(32 * 1024 * 1024 /* 32MB */)` |
+| `RUBY_GC_MALLOC_LIMIT_GROWTH_FACTOR` | `1.4` |
+| `RUBY_GC_OLDMALLOC_LIMIT(_MIN)` | `(16 * 1024 * 1024 /* 16MB */)` |
+| `RUBY_GC_OLDMALLOC_LIMIT_MAX` | `(128 * 1024 * 1024 /* 128MB */)` |
+| `RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR` | `1.2` |
 
 ([Source](https://github.com/ruby/ruby/blob/45b29754cfba8435bc4980a87cd0d32c648f8a2e/gc.c#L254-L308))
 
@@ -280,7 +280,7 @@ and a new method [`ruby-prof`](https://ruby-prof.github.io/).
 [Performance bar](../administration/monitoring/performance/performance_bar.md) is a great tool to get a stackprof report
 and see a flamegraph via a single click;
 
-![Performance Bar Flamegraph Link](img/performance_bar_flamegraph_link_v17_7.png)
+![Performance Bar Flamegraph Link](img/performance_bar_flamegraph_link.png)
 
 However, it's not available for other than GET requests.
 
@@ -302,7 +302,7 @@ curl --request POST \
 
 To get around this, we copy the request as `curl` and use it in the terminal.
 
-![Performance copy as curl](img/performance_copy_as_curl_v17_7.png)
+![Performance copy as curl](img/performance_copy_as_curl.png)
 
 We'll have a `curl` command like this:
 
@@ -333,12 +333,12 @@ curl "https://gitlab.com/api/v4/projects/:id/merge_requests/:iid/pipelines?perfo
 
 Then, we use the `flamegraph.json` file on the `https://www.speedscope.app/` website to see the flamegraph.
 
-![Speedscope flamegraph example](img/performance_speedscope_example_v17_7.png)
+![Speedscope flamegraph example](img/performance_speedscope_example.png)
 
 As an example, when investigating into this speedscope flamegraph, we saw that the `kubernetes_variables` method was
 taking a lot of time and created [an issue](https://gitlab.com/gitlab-org/gitlab/-/issues/498648).
 
-![Speedscope flamegraph Kubernetes example](img/performance_speedscope_example_kubernetes_v17_7.png)
+![Speedscope flamegraph Kubernetes example](img/performance_speedscope_example_kubernetes.png)
 
 ### Using `ruby-prof`
 
@@ -381,7 +381,7 @@ end
 ::Ci::DestroyPipelineService.new(project, user).execute(Ci::Pipeline.last)
 ```
 
-![Ruby-prof callstack report](img/performance_ruby-prof_example_v17_7.png)
+![Ruby-prof callstack report](img/performance_ruby-prof_example.png)
 
 Here, we can see that we call `Ci::GenerateKubeconfigService` ~2k times.
 This is a good indicator that we need to investigate this.

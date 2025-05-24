@@ -1,12 +1,7 @@
-query getJobsCount(
-  $fullPath: ID!
-  $statuses: [CiJobStatus!]
-  $sources: [CiJobSource!]
-  $name: String
-) {
+query getJobsCount($fullPath: ID!, $statuses: [CiJobStatus!], $name: String) {
   project(fullPath: $fullPath) {
     id
-    jobs(statuses: $statuses, sources: $sources, name: $name) {
+    jobs(statuses: $statuses, name: $name) {
       count
     }
   }

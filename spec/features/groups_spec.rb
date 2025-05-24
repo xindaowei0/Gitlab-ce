@@ -165,6 +165,32 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
       end
     end
 
+    describe 'showing recaptcha on group creation when it is enabled' do
+      before do
+        stub_application_setting(recaptcha_enabled: true)
+        allow(Gitlab::Recaptcha).to receive(:load_configurations!)
+        visit new_group_path
+        click_link 'Create group'
+      end
+
+      it 'renders recaptcha' do
+        expect(page).to have_css('.recaptcha')
+      end
+    end
+
+    describe 'not showing recaptcha on group creation when it is disabled' do
+      before do
+        stub_feature_flags(recaptcha_on_top_level_group_creation: false)
+        stub_application_setting(recaptcha_enabled: true)
+        visit new_group_path
+        click_link 'Create group'
+      end
+
+      it 'does not render recaptcha' do
+        expect(page).not_to have_css('.recaptcha')
+      end
+    end
+
     describe 'showing personalization questions on group creation when it is enabled' do
       before do
         stub_application_setting(hide_third_party_offers: false)
@@ -233,6 +259,23 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
 
         expect(page).to have_current_path(group_path('foo/bar'), ignore_query: true)
         expect(page).to have_selector 'h1', text: 'bar'
+      end
+    end
+
+    context 'when recaptcha is enabled' do
+      before do
+        stub_application_setting(recaptcha_enabled: true)
+        allow(Gitlab::Recaptcha).to receive(:load_configurations!)
+      end
+
+      context 'when creating subgroup' do
+        let(:path) { new_group_path(parent_id: group.id, anchor: 'create-group-pane') }
+
+        it 'does not render recaptcha' do
+          visit path
+
+          expect(page).not_to have_css('.recaptcha')
+        end
       end
     end
 
@@ -332,11 +375,10 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
       expect(page).to have_selector '#confirm_name_input:focus'
     end
 
-    it 'marks the group for deletion' do
-      expect { remove_with_confirm('Delete group', group.path) }.to change {
-        group.reload.marked_for_deletion?
-      }.from(false).to(true)
-      expect(page).to have_content "pending deletion"
+    it 'removes group', :sidekiq_might_not_need_inline do
+      expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
+      expect(group.members.all.count).to be_zero
+      expect(page).to have_content "is being deleted"
     end
   end
 

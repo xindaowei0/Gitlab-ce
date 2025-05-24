@@ -21,7 +21,7 @@ module WorkItems
           callback_params.reverse_merge!(params.slice(*callback_class::ALLOWED_PARAMS))
         end
 
-        next if callback_params.blank? && !execute_without_params(callback_class)
+        next if callback_params.blank?
 
         callback_class.new(issuable: work_item, current_user: current_user, params: callback_params)
       end
@@ -32,11 +32,8 @@ module WorkItems
     # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
     def handle_quick_actions(work_item)
-      # Unify description parameters into widget params for quick action processing
-      if params[:description].present?
-        description_widget_params = widget_params[::WorkItems::Widgets::Description.api_symbol] ||= {}
-        description_widget_params.reverse_merge!(params.slice(:description))
-      end
+      # Do not handle quick actions from params[:description] unless the work item is the default Issue.
+      super if work_item.work_item_type == WorkItems::Type.default_by_type(:issue)
 
       # Handle quick actions from description widget depending on the available widgets for the type
       handle_widget_quick_actions!(work_item)
@@ -53,16 +50,15 @@ module WorkItems
     def handle_widget_quick_actions!(work_item)
       return unless work_item.has_widget?(:description)
 
-      # We need to run merge_quick_actions_into_params! even if there is no given description param because
-      # we want to parse and remove any residual quick actions
-      description_widget_params = widget_params[::WorkItems::Widgets::Description.api_symbol] ||= {}
+      description_widget_params = widget_params[::WorkItems::Widgets::Description.api_symbol]
+      return unless description_widget_params
 
       merge_quick_actions_into_params!(work_item, params: description_widget_params)
 
       # exclude `description` param so that it is not passed into common params after transform_quick_action_params
       parsed_params = work_item.transform_quick_action_params(description_widget_params.except(:description))
 
-      widget_params.deep_merge!(parsed_params[:widgets])
+      widget_params.merge!(parsed_params[:widgets])
       params.merge!(parsed_params[:common])
     end
   end

@@ -27,7 +27,7 @@ module Types
     field :username,
       type: GraphQL::Types::String,
       null: false,
-      description: 'Username of the user. Unique within the instance of GitLab.'
+      description: 'Username of the user. Unique within this instance of GitLab.'
     field :name,
       type: GraphQL::Types::String,
       null: false,
@@ -206,11 +206,6 @@ module Types
       type: ::GraphQL::Types::String,
       null: true,
       description: 'Discord ID of the user.'
-
-    field :github,
-      type: ::GraphQL::Types::String,
-      null: true,
-      description: 'GitHub profile name of the user.'
 
     field :organization,
       type: ::GraphQL::Types::String,

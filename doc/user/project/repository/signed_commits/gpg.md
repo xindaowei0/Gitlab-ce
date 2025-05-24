@@ -27,7 +27,7 @@ For GitLab to consider a commit verified:
 
 - The committer must have a GPG public/private key pair.
 - The committer's public key must be uploaded to their GitLab account.
-- One of the email addresses in the GPG public key must match a verified email address
+- One of the email addresses in the GPG public key must match a **verified** email address
   used by the committer in GitLab. To keep this address private, use the automatically generated
   [private commit email address](../../../profile/_index.md#use-an-automatically-generated-private-commit-email)
   GitLab provides in your profile.
@@ -126,12 +126,13 @@ To add a GPG key to your user settings:
 1. Sign in to GitLab.
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. Select **GPG keys** ({{< icon name="key" >}}).
+1. Select **GPG Keys** ({{< icon name="key" >}}).
 1. Select **Add new key**.
 1. In **Key**, paste your _public_ key.
-1. To add the key to your account, select **Add key**.
+1. To add the key to your account, select **Add key**. GitLab shows the key's
+   fingerprint, email address, and creation date:
 
-GitLab shows the key's fingerprint, email address, and creation date.
+   ![GPG key single page](img/profile_settings_gpg_keys_single_key_v9_5.png)
 
 After you add a key, you cannot edit it. Instead, remove the offending key and re-add it.
 
@@ -178,7 +179,7 @@ you can sign individual commits manually, or configure Git to default to signed 
      ```
 
   1. Enter the passphrase of your GPG key when asked.
-  1. Push to GitLab and check that your commits [are verified](_index.md#verify-commits).
+  1. Push to GitLab and check that your commits [are verified](../signed_commits/_index.md#verify-commits).
 - Sign all Git commits by default by running this command:
 
   ```shell
@@ -237,7 +238,7 @@ To revoke a GPG key:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. Select **GPG keys** ({{< icon name="key" >}}).
+1. Select **GPG Keys** ({{< icon name="key" >}}).
 1. Select **Revoke** next to the GPG key you want to delete.
 
 ## Remove a GPG key
@@ -252,7 +253,7 @@ To remove a GPG key from your account:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. Select **GPG keys** ({{< icon name="key" >}}).
+1. Select **GPG Keys** ({{< icon name="key" >}}).
 1. Select **Remove** ({{< icon name="remove" >}}) next to the GPG key you want to delete.
 
 If you must unverify both future and past commits,
@@ -266,7 +267,7 @@ If you must unverify both future and past commits,
   - [Managing OpenPGP Keys](https://riseup.net/en/security/message-security/openpgp/gpg-keys)
   - [OpenPGP Best Practices](https://riseup.net/en/security/message-security/openpgp/best-practices)
   - [Creating a new GPG key with subkeys](https://www.void.gr/kargig/blog/2013/12/02/creating-a-new-gpg-key-with-subkeys/) (advanced)
-  - [View GPG keys in your instance](../../../../administration/credentials_inventory.md#view-gpg-keys)
+  - [Review existing GPG keys in your instance](../../../../administration/credentials_inventory.md#review-existing-gpg-keys)
 
 ## Troubleshooting
 

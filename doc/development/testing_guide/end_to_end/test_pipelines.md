@@ -31,8 +31,8 @@ This Rake task:
 
 The `e2e:test-on-cng` child pipeline runs tests against a [Cloud Native GitLab](https://gitlab.com/gitlab-org/build/CNG) installation.
 
-Deployment is managed by the [`orchestrator`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/qa/gems/gitlab-orchestrator/README.md)
-CLI tool, which you can also use to locally recreate CI/CD deployments.
+Deployment is managed by the [`cng`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/qa/gems/gitlab-cng/README.md)
+orchestrator tool, which you can also use to locally recreate CI/CD deployments.
 
 The `e2e:test-on-cng` child pipeline is executed in merge requests and is part of pre-merge validation lifecycle. If any test fails, you can't merge introduced
 code changes.
@@ -67,13 +67,14 @@ This stage is responsible for [allure test report](_index.md#allure-report) gene
 
 To help with debugging:
 
-- Each test job prints a list of arguments that you can pass to the [`orchestrator`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/qa/gems/gitlab-orchestrator/README.md) to exactly recreate the same deployment for local debugging.
+- Each test job prints a list of arguments that you can pass to the [`cng`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/qa/gems/gitlab-cng/README.md)
+  orchestrator to exactly recreate the same deployment for local debugging.
 - Cluster events log and all pod logs are saved in E2E test job artifacts.
-- `orchestrator` automatically outputs all cluster events with errors in the case of failed deployment.
+- `cng` orchestrator automatically outputs all cluster events with errors in the case of failed deployment.
 
-## `e2e:test-on-omnibus-ee`
+## `e2e:test-on-omnibus`
 
-The `e2e:test-on-omnibus-ee` child pipeline runs tests against an [Omnibus](https://gitlab.com/gitlab-org/omnibus-gitlab) installation. This pipeline type is not executed
+The `e2e:test-on-omnibus` child pipeline runs tests against an [Omnibus](https://gitlab.com/gitlab-org/omnibus-gitlab) installation. This pipeline type is not executed
 in merge request pipelines by default and can be triggered manually by triggering the `e2e:test-on-omnibus-ee` job.
 
 This pipeline type is allowed to fail and even in the case of a manual trigger inside of a merge request pipeline, failing tests will not block the ability to merge.
@@ -110,7 +111,7 @@ This stage is responsible for [allure test report](_index.md#allure-report) gene
 ## `e2e:test-on-gdk`
 
 The `e2e:test-on-gdk` child pipeline supports development of the GitLab platform by providing feedback to engineers on
-end-to-end test execution faster than via `e2e:test-on-omnibus-ee`.
+end-to-end test execution faster than via `e2e:test-on-omnibus`.
 
 This is achieved by running tests against the [GitLab Development Kit](https://gitlab.com/gitlab-org/gitlab-development-kit) (GDK),
 which can be built and installed in less time than when testing against [Omnibus GitLab](https://gitlab.com/gitlab-org/omnibus-gitlab).
@@ -152,7 +153,7 @@ This stage is responsible for [allure test report](_index.md#allure-report) gene
 
 ## Test Licenses
 
-For more information on the licenses these pipelines use, see [test licenses](https://gitlab-org.gitlab.io/quality/runbooks/test_licenses/).
+Please see the [Test Licenses runbook](https://gitlab-org.gitlab.io/quality/runbooks/test_licenses/) for more information on the licenses used by these pipelines.
 
 ## Adding new jobs to E2E test pipelines
 
@@ -163,7 +164,7 @@ A typical job definition in one of the e2e test pipeline definition YAML files w
 
 ```yaml
 my-new-test-job:
-  # ...
+  ...
   variables:
     QA_SCENARIO: Test::Integration::MyNewTestScenario
 ```

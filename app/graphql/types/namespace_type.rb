@@ -56,10 +56,6 @@ module Types
       null: true,
       description: 'Package settings for the namespace.'
 
-    field :avatar_url, GraphQL::Types::String,
-      null: true,
-      description: 'URL to avatar image file of the namespace.'
-
     field :ci_cd_settings,
       Types::Ci::NamespaceSettingsType,
       null: true,
@@ -133,19 +129,9 @@ module Types
       calls_gitaly: true,
       description: 'Work item description templates available to the namespace.'
 
-    field :link_paths,
-      Types::Namespaces::LinkPaths,
-      null: true,
-      description: 'Namespace relevant paths to create links on the UI.',
-      method: :itself,
-      experiment: { milestone: '18.1' }
-
-    field :user_level_permissions,
-      Types::Namespaces::UserLevelPermissions,
-      null: true,
-      description: 'User permissions on the namespace.',
-      method: :itself,
-      experiment: { milestone: '18.1' }
+    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
+      null: true, description: 'Allowed custom statuses for the namespace.',
+      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
 
     markdown_field :description_html, null: true
 

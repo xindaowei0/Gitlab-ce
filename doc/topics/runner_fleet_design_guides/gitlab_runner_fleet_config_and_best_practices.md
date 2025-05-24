@@ -116,11 +116,8 @@ Complete the following steps to identify the compute and RAM resources needed:
 
    This script runs a detached container with the image built. The container ID is then used to collect its `CPU` and `Memory` usage until the container exits upon successful completion. The metrics collected are saved in a file called `metrics.log`.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    In the example, the CI/CD job is short-lived, so the sleep between each container poll is set to one second. Adjust this value to better suit your needs.
-
-   {{< /alert >}}
 
 1. Analyze the `metrics.log` file to identify the peak usage of the test container.
 
@@ -194,9 +191,9 @@ The configuration in the table demonstrates the flexibility available when confi
 
 | Runner Type | Runner Tag | Scope | Count of Runner type to offer | Runner Worker Specification | Runner Host Environment | Environment Configuration |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| Instance | ci-runner-small | Available to run CI/CD jobs for all groups and projects by default. | 5 | 2 vCPU, 8 GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-2**  |
-| Instance | ci-runner-medium | Available to run CI/CD jobs for all groups and projects by default. | 2 | 4 vCPU, 16 GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-4**   |
-| Instance | ci-runner-large | Available to run CI/CD jobs for all groups and projects by default. | 1 | 8 vCPU, 32 GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-8**   |
+| Instance | ci-runner-small | Available to run CI/CD jobs for all groups and projects by default. | 5 | 2 vCPU, 8GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-2**  |
+| Instance | ci-runner-medium | Available to run CI/CD jobs for all groups and projects by default. | 2 | 4 vCPU, 16GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-4**   |
+| Instance | ci-runner-large | Available to run CI/CD jobs for all groups and projects by default. | 1 | 8 vCPU, 32GB RAM | Kubernetes | → 3 nodes <br> → Runner worker compute node \= **e2-standard-8**   |
 
 In the runner fleet configuration example, there are a total of three runner configurations and eight runners actively running CI/CD jobs.
 
@@ -282,7 +279,7 @@ node_pools = {
   "worker-pool" = {
     node_count = 3,
     node_config = {
-      machine_type = "e2-standard-4",    #4 vCPU, 16 GB each
+      machine_type = "e2-standard-4",    #4vCPU, 16GB each
       image_type   = "cos_containerd",   #Linux OS container only. Change to windows_ltsc_containerd for Windows OS container
       disk_size_gb = 150,
       disk_type    = "pd-balanced",
@@ -405,7 +402,7 @@ node_pools = {
   "medium-pool" = {
     node_count = 3,
     node_config = {
-      machine_type = "e2-standard-4",    #4 vCPU, 16 GB each
+      machine_type = "e2-standard-4",    #4vCPU, 16GB each
       image_type   = "cos_containerd",   #Linux OS container only. Change to windows_ltsc_containerd for Windows OS container
       disk_size_gb = 150,
       disk_type    = "pd-balanced",
@@ -417,7 +414,7 @@ node_pools = {
   "cpu-intensive-pool" = {
     node_count = 1,
     node_config = {
-      machine_type = "e2-highcpu-32", #32 vCPU, 32 GB each
+      machine_type = "e2-highcpu-32", #32vCPU, 32GB each
       image_type   = "cos_containerd",
       disk_size_gb = 150,
       disk_type    = "pd-balanced",
@@ -485,7 +482,7 @@ tests:
   script:
   - command_1
   - command_2
-  # ...
+...
   - command_n
   tags:
     - my-custom-tag
@@ -505,7 +502,7 @@ tests:
   script:
   - cpu_intensive_command_1
   - cpu_intensive_command_2
-  # ...
+...
   - cpu_intensive_command_n
   tags:
     - my-custom-tag

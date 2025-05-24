@@ -12,23 +12,8 @@ title: Migrate projects and groups by using file exports
 
 {{< /details >}}
 
-File exports give you a portable package of your GitLab data that works in offline environments.
-This migration method preserves most project data, including
-repositories, issues, merge requests, and comments.
-
-Use file exports to:
-
-- Migrate between offline environments.
-- Move specific projects without their entire group structure.
-
-[Direct transfer](../../group/import/_index.md) remains the recommended migration method for most situations.
-
-{{< alert type="note" >}}
-
-You should not use project export files to back up your data.
-Using project export files for backups does not always work, and not all items are exported.
-
-{{< /alert >}}
+Migrating groups and projects by using [direct transfer](../../group/import/_index.md) is recommended. However, in some
+situations, you might need to migrate groups and project by using file exports.
 
 ## Known issues
 
@@ -38,8 +23,6 @@ Using project export files for backups does not always work, and not all items a
   [troubleshooting documentation](import_export_troubleshooting.md#error-pgquerycanceled-error-canceling-statement-due-to-statement-timeout).
 - In GitLab 17.0, 17.1, and 17.2, imported epics and work items are mapped
   to the importing user rather than the original author.
-- For merge requests, only the latest diff is preserved during import or export.
-  After importing or exporting a project, only the latest diff version and the latest pipeline in merge requests are visible.
 
 ## Migrate projects by uploading an export file
 
@@ -48,8 +31,8 @@ then imported into another GitLab instance.
 
 ### Preserving user contributions
 
-The requirements for preserving user contribution depends on whether you're migrating to GitLab.com
-or to a GitLab Self-Managed instance.
+The requirements for preserving user contribution depends on whether you're migrating to GitLab.com or to a GitLab
+self-managed instance.
 
 #### When migrating from GitLab Self-Managed to GitLab.com
 
@@ -97,7 +80,7 @@ You can add or remove data from export files. For example, you can:
 To edit a project export file:
 
 1. Extract the exported `.tar.gz` file.
-1. Edit the appropriate file. For example, `tree/project/project_members.ndjson`.
+1. Edit the appropriate file . For example, `tree/project/project_members.ndjson`.
 1. Compress the files back to a `.tar.gz` file.
 
 You can also make sure that all members were exported by checking the `project_members.ndjson` file.
@@ -235,7 +218,6 @@ Items that are **not** exported include:
 - Build traces and artifacts
 - Package and container registry images
 - CI/CD variables
-- CI/CD job token allowlist
 - Webhooks
 - Any encrypted tokens
 - [Number of required approvals](https://gitlab.com/gitlab-org/gitlab/-/issues/221087)
@@ -247,6 +229,9 @@ Items that are **not** exported include:
 - Links between issues and linked items
 - Links to related merge requests
 - Pipeline schedule variables
+
+Migrating projects with file exports uses the same export and import mechanisms as creating projects from templates at the [group](../../group/custom_project_templates.md) and
+[instance](../../../administration/custom_project_templates.md) levels. Therefore, the list of exported items is the same.
 
 ### Import a project and its data
 
@@ -335,7 +320,7 @@ To help avoid abuse, by default, users are rate limited to:
 | Request type    | Limit                           |
 |:----------------|:--------------------------------|
 | Export          | 6 projects per minute           |
-| Download export | 1 download per project per minute |
+| Download export | 1 download per group per minute |
 | Import          | 6 projects per minute           |
 
 ## Migrate groups by uploading an export file (deprecated)

@@ -6,25 +6,9 @@ module ActiveContext
       module QueryResult
         include Enumerable
 
-        attr_reader :user
-
-        def initialize(result:, collection:, user:)
-          @result = result
-          @collection = collection
-          @user = user
-        end
-
-        def authorized_results
-          @authorized_results ||= collection.redact_unauthorized_results!(self)
-        end
-
         def each
           raise NotImplementedError
         end
-
-        private
-
-        attr_reader :result, :collection
       end
     end
   end

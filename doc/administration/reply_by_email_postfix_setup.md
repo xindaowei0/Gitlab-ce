@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Set up Postfix for incoming email
 ---
@@ -99,7 +99,7 @@ The instructions make the assumption that you are using the email address `incom
 
    {{< alert type="note" >}}
 
-   The `.` is a literal period on its own line.
+The `.` is a literal period on its own line.
 
    {{< /alert >}}
 

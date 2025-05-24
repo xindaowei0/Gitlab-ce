@@ -13,7 +13,6 @@ module Gitlab
         STATEMENT_TIMEOUT = 1.hour
         MANAGEMENT_LEASE_KEY = 'database_partition_management_%s'
         RETAIN_DETACHED_PARTITIONS_FOR = 1.week
-        MAX_PARTITION_SIZE = 150.gigabytes
 
         def initialize(model, connection: nil)
           @model = model
@@ -61,32 +60,6 @@ module Gitlab
 
         attr_reader :model, :connection
 
-        # Create all partition tables (doesn't take any lock on parent)
-        def create_partition_tables(partitions)
-          partitions.each do |partition|
-            connection.execute(partition.to_create_sql)
-          end
-        end
-
-        # Attach all partitions (takes SHARE UPDATE EXCLUSIVE lock)
-        def attach_partition_tables(partitions)
-          partitions.each do |partition|
-            connection.execute(partition.to_attach_sql)
-            process_created_partition(partition)
-          end
-        end
-
-        def process_created_partition(partition)
-          Gitlab::AppLogger.info(message: "Created partition",
-            partition_name: partition.partition_name,
-            table_name: partition.table,
-            connection_name: @connection_name)
-
-          lock_partitions_for_writes(partition) if should_lock_for_writes?
-
-          attach_loose_foreign_key_trigger(partition) if parent_table_has_loose_foreign_key?
-        end
-
         def missing_partitions
           return [] unless connection.table_exists?(model.table_name)
 
@@ -111,19 +84,21 @@ module Gitlab
           # with_lock_retries starts a requires_new transaction most of the time, but not on the last iteration
           with_lock_retries do
             connection.transaction(requires_new: false) do # so we open a transaction here if not already in progress
-              if Feature.enabled?(:reduce_lock_usage_during_partition_creation)
-                create_partition_tables(partitions)
-                attach_partition_tables(partitions)
-              else
-                # Partitions might not get created (IF NOT EXISTS) so explicit locking will not happen.
-                # This LOCK TABLE ensures to have exclusive lock as the first step.
-                quoted_table_name = connection.quote_table_name(model.table_name)
-                connection.execute("LOCK TABLE #{quoted_table_name} IN ACCESS EXCLUSIVE MODE")
+              # Partitions might not get created (IF NOT EXISTS) so explicit locking will not happen.
+              # This LOCK TABLE ensures to have exclusive lock as the first step.
+              connection.execute "LOCK TABLE #{connection.quote_table_name(model.table_name)} IN ACCESS EXCLUSIVE MODE"
 
-                partitions.each do |partition|
-                  connection.execute(partition.to_sql)
-                  process_created_partition(partition)
-                end
+              partitions.each do |partition|
+                connection.execute partition.to_sql
+
+                Gitlab::AppLogger.info(message: "Created partition",
+                  partition_name: partition.partition_name,
+                  table_name: partition.table,
+                  connection_name: @connection_name)
+
+                lock_partitions_for_writes(partition) if should_lock_for_writes?
+
+                attach_loose_foreign_key_trigger(partition) if parent_table_has_loose_foreign_key?
               end
 
               model.partitioning_strategy.after_adding_partitions
@@ -143,9 +118,10 @@ module Gitlab
         def detach_one_partition(partition)
           assert_partition_detachable!(partition)
 
-          schedule_detached_partition_cleanup(partition)
-
           connection.execute partition.to_detach_sql
+
+          Postgresql::DetachedPartition.create!(table_name: partition.partition_name,
+            drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now)
 
           Gitlab::AppLogger.info(
             message: "Detached Partition",
@@ -269,35 +245,6 @@ module Gitlab
           has_loose_foreign_key?(model.table_name)
         end
         strong_memoize_attr :parent_table_has_loose_foreign_key?
-
-        def schedule_detached_partition_cleanup(partition)
-          identifier = identifier(partition)
-
-          if above_threshold?(identifier)
-            Postgresql::DetachedPartition.create!(
-              table_name: partition.partition_name,
-              drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now.next_occurring(:saturday)
-            )
-          else
-            Postgresql::DetachedPartition.create!(
-              table_name: partition.partition_name,
-              drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now
-            )
-          end
-        end
-
-        def above_threshold?(identifier)
-          Gitlab::Database::SharedModel.using_connection(connection) do
-            Gitlab::Database::PostgresPartition
-              .for_identifier(identifier)
-              .above_threshold(MAX_PARTITION_SIZE)
-              .exists?
-          end
-        end
-
-        def identifier(partition)
-          "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{partition.partition_name}"
-        end
       end
     end
   end

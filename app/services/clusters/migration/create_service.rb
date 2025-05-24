@@ -3,14 +3,13 @@
 module Clusters
   module Migration
     class CreateService
-      attr_reader :cluster, :clusterable, :current_user, :configuration_project, :agent_name
+      attr_reader :cluster, :clusterable, :current_user, :configuration_project
 
-      def initialize(cluster, current_user:, configuration_project_id:, agent_name:)
+      def initialize(cluster, current_user:, configuration_project_id:)
         @cluster = cluster
         @clusterable = cluster.clusterable
         @current_user = current_user
         @configuration_project = find_configuration_project(configuration_project_id)
-        @agent_name = agent_name
       end
 
       def execute
@@ -28,13 +27,10 @@ module Clusters
         migration = Clusters::AgentMigration.new(
           cluster: cluster,
           agent: agent,
-          project: configuration_project,
-          agent_name: agent_name
+          project: configuration_project
         )
 
         if migration.save
-          Clusters::Migration::InstallAgentWorker.perform_async(migration.id)
-
           ServiceResponse.success
         else
           error_response(message: migration.errors.full_messages)
@@ -44,10 +40,12 @@ module Clusters
       private
 
       def validate_inputs
-        message = if !current_user.can?(:admin_cluster, cluster)
-                    _('Unauthorized')
+        message = if !feature_enabled?
+                    'Feature disabled'
+                  elsif !current_user.can?(:admin_cluster, cluster)
+                    'Unauthorized'
                   elsif configuration_project.nil?
-                    s_('ClusterIntegration|Invalid configuration project')
+                    'Invalid configuration project'
                   end
 
         error_response(message: message) if message
@@ -74,6 +72,14 @@ module Clusters
 
         # User permissions for this project are checked in Agents::CreateService
         clusterable.root_ancestor.all_projects.find_by_id(project_id)
+      end
+
+      def agent_name
+        cluster.name.first(63).parameterize
+      end
+
+      def feature_enabled?
+        Feature.enabled?(:cluster_agent_migrations, clusterable)
       end
 
       def error_response(message:)

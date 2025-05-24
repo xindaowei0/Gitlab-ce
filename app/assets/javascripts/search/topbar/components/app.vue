@@ -1,10 +1,10 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import { isEmpty, debounce } from 'lodash';
+import { isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions, mapGetters } from 'vuex';
-import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { InternalEvents } from '~/tracking';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__ } from '~/locale';
 import MarkdownDrawer from '~/vue_shared/components/markdown_drawer/markdown_drawer.vue';
 import {
@@ -18,7 +18,7 @@ import { SCOPE_BLOB } from '~/search/sidebar/constants';
 import { SYNTAX_OPTIONS_ADVANCED_DOCUMENT, SYNTAX_OPTIONS_ZOEKT_DOCUMENT } from '../constants';
 
 import SearchTypeIndicator from './search_type_indicator.vue';
-import GlobalSearchInput from './global_search_input.vue';
+import GlSearchBoxByType from './search_box_by_type.vue';
 
 const trackingMixin = InternalEvents.mixin();
 
@@ -33,11 +33,11 @@ export default {
   },
   components: {
     GlButton,
-    GlobalSearchInput,
+    GlSearchBoxByType,
     MarkdownDrawer,
     SearchTypeIndicator,
   },
-  mixins: [trackingMixin],
+  mixins: [glFeatureFlagsMixin(), trackingMixin],
   data() {
     return {
       regexEnabled: false,
@@ -51,10 +51,6 @@ export default {
         return this.query ? this.query.search : '';
       },
       set(value) {
-        if (this.isMultiMatch) {
-          this.debouncedSetQuery({ key: 'search', value });
-          return;
-        }
         this.setQuery({ key: 'search', value });
       },
     },
@@ -80,13 +76,16 @@ export default {
       return this.searchType === ZOEKT_SEARCH_TYPE && this.isDefaultBranch;
     },
     isMultiMatch() {
-      return this.searchType === ZOEKT_SEARCH_TYPE && this.currentScope === SCOPE_BLOB;
+      return (
+        this.glFeatures.zoektMultimatchFrontend &&
+        this.searchType === ZOEKT_SEARCH_TYPE &&
+        this.currentScope === SCOPE_BLOB
+      );
     },
   },
   created() {
     this.preloadStoredFrequentItems();
     this.regexEnabled = loadDataFromLS(LS_REGEX_HANDLE);
-    this.debouncedSetQuery = debounce(this.setQuery, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
   methods: {
     ...mapActions(['applyQuery', 'setQuery', 'preloadStoredFrequentItems']),
@@ -125,7 +124,7 @@ export default {
         </div>
         <markdown-drawer ref="markdownDrawer" :document-path="documentBasedOnSearchType" />
       </template>
-      <global-search-input
+      <gl-search-box-by-type
         id="dashboard_search"
         v-model="search"
         name="search"

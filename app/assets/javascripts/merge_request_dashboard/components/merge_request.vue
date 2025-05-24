@@ -1,30 +1,20 @@
 <script>
-import { GlLink, GlSprintf, GlIcon, GlTooltipDirective, GlLabel } from '@gitlab/ui';
+import { GlLink, GlSprintf, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import ApprovalCount from 'ee_else_ce/merge_requests/components/approval_count.vue';
 import { __, n__, sprintf } from '~/locale';
-import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import UserAvatarImage from '~/vue_shared/components/user_avatar/user_avatar_image.vue';
 import DiscussionsBadge from '~/merge_requests/list/components/discussions_badge.vue';
-import { isScopedLabel } from '~/lib/utils/common_utils';
 import AssignedUsers from './assigned_users.vue';
 import StatusBadge from './status_badge.vue';
 
 export default {
-  apollo: {
-    isShowingLabels: {
-      query: isShowingLabelsQuery,
-      update: (data) => data.isShowingLabels,
-    },
-  },
   components: {
     GlLink,
     GlSprintf,
     GlIcon,
-    GlLabel,
     UserAvatarImage,
     CiIcon,
     TimeAgoTooltip,
@@ -50,16 +40,6 @@ export default {
       type: Boolean,
       required: false,
     },
-    newMergeRequestIds: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-  },
-  data() {
-    return {
-      isShowingLabels: null,
-    };
   },
   computed: {
     statsAriaLabel() {
@@ -89,21 +69,12 @@ export default {
           this.mergeRequest.conflicts)
       );
     },
-    isNewlyAdded() {
-      return this.newMergeRequestIds.includes(this.mergeRequest.id);
-    },
-    authorId() {
-      return getIdFromGraphQLId(this.mergeRequest.author.id);
-    },
-  },
-  methods: {
-    isScopedLabel,
   },
 };
 </script>
 
 <template>
-  <tr :class="{ 'gl-border-b': !isLast, 'gl-bg-green-50': isNewlyAdded }">
+  <tr :class="{ 'gl-border-b': !isLast }">
     <td class="gl-py-4 gl-pl-5 gl-pr-3 gl-align-top">
       <status-badge :merge-request="mergeRequest" :list-id="listId" />
     </td>
@@ -120,10 +91,7 @@ export default {
           <template #author>
             <gl-link
               :href="mergeRequest.author.webUrl"
-              :data-name="mergeRequest.author.name"
-              :data-user-id="authorId"
-              :data-username="mergeRequest.author.username"
-              class="js-user-link gl-mx-2 gl-inline-flex gl-align-bottom gl-text-subtle"
+              class="gl-mx-2 gl-inline-flex gl-align-bottom gl-text-subtle"
             >
               <user-avatar-image
                 :img-src="mergeRequest.author.avatarUrl"
@@ -162,22 +130,6 @@ export default {
             </div>
           </template>
         </gl-sprintf>
-      </div>
-      <div
-        v-if="isShowingLabels && mergeRequest.labels.nodes.length"
-        class="gl-mt-3"
-        data-testid="labels-container"
-      >
-        <gl-label
-          v-for="label in mergeRequest.labels.nodes"
-          :key="label.id"
-          :background-color="label.color"
-          :title="label.title"
-          :description="label.description"
-          size="sm"
-          :scoped="isScopedLabel(label)"
-          class="gl-mr-2"
-        />
       </div>
     </td>
     <td class="gl-px-3 gl-py-4 gl-align-top">

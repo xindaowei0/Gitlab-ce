@@ -18,14 +18,10 @@ module Authn
         ::API::Entities::Trigger
       end
 
-      def revoke!(current_user)
+      def revoke!(_current_user)
         raise ::Authn::AgnosticTokenIdentifier::NotFoundError, 'Not Found' if revocable.blank?
 
-        unless Feature.enabled?(:token_api_expire_pipeline_triggers, revocable.project)
-          raise ::Authn::AgnosticTokenIdentifier::UnsupportedTokenError, 'Unsupported token type'
-        end
-
-        ::Ci::PipelineTriggers::ExpireService.new(user: current_user, trigger: revocable).execute
+        raise ::Authn::AgnosticTokenIdentifier::UnsupportedTokenError, 'Unsupported token type'
       end
     end
   end

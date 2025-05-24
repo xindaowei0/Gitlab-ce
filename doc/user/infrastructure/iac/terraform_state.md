@@ -19,24 +19,18 @@ title: GitLab-managed Terraform/OpenTofu state
 
 {{< /history >}}
 
-Managing infrastructure state files across teams requires both security and reliability. GitLab-managed
-OpenTofu state eliminates the typical challenges of state management.
-With minimal configuration, your OpenTofu states become a natural extension of your GitLab project.
-This integration keeps your infrastructure definitions, code, and state all in one secure location.
+OpenTofu uses state files to store details about your infrastructure configuration.
+With OpenTofu remote [backends](https://opentofu.org/docs/language/settings/backends/configuration/),
+you can store the state file in a remote and shared store.
 
-With GitLab-managed OpenTofu state, you:
-
-- Store state files securely with automatic encryption at rest
-- Track changes with built-in versioning to identify who changed what and when
-- Control access using the GitLab permission model rather than creating separate authentication systems
-- Collaborate across teams without state file conflicts or corruption
-- Integrate seamlessly with your existing GitLab CI/CD pipelines
-- Access state remotely from both CI/CD jobs and local development environments
+GitLab provides an [OpenTofu HTTP backend](https://opentofu.org/docs/language/settings/backends/http/)
+to securely store your state files with minimal configuration.
+The OpenTofu state backend provides automatic versioning and encryption of the state files managed by the GitLab instance.
 
 {{< alert type="warning" >}}
 
 **Disaster recovery planning**
-OpenTofu state files are encrypted with the Lockbox Ruby gem when they are at rest on disk and in object storage with a key derived from the `db_key_base` application setting.
+OpenTofu state files are encrypted with the lockbox Ruby gem when they are at rest on disk and in object storage with a key derived from the [db_key_base application setting](../../../development/application_secrets.md#secret-entries).
 [To decrypt a state file, GitLab must be available](https://gitlab.com/gitlab-org/gitlab/-/issues/335739).
 If it is offline, and you use GitLab to deploy infrastructure that GitLab requires (like virtual machines,
 Kubernetes clusters, or network components), you cannot access the state file easily or decrypt it.

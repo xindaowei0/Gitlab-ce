@@ -13,22 +13,16 @@ title: Creating merge requests
 
 {{< /details >}}
 
-When you're ready to create a merge request, use a method that fits your workflow. The GitLab UI
-offers several ways to create a merge request, and methods outside of the UI are also available:
+GitLab provides many different ways to create a merge request, including by [using Git commands](../../../topics/git/merge.md).
 
-- The command line, with the [`glab mr`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/mr)
-  command, or [Git commands](../../../topics/git/merge.md) combined with
-  [push options](../../../topics/git/commit.md#push-options).
-- The [Visual Studio Code extension](../../../editor_extensions/visual_studio_code/_index.md).
-- [An email](#by-sending-an-email).
-- [The merge requests API](../../../api/merge_requests.md).
+{{< alert type="note" >}}
 
-To streamline the process of connecting a merge request to your branch, follow the
-[branch naming patterns](../repository/branches/_index.md#prefix-branch-names-with-a-number) when
-naming your branch.
+GitLab enforces [branch naming rules](../repository/branches/_index.md#name-your-branch)
+to prevent problems, and provides
+[branch naming patterns](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers)
+to streamline merge request creation.
 
-All methods of creating a merge request enforce your project's
-[branch naming rules](../repository/branches/_index.md#name-your-branch).
+{{< /alert >}}
 
 ## From the merge request list
 
@@ -51,6 +45,10 @@ The new branch, and later its merge request, are marked as related to this issue
 After merging the merge request, the issue is closed automatically, unless
 [automatic issue closing is disabled](../issues/managing_issues.md#disable-automatic-issue-closing):
 
+{{< tabs >}}
+
+{{< tab title="Merge request and branch" >}}
+
 To create a branch and a merge request at the same time:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -62,6 +60,44 @@ To create a branch and a merge request at the same time:
 1. Optional. If the branch name is already taken, or you need a different branch name, rename it.
 1. Select a source branch or tag.
 1. Select **Create merge request**.
+
+{{< /tab >}}
+
+{{< tab title="Branch only" >}}
+
+To create only a branch directly from an issue:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues** and find your issue.
+1. Go to the bottom of the issue description.
+1. Select **Create merge request > Create branch**.
+1. In the dialog, review the suggested branch name. It's based on your project's
+   [branch name template](../repository/branches/_index.md) Rename it if the
+   branch name is already taken, or you need a different branch name.
+1. Select a source branch or tag.
+1. Select **Create branch**.
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
+If your Git repository is empty, GitLab:
+
+- Creates a default branch.
+- Commits a blank `README.md` file to it.
+- Creates and redirects you to a new branch based on the issue title.
+- If your project is [configured with a deployment service](../integrations/_index.md) like Kubernetes,
+  GitLab prompts you to set up [auto deploy](../../../topics/autodevops/stages.md#auto-deploy)
+  by helping you create a `.gitlab-ci.yml` file.
+
+If the name of the branch you create is
+[prefixed with the issue number](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers),
+GitLab cross-links the issue and merge request, and adds the
+[issue closing pattern](../issues/managing_issues.md#closing-issues-automatically)
+to the description of the merge request. In most cases, this looks like `Closes #ID`,
+where `ID` is the ID of the issue. If your project is configured with a
+[closing pattern](../issues/managing_issues.md#default-closing-pattern), the issue closes
+when the merge request merges.
 
 ## From a task
 
@@ -80,6 +116,10 @@ Prerequisites:
 
 - You must have at least a Developer role for the project containing the task.
 
+{{< tabs >}}
+
+{{< tab title="Merge request and branch" >}}
+
 To create a branch and a merge request at the same time:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -93,6 +133,27 @@ To create a branch and a merge request at the same time:
 1. Select a source branch or tag.
 1. Select **Create merge request**.
 
+{{< /tab >}}
+
+{{< tab title="Branch only" >}}
+
+To create only a branch directly from a task:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
+1. In the issue list, find your task.
+1. Go to the bottom of the task description.
+1. Select **Create merge request > Create branch**.
+1. On the dialog, review the suggested branch name.
+   It's based on your project's [branch name template](../repository/branches/_index.md).
+1. Optional. If the branch name is already taken, or you need a different branch name, rename it.
+1. Select a source branch or tag.
+1. Select **Create branch**.
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
 If your Git repository is empty, GitLab:
 
 - Creates a default branch.
@@ -103,7 +164,7 @@ If your Git repository is empty, GitLab:
   by helping you create a `.gitlab-ci.yml` file.
 
 If the name of the branch you create is
-[prefixed with the task number](../repository/branches/_index.md#prefix-branch-names-with-a-number),
+[prefixed with the task number](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers),
 GitLab cross-links the issue and merge request, and adds the
 [closing pattern](../issues/managing_issues.md#closing-issues-automatically)
 to the description of the merge request. In most cases, this looks like `Closes #ID`,
@@ -146,11 +207,11 @@ You can create a merge request from your fork to contribute back to the main pro
       [default target](#set-the-default-target-project) for your fork.
    1. Select a branch from the upstream repository:
 
-      ![Selecting branches](img/forking_workflow_branch_select_v15_9.png)
+      ![Selecting branches](../repository/img/forking_workflow_branch_select_v15_9.png)
 
    {{< alert type="note" >}}
 
-   If your fork's visibility is more restricted than the parent repository, the target branch defaults
+If your fork's visibility is more restricted than the parent repository, the target branch defaults
    to your fork's default branch. This prevents potential exposure of private information in your fork.
 
    {{< /alert >}}

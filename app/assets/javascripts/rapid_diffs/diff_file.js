@@ -1,56 +1,46 @@
-/** @typedef {import('./app/index.js').RapidDiffsFacade} */
-import { camelizeKeys } from '~/lib/utils/object_utils';
-import { DIFF_FILE_MOUNTED } from './dom_events';
+import { VIEWER_ADAPTERS } from './adapters';
+// required for easier mocking in tests
+import IntersectionObserver from './intersection_observer';
 import * as events from './events';
 
 const eventNames = Object.values(events);
-const dataCacheKey = Symbol('data');
+
+const sharedObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.onVisible();
+    } else {
+      entry.target.onInvisible();
+    }
+  });
+});
 
 export class DiffFile extends HTMLElement {
-  /** @param {RapidDiffsFacade} app */
-  app;
-  /** @type {Element} */
   diffElement;
-  /** @type {Function} Dispatch event to adapters
-   * @param {string} event - Event name
-   * @param {...any} args - Payload
-   */
-  trigger;
-  /** @type {Object} Storage for intermediate state used by adapters */
+  viewer;
+  // intermediate state storage for adapters
   sink = {};
 
+  adapterConfig = VIEWER_ADAPTERS;
+
   static findByFileHash(hash) {
-    return document.querySelector(`diff-file[id="${hash}"]`);
+    return document.querySelector(`diff-file#${hash}`);
   }
 
   static getAll() {
-    return Array.from(document.querySelectorAll('diff-file'));
+    return document.querySelectorAll('diff-file');
   }
 
-  // connectedCallback() is called immediately when the tag appears in DOM
-  // when we're streaming components their children might not be present at the moment this is called
-  // that's why we manually call mount() from <diff-file-mounted> component, which is always a last child
-  mount(app) {
-    this.app = app;
+  mount() {
     const [diffElement] = this.children;
     this.diffElement = diffElement;
+    this.viewer = this.dataset.viewer;
     this.observeVisibility();
-    this.trigger = this.#trigger.bind(this);
+    this.diffElement.addEventListener('click', this.onClick.bind(this));
     this.trigger(events.MOUNTED);
-    this.dispatchEvent(new CustomEvent(DIFF_FILE_MOUNTED, { bubbles: true }));
   }
 
-  disconnectedCallback() {
-    // app might be missing if the file was destroyed before mounting
-    // for example: changing view settings in the middle of the streaming
-    if (this.app) this.app.unobserve(this);
-    this.app = undefined;
-    this.diffElement = undefined;
-    this.sink = undefined;
-    this.trigger = undefined;
-  }
-
-  #trigger(event, ...args) {
+  trigger(event, ...args) {
     if (!eventNames.includes(event))
       throw new Error(
         `Missing event declaration: ${event}. Did you forget to declare this in ~/rapid_diffs/events.js?`,
@@ -61,52 +51,39 @@ export class DiffFile extends HTMLElement {
   observeVisibility() {
     if (!this.adapters.some((adapter) => adapter[events.VISIBLE] || adapter[events.INVISIBLE]))
       return;
-    this.app.observe(this);
+    sharedObserver.observe(this);
   }
 
-  // Delegated to Rapid Diffs App
-  onVisible(entry) {
-    this.trigger(events.VISIBLE, entry);
+  onVisible() {
+    this.trigger(events.VISIBLE);
   }
 
-  // Delegated to Rapid Diffs App
-  onInvisible(entry) {
-    this.trigger(events.INVISIBLE, entry);
+  onInvisible() {
+    this.trigger(events.INVISIBLE);
   }
 
-  // Delegated to Rapid Diffs App
   onClick(event) {
     const clickActionElement = event.target.closest('[data-click]');
     if (clickActionElement) {
       const clickAction = clickActionElement.dataset.click;
       this.adapters.forEach((adapter) =>
-        adapter.clicks?.[clickAction]?.call?.(this.adapterContext, event, clickActionElement),
+        adapter.clicks?.[clickAction]?.call?.(this.adapterContext, event),
       );
     }
     this.trigger(events.CLICK, event);
   }
 
-  selectFile() {
-    this.scrollIntoView({ block: 'start' });
-    setTimeout(() => {
-      // with content-visibility we might get a layout shift which we have to account for
-      // 1. first scroll: renders target file and neighbours, they receive proper dimensions
-      // 2. layout updates: target file might jump up or down, depending on the intrinsic size mismatch in neighbours
-      // 3. second scroll: layout is stable, we can now properly scroll the file into the viewport
-      this.scrollIntoView({ block: 'start' });
-    });
-    // TODO: add outline for active file
-  }
-
   get data() {
-    if (!this[dataCacheKey]) this[dataCacheKey] = camelizeKeys(JSON.parse(this.dataset.fileData));
-    return this[dataCacheKey];
+    const data = { ...this.dataset };
+    // viewer is dynamic, should be accessed via this.viewer
+    delete data.viewer;
+    return data;
   }
 
   get adapterContext() {
     return {
-      appData: this.app.appData,
       diffElement: this.diffElement,
+      viewer: this.viewer,
       sink: this.sink,
       data: this.data,
       trigger: this.trigger,
@@ -114,6 +91,6 @@ export class DiffFile extends HTMLElement {
   }
 
   get adapters() {
-    return this.app.adapterConfig[this.data.viewer] || [];
+    return this.adapterConfig[this.viewer] || [];
   }
 }

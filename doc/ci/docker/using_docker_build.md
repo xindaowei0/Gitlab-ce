@@ -277,6 +277,11 @@ variables:
   # The 'docker' hostname is the alias of the service container as described at
   # https://docs.gitlab.com/ee/ci/docker/using_docker_images.html#accessing-the-services
   #
+  # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+  # the variable must be set to tcp://localhost:2375 because of how the
+  # Kubernetes executor connects services to the job container
+  # DOCKER_HOST: tcp://localhost:2375
+  #
   DOCKER_HOST: tcp://docker:2375
   #
   # This instructs Docker not to start over TLS.
@@ -343,6 +348,10 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
      #
      # The 'docker' hostname is the alias of the service container as described at
      # https://docs.gitlab.com/ee/ci/services/#accessing-the-services.
+     # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+     # the variable must be set to tcp://localhost:2376 because of how the
+     # Kubernetes executor connects services to the job container
+     # DOCKER_HOST: tcp://localhost:2376
      #
      # Specify to Docker where to create the certificates. Docker
      # creates them automatically on boot, and creates
@@ -364,7 +373,7 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
 
 ##### Docker-in-Docker with TLS disabled in Kubernetes
 
-To use Docker-in-Docker with TLS disabled in Kubernetes, you must adapt the previous example to:
+To use Docker-in-Docker with TLS disabled in Kubernetes, you must adapt the example above to:
 
 - Remove the `[[runners.kubernetes.volumes.empty_dir]]` section from the `values.yml` file.
 - Change the port from `2376` to `2375` with `DOCKER_HOST: tcp://docker:2375`.
@@ -407,6 +416,10 @@ For example:
      #
      # The 'docker' hostname is the alias of the service container as described at
      # https://docs.gitlab.com/ee/ci/services/#accessing-the-services.
+     # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+     # the variable must be set to tcp://localhost:2376 because of how the
+     # Kubernetes executor connects services to the job container
+     # DOCKER_HOST: tcp://localhost:2376
      #
      # This instructs Docker not to start over TLS.
      DOCKER_TLS_CERTDIR: ""
@@ -484,23 +497,6 @@ sudo gitlab-runner register -n \
   --description "My Docker Runner" \
   --docker-image "docker:24.0.5" \
   --docker-volumes /var/run/docker.sock:/var/run/docker.sock
-```
-
-For the `docker-windows` executor, use a configuration similar to this example:
-
-```toml
-[[runners]]
-  url = "https://gitlab.example.com/"
-  token = RUNNER_TOKEN
-  executor = "docker-windows"
-  [runners.docker]
-    tls_verify = false
-    image = "docker:windowsservercore-ltsc2022"
-    privileged = false
-    disable_cache = false
-    volumes = ["//./pipe/docker_engine://./pipe/docker_engine", "/cache"]
-  [runners.cache]
-    Insecure = false
 ```
 
 For complex Docker-in-Docker setups like [Code Quality scanning using CodeClimate](../testing/code_quality_codeclimate_scanning.md), you must match host and container paths for proper execution. For more details, see
@@ -748,8 +744,11 @@ and [using the OverlayFS storage driver](https://docs.docker.com/storage/storage
 
 ## Docker alternatives
 
-To build Docker images without enabling privileged mode on the runner,
-use [`buildah`](#buildah-example).
+To build Docker images without enabling privileged mode on the runner, you can
+use one of these alternatives:
+
+- [`kaniko`](using_kaniko.md).
+- [`buildah`](#buildah-example).
 
 ### Buildah example
 
@@ -929,7 +928,7 @@ This indicates the GitLab Runner does not have permission to start the
 
 There is a known incompatibility introduced by Docker Engine 20.10.
 
-When the host uses Docker Engine 20.10 or later, then the `docker:dind` service in a version older than 20.10 does
+When the host uses Docker Engine 20.10 or newer, then the `docker:dind` service in a version older than 20.10 does
 not work as expected.
 
 While the service itself will start without problems, trying to build the container image results in the error:
@@ -945,60 +944,3 @@ The opposite configuration (`docker:24.0.5-dind` service and Docker Engine on th
 19.06.x or older) works without problems. For the best strategy, you should to frequently test and update
 job environment versions to the newest. This brings new features, improved security and - for this specific
 case - makes the upgrade on the underlying Docker Engine on the runner's host transparent for the job.
-
-### Error: `failed to verify certificate: x509: certificate signed by unknown authority`
-
-This error can appear when Docker commands like `docker build` or `docker pull` are executed in a Docker-in-Docker
-environment where custom or private certificates are used (for example, Zscaler certificates):
-
-```plaintext
-error pulling image configuration: download failed after attempts=6: tls: failed to verify certificate: x509: certificate signed by unknown authority
-```
-
-This error occurs because Docker commands in a Docker-in-Docker environment
-use two separate containers:
-
-- The **build container** runs the Docker client (`/usr/bin/docker`) and executes your job's script commands.
-- The **service container** (often named `svc`) runs the Docker daemon that processes most Docker commands.
-
-When your organization uses custom certificates, both containers need these certificates.
-Without proper certificate configuration in both containers, Docker operations that connect to external
-registries or services will fail with certificate errors.
-
-To resolve this issue:
-
-1. Store your root certificate as a [CI/CD variable](../variables/_index.md#define-a-cicd-variable-in-the-ui) named `CA_CERTIFICATE`.
-   The certificate should be in this format:
-
-   ```plaintext
-   -----BEGIN CERTIFICATE-----
-   (certificate content)
-   -----END CERTIFICATE-----
-   ```
-
-1. Configure your pipeline to install the certificate in the service container before starting the Docker daemon. For example:
-
-   ```yaml
-   image_build:
-     stage: build
-     image:
-       name: docker:19.03
-     variables:
-       DOCKER_HOST: tcp://localhost:2375
-       DOCKER_TLS_CERTDIR: ""
-       CA_CERTIFICATE: "$CA_CERTIFICATE"
-     services:
-       - name: docker:19.03-dind
-         command:
-           - /bin/sh
-           - -c
-           - |
-             echo "$CA_CERTIFICATE" > /usr/local/share/ca-certificates/custom-ca.crt && \
-             update-ca-certificates && \
-             dockerd-entrypoint.sh || exit
-     script:
-       - docker info
-       - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD $DOCKER_REGISTRY
-       - docker build -t "${DOCKER_REGISTRY}/my-app:${CI_COMMIT_REF_NAME}" .
-       - docker push "${DOCKER_REGISTRY}/my-app:${CI_COMMIT_REF_NAME}"
-   ```

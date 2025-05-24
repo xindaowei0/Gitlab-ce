@@ -1,5 +1,5 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
-#import "~/graphql_shared/fragments/project.fragment.graphql"
+#import "ee_else_ce/graphql_shared/fragments/project.fragment.graphql"
 
 query getYourWorkUserProjects(
   $contributed: Boolean = false
@@ -31,7 +31,6 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
     starredProjects(
       first: $first
@@ -49,7 +48,6 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
   }
 }

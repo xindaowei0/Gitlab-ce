@@ -3,7 +3,6 @@ stage: none
 group: Tutorials
 info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 title: 'Tutorial: Set up your organization'
-description: Setup, configuration, onboarding, and organization structure.
 ---
 
 {{< details >}}
@@ -12,8 +11,6 @@ description: Setup, configuration, onboarding, and organization structure.
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
-
-<!-- vale gitlab_base.FutureTense = NO -->
 
 In GitLab, you set up and manage your company's GitLab organization by:
 

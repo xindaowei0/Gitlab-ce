@@ -31,7 +31,7 @@ For example, this script uses a colon:
 ```yaml
 job:
   script:
-    - curl --request POST --header 'Content-Type: application/json' "https://gitlab.example.com/api/v4/projects"
+    - curl --request POST --header 'Content-Type: application/json' "https://gitlab/api/v4/projects"
 ```
 
 To be considered valid YAML, you must wrap the entire command in single quotes. If
@@ -41,10 +41,10 @@ if possible:
 ```yaml
 job:
   script:
-    - 'curl --request POST --header "Content-Type: application/json" "https://gitlab.example.com/api/v4/projects"'
+    - 'curl --request POST --header "Content-Type: application/json" "https://gitlab/api/v4/projects"'
 ```
 
-You can verify the syntax is valid with the [CI Lint](lint.md) tool.
+You can verify the syntax is valid with the [CI Lint](../yaml/lint.md) tool.
 
 Be careful when using these characters as well:
 
@@ -161,7 +161,7 @@ job:
       echo "Third command line."
 ```
 
-The previous example renders in the job log as:
+The example above renders in the job log as:
 
 ```shell
 $ echo First command line # collapsed multiline command
@@ -195,7 +195,7 @@ job:
       echo "Second command line."
 ```
 
-The previous two examples render in the job log as:
+Both examples above render in the job log as:
 
 ```shell
 $ echo First command line is split over two lines. # collapsed multiline command
@@ -209,7 +209,7 @@ lines to form the command. Make sure the lines can run when concatenated.
 <!-- vale gitlab_base.MeaningfulLinkWords = NO -->
 
 [Shell here documents](https://en.wikipedia.org/wiki/Here_document) work with the
-`|` and `>` operators as well. The example below transliterates lowercase letters
+`|` and `>` operators as well. The example below transliterates lower case letters
 to upper case:
 
 <!-- vale gitlab_base.MeaningfulLinkWords = YES -->
@@ -248,7 +248,7 @@ job:
 You can define the color codes in Shell environment variables, or even [CI/CD variables](../variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file),
 which makes the commands easier to read and reusable.
 
-For example, using the previous example and environment variables defined in a `before_script`:
+For example, using the same example as above and environment variables defined in a `before_script`:
 
 ```yaml
 job:

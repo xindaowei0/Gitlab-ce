@@ -48,8 +48,6 @@ are very appreciative of the work done by translators and proofreaders!
   - Proofreaders needed.
 - Estonian
   - Proofreaders needed.
-- Farsi
-  - Iman manati   [GitLab](https://gitlab.com/baratiiman3), [Crowdin](https://crowdin.com/profile/iman31)
 - Filipino
   - Proofreaders needed.
 - French
@@ -82,8 +80,6 @@ are very appreciative of the work done by translators and proofreaders!
 - Korean
   - Sunjung Park - [GitLab](https://gitlab.com/sunjungp), [Crowdin](https://crowdin.com/profile/sunjungp)
   - Hwanyong Lee - [GitLab](https://gitlab.com/hwan_ajou), [Crowdin](https://crowdin.com/profile/grbear)
-- Latvian
-  - ℂ𝕠𝕠𝕠𝕝 - [GitLab](https://gitlab.com/Coool), [Crowdin](https://crowdin.com/profile/Coool)
 - Mongolian
   - Proofreaders needed.
 - Norwegian Bokmal

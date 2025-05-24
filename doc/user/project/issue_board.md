@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Issue boards
-description: Visualization, workflow, Kanban, and prioritization.
 ---
 
 {{< details >}}
@@ -21,20 +20,20 @@ description: Visualization, workflow, Kanban, and prioritization.
 
 {{< /history >}}
 
-Issue boards provide a visual way to manage and track work in GitLab.
-Issue boards:
+The issue board is a tool used to plan, organize, and visualize workflows for a product release, a team, or a project.
 
-- Display issues as cards in customizable lists based on labels, milestones, or assignees.
-- Track issues through different stages of your workflow.
-- Support agile methodologies like Kanban and Scrum.
-- Organize multiple boards for different teams and projects.
-- Visualize workload and progress across your entire process.
+Issue boards pair issue tracking and project management, keeping everything together,
+so you can organize your workflow on a single platform.
 
 Your issues appear as cards in vertical lists, organized by their assigned
 [labels](labels.md), [milestones](#milestone-lists), [iterations](#iteration-lists), or [assignees](#assignee-lists).
 
+Issue boards help you to visualize and manage your entire process in GitLab.
 Add metadata to your issues, then create the corresponding list for your existing issues.
 When you're ready, you can drag your issue cards from one list to another.
+
+An issue board can show you the issues your team is working on, who is assigned to each,
+and where the issues are in the workflow.
 
 Issue boards can power common frameworks like [Kanban](https://en.wikipedia.org/wiki/Kanban_(development)) and
 [Scrum](https://en.wikipedia.org/wiki/Scrum_(software_development)).
@@ -58,8 +57,8 @@ Read more about [GitLab Enterprise features for issue boards](#gitlab-enterprise
 ![GitLab issue board - Premium](img/issue_boards_premium_v17_1.png)
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-Watch a [video presentation](https://youtu.be/vjccjHI7aGI) of the issue board feature.
-<!-- Video published on 2020-04-02 -->
+Watch a [video presentation](https://youtu.be/vjccjHI7aGI) (April 2020) of
+the issue board feature.
 
 ## Multiple issue boards
 
@@ -397,45 +396,18 @@ especially in combination with [assignee lists](#assignee-lists).
 
 {{< /details >}}
 
-{{< history >}}
-
-- Setting limits by weight [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/119208/) in GitLab 17.11.
-
-{{< /history >}}
-
-You can set a work in progress (WIP) limit for each issue list on an issue board.
-When a limit is set, the current state and configured limit are shown in the board list header.
-
-A line in the list separates items within the limit from those in excess of the limit.
+You can set a work in progress (WIP) limit for each issue list on an issue board. When a limit is
+set, the list's header shows the number of issues in the list and the soft limit of issues. A line in the list separates items within the limit from those in excess of the limit.
 You cannot set a WIP limit on the default lists (**Open** and **Closed**).
-
-#### Types of limits
-
-GitLab supports two types of WIP limits:
-
-- **Items**: Limits the number of issues in a list regardless of their weight.
-  The board header shows the number of issues in the list and the item limit.
-
-  For example, if there are 4 issues and an item limit of 3, the header shows **4/3**.
-
-  ![Work-in-progress item limit on an issue board](img/issue_board_wip_items_limit_v17_11.png)
-
-- **Weight**: Limits the total weight of issues in a list.
-  The board header shows the total weight of issues in the list and the weight limit.
-
-  For example, if there are issues with weights adding up to 8 and a weight limit of 5, the header shows **8/5**.
-
-  ![Work-in-progress weight limit on an issue board](img/issue_board_wip_weight_limit_v17_11.png)
 
 Examples:
 
-- When you have a list with four issues and an item limit of five, the header shows **4/5**.
+- When you have a list with four issues and a limit of five, the header shows **4/5**.
   If you exceed the limit, the current number of issues is shown in red.
-- You have a list with five issues with an item limit of five. When you move another issue to that list,
-  the list's header displays **6/5**, with the six shown in red. The work in progress limit line is shown before the sixth issue.
-- When using weight limits, if you have three issues with weights of 1, 2, and 5 (total weight of 8) and a weight limit of 5, the header shows **8/5** with the 8 in red. The work in progress limit line appears after the issues whose combined weight is within the limit, separating them from issues that exceed the limit.
+- You have a list with five issues with a limit of five. When you move another issue to that list,
+  the list's header displays **6/5**, with the six shown in red. The work in progress line is shown before the sixth issue.
 
-#### Set work in progress limit
+![Work-in-progress limit on an issue board](img/issue_board_wip_limit_v17_9.png)
 
 Prerequisites:
 
@@ -446,13 +418,8 @@ To set a WIP limit for a list, in an issue board:
 1. On the top of the list you want to edit, select **Edit list settings** ({{< icon name="settings" >}}).
    The list settings sidebar opens on the right.
 1. Next to **Work in progress limit**, select **Edit**.
-1. Choose the limit type from the dropdown list:
-   - **Items**: To limit by the number of issues.
-   - **Weight**: To limit by the total weight of issues.
-1. Enter the maximum number of items or maximum weight.
+1. Enter the maximum number of issues.
 1. Press <kbd>Enter</kbd> to save.
-
-To remove a WIP limit, select **Remove limit**.
 
 ### Blocked issues
 
@@ -506,8 +473,8 @@ You can edit the following issue attributes in the right sidebar:
 - [Weight](issues/issue_weight.md)
 - Time tracking
 
-<!-- When issues_list_drawer feature flag is removed, use the following info
-and the ones outlined in issues/managing_issues.md#open-issues-in-a-drawer to update the main previous topic. -->
+<!-- When issues_list_drawer feature flag is removed, use the info below
+and in issues/managing_issues.md#open-issues-in-a-drawer to update the main topic above -->
 
 If your administrator enabled the [issue drawer](issues/managing_issues.md#open-issues-in-a-drawer),
 when you select an issue card from the issue board, the issue opens in a drawer.
@@ -606,7 +573,7 @@ You can filter by the following:
 - [Iteration](../group/iterations/_index.md)
 - Label
 - Milestone
-- My reaction
+- My Reaction
 - Release
 - Type (issue/incident)
 - [Weight](issues/issue_weight.md)

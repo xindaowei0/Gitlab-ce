@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Git server hooks
@@ -43,15 +43,15 @@ If you don't have access to the `gitaly` command, alternatives to server hooks i
 
 ## Set server hooks for a repository
 
+{{< tabs >}}
+
+{{< tab title="GitLab 15.11 and later" >}}
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4629) in GitLab 15.11, `hooks set` command replaces direct file system access. Existing Git hooks don't need migrating for the `hooks set` command.
 
 {{< /history >}}
-
-{{< tabs >}}
-
-{{< tab title="GitLab 15.11 and later" >}}
 
 Prerequisites:
 
@@ -108,7 +108,7 @@ To create server hooks for a repository:
      `pre-receive` server hook, the filename should be `pre-receive` with no extension.
    - To create many server hooks, create a directory for the hooks that matches the hook type. For example, for a
      `pre-receive` server hook, the directory name should be `pre-receive.d`. Put the files for the hook in that directory.
-1. Make the server hook files executable and ensure that they are owned by the Git user.
+1. **Make the server hook files executable** and ensure that they are owned by the Git user.
 1. Write the code to make the server hook function as expected. Git server hooks can be in any programming language. Ensure
    the [shebang](https://en.wikipedia.org/wiki/Shebang_(Unix)) at the top reflects the language type. For
    example, if the script is in Ruby the shebang is probably `#!/usr/bin/env ruby`.
@@ -181,15 +181,15 @@ subdirectories.
 
 ## Remove server hooks for a repository
 
+{{< tabs >}}
+
+{{< tab title="GitLab 15.11 and later" >}}
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4629) in GitLab 15.11, `hooks set` command replaces direct file system access.
 
 {{< /history >}}
-
-{{< tabs >}}
-
-{{< tab title="GitLab 15.11 and later" >}}
 
 Prerequisites:
 

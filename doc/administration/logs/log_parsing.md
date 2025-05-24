@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Parsing GitLab logs with `jq`
 ---
@@ -14,7 +14,7 @@ title: Parsing GitLab logs with `jq`
 
 We recommend using log aggregation and search tools like Kibana and Splunk whenever possible,
 but if they are not available you can still quickly parse
-[GitLab logs](_index.md) in JSON format
+[GitLab logs](../logs/_index.md) in JSON format
 using [`jq`](https://stedolan.github.io/jq/).
 
 {{< alert type="note" >}}
@@ -34,7 +34,7 @@ include use cases targeted for parsing GitLab log files.
 
 The examples listed below address their respective log files by
 their relative Linux package installation paths and default filenames.
-Find the respective full paths in the [GitLab logs sections](_index.md#production_jsonlog).
+Find the respective full paths in the [GitLab logs sections](../logs/_index.md#production_jsonlog).
 
 ### Compressed logs
 
@@ -237,7 +237,7 @@ repeatedly reports that some items never reach 100%,
 the following command helps to focus on the most common errors.
 
 ```shell
-jq --raw-output 'select(.severity == "ERROR") | [.class, .id, .message, .error] | @tsv' geo.log | sort | uniq -c | sort -n | tail
+jq --raw-output 'select(.severity == "ERROR") | [.project_path, .class, .message, .error] | @tsv' geo.log | sort | uniq -c | sort | tail
 ```
 
 Refer to our [Geo troubleshooting page](../geo/replication/troubleshooting/_index.md)

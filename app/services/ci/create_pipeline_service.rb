@@ -16,10 +16,8 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::AssignPartition,
       Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::EvaluatePolicies,
       Gitlab::Ci::Pipeline::Chain::Skip,
-      Gitlab::Ci::Pipeline::Chain::Validate::Config,
       Gitlab::Ci::Pipeline::Chain::Config::Content,
       Gitlab::Ci::Pipeline::Chain::Config::Process,
-      Gitlab::Ci::Pipeline::Chain::StopLinting,
       Gitlab::Ci::Pipeline::Chain::Validate::AfterConfig,
       Gitlab::Ci::Pipeline::Chain::RemoveUnwantedChatJobs,
       Gitlab::Ci::Pipeline::Chain::SeedBlock,
@@ -53,6 +51,7 @@ module Ci
     #                                                         is present in the commit body
     # @param [Boolean] save_on_errors                         Whether persisting an invalid pipeline when it encounters an
     #                                                         error during creation (e.g. invalid yaml)
+    # @param [Ci::TriggerRequest] trigger_request             The pipeline trigger triggers the pipeline creation.
     # @param [Ci::PipelineSchedule] schedule                  The pipeline schedule triggers the pipeline creation.
     # @param [MergeRequest] merge_request                     The merge request triggers the pipeline creation.
     # @param [Ci::ExternalPullRequest] external_pull_request  The external pull request triggers the pipeline creation.
@@ -63,19 +62,14 @@ module Ci
     #
     # @return [Ci::Pipeline]                                  The created Ci::Pipeline object.
     # rubocop: disable Metrics/ParameterLists, Metrics/AbcSize
-    def execute(
-      source,
-      ignore_skip_ci: false, save_on_errors: true, schedule: nil, merge_request: nil,
-      external_pull_request: nil, bridge: nil, inputs: {},
-      **options, &block
-    )
+    def execute(source, ignore_skip_ci: false, save_on_errors: true, trigger_request: nil, schedule: nil, merge_request: nil, external_pull_request: nil, bridge: nil, **options, &block)
       @logger = build_logger
       @command_logger = Gitlab::Ci::Pipeline::CommandLogger.new
       @pipeline = Ci::Pipeline.new
 
       validate_options!(options)
 
-      @command = Gitlab::Ci::Pipeline::Chain::Command.new(
+      command = Gitlab::Ci::Pipeline::Chain::Command.new(
         source: source,
         origin_ref: params[:ref],
         checkout_sha: params[:checkout_sha],
@@ -83,6 +77,7 @@ module Ci
         before_sha: params[:before],          # The base SHA of the source branch (i.e merge_request.diff_base_sha).
         source_sha: params[:source_sha],      # The HEAD SHA of the source branch (i.e merge_request.diff_head_sha).
         target_sha: params[:target_sha],      # The HEAD SHA of the target branch.
+        trigger_request: trigger_request,
         schedule: schedule,
         merge_request: merge_request,
         external_pull_request: external_pull_request,
@@ -92,18 +87,18 @@ module Ci
         variables_attributes: params[:variables_attributes],
         project: project,
         current_user: current_user,
-        push_options: ::Ci::PipelineCreation::PushOptions.fabricate(params[:push_options]),
+        push_options: params[:push_options] || {},
         chat_data: params[:chat_data],
         bridge: bridge,
         logger: @logger,
         partition_id: params[:partition_id],
-        inputs: inputs,
         **extra_options(**options))
 
-      @pipeline.readonly! if @command.readonly?
+      # Ensure we never persist the pipeline when dry_run: true
+      @pipeline.readonly! if command.dry_run?
 
       Gitlab::Ci::Pipeline::Chain::Sequence
-        .new(pipeline, @command, SEQUENCE)
+        .new(pipeline, command, SEQUENCE)
         .build!
 
       if pipeline.persisted?
@@ -129,7 +124,7 @@ module Ci
 
     ensure
       @logger.commit(pipeline: pipeline, caller: self.class.name)
-      @command_logger.commit(pipeline: pipeline, command: @command) if @command
+      @command_logger.commit(pipeline: pipeline, command: command) if command
     end
     # rubocop: enable Metrics/ParameterLists, Metrics/AbcSize
 
@@ -143,10 +138,6 @@ module Ci
       )
 
       ServiceResponse.success(payload: pipeline_creation_request['id'])
-    end
-
-    def yaml_processor_result
-      @command.yaml_processor_result
     end
 
     private
@@ -163,8 +154,8 @@ module Ci
     # :nocov:
     # rubocop:enable Gitlab/NoCodeCoverageComment
 
-    def extra_options(content: nil, dry_run: false, linting: false)
-      { content: content, dry_run: dry_run, linting: linting }
+    def extra_options(content: nil, dry_run: false)
+      { content: content, dry_run: dry_run }
     end
 
     def build_logger

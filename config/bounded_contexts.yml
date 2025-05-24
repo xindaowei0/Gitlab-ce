@@ -32,7 +32,6 @@ domains:
       - code_suggestions # Also in CodeSuggestions
       - cloud_connector # Also in CloudConnector
       - duo_workflow
-      - knowledge_graph
 
   Analytics:
     description:
@@ -213,12 +212,6 @@ domains:
       - portfolio_management
       - code_review_workflow
       - insider_threat
-
-  Notifications:
-    description: Messaging and notifications in the app.
-    feature_categories:
-      - notifications
-      - acquisition
 
   Observability:
     description:

@@ -8,8 +8,8 @@ title: GitLab Query Language (GLQL)
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Offering: GitLab.com, GitLab Self-Managed
+- Status: Experiment
 
 {{< /details >}}
 
@@ -17,8 +17,7 @@ title: GitLab Query Language (GLQL)
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
 - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
-- Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
+- `iteration` and `cadence` fields [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/gitlab-query-language/-/issues/74) in GitLab 17.6.
 
 {{< /history >}}
 
@@ -30,13 +29,19 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-GitLab Query Language (GLQL) is an attempt to create a single query language for all of GitLab.
+GitLab Query Language (GLQL) is an [experimental](../../policy/development_stages_support.md) attempt
+to create a single query language for all of GitLab.
 Use it to filter and embed content from anywhere in the platform, using familiar syntax.
 
 Embed queries in Markdown code blocks.
-A view is the rendered output of a GLQL source code block.
+The rendered output of this query is called a view.
 
-Share your feedback in the [GLQL beta feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509791).
+To test GLQL views:
+
+- On GitLab Self-Managed, ask your administrator to enable the `glql_integration` feature flag on your instance.
+- On GitLab.com, contact your account representative.
+
+Share your feedback in [epic 14939](https://gitlab.com/groups/gitlab-org/-/epics/14939).
 
 ## Query syntax
 
@@ -53,7 +58,7 @@ For a full list of supported fields, supported operators, and value types, see [
 
 ### Operators
 
-**Comparison operators**:
+**Comparison operators:**
 
 | GLQL operator | Description                             | Equivalent in search   |
 |---------------|-----------------------------------------|------------------------|
@@ -62,8 +67,6 @@ For a full list of supported fields, supported operators, and value types, see [
 | `in`          | Contained in list                       | `or` / `is one of`     |
 | `>`           | Greater than                            | {{< icon name="dotted-circle" >}} No |
 | `<`           | Less than                               | {{< icon name="dotted-circle" >}} No |
-| `>=`          | Greater than or equal to                | {{< icon name="dotted-circle" >}} No |
-| `<=`          | Less than or equal to                   | {{< icon name="dotted-circle" >}} No |
 
 **Logical operators**: Only `and` is supported.
 `or` is indirectly supported for some fields by using the `in` comparison operator.
@@ -85,8 +88,14 @@ Values can include:
 
 ## GLQL views
 
-A view is the output of a GLQL source code block in Markdown. The source includes YAML
-attributes that describe how to display the GLQL query results, along with the query.
+{{< history >}}
+
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/508956) in GitLab 17.7: Configuring the presentation layer using YAML front matter is deprecated.
+
+{{< /history >}}
+
+A view created with GLQL is a display representation of a query that executes to
+fetch the desired results.
 
 ### Supported areas
 
@@ -101,13 +110,12 @@ Views can be embedded in the following areas:
 
 ### Syntax
 
-The syntax of a view's source is a superset of YAML that consists of:
+The syntax of views is a superset of YAML that consists of:
 
 - The `query` parameter: Expressions joined together with a logical operator, such as `and`.
-- Parameters related to the presentation layer, like `display`, `limit`, or `fields`, `title`, and `description`
-  represented as YAML.
+- Parameters related to the presentation layer, like `display`, `limit`, or `fields`.
 
-A view is defined in Markdown as a code block, similar to other code blocks like Mermaid.
+A GLQL view is defined in Markdown as a code block, similar to other code blocks like Mermaid.
 
 For example:
 
@@ -117,39 +125,28 @@ For example:
 ````yaml
 ```glql
 display: table
-title: GLQL table 🎉
-description: This view lists my open issues
 fields: title, state, health, epic, milestone, weight, updated
 limit: 5
-query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = opened
+query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
 ```
 ````
 
-This source should render a table like the one below:
+This query should render a table like the one below:
 
-![A table listing issues assigned to the current user](img/glql_table_v17_10.png)
+![A table listing issues assigned to the current user](img/glql_table_v17_8.png)
 
 #### Presentation syntax
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/508956) in GitLab 17.7: Configuring the presentation layer using YAML front matter is deprecated.
-- Parameters `title` and `description` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183709) in GitLab 17.10.
-
-{{< /history >}}
-
-Aside from the `query` parameter, you can configure presentation details for your view using some
-more optional parameters.
+Aside from the `query` parameter, you can configure presentation details for your GLQL query using some
+more parameters.
 
 Supported parameters:
 
-| Parameter     | Default                     | Description |
-| ------------- | --------------------------- | ----------- |
-| `description` | None                        | An optional description to display below the title. |
-| `display`     | `table`                     | How to display the data. Supported options: `table`, `list`, or `orderedList`. |
-| `fields`      | `title`                     | A comma-separated list of [fields](fields.md#fields-in-glql-views). |
-| `limit`       | `100`                       | How many items to display. The maximum value is `100`. |
-| `title`       | `GLQL table` or `GLQL list` | A title displayed at the top of the GLQL view. |
+| Parameter | Default | Description |
+| --------- | ------- | ----------- |
+| `display` | `table` | How to display the data. Supported options: `table`, `list`, or `orderedList`. |
+| `limit`   | `100`   | How many items to display. The maximum value is `100`. |
+| `fields`  | `title` | A comma-separated list of [fields](fields.md). All fields allowed in columns of a GLQL view are supported. |
 
 For example, to display first five issues assigned to current user in the `gitlab-org/gitlab`
 project as a list, displaying fields `title`, `health`, and `due`:
@@ -159,7 +156,7 @@ project as a list, displaying fields `title`, `health`, and `due`:
 display: list
 fields: title, health, due
 limit: 5
-query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = opened
+query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
 ```
 ````
 
@@ -167,45 +164,3 @@ query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = op
 
 To create dynamically generated columns, use functions in the `fields` parameters in views.
 For a full list, see [Functions in GLQL views](functions.md#functions-in-glql-views).
-
-#### Custom field aliases
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/535558) in GitLab 18.0.
-
-{{< /history >}}
-
-To rename a table view's column to a custom value, use the `AS` syntax keyword to alias fields.
-
-````yaml
-```glql
-display: list
-fields: title, labels("workflow::*") AS "Workflow", labels("priority::*") AS "Priority"
-limit: 5
-query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = opened
-```
-````
-
-This source displays a view with columns `Title`, `Workflow` and `Priority`.
-
-### View actions
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184788) in GitLab 17.11.
-- **Reload** action [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/537310) in GitLab 18.0.
-
-{{< /history >}}
-
-When a view appears on a page, use the **View actions** ({{< icon name="ellipsis_v" >}}) dropdown to take
-an action on it.
-
-Supported actions:
-
-| Action        | Description                                                    |
-| ------------- | -------------------------------------------------------------- |
-| View source   | View the source of the view.                                   |
-| Copy source   | Copy the source of the view to clipboard.                      |
-| Copy contents | Copy the table or list contents to clipboard. |
-| Reload        | Reload this view.                                              |

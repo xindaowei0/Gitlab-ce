@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure Gitaly Cluster
@@ -37,7 +37,7 @@ Gitaly Cluster is not yet supported in Kubernetes, Amazon ECS, or similar contai
 The minimum recommended configuration for a Gitaly Cluster requires:
 
 - 1 load balancer
-- 1 PostgreSQL server (a [supported version](../../install/requirements.md#postgresql))
+- 1 PostgreSQL server (PostgreSQL 11 or newer)
 - 3 Praefect nodes
 - 3 Gitaly nodes (1 primary, 2 secondary)
 
@@ -130,7 +130,7 @@ Before beginning, you should already have a working GitLab instance.
 
 Provision a PostgreSQL server. You should use the PostgreSQL that is shipped
 with the Linux package and use it to configure the PostgreSQL database. You can use an
-external PostgreSQL server but you must set it up [manually](#manual-database-setup).
+external PostgreSQL server (version 11 or newer) but you must set it up [manually](#manual-database-setup).
 
 Prepare all your new nodes by [installing GitLab](https://about.gitlab.com/install/). You need:
 
@@ -216,7 +216,7 @@ The following options are available:
   - Use one of the documented [PostgreSQL setups](../postgresql/_index.md).
   - Use your own third-party database setup. This requires [manual setup](#manual-database-setup).
 - For Geo instances, either:
-  - Set up a separate [PostgreSQL instance](https://www.postgresql.org/docs/16/high-availability.html).
+  - Set up a separate [PostgreSQL instance](https://www.postgresql.org/docs/11/high-availability.html).
   - Use a cloud-managed PostgreSQL service. AWS
     [Relational Database Service](https://aws.amazon.com/rds/) is recommended.
 
@@ -237,7 +237,7 @@ fail as the database it's trying to use would either:
 To complete this section you need:
 
 - One Praefect node
-- One PostgreSQL node
+- One PostgreSQL node (version 11 or newer)
   - A PostgreSQL user with permissions to manage the database server
 
 In this section, we configure the PostgreSQL database. This can be used for both external
@@ -343,7 +343,7 @@ praefect['configuration'] = {
 ```
 
 When configured, this connection is automatically used for the
-[SQL LISTEN](https://www.postgresql.org/docs/16/sql-listen.html) feature and
+[SQL LISTEN](https://www.postgresql.org/docs/11/sql-listen.html) feature and
 allows Praefect to receive notifications from PostgreSQL for cache invalidation.
 
 Verify this feature is working by looking for the following log entry in the Praefect
@@ -382,7 +382,7 @@ praefect['configuration'] = {
 ```
 
 Praefect requires an additional connection to the PostgreSQL that supports the
-[LISTEN](https://www.postgresql.org/docs/16/sql-listen.html) feature. With PgBouncer
+[LISTEN](https://www.postgresql.org/docs/11/sql-listen.html) feature. With PgBouncer
 this feature is only available with `session` pool mode (`pool_mode = session`).
 It is not supported in `transaction` pool mode (`pool_mode = transaction`).
 
@@ -532,7 +532,7 @@ application server, or a Gitaly node.
 
 {{< /alert >}}
 
-On the Praefect node:
+On the **Praefect** node:
 
 1. Disable all other services by editing `/etc/gitlab/gitlab.rb`:
 
@@ -564,7 +564,7 @@ Updates to example must be made at:
    gitlab_rails['auto_migrate'] = false
    ```
 
-1. Configure Praefect to listen on network interfaces by editing
+1. Configure **Praefect** to listen on network interfaces by editing
    `/etc/gitlab/gitlab.rb`:
 
    ```ruby
@@ -592,7 +592,7 @@ Updates to example must be made at:
    }
    ```
 
-1. Configure a strong authentication token for Praefect by editing
+1. Configure a strong authentication token for **Praefect** by editing
    `/etc/gitlab/gitlab.rb`, which is needed by clients outside the cluster
    (like GitLab Shell) to communicate with the Praefect cluster:
 
@@ -606,7 +606,7 @@ Updates to example must be made at:
    }
    ```
 
-1. Configure Praefect to [connect to the PostgreSQL database](#postgresql). We
+1. Configure **Praefect** to [connect to the PostgreSQL database](#postgresql). We
    highly recommend using [PgBouncer](#use-pgbouncer) as well.
 
    If you want to use a TLS client certificate, the options below can be used:
@@ -640,7 +640,7 @@ Updates to example must be made at:
    }
    ```
 
-1. Configure the Praefect cluster to connect to each Gitaly node in the
+1. Configure the **Praefect** cluster to connect to each Gitaly node in the
    cluster by editing `/etc/gitlab/gitlab.rb`.
 
    The virtual storage's name must match the configured storage name in GitLab
@@ -668,7 +668,7 @@ Updates to example must be made at:
 
    {{< alert type="note" >}}
 
-   When adding additional Gitaly nodes to a virtual storage, all storage names
+When adding additional Gitaly nodes to a virtual storage, all storage names
    in that virtual storage must be unique. Additionally, all Gitaly node
    addresses referenced in the Praefect configuration must be unique.
 
@@ -1069,7 +1069,7 @@ Prerequisites:
 
 {{< alert type="note" >}}
 
-Complete these steps for each Gitaly node.
+Complete these steps for **each** Gitaly node.
 
 {{< /alert >}}
 
@@ -1102,7 +1102,7 @@ Particular attention should be shown to:
 For more information on Gitaly server configuration, see our
 [Gitaly documentation](configure_gitaly.md#configure-gitaly-servers).
 
-1. SSH into the Gitaly node and login as root:
+1. SSH into the **Gitaly** node and login as root:
 
    ```shell
    sudo -i
@@ -1131,7 +1131,7 @@ For more information on Gitaly server configuration, see our
    gitlab_rails['auto_migrate'] = false
    ```
 
-1. Configure Gitaly to listen on network interfaces by editing
+1. Configure **Gitaly** to listen on network interfaces by editing
    `/etc/gitlab/gitlab.rb`:
 
    ```ruby
@@ -1147,7 +1147,7 @@ For more information on Gitaly server configuration, see our
    }
    ```
 
-1. Configure a strong `auth_token` for Gitaly by editing
+1. Configure a strong `auth_token` for **Gitaly** by editing
    `/etc/gitlab/gitlab.rb`, which is needed by clients to communicate with
    this Gitaly nodes. Typically, this token is the same for all Gitaly
    nodes.
@@ -1220,17 +1220,13 @@ For more information on Gitaly server configuration, see our
    gitlab-ctl restart gitaly
    ```
 
-{{< alert type="note" >}}
-
-The steps above must be completed for each Gitaly node!
-
-{{< /alert >}}
+**The steps above must be completed for each Gitaly node!**
 
 After all Gitaly nodes are configured, run the Praefect connection
 checker to verify Praefect can connect to all Gitaly servers in the Praefect
 configuration.
 
-1. SSH into each Praefect node and run the Praefect connection checker:
+1. SSH into each **Praefect** node and run the Praefect connection checker:
 
    ```shell
    sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dial-nodes
@@ -1339,7 +1335,7 @@ Particular attention should be shown to:
   was set in the [Praefect](#praefect) section of this guide. This document uses
   `default` as the Praefect storage name.
 
-1. SSH into the GitLab node and login as root:
+1. SSH into the **GitLab** node and login as root:
 
    ```shell
    sudo -i
@@ -1502,7 +1498,7 @@ for detailed documentation.
 
 To get started quickly:
 
-1. SSH into the GitLab node (or whichever node has Grafana enabled) and login as root:
+1. SSH into the **GitLab** node (or whichever node has Grafana enabled) and login as root:
 
    ```shell
    sudo -i
@@ -1597,7 +1593,7 @@ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefec
 - `-virtual-storage` is the virtual storage the repository is located in.
 - `-repository` is the repository's relative path in the storage.
 - `-replication-factor` is the desired replication factor of the repository. The minimum value is
-  `1` because the primary needs a copy of the repository. The maximum replication factor is the number of
+  `1`, as the primary needs a copy of the repository. The maximum replication factor is the number of
   storages in the virtual storage.
 
 On success, the assigned host storages are printed. For example:

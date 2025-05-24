@@ -191,10 +191,6 @@ RSpec.describe GraphqlTriggers, feature_category: :shared do
     let_it_be(:user) { create(:user) }
     let_it_be(:merge_request) { create(:merge_request) }
 
-    before do
-      stub_feature_flags(merge_request_dashboard: true)
-    end
-
     it 'triggers the user_merge_request_updated subscription' do
       expect(GitlabSchema.subscriptions).to receive(:trigger).with(
         :user_merge_request_updated,
@@ -205,9 +201,9 @@ RSpec.describe GraphqlTriggers, feature_category: :shared do
       described_class.user_merge_request_updated(user, merge_request)
     end
 
-    describe 'when merge_request_dashboard is disabled' do
+    describe 'when merge_request_dashboard_realtime is disabled' do
       before do
-        stub_feature_flags(merge_request_dashboard: false)
+        stub_feature_flags(merge_request_dashboard_realtime: false)
       end
 
       it 'does not trigger the user_merge_request_updated subscription' do
@@ -218,51 +214,6 @@ RSpec.describe GraphqlTriggers, feature_category: :shared do
         ).and_call_original
 
         described_class.user_merge_request_updated(user, merge_request)
-      end
-    end
-  end
-
-  describe '.ci_pipeline_status_updated' do
-    let_it_be(:pipeline) { create(:ci_pipeline) }
-    let_it_be(:user) { pipeline.project.owners.first }
-
-    it 'triggers the ci_pipeline_status_updated subscription' do
-      expect(GitlabSchema.subscriptions).to receive(:trigger).with(
-        :ci_pipeline_status_updated,
-        { pipeline_id: pipeline.to_gid },
-        pipeline
-      ).and_call_original
-
-      described_class.ci_pipeline_status_updated(pipeline)
-    end
-  end
-
-  describe '.ci_pipeline_job_updated' do
-    let_it_be(:job) { create(:ci_build) }
-
-    it 'triggers the ci_job_status_updated subscription' do
-      expect(GitlabSchema.subscriptions).to receive(:trigger).with(
-        :ci_job_status_updated,
-        { job_id: job.to_gid },
-        job
-      )
-
-      described_class.ci_job_status_updated(job)
-    end
-
-    describe 'when ci_job_status_realtime is disabled' do
-      before do
-        stub_feature_flags(ci_job_status_realtime: false)
-      end
-
-      it 'does not trigger the ci_job_status_updated subscription' do
-        expect(GitlabSchema.subscriptions).not_to receive(:trigger).with(
-          :ci_job_status_updated,
-          { job_id: job.to_gid },
-          job
-        )
-
-        described_class.ci_job_status_updated(job)
       end
     end
   end

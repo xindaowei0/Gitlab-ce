@@ -106,7 +106,6 @@ production: &base
     email_from: example@example.com
     email_display_name: GitLab
     email_reply_to: noreply@example.com
-    email_subject_prefix: ''
     email_subject_suffix: ''
     email_smime:
       # Uncomment and set to true if you need to enable email S/MIME signing (default: false)
@@ -140,11 +139,6 @@ production: &base
     ##   10 - Light Red
     ##   11 - Dark Mode (alpha)
     # default_theme: 1 # default: 1
-    ## Default color mode ID
-    ##   1 - Light
-    ##   2 - Dark
-    ##   3 - Automatic
-    # default_color_mode: 1 # default: 1
 
     ## Custom html header tags
     # In some cases some custom header tags are needed
@@ -174,10 +168,6 @@ production: &base
     ## Webhook settings
     # Number of seconds to wait for HTTP response after sending webhook HTTP POST request (default: 10)
     # webhook_timeout: 10
-
-    ## Session cookie settings
-    # signed_cookie_salt: 'signed cookie'
-    # authenticated_encrypted_cookie_salt: 'authenticated encrypted cookie'
 
     ## HTTP client settings
     http_client:
@@ -210,12 +200,6 @@ production: &base
     # WARNING: setting this to true means that the root password will be printed in
     # plaintext. This can be a security risk.
     # display_initial_root_password: false
-
-    ## Product Usage Data
-    # This setting enables or disables product usage data in the GitLab instance.
-    # It will be read on initial installation only. Once GitLab is up and running,
-    # this setting should be toggled from the admin pages in the UI.
-    # initial_gitlab_product_usage_data: true
 
   # Allows delivery of emails using Microsoft Graph API with OAuth 2.0 client credentials flow.
   microsoft_graph_mailer:
@@ -502,7 +486,6 @@ production: &base
     artifacts_server: true # Set to false if you want to disable online view of HTML artifacts
     # external_http: ["1.1.1.1:80", "[2001::1]:80"] # If defined, enables custom domain support in GitLab Pages
     # external_https: ["1.1.1.1:443", "[2001::1]:443"] # If defined, enables custom domain and certificate support in GitLab Pages
-    # custom_domain_mode: http # Configure Pages to enable custom domain: `http` or `https`
 
     # File that contains the shared secret key for verifying access for gitlab-pages.
     # Default is '.gitlab_pages_secret' relative to Rails.root (i.e. root of the GitLab app).
@@ -1153,7 +1136,6 @@ production: &base
       #     label: 'Our SAML Provider',
       #     groups_attribute: 'Groups',
       #     external_groups: ['Contractors', 'Freelancers'],
-      #     duo_add_on_groups: ['Developers', 'Freelancers'],
       #     args: {
       #             assertion_consumer_service_url: 'https://gitlab.example.com/users/auth/saml/callback',
       #             idp_cert_fingerprint: '43:51:43:a1:b5:fc:8b:b7:0a:3a:a9:b1:0f:66:73:a8',
@@ -1245,7 +1227,7 @@ production: &base
     # keep_time: 604800   # default: 0 (forever) (in seconds)
     # pg_schema: public     # default: nil, it means that all schemas will be backed up
     # upload:
-    #   # Fog storage connection settings, see https://fog.github.io/storage/ .
+    #   # Fog storage connection settings, see https://fog.io/storage/ .
     #   connection:
     #     provider: AWS
     #     region: eu-west-1
@@ -1297,13 +1279,22 @@ production: &base
     # Default is '.gitlab_workhorse_secret' relative to Rails.root (i.e. root of the GitLab app).
     # secret_file: /home/git/gitlab/.gitlab_workhorse_secret
 
-  cell:
+  # This section to be removed when we merge https://gitlab.com/gitlab-org/gitlab-development-kit/-/merge_requests/4382
+  topology_service:
     # enabled: false
+    # address: topology-service.gitlab.example.com:443
+    # ca_file: /home/git/gitlab/config/topology-service-ca.pem
+    # certificate_file: /home/git/gitlab/config/topology-service-cert.pem
+    # private_key_file: /home/git/gitlab/config/topology-service-key.pem
+
+  cell:
     # id: null
     # name: null
+    # skip_sequence_alteration: false # To be removed with https://gitlab.com/gitlab-org/gitlab-development-kit/-/merge_requests/4382
     # database:
     #   skip_sequence_alteration: false
-    # topology_service_client:
+    # topology_service:
+    #   enabled: false
     #   address: topology-service.gitlab.example.com:443
     #   ca_file: /home/git/gitlab/config/topology-service-ca.pem
     #   certificate_file: /home/git/gitlab/config/topology-service-cert.pem
@@ -1677,8 +1668,7 @@ test:
           app_id: 'YOUR_CLIENT_ID',
           app_secret: 'YOUR_CLIENT_SECRET',
           args: { scope: 'offline_access read:jira-user read:jira-work', prompt: 'consent' }
-        }
-      - { name: 'openid_connect' }
+      }
   ldap:
     enabled: false
     servers:

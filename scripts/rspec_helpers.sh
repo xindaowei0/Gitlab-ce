@@ -16,16 +16,13 @@ function update_tests_metadata() {
 }
 
 function retrieve_tests_mapping() {
-  local mapping_archive="${1:-$RSPEC_PACKED_TESTS_MAPPING_PATH}"
-  local mapping_path="${2:-$RSPEC_TESTS_MAPPING_PATH}"
+  mkdir -p $(dirname "$RSPEC_PACKED_TESTS_MAPPING_PATH")
 
-  mkdir -p $(dirname "$mapping_archive")
-
-  if [[ ! -f "${mapping_archive}" ]]; then
-    (curl --fail --location  -o "${mapping_archive}.gz" "https://gitlab-org.gitlab.io/gitlab/${mapping_archive}.gz" && gzip -d "${mapping_archive}.gz") || echo "{}" > "${mapping_archive}"
+  if [[ ! -f "${RSPEC_PACKED_TESTS_MAPPING_PATH}" ]]; then
+    (curl --fail --location  -o "${RSPEC_PACKED_TESTS_MAPPING_PATH}.gz" "https://gitlab-org.gitlab.io/gitlab/${RSPEC_PACKED_TESTS_MAPPING_PATH}.gz" && gzip -d "${RSPEC_PACKED_TESTS_MAPPING_PATH}.gz") || echo "{}" > "${RSPEC_PACKED_TESTS_MAPPING_PATH}"
   fi
 
-  scripts/unpack-test-mapping "${mapping_archive}" "${mapping_path}"
+  scripts/unpack-test-mapping "${RSPEC_PACKED_TESTS_MAPPING_PATH}" "${RSPEC_TESTS_MAPPING_PATH}"
 }
 
 function retrieve_frontend_fixtures_mapping() {
@@ -209,20 +206,27 @@ function handle_retry_rspec_in_new_process() {
 function change_exit_code_if_applicable() {
   local previous_exit_status=$1
   local found_known_flaky_test=$previous_exit_status
+  local found_infra_error=$previous_exit_status
   local new_exit_code=$previous_exit_status
 
   # We need to call the GitLab API for those functions.
   if [[ -n "$TEST_FAILURES_PROJECT_TOKEN" ]]; then
     change_exit_code_if_known_flaky_tests $previous_exit_status || found_known_flaky_test=$?
+    change_exit_code_if_known_infra_error $previous_exit_status || found_infra_error=$?
   else
     echoinfo "TEST_FAILURES_PROJECT_TOKEN is not set. We won't try to change the exit code."
   fi
 
   # Update new_exit_code if either of the checks changed the values
+  # Ensure infra error exit code takes precedence because we want to retry it if possible
   echo
   echo "found_known_flaky_test: $found_known_flaky_test"
+  echo "found_infra_error: $found_infra_error"
 
-  if [[ $found_known_flaky_test -ne $previous_exit_status ]]; then
+  if [[ $found_infra_error -ne $previous_exit_status ]]; then
+    new_exit_code=$found_infra_error
+    alert_job_in_slack $new_exit_code "Known infra error caused this job to fail"
+  elif [[ $found_known_flaky_test -ne $previous_exit_status ]]; then
     new_exit_code=$found_known_flaky_test
   fi
 
@@ -243,8 +247,7 @@ function change_exit_code_if_known_flaky_tests() {
   echo "${found_known_flaky_tests_output}"
   if [[ $found_known_flaky_tests_status -eq 0 ]]; then
     echo
-    echo "Changing the CI/CD job exit code to 112, and creating the ${RSPEC_TEST_ALREADY_FAILED_ON_DEFAULT_BRANCH_MARKER_PATH} file"
-    touch "${RSPEC_TEST_ALREADY_FAILED_ON_DEFAULT_BRANCH_MARKER_PATH}"
+    echo "Changing the CI/CD job exit code to 112."
 
     new_exit_code=112
   else
@@ -253,6 +256,34 @@ function change_exit_code_if_known_flaky_tests() {
   fi
 
   return "${new_exit_code}"
+}
+
+function change_exit_code_if_known_infra_error() {
+  exit_code=$1
+
+  if [[ "${DETECT_INFRA_ERRORS}" != "true" ]]; then
+    echoinfo "Auto-retrying infrastructure errors is disabled. Exiting with exit code ${exit_code}".
+  elif [[ $exit_code -ne 0 ]]; then
+    echo
+    echo "*******************************************************"
+    echo "Checking whether known infra error failed the job"
+    echo "*******************************************************"
+
+    found_infrastructure_error_status=0
+    found_known_flaky_tests_output=$(found_infrastructure_error) || found_infrastructure_error_status=$?
+
+    if [[ $found_infrastructure_error_status -eq 0 ]]; then
+      echo
+      echo "Changing the CI/CD job exit code to 110."
+
+      exit_code=110
+    else
+      echo
+      echo "Not changing the CI/CD job exit code."
+    fi
+  fi
+
+  return $exit_code
 }
 
 function found_known_flaky_tests() {
@@ -268,6 +299,13 @@ function found_known_flaky_tests() {
     --health-problem-type failures;
 }
 
+function found_infrastructure_error() {
+  bundle exec detect-infrastructure-failures \
+    --job-id "${CI_JOB_ID}" \
+    --project "${CI_PROJECT_ID}" \
+    --token "${TEST_FAILURES_PROJECT_TOKEN}"
+}
+
 function rspec_parallelized_job() {
   echo "[$(date '+%H:%M:%S')] Starting rspec_parallelized_job"
 
@@ -276,7 +314,7 @@ function rspec_parallelized_job() {
   local test_level="${job_name[1]}"
   # e.g. 'rspec unit pg14 1/24 278964' would become 'rspec_unit_pg14_1_24_278964'
   local report_name=$(echo "${CI_JOB_NAME} ${CI_PROJECT_ID}" | sed -E 's|[/ ]|_|g')
-  local rspec_opts="--force-color ${1:-}"
+  local rspec_opts="${1:-}"
   local rspec_tests_mapping_enabled="${RSPEC_TESTS_MAPPING_ENABLED:-}"
   local spec_folder_prefixes=""
   local rspec_flaky_folder_path="$(dirname "${FLAKY_RSPEC_SUITE_REPORT_PATH}")/"

@@ -1,17 +1,15 @@
 <script>
 import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
-import { generateDescriptionAction } from 'ee_else_ce/ai/editor_actions/generate_description';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { __, s__ } from '~/locale';
 import EditedAt from '~/issues/show/components/edited.vue';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
-  findDescriptionWidget,
   newWorkItemId,
   newWorkItemFullPath,
   autocompleteDataSources,
@@ -19,7 +17,13 @@ import {
 } from '~/work_items/utils';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '../graphql/work_item_description_template.query.graphql';
-import { i18n, NEW_WORK_ITEM_IID, TRACKING_CATEGORY_SHOW, ROUTES } from '../constants';
+import {
+  i18n,
+  NEW_WORK_ITEM_IID,
+  TRACKING_CATEGORY_SHOW,
+  WIDGET_TYPE_DESCRIPTION,
+  ROUTES,
+} from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
 
@@ -38,12 +42,7 @@ export default {
     WorkItemDescriptionRendered,
     WorkItemDescriptionTemplateListbox,
   },
-  mixins: [Tracking.mixin()],
-  provide: {
-    editorAiActions: window.gon?.licensed_features?.generateDescription
-      ? [generateDescriptionAction()]
-      : [],
-  },
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   inject: ['isGroup'],
   props: {
     description: {
@@ -85,7 +84,7 @@ export default {
       required: false,
       default: true,
     },
-    newWorkItemType: {
+    workItemTypeName: {
       type: String,
       required: false,
       default: '',
@@ -100,27 +99,12 @@ export default {
       required: false,
       default: false,
     },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    truncationEnabled: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    uploadsPath: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
     return {
       workItem: {},
-      wasEdited: false,
+      disableTruncation: false,
       isEditing: this.editMode,
       isSubmitting: false,
       isSubmittingWithKeydown: false,
@@ -141,11 +125,11 @@ export default {
   },
   computed: {
     createFlow() {
-      return this.workItemId === newWorkItemId(this.newWorkItemType);
+      return this.workItemId === newWorkItemId(this.workItemTypeName);
     },
     workItemFullPath() {
       return this.createFlow
-        ? newWorkItemFullPath(this.fullPath, this.newWorkItemType)
+        ? newWorkItemFullPath(this.fullPath, this.workItemTypeName)
         : this.fullPath;
     },
     autosaveKey() {
@@ -157,7 +141,6 @@ export default {
     hasConflicts() {
       return Boolean(this.conflictedDescription);
     },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -166,7 +149,9 @@ export default {
       };
     },
     workItemDescription() {
-      const descriptionWidget = findDescriptionWidget(this.workItem);
+      const descriptionWidget = this.workItem?.widgets?.find(
+        (widget) => widget.type === WIDGET_TYPE_DESCRIPTION,
+      );
       return {
         ...descriptionWidget,
         description: descriptionWidget?.description || '',
@@ -188,23 +173,17 @@ export default {
       return this.workItemDescription?.lastEditedBy?.webPath;
     },
     isGroupWorkItem() {
-      return this.workItemNamespaceId.includes(TYPENAME_GROUP);
+      return this.workItemNamespaceId.includes('Group');
     },
     workItemNamespaceId() {
       return this.workItem?.namespace?.id || '';
     },
     markdownPreviewPath() {
-      const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
       const {
         fullPath,
         workItem: { iid },
       } = this;
-
-      return markdownPreviewPath({
-        fullPath,
-        iid,
-        isGroup: this.isGroupWorkItem || isNewWorkItemInGroup,
-      });
+      return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
     },
     autocompleteDataSources() {
       const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
@@ -226,6 +205,9 @@ export default {
     showEditedAt() {
       return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
+    canShowDescriptionTemplateSelector() {
+      return this.glFeatures.workItemDescriptionTemplates;
+    },
     descriptionTemplateContent() {
       return this.descriptionTemplate || '';
     },
@@ -236,18 +218,6 @@ export default {
     },
     isNewWorkItemRoute() {
       return this.$route?.name === ROUTES.new;
-    },
-    restrictedToolBarItems() {
-      if (this.hideFullscreenMarkdownButton) {
-        return ['full-screen'];
-      }
-      return [];
-    },
-    enableTruncation() {
-      /* truncationEnabled uses the local storage based setting,
-         wasEdited is a localized override for when user actions on this work item
-         should result in a full description shown. */
-      return this.truncationEnabled && !this.wasEdited;
     },
   },
   watch: {
@@ -266,16 +236,13 @@ export default {
   },
   mounted() {
     const DEFAULT_TEMPLATE_NAME = 'default';
-    const templateNameFromRoute =
-      this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems];
-    const templateName = !this.isNewWorkItemRoute
-      ? DEFAULT_TEMPLATE_NAME
-      : templateNameFromRoute || DEFAULT_TEMPLATE_NAME;
+    if (this.isCreateFlow) {
+      const templateName = !this.isNewWorkItemRoute
+        ? DEFAULT_TEMPLATE_NAME
+        : this.$route.query[paramName] ||
+          this.$route.query[oldParamNameFromPreWorkItems] ||
+          DEFAULT_TEMPLATE_NAME;
 
-    // Ensure that template is set during Create Flow only if any of the following is true:;
-    // - Template name is present in URL.
-    // - Description is empty.
-    if (this.isCreateFlow && (templateNameFromRoute || this.descriptionText.trim() === '')) {
       this.selectedTemplate = {
         name: templateName,
         projectId: null,
@@ -327,11 +294,7 @@ export default {
       result() {
         const isDirty = this.descriptionText !== this.workItemDescription?.description;
         const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
-        const hasContent = this.descriptionText.trim() !== '';
-        if (this.descriptionTemplate === this.descriptionText) {
-          return;
-        }
-
+        const hasContent = this.descriptionText !== '';
         if (!isUnchangedTemplate && (isDirty || hasContent)) {
           this.showTemplateApplyWarning = true;
         } else {
@@ -352,19 +315,11 @@ export default {
     },
     async startEditing() {
       this.isEditing = true;
-      this.wasEdited = true;
+      this.disableTruncation = true;
 
-      if (this.createFlow) {
-        this.descriptionText = this.workItemDescription?.description;
-      } else {
-        const draftDescription = getDraft(this.autosaveKey) || '';
-        if (draftDescription.trim() !== '') {
-          this.descriptionText = draftDescription;
-        } else {
-          this.descriptionText = this.workItemDescription?.description;
-        }
-      }
-
+      this.descriptionText = this.createFlow
+        ? this.workItemDescription?.description
+        : getDraft(this.autosaveKey) || this.workItemDescription?.description;
       this.initialDescriptionText = this.descriptionText;
 
       await this.$nextTick();
@@ -418,7 +373,7 @@ export default {
       updateDraft(this.autosaveKey, this.descriptionText);
     },
     handleDescriptionTextUpdated(newText) {
-      this.wasEdited = true;
+      this.disableTruncation = true;
       this.descriptionText = newText;
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
@@ -469,20 +424,6 @@ export default {
         this.onInput();
       }
     },
-    handleEscape() {
-      // Don't cancel if autosuggest open in plain text editor
-      if (
-        !this.$refs.markdownEditor.$el
-          .querySelector('textarea')
-          ?.classList.contains('at-who-active')
-      ) {
-        if (this.isCreateFlow) {
-          this.$emit('cancelCreate');
-        } else {
-          this.cancelEditing();
-        }
-      }
-    },
   },
 };
 </script>
@@ -494,8 +435,10 @@ export default {
         :class="formGroupClass"
         :label="__('Description')"
         label-for="work-item-description"
+        :label-sr-only="!canShowDescriptionTemplateSelector"
       >
         <work-item-description-template-listbox
+          v-if="canShowDescriptionTemplateSelector"
           :full-path="fullPath"
           :template="selectedTemplate"
           @selectTemplate="handleSelectTemplate"
@@ -530,23 +473,19 @@ export default {
           </template>
         </gl-alert>
         <markdown-editor
-          ref="markdownEditor"
           :value="descriptionText"
           :render-markdown-path="markdownPreviewPath"
           :markdown-docs-path="$options.markdownDocsPath"
           :form-field-props="formFieldProps"
           :quick-actions-docs-path="$options.quickActionsDocsPath"
           :autocomplete-data-sources="autocompleteDataSources"
-          :restricted-tool-bar-items="restrictedToolBarItems"
-          :uploads-path="uploadsPath"
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"
-          class="gl-mt-3"
+          :class="{ 'gl-mt-3': canShowDescriptionTemplateSelector }"
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"
-          @keydown.esc.stop="handleEscape"
         />
         <div class="gl-flex">
           <gl-alert
@@ -612,7 +551,7 @@ export default {
       :work-item-id="workItemId"
       :work-item-type="workItemType"
       :can-edit="canEdit"
-      :enable-truncation="enableTruncation"
+      :disable-truncation="disableTruncation"
       :is-group="isGroup"
       :is-updating="isSubmitting"
       :without-heading-anchors="withoutHeadingAnchors"

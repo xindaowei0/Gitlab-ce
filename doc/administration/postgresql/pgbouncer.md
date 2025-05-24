@@ -50,7 +50,7 @@ This content has been moved to a [new location](replication_and_failover.md#conf
 
    {{< alert type="note" >}}
 
-   If the database was already running, it needs to be restarted after reconfigure by running `gitlab-ctl restart postgresql`.
+If the database was already running, it needs to be restarted after reconfigure by running `gitlab-ctl restart postgresql`.
 
    {{< /alert >}}
 
@@ -103,7 +103,7 @@ Do not backup or restore GitLab through a PgBouncer connection: it causes a GitL
 
 ## Enable Monitoring
 
-If you enable Monitoring, it must be enabled on all PgBouncer servers.
+If you enable Monitoring, it must be enabled on **all** PgBouncer servers.
 
 1. Create/edit `/etc/gitlab/gitlab.rb` and add the following configuration:
 
