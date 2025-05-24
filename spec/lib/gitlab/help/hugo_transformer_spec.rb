@@ -320,6 +320,102 @@ RSpec.describe Gitlab::Help::HugoTransformer do
       end
     end
 
+    it 'converts maintained-versions shortcodes to version lists' do
+      content = <<~MARKDOWN
+        # Documentation
+
+        Current maintained versions:
+        {{< maintained-versions >}}
+
+        More content here.
+      MARKDOWN
+
+      # Mock the VERSION file reading
+      allow(File).to receive(:exist?).with(File.join(Rails.root, 'VERSION')).and_return(true)
+      allow(File).to receive(:read).with(File.join(Rails.root, 'VERSION')).and_return('17.6.5')
+
+      expected_content = <<~MARKDOWN
+        # Documentation
+
+        Current maintained versions:
+        - 17.6
+        - 17.5
+        - 17.4
+
+        More content here.
+      MARKDOWN
+
+      expect(transformer.transform(content).strip).to eq(expected_content.strip)
+    end
+
+    it 'handles maintained-versions shortcode with different version formats' do
+      content = '{{< maintained-versions >}}'
+
+      # Test with x.0.0 version
+      allow(File).to receive(:exist?).with(File.join(Rails.root, 'VERSION')).and_return(true)
+      allow(File).to receive(:read).with(File.join(Rails.root, 'VERSION')).and_return('18.0.0')
+
+      expected_content = <<~MARKDOWN
+        - 18.0
+        - 17.11
+        - 17.10
+      MARKDOWN
+
+      expect(transformer.transform(content).strip).to eq(expected_content.strip)
+    end
+
+    it 'handles maintained-versions shortcode with pre-release versions' do
+      content = '{{< maintained-versions >}}'
+
+      # Test with -pre version
+      allow(File).to receive(:exist?).with(File.join(Rails.root, 'VERSION')).and_return(true)
+      allow(File).to receive(:read).with(File.join(Rails.root, 'VERSION')).and_return('18.1.0-pre')
+
+      expected_content = <<~MARKDOWN
+        - 18.0
+        - 17.11
+        - 17.10
+      MARKDOWN
+
+      expect(transformer.transform(content).strip).to eq(expected_content.strip)
+    end
+
+    it 'handles maintained-versions shortcode when VERSION file does not exist' do
+      content = '{{< maintained-versions >}}'
+
+      allow(File).to receive(:exist?).with(File.join(Rails.root, 'VERSION')).and_return(false)
+
+      expected_content = '- No versions available'
+
+      expect(transformer.transform(content).strip).to eq(expected_content.strip)
+    end
+
+    it 'handles maintained-versions shortcode when VERSION file is unreadable' do
+      content = '{{< maintained-versions >}}'
+
+      allow(File).to receive(:exist?).with(File.join(Rails.root, 'VERSION')).and_return(true)
+      allow(File).to receive(:read).with(File.join(Rails.root, 'VERSION')).and_raise(StandardError)
+
+      expected_content = '- No versions available'
+
+      expect(transformer.transform(content).strip).to eq(expected_content.strip)
+    end
+
+    it 'handles maintained-versions shortcode with self-closing syntax' do
+      content = '{{< maintained-versions />}}'
+
+      allow(File).to receive(:exist?).with(File.join(Rails.root, 'VERSION')).and_return(true)
+      allow(File).to receive(:read).with(File.join(Rails.root, 'VERSION')).and_return('17.8.2')
+
+      expected_content = <<~MARKDOWN
+        - 17.8
+        - 17.7
+        - 17.6
+      MARKDOWN
+
+      expect(transformer.transform(content).strip).to eq(expected_content.strip)
+    end
+
     describe '#find_next_heading_level' do
       it 'returns level 2 when no previous headings exist' do
         content = "Some content without headings"

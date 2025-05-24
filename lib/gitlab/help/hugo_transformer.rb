@@ -25,6 +25,7 @@ module Gitlab
       TAB_CONTENT_PATTERN = %r{\{\{<\s*tab\s+title="([^"]+)"\s*>\}\}(.*?)\{\{<\s*/tab\s*>\}\}}m
       TABS_WRAPPER_PATTERN = %r{\{\{<\s*tabs\s*>\}\}(.*?)\{\{<\s*/tabs\s*>\}\}}m
       HISTORY_PATTERN = %r{\{\{<\s*history\s*>\}\}(.*?)\{\{<\s*/history\s*>\}\}}m
+      MAINTAINED_VERSIONS_PATTERN = %r{\{\{<\s*maintained-versions\s*/?\s*>\}\}}
 
       # Markdown heading constants
       HEADING_PATTERN = /^(\#{1,6})\s+[^\n]+$/m
@@ -47,6 +48,7 @@ module Gitlab
         handle_history_shortcodes(processed_content)
         handle_icon_shortcodes(processed_content)
         handle_tab_shortcodes(processed_content)
+        handle_maintained_versions_shortcodes(processed_content)
         remove_generic_shortcodes(processed_content)
         clean_up_blank_lines(processed_content)
 
@@ -123,6 +125,70 @@ module Gitlab
         end
 
         content
+      end
+
+      def handle_maintained_versions_shortcodes(content)
+        content.gsub!(MAINTAINED_VERSIONS_PATTERN) do
+          generate_maintained_versions_list
+        end
+        content
+      end
+
+      def generate_maintained_versions_list
+        versions = get_maintained_versions
+        return "- No versions available" if versions.empty?
+
+        versions.map { |version| "- #{version}" }.join("\n")
+      end
+
+      def get_maintained_versions
+        current_version = read_version_file
+        return [] if current_version.nil?
+
+        calculate_maintained_versions(current_version)
+      end
+
+      def read_version_file
+        version_file_path = File.join(Rails.root, 'VERSION')
+        return nil unless File.exist?(version_file_path)
+
+        File.read(version_file_path).strip
+      rescue StandardError
+        nil
+      end
+
+      def calculate_maintained_versions(version_string)
+      # Remove -pre suffix if present
+        clean_version = version_string.gsub(/-pre.*$/, '')
+
+        # Parse version (e.g., "17.6.5" -> major: 17, minor: 6)
+        match = clean_version.match(/^(\d+)\.(\d+)/)
+        return [] unless match
+
+        major = match[1].to_i
+        minor = match[2].to_i
+
+        versions = []
+
+        # If we have a -pre version, start from the previous minor version
+        if version_string.include?('-pre')
+          minor -= 1
+        end
+
+        # Generate current and two previous minor versions
+        3.times do |i|
+          current_minor = minor - i
+          if current_minor >= 0
+            versions << "#{major}.#{current_minor}"
+          elsif major > 0
+            # If we go below .0, switch to previous major's .11, .10, etc.
+            prev_major = major - 1
+            prev_minor = 11 + current_minor + 1  # +1 because current_minor is negative
+            versions << "#{prev_major}.#{prev_minor}" if prev_minor >= 0
+          end
+        end
+
+        versions
       end
 
       # Determines the appropriate heading level for a new section,
