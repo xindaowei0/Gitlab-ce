@@ -4,6 +4,7 @@ import { GlDrawer, GlInfiniteScroll, GlResizeObserverDirective } from '@gitlab/u
 import { mapState, mapActions } from 'vuex';
 import Tracking from '~/tracking';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
+import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { getDrawerBodyHeight } from '../utils/get_drawer_body_height';
 import Feature from './feature.vue';
 import SkeletonLoader from './skeleton_loader.vue';
@@ -68,6 +69,7 @@ export default {
       this.fetchItems({ page, versionDigest });
     },
   },
+  DRAWER_Z_INDEX,
 };
 </script>
 
@@ -80,7 +82,7 @@ export default {
       tabindex="0"
       class="whats-new-drawer gl-leading-reset focus:gl-focus"
       :header-height="getDrawerHeaderHeight"
-      :z-index="700"
+      :z-index="$options.DRAWER_Z_INDEX"
       :open="open"
       @opened="focusDrawer"
       @close="closeDrawer"

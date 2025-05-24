@@ -19,6 +19,7 @@ import deleteContainerProtectionTagRuleMutation from '~/packages_and_registries/
 import { __, s__ } from '~/locale';
 import { getAccessLevelLabel } from '~/packages_and_registries/settings/project/utils';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
@@ -252,6 +253,7 @@ export default {
   modalActionCancel: {
     text: __('Cancel'),
   },
+  DRAWER_Z_INDEX,
 };
 </script>
 
@@ -368,7 +370,7 @@ export default {
         {{ s__('ContainerRegistry|No container image tags are protected.') }}
       </p>
 
-      <gl-drawer :z-index="1039" :open="showDrawer" @close="closeDrawer">
+      <gl-drawer :z-index="$options.DRAWER_Z_INDEX" :open="showDrawer" @close="closeDrawer">
         <template #title>
           <h2 class="gl-my-0 gl-text-size-h2 gl-leading-24">
             {{ drawerTitle }}
