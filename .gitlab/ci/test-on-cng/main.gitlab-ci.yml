@@ -58,11 +58,24 @@ workflow:
   before_script:
     - !reference [.qa-install, before_script]
     - !reference [.cng-deploy-cmd, script]
+    - bundle exec orchestrator metrics start
   after_script:
     - !reference [.failure_category_after_script, after_script]
     - !reference [.gitlab-qa-report, after_script]
-    - bundle exec orchestrator log events --save
-    - bundle exec orchestrator log pods --save --containers all --no-fail-on-missing-pods
+    - |
+      echo -e "\e[0Ksection_start:`date +%s`:logs_section[collapsed=true]\r\e[0KPod Pod logs"
+      bundle exec orchestrator log events --save || true
+      bundle exec orchestrator log pods --save --containers all --no-fail-on-missing-pods || true
+      echo -e "\e[0Ksection_end:`date +%s`:logs_section\r\e[0K"
+    - bundle exec orchestrator metrics stop || true
+    - |
+      echo -e "\e[0Ksection_start:`date +%s`:cpu_metrics[collapsed=true]\r\e[0KPod CPU Metrics"
+      bundle exec orchestrator metrics serve --type cpu || true
+      echo -e "\e[0Ksection_end:`date +%s`:cpu_metrics\r\e[0K"
+    - |
+      echo -e "\e[0Ksection_start:`date +%s`:memory_metrics[collapsed=true]\r\e[0KPod CPU Metrics"
+      bundle exec orchestrator metrics serve --type memory
+      echo -e "\e[0Ksection_end:`date +%s`:memory_metrics\r\e[0K"
     # This command prints all the necessary arguments to be able to recreate the same deployment as on CI
     - |
       bundle exec orchestrator create deployment "${DEPLOYMENT_TYPE}" \
