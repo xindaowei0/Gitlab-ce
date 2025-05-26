@@ -25,17 +25,8 @@ module ContainerRegistry
         protection_rule =
           project.container_registry_protection_tag_rules.new(params.slice(*ALLOWED_ATTRIBUTES))
 
-        if protection_rule.immutable?
-          unless Feature.enabled?(:container_registry_immutable_tags, project)
-            return service_response_error(message: _('Not available'))
-          end
-
-          unless can?(current_user, :create_container_registry_protection_immutable_tag_rule, project)
-            return service_response_error(
-              message: _('Unauthorized to create an immutable protection rule for container image tags')
-            )
-          end
-        end
+        immutability_error = validate_immutable_rule_access if protection_rule.immutable?
+        return immutability_error if immutability_error
 
         protection_rule.save
         return service_response_error(message: protection_rule.errors.full_messages) unless protection_rule.persisted?
@@ -59,6 +50,12 @@ module ContainerRegistry
 
         project.container_registry_protection_tag_rules.limit(limit).count < limit
       end
+
+      def validate_immutable_rule_access
+        service_response_error(message: _('Immutable tag rules require an Ultimate license'))
+      end
     end
   end
 end
+
+ContainerRegistry::Protection::CreateTagRuleService.prepend_mod
