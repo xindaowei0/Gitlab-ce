@@ -1701,10 +1701,28 @@ msgstr ""
 msgid "'allow: %{allow}' must be a string"
 msgstr ""
 
+msgid "'attributes' must be a hash"
+msgstr ""
+
+msgid "'commands' must be an array"
+msgstr ""
+
+msgid "'components' must be an array"
+msgstr ""
+
+msgid "'container' must be a hash"
+msgstr ""
+
 msgid "'cpu: %{cpu}' must be a string"
 msgstr ""
 
 msgid "'cpu: %{cpu}' must match the regex '%{cpu_regex}'"
+msgstr ""
+
+msgid "'endpoints' of component '%{component}' must be an array"
+msgstr ""
+
+msgid "'events' must be a hash"
 msgstr ""
 
 msgid "'except: %{except}' must be an array of string"
@@ -1722,7 +1740,13 @@ msgstr ""
 msgid "'schemaVersion' '%{given_version}' is not supported, it must be '%{required_version}'"
 msgstr ""
 
+msgid "'schemaVersion' must be a string"
+msgstr ""
+
 msgid "'starterProjects' is not yet supported"
+msgstr ""
+
+msgid "'variables' must be a hash"
 msgstr ""
 
 msgid "(%d closed)"
@@ -14966,6 +14990,9 @@ msgstr ""
 msgid "Command"
 msgstr ""
 
+msgid "Command id '%{command}'  must be a string"
+msgstr ""
+
 msgid "Command id '%{command}' must not start with '%{prefix}'"
 msgstr ""
 
@@ -16737,7 +16764,7 @@ msgstr ""
 msgid "Component"
 msgstr ""
 
-msgid "Component name '%{component}' for command id '%{command}' must not start with '%{prefix}'"
+msgid "Component name '%{component}' for command id '%{command}' must be a string"
 msgstr ""
 
 msgid "Component name '%{component}' must not start with '%{prefix}'"
@@ -24264,7 +24291,7 @@ msgstr ""
 msgid "Ended %{dueDate}"
 msgstr ""
 
-msgid "Endpoint name '%{endpoint}' of component '%{component}' must not start with '%{prefix}'"
+msgid "Endpoint name '%{endpoint}' must not start with '%{prefix}'"
 msgstr ""
 
 msgid "Ends"
@@ -25326,6 +25353,9 @@ msgstr ""
 msgid "Event type '%{type}' is not yet supported"
 msgstr ""
 
+msgid "Event type must be a string"
+msgstr ""
+
 msgid "EventFilterBy|Filter by all"
 msgstr ""
 
@@ -25357,6 +25387,9 @@ msgid "Events"
 msgstr ""
 
 msgid "Events API"
+msgstr ""
+
+msgid "Events for type %{event_type} must be an array"
 msgstr ""
 
 msgid "Event|accepted"
@@ -49425,7 +49458,7 @@ msgstr ""
 msgid "Prompt users to upload SSH keys"
 msgstr ""
 
-msgid "Property 'dedicatedPod' of component '%{name}' is not yet supported"
+msgid "Property 'dedicatedPod' is not yet supported"
 msgstr ""
 
 msgid "Protect"
@@ -50197,9 +50230,6 @@ msgid "RapidDiffs|File moved from %{old} to %{new}"
 msgstr ""
 
 msgid "RapidDiffs|Line %d"
-msgstr ""
-
-msgid "RapidDiffs|Loading image diff..."
 msgstr ""
 
 msgid "RapidDiffs|Original line"
@@ -56832,9 +56862,6 @@ msgid "SecurityReports|There was an error reverting the dismissal."
 msgstr ""
 
 msgid "SecurityReports|There was an error while generating the report."
-msgstr ""
-
-msgid "SecurityReports|This dashboard provides an overview of your security vulnerabilities."
 msgstr ""
 
 msgid "SecurityReports|This project has reached the maximum number of vulnerabilities it can contain and some of the vulnerabilities couldn't be ingested."
@@ -67072,6 +67099,9 @@ msgid "Variable"
 msgstr ""
 
 msgid "Variable (default)"
+msgstr ""
+
+msgid "Variable key %{variable} must be a string"
 msgstr ""
 
 msgid "Variable name '%{variable}' must not start with '%{prefix}'"
