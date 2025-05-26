@@ -106,7 +106,7 @@ RSpec.describe Ci::BuildTraceMetadata, feature_category: :continuous_integration
     let_it_be(:build) { create(:ci_build) }
 
     subject(:execute) do
-      described_class.find_or_upsert_for!(build.id, build.partition_id)
+      described_class.find_or_upsert_for!(build.id, build.partition_id, build.project)
     end
 
     it 'creates a new record' do
