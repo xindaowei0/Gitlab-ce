@@ -27901,6 +27901,7 @@ GPG signature for a signed commit.
 | <a id="grouplinkpaths"></a>`linkPaths` {{< icon name="warning-solid" >}} | [`NamespacesLinkPaths`](#namespaceslinkpaths) | **Introduced** in GitLab 18.1. **Status**: Experiment. Namespace relevant paths to create links on the UI. |
 | <a id="grouplockduofeaturesenabled"></a>`lockDuoFeaturesEnabled` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 16.10. **Status**: Experiment. Indicates if the GitLab Duo features enabled setting is enforced for all subgroups. |
 | <a id="grouplockmathrenderinglimitsenabled"></a>`lockMathRenderingLimitsEnabled` | [`Boolean`](#boolean) | Indicates if math rendering limits are locked for all descendant groups. |
+| <a id="groupmarkdownpaths"></a>`markdownPaths` | [`MarkdownPaths`](#markdownpaths) | Namespace relevant paths to create markdown links on the UI. |
 | <a id="groupmarkedfordeletionon"></a>`markedForDeletionOn` {{< icon name="warning-solid" >}} | [`Time`](#time) | **Introduced** in GitLab 16.11. **Status**: Experiment. Date when group was scheduled to be deleted. |
 | <a id="groupmathrenderinglimitsenabled"></a>`mathRenderingLimitsEnabled` | [`Boolean`](#boolean) | Indicates if math rendering limits are used for the group. |
 | <a id="groupmaxaccesslevel"></a>`maxAccessLevel` | [`AccessLevel!`](#accesslevel) | Maximum access level of the current user in the group. |
@@ -29871,6 +29872,42 @@ Limited group data accessible to users without full group read access (e.g. non-
 | <a id="groupnamespacelinksregister"></a>`register` | [`String`](#string) | Namespace register_path. |
 | <a id="groupnamespacelinksreportabuse"></a>`reportAbuse` | [`String`](#string) | Namespace report_abuse. |
 | <a id="groupnamespacelinkssignin"></a>`signIn` | [`String`](#string) | Namespace sign_in_path. |
+
+### `GroupNamespaceMarkdownPaths`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupnamespacemarkdownpathsuploadspath"></a>`uploadsPath` | [`String`](#string) | Uploads path for a given namespace. |
+
+#### Fields with arguments
+
+##### `GroupNamespaceMarkdownPaths.autocompleteSourcesPath`
+
+Path for autocomplete sources for a given namespace.
+
+Returns [`String`](#string).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupnamespacemarkdownpathsautocompletesourcespathautocompletetype"></a>`autocompleteType` | [`String!`](#string) | Type of autocomplete source (e.g., members, labels, etc.). |
+| <a id="groupnamespacemarkdownpathsautocompletesourcespathiid"></a>`iid` | [`String`](#string) | IID of the work item. |
+| <a id="groupnamespacemarkdownpathsautocompletesourcespathworkitemtypeid"></a>`workItemTypeId` | [`String`](#string) | ID of the work item type (used for new work items). |
+
+##### `GroupNamespaceMarkdownPaths.markdownPreviewPath`
+
+Path for the markdown preview for given namespace.
+
+Returns [`String`](#string).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupnamespacemarkdownpathsmarkdownpreviewpathiid"></a>`iid` | [`String`](#string) | IID of the target item for markdown preview. |
 
 ### `GroupNamespaceUserLevelPermissions`
 
@@ -33450,6 +33487,7 @@ Product analytics events for a specific month and year.
 | <a id="namespaceid"></a>`id` | [`ID!`](#id) | ID of the namespace. |
 | <a id="namespacelfsenabled"></a>`lfsEnabled` | [`Boolean`](#boolean) | Indicates if Large File Storage (LFS) is enabled for namespace. |
 | <a id="namespacelinkpaths"></a>`linkPaths` {{< icon name="warning-solid" >}} | [`NamespacesLinkPaths`](#namespaceslinkpaths) | **Introduced** in GitLab 18.1. **Status**: Experiment. Namespace relevant paths to create links on the UI. |
+| <a id="namespacemarkdownpaths"></a>`markdownPaths` | [`MarkdownPaths`](#markdownpaths) | Namespace relevant paths to create markdown links on the UI. |
 | <a id="namespacename"></a>`name` | [`String!`](#string) | Name of the namespace. |
 | <a id="namespacepackagesettings"></a>`packageSettings` | [`PackageSettings`](#packagesettings) | Package settings for the namespace. |
 | <a id="namespacepath"></a>`path` | [`String!`](#string) | Path of the namespace. |
@@ -37926,6 +37964,42 @@ Returns [`UserMergeRequestInteraction`](#usermergerequestinteraction).
 | <a id="projectnamespacelinksreportabuse"></a>`reportAbuse` | [`String`](#string) | Namespace report_abuse. |
 | <a id="projectnamespacelinkssignin"></a>`signIn` | [`String`](#string) | Namespace sign_in_path. |
 
+### `ProjectNamespaceMarkdownPaths`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectnamespacemarkdownpathsuploadspath"></a>`uploadsPath` | [`String`](#string) | Uploads path for a given namespace. |
+
+#### Fields with arguments
+
+##### `ProjectNamespaceMarkdownPaths.autocompleteSourcesPath`
+
+Path for autocomplete sources for a given namespace.
+
+Returns [`String`](#string).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectnamespacemarkdownpathsautocompletesourcespathautocompletetype"></a>`autocompleteType` | [`String!`](#string) | Type of autocomplete source (e.g., members, labels, etc.). |
+| <a id="projectnamespacemarkdownpathsautocompletesourcespathiid"></a>`iid` | [`String`](#string) | IID of the work item. |
+| <a id="projectnamespacemarkdownpathsautocompletesourcespathworkitemtypeid"></a>`workItemTypeId` | [`String`](#string) | ID of the work item type (used for new work items). |
+
+##### `ProjectNamespaceMarkdownPaths.markdownPreviewPath`
+
+Path for the markdown preview for given namespace.
+
+Returns [`String`](#string).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectnamespacemarkdownpathsmarkdownpreviewpathiid"></a>`iid` | [`String`](#string) | IID of the target item for markdown preview. |
+
 ### `ProjectNamespaceUserLevelPermissions`
 
 #### Fields
@@ -40757,6 +40831,42 @@ fields relate to interactions between the two entities.
 | <a id="usernamespacelinksregister"></a>`register` | [`String`](#string) | Namespace register_path. |
 | <a id="usernamespacelinksreportabuse"></a>`reportAbuse` | [`String`](#string) | Namespace report_abuse. |
 | <a id="usernamespacelinkssignin"></a>`signIn` | [`String`](#string) | Namespace sign_in_path. |
+
+### `UserNamespaceMarkdownPaths`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="usernamespacemarkdownpathsuploadspath"></a>`uploadsPath` | [`String`](#string) | Uploads path for a given namespace. |
+
+#### Fields with arguments
+
+##### `UserNamespaceMarkdownPaths.autocompleteSourcesPath`
+
+Path for autocomplete sources for a given namespace.
+
+Returns [`String`](#string).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="usernamespacemarkdownpathsautocompletesourcespathautocompletetype"></a>`autocompleteType` | [`String!`](#string) | Type of autocomplete source (e.g., members, labels, etc.). |
+| <a id="usernamespacemarkdownpathsautocompletesourcespathiid"></a>`iid` | [`String`](#string) | IID of the work item. |
+| <a id="usernamespacemarkdownpathsautocompletesourcespathworkitemtypeid"></a>`workItemTypeId` | [`String`](#string) | ID of the work item type (used for new work items). |
+
+##### `UserNamespaceMarkdownPaths.markdownPreviewPath`
+
+Path for the markdown preview for given namespace.
+
+Returns [`String`](#string).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="usernamespacemarkdownpathsmarkdownpreviewpathiid"></a>`iid` | [`String`](#string) | IID of the target item for markdown preview. |
 
 ### `UserNamespaceUserLevelPermissions`
 
@@ -48763,6 +48873,48 @@ Implementations:
 | <a id="labelinterfacetextcolor"></a>`textColor` | [`String!`](#string) | Text color of the label. |
 | <a id="labelinterfacetitle"></a>`title` | [`String!`](#string) | Content of the label. |
 | <a id="labelinterfaceupdatedat"></a>`updatedAt` | [`Time!`](#time) | When the label was last updated. |
+
+#### `MarkdownPaths`
+
+Implementations:
+
+- [`GroupNamespaceMarkdownPaths`](#groupnamespacemarkdownpaths)
+- [`ProjectNamespaceMarkdownPaths`](#projectnamespacemarkdownpaths)
+- [`UserNamespaceMarkdownPaths`](#usernamespacemarkdownpaths)
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="markdownpathsuploadspath"></a>`uploadsPath` | [`String`](#string) | Uploads path for a given namespace. |
+
+##### Fields with arguments
+
+###### `MarkdownPaths.autocompleteSourcesPath`
+
+Path for autocomplete sources for a given namespace.
+
+Returns [`String`](#string).
+
+####### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="markdownpathsautocompletesourcespathautocompletetype"></a>`autocompleteType` | [`String!`](#string) | Type of autocomplete source (e.g., members, labels, etc.). |
+| <a id="markdownpathsautocompletesourcespathiid"></a>`iid` | [`String`](#string) | IID of the work item. |
+| <a id="markdownpathsautocompletesourcespathworkitemtypeid"></a>`workItemTypeId` | [`String`](#string) | ID of the work item type (used for new work items). |
+
+###### `MarkdownPaths.markdownPreviewPath`
+
+Path for the markdown preview for given namespace.
+
+Returns [`String`](#string).
+
+####### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="markdownpathsmarkdownpreviewpathiid"></a>`iid` | [`String`](#string) | IID of the target item for markdown preview. |
 
 #### `MemberInterface`
 

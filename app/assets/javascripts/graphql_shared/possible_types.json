@@ -148,6 +148,11 @@
     "ProjectNamespaceLinks",
     "UserNamespaceLinks"
   ],
+  "NamespaceMarkdownPaths": [
+    "GroupNamespaceMarkdownPaths",
+    "ProjectNamespaceMarkdownPaths",
+    "UserNamespaceMarkdownPaths"
+  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
