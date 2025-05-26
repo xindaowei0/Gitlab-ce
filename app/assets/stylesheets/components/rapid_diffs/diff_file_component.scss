@@ -7,20 +7,19 @@
 }
 
 .rd-diff-file {
-  $header-padding: constants.$diff-file-header-padding-y * 2;
-  // top/bottom padding + toggle button size, excluding borders
-  $file-header-height: calc($header-padding + $gl-button-small-size);
-  --rd-diff-file-header-height: #{$file-header-height};
   --rd-diff-file-border-radius: #{calc($gl-border-radius-base - 1px)};
 }
 
 .rd-diff-file[data-virtual]:not([data-collapsed]) {
+  $header-padding: constants.$diff-file-header-padding-y * 2;
+  // top/bottom padding + toggle button size, excluding borders
+  $file-header-height: calc($header-padding + $gl-button-small-size);
   // header top/bottom borders + body border
   $total-borders: constants.$diff-file-border-width * 3;
   content-visibility: var(--rd-content-visibility-auto, auto);
   contain-intrinsic-size:
     auto 0 auto
-    calc(var(--rd-diff-file-header-height) + #{$total-borders} + (#{constants.$code-row-height-target} * var(--total-rows)));
+    calc(#{$file-header-height} + #{$total-borders} + (#{constants.$code-row-height-target} * var(--total-rows)));
 }
 
 // content-visibility: auto; applies paint containment, which means you can not draw outside a diff file
@@ -29,26 +28,18 @@
   --rd-content-visibility-auto: visible;
 }
 
-.rd-diff-file-header-sticky {
+.rd-diff-file-header {
+  @apply gl-text-default;
   position: sticky;
   // 1px offset to hide top border
   top: calc(var(--rd-app-sticky-top, 1px) - 1px);
-  z-index: constants.$diff-file-header-z-index;
-  container-type: scroll-state;
-}
-
-.rd-diff-file-header {
-  @apply gl-text-default;
   display: flex;
   background-color: var(--gl-background-color-subtle);
   border: 1px solid var(--gl-border-color-default);
   padding: constants.$diff-file-header-padding-y $gl-spacing-scale-4;
   border-radius: var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius) 0 0;
   word-break: break-word;
-
-  @container scroll-state(stuck: top) {
-    border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
-  }
+  z-index: 3;
 }
 
 .rd-diff-file-header:has([data-options-toggle] button[aria-expanded='true']) {
@@ -128,10 +119,13 @@
 }
 
 .rd-diff-file-body {
-  --rd-content-border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
   border: constants.$diff-file-border-width solid var(--gl-border-color-default);
   border-top: 0;
-  border-radius: var(--rd-content-border-radius);
+  border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
+
+  > :only-child {
+    border-radius: inherit;
+  }
 }
 
 @supports (content-visibility: hidden) {

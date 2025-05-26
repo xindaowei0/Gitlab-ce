@@ -32,7 +32,7 @@ RSpec.describe 'Database schema',
       abuse_reports: %w[reporter_id user_id],
       abuse_report_notes: %w[discussion_id],
       ai_code_suggestion_events: %w[user_id],
-      ai_duo_chat_events: %w[user_id],
+      ai_duo_chat_events: %w[user_id organization_id],
       ai_troubleshoot_job_events: %w[user_id job_id],
       application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id
         eks_access_key_id],
@@ -56,7 +56,6 @@ RSpec.describe 'Database schema',
       group_audit_events: %w[author_id group_id target_id],
       project_audit_events: %w[author_id project_id target_id],
       instance_audit_events: %w[author_id target_id],
-      project_compliance_violations: %w[audit_event_id], # audit_events table doesn't have id as the primary key instead the primary key is btree (id, created_at)
       award_emoji: %w[awardable_id user_id],
       aws_roles: %w[role_external_id],
       boards: %w[milestone_id iteration_id],
@@ -116,6 +115,7 @@ RSpec.describe 'Database schema',
       deploy_keys_projects: %w[deploy_key_id],
       deployments: %w[deployable_id user_id],
       deployment_merge_requests: %w[project_id],
+      description_versions: %w[namespace_id], # namespace_id will be added as an FK after backfill
       draft_notes: %w[discussion_id commit_id],
       epics: %w[updated_by_id last_edited_by_id state_id],
       events: %w[target_id],
@@ -254,9 +254,7 @@ RSpec.describe 'Database schema',
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
       # system_defined_status_id reference to fixed items model which is stored in code
-      work_item_current_statuses: %w[system_defined_status_id],
-      # we can't use a foreign key reference because we want to preserve namespace_id  for asynchronous deletion
-      p_knowledge_graph_replicas: %w[namespace_id]
+      work_item_current_statuses: %w[system_defined_status_id]
     }.with_indifferent_access.freeze
   end
 
@@ -271,7 +269,7 @@ RSpec.describe 'Database schema',
       events: 16,
       group_type_ci_runners: 17,
       instance_type_ci_runners: 17,
-      issues: 29,
+      issues: 35,
       members: 21,
       merge_requests: 33,
       namespaces: 26,

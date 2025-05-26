@@ -77,12 +77,12 @@ After enabling Advanced SAST scanning in the **default branch** (see [Enable Git
 
 #### Conditions for deduplication
 
-1. **Matching Identifier**:
+1. **Matching Identifier:**
    - At least one of the GitLab Advanced SAST vulnerability's identifiers (excluding CWE and OWASP) must match the **primary identifier** of an existing Semgrep vulnerability.
    - The primary identifier is the first identifier in the vulnerability's identifiers array in the [SAST report](_index.md#download-a-sast-report).
    - For example, if a GitLab Advanced SAST vulnerability has identifiers including `bandit.B506` and a Semgrep vulnerability's primary identifier is also `bandit.B506`, this condition is met.
 
-1. **Matching Location**:
+1. **Matching Location:**
    - The vulnerabilities must be associated with the **same location** in the code. This is determined using one of the following fields in a vulnerability in the [SAST report](_index.md#download-a-sast-report):
      - Tracking field (if present)
      - Location field (if the Tracking field is absent)
@@ -130,7 +130,7 @@ On GitLab Self-Managed, you must also use a GitLab version that supports GitLab 
 - You should use GitLab 17.4 or later if possible. GitLab 17.4 includes a new code-flow view, vulnerability deduplication, and further updates to the SAST CI/CD template.
 - The [SAST CI/CD templates](_index.md#stable-vs-latest-sast-templates) were updated to include GitLab Advanced SAST in the following releases:
   - The stable template includes GitLab Advanced SAST in GitLab 17.3 or later.
-  - The latest template includes GitLab Advanced SAST in GitLab 17.2 or later. Don't mix [latest and stable templates](../detect/security_configuration.md#template-editions) in a single project.
+  - The latest template includes GitLab Advanced SAST in GitLab 17.2 or later. [Don't mix latest and stable templates](../detect/roll_out_security_scanning.md#template-editions) in a single project.
 - At a minimum, GitLab Advanced SAST requires version 17.1 or later.
 
 ### Enable GitLab Advanced SAST scanning
@@ -171,11 +171,11 @@ To enable GitLab Advanced SAST by using the pipeline editor:
 1. Update the CI/CD configuration to:
    - Include one of the GitLab-managed [SAST CI/CD templates](_index.md#stable-vs-latest-sast-templates) if it is not [already included](_index.md#configure-sast-in-your-cicd-yaml).
        - In GitLab 17.3 or later, you should use the stable template, `Jobs/SAST.gitlab-ci.yml`.
-       - In GitLab 17.2, GitLab Advanced SAST is only available in the latest template, `Jobs/SAST.latest.gitlab-ci.yml`. Don't mix [latest and stable templates](../detect/security_configuration.md#template-editions) in a single project.
+       - In GitLab 17.2, GitLab Advanced SAST is only available in the latest template, `Jobs/SAST.latest.gitlab-ci.yml`.[Don't mix latest and stable templates](../detect/roll_out_security_scanning.md#template-editions) in a single project.
        - In GitLab 17.1, you must manually copy the contents of the GitLab Advanced SAST job into your CI/CD pipeline definition.
    - Set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
 
-   See the [minimal YAML example](#edit-the-cicd-pipeline-definition-manually).
+   See the [minimal YAML example above](#edit-the-cicd-pipeline-definition-manually).
 1. Select the **Validate** tab, then select **Validate pipeline**.
 
    The message **Simulation completed successfully** confirms the file is valid.

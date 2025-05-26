@@ -586,7 +586,6 @@ class Project < ApplicationRecord
     delegate :previous_default_branch, :previous_default_branch=
     delegate :squash_option, :squash_option=
     delegate :extended_prat_expiry_webhooks_execute, :extended_prat_expiry_webhooks_execute=
-    delegate :protect_merge_request_pipelines, :protect_merge_request_pipelines=, :protect_merge_request_pipelines?
 
     with_options allow_nil: true do
       delegate :merge_commit_template, :merge_commit_template=
@@ -1781,13 +1780,13 @@ class Project < ApplicationRecord
   end
 
   def pages_https_only
-    return false unless Gitlab.config.pages.external_https || Gitlab.config.pages.custom_domain_mode == 'https'
+    return false unless Gitlab.config.pages.external_https
 
     super
   end
 
   def pages_https_only?
-    return false unless Gitlab.config.pages.external_https || Gitlab.config.pages.custom_domain_mode == 'https'
+    return false unless Gitlab.config.pages.external_https
 
     super
   end
@@ -3383,17 +3382,9 @@ class Project < ApplicationRecord
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
   end
 
-  def work_item_epic_milestones_feature_flag_enabled?
-    group&.work_item_epic_milestones_feature_flag_enabled? || Feature.enabled?(:work_item_epic_milestones, type: :beta)
-  end
-
   def work_item_status_feature_available?
     (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
       licensed_feature_available?(:work_item_status)
-  end
-
-  def work_item_status_transitions_enabled?
-    group&.work_item_status_transitions_enabled? || Feature.enabled?(:work_item_status_transitions, type: :wip)
   end
 
   def glql_integration_feature_flag_enabled?

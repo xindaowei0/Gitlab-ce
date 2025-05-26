@@ -17,14 +17,6 @@ should be based on your specific testing requirements.
 
 {{< /alert >}}
 
-{{< alert type="warning" >}}
-
-When adding a Duo Addon license to your local GDK, by default only the root account gets
-a subscription seat to use GitLab Duo features. If you want to test with other users, make
-sure to [assign them a seat](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
-
-{{< /alert >}}
-
 ## Overview
 
 GitLab Duo features require either Duo Pro or Duo Enterprise licensing. When developing locally, there are multiple approaches to set up licensing, each serving different development needs.
@@ -154,13 +146,6 @@ gdk restart
 > **Note:** This Rake task primarily creates database records to simulate licensing in your development environment.
 
 - For self-managed mode, you need to configure environment variables for self-signing tokens:
-
-{{< alert type="warning" >}}
-
-Engineers working on [Self-Hosted Duo](../../administration/gitlab_duo_self_hosted/_index.md) should not set the `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` environment variable.
-Historically, setting this variable during the development phase has caused bugs and customer facing issues in Self-Hosted Duo.
-
-{{< /alert >}}
 
 ```shell
 # <GDK-root>/env.runit

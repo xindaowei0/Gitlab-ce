@@ -62,11 +62,6 @@ describe('TabView', () => {
       [FILTERED_SEARCH_TOKEN_LANGUAGE]: '8',
       [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ACCESS_LEVEL_OWNER_INTEGER,
     },
-    filtersAsQueryVariables: {
-      programmingLanguageName: 'CoffeeScript',
-      minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
-    },
-    search: 'foo',
     filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
     timestampType: TIMESTAMP_TYPE_CREATED_AT,
     programmingLanguages,
@@ -141,8 +136,9 @@ describe('TabView', () => {
             first: DEFAULT_PER_PAGE,
             before: null,
             after: null,
-            search: defaultPropsData.search,
-            ...defaultPropsData.filtersAsQueryVariables,
+            search: defaultPropsData.filters[defaultPropsData.filteredSearchTermKey],
+            programmingLanguageName: 'CoffeeScript',
+            minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
             ...expectedVariables,
           });
         });
@@ -194,7 +190,8 @@ describe('TabView', () => {
 
         it('displays error alert', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message: "Your projects couldn't be loaded. Refresh the page to try again.",
+            message:
+              'An error occurred loading the projects. Please refresh the page to try again.',
             error,
             captureError: true,
           });
@@ -202,26 +199,6 @@ describe('TabView', () => {
       });
     },
   );
-
-  describe('when queryErrorMessage is not defined', () => {
-    const error = new Error();
-
-    beforeEach(async () => {
-      createComponent({
-        handlers: [[CONTRIBUTED_TAB.query, jest.fn().mockRejectedValue(error)]],
-        propsData: { tab: { ...CONTRIBUTED_TAB, queryErrorMessage: undefined } },
-      });
-      await waitForPromises();
-    });
-
-    it('displays error alert with fallback message', () => {
-      expect(createAlert).toHaveBeenCalledWith({
-        message: 'An error occurred. Refresh the page to try again.',
-        error,
-        captureError: true,
-      });
-    });
-  });
 
   describe('when tab.listComponent is NestedGroupsProjectsList', () => {
     beforeEach(() => {
@@ -241,14 +218,7 @@ describe('TabView', () => {
 
     describe('when search is empty', () => {
       beforeEach(async () => {
-        createComponent({
-          propsData: {
-            tab: MEMBER_TAB_GROUPS,
-            filters: {},
-            filtersAsQueryVariables: {},
-            search: '',
-          },
-        });
+        createComponent({ propsData: { tab: MEMBER_TAB_GROUPS, filters: {} } });
         await waitForPromises();
       });
 
@@ -320,7 +290,8 @@ describe('TabView', () => {
 
         it('displays error alert', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message: "Your groups couldn't be loaded. Refresh the page to try again.",
+            message:
+              'An error occurred loading the projects. Please refresh the page to try again.',
             error: new Error('Network Error'),
             captureError: true,
           });

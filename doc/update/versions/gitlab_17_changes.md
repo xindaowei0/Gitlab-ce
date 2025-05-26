@@ -263,7 +263,7 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
   To safely resolve this issue, follow these steps:
 
-  1. **Only do this if you got this error when trying to upgrade to 17.8**.
+  1. **Only do this if you got this error when trying to upgrade to 17.8.**
      Run the following SQL query in your `gitlab_main` database:
 
       ```sql
@@ -361,9 +361,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
   If you have a multi-node configuration, you must [ensure these secrets are the same on all nodes](#unify-new-encryption-secrets).
 
 ## 17.11.0
-
-- To avoid a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/537325) that causes a database migration to run for a long time and use excessive CPU,
-  update to GitLab 17.11.3 or later.
 
 ### New encryption secrets
 

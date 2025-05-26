@@ -69,19 +69,13 @@ If the case of `404.html`, there are different scenarios. For example:
 You can configure redirects for your site using a `_redirects` file. For more information, see
 [Create redirects for GitLab Pages](redirects.md).
 
-## Delete a Pages site
+## Remove your pages
 
-Permanently delete all Pages deployments for a project.
-This is permanent and cannot be undone.
-
-To delete your pages:
+To remove your pages:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Deploy > Pages**.
-1. Select **Delete pages**.
-
-Your Pages site is no longer deployed.
-To deploy this Pages site again, run a new pipeline.
+1. Select **Remove pages**.
 
 ## Subdomains of subdomains
 
@@ -252,7 +246,7 @@ Pages supports reaching each of these files through several different URLs. In
 particular, it always looks for an `index.html` file if the URL only
 specifies the directory. If the URL references a file that doesn't exist, but
 adding `.html` to the URL leads to a file that *does* exist, it's served
-instead. Here are some examples of what happens given the previous Pages site:
+instead. Here are some examples of what happens given the above Pages site:
 
 | URL path             | HTTP response |
 | -------------------- | ------------- |
@@ -305,7 +299,7 @@ To use variables in the `pages.publish` field, see [`pages.publish`](../../../ci
 
 Pages uses artifacts to store the files of your site, so the value from
 `pages.publish` is automatically appended to [`artifacts:paths`](../../../ci/yaml/_index.md#artifactspaths).
-The previous example is equivalent to:
+The above example is equivalent to:
 
 ```yaml
 create-pages:

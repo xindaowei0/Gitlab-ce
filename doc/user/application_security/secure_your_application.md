@@ -12,12 +12,7 @@ GitLab can check your applications for security vulnerabilities.
 
 - [Getting started](get-started-security.md)
 - [Application security](_index.md)
-- [Compliance](../compliance/_index.md)
-- [Detect](detect/_index.md)
-- [Triage](triage/_index.md)
-- [Analyze](analyze/_index.md)
-- [Remediate](remediate/_index.md)
-- [Security configuration](detect/security_configuration.md)
+- [Security configuration](configuration/_index.md)
 - [Container Scanning](container_scanning/_index.md)
 - [Dependency Scanning](dependency_scanning/_index.md)
 - [Comparison](comparison_dependency_and_container_scanning.md)
@@ -38,6 +33,5 @@ GitLab can check your applications for security vulnerabilities.
 - [GitLab Advisory Database](gitlab_advisory_database/_index.md)
 - [CVE ID requests](cve_id_request.md)
 - [Policies](policies/_index.md)
-- [Security glossary](terminology/_index.md)
 
 {{< /cards >}}
