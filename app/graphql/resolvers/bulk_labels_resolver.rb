@@ -5,7 +5,8 @@ module Resolvers
     type Types::LabelType.connection_type, null: true
 
     def resolve
-      bulk_load_labels
+      # TODO: check why the bulk loader isnt causing issues using the legacy epic update service
+      object.labels.empty? ? bulk_load_labels : object.labels
     end
 
     def object

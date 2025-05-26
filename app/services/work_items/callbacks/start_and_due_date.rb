@@ -21,6 +21,7 @@ module WorkItems
       def assign_attributes
         # This callback is also used on Legacy Issues,
         # for this reason we need to dynamically check for the permission.
+
         return unless has_permission?(:"set_#{work_item.to_ability_name}_metadata")
         return if dates_source_attributes.blank?
         return if work_item.invalid?
