@@ -1,0 +1,49 @@
+---
+# Custom instructions for Duo Code Review
+
+# This file defines custom review criteria that will be applied to specific files
+# during merge request reviews. Instructions are grouped by name and can target
+# multiple file patterns using glob syntax.
+
+# Format:
+# - name: A descriptive name for this group of instructions
+# - fileFilters: List of glob patterns to match files
+# - instructions: The review criteria to apply (can be multi-line)
+
+# The instructions will only be applied to files matching the specified patterns.
+# All files still receive the standard code review regardless of custom instructions.
+
+instructions:
+  - name: API Controllers
+    fileFilters:
+      - app/controllers/api/**/*.rb
+    instructions: |
+      1. Ensure all API endpoints have proper authentication checks using 'authenticate!' method
+      2. Verify appropriate authorization is in place
+      3. Check that rate limiting is implemented for public endpoints
+
+  - name: Ruby Models
+    fileFilters:
+      - app/models/**/*.rb
+    instructions: |
+      1. Check for N+1 queries and ensure proper eager loading with includes(), preload(), or eager_load()
+      2. Verify that database indexes exist for foreign keys and frequently queried columns
+      3. Ensure validations are present for required fields
+
+  - name: RSpec Tests
+    fileFilters:
+      - spec/**/*_spec.rb
+    instructions: |
+      1. Ensure tests cover edge cases, error scenarios, and not just happy paths
+      2. Verify that shared examples are used where appropriate to reduce duplication
+      3. Check that database state is properly cleaned between tests
+
+  - name: JavaScript/TypeScript
+    fileFilters:
+      - "**/*.js"
+      - "**/*.ts"
+      - "**/*.vue"
+    instructions: |
+      1. Prefer TypeScript over JavaScript for new code
+      2. Ensure proper error handling with try/catch blocks
+      3. Check for potential XSS vulnerabilities in user input handling
