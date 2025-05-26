@@ -80,11 +80,6 @@ export default {
       required: false,
       default: undefined,
     },
-    showWorkItemEpics: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     isEpicAttribute: {
       type: Boolean,
       required: false,
@@ -217,7 +212,7 @@ export default {
       if (this.currentAttribute === null && id === null) return;
       if (id === this.currentAttribute?.id) return;
 
-      if (this.showWorkItemEpics && this.isEpicAttribute) {
+      if (this.isEpicAttribute) {
         this.$emit('updateAttribute', { id, workItemType });
       } else {
         this.updating = true;
@@ -378,7 +373,6 @@ export default {
         :current-attribute="currentAttribute"
         :issuable-attribute="issuableAttribute"
         :issuable-type="issuableType"
-        :show-work-item-epics="showWorkItemEpics"
         @change="updateAttribute"
       >
         <template #list="{ attributesList, isAttributeChecked, updateAttribute: update }">

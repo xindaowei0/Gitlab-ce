@@ -164,9 +164,6 @@ export default {
       const { referencePath = '' } = this.activeBoardIssuable;
       return referencePath.slice(0, referencePath.indexOf('#'));
     },
-    showWorkItemEpics() {
-      return this.glFeatures.workItemEpics;
-    },
     showEpicSidebarDropdownWidget() {
       return this.epicFeatureAvailable && !this.isIncidentSidebar && this.activeBoardIssuable.id;
     },
@@ -306,7 +303,6 @@ export default {
           :attr-workspace-path="groupPathForActiveIssue"
           :issuable-type="issuableType"
           :issue-id="activeBoardIssuable.id"
-          :show-work-item-epics="showWorkItemEpics"
           data-testid="sidebar-epic"
         />
         <div>

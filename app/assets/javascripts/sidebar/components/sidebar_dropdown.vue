@@ -88,11 +88,6 @@ export default {
         return [WORKSPACE_GROUP, WORKSPACE_PROJECT].includes(value);
       },
     },
-    showWorkItemEpics: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -104,7 +99,7 @@ export default {
   apollo: {
     attributesList: {
       query() {
-        if (this.isEpic && this.showWorkItemEpics) {
+        if (this.isEpic) {
           return this.issuableAttributesQueries[IssuableAttributeType.Parent].list[
             this.issuableType
           ].query;
@@ -129,9 +124,7 @@ export default {
           sort: defaultEpicSort,
         };
 
-        if (this.showWorkItemEpics) {
-          variables.types = [WORK_ITEM_TYPE_ENUM_EPIC];
-        }
+        variables.types = [WORK_ITEM_TYPE_ENUM_EPIC];
 
         if (epicIidPattern.test(this.searchTerm)) {
           const matches = this.searchTerm.match(epicIidPattern);
