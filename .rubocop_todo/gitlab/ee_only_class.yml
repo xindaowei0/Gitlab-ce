@@ -11,6 +11,7 @@ Gitlab/EeOnlyClass:
     - 'ee/app/graphql/ee/types/list_limit_metric_enum.rb'
     - 'ee/app/graphql/ee/types/repository/code_owner_error_type.rb'
     - 'ee/app/graphql/ee/types/repository/code_owner_validation_type.rb'
+    - 'ee/app/graphql/ee/types/virtual_registries/packages/maven/maven_virtual_registry_type.rb'
     - 'ee/app/serializers/ee/commit_ai_entity.rb'
     - 'ee/app/serializers/ee/commit_serializer.rb'
     - 'ee/app/serializers/ee/issue_ai_entity.rb'
