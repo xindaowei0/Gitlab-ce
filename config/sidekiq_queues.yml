@@ -255,8 +255,6 @@
   - 1
 - - compliance_management_compliance_framework_project_requirement_statuses_export_mailer
   - 1
-- - compliance_management_compliance_framework_projects_compliance_enqueue
-  - 1
 - - compliance_management_framework_export_mailer
   - 1
 - - compliance_management_merge_requests_compliance_violations
@@ -446,8 +444,6 @@
 - - gitlab_subscriptions_members_record_last_activity
   - 1
 - - gitlab_subscriptions_refresh_seats
-  - 1
-- - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
   - 1
 - - gitlab_subscriptions_self_managed_duo_core_todo_notification
   - 1
@@ -876,8 +872,6 @@
 - - search_zoekt_update_index_used_storage_bytes_event
   - 1
 - - secrets_management_provision_project_secrets_manager
-  - 1
-- - security_analyzer_namespace_statuses_adjustment
   - 1
 - - security_analyzers_status_process_archived_events
   - 1
