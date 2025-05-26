@@ -12,6 +12,10 @@ module Gitlab
 
           validations do
             validates :config, type: String
+            validates :config, format: {
+              without: %r{\A/},
+              message: 'cannot have a leading slash'
+            }, if: -> { config.present? }
           end
 
           def self.default

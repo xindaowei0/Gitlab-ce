@@ -477,7 +477,7 @@ module Ci
     def pages
       return {} unless pages_generator? && publish_path_available?
 
-      { publish: expanded_publish_path }
+      { publish: expanded_publish_path.delete_suffix("/") }
     end
     strong_memoize_attr :pages
 

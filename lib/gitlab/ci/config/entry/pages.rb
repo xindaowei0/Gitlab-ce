@@ -24,6 +24,10 @@ module Gitlab
               validates :path_prefix, type: String
               validates :expire_in, duration: { parser: ::Gitlab::Ci::Build::DurationParser, variable: true }
               validates :publish, type: String
+              validates :publish, format: {
+                without: %r{\A/},
+                message: 'cannot have a leading slash'
+              }, if: -> { publish.present? }
             end
           end
         end

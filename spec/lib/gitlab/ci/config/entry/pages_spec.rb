@@ -17,14 +17,14 @@ RSpec.describe Gitlab::Ci::Config::Entry::Pages, feature_category: :pages do
 
     context 'when value is a hash' do
       context 'when the hash is valid' do
-        let(:config) { { path_prefix: 'prefix', expire_in: '1 day', publish: '/some-folder' } }
+        let(:config) { { path_prefix: 'prefix', expire_in: '1 day', publish: 'some-folder' } }
 
         it 'is valid' do
           expect(entry).to be_valid
           expect(entry.value).to eq({
             path_prefix: 'prefix',
             expire_in: '1 day',
-            publish: '/some-folder'
+            publish: 'some-folder'
           })
         end
       end
@@ -45,6 +45,39 @@ RSpec.describe Gitlab::Ci::Config::Entry::Pages, feature_category: :pages do
           it 'is invalid' do
             expect(entry).not_to be_valid
             expect(entry.errors).to include('pages path prefix should be a string')
+          end
+        end
+      end
+
+      context 'when it specifies publish' do
+        context 'and it have a leading slash' do
+          let(:config) { { publish: "/docs" } }
+
+          it 'is invalid' do
+            expect(entry).not_to be_valid
+            expect(entry.errors).to include('pages publish cannot have a leading slash')
+          end
+        end
+
+        context 'and it have a trailing slash' do
+          let(:config) { { publish: "docs/" } }
+
+          it 'is valid' do
+            expect(entry).to be_valid
+            expect(entry.value).to eq({
+              publish: 'docs/'
+            })
+          end
+        end
+
+        context 'and it have neither a trailing nor a leading slash' do
+          let(:config) { { publish: "dist/docs" } }
+
+          it 'is valid' do
+            expect(entry).to be_valid
+            expect(entry.value).to eq({
+              publish: 'dist/docs'
+            })
           end
         end
       end
