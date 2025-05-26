@@ -25,7 +25,8 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         end
 
         context 'when filtering by group id' do
-          let(:params) { { group_id: subgroup.id } }
+          # WorkItemsFinder only fetches project-level work items when `include_descendants: true`
+          let(:params) { { group_id: subgroup.id, include_descendants: true } }
 
           it 'returns no items' do
             expect(items).to be_empty
