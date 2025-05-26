@@ -119,7 +119,7 @@ module Gitlab
 
     config.generators.templates.push("#{config.root}/generator_templates")
 
-    foss_eager_load_paths = config.all_eager_load_paths.dup.freeze
+    foss_eager_load_paths = config.eager_load_paths.dup.freeze
 
     load_paths = ->(dir:) do
       ext_paths = foss_eager_load_paths.each_with_object([]) do |path, memo|
