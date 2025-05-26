@@ -4,7 +4,6 @@ group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use comments to discuss work, mention users, and suggest changes.
 title: Comments and threads
-description: Mentions, locked discussions, internal notes, and thread resolution.
 ---
 
 {{< details >}}
@@ -365,7 +364,7 @@ such as:
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Ultimate
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
@@ -380,14 +379,10 @@ such as:
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/454550) to GitLab Duo and promoted to [beta](../../policy/development_stages_support.md#beta) in GitLab 17.3 [with a flag](../../administration/feature_flags.md) named `summarize_notes_with_duo`. Disabled by default.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162122) in GitLab 17.4.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Changed to include Premium in GitLab 18.0.
 
 {{< /history >}}
 
 Generate a summary of discussions on an issue.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=IcdxLfTIUgc)
-<!-- Video published on 2024-03-28 -->
 
 Prerequisites:
 

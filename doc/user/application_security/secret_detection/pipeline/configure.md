@@ -80,7 +80,7 @@ To enable a historic scan, set the variable `SECRET_DETECTION_HISTORIC_SCAN` to 
 
 ### Run jobs in merge request pipelines
 
-See [Use security scanning tools with merge request pipelines](../../detect/security_configuration.md#use-security-scanning-tools-with-merge-request-pipelines).
+See [Use security scanning tools with merge request pipelines](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 ### Override the analyzer jobs
 
@@ -256,7 +256,7 @@ variables:
   SECRET_DETECTION_RULESET_GIT_REFERENCE: "gitlab.com/example-group/remote-ruleset-project"
 ```
 
-Pipeline secret detection assumes the configuration is defined in `.gitlab/secret-detection-ruleset.toml` file in the repository referenced by the CI variable where the remote ruleset is stored. If that file doesn't exist, make sure to [create one](#create-a-ruleset-configuration-file) and follow the steps to [override](#override-a-rule) or [disable](#disable-a-rule) a predefined rule as previously outlined.
+Pipeline secret detection assumes the configuration is defined in `.gitlab/secret-detection-ruleset.toml` file in the repository referenced by the CI variable where the remote ruleset is stored. If that file doesn't exist, make sure to [create one](#create-a-ruleset-configuration-file) and follow the steps to [override](#override-a-rule) or [disable](#disable-a-rule) a predefined rule as outlined above.
 
 {{< alert type="note" >}}
 
@@ -316,7 +316,7 @@ regex = '''Custom Raw Ruleset T[est]{3}'''
 """
 ```
 
-The previous example replaces the default ruleset with a rule that checks for the regex defined - `Custom Raw Ruleset T` with a suffix of 3 characters from either one of `e`, `s`, or `t` letters.
+The above example replaces the default ruleset with a rule that checks for the regex defined - `Custom Raw Ruleset T` with a suffix of 3 characters from either one of `e`, `s`, or `t` letters.
 
 For more information on the passthrough syntax to use, see [Schema](custom_rulesets_schema.md#schema).
 
@@ -473,7 +473,7 @@ To do that with a `git` passthrough, add the following to `.gitlab/secret-detect
 
 Pipeline secret detection assumes the remote ruleset configuration file is called `gitleaks.toml`, and is stored in `config` directory on the `main` branch of the referenced repository.
 
-To extend the default ruleset, the `gitleaks.toml` file should use `[extend]` directive similar to the previous example:
+To extend the default ruleset, the `gitleaks.toml` file should use `[extend]` directive similar to the example above:
 
 ```toml
 # https://gitlab.com/user_group/central_repository_with_shared_ruleset/-/raw/main/config/gitleaks.toml
@@ -565,30 +565,6 @@ path = "/gitleaks.toml"
 ```
 
 This ignores any secrets detected in either `/gitleaks.toml` file or any file ending with one of the specified extensions.
-
-From [Gitleaks v8.20.0](https://github.com/gitleaks/gitleaks/releases/tag/v8.20.0), you can also use `regexTarget` with `[allowlist]`. This means you can configure a [personal access token prefix](../../../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix) or a [custom instance prefix](../../../../administration/settings/account_and_limit_settings.md#instance-token-prefix) by overriding existing rules. For example, for `personal access tokens`, you could configure:
-
-```toml
-# extended-gitleaks-config.toml
-[extend]
-# Extends default packaged ruleset, NOTE: do not change the path.
-path = "/gitleaks.toml"
-
-[[rules]]
-# Rule id you want to override:
-id = "gitlab_personal_access_token"
-# all the other attributes from the default rule are inherited
-    [[rules.allowlists]]
-    regexTarget = "line"
-    regexes = [ '''CUSTOMglpat-''' ]
-
-[[rules]]
-id = "gitlab_personal_access_token_with_custom_prefix"
-regex = '<Regex that match a personal access token starting with your CUSTOM prefix>'
-
-```
-
-Keep in mind that you need to account for all rules configured in the [default ruleset](https://gitlab.com/gitlab-org/security-products/secret-detection/secret-detection-rules/-/blob/main/rules/mit/gitlab/gitlab.toml).
 
 For more information on the passthrough syntax to use, see [Schema](custom_rulesets_schema.md#schema).
 

@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab application limits
 ---
@@ -198,7 +198,6 @@ This endpoint has been requested too many times. Try again later.
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368926) in GitLab 17.10 [with a flag](feature_flags.md) named `autocomplete_users_rate_limit`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/523595) in GitLab 18.1. Feature flag `autocomplete_users_rate_limit` removed.
 
 {{< /history >}}
 
@@ -290,6 +289,8 @@ can trigger for every updated merge request before reaching the limit.
 The default value is `4` for GitLab Self-Managed and GitLab.com.
 
 To change this limit on your GitLab Self-Managed instance, use the [Admin Area](settings/continuous_integration.md#pipeline-limit-per-git-push).
+
+Changing the limit is currently behind the [`git_push_create_all_pipelines` feature flag](feature_flags.md), without this feature flag turned on the amount of pipelines that can be triggered is limited to 4.
 
 {{< alert type="warning" >}}
 
@@ -501,33 +502,6 @@ You can change the maximum time a job can run before it times out:
 - At the [runner level](../ci/runners/configure_runners.md#set-the-maximum-job-timeout).
   This limit must be 10 minutes or longer.
 
-Regardless of configured timeout limits, GitLab terminates any job that has been inactive for 60 minutes. An inactive job is one that has produced no new logs or trace updates.
-
-### Maximum number of jobs in a pipeline
-
-You can limit the maximum number of jobs in a pipeline. The number
-of jobs in a pipeline is checked at pipeline creation and when new commit statuses are created.
-Pipelines that have too many jobs fail with a `size_limit_exceeded` error.
-
-- On GitLab.com, a limit is
-  [defined for each subscription tier](../user/gitlab_com/_index.md#cicd),
-  and this limit affects all projects with that tier.
-- On GitLab Self-Managed, [Premium or Ultimate](https://about.gitlab.com/pricing/) subscriptions,
-  this limit is defined under a `default` plan that affects all
-  projects. This limit is disabled (`0`) by default.
-
-To change the limit for a GitLab Self-Managed instance, change the `default` plan's limit with the following
-[GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session) command:
-
-```ruby
-# If limits don't exist for the default plan, you can create one with:
-# Plan.default.create_limits!
-
-Plan.default.actual_limits.update!(ci_pipeline_size: 500)
-```
-
-Set the limit to `0` to disable it.
-
 ### Maximum number of deployment jobs in a pipeline
 
 You can limit the maximum number of deployment jobs in a pipeline. A deployment is
@@ -551,24 +525,20 @@ Set the limit to `0` to disable it.
 
 ### Limit pipeline hierarchy size
 
-By default, a [pipeline hierarchy](../ci/pipelines/downstream_pipelines.md) can contain up to 1000 downstream pipelines.
-When this limit is exceeded, pipeline creation fails with the error `downstream pipeline tree is too large`.
+A [pipeline hierarchy](../ci/pipelines/downstream_pipelines.md) can
+contain up to 1000 downstream pipelines by default. This limit is checked when creating new
+downstream pipelines. If a new downstream pipeline would cause the hierarchy to exceed this
+limit, the pipeline creation fails.
 
-{{< alert type="warning" >}}
+Set the limit to `0` to disable it. Defaults to `1000` on GitLab Self-Managed.
 
-Increasing this limit is not recommended. The default limit protects your GitLab instance from excessive resource consumption, potential pipeline recursion, and database overload.
-
-Instead of increasing the limit, restructure your CI/CD configuration by splitting large pipeline hierarchies into smaller pipelines. Consider using `needs` between jobs or dependent stages within a single pipeline.
-
-{{< /alert >}}
-
-To modify this limit on your instance use the GitLab UI in the [Admin area](settings/continuous_integration.md#set-cicd-limits) or the [Plan Limits API](../api/plan_limits.md).
-
-You can also run the following command in the GitLab Rails console:
+To set this limit to `2000` on your instance, run the following command in the GitLab Rails console:
 
 ```ruby
-Plan.default.actual_limits.update!(pipeline_hierarchy_size: 500)
+Plan.default.actual_limits.update!(pipeline_hierarchy_size: 2000)
 ```
+
+You can also set this limit by using the GitLab UI in the [Admin area](settings/continuous_integration.md#set-cicd-limits).
 
 This limit is enabled on GitLab.com and cannot be changed.
 
@@ -1341,7 +1311,7 @@ Issues and merge requests enforce these maximums:
 
 ## CDN-based limits on GitLab.com
 
-In addition to application-based limits, GitLab.com is configured to use Cloudflare's standard DDoS protection and Spectrum to protect Git over SSH. Cloudflare terminates client TLS connections but is not application aware and cannot be used for limits tied to users or groups. Cloudflare page rules and rate limits are configured with Terraform. These configurations are not public because they include security and abuse implementations that detect malicious activities and making them public would undermine those operations.
+In addition to application-based limits, GitLab.com is configured to use Cloudflare's standard DDoS protection and Spectrum to protect Git over SSH. Cloudflare terminates client TLS connections but is not application aware and cannot be used for limits tied to users or groups. Cloudflare page rules and rate limits are configured with Terraform. These configurations are [not public](https://handbook.gitlab.com/handbook/communication/confidentiality-levels/#not-public) because they include security and abuse implementations that detect malicious activities and making them public would undermine those operations.
 
 ## Container Repository tag deletion limit
 

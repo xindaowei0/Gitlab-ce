@@ -6,12 +6,12 @@ import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { projectLabelsResponse } from 'jest/work_items/mock_data';
-import { createAlert } from '~/alert';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import projectLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/project_labels.query.graphql';
 import WorkItemBulkEditLabels from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_labels.vue';
 import { WIDGET_TYPE_LABELS } from '~/work_items/constants';
 
-jest.mock('~/alert');
+jest.mock('~/sentry/sentry_browser_wrapper');
 
 Vue.use(VueApollo);
 
@@ -59,13 +59,10 @@ describe('WorkItemBulkEditLabels component', () => {
     expect(findFormGroup().attributes('label')).toBe('Labels');
   });
 
-  it('renders a header and reset button', () => {
+  it('connects the form group and the listbox', () => {
     createComponent();
 
-    expect(findListbox().props()).toMatchObject({
-      headerText: 'Select labels',
-      resetButtonLabel: 'Reset',
-    });
+    expect(findFormGroup().attributes('label-for')).toBe(findListbox().props('toggleId'));
   });
 
   it('renders the manage labels button with correct text for project', () => {
@@ -73,21 +70,6 @@ describe('WorkItemBulkEditLabels component', () => {
 
     expect(findManageLabelsButton().text()).toBe('Manage project labels');
     expect(findManageLabelsButton().attributes('href')).toBe(labelsManagePath);
-  });
-
-  it('resets the selected labels when the Reset button is clicked', async () => {
-    createComponent();
-
-    findListbox().vm.$emit('select', ['gid://gitlab/Label/2']);
-    findListbox().vm.$emit('shown');
-    await waitForPromises();
-
-    expect(findListbox().props('selected')).toEqual(['gid://gitlab/Label/2']);
-
-    findListbox().vm.$emit('reset');
-    await nextTick();
-
-    expect(findListbox().props('selected')).toEqual([]);
   });
 
   describe('search labels query', () => {
@@ -112,11 +94,10 @@ describe('WorkItemBulkEditLabels component', () => {
       findListbox().vm.$emit('shown');
       await waitForPromises();
 
-      expect(createAlert).toHaveBeenCalledWith({
-        captureError: true,
-        error: new Error('error!'),
-        message: 'Something went wrong when fetching labels. Please try again.',
-      });
+      expect(wrapper.emitted('error')).toEqual([
+        ['Something went wrong when fetching labels. Please try again.'],
+      ]);
+      expect(Sentry.captureException).toHaveBeenCalledWith(new Error('error!'));
     });
   });
 
@@ -211,7 +192,7 @@ describe('WorkItemBulkEditLabels component', () => {
       });
     });
 
-    describe('with fewer than 3 selected labels', () => {
+    describe('with fewer than 4 selected labels', () => {
       it('renders all label titles', async () => {
         createComponent({
           props: { selectedLabelsIds: ['gid://gitlab/Label/2', 'gid://gitlab/Label/3'] },
@@ -224,7 +205,7 @@ describe('WorkItemBulkEditLabels component', () => {
       });
     });
 
-    describe('with more than 2 selected labels', () => {
+    describe('with more than 3 selected labels', () => {
       it('renders first label title followed by the count', async () => {
         createComponent({
           props: {
@@ -240,7 +221,7 @@ describe('WorkItemBulkEditLabels component', () => {
         findListbox().vm.$emit('shown');
         await waitForPromises();
 
-        expect(findListbox().props('toggleText')).toBe('Label 1 +3 more');
+        expect(findListbox().props('toggleText')).toBe('Label 1, and 3 more');
       });
     });
   });

@@ -10,7 +10,7 @@ import RunnerDetail from '~/ci/runner/components/runner_detail.vue';
 import RunnerGroups from '~/ci/runner/components/runner_groups.vue';
 import RunnerTags from '~/ci/runner/components/runner_tags.vue';
 import RunnerTag from '~/ci/runner/components/runner_tag.vue';
-import RunnerManagers from '~/ci/runner/components/runner_managers.vue';
+import RunnerManagersDetail from '~/ci/runner/components/runner_managers_detail.vue';
 
 import { runnerData, runnerWithGroupData } from '../mock_data';
 
@@ -25,7 +25,7 @@ describe('RunnerDetails', () => {
   useFakeDate(mockNow);
 
   const findDetailGroups = () => wrapper.findComponent(RunnerGroups);
-  const findRunnerManagers = () => wrapper.findComponent(RunnerManagers);
+  const findRunnerManagersDetail = () => wrapper.findComponent(RunnerManagersDetail);
 
   const findDdContent = (label) => findDd(label, wrapper).text().replace(/\s+/g, ' ');
 
@@ -40,12 +40,6 @@ describe('RunnerDetails', () => {
       },
     });
   };
-
-  it('shows no content if no runner is provided', () => {
-    createComponent();
-
-    expect(wrapper.text()).toBe('');
-  });
 
   describe('Details tab', () => {
     describe.each`
@@ -121,7 +115,7 @@ describe('RunnerDetails', () => {
           },
         });
 
-        expect(findRunnerManagers().props('runner')).toEqual(mockRunner);
+        expect(findRunnerManagersDetail().props('runner')).toEqual(mockRunner);
       });
     });
 

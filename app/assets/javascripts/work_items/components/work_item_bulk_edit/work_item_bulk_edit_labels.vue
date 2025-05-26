@@ -1,9 +1,9 @@
 <script>
 import { GlButton, GlCollapsibleListbox, GlFormGroup } from '@gitlab/ui';
 import { debounce, intersectionBy, unionBy } from 'lodash';
-import { createAlert } from '~/alert';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { __, createListFormat, s__, sprintf } from '~/locale';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import groupLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/group_labels.query.graphql';
 import projectLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/project_labels.query.graphql';
 import { findLabelsWidget, formatLabelForListbox } from '../../utils';
@@ -22,6 +22,10 @@ export default {
       default: () => [],
     },
     formLabel: {
+      type: String,
+      required: true,
+    },
+    formLabelId: {
       type: String,
       required: true,
     },
@@ -67,11 +71,11 @@ export default {
         return data.workspace?.labels?.nodes ?? [];
       },
       error(error) {
-        createAlert({
-          message: s__('WorkItem|Something went wrong when fetching labels. Please try again.'),
-          captureError: true,
-          error,
-        });
+        this.$emit(
+          'error',
+          s__('WorkItem|Something went wrong when fetching labels. Please try again.'),
+        );
+        Sentry.captureException(error);
       },
     },
   },
@@ -117,9 +121,9 @@ export default {
 
       const selectedLabelTitles = this.selectedLabels.map((label) => label.title);
 
-      return selectedLabelTitles.length > 2
-        ? sprintf(s__('LabelSelect|%{firstLabelName} +%{remainingLabelCount} more'), {
-            firstLabelName: selectedLabelTitles.at(0),
+      return selectedLabelTitles.length > 3
+        ? sprintf(s__('LabelSelect|%{labelsString}, and %{remainingLabelCount} more'), {
+            labelsString: selectedLabelTitles.at(0),
             remainingLabelCount: selectedLabelTitles.length - 1,
           })
         : createListFormat().format(selectedLabelTitles);
@@ -132,6 +136,9 @@ export default {
     searchLabels(searchLabels) {
       this.updateLabelsCache(searchLabels);
     },
+    selectedLabelsIds(selectedLabelsIds) {
+      this.selectedIds = selectedLabelsIds;
+    },
   },
   created() {
     this.setSearchTermDebounced = debounce(this.setSearchTerm, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
@@ -143,8 +150,8 @@ export default {
     },
     handleSelect(items) {
       this.selectedIds = items;
-      this.$emit('select', items);
       this.clearSearch();
+      this.$emit('select', this.selectedIds);
     },
     handleShown() {
       this.searchTerm = '';
@@ -163,21 +170,19 @@ export default {
 </script>
 
 <template>
-  <gl-form-group :label="formLabel">
+  <gl-form-group :label="formLabel" :label-for="formLabelId">
     <gl-collapsible-listbox
       ref="listbox"
       block
-      :header-text="__('Select labels')"
       is-check-centered
       :items="listboxItems"
       multiple
       :no-results-text="s__('WorkItem|No matching results')"
-      :reset-button-label="__('Reset')"
       searchable
       :searching="isLoading"
       :selected="selectedIds"
+      :toggle-id="formLabelId"
       :toggle-text="toggleText"
-      @reset="handleSelect([])"
       @search="setSearchTermDebounced"
       @select="handleSelect"
       @shown="handleShown"

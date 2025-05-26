@@ -69,11 +69,7 @@ RSpec.configure do |config|
 
     # Reset coverage persistence at the start of each test
     if Capybara::Session.instance_created? && QA::Runtime::Env.istanbul_coverage_enabled?
-      begin
-        Capybara.current_session.execute_script("window.__coveragePathsPersistence.reset()")
-      rescue StandardError => e
-        QA::Runtime::Logger.warn("Failed to reset coverage paths, check if it is an api spec: #{e.message}")
-      end
+      Capybara.current_session.execute_script("window.__coveragePathsPersistence.reset()")
     end
 
     # Reset fabrication counters tracked in resource base
@@ -111,7 +107,7 @@ RSpec.configure do |config|
         example.metadata[:coverage_paths] = coverage_paths
         front_end_coverage_by_example[example.metadata[:location]] = coverage_paths
       rescue StandardError => e
-        QA::Runtime::Logger.warn("Failed to collect coverage paths, check if it is an api spec: #{e.message}")
+        QA::Runtime::Logger.warn("Failed to collect coverage paths: #{e.message}")
       end
     end
   end

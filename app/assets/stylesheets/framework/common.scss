@@ -286,7 +286,7 @@ li.note {
     clip: auto;
     text-decoration: none;
     @apply gl-text-default;
-    @apply gl-bg-subtle;
+    background: $gray-10;
     z-index: 1;
   }
 }
@@ -345,7 +345,7 @@ li.note {
   width: 4px;
 
   &:hover {
-    @apply gl-bg-strong;
+    background-color: $gray-50;
   }
 
   &.is-dragging {

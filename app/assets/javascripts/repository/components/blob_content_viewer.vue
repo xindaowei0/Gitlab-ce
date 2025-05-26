@@ -72,8 +72,8 @@ export default {
         this.displayError();
       },
       update({ project }) {
-        this.pathLocks = project?.pathLocks || DEFAULT_BLOB_INFO.pathLocks;
-        this.userPermissions = project?.userPermissions || DEFAULT_BLOB_INFO.userPermissions;
+        this.pathLocks = project.pathLocks || DEFAULT_BLOB_INFO.pathLocks;
+        this.userPermissions = project.userPermissions;
       },
     },
     project: {
@@ -402,7 +402,6 @@ export default {
         :show-blame-toggle="glFeatures.inlineBlame"
         :project-path="projectPath"
         :project-id="projectId"
-        :is-using-lfs="isUsingLfs"
         @viewer-changed="handleViewerChanged"
         @copy="onCopy"
         @edit="editBlob"

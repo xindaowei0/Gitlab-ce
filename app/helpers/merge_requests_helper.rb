@@ -151,6 +151,20 @@ module MergeRequestsHelper
     end
   end
 
+  def user_merge_requests_counts
+    @user_merge_requests_counts ||= begin
+      assigned_count = assigned_issuables_count(:merge_requests)
+      review_requested_count = review_requested_merge_requests_count
+      total_count = assigned_count + review_requested_count
+
+      {
+        assigned: assigned_count,
+        review_requested: review_requested_count,
+        total: total_count
+      }
+    end
+  end
+
   def reviewers_label(merge_request, include_value: true)
     reviewers = merge_request.reviewers
 
@@ -346,6 +360,10 @@ module MergeRequestsHelper
 
   private
 
+  def review_requested_merge_requests_count
+    current_user.review_requested_open_merge_requests_count
+  end
+
   def default_suggestion_commit_message(project)
     project.suggestion_commit_message.presence || Gitlab::Suggestions::CommitMessage::DEFAULT_SUGGESTION_COMMIT_MESSAGE
   end
@@ -472,7 +490,7 @@ module MergeRequestsHelper
               {
                 id: 'reviews',
                 title: _('Reviewer (Active)'),
-                helpContent: _('Merge requests awaiting your review.'),
+                helpContent: _(''),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[UNREVIEWED REVIEW_STARTED UNAPPROVED],
@@ -483,7 +501,7 @@ module MergeRequestsHelper
                 id: 'reviews_inactive',
                 title: _('Reviewer (Inactive)'),
                 hideCount: true,
-                helpContent: _("Merge requests you've reviewed."),
+                helpContent: _(''),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[APPROVED REQUESTED_CHANGES REVIEWED],
@@ -492,29 +510,22 @@ module MergeRequestsHelper
               },
               {
                 id: 'assigned',
-                title: _('Your merge requests (Active)'),
-                helpContent: _(
-                  "Your merge requests that need reviewers assigned, " \
-                    "or has feedback to address."
-                ),
+                title: _('Assigned (Active)'),
+                helpContent: _(''),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   or: {
-                    reviewerWildcard: "NONE",
-                    onlyReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
-                    reviewStates: %w[REVIEWED REQUESTED_CHANGES]
+                    reviewerWildcard: 'NONE',
+                    reviewStates: %w[REQUESTED_CHANGES REVIEWED]
                   },
                   perPage: 10
                 }
               },
               {
                 id: 'assigned_inactive',
-                title: _('Your merge requests (Inactive)'),
+                title: _('Assigned (Inactive)'),
                 hideCount: true,
-                helpContent: _(
-                  "Your merge requests awaiting approvals, " \
-                    "or has been approved by all assigned reviewers."
-                ),
+                helpContent: _(''),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[APPROVED UNAPPROVED UNREVIEWED REVIEW_STARTED],
@@ -536,7 +547,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_reviews',
                 title: _('Reviews'),
-                helpContent: _('Your review requests that have been merged.'),
+                helpContent: _(''),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   state: 'merged',
@@ -547,7 +558,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_assigned',
                 title: _('Assigned'),
-                helpContent: _('Your merge requests that have been merged.'),
+                helpContent: _(''),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   state: 'merged',

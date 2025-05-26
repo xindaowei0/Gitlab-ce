@@ -16,7 +16,7 @@ import RunnerDetail from './runner_detail.vue';
 import RunnerGroups from './runner_groups.vue';
 import RunnerProjects from './runner_projects.vue';
 import RunnerTags from './runner_tags.vue';
-import RunnerManagers from './runner_managers.vue';
+import RunnerManagersDetail from './runner_managers_detail.vue';
 
 export default {
   components: {
@@ -29,7 +29,7 @@ export default {
     RunnerGroups,
     RunnerProjects,
     RunnerTags,
-    RunnerManagers,
+    RunnerManagersDetail,
     TimeAgo,
   },
   props: {
@@ -86,7 +86,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="runner">
+  <div>
     <div class="gl-pt-4">
       <dl class="gl-mb-0 gl-grid gl-grid-cols-[auto_1fr]">
         <runner-detail :label="s__('Runners|Description')" :value="runner.description" />
@@ -143,7 +143,7 @@ export default {
     </div>
 
     <div class="gl-mt-3 gl-flex gl-flex-col gl-gap-5">
-      <runner-managers :runner="runner" />
+      <runner-managers-detail :runner="runner" />
       <runner-groups v-if="isGroupRunner" :runner="runner" />
       <runner-projects v-if="isProjectRunner" :runner="runner" />
     </div>

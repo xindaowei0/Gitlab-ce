@@ -94,9 +94,7 @@ export default {
       return ACCESS_LEVEL_LABELS[this.accessLevel];
     },
     shouldShowAccessLevel() {
-      const falsyValues = [undefined, null, ACCESS_LEVEL_NO_ACCESS_INTEGER];
-
-      return !falsyValues.includes(this.accessLevel);
+      return this.accessLevel !== undefined && this.accessLevel !== ACCESS_LEVEL_NO_ACCESS_INTEGER;
     },
     groupIconName() {
       return this.group.parent ? 'subgroup' : 'group';
@@ -134,7 +132,7 @@ export default {
       this.isDeleteModalLoading = true;
 
       try {
-        await axios.delete(this.group.webUrl, {
+        await axios.delete(`/${this.group.fullPath}`, {
           params: deleteParams(this.group),
         });
         this.refetch();

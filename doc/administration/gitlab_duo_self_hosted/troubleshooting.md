@@ -8,7 +8,7 @@ title: Troubleshooting GitLab Duo Self-Hosted
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab Self-Managed
 
@@ -19,9 +19,8 @@ title: Troubleshooting GitLab Duo Self-Hosted
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Feature flag `ai_custom_model` removed in GitLab 17.8.
-- Generally available in GitLab 17.9.
-- Changed to include Premium in GitLab 18.0.
+- Feature flag `ai_custom_model` removed in GitLab 17.8
+- Generally available in GitLab 17.9
 
 {{< /history >}}
 
@@ -89,7 +88,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
       | `--model-identifier` | Model identifier. | - | `--model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1` |
       | `--api-key` | Model API key. | - | `--api-key=your-api-key` |
 
-     **Examples**:
+     **Examples:**
 
      For a `claude_3` model running on AWS Bedrock:
 
@@ -186,7 +185,7 @@ To check if GitLab Duo was configured correctly:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Self-hosted models**
-1. Expand **AI-native features**.
+1. Expand **AI-powered features**.
 1. Under **Features**, check that **Code Suggestions** and **Code generation** are set to **Self-hosted model**.
 
 ## Check that the AI gateway URL is set up correctly
@@ -515,7 +514,7 @@ If a feature is not working or a feature button (for example, **`/troubleshoot`*
 
    {{< alert type="warning" >}}
 
-   **Do not use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1` in production**. Development environments should closely mirror production, with no hidden flags or internal-only workarounds.
+   **Do not use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1` in production.** Development environments should closely mirror production, with no hidden flags or internal-only workarounds.
 
    {{< /alert >}}
 

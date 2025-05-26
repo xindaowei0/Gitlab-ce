@@ -26,27 +26,15 @@ export default {
       type: Number,
       required: true,
     },
-    isRunUntagged: {
-      type: Boolean,
-      required: true,
-    },
-    tagList: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
-      runUntagged: this.isRunUntagged,
-      tags: this.tagList,
+      runUntagged: false,
+      tags: '',
       isValidationAlertVisible: false,
     };
   },
-  computed: {
-    runUntaggedSelectorDefaultSelection() {
-      return this.runUntagged ? ['untagged'] : [];
-    },
-  },
+  computed: {},
   methods: {
     onNext() {
       if (this.runUntagged || this.tags !== '') {
@@ -68,7 +56,7 @@ export default {
 </script>
 <template>
   <multi-step-form-template
-    :title="s__('Runners|Create instance runner')"
+    :title="s__('Runners|New instance runner')"
     :current-step="currentStep"
     :steps-total="stepsTotal"
   >
@@ -118,11 +106,7 @@ export default {
         />
       </gl-form-group>
 
-      <multiple-choice-selector
-        data-testid="runner-untagged-checkbox"
-        :checked="runUntaggedSelectorDefaultSelection"
-        @input="onUntaggedInput"
-      >
+      <multiple-choice-selector data-testid="runner-untagged-checkbox" @input="onUntaggedInput">
         <multiple-choice-selector-item
           value="untagged"
           :title="__('Run untagged jobs')"

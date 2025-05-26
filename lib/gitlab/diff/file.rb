@@ -447,7 +447,7 @@ module Gitlab
       end
 
       def ai_reviewable?
-        diffable? && text?
+        diffable? && !deleted_file?
       end
 
       def modified_file?

@@ -454,7 +454,7 @@ span.idiff {
   }
 }
 
-.mr-tree-list:not(.tree-list-blobs) .tree-list-parent::before, .repository-tree-list .tree-list-parent::before {
+.mr-tree-list:not(.tree-list-blobs) .tree-list-parent::before {
   content: '';
   position: absolute;
   z-index: 1;
@@ -496,7 +496,7 @@ span.idiff {
   .blame-commit {
     width: 400px;
     flex: none;
-    @apply gl-bg-subtle;
+    background: $gray-10;
     border-left: 3px solid;
 
     .commit-row-title {

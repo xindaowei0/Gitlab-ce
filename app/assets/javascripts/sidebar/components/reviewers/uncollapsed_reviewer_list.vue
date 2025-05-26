@@ -2,7 +2,6 @@
 import { GlButton, GlTooltipDirective, GlIcon, GlAnimatedLoaderIcon } from '@gitlab/ui';
 import { TYPE_ISSUE } from '~/issues/constants';
 import { __, sprintf, s__ } from '~/locale';
-import { createAlert } from '~/alert';
 import ReviewerAvatarLink from './reviewer_avatar_link.vue';
 
 const LOADING_STATE = 'loading';
@@ -124,7 +123,6 @@ export default {
     },
     reRequestReview(userId) {
       this.loadingStates[userId] = LOADING_STATE;
-      this.$root.$emit('bv::hide::tooltip');
       this.$emit('request-review', { userId, callback: this.requestReviewComplete });
     },
     removeReviewer(userId) {
@@ -134,7 +132,7 @@ export default {
         done: () => this.requestRemovalComplete(userId),
       });
     },
-    requestReviewComplete(userId, success, errorMessage) {
+    requestReviewComplete(userId, success) {
       if (success) {
         this.loadingStates[userId] = SUCCESS_STATE;
 
@@ -143,10 +141,6 @@ export default {
         }, 1500);
       } else {
         this.loadingStates[userId] = null;
-
-        if (errorMessage) {
-          createAlert({ message: errorMessage });
-        }
       }
     },
     requestRemovalComplete(userId) {

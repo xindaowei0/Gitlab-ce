@@ -72,7 +72,7 @@ is turned on, administrators must enter Admin Mode to create new projects.
 
 Prerequisites:
 
-- You must be an administrator, or have the Owner role in a project.
+- You must be an administrator, or have the **Owner** role in a project.
 
 To restrict project deletion to only administrators:
 
@@ -162,8 +162,8 @@ To configure delayed project deletion:
 1. Scroll to:
    - In GitLab 15.11 with `always_perform_delayed_deletion` feature flag enabled: **Deletion protection** and set the retention period to a value between `1` and `90` days.
    - In GitLab 15.1 to 15.10: **Deletion protection** and select **Keep deleted groups and projects**, then set the retention period.
-   - In GitLab 15.0 and earlier: **Default delayed project protection** and select
-     **Enable delayed project deletion by default for newly-created groups**, then set the retention period.
+   - In GitLab 15.0 and earlier: **Default delayed project protection** and select **Enable delayed project deletion by
+     default for newly-created groups**, then set the retention period.
 1. Select **Save changes**.
 
 {{< /tab >}}
@@ -438,29 +438,4 @@ Prerequisites:
    - Has no limit on the number of IP address ranges.
    - Applies to both SSH or HTTP authorized IP address ranges. You cannot split
      this list by authorization type.
-1. Select **Save changes**.
-
-## Prevent invitations to groups and projects
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189954) in GitLab 18.0. Disabled by default.
-
-{{< /history >}}
-
-You can remove the ability for non-administrators to invite users to all groups or projects on the instance. After
-you configure this setting, only administrators can invite users to groups or projects on the instance.
-
-You can also prevent user invitations for a specific group. For more information, see [prevent user invitations to a group](../../user/group/manage.md#prevent-invitations-to-a-group).
-
-Prerequisites:
-
-- You must be an administrator.
-
-To prevent invitations to an instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **Visibility and access controls**.
-1. Select the **Prevent group member invitations** checkbox.
 1. Select **Save changes**.

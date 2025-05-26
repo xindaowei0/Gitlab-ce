@@ -62,8 +62,7 @@ export default {
       required: false,
       default: () => [],
     },
-    // Any user eligible to be a reviewer for this list (based on approval rule, etc.)
-    eligibleReviewers: {
+    visibleReviewers: {
       type: Array,
       required: false,
       default: () => [],
@@ -104,10 +103,10 @@ export default {
       const items = [];
       const users = this.usersForList;
 
-      if (this.visibleReviewers.length && !this.search) {
+      if (this.selectedReviewersToShow.length && !this.search) {
         items.push({
           text: __('Reviewers'),
-          options: this.visibleReviewers.map((user) => this.mapUser(user)),
+          options: this.selectedReviewersToShow.map((user) => this.mapUser(user)),
         });
       }
 
@@ -123,10 +122,9 @@ export default {
 
       return items;
     },
-    visibleReviewers() {
-      // Eligible users filtered to only show the previously selected users
+    selectedReviewersToShow() {
       return this.selectedReviewers.filter((user) =>
-        this.eligibleReviewers.map((gqlUser) => gqlUser.id).includes(user.id),
+        this.visibleReviewers.map((gqlUser) => gqlUser.id).includes(user.id),
       );
     },
   },
@@ -173,16 +171,13 @@ export default {
       });
 
       if (!search) {
-        const eligibleReviewers = toUsernames(users);
-        const unselectedEligibleReviewers = difference(
-          eligibleReviewers,
-          this.currentSelectedReviewers,
-        );
+        const theseUsers = toUsernames(users);
+        const newOptions = difference(theseUsers, this.currentSelectedReviewers);
 
         setReviewersForList({
           issuableId: this.issuableId,
           listId: this.uniqueId,
-          reviewers: unselectedEligibleReviewers,
+          reviewers: newOptions,
         });
       }
 

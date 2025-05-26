@@ -19,7 +19,7 @@ For properly discovering allowed patterns between different databases
 the GitLab application implements the [database dictionary](database_dictionary.md).
 
 The database dictionary provides a virtual classification of tables into a `gitlab_schema`
-which conceptually is similar to [PostgreSQL Schema](https://www.postgresql.org/docs/16/ddl-schemas.html).
+which conceptually is similar to [PostgreSQL Schema](https://www.postgresql.org/docs/current/ddl-schemas.html).
 We decided as part of [using database schemas to better isolated CI decomposed features](https://gitlab.com/gitlab-org/gitlab/-/issues/333415)
 that we cannot use PostgreSQL schema due to complex migration procedures. Instead we implemented
 the concept of application-level classification.
@@ -839,11 +839,10 @@ space by truncating tables. This results in a smaller data set: For example,
 the data in `users` table on CI database is no longer read and also no
 longer updated. So this data can be removed by truncating the tables.
 
-For this purpose, GitLab provides separate Rake tasks, one for each database:
+For this purpose, GitLab provides two Rake tasks, one for each database:
 
-- `gitlab:db:truncate_legacy_tables:main` will truncate the legacy tables in Main database.
-- `gitlab:db:truncate_legacy_tables:ci` will truncate the legacy tables in CI database.
-- `gitlab:db:truncate_legacy_tables:sec` will truncate the legacy tables in Sec database.
+- `gitlab:db:truncate_legacy_tables:main` will truncate the CI tables in Main database.
+- `gitlab:db:truncate_legacy_tables:ci` will truncate the Main tables in CI database.
 
 {{< alert type="note" >}}
 

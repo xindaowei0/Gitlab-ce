@@ -89,11 +89,6 @@ export default {
       required: false,
       default: '',
     },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -259,7 +254,7 @@ export default {
 </script>
 
 <template>
-  <li class="tree-item !gl-mx-0 !gl-px-0 !gl-py-2">
+  <li class="tree-item !gl-px-0 !gl-py-2">
     <div class="gl-flex gl-items-start">
       <div v-if="hasIndirectChildren" class="gl-mr-4 gl-h-7 gl-w-5">
         <gl-button
@@ -291,7 +286,6 @@ export default {
           :show-labels="showLabels"
           :work-item-full-path="workItemFullPath"
           :show-weight="shouldShowWeight"
-          :contextual-view-enabled="contextualViewEnabled"
           @click="$emit('click', $event)"
           @removeChild="$emit('removeChild', childItem)"
         />
@@ -315,7 +309,6 @@ export default {
         :allowed-children-by-type="allowedChildrenByType"
         :active-child-item-id="activeChildItemId"
         :parent-id="parentId"
-        :contextual-view-enabled="contextualViewEnabled"
         @drag="$emit('drag', $event)"
         @drop="$emit('drop')"
         @removeChild="$emit('removeChild', childItem)"

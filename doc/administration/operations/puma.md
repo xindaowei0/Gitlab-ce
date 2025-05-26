@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure the bundled Puma instance of the GitLab package
 ---
@@ -35,7 +35,7 @@ set `per_worker_max_memory_mb` to the new RSS limit in megabytes:
 1. Edit `/etc/gitlab/gitlab.rb`:
 
    ```ruby
-   puma['per_worker_max_memory_mb'] = 1024 # 1 GB
+   puma['per_worker_max_memory_mb'] = 1024 # 1GB
    ```
 
 1. Reconfigure GitLab:

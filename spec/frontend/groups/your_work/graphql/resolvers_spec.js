@@ -2,7 +2,7 @@ import MockAdapter from 'axios-mock-adapter';
 import dashboardGroupsWithChildrenResponse from 'test_fixtures/groups/dashboard/index_with_children.json';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { resolvers } from '~/groups/your_work/graphql/resolvers';
-import groupsQuery from '~/groups/your_work/graphql/queries/groups.query.graphql';
+import memberGroupsQuery from '~/groups/your_work/graphql/queries/member_groups.query.graphql';
 import axios from '~/lib/utils/axios_utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -15,7 +15,7 @@ describe('your work groups resolver', () => {
 
   const makeQuery = () => {
     return mockApollo.clients.defaultClient.query({
-      query: groupsQuery,
+      query: memberGroupsQuery,
       variables: { search: 'foo', sort: 'created_desc', page: 2 },
     });
   };
@@ -42,7 +42,6 @@ describe('your work groups resolver', () => {
     await makeQuery();
 
     expect(mockAxios.history.get[0].params).toEqual({
-      active: true,
       filter: 'foo',
       sort: 'created_desc',
       page: 2,
@@ -64,19 +63,17 @@ describe('your work groups resolver', () => {
       fullPath: '/frontend-fixtures-group',
       fullName: 'frontend-fixtures-group',
       parent: { id: null },
-      webUrl: mockGroup.web_url,
+      webUrl: '/frontend-fixtures-group',
+      organizationEditPath: '',
       descriptionHtml: '',
       avatarUrl: null,
       descendantGroupsCount: 1,
       projectsCount: 2,
-      groupMembersCount: mockGroup.group_members_count,
+      groupMembersCount: 0,
       visibility: 'public',
       createdAt: mockGroup.created_at,
       updatedAt: mockGroup.updated_at,
       markedForDeletionOn: mockGroup.marked_for_deletion_on,
-      isLinkedToSubscription: mockGroup.is_linked_to_subscription,
-      isAdjournedDeletionEnabled: mockGroup.is_adjourned_deletion_enabled,
-      permanentDeletionDate: mockGroup.permanent_deletion_date,
       userPermissions: {
         canLeave: false,
         removeGroup: true,
@@ -98,6 +95,7 @@ describe('your work groups resolver', () => {
         },
       ],
       childrenCount: 1,
+      isLinkedToSubscription: false,
     });
 
     expect(pageInfo).toEqual({

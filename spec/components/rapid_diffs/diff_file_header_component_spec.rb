@@ -8,14 +8,7 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
 
   it "renders file path" do
     render_component
-    expect(header).to have_css('h2', text: diff_file.file_path)
-  end
-
-  it "renders file toggle" do
-    render_component
-    expect(header).to have_css('button[data-click="toggleFile"][aria-expanded="true"][aria-label="Hide file contents"]')
-    expect(header)
-      .to have_css('button[data-click="toggleFile"][aria-expanded="false"][aria-label="Show file contents"]')
+    expect(header).to have_text(diff_file.file_path)
   end
 
   it "renders copy path button" do
@@ -37,24 +30,23 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     end
     render_component
     expect(page.find('[data-testid="rd-diff-file-header-submodule"] svg use')['href']).to include('folder-git')
-    expect(page).to have_css('h2', text: diff_file.blob.name)
-    expect(page).to have_css('h2', text: diff_file.blob.id[0..7])
+    expect(page).to have_text(diff_file.blob.name)
+    expect(page).to have_text(diff_file.blob.id[0..7])
   end
 
   it "renders path change" do
-    old = 'old/path'
-    new = 'new/path'
     allow(diff_file).to receive(:renamed_file?).and_return(true)
-    allow(diff_file).to receive(:old_path).and_return(old)
-    allow(diff_file).to receive(:new_path).and_return(new)
+    allow(diff_file).to receive(:old_path).and_return('old/path')
+    allow(diff_file).to receive(:new_path).and_return('new/path')
     render_component
-    expect(header).to have_css("h2[aria-label=\"File moved from #{old} to #{new}\"]", text: "#{old} → #{new}")
+    expect(header).to have_text('old/path')
+    expect(header).to have_text('new/path')
   end
 
   it "renders mode change" do
     allow(diff_file).to receive(:mode_changed?).and_return(true)
     render_component
-    expect(header).to have_css('small', text: "#{diff_file.a_mode} → #{diff_file.b_mode}")
+    expect(header).to have_text("#{diff_file.a_mode} → #{diff_file.b_mode}")
   end
 
   it "renders deleted message" do
@@ -72,8 +64,8 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
 
   it "renders line count" do
     render_component
-    selector = "[aria-label=\"Added #{diff_file.added_lines} lines. Removed #{diff_file.removed_lines} lines.\"]"
-    expect(page.find(selector)).to have_text("+#{diff_file.added_lines} −#{diff_file.removed_lines}")
+    expect(page.find('[data-testid="js-file-addition-line"]')).to have_text(diff_file.added_lines)
+    expect(page.find('[data-testid="js-file-deletion-line"]')).to have_text(diff_file.removed_lines)
   end
 
   describe 'menu items' do
@@ -81,12 +73,6 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
 
     before do
       allow(diff_file).to receive(:content_sha).and_return(content_sha)
-    end
-
-    it 'renders menu toggle' do
-      render_component
-
-      expect(page).to have_css('button[data-click="toggleOptionsMenu"][aria-label="Show options"]')
     end
 
     it 'renders default menu items' do

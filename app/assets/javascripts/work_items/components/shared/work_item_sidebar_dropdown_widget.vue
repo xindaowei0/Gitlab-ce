@@ -161,7 +161,8 @@ export default {
         }
       },
     },
-    createdLabelId() {
+    createdLabelId(id) {
+      this.localSelectedItem.push(id);
       this.isDirty = true;
     },
   },
