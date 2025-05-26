@@ -74,6 +74,7 @@ FactoryBot.define do
       runner_token_expiration_interval { nil }
       runner_token_expiration_interval_human_readable { nil }
       ci_delete_pipelines_in_seconds { nil }
+      allow_composite_identities_to_run_pipelines { nil }
 
       # rubocop:disable Lint/EmptyBlock -- block is required by factorybot
       guests {}
@@ -165,6 +166,8 @@ FactoryBot.define do
           AuthorizedProjectUpdate::ProjectRecalculateService.new(project).execute
         end
       end
+
+      project.allow_composite_identities_to_run_pipelines = evaluator.allow_composite_identities_to_run_pipelines unless evaluator.allow_composite_identities_to_run_pipelines.nil?
 
       if evaluator.import_status
         import_state = project.import_state || project.build_import_state
