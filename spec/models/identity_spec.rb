@@ -168,6 +168,17 @@ RSpec.describe Identity do
           end
         end
       end
+
+      context 'when a user has admin role assigned' do
+        before do
+          create(:user_member_role, user: user, ldap: true)
+        end
+
+        it 'sets the ldap attributes of the role to false' do
+          expect { ldap_identity.destroy! }.to change { user.reload.user_member_roles.first.ldap? }
+            .from(true).to(false)
+        end
+      end
     end
   end
 end

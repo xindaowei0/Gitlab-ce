@@ -17,6 +17,7 @@ class Identity < ApplicationRecord
 
   before_save :ensure_normalized_extern_uid, if: :extern_uid_changed?
   after_destroy :clear_user_synced_attributes, if: :user_synced_attributes_metadata_from_provider?
+  after_destroy :update_user_roles
 
   scope :for_user, ->(user) { where(user: user) }
   scope :for_user_ids, ->(user_ids) { where(user_id: user_ids) }
@@ -54,6 +55,10 @@ class Identity < ApplicationRecord
 
   def clear_user_synced_attributes
     user.user_synced_attributes_metadata&.destroy
+  end
+
+  def update_user_roles
+    user.user_member_roles.update_all(ldap: false)
   end
 end
 
