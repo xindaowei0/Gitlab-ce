@@ -63,7 +63,7 @@ RSpec.describe 'Query.project(fullPath).pipelines.jobs.manualVariables', feature
     expect(variables_data).to be_empty
   end
 
-  it 'does not produce N+1 queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/367991' do
+  it 'does not produce N+1 queries' do
     second_user = create(:user)
     project.add_maintainer(second_user)
     job = create(:ci_build, :manual, pipeline: pipeline)
