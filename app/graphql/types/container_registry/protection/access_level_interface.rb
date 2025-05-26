@@ -12,8 +12,7 @@ module Types
           experiment: { milestone: '17.8' },
           description:
             'Minimum GitLab access level required to delete container image tags from the container repository. ' \
-            'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`. ' \
-            'If the value is `nil`, no access level can delete tags. '
+            'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`. '
 
         field :minimum_access_level_for_push,
           Types::ContainerRegistry::Protection::TagRuleAccessLevelEnum,
@@ -21,16 +20,10 @@ module Types
           experiment: { milestone: '17.8' },
           description:
             'Minimum GitLab access level required to push container image tags to the container repository. ' \
-            'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`. ' \
-            'If the value is `nil`, no access level can push tags. '
-
-        field :immutable,
-          GraphQL::Types::Boolean,
-          null: false,
-          method: :immutable?,
-          experiment: { milestone: '17.11' },
-          description: 'Returns true when tag rule is for tag immutability. Otherwise, false.'
+            'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`. '
       end
     end
   end
 end
+
+Types::ContainerRegistry::Protection::AccessLevelInterface.prepend_mod
