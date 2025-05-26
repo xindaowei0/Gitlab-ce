@@ -21,6 +21,13 @@ module API
         # DEPRECATED
         # TODO Remove in v5 in favor of `status` for REST calls, see https://gitlab.com/gitlab-org/gitlab/-/issues/375709
         expose :deprecated_rest_status, as: :status, documentation: { type: 'string', example: 'online' }
+        expose :lazy_job_execution_status, as: :job_execution_status,
+          documentation: { type: 'string', example: 'idle', values: [:active, :idle] }
+
+        def presented
+          object.lazy_job_execution_status
+          super
+        end
       end
     end
   end

@@ -1211,6 +1211,61 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
+  describe '#lazy_job_execution_status' do
+    let_it_be(:runner) { create(:ci_runner) }
+    let_it_be(:other_runner) { create(:ci_runner) }
+
+    context 'when runner has executing builds' do
+      before do
+        create(:ci_build, :running, runner: runner)
+      end
+
+      it 'returns :active status' do
+        expect(runner.lazy_job_execution_status).to eq(:active)
+      end
+    end
+
+    context 'when runner has no executing builds' do
+      it 'returns :idle status' do
+        expect(runner.lazy_job_execution_status).to eq(:idle)
+      end
+    end
+
+    context 'when querying multiple runners at once' do
+      before do
+        create(:ci_build, :running, runner: runner)
+      end
+
+      it 'performs a single query for all runners' do
+        expect do
+          statuses = [runner, other_runner].map(&:lazy_job_execution_status)
+          expect(statuses).to eq([:active, :idle])
+        end.to make_queries_matching(/ci_builds/, 1)
+      end
+    end
+
+    context 'when a runner has multiple executing builds' do
+      before do
+        create(:ci_build, :running, runner: runner)
+        create(:ci_build, :running, runner: runner)
+      end
+
+      it 'still returns :active status' do
+        expect(runner.lazy_job_execution_status).to eq(:active)
+      end
+    end
+
+    context 'when a runner has non-executing builds' do
+      before do
+        create(:ci_build, :success, runner: runner)
+      end
+
+      it 'returns :idle status' do
+        expect(runner.lazy_job_execution_status).to eq(:idle)
+      end
+    end
+  end
+
   describe '.assignable_for' do
     let_it_be(:project) { create(:project) }
     let_it_be(:group) { create(:group) }

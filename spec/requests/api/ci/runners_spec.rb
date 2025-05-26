@@ -203,6 +203,28 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
           end
         end
       end
+
+      context 'job_execution_status attribute' do
+        context 'when no executing builds present for runners' do
+          it 'returns "idle" as job execution status' do
+            perform_request
+
+            expect(json_response.find { |runner| runner['id'] == project_runner.id }['job_execution_status']).to eq 'idle'
+          end
+        end
+
+        context 'when executing build present' do
+          before do
+            create(:ci_build, :running, runner: project_runner, project: project)
+          end
+
+          it 'returns "active" as job execution status' do
+            perform_request
+
+            expect(json_response.find { |runner| runner['id'] == project_runner.id }['job_execution_status']).to eq 'active'
+          end
+        end
+      end
     end
 
     context 'unauthorized user' do
