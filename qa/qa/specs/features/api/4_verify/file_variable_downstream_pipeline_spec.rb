@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', product_group: :pipeline_authoring,
-    quarantine: {
-      issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424903',
-      type: :bug
-    } do
+  RSpec.describe 'Verify', product_group: :pipeline_composition do
     describe 'Pipeline with file variables and downstream pipelines' do
       let(:random_string) { Faker::Alphanumeric.alphanumeric(number: 8) }
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
