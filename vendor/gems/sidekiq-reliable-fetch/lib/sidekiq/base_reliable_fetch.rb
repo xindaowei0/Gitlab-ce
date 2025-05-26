@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
+require 'sidekiq/fetch'
 require_relative 'interrupted_set'
 
 module Sidekiq
-  class BaseReliableFetch
+  class BaseReliableFetch < Sidekiq::BasicFetch
     DEFAULT_CLEANUP_INTERVAL = 60 * 60  # 1 hour
     HEARTBEAT_INTERVAL       = 20       # seconds
     HEARTBEAT_LIFESPAN       = 60       # seconds
@@ -114,21 +115,15 @@ module Sidekiq
     end
 
     attr_reader :cleanup_interval, :last_try_to_take_lease_at, :lease_interval,
-                :queues, :use_semi_reliable_fetch,
-                :strictly_ordered_queues, :config
+                :queues, :strictly_ordered_queues, :config
 
     def initialize(capsule)
-      raise ArgumentError, 'missing queue list' unless capsule.config.queues
+      super
 
-      @config = capsule.config
       @interrupted_set = Sidekiq::InterruptedSet.new
       @cleanup_interval = config.fetch(:cleanup_interval, DEFAULT_CLEANUP_INTERVAL)
       @lease_interval = config.fetch(:lease_interval, DEFAULT_LEASE_INTERVAL)
       @last_try_to_take_lease_at = 0
-      # If the config has a :strict key, use that value. Otherwise, should respect capsule mode
-      @strictly_ordered_queues = config.has_key?(:strict) ? !!config[:strict] : capsule.mode == :strict
-      @queues = config.queues.map { |q| "queue:#{q}" }
-      @queues.uniq! if @strictly_ordered_queues
     end
 
     def retrieve_work
@@ -156,23 +151,6 @@ module Sidekiq
       end
     rescue => e
       Sidekiq.logger.warn("Failed to requeue #{inprogress.size} jobs: #{e.message}")
-    end
-
-    # This method was copied from https://github.com/sidekiq/sidekiq/blob/v8.0.1/lib/sidekiq/fetch.rb#L73-L86
-    #
-    # Creating the Redis#brpop command takes into account any
-    # configured queue weights. By default Redis#brpop returns
-    # data from the first queue that has pending elements. We
-    # recreate the queue command each time we invoke Redis#brpop
-    # to honor weights and avoid queue starvation.
-    def queues_cmd
-      if @strictly_ordered_queues
-        @queues
-      else
-        permute = @queues.shuffle
-        permute.uniq!
-        permute
-      end
     end
 
     private

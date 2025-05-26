@@ -13,7 +13,7 @@ describe Sidekiq::SemiReliableFetch do
     let(:queues) { ['stuff_to_do'] }
     let(:options) { { queues: queues } }
     let(:config) { Sidekiq::Config.new(options) }
-    let(:capsule) { Sidekiq::Capsule.new("default", config) }
+    let(:capsule) { config.default_capsule }
     let(:fetcher) { described_class.new(capsule) }
 
     before { config.queues = queues }
