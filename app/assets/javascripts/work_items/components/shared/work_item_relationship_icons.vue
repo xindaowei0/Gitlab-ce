@@ -1,18 +1,21 @@
 <script>
 import { GlIcon } from '@gitlab/ui';
 import { n__, sprintf } from '~/locale';
-import { LINKED_CATEGORIES_MAP, sprintfWorkItem, STATE_OPEN } from '../../constants';
-import workItemLinkedItemsSlimQuery from '../../graphql/work_items_linked_items_slim.query.graphql';
+import { LINKED_CATEGORIES_MAP, sprintfWorkItem, STATE_CLOSED } from '../../constants';
+import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
 import { findLinkedItemsWidget } from '../../utils';
 import WorkItemRelationshipPopover from './work_item_relationship_popover.vue';
 
 export default {
-  name: 'WorkItemRelationshipIcons',
   components: {
     GlIcon,
     WorkItemRelationshipPopover,
   },
   props: {
+    linkedWorkItems: {
+      type: Array,
+      required: true,
+    },
     workItemType: {
       type: String,
       required: true,
@@ -34,31 +37,14 @@ export default {
       required: false,
       default: '',
     },
-    blockingCount: {
-      type: Number,
-      required: false,
-      default: 0,
-    },
-    blockedByCount: {
-      type: Number,
-      required: false,
-      default: 0,
-    },
-  },
-  data() {
-    return {
-      loadingItems: true,
-      childItemLinkedItems: [],
-      activePopoverType: null,
-    };
   },
   apollo: {
     childItemLinkedItems: {
       skip() {
-        return this.loadingItems;
+        return this.skipQuery;
       },
       query() {
-        return workItemLinkedItemsSlimQuery;
+        return workItemLinkedItemsQuery;
       },
       variables() {
         return {
@@ -73,7 +59,23 @@ export default {
       },
     },
   },
+  data() {
+    return {
+      skipQuery: true,
+      childItemLinkedItems: [],
+    };
+  },
   computed: {
+    itemsBlockedBy() {
+      return this.linkedWorkItems.filter((item) => {
+        return item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY;
+      });
+    },
+    itemsBlocks() {
+      return this.linkedWorkItems.filter((item) => {
+        return item.linkType === LINKED_CATEGORIES_MAP.BLOCKS;
+      });
+    },
     itemsBlockedByIconId() {
       return `relationship-blocked-by-icon-${this.targetId || this.workItemIid}`;
     },
@@ -85,9 +87,9 @@ export default {
         n__(
           'WorkItem|%{workItemType} is blocked by 1 item',
           'WorkItem|%{workItemType} is blocked by %{itemCount} items',
-          this.blockedByCount,
+          this.itemsBlockedBy.length,
         ),
-        { itemCount: this.blockedByCount },
+        { itemCount: this.itemsBlockedBy.length },
       );
       return sprintfWorkItem(message, this.workItemType);
     },
@@ -96,34 +98,34 @@ export default {
         n__(
           'WorkItem|%{workItemType} blocks 1 item',
           'WorkItem|%{workItemType} blocks %{itemCount} items',
-          this.blockingCount,
+          this.itemsBlocks.length,
         ),
-        { itemCount: this.blockingCount },
+        { itemCount: this.itemsBlocks.length },
       );
       return sprintfWorkItem(message, this.workItemType);
     },
-    blockedByItems() {
-      return this.childItemLinkedItems.filter(
-        (item) =>
-          item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY &&
-          item.workItem.state === STATE_OPEN,
-      );
+    isLoading() {
+      return this.$apollo.queries.childItemLinkedItems.loading;
     },
-    blockingItems() {
-      return this.childItemLinkedItems.filter(
-        (item) =>
-          item.linkType === LINKED_CATEGORIES_MAP.BLOCKS && item.workItem.state === STATE_OPEN,
-      );
+    childBlockedByItems() {
+      return this.childItemLinkedItems.filter((item) => {
+        return (
+          item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY &&
+          item.workItemState !== STATE_CLOSED
+        );
+      });
+    },
+    childBlocksItems() {
+      return this.childItemLinkedItems.filter((item) => {
+        return (
+          item.linkType === LINKED_CATEGORIES_MAP.BLOCKS && item.workItemState !== STATE_CLOSED
+        );
+      });
     },
   },
   methods: {
-    handleBlockedByMouseEnter() {
-      this.activePopoverType = 'blockedBy';
-      this.loadingItems = false;
-    },
-    handleBlocksMouseEnter() {
-      this.activePopoverType = 'blocks';
-      this.loadingItems = false;
+    handleMouseEnter() {
+      this.skipQuery = false;
     },
   },
 };
@@ -131,51 +133,49 @@ export default {
 
 <template>
   <span class="gl-flex gl-gap-3">
-    <template v-if="blockedByCount > 0">
+    <template v-if="itemsBlockedBy.length > 0">
       <span
         :id="itemsBlockedByIconId"
         :aria-label="blockedByLabel"
         tabIndex="0"
         class="gl-cursor-pointer gl-text-sm gl-text-subtle"
         data-testid="relationship-blocked-by-icon"
-        @mouseenter="handleBlockedByMouseEnter"
+        @mouseenter="handleMouseEnter"
       >
         <gl-icon name="entity-blocked" variant="danger" />
-        {{ blockedByCount }}
+        {{ itemsBlockedBy.length }}
       </span>
       <work-item-relationship-popover
         :target="itemsBlockedByIconId"
-        :title="blockedByLabel"
-        :linked-work-items="blockedByItems"
+        :title="s__('WorkItem|Blocked by')"
+        :loading="isLoading"
+        :linked-work-items="childBlockedByItems"
         :work-item-full-path="workItemFullPath"
-        :work-item-type="workItemType"
         :work-item-web-url="workItemWebUrl"
-        placement="bottom"
-        data-testid="work-item-blocked-by-popover"
+        :work-item-type="workItemType"
       />
     </template>
 
-    <template v-if="blockingCount > 0">
+    <template v-if="itemsBlocks.length > 0">
       <span
         :id="itemsBlocksIconId"
         :aria-label="blocksLabel"
         tabIndex="0"
         class="gl-cursor-pointer gl-text-sm gl-text-subtle"
         data-testid="relationship-blocks-icon"
-        @mouseenter="handleBlocksMouseEnter"
+        @mouseenter="handleMouseEnter"
       >
         <gl-icon name="entity-blocking" variant="warning" />
-        {{ blockingCount }}
+        {{ itemsBlocks.length }}
       </span>
       <work-item-relationship-popover
         :target="itemsBlocksIconId"
-        :title="blocksLabel"
-        :linked-work-items="blockingItems"
+        :title="s__('WorkItem|Blocking')"
+        :loading="isLoading"
+        :linked-work-items="childBlocksItems"
         :work-item-full-path="workItemFullPath"
-        :work-item-type="workItemType"
         :work-item-web-url="workItemWebUrl"
-        placement="bottom"
-        data-testid="work-item-blocks-popover"
+        :work-item-type="workItemType"
       />
     </template>
   </span>
