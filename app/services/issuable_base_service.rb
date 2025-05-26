@@ -308,7 +308,7 @@ class IssuableBaseService < ::BaseContainerService
     initialize_callbacks!(issuable)
 
     if issuable.changed? || params.present? || @callbacks.present?
-      issuable.assign_attributes(allowed_update_params(params))
+      issuable.assign_attributes(manage_v2_approval_rules_params(params, issuable))
 
       before_update(issuable)
 
@@ -645,6 +645,16 @@ class IssuableBaseService < ::BaseContainerService
     return if can?(current_user, :set_issue_crm_contacts, issuable)
 
     params.extract!(:add_contacts, :remove_contacts)
+  end
+
+  def manage_v2_approval_rules_params(params, issuable)
+    filtered_params = allowed_update_params(params)
+
+    if Feature.enabled?(:v2_approval_rules, issuable.project)
+      filtered_params = filtered_params.except(:approval_rules_attributes)
+    end
+
+    filtered_params
   end
 end
 
