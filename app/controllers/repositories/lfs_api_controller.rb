@@ -112,6 +112,30 @@ module Repositories
     end
 
     def proxy_download_actions(object)
+      # Even though this logic is to redirect the download to the primary url while running on the primary
+      # It is necessary to guarantee the download from the primary when unified URL is enabled.
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/543956
+      if Gitlab::Geo.primary_with_unified_url?
+        # Find the secondary node that uses unified URL
+        unified_secondary = Gitlab::Geo.secondary_nodes.find { |node| node.url == Gitlab::Geo.current_node.url }
+
+        # Rebuild the URL with redirection
+        uri = URI.parse(project.http_url_to_repo)
+        host = "#{uri.scheme}://#{uri.host}:#{uri.port}"
+        project_path = project.http_url_to_repo.sub("#{host}/", '')
+        href = "#{host}/-/from_secondary/#{unified_secondary.id}/#{project_path}/gitlab-lfs/objects/#{object[:oid]}"
+
+        return {
+          download: {
+            href: href,
+            header: {
+              Authorization: authorization_header
+            }.compact
+          }
+        }
+      end
+
+      # Default behavior for non-unified URL setups
       {
         download: {
           href: "#{project.http_url_to_repo}/gitlab-lfs/objects/#{object[:oid]}",
