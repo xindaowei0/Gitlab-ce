@@ -1,6 +1,6 @@
 ---
-stage: Data access
-group: Durability
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Redis replication and failover with the Linux package
 ---
@@ -384,7 +384,7 @@ multiple machines with the Sentinel daemon.
 
 1. SSH into the server that hosts Redis Sentinel.
 1. **You can omit this step if the Sentinels is hosted in the same node as
-   the other Redis instances**.
+   the other Redis instances.**
 
    [Download and install](https://about.gitlab.com/install/) the
    Linux Enterprise Edition package using **steps 1 and 2** from the

@@ -111,7 +111,9 @@ module Gitlab
         end
 
         def pool_disconnect!
-          pool.disconnect!
+          return pool.disconnect! if ::Gitlab.next_rails?
+
+          pool.disconnect_without_verify!
         end
 
         def offline!

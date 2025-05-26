@@ -26,7 +26,6 @@ import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import WorkItemDates from 'ee_else_ce/work_items/components/work_item_dates.vue';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import {
   getDisplayReference,
   getNewWorkItemAutoSaveKey,
@@ -110,7 +109,6 @@ export default {
     WorkItemCustomFields: () =>
       import('ee_component/work_items/components/work_item_custom_fields.vue'),
     WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
-    PageHeading,
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'groupPath'],
@@ -876,7 +874,7 @@ export default {
       <gl-alert v-if="error" class="gl-mb-3" variant="danger" @dismiss="error = null">
         {{ error }}
       </gl-alert>
-      <page-heading v-if="!hideFormTitle" :heading="titleText" />
+      <h1 v-if="!hideFormTitle" class="page-title gl-text-xl gl-pb-5">{{ titleText }}</h1>
       <div class="gl-flex gl-items-center gl-gap-4">
         <gl-form-group
           v-if="showProjectSelector"
@@ -937,7 +935,6 @@ export default {
               :work-item-iid="workItemIid"
               :uploads-path="uploadsPath"
               @error="updateError = $event"
-              @cancelCreate="handleCancelClick"
               @updateDraft="updateDraftData('description', $event)"
             />
             <div
@@ -1022,25 +1019,13 @@ export default {
               :work-item-type="selectedWorkItemTypeName"
               @error="$emit('error', $event)"
             />
-            <work-item-parent
-              v-if="showParentAttribute"
+            <work-item-iteration
+              v-if="workItemIteration"
               class="work-item-attributes-item"
-              :can-update="canUpdate"
-              :work-item-id="workItemId"
-              :work-item-type="selectedWorkItemTypeName"
-              :group-path="groupPath"
               :full-path="selectedProjectFullPath"
-              :parent="workItemParent"
               :is-group="isGroup"
-              @error="$emit('error', $event)"
-              @parentMilestone="onParentMilestone"
-            />
-            <work-item-weight
-              v-if="workItemWeight"
-              class="work-item-attributes-item"
+              :iteration="workItemIteration.iteration"
               :can-update="canUpdate"
-              :full-path="selectedProjectFullPath"
-              :widget="workItemWeight"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type="selectedWorkItemTypeName"
@@ -1059,13 +1044,12 @@ export default {
               @error="$emit('error', $event)"
               @parentMilestone="onParentMilestone"
             />
-            <work-item-iteration
-              v-if="workItemIteration"
+            <work-item-weight
+              v-if="workItemWeight"
               class="work-item-attributes-item"
-              :full-path="selectedProjectFullPath"
-              :is-group="isGroup"
-              :iteration="workItemIteration.iteration"
               :can-update="canUpdate"
+              :full-path="selectedProjectFullPath"
+              :widget="workItemWeight"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type="selectedWorkItemTypeName"
@@ -1109,6 +1093,19 @@ export default {
               :full-path="selectedProjectFullPath"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
+            />
+            <work-item-parent
+              v-if="showParentAttribute"
+              class="work-item-attributes-item"
+              :can-update="canUpdate"
+              :work-item-id="workItemId"
+              :work-item-type="selectedWorkItemTypeName"
+              :group-path="groupPath"
+              :full-path="selectedProjectFullPath"
+              :parent="workItemParent"
+              :is-group="isGroup"
+              @error="$emit('error', $event)"
+              @parentMilestone="onParentMilestone"
             />
             <work-item-crm-contacts
               v-if="workItemCrmContacts"

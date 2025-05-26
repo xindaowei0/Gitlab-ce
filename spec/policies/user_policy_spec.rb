@@ -191,24 +191,6 @@ RSpec.describe UserPolicy do
     end
   end
 
-  describe "reading a user's group count" do
-    context "when current_user is an admin", :enable_admin_mode do
-      let(:current_user) { admin }
-
-      it { is_expected.to be_allowed(:read_group_count) }
-    end
-
-    context "for self users" do
-      let(:user) { current_user }
-
-      it { is_expected.to be_allowed(:read_group_count) }
-    end
-
-    context "when accessing a different user's group count" do
-      it { is_expected.not_to be_allowed(:read_group_count) }
-    end
-  end
-
   describe ':read_user_profile' do
     context 'when the user is unconfirmed' do
       let(:user) { create(:user, :unconfirmed) }
@@ -221,16 +203,16 @@ RSpec.describe UserPolicy do
     end
   end
 
-  describe ':read_user_groups' do
+  describe ':read_user_membership_counts' do
     context 'when user is admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:read_user_groups) }
+        it { is_expected.to be_allowed(:read_user_membership_counts) }
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.not_to be_allowed(:read_user_groups) }
+        it { is_expected.not_to be_allowed(:read_user_membership_counts) }
       end
     end
 
@@ -238,11 +220,11 @@ RSpec.describe UserPolicy do
       context 'requesting their own manageable groups' do
         subject { described_class.new(current_user, current_user) }
 
-        it { is_expected.to be_allowed(:read_user_groups) }
+        it { is_expected.to be_allowed(:read_user_membership_counts) }
       end
 
       context "requesting a different user's manageable groups" do
-        it { is_expected.not_to be_allowed(:read_user_groups) }
+        it { is_expected.not_to be_allowed(:read_user_membership_counts) }
       end
     end
   end

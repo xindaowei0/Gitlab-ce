@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Vulnerability severity levels
-description: Classification, impact, prioritization, and risk assessment.
 ---
 
 {{< details >}}
@@ -62,7 +61,7 @@ can be one of the following:
 | [CVSS v3.1 Qualitative Severity Rating](https://www.first.org/cvss/v3.1/specification-document#Qualitative-Severity-Rating-Scale) | `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H` |
 
 To provide consistent vulnerability severity level values, the GitLab vulnerability analyzers
-convert from the previous values to a standardized GitLab vulnerability severity level, as outlined in
+convert from the above values to a standardized GitLab vulnerability severity level, as outlined in
 the following tables:
 
 ## Container Scanning
