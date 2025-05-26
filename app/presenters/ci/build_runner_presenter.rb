@@ -7,6 +7,13 @@ module Ci
     RUNNER_REMOTE_TAG_PREFIX = 'refs/tags/'
     RUNNER_REMOTE_BRANCH_PREFIX = 'refs/remotes/origin/'
 
+    attr_reader :queue_size, :queue_depth
+
+    def set_queue_metrics(queue_size, queue_depth)
+      @queue_size = queue_size.to_i
+      @queue_depth = queue_depth.to_i
+    end
+
     def artifacts
       return unless options[:artifacts]
 
