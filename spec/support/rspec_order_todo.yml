@@ -371,7 +371,6 @@
 - './ee/spec/graphql/ee/types/issue_sort_enum_spec.rb'
 - './ee/spec/graphql/ee/types/milestone_type_spec.rb'
 - './ee/spec/graphql/ee/types/mutation_type_spec.rb'
-- './ee/spec/graphql/ee/types/namespace_type_spec.rb'
 - './ee/spec/graphql/ee/types/notes/noteable_interface_spec.rb'
 - './ee/spec/graphql/ee/types/repository/blob_type_spec.rb'
 - './ee/spec/graphql/ee/types/todoable_interface_spec.rb'
