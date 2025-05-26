@@ -70,7 +70,8 @@ RSpec.describe AccessTokensHelper, feature_category: :system_access do
     before do
       allow(helper).to receive_messages(
         expires_at_field_data: { max_date: '2022-03-02',
-                                 min_date: '2022-03-02' }
+                                 min_date: '2022-03-02' },
+        params: { name: 'My token', scopes: 'api,sudo' }
       )
     end
 
@@ -79,6 +80,8 @@ RSpec.describe AccessTokensHelper, feature_category: :system_access do
         access_token: {
           max_date: '2022-03-02',
           min_date: '2022-03-02',
+          name: 'My token',
+          scopes: 'api,sudo',
           create: '/-/user_settings/personal_access_tokens',
           revoke: '/api/v4/personal_access_tokens',
           rotate: '/api/v4/personal_access_tokens',

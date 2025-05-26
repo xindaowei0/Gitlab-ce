@@ -138,6 +138,8 @@ export const initSharedAccessTokenApp = () => {
   const {
     accessTokenMaxDate,
     accessTokenMinDate,
+    accessTokenName,
+    accessTokenScopes,
     accessTokenCreate,
     accessTokenRevoke,
     accessTokenRotate,
@@ -160,6 +162,8 @@ export const initSharedAccessTokenApp = () => {
       return createElement(AccessTokens, {
         props: {
           id: gon.current_user_id,
+          tokenName: accessTokenName,
+          tokenScopes: accessTokenScopes,
         },
       });
     },

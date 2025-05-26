@@ -39,6 +39,8 @@ module AccessTokensHelper
     {
       access_token: {
         **expires_at_field_data,
+        name: sanitize(params[:name]),
+        scopes: sanitize(params[:scopes]),
         create: user_settings_personal_access_tokens_path,
         revoke: api_v4_personal_access_tokens_path,
         rotate: api_v4_personal_access_tokens_path,
