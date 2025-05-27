@@ -747,6 +747,11 @@ RSpec/FactoryBot/AvoidCreate:
     - 'ee/spec/routes/directs/*.rb'
     - 'ee/spec/lib/sidebars/**/*.rb'
 
+RSpec/MessageChain:
+  Enabled: true
+  Include:
+    - 'ee/spec/helpers/admin/application_settings_helper_spec.rb'
+
 RSpec/BeforeAll:
   Enabled: true
   Include:
