@@ -64,7 +64,7 @@ RSpec.describe 'Database schema',
       catalog_resource_component_last_usages: %w[used_by_project_id], # No FK constraint because we want to preserve usage data even if project is deleted.
       chat_names: %w[chat_id team_id user_id],
       chat_teams: %w[team_id],
-      ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id
+      ci_builds: %w[project_id runner_id user_id erased_by_id partition_id
         auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
       ci_build_needs: %w[project_id],
       ci_build_pending_states: %w[project_id],
@@ -154,7 +154,7 @@ RSpec.describe 'Database schema',
       oauth_device_grants: %w[resource_owner_id application_id],
       packages_nuget_symbols: %w[project_id],
       packages_package_files: %w[project_id],
-      p_ci_builds: %w[erased_by_id trigger_request_id partition_id auto_canceled_by_partition_id execution_config_id
+      p_ci_builds: %w[erased_by_id partition_id auto_canceled_by_partition_id execution_config_id
         upstream_pipeline_partition_id],
       p_ci_builds_metadata: %w[project_id build_id partition_id],
       p_ci_build_trace_metadata: %w[project_id],
