@@ -71,19 +71,7 @@ export const TOKENS = [
     token: GlFilteredSearchToken,
     operators: OPERATORS_IS,
     unique: true,
-    options: [
-      { value: 'without_bots', title: s__('AdminUsers|Humans') },
-      { value: 'bots', title: s__('AdminUsers|Bots') },
-      { value: 'placeholder', title: s__('UserMapping|Placeholder') },
-    ],
-  },
-  {
-    title: s__('AdminUsers|LDAP sync'),
-    type: 'ldap_sync',
-    token: GlFilteredSearchToken,
-    operators: OPERATORS_IS,
-    unique: true,
-    options: [{ value: 'ldap_sync', title: __('True') }],
+    options: [{ value: 'placeholder', title: s__('UserMapping|Placeholder') }],
   },
 ];
 

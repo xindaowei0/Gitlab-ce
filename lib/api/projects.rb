@@ -126,7 +126,7 @@ module API
       end
 
       def validate_projects_api_rate_limit!
-        if current_user
+        if current_user && Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
           check_rate_limit_by_user_or_ip!(:projects_api)
         else
           validate_projects_api_rate_limit_for_unauthenticated_users!
@@ -180,8 +180,6 @@ module API
         optional :updated_before, type: DateTime, desc: 'Return projects updated before the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
         optional :updated_after, type: DateTime, desc: 'Return projects updated after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
         optional :include_pending_delete, type: Boolean, desc: 'Include projects in pending delete state. Can only be set by admins'
-        optional :marked_for_deletion_on, type: Date, desc: 'Date when the project was marked for deletion'
-        optional :active, type: Boolean, desc: 'Limit by projects that are not archived and not marked for deletion'
 
         use :optional_filter_params_ee
       end
@@ -269,7 +267,9 @@ module API
         use :with_custom_attributes
       end
       get ":user_id/projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:user_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:user_projects_api)
+        end
 
         user = find_user(params[:user_id])
         not_found!('User') unless user
@@ -294,7 +294,9 @@ module API
           desc: 'Return only the ID, URL, name, and path of each project'
       end
       get ":user_id/contributed_projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:user_contributed_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:user_contributed_projects_api)
+        end
 
         user = find_user(params[:user_id])
         not_found!('User') unless user
@@ -315,7 +317,9 @@ module API
         use :statistics_params
       end
       get ":user_id/starred_projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:user_starred_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:user_starred_projects_api)
+        end
 
         user = find_user(params[:user_id])
         not_found!('User') unless user
@@ -483,7 +487,9 @@ module API
       end
       # TODO: Set higher urgency https://gitlab.com/gitlab-org/gitlab/-/issues/357622
       get ":id", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:project_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:project_api)
+        end
 
         options = {
           with: current_user ? Entities::ProjectWithAccess : Entities::ProjectDetails,
@@ -1049,7 +1055,6 @@ module API
         authorize! :change_namespace, user_project
         args = declared_params(include_missing: false)
         args[:permission_scope] = :transfer_projects
-        args[:exact_matches_first] = true
 
         groups = ::Groups::UserGroupsFinder.new(current_user, current_user, args).execute
         groups = groups.excluding_groups(user_project.group).with_route

@@ -104,7 +104,6 @@ module Users
     def require_password_check?
       return false unless @user.persisted?
       return false if @user.password_automatically_set?
-      return false unless @user.allow_password_authentication_for_web?
 
       changes = @user.changed
       ATTRS_REQUIRING_PASSWORD_CHECK.any? { |param| changes.include?(param) }
@@ -183,7 +182,7 @@ module Users
       notify_success(user_exists)
       remove_followers_and_followee!
 
-      success({ user: @user })
+      success
     end
 
     def remove_followers_and_followee!

@@ -95,9 +95,6 @@
         "username": {
           "type": "string"
         },
-        "public_email": {
-          "type": ["string", "null"]
-        },
         "id": {
           "type": "integer"
         },
@@ -126,30 +123,6 @@
       "type": "array",
       "items": {
         "$ref": "pipeline_schedule_variable.json"
-      }
-    },
-    "inputs": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "value": {
-            "type": [
-              "string",
-              "array",
-              "number",
-              "boolean",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name",
-          "value"
-        ]
       }
     }
   },

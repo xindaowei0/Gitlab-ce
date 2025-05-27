@@ -50,7 +50,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       protectable_branches available_deploy_keys explore_catalog_path
       container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
       ci_pipeline_creation_inputs marked_for_deletion_on is_adjourned_deletion_enabled permanent_deletion_date
-      merge_request_title_regex
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -1556,95 +1555,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       it 'permanent_deletion_date returns correct date', :freeze_time do
         expect(project_data[:permanent_deletion_date])
           .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F'))
-      end
-    end
-  end
-
-  describe 'container_protection_tag_rules' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:user) { create(:user) }
-
-    before_all do
-      create(:container_registry_protection_tag_rule, :immutable,
-        project: project,
-        tag_name_pattern: 'immutable-1'
-      )
-
-      create(:container_registry_protection_tag_rule,
-        project: project,
-        minimum_access_level_for_push: Gitlab::Access::MAINTAINER,
-        minimum_access_level_for_delete: Gitlab::Access::OWNER,
-        tag_name_pattern: 'mutable'
-      )
-
-      create(:container_registry_protection_tag_rule, :immutable,
-        project: project,
-        tag_name_pattern: 'immutable-2'
-      )
-    end
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            containerProtectionTagRules {
-              nodes {
-                id
-                tagNamePattern
-                minimumAccessLevelForPush
-                minimumAccessLevelForDelete
-              }
-            }
-          }
-        }
-      )
-    end
-
-    subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    before do
-      project.add_maintainer(user)
-    end
-
-    it 'returns tag rules with mutable ones first' do
-      result_nodes = subject.dig('data', 'project', 'containerProtectionTagRules', 'nodes')
-
-      expect(result_nodes.size).to eq(3)
-
-      expect(result_nodes[0]).to include(
-        'tagNamePattern' => 'mutable',
-        'minimumAccessLevelForPush' => 'MAINTAINER',
-        'minimumAccessLevelForDelete' => 'OWNER'
-      )
-
-      expect(result_nodes[1]).to include(
-        'tagNamePattern' => 'immutable-1',
-        'minimumAccessLevelForPush' => nil,
-        'minimumAccessLevelForDelete' => nil
-      )
-
-      expect(result_nodes[2]).to include(
-        'tagNamePattern' => 'immutable-2',
-        'minimumAccessLevelForPush' => nil,
-        'minimumAccessLevelForDelete' => nil
-      )
-    end
-
-    context 'when the feature container_registry_immutable_tags is disabled' do
-      before do
-        stub_feature_flags(container_registry_immutable_tags: false)
-      end
-
-      it 'only returns mutable tag rules' do
-        result_nodes = subject.dig('data', 'project', 'containerProtectionTagRules', 'nodes')
-
-        expect(result_nodes.size).to eq(1)
-
-        expect(result_nodes[0]).to include(
-          'tagNamePattern' => 'mutable',
-          'minimumAccessLevelForPush' => 'MAINTAINER',
-          'minimumAccessLevelForDelete' => 'OWNER'
-        )
       end
     end
   end

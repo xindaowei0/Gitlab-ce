@@ -3,12 +3,21 @@
 
 $diff-file-header: 41px;
 
+:root {
+  --diff-warning-text-color: var(--gl-feedback-warning-text-color);
+  --diff-warning-background-color: var(--gl-feedback-warning-background-color);
+}
+
+:root.gl-dark {
+  --diff-warning-background-color: #453522;
+}
+
 // Common
 .diff-file {
   margin-bottom: $gl-padding;
 
   table.code tr:last-of-type td:last-of-type {
-    border-bottom-right-radius: $gl-border-radius-lg-inner;
+    border-bottom-right-radius: $gl-border-radius-base-inner;
   }
 
   .file-title,
@@ -339,10 +348,12 @@ $diff-file-header: 41px;
   .diff-file-container {
     .frame.deleted {
       border: 1px solid var(--gl-status-danger-icon-color);
+      background-color: inherit;
     }
 
     .frame.added {
       border: 1px solid var(--gl-status-success-icon-color);
+      background-color: inherit;
     }
 
     .swipe.view,
@@ -409,7 +420,7 @@ table.code {
   margin: 0;
   padding: 0;
   table-layout: fixed;
-  border-radius: 0 0 $gl-border-radius-large $gl-border-radius-large;
+  border-radius: 0 0 $gl-border-radius-base $gl-border-radius-base;
 
   .diff-td.highlight-top {
     box-shadow: 0 -1px var(--highlight-border-color, $blue-300);
@@ -519,17 +530,17 @@ table.code {
     .diff-grid-left {
       .diff-td:first-child,
       td:first-child {
-        border-bottom-left-radius: $gl-border-radius-lg-inner;
+        border-bottom-left-radius: $gl-border-radius-base-inner;
 
         .diff-line-expand-button {
-          border-bottom-left-radius: $gl-border-radius-lg-inner;
+          border-bottom-left-radius: $gl-border-radius-base-inner;
         }
       }
     }
 
     .diff-td:last-child:not(.left-side.parallel),
     td:last-child:not(.left-side.parallel) {
-      border-bottom-right-radius: $gl-border-radius-lg-inner;
+      border-bottom-right-radius: $gl-border-radius-base-inner;
     }
   }
 
@@ -798,7 +809,7 @@ table.code {
   margin: 0 $gl-padding $gl-padding;
 
   .notes {
-    @apply gl-rounded-lg;
+    @apply gl-rounded-base;
   }
 }
 
