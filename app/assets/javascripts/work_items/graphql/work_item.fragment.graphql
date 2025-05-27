@@ -3,6 +3,7 @@
 #import "~/graphql_shared/fragments/author.fragment.graphql"
 
 fragment WorkItem on WorkItem {
+  foobar
   id
   iid
   archived

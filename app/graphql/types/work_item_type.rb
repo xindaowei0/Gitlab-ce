@@ -14,6 +14,11 @@ module Types
     present_using WorkItemPresenter
     expose_permissions Types::PermissionTypes::WorkItem
 
+    field :foobar,
+      GraphQL::Types::Boolean,
+      null: false,
+      fallback_value: false
+
     field :author, Types::UserType, null: true,
       description: 'User that created the work item.',
       experiment: { milestone: '15.9' }

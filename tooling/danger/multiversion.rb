@@ -10,7 +10,7 @@ module Tooling
         return unless helper.ci?
         return unless frontend_changed? && backend_changed?
 
-        markdown <<~MARKDOWN
+        warn <<~MARKDOWN
         ## Multiversion compatibility
 
         This merge request updates GraphQL backend and frontend code.
