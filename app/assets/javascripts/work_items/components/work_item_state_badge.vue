@@ -1,5 +1,6 @@
 <script>
 import { GlBadge, GlLink, GlSprintf } from '@gitlab/ui';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__ } from '~/locale';
 import { STATE_OPEN } from '../constants';
 
@@ -9,6 +10,7 @@ export default {
     GlLink,
     GlSprintf,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     workItemState: {
       type: String,
@@ -58,8 +60,15 @@ export default {
       }
       return __('Closed');
     },
+    workItemStatusAvailable() {
+      return this.glFeatures.workItemStatusFeatureFlag;
+    },
     closedStatusLink() {
-      return this.duplicatedToWorkItemUrl || this.movedToWorkItemUrl || this.promotedToEpicUrl;
+      return (
+        (this.duplicatedToWorkItemUrl && !this.workItemStatusAvailable) ||
+        this.movedToWorkItemUrl ||
+        this.promotedToEpicUrl
+      );
     },
     closedStatusText() {
       if (this.duplicatedToWorkItemUrl) {
