@@ -427,6 +427,7 @@ export default {
               :todo="todo"
               :current-user-id="currentUserId"
               :selected="selectedIds.includes(todo.id)"
+              multiselect
               @change="handleItemChanged"
               @select-change="handleSelectionChanged"
             />

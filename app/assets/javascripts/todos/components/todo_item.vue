@@ -37,6 +37,11 @@ export default {
       required: false,
       default: false,
     },
+    multiselect: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     isHiddenBySaml() {
@@ -73,6 +78,7 @@ export default {
     :class="{ 'gl-bg-subtle': isDone }"
   >
     <gl-form-checkbox
+      v-if="multiselect"
       class="gl-inline-block gl-pt-2"
       :aria-label="__('Select')"
       :checked="selected"

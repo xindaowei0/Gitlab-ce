@@ -8,7 +8,7 @@
 #
 # For users who haven't customized the setting, we simply delegate to
 # `DashboardController#show`, which is the default.
-class RootController < Dashboard::ProjectsController
+class RootController < ApplicationController
   skip_before_action :authenticate_user!, only: [:index]
 
   before_action :redirect_unlogged_user, if: -> { current_user.nil? }
@@ -16,9 +16,7 @@ class RootController < Dashboard::ProjectsController
 
   CACHE_CONTROL_HEADER = 'no-store'
 
-  def index # rubocop:disable Lint/UselessMethodDefinition -- we need to explicitly define this action for the `skip_before_action`
-    super
-  end
+  def index; end
 
   private
 
@@ -36,6 +34,9 @@ class RootController < Dashboard::ProjectsController
 
   def redirect_logged_user
     case current_user.dashboard
+    # when 'projects'
+    #   flash.keep
+    #   redirect_to(contributed_dashboard_projects_path)
     when 'stars'
       flash.keep
       redirect_to(starred_dashboard_projects_path)
