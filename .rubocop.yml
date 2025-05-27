@@ -554,6 +554,18 @@ Gitlab/AvoidCurrentOrganization:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
+Gitlab/AvoidCurrentOrganizationId:
+  Description: 'Discourages the use of `Current.organization&.id`. Consider alternative ways to access the organization ID or handle nil explicitly.'
+  Enabled: true
+  Include:
+    - 'app/**/*.rb'
+    - 'ee/app/**/*.rb'
+    - 'lib/**/*.rb'
+    - 'ee/lib/**/*.rb'
+  Exclude:
+    # Exclude the cop's own spec file to prevent self-reporting.
+    - 'spec/cop/gitlab/avoid_current_organization_id_spec.rb'
+
 # See https://gitlab.com/groups/gitlab-org/-/epics/7374
 Gitlab/AvoidGitlabInstanceChecks:
   Enabled: true
