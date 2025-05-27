@@ -30,6 +30,10 @@ module Gitlab
           Gitlab::Metrics::Sli::ErrorRate[:graphql_query]
         end
 
+        def endpoint_ids
+          @endpoint_ids ||= possible_request_labels.inject(Set.new) { |acc, labelset| acc << labelset[:endpoint_id] }
+        end
+
         private
 
         def possible_graphql_query_labels
@@ -46,7 +50,7 @@ module Gitlab
         end
 
         def possible_request_labels
-          possible_controller_labels + possible_api_labels
+          @possible_request_labels ||= possible_controller_labels + possible_api_labels
         end
 
         def possible_controller_labels

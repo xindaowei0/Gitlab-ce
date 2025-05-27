@@ -120,7 +120,11 @@ module Gitlab
       end
 
       def endpoint_id
-        ::Gitlab::ApplicationContext.current_context_attribute(:caller_id)
+        caller_id = ::Gitlab::ApplicationContext.current_context_attribute(:caller_id)
+        return caller_id if ::Gitlab::Metrics::RailsSlis.endpoint_ids.member?(caller_id)
+
+        Gitlab::AppLogger.warn("#{self.class}: Invalid endpoint_id \"#{caller_id}\"")
+        nil
       end
 
       def record_apdex(urgency, elapsed)

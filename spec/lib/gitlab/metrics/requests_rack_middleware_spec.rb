@@ -129,17 +129,19 @@ RSpec.describe Gitlab::Metrics::RequestsRackMiddleware, :aggregate_failures, fea
 
     context 'application context' do
       context 'when a context is present' do
+        let(:endpoint_id) { 'Projects::IssuesController#show' }
+
         before do
-          ::Gitlab::ApplicationContext.push(feature_category: 'team_planning', caller_id: 'IssuesController#show')
+          ::Gitlab::ApplicationContext.push(feature_category: 'team_planning', caller_id: endpoint_id)
         end
 
         it 'adds the feature category to the labels for required metrics' do
           expect(described_class).to receive_message_chain(:http_requests_total, :increment).with(method: 'get', status: '200', feature_category: 'team_planning')
           expect(described_class).not_to receive(:http_health_requests_total)
           expect(Gitlab::Metrics::RailsSlis.request_apdex)
-            .to receive(:increment).with(labels: { feature_category: 'team_planning', endpoint_id: 'IssuesController#show', request_urgency: :default }, success: true)
+            .to receive(:increment).with(labels: { feature_category: 'team_planning', endpoint_id: endpoint_id, request_urgency: :default }, success: true)
           expect(Gitlab::Metrics::RailsSlis.request_error_rate).to receive(:increment)
-            .with(labels: { feature_category: 'team_planning', endpoint_id: 'IssuesController#show', request_urgency: :default }, error: false)
+            .with(labels: { feature_category: 'team_planning', endpoint_id: endpoint_id, request_urgency: :default }, error: false)
 
           subject.call(env)
         end
@@ -175,6 +177,41 @@ RSpec.describe Gitlab::Metrics::RequestsRackMiddleware, :aggregate_failures, fea
         it 'sets the required labels to unknown' do
           expect(described_class).to receive_message_chain(:http_requests_total, :increment).with(method: 'get', status: '200', feature_category: 'unknown')
           expect(described_class).not_to receive(:http_health_requests_total)
+          expect(Gitlab::Metrics::RailsSlis.request_apdex).to receive(:increment)
+            .with(labels: { feature_category: 'unknown', endpoint_id: 'unknown', request_urgency: :default }, success: true)
+          expect(Gitlab::Metrics::RailsSlis.request_error_rate).to receive(:increment)
+            .with(labels: { feature_category: 'unknown', endpoint_id: 'unknown', request_urgency: :default }, error: false)
+
+          subject.call(env)
+        end
+      end
+
+      context 'when caller_id is invalid' do
+        ['<script>alert("")</script>', 'injection#<img src="x">'].each do |caller_id|
+          context "when caller_id is #{caller_id}" do
+            before do
+              ::Gitlab::ApplicationContext.push(caller_id: caller_id)
+            end
+
+            it 'sets the required labels to unknown' do
+              expect(described_class).to receive_message_chain(:http_requests_total, :increment)
+                .with(method: 'get', status: '200', feature_category: 'unknown')
+              expect(Gitlab::Metrics::RailsSlis.request_apdex).to receive(:increment)
+                .with(labels: { feature_category: 'unknown', endpoint_id: 'unknown', request_urgency: :default }, success: true)
+              expect(Gitlab::Metrics::RailsSlis.request_error_rate).to receive(:increment)
+                .with(labels: { feature_category: 'unknown', endpoint_id: 'unknown', request_urgency: :default }, error: false)
+
+              subject.call(env)
+            end
+          end
+        end
+      end
+
+      context 'when endpoint is invalid' do
+        it 'sets the required labels to unknown' do
+          env['PATH_INFO'] = "injection#\u003cimg src=\"x\"\u003e"
+
+          expect(described_class).to receive_message_chain(:http_requests_total, :increment).with(method: 'get', status: '200', feature_category: 'unknown')
           expect(Gitlab::Metrics::RailsSlis.request_apdex).to receive(:increment)
             .with(labels: { feature_category: 'unknown', endpoint_id: 'unknown', request_urgency: :default }, success: true)
           expect(Gitlab::Metrics::RailsSlis.request_error_rate).to receive(:increment)
