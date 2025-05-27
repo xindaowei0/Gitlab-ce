@@ -10,7 +10,11 @@ RSpec.describe 'OpenID Connect requests', feature_category: :system_access do
       username: 'alice',
       email: 'private@example.com',
       website_url: 'https://example.com',
-      avatar: fixture_file_upload('spec/fixtures/dk.png')
+      avatar: fixture_file_upload('spec/fixtures/dk.png'),
+      first_name: 'Alice',
+      last_name: 'Smith',
+      job_title: 'Example job title',
+      organization: 'Example organization'
     )
   end
 
@@ -35,6 +39,10 @@ RSpec.describe 'OpenID Connect requests', feature_category: :system_access do
       'preferred_username' => 'alice',
       'email' => 'public@example.com',
       'email_verified' => true,
+      'first_name' => 'Alice',
+      'last_name' => 'Smith',
+      'job_title' => 'Example job title',
+      'organization' => 'Example organization',
       'website' => 'https://example.com',
       'profile' => 'http://localhost/alice',
       'picture' => "http://localhost/uploads/-/system/user/avatar/#{user.id}/dk.png",

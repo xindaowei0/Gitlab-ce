@@ -36,6 +36,9 @@ Doorkeeper::OpenidConnect.configure do
       o.claim(:name, response: [:id_token, :user_info]) { |user| user.name }
       o.claim(:nickname, response: [:id_token, :user_info]) { |user| user.username }
       o.claim(:preferred_username, response: [:id_token, :user_info]) { |user| user.username }
+      o.claim(:first_name, response: [:id_token, :user_info]) { |user| user.first_name }
+      o.claim(:last_name, response: [:id_token, :user_info]) { |user| user.last_name }
+      o.claim(:job_title, response: [:id_token, :user_info]) { |user| user.job_title }
 
       # Check whether the application has access to the email scope, and grant
       # access to the user's primary email address if so, otherwise their
@@ -55,6 +58,26 @@ Doorkeeper::OpenidConnect.configure do
           # exclude the email_verified claim by returning nil.
           nil
         end
+      end
+
+      # Add organization claim with email domain fallback
+      o.claim(:organization, response: [:id_token, :user_info]) do |user, scopes|
+        org = user.organization
+        email = scopes.exists?(:email) ? user.email : user.public_email
+
+        if org.blank? && email.present?
+
+          email_parts = email.split('@')
+
+          if email_parts.length > 1
+
+            domain = email_parts[1].split('.')
+            org = domain.length > 1 ? domain[-2] : domain[0]
+            org = org.capitalize
+          end
+        end
+
+        org
       end
 
       o.claim(:website, response: [:id_token, :user_info]) do |user|
