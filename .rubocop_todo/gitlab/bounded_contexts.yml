@@ -2704,7 +2704,6 @@ Gitlab/BoundedContexts:
     - 'ee/app/models/concerns/product_analytics/schema_validator.rb'
     - 'ee/app/models/concerns/product_analytics_helpers.rb'
     - 'ee/app/models/concerns/scim_paginatable.rb'
-    - 'ee/app/models/concerns/singleton_record.rb'
     - 'ee/app/models/concerns/visible_approvable.rb'
     - 'ee/app/models/concerns/vulnerability_scopes.rb'
     - 'ee/app/models/dast/branch.rb'
