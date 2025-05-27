@@ -1692,6 +1692,9 @@ msgstr ""
 msgid "'%{template_name}' is unknown or invalid"
 msgstr ""
 
+msgid "'%{type}' command '%{command}' must specify a 'component'"
+msgstr ""
+
 msgid "'%{value}' days of inactivity must be greater than or equal to 90"
 msgstr ""
 
@@ -14969,6 +14972,9 @@ msgstr ""
 msgid "Command"
 msgstr ""
 
+msgid "Command '%{command}' contains invalid bash syntax: %{error}"
+msgstr ""
+
 msgid "Command id '%{command}' must not start with '%{prefix}'"
 msgstr ""
 
@@ -25570,6 +25576,9 @@ msgid "Excluding merge commits. Limited to 6,000 commits."
 msgstr ""
 
 msgid "Exclusions"
+msgstr ""
+
+msgid "Exec command '%{command}' must specify a 'commandLine'"
 msgstr ""
 
 msgid "Execution time"
@@ -65283,6 +65292,9 @@ msgid "Unsubscribes from notifications."
 msgstr ""
 
 msgid "Unsupported node type for alias: %{type}"
+msgstr ""
+
+msgid "Unsupported options '%{options}' for exec command '%{command}'. Only '%{supported_options}' are supported."
 msgstr ""
 
 msgid "Unsupported signature"
