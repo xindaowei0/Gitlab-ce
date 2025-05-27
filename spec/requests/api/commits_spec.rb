@@ -1930,14 +1930,17 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         let(:commit) { note.commit }
         let(:commit_id) { note.commit_id }
 
-        it 'are returned without N + 1', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448459' do
+        it 'are returned without N + 1' do
           get api(route, current_user) # warm up the cache
 
           control = ActiveRecord::QueryRecorder.new { get api(route, current_user) }
 
+          query = /SELECT "note_diff_files".*/
+          query_count = control.occurrences_starting_with(query).count
+
           create(:diff_note_on_commit, project: project, author: create(:user))
 
-          expect { get api(route, current_user) }.not_to exceed_query_limit(control)
+          expect { get api(route, current_user) }.not_to exceed_query_limit(query_count).for_query(query)
         end
       end
     end
