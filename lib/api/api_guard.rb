@@ -282,9 +282,7 @@ module API
       delegate :request, :endpoint_id, :current_user, :current_token, to: :context
 
       def after
-        return unless success? && current_project && current_token
-        return unless Feature.enabled?(:track_api_request_from_runner, current_project)
-        return unless request_from_runner?
+        return unless success? && current_project && current_token && request_from_runner?
 
         ::Gitlab::InternalEvents.track_event(
           'api_request_from_runner',

@@ -106,14 +106,6 @@ RSpec.describe API::APIGuard::TrackAPIRequestFromRunnerMiddleware, :request_stor
         it_behaves_like 'event not tracked'
       end
 
-      context 'when the `track_api_request_from_runner` feature flag is disabled' do
-        before do
-          stub_feature_flags(track_api_request_from_runner: false)
-        end
-
-        it_behaves_like 'event not tracked'
-      end
-
       context 'when no runner machines exist with the remote ip address' do
         let(:runner_machine) { nil }
 
