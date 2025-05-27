@@ -2,7 +2,7 @@
 
 module Organizations
   class SettingsController < ApplicationController
-    feature_category :organization
+    feature_category :cell
 
     before_action :authorize_admin_organization!
 

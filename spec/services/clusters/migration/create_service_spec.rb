@@ -22,6 +22,19 @@ RSpec.describe Clusters::Migration::CreateService, feature_category: :deployment
   subject(:response) { service.execute }
 
   shared_examples 'migrating a legacy cluster to use the agent' do
+    context 'when the cluster_agent_migrations feature flag is disabled' do
+      before do
+        stub_feature_flags(cluster_agent_migrations: false)
+      end
+
+      it 'returns an error' do
+        expect(Clusters::Agents::CreateService).not_to receive(:new)
+
+        expect(response).to be_error
+        expect(response.message).to eq('Feature disabled')
+      end
+    end
+
     context 'when the user does not have permission' do
       before do
         allow(user).to receive(:can?).with(:admin_cluster, cluster).and_return(false)
@@ -97,15 +110,6 @@ RSpec.describe Clusters::Migration::CreateService, feature_category: :deployment
       token = agent.agent_tokens.first
       expect(token.name).to eq(agent_name)
       expect(token.created_by_user).to eq(user)
-    end
-
-    it 'schedules a worker to install the agent into the cluster' do
-      allow(Clusters::Migration::InstallAgentWorker).to receive(:perform_async).and_call_original
-
-      expect(response).to be_success
-
-      migration = Clusters::AgentMigration.last
-      expect(Clusters::Migration::InstallAgentWorker).to have_received(:perform_async).with(migration.id).once
     end
   end
 

@@ -10,6 +10,9 @@ milestone: "<6.0"
 gitlab_schema: gitlab_main_clusterwide
 schema_inconsistencies:
 - type: missing_indexes
+  object_name: index_users_for_auditors
+  introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138110
+- type: missing_indexes
   object_name: index_users_on_id_and_last_activity_on_for_active_human_service
   introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139230
 - type: missing_indexes
@@ -18,7 +21,4 @@ schema_inconsistencies:
 - type: missing_indexes
   object_name: index_users_on_email_trigram
   introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152249
-- type: missing_indexes
-  object_name: tmp_index_users_on_external_where_external_is_null
-  introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
-table_size: medium
+table_size: small

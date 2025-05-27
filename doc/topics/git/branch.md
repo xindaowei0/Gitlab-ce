@@ -5,7 +5,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Create a Git branch for your changes
 ---
 
-A branch is a copy of the files in the repository at the time you create the branch.
+A **branch** is a copy of the files in the repository at the time you create the branch.
 You can work in your branch without affecting other branches. When
 you're ready to add your changes to the main codebase, you can merge your branch into
 the default branch, for example, `main`.
@@ -25,7 +25,7 @@ git checkout -b <name-of-branch>
 
 GitLab enforces [branch naming rules](../../user/project/repository/branches/_index.md#name-your-branch)
 to prevent problems, and provides
-[branch naming patterns](../../user/project/repository/branches/_index.md#prefix-branch-names-with-a-number)
+[branch naming patterns](../../user/project/repository/branches/_index.md#prefix-branch-names-with-issue-numbers)
 to streamline merge request creation.
 
 ## Switch to a branch

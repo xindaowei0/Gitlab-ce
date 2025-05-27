@@ -62,9 +62,6 @@ class Note < ApplicationRecord
   # Attribute used to determine whether keep_around_commits will be skipped for diff notes.
   attr_accessor :skip_keep_around_commits
 
-  # Attribute used to skip updates of `updated_at` for the noteable when it could impact database health.
-  attr_accessor :skip_touch_noteable
-
   attribute :system, default: false
 
   attr_spammable :note, spam_description: true
@@ -100,6 +97,9 @@ class Note < ApplicationRecord
   validates :project, presence: true, if: :for_project_noteable?
   validates :namespace, presence: true
 
+  # Attachments are deprecated and are handled by Markdown uploader
+  validates :attachment, file_size: { maximum: :max_attachment_size }
+
   validates :noteable_type, presence: true
   validates :noteable_id, presence: true, unless: [:for_commit?, :importing?]
   validates :commit_id, presence: true, if: :for_commit?
@@ -117,8 +117,10 @@ class Note < ApplicationRecord
 
   validate :does_not_exceed_notes_limit?, on: :create, unless: [:system?, :importing?]
 
-  validates :position, :original_position, :change_position,
-    'notes/position_serialized_size': { max_bytesize: 100.kilobytes }
+  # @deprecated attachments are handled by the Upload model.
+  #
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/20830
+  mount_uploader :attachment, AttachmentUploader
 
   # Scopes
   scope :for_commit_id, ->(commit_id) { where(noteable_type: "Commit", commit_id: commit_id) }
@@ -172,7 +174,11 @@ class Note < ApplicationRecord
   scope :with_metadata, -> { includes(:system_note_metadata) }
 
   scope :without_hidden, -> {
-    where_not_exists(Users::BannedUser.where('notes.author_id = banned_users.user_id'))
+    if Feature.enabled?(:hidden_notes)
+      where_not_exists(Users::BannedUser.where('notes.author_id = banned_users.user_id'))
+    else
+      all
+    end
   }
 
   scope :for_note_or_capitalized_note, ->(text) { where(note: [text, text.capitalize]) }
@@ -183,7 +189,7 @@ class Note < ApplicationRecord
   # https://gitlab.com/gitlab-org/gitlab/-/issues/367923
   before_create :set_internal_flag
   after_save :keep_around_commit, if: :for_project_noteable?, unless: -> { importing? || skip_keep_around_commits }
-  after_save :touch_noteable, if: :touch_noteable?
+  after_save :touch_noteable, unless: :importing?
   after_commit :notify_after_create, on: :create
   after_commit :notify_after_destroy, on: :destroy
 
@@ -305,6 +311,10 @@ class Note < ApplicationRecord
 
   def active?
     true
+  end
+
+  def max_attachment_size
+    Gitlab::CurrentSettings.max_attachment_size.megabytes.to_i
   end
 
   def hook_attrs
@@ -713,11 +723,11 @@ class Note < ApplicationRecord
     attributes.keys
   end
 
-  private
-
-  def touch_noteable?
-    !importing? && !skip_touch_noteable
+  def uploads_sharding_key
+    { namespace_id: namespace_id }
   end
+
+  private
 
   def trigger_note_subscription?
     for_issue? && noteable

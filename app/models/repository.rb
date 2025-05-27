@@ -900,6 +900,7 @@ class Repository
 
   def commit_files(user, **options)
     start_project = options.delete(:start_project)
+
     if start_project
       options[:start_repository] = start_project.repository.raw_repository
     end
@@ -913,7 +914,7 @@ class Repository
       end
     end
 
-    with_cache_hooks { raw.commit_files(user, **options.merge(sign: sign_commits?)) }
+    with_cache_hooks { raw.commit_files(user, **options) }
   end
 
   def merge(user, source_sha, merge_request, message)
@@ -1348,6 +1349,7 @@ class Repository
   end
 
   def ignore_revs_file_blob
+    return unless Feature.enabled?(:blame_ignore_revs, project)
     return unless project&.default_branch
 
     blob_at(project.default_branch, Gitlab::Blame::IGNORE_REVS_FILE_NAME, limit: 0)
@@ -1419,10 +1421,6 @@ class Repository
       container.full_path,
       container: container
     )
-  end
-
-  def sign_commits?
-    true
   end
 end
 

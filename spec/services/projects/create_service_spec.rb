@@ -235,6 +235,25 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
         create_proj
       end
+
+      context 'when project_authorizations_update_in_background feature flag is disabled' do
+        before do
+          stub_feature_flags(project_authorizations_update_in_background: false)
+        end
+
+        it 'calls refresh_members_authorized_projects on the project\'s group with correct params' do
+          expect_next_instances_of(Project, 4) do |instance|
+            allow(group).to receive(:refresh_members_authorized_projects)
+            allow(instance).to receive(:group).and_return(group)
+          end
+
+          create_proj
+
+          expect(group).to have_received(:refresh_members_authorized_projects).with(
+            priority: ::UserProjectAccessChangedService::LOW_PRIORITY
+          )
+        end
+      end
     end
   end
 
@@ -1358,18 +1377,5 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
     expect(project.project_setting.pages_unique_domain_enabled).to eq(true)
     expect(project.project_setting.pages_unique_domain).to be_present
-  end
-
-  context 'setting protect_merge_request_pipelines settings' do
-    it 'sets the protect_merge_request_pipelines setting as true by default' do
-      project = create_project(user, opts)
-      expect(project.protect_merge_request_pipelines).to be_truthy
-    end
-
-    it 'sets the protect_merge_request_pipelines setting as false if the feature flag is disabled' do
-      stub_feature_flags(protect_merge_request_pipelines: false)
-      project = create_project(user, opts)
-      expect(project.protect_merge_request_pipelines).to be_falsey
-    end
   end
 end

@@ -25,6 +25,7 @@ import descriptionVersionHistoryMixin from 'ee_else_ce/notes/mixins/description_
 import axios from '~/lib/utils/axios_utils';
 import { __ } from '~/locale';
 import NoteHeader from '~/notes/components/note_header.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import TimelineEntryItem from './timeline_entry_item.vue';
 
@@ -56,7 +57,7 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [descriptionVersionHistoryMixin],
+  mixins: [descriptionVersionHistoryMixin, glFeatureFlagsMixin()],
   props: {
     note: {
       type: Object,
@@ -72,7 +73,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['targetNoteHash', 'descriptionVersions']),
+    ...mapGetters(['targetNoteHash', 'descriptionVersions', 'getNoteableData']),
     ...mapState(['isLoadingDescriptionVersion']),
     noteAnchorId() {
       return `note_${this.note.id}`;
@@ -102,6 +103,9 @@ export default {
     deleteButtonClasses() {
       return this.singleLineDescription ? 'gl-top-5 gl-right-2 gl-mt-2' : 'gl-top-6 gl-right-3';
     },
+    isMergeRequest() {
+      return this.getNoteableData.noteableType === 'MergeRequest';
+    },
     iconBgClass() {
       return ICON_COLORS[this.note.system_note_icon_name] || 'gl-text-subtle';
     },
@@ -122,7 +126,6 @@ export default {
     renderGFM(this.$refs['gfm-content']);
   },
   methods: {
-    // eslint-disable-next-line vue/no-unused-properties -- These are used by the `descriptionVersionHistoryMixin` mixin
     ...mapActions(['fetchDescriptionVersion', 'softDeleteDescriptionVersion']),
     async toggleDiff() {
       this.showLines = !this.showLines;
@@ -176,7 +179,7 @@ export default {
           :author="note.author"
           :created-at="note.created_at"
           :note-id="note.id"
-          is-system-note
+          :is-system-note="true"
           :is-imported="note.imported"
         >
           <span ref="gfm-content" v-safe-html="actionTextHtml"></span>
@@ -206,10 +209,7 @@ export default {
           </template>
         </note-header>
       </div>
-      <div
-        class="note-body gl-pb-0 gl-pl-3"
-        :class="{ '!gl-block': showLines || shouldShowDescriptionVersion }"
-      >
+      <div class="note-body gl-pb-3 gl-pl-3">
         <div
           v-safe-html="note.note_html"
           :class="{

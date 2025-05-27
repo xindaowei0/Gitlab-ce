@@ -10,14 +10,11 @@ import {
 } from '@gitlab/ui';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import createProtectionRepositoryRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/create_container_protection_repository_rule.mutation.graphql';
-import updateProtectionRepositoryRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_container_protection_repository_rule.mutation.graphql';
 import {
-  ContainerRepositoryMinimumAccessLevelOptions,
+  MinimumAccessLevelOptions,
   GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
-  GRAPHQL_ACCESS_LEVEL_VALUE_NULL,
 } from '~/packages_and_registries/settings/project/constants';
-import { s__, __ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { s__ } from '~/locale';
 
 export default {
   components: {
@@ -30,57 +27,26 @@ export default {
     GlSprintf,
     HelpPageLink,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath'],
-  props: {
-    rule: {
-      type: Object,
-      required: false,
-      default: null,
-    },
-  },
   i18n: {
     protectionRuleSavedErrorMessage: s__(
       'ContainerRegistry|Something went wrong while saving the protection rule.',
     ),
-    repositoryPathPatternInputHelpText: s__(
+    packageNamePatternInputHelpText: s__(
       'ContainerRegistry|Path pattern with %{linkStart}wildcards%{linkEnd} such as `my-scope/my-container-*` are supported.',
     ),
   },
   data() {
     return {
       protectionRuleFormData: {
-        repositoryPathPattern: this.rule?.repositoryPathPattern ?? '',
-        minimumAccessLevelForDelete: this.isExistingRule()
-          ? this.rule.minimumAccessLevelForDelete ?? GRAPHQL_ACCESS_LEVEL_VALUE_NULL
-          : GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
-        minimumAccessLevelForPush: this.isExistingRule()
-          ? this.rule.minimumAccessLevelForPush ?? GRAPHQL_ACCESS_LEVEL_VALUE_NULL
-          : GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
+        repositoryPathPattern: '',
+        minimumAccessLevelForPush: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
       },
       updateInProgress: false,
       alertErrorMessages: [],
     };
   },
   computed: {
-    mutation() {
-      return this.isExistingRule()
-        ? updateProtectionRepositoryRuleMutation
-        : createProtectionRepositoryRuleMutation;
-    },
-    mutationKey() {
-      return this.isExistingRule()
-        ? 'updateContainerProtectionRepositoryRule'
-        : 'createContainerProtectionRepositoryRule';
-    },
-    mutationInput() {
-      return this.isExistingRule()
-        ? this.updateProtectionRepositoryRuleMutationInput
-        : this.createProtectionRepositoryRuleMutationInput;
-    },
-    submitButtonText() {
-      return this.isExistingRule() ? __('Save changes') : s__('ContainerRegistry|Add rule');
-    },
     showLoadingIcon() {
       return this.updateInProgress;
     },
@@ -97,46 +63,24 @@ export default {
       return {
         projectPath: this.projectPath,
         repositoryPathPattern: this.protectionRuleFormData.repositoryPathPattern,
-        minimumAccessLevelForDelete:
-          this.protectionRuleFormData.minimumAccessLevelForDelete || null,
-        minimumAccessLevelForPush: this.protectionRuleFormData.minimumAccessLevelForPush || null,
+        minimumAccessLevelForPush: this.protectionRuleFormData.minimumAccessLevelForPush,
       };
-    },
-    updateProtectionRepositoryRuleMutationInput() {
-      return {
-        id: this.rule?.id,
-        ...this.protectionRuleFormData,
-        minimumAccessLevelForDelete:
-          this.protectionRuleFormData.minimumAccessLevelForDelete || null,
-        minimumAccessLevelForPush: this.protectionRuleFormData.minimumAccessLevelForPush || null,
-      };
-    },
-    containerRepositoryMinimumAccessLevelOptions() {
-      return this.glFeatures.containerRegistryProtectedContainersDelete
-        ? this.$options.containerRepositoryMinimumAccessLevelOptions
-        : this.$options.containerRepositoryMinimumAccessLevelOptions.filter((option) =>
-            Boolean(option.value),
-          );
     },
   },
   methods: {
-    isExistingRule() {
-      return Boolean(this.rule);
-    },
     submit() {
       this.clearAlertErrorMessages();
 
       this.updateInProgress = true;
-
       return this.$apollo
         .mutate({
-          mutation: this.mutation,
+          mutation: createProtectionRepositoryRuleMutation,
           variables: {
-            input: this.mutationInput,
+            input: this.createProtectionRepositoryRuleMutationInput,
           },
         })
         .then(({ data }) => {
-          const errorMessages = data?.[this.mutationKey]?.errors ?? [];
+          const errorMessages = data?.createContainerProtectionRepositoryRule?.errors ?? [];
           if (errorMessages?.length) {
             this.alertErrorMessages = Array.isArray(errorMessages)
               ? errorMessages
@@ -144,7 +88,10 @@ export default {
             return;
           }
 
-          this.$emit('submit', data[this.mutationKey].containerProtectionRepositoryRule);
+          this.$emit(
+            'submit',
+            data.createContainerProtectionRepositoryRule.containerProtectionRepositoryRule,
+          );
         })
         .catch(() => {
           this.alertErrorMessages = [this.$options.i18n.protectionRuleSavedErrorMessage];
@@ -161,7 +108,7 @@ export default {
       this.$emit('cancel');
     },
   },
-  containerRepositoryMinimumAccessLevelOptions: ContainerRepositoryMinimumAccessLevelOptions,
+  minimumAccessLevelOptions: MinimumAccessLevelOptions,
 };
 </script>
 
@@ -185,11 +132,10 @@ export default {
         v-model.trim="protectionRuleFormData.repositoryPathPattern"
         type="text"
         required
-        autofocus
         :disabled="isFieldDisabled"
       />
       <template #description>
-        <gl-sprintf :message="$options.i18n.repositoryPathPatternInputHelpText">
+        <gl-sprintf :message="$options.i18n.packageNamePatternInputHelpText">
           <template #link="{ content }">
             <help-page-link
               href="user/packages/container_registry/container_repository_protection_rules.md"
@@ -209,21 +155,7 @@ export default {
       <gl-form-select
         id="input-minimum-access-level-for-push"
         v-model="protectionRuleFormData.minimumAccessLevelForPush"
-        :options="containerRepositoryMinimumAccessLevelOptions"
-        :disabled="isFieldDisabled"
-      />
-    </gl-form-group>
-
-    <gl-form-group
-      v-if="glFeatures.containerRegistryProtectedContainersDelete"
-      :label="s__('ContainerRegistry|Minimum access level for delete')"
-      label-for="input-minimum-access-level-for-delete"
-      :disabled="isFieldDisabled"
-    >
-      <gl-form-select
-        id="input-minimum-access-level-for-delete"
-        v-model="protectionRuleFormData.minimumAccessLevelForDelete"
-        :options="containerRepositoryMinimumAccessLevelOptions"
+        :options="$options.minimumAccessLevelOptions"
         :disabled="isFieldDisabled"
       />
     </gl-form-group>
@@ -232,10 +164,10 @@ export default {
       <gl-button
         variant="confirm"
         type="submit"
+        data-testid="add-rule-btn"
         :disabled="isSubmitButtonDisabled"
         :loading="showLoadingIcon"
-        data-testid="submit-btn"
-        >{{ submitButtonText }}</gl-button
+        >{{ s__('ContainerRegistry|Add rule') }}</gl-button
       >
       <gl-button class="gl-ml-3" type="reset">{{ __('Cancel') }}</gl-button>
     </div>

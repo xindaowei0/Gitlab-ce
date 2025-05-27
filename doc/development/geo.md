@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Geo (development)
@@ -10,7 +10,7 @@ designated as a **primary** site and can be run with multiple
 **secondary** sites. Geo orchestrates quite a few components that can be seen on
 the diagram below and are described in more detail in this document.
 
-![Geo Architecture Diagram](img/geo_architecture_v13_8.png)
+![Geo Architecture Diagram](../administration/geo/replication/img/geo_architecture_v13_8.png)
 
 ## Replication layer
 
@@ -661,7 +661,7 @@ After triggering a successful [e2e:test-on-omnibus-ee](testing_guide/end_to_end/
 
 1. In the [GitLab project](https://gitlab.com/gitlab-org/gitlab), select the **Pipelines** tab of a merge request.
 1. Select the `Stage: qa` stage on the latest pipeline to expand and list all the related jobs.
-1. Select trigger job `e2e:test-on-omnibus-ee` to navigate inside child pipeline.
+1. Select trigger job `e2e:test-on-omnibus` to navigate inside child pipeline.
 1. Select `trigger-omnibus` to view the [Omnibus GitLab Mirror](https://gitlab.com/gitlab-org/build/omnibus-gitlab-mirror) pipeline corresponding to the merge request.
 1. The `GET:Geo` job can be found and triggered under the `trigger-qa` stage.
 

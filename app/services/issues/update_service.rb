@@ -14,7 +14,7 @@ module Issues
       handle_move_between_ids(issue)
 
       change_issue_duplicate(issue)
-      move_issue_to_new_container(issue) || clone_issue(issue) || update_task_event(issue) || update(issue)
+      move_issue_to_new_project(issue) || clone_issue(issue) || update_task_event(issue) || update(issue)
     end
 
     def update(issue)
@@ -94,20 +94,24 @@ module Issues
       end
     end
 
-    def move_issue_to_new_container(issue)
-      target_container = params.delete(:target_container)
+    def move_issue_to_new_project(issue)
+      target_project = params.delete(:target_project)
 
-      return unless target_container &&
-        issue.can_move?(current_user, target_container) &&
-        !move_to_same_container?(issue, target_container)
+      return unless target_project &&
+        issue.can_move?(current_user, target_project) &&
+        target_project != issue.project
 
       update(issue)
 
-      move_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
-
-      ::WorkItems::DataSync::MoveService.new(
-        work_item: issue, current_user: current_user, target_namespace: move_service_container
-      ).execute[:work_item]
+      if Feature.enabled?(:work_item_move_and_clone, project)
+        ::WorkItems::DataSync::MoveService.new(
+          work_item: issue, current_user: current_user, target_namespace: target_project.project_namespace
+        ).execute[:work_item]
+      else
+        ::Issues::MoveService.new(
+          container: project, current_user: current_user
+        ).execute(issue, target_project)
+      end
     end
 
     private
@@ -143,21 +147,25 @@ module Issues
     end
 
     def clone_issue(issue)
-      target_container = params.delete(:target_clone_container)
+      target_project = params.delete(:target_clone_project)
       with_notes = params.delete(:clone_with_notes)
 
-      return unless target_container &&
-        issue.can_clone?(current_user, target_container)
+      return unless target_project &&
+        issue.can_clone?(current_user, target_project)
 
       # we've pre-empted this from running in #execute, so let's go ahead and update the Issue now.
       update(issue)
 
-      clone_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
-
-      ::WorkItems::DataSync::CloneService.new(
-        work_item: issue, current_user: current_user, target_namespace: clone_service_container,
-        params: { clone_with_notes: with_notes }
-      ).execute[:work_item]
+      if Feature.enabled?(:work_item_move_and_clone, project)
+        ::WorkItems::DataSync::CloneService.new(
+          work_item: issue, current_user: current_user, target_namespace: target_project.project_namespace,
+          params: { clone_with_notes: with_notes }
+        ).execute[:work_item]
+      else
+        Issues::CloneService.new(container: project, current_user: current_user).execute(
+          issue, target_project, with_notes: with_notes
+        )
+      end
     end
 
     def create_merge_request_from_quick_action
@@ -213,14 +221,6 @@ module Issues
       SystemNoteService.change_issue_type(issue, current_user, old_work_item_type)
 
       ::IncidentManagement::IssuableEscalationStatuses::CreateService.new(issue).execute if issue.supports_escalation?
-    end
-
-    def move_to_same_container?(issue, target_container)
-      target_container_identifier = target_container.id
-
-      target_container_identifier = target_container.project_namespace_id if target_container.is_a?(Project)
-
-      issue.namespace_id == target_container_identifier
     end
 
     override :allowed_update_params

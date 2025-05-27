@@ -461,12 +461,6 @@ Gitlab/EventStoreSubscriber:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-# See https://gitlab.com/gitlab-org/gitlab/-/issues/496562
-Gitlab/Ai/OrderConstants:
-  Enabled: true
-  Include:
-   - 'ee/lib/ai/context/dependencies/config_files/constants.rb'
-
 Gitlab/DocumentationLinks/HardcodedUrl:
   Enabled: true
   Exclude:
@@ -567,12 +561,6 @@ Gitlab/EeOnlyClass:
   Include:
     - 'ee/**/ee/**/*.rb'
 
-Gitlab/RSpec/AvoidCreateDefaultOrganization:
-  Enabled: true
-  Include:
-    - 'spec/**/*.rb'
-    - 'ee/spec/**/*.rb'
-
 # See https://gitlab.com/gitlab-org/gitlab/-/issues/373194
 Gitlab/RSpec/AvoidSetup:
   Enabled: true
@@ -582,29 +570,6 @@ Gitlab/RSpec/AvoidSetup:
     - 'ee/spec/features/gitlab_subscriptions/trials/access_denied_spec.rb'
     - 'ee/spec/features/gitlab_subscriptions/trials/duo_pro/**/*'
     - 'ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/**/*'
-
-# WIP: See https://gitlab.com/gitlab-org/gitlab/-/issues/543719
-Gitlab/RSpec/MisplacedEeSpecFile:
-  Enabled: true
-  Include:
-    - 'ee/spec/lib/**/*_spec.rb'
-    - 'ee/spec/components/**/*_spec.rb'
-    - 'ee/spec/controllers/**/*_spec.rb'
-    - 'ee/spec/experiments/**/*_spec.rb'
-    - 'ee/spec/finders/**/*_spec.rb'
-    - 'ee/spec/graphql/**/*_spec.rb'
-    - 'ee/spec/helpers/**/*_spec.rb'
-    - 'ee/spec/mailers/**/*_spec.rb'
-    - 'ee/spec/models/**/*_spec.rb'
-    - 'ee/spec/policies/**/*_spec.rb'
-    - 'ee/spec/presenters/**/*_spec.rb'
-    - 'ee/spec/serializers/**/*_spec.rb'
-    - 'ee/spec/services/**/*_spec.rb'
-    - 'ee/spec/validators/**/*_spec.rb'
-    - 'ee/spec/workers/**/*_spec.rb'
-  Exclude:
-    - 'ee/spec/**/ee/**/*_spec.rb'
-    - 'ee/spec/lib/remote_development/**/*_spec.rb'
 
 RSpec/DuplicateSpecLocation:
   Enabled: true
@@ -624,29 +589,11 @@ Gitlab/BoundedContexts:
     - '**/app/serializers/**/*'
     - '**/lib/tasks/**/*'
     - '**/app/views/**/*'
-    - 'app/experiments/*_experiment.rb' # Experiments are short-lived. See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186484#note_2428354288
-    - 'ee/app/experiments/*_experiment.rb'
-    - 'ee/app/experiments/ee/application_experiment.rb'
   Include:
     - 'app/**/*'
     - 'ee/app/**/*'
     - 'lib/**/*'
     - 'ee/lib/**/*'
-
-Gitlab/HardDeleteCalls:
-  Enabled: true
-  Exclude:
-    - 'spec/**/*'
-    - 'ee/spec/**/*'
-    - 'ee/db/fixtures/**/*'
-    - 'lib/tasks/**/*.rake'
-    - 'ee/lib/tasks/**/*.rake'
-    - 'app/services/groups/destroy_service.rb'
-    - 'app/services/projects/destroy_service.rb'
-    - 'app/workers/group_destroy_worker.rb'
-    - 'app/workers/project_destroy_worker.rb'
-    - 'app/services/namespaces/groups/adjourned_deletion_service.rb'
-    - 'app/services/projects/adjourned_deletion_service.rb'
 
 Gitlab/PolicyRuleBoolean:
   Enabled: true
@@ -673,9 +620,6 @@ Cop/ActiveModelErrorsDirectManipulation:
   Enabled: true
 
 Gitlab/AvoidFeatureGet:
-  Enabled: true
-
-Gitlab/FeatureFlagKeyDynamic:
   Enabled: true
 
 RSpec/WebMockEnable:
@@ -1033,13 +977,6 @@ Migration/AsyncPostMigrateOnly:
     - db/**/*.rb
   EnforcedSince: 20240115115029
 
-Migration/PreventEnablingLockRetriesForTransactionalMigrations:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}db/**/*.rb'
-  Exclude:
-    - '{,ee/,jh/}db/click_house/**/*.rb'
-
 Gitlab/RailsLogger:
   Exclude:
     - 'spec/**/*.rb'
@@ -1230,16 +1167,8 @@ Search/NamespacedClass:
     - 'lib/gitlab/usage/metrics/instrumentations/**/*.rb'
     - 'ee/lib/gitlab/usage/metrics/instrumentations/**/*.rb'
     - 'lib/gitlab/sidekiq_middleware/pause_control/strategies/zoekt.rb'
-    - 'lib/tasks/**/*.rake'
-    - 'ee/lib/tasks/**/*.rake'
 
 SidekiqLoadBalancing/WorkerDataConsistency:
-  Enabled: true
-  Include:
-    - 'app/workers/**/*'
-    - 'ee/app/workers/**/*'
-
-Sidekiq/EnforceDatabaseHealthSignalDeferral:
   Enabled: true
   Include:
     - 'app/workers/**/*'
@@ -1313,13 +1242,6 @@ Gitlab/TokenWithoutPrefix:
     - 'ee/app/**/*'
     - 'ee/lib/**/*'
 
-Rake/TopLevelMethodDefinition:
-  Enabled: true
-  Include:
-    - '**/Rakefile'
-    - 'lib/tasks/**/*.rake'
-    - 'ee/lib/tasks/**/*.rake'
-
 Rails/StrongParams:
   Enabled: true
   SafeAutoCorrect: false
@@ -1360,25 +1282,3 @@ Migration/PreventAddingAttrEncryptedColumns:
   Include:
     - 'db/migrate/*.rb'
   EnforcedSince: 20250311000000
-
-Scalability/RandomCronSchedule:
-  Enabled: true
-  Include:
-    - 'config/initializers/1_settings.rb'
-
-Migration/PreventFeatureFlagsUsage:
-  Enabled: true
-  EnforcedSince: 20250505000000
-
-Rails/EnumSyntax:
-  Enabled: true
-  Include:
-    - 'app/models/**/*.rb'
-    - 'ee/app/models/**/*.rb'
-    - 'lib/**/*.rb'
-    - 'ee/lib/**/*.rb'
-
-Database/AvoidScopeTo:
-  Enabled: true
-  Include:
-    - 'lib/gitlab/background_migration/**/*.rb'

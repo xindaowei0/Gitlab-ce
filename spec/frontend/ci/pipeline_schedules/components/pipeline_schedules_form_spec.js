@@ -6,18 +6,20 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';
-import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
 import PipelineSchedulesForm from '~/ci/pipeline_schedules/components/pipeline_schedules_form.vue';
 import PipelineVariablesFormGroup from '~/ci/pipeline_schedules/components/pipeline_variables_form_group.vue';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import { REF_TYPE_BRANCHES, REF_TYPE_TAGS } from '~/ref/constants';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import TimezoneDropdown from '~/vue_shared/components/timezone_dropdown/timezone_dropdown.vue';
 import IntervalPatternInput from '~/pages/projects/pipeline_schedules/shared/components/interval_pattern_input.vue';
 import createPipelineScheduleMutation from '~/ci/pipeline_schedules/graphql/mutations/create_pipeline_schedule.mutation.graphql';
 import updatePipelineScheduleMutation from '~/ci/pipeline_schedules/graphql/mutations/update_pipeline_schedule.mutation.graphql';
 import getPipelineVariablesMinimumOverrideRoleQuery from '~/ci/pipeline_variables_minimum_override_role/graphql/queries/get_pipeline_variables_minimum_override_role_project_setting.query.graphql';
 import getPipelineSchedulesQuery from '~/ci/pipeline_schedules/graphql/queries/get_pipeline_schedules.query.graphql';
+import {
+  mockPipelineVariablesPermissions,
+  minimumRoleResponse,
+} from 'jest/ci/job_details/mock_data';
 import { timezoneDataFixture } from '../../../vue_shared/components/timezone_dropdown/helpers';
 import {
   createScheduleMutationResponse,
@@ -33,8 +35,6 @@ jest.mock('~/lib/utils/url_utility', () => ({
   joinPaths: jest.fn().mockReturnValue(''),
   queryToObject: jest.fn().mockReturnValue({ id: '1' }),
 }));
-
-const preventDefault = jest.fn();
 
 const {
   data: {
@@ -61,6 +61,7 @@ describe('Pipeline schedules form', () => {
     dailyLimit,
     settingsLink: '',
     schedulesPath: '/root/ci-project/-/pipeline_schedules',
+    userRole: 'maintainer',
   };
 
   const querySuccessHandler = jest.fn().mockResolvedValue(mockSinglePipelineScheduleNode);
@@ -71,9 +72,11 @@ describe('Pipeline schedules form', () => {
   const updateMutationHandlerSuccess = jest.fn().mockResolvedValue(updateScheduleMutationResponse);
   const updateMutationHandlerFailed = jest.fn().mockRejectedValue(new Error('GraphQL error'));
 
+  const minimumRoleHandler = jest.fn().mockResolvedValue(minimumRoleResponse);
+
   const createMockApolloProvider = (
     requestHandlers = [
-      [getPipelineVariablesMinimumOverrideRoleQuery],
+      [getPipelineVariablesMinimumOverrideRoleQuery, minimumRoleHandler],
       [createPipelineScheduleMutation, createMutationHandlerSuccess],
     ],
   ) => {
@@ -82,20 +85,19 @@ describe('Pipeline schedules form', () => {
 
   const createComponent = ({
     editing = false,
+    pipelineVariablesPermissionsMixin = mockPipelineVariablesPermissions(true),
     requestHandlers,
-    canSetPipelineVariables = true,
   } = {}) => {
     wrapper = shallowMountExtended(PipelineSchedulesForm, {
       propsData: {
         timezoneData: timezoneDataFixture,
         refParam: 'master',
         editing,
-        canSetPipelineVariables,
       },
       provide: {
         ...defaultProvide,
       },
-      mixins: [glFeatureFlagMixin()],
+      mixins: [pipelineVariablesPermissionsMixin],
       apolloProvider: createMockApolloProvider(requestHandlers),
     });
   };
@@ -108,7 +110,6 @@ describe('Pipeline schedules form', () => {
   const findSubmitButton = () => wrapper.findByTestId('schedule-submit-button');
   const findCancelButton = () => wrapper.findByTestId('schedule-cancel-button');
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findPipelineInputsForm = () => wrapper.findComponent(PipelineInputsForm);
   const findPipelineVariables = () => wrapper.findComponent(PipelineVariablesFormGroup);
 
   describe('Form elements', () => {
@@ -167,16 +168,6 @@ describe('Pipeline schedules form', () => {
       });
     });
 
-    it('displays inputs form', () => {
-      createComponent();
-
-      expect(findPipelineInputsForm().exists()).toBe(true);
-      expect(findPipelineInputsForm().props()).toMatchObject({
-        queryRef: 'main',
-        savedInputs: [],
-      });
-    });
-
     it('displays variable list when the user has permissions', () => {
       createComponent();
 
@@ -189,7 +180,7 @@ describe('Pipeline schedules form', () => {
 
     it('does not display variable list when the user has no permissions', () => {
       createComponent({
-        canSetPipelineVariables: false,
+        pipelineVariablesPermissionsMixin: mockPipelineVariablesPermissions(false),
       });
 
       expect(findPipelineVariables().exists()).toBe(false);
@@ -246,62 +237,70 @@ describe('Pipeline schedules form', () => {
       });
     });
 
-    it('creates pipeline schedule successfully', async () => {
-      createComponent();
-
-      const updatedInputs = [
-        { name: 'input1', value: 'value1' },
-        { name: 'input2', value: 'value2' },
-      ];
-      const updatedVariables = [
-        {
-          key: 'test_var_2',
-          value: 'value_2',
-          variableType: 'ENV_VAR',
-        },
-      ];
-
-      findDescription().vm.$emit('input', 'My schedule');
-
-      findTimezoneDropdown().vm.$emit('input', {
-        formattedTimezone: '[UTC-4] Eastern Time (US & Canada)',
-        identifier: 'America/New_York',
+    describe('schedule creation success', () => {
+      beforeEach(() => {
+        createComponent();
       });
 
-      findIntervalComponent().vm.$emit('cronValue', '0 16 * * *');
+      it('creates pipeline schedule', async () => {
+        findDescription().vm.$emit('input', 'My schedule');
 
-      findPipelineVariables().vm.$emit('update-variables', updatedVariables);
-      findPipelineInputsForm().vm.$emit('update-inputs', updatedInputs);
+        findTimezoneDropdown().vm.$emit('input', {
+          formattedTimezone: '[UTC-4] Eastern Time (US & Canada)',
+          identifier: 'America/New_York',
+        });
 
-      findForm().vm.$emit('submit', { preventDefault });
-      await waitForPromises();
+        findIntervalComponent().vm.$emit('cronValue', '0 16 * * *');
 
-      expect(createMutationHandlerSuccess).toHaveBeenCalledWith({
-        input: {
-          active: true,
-          cron: '0 16 * * *',
-          cronTimezone: 'America/New_York',
-          description: 'My schedule',
-          projectPath: 'gitlab-org/gitlab',
-          ref: 'main',
-          variables: updatedVariables,
-          inputs: updatedInputs,
-        },
+        findPipelineVariables().vm.$emit('update-variables', [
+          {
+            key: 'test_var_2',
+            value: 'value_2',
+            variableType: 'ENV_VAR',
+          },
+        ]);
+
+        findSubmitButton().vm.$emit('click');
+
+        await waitForPromises();
+
+        expect(createMutationHandlerSuccess).toHaveBeenCalledWith({
+          input: {
+            active: true,
+            cron: '0 16 * * *',
+            cronTimezone: 'America/New_York',
+            description: 'My schedule',
+            projectPath: 'gitlab-org/gitlab',
+            ref: 'main',
+            variables: [
+              {
+                key: 'test_var_2',
+                value: 'value_2',
+                variableType: 'ENV_VAR',
+              },
+            ],
+          },
+        });
+        expect(visitUrl).toHaveBeenCalledWith('/root/ci-project/-/pipeline_schedules');
+        expect(createAlert).not.toHaveBeenCalled();
       });
-      expect(visitUrl).toHaveBeenCalledWith('/root/ci-project/-/pipeline_schedules');
-      expect(createAlert).not.toHaveBeenCalled();
     });
 
-    it('shows error for failed pipeline schedule creation', async () => {
-      createComponent({
-        requestHandlers: [[createPipelineScheduleMutation, createMutationHandlerFailed]],
+    describe('schedule creation failure', () => {
+      beforeEach(() => {
+        createComponent({
+          requestHandlers: [[createPipelineScheduleMutation, createMutationHandlerFailed]],
+        });
       });
-      findForm().vm.$emit('submit', { preventDefault });
 
-      await waitForPromises();
+      it('shows error for failed pipeline schedule creation', async () => {
+        findSubmitButton().vm.$emit('click');
 
-      expect(createAlert).toHaveBeenCalledWith({
-        message: 'An error occurred while creating the pipeline schedule.',
+        await waitForPromises();
+
+        expect(createAlert).toHaveBeenCalledWith({
+          message: 'An error occurred while creating the pipeline schedule.',
+        });
       });
     });
   });
@@ -331,23 +330,25 @@ describe('Pipeline schedules form', () => {
       expect(findPipelineVariables().props('initialVariables')).toHaveLength(variables.length);
     });
 
-    it('fetches schedule and sets form data correctly', async () => {
-      createComponent({
-        editing: true,
-        requestHandlers: [[getPipelineSchedulesQuery, querySuccessHandler]],
+    describe('schedule fetch success', () => {
+      it('fetches schedule and sets form data correctly', async () => {
+        createComponent({
+          editing: true,
+          requestHandlers: [[getPipelineSchedulesQuery, querySuccessHandler]],
+        });
+
+        expect(querySuccessHandler).toHaveBeenCalled();
+
+        await waitForPromises();
+
+        expect(findDescription().props('value')).toBe(schedule.description);
+        expect(findIntervalComponent().props('initialCronInterval')).toBe(schedule.cron);
+        expect(findTimezoneDropdown().props('value')).toBe(schedule.cronTimezone);
+        expect(findRefSelector().props('value')).toBe(schedule.ref);
+        expect(findPipelineVariables().props('initialVariables')).toHaveLength(2);
+        expect(findPipelineVariables().props('initialVariables')[0].key).toBe(variables[0].key);
+        expect(findPipelineVariables().props('initialVariables')[1].key).toBe(variables[1].key);
       });
-
-      expect(querySuccessHandler).toHaveBeenCalled();
-
-      await waitForPromises();
-
-      expect(findDescription().props('value')).toBe(schedule.description);
-      expect(findIntervalComponent().props('initialCronInterval')).toBe(schedule.cron);
-      expect(findTimezoneDropdown().props('value')).toBe(schedule.cronTimezone);
-      expect(findRefSelector().props('value')).toBe(schedule.ref);
-      expect(findPipelineVariables().props('initialVariables')).toHaveLength(2);
-      expect(findPipelineVariables().props('initialVariables')[0].key).toBe(variables[0].key);
-      expect(findPipelineVariables().props('initialVariables')[1].key).toBe(variables[1].key);
     });
 
     it('schedule fetch failure', async () => {
@@ -364,27 +365,6 @@ describe('Pipeline schedules form', () => {
     });
 
     it('edit schedule success', async () => {
-      const updatedInputs = [
-        { name: 'input1', value: 'value1' },
-        { name: 'input2', value: 'value2' },
-      ];
-      const updatedVariables = [
-        {
-          id: variables[0].id,
-          key: variables[0].key,
-          value: variables[0].value,
-          variableType: variables[0].variableType,
-          destroy: true,
-        },
-        {
-          id: variables[1].id,
-          key: variables[1].key,
-          value: variables[1].value,
-          variableType: variables[1].variableType,
-          destroy: false,
-        },
-      ];
-
       createComponent({
         editing: true,
         requestHandlers: [
@@ -400,10 +380,24 @@ describe('Pipeline schedules form', () => {
       findIntervalComponent().vm.$emit('cronValue', '0 22 16 * *');
 
       // Ensures variable is sent with destroy property set true
-      findPipelineVariables().vm.$emit('update-variables', updatedVariables);
-      findPipelineInputsForm().vm.$emit('update-inputs', updatedInputs);
+      findPipelineVariables().vm.$emit('update-variables', [
+        {
+          id: variables[0].id,
+          key: variables[0].key,
+          value: variables[0].value,
+          variableType: variables[0].variableType,
+          destroy: true,
+        },
+        {
+          id: variables[1].id,
+          key: variables[1].key,
+          value: variables[1].value,
+          variableType: variables[1].variableType,
+          destroy: false,
+        },
+      ]);
 
-      findForm().vm.$emit('submit', { preventDefault });
+      findSubmitButton().vm.$emit('click');
 
       await waitForPromises();
 
@@ -415,8 +409,22 @@ describe('Pipeline schedules form', () => {
           id: schedule.id,
           ref: schedule.ref,
           description: 'Updated schedule',
-          variables: updatedVariables,
-          inputs: updatedInputs,
+          variables: [
+            {
+              destroy: true,
+              id: variables[0].id,
+              key: variables[0].key,
+              value: variables[0].value,
+              variableType: variables[0].variableType,
+            },
+            {
+              destroy: false,
+              id: variables[1].id,
+              key: variables[1].key,
+              value: variables[1].value,
+              variableType: variables[1].variableType,
+            },
+          ],
         },
       });
     });
@@ -432,7 +440,7 @@ describe('Pipeline schedules form', () => {
 
       await waitForPromises();
 
-      findForm().vm.$emit('submit', { preventDefault });
+      findSubmitButton().vm.$emit('click');
 
       await waitForPromises();
 

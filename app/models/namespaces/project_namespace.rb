@@ -4,27 +4,17 @@ module Namespaces
   class ProjectNamespace < Namespace
     self.allow_legacy_sti_class = true
 
-    SYNCED_ATTRIBUTES = %w[
-      name
-      path
-      namespace_id
-      namespace
-      visibility_level
-      shared_runners_enabled
-      organization_id
-    ].freeze
-
     # These aliases are added to make it easier to sync parent/parent_id attribute with
     # project.namespace/project.namespace_id attribute.
     #
     # TODO: we can remove these attribute aliases when we no longer need to sync these with project model,
     # see ProjectNamespace#sync_attributes_from_project
-    alias_method :namespace, :parent
+    alias_attribute :namespace, :parent
     alias_attribute :namespace_id, :parent_id
     has_one :project, inverse_of: :project_namespace
 
     delegate :execute_hooks, :execute_integrations, :group, to: :project, allow_nil: true
-    delegate :external_references_supported?, :default_issues_tracker?, :self_deletion_in_progress?, to: :project
+    delegate :external_references_supported?, :default_issues_tracker?, :pending_delete?, to: :project
 
     delegate :crm_group, :hashed_storage?, :disk_path, to: :project
 
@@ -47,9 +37,11 @@ module Namespaces
     end
 
     def sync_attributes_from_project(project)
+      attribute_list = %w[name path namespace_id namespace visibility_level shared_runners_enabled organization_id]
+
       attributes_to_sync = project
                              .changes
-                             .slice(*SYNCED_ATTRIBUTES)
+                             .slice(*attribute_list)
                              .transform_values { |val| val[1] }
 
       # if visibility_level is not set explicitly for project, it defaults to 0,

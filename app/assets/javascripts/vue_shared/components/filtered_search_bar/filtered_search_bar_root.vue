@@ -108,6 +108,7 @@ export default {
   },
   data() {
     return {
+      initialRender: true,
       recentSearchesPromise: null,
       recentSearches: [],
       filterValue: this.initialFilterValue,
@@ -154,9 +155,7 @@ export default {
           // Only include non-string history items (discard items from legacy search)
           if (typeof item !== 'string') {
             const sanitizedItem = uniqueTokens(item);
-            const itemString = sanitizedItem
-              .map((token) => `${token.type}${token.value.operator}${token.value.data}`)
-              .join('');
+            const itemString = JSON.stringify(sanitizedItem);
             // Only include items which aren't already part of history
             if (!knownItems.includes(itemString)) {
               historyItems.push(sanitizedItem);

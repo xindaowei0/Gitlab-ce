@@ -21,7 +21,7 @@ module WorkItems
           callback_params.reverse_merge!(params.slice(*callback_class::ALLOWED_PARAMS))
         end
 
-        next if callback_params.blank? && !execute_without_params(callback_class)
+        next if callback_params.blank?
 
         callback_class.new(issuable: work_item, current_user: current_user, params: callback_params)
       end
@@ -62,7 +62,7 @@ module WorkItems
       # exclude `description` param so that it is not passed into common params after transform_quick_action_params
       parsed_params = work_item.transform_quick_action_params(description_widget_params.except(:description))
 
-      widget_params.deep_merge!(parsed_params[:widgets])
+      widget_params.merge!(parsed_params[:widgets])
       params.merge!(parsed_params[:common])
     end
   end

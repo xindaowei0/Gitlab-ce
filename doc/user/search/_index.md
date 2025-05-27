@@ -3,7 +3,6 @@ stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Searching in GitLab
-description: Basic, advanced, exact, search scope, and commit SHA search.
 ---
 
 {{< details >}}
@@ -20,22 +19,11 @@ Choose from three types of search to match your needs: **basic search**,
 
 For code search, GitLab uses these types in this order:
 
-- **Exact code search**: where you can use exact match and regular expression modes.
-- **Advanced search**: when exact code search is not available.
-- **Basic search**: when exact code search and advanced search are not available
+- **Exact code search:** where you can use exact match and regular expression modes.
+- **Advanced search:** when exact code search is not available.
+- **Basic search:** when exact code search and advanced search are not available
   or when you search against a non-default branch.
   This type does not support group or global search.
-
-## Available scopes
-
-Scopes describe the type of data you're searching.
-The following scopes are available for basic search:
-
-| Search level | Code | Comments | Commits | Epics | Issues | Merge requests | Milestones | Projects | Users | Wikis | Notes                                              |
-|--------------|:----:|:--------:|:-------:|:-----:|:------:|:--------------:|:----------:|:--------:|:-----:|:-----:|----------------------------------------------------|
-| Global       |      |          |         |       |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |       | An administrator can [disable global search scopes](#disable-global-search-scopes). |
-| Group        |      |          |         |   ✓   |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |       |                                                    |
-| Project      |  ✓   |    ✓     |    ✓    |       |   ✓    |       ✓        |     ✓      |          |   ✓   |   ✓   |                                                    |
 
 ## Specify a search type
 
@@ -62,14 +50,6 @@ For more information, see [issue 477333](https://gitlab.com/gitlab-org/gitlab/-/
 
 {{< /details >}}
 
-{{< history >}}
-
-- Restricting global search to authenticated users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/41041) in GitLab 13.4 [with a flag](../../administration/feature_flags.md) named `block_anonymous_global_searches`. Disabled by default.
-- Allowing search for unauthenticated users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138975) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `allow_anonymous_searches`. Enabled by default.
-- Restricting global search to authenticated users [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186727) in GitLab 17.11. Feature flag `block_anonymous_global_searches` removed.
-
-{{< /history >}}
-
 Prerequisites:
 
 - You must have administrator access to the instance.
@@ -79,16 +59,12 @@ By default, requests to `/search` and global search are available for unauthenti
 To restrict `/search` to authenticated users only, do one of the following:
 
 - [Restrict public visibility](../../administration/settings/visibility_and_access_controls.md#restrict-visibility-levels)
-  of the project or group.
-- Disable the [feature flag](../../administration/feature_flags.md) `allow_anonymous_searches`.
+  ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171368) in GitLab 17.6).
+- Disable the `ops` feature flag `allow_anonymous_searches`
+  ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138975) in GitLab 16.7).
 
-To restrict global search to authenticated users only:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Visibility and access controls**
-1. Select the **Restrict global search to authenticated users only** checkbox.
-1. Select **Save changes**.
+To restrict global search to authenticated users only,
+enable the `ops` feature flag `block_anonymous_global_searches`.
 
 ## Disable global search scopes
 
@@ -117,7 +93,7 @@ To disable one or more global search scopes:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
-1. Expand **Visibility and access controls**.
+1. Expand **Global search**.
 1. Clear the checkboxes for the scopes you want to disable.
 1. Select **Save changes**.
 
@@ -152,8 +128,7 @@ However, the query matches all possible variations of the string (for example, `
 
 {{< history >}}
 
-- Showing only users from authorized projects and groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442091) in GitLab 17.10 [with flags](../../administration/feature_flags.md) named `users_search_scoped_to_authorized_namespaces_advanced_search`, `users_search_scoped_to_authorized_namespaces_basic_search`, and `users_search_scoped_to_authorized_namespaces_basic_search_by_ids`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185577) in GitLab 17.11. Feature flags `users_search_scoped_to_authorized_namespaces_advanced_search`, `users_search_scoped_to_authorized_namespaces_basic_search`, and `users_search_scoped_to_authorized_namespaces_basic_search_by_ids` removed.
+- Showing only users from authorized projects and groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442091) in GitLab 17.10 [with flags](../../administration/feature_flags.md) named `users_search_scoped_to_authorized_namespaces_advanced_search` and `users_search_scoped_to_authorized_namespaces_basic_search`. Disabled by default.
 
 {{< /history >}}
 

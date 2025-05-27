@@ -4,23 +4,25 @@ import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import { pinia } from '~/pinia/instance';
 import HiddenFilesWarning from '~/diffs/components/hidden_files_warning.vue';
 
-export async function initHiddenFilesWarning(el) {
+export async function initHiddenFilesWarning() {
+  const el = document.querySelector('[data-hidden-files-warning]');
+
   // eslint-disable-next-line no-new
   new Vue({
     el,
     pinia,
     computed: {
-      ...mapState(useDiffsView, ['overflow', 'totalFilesCount']),
+      ...mapState(useDiffsView, ['diffStats']),
     },
     render(h) {
-      if (!this.overflow) return null;
+      if (!this.diffStats?.renderOverflowWarning) return null;
 
       return h(HiddenFilesWarning, {
         props: {
-          total: this.totalFilesCount,
-          visible: this.overflow?.visibleCount,
-          plainDiffPath: this.overflow?.diffPath,
-          emailPatchPath: this.overflow?.emailPath,
+          total: this.diffStats?.realSize,
+          visible: this.diffStats?.size,
+          plainDiffPath: this.diffStats?.plainDiffPath,
+          emailPatchPath: this.diffStats?.emailPatchPath,
         },
       });
     },

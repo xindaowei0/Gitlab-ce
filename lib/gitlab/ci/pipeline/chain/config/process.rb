@@ -32,8 +32,10 @@ module Gitlab
                 sha: @pipeline.sha
               )
 
-              error("Undefined error (#{Labkit::Correlation::CorrelationId.current_id})",
-                failure_reason: :config_error)
+              # Include exception details and first few lines of backtrace
+              backtrace_snippet = ex.backtrace&.first(3)&.join("\n  ") || "No backtrace"
+              error_message = "CI Configuration Error: #{ex.class.name} - #{ex.message}\nBacktrace:\n  #{backtrace_snippet}\n(#{Labkit::Correlation::CorrelationId.current_id})"
+              error(error_message, failure_reason: :config_error)
             end
 
             def break?

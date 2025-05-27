@@ -11,7 +11,6 @@ class ApplicationRecord < ActiveRecord::Base
   include ResetOnColumnErrors
   include HasCheckConstraints
   include IgnorableColumns
-  include PopulatesShardingKey
 
   self.abstract_class = true
 
@@ -90,14 +89,8 @@ class ApplicationRecord < ActiveRecord::Base
     # When calling this method on an association, just calling `self.create` would call `ActiveRecord::Persistence.create`
     # and that skips some code that adds the newly created record to the association.
     transaction(requires_new: true) { all.create(*args, &block) } # rubocop:disable Performance/ActiveRecordSubtransactions
-  rescue ActiveRecord::RecordNotUnique => e
-    find_by(*args).tap do |result|
-      # It's unusual if the find_by was not able to find the record that the
-      # database claimed already existed. There could be some underlying issue,
-      # such as a database trigger that inserts a record into another table.
-      # Log this error so that the full database error can be investigated.
-      Gitlab::ErrorTracking.track_exception(e, args: args) unless result
-    end
+  rescue ActiveRecord::RecordNotUnique
+    find_by(*args)
   end
 
   def create_or_load_association(association_name)
@@ -119,7 +112,7 @@ class ApplicationRecord < ActiveRecord::Base
   end
 
   def self.declarative_enum(enum_mod)
-    enum enum_mod.key, enum_mod.values
+    enum(enum_mod.key => enum_mod.values)
   end
 
   def self.cached_column_list

@@ -209,11 +209,8 @@ dast:
 ### Site profile validation
 
 Site profile validation reduces the risk of running an active scan against the wrong website. A site
-must be validated before an active scan can run against it. Site profile validation is not a security feature.
-If necessary, you can run an active DAST scan without validation by using a
-[pipeline scan](browser/configuration/enabling_the_analyzer.md).
-
-Each of the site validation methods are equivalent in functionality, so use whichever is most suitable:
+must be validated before an active scan can run against it. Each of the site validation methods are
+equivalent in functionality, so use whichever is most suitable:
 
 - **Text file validation**: Requires a text file be uploaded to the target site. The text file is
   allocated a name and content that is unique to the project. The validation process checks the
@@ -296,6 +293,7 @@ Validating a site is required to run an active scan.
 Prerequisites:
 
 - A runner must be available in the project to run a validation job.
+- The GitLab server's certificate must be trusted and must not use a self-signed certificate.
 
 To validate a site profile:
 
@@ -413,13 +411,13 @@ A scanner profile defines the configuration details of a security scanner.
 
 A scanner profile contains:
 
-- **Profile name**: A name you give the scanner profile. For example, "Spider_15". While a scanner
+- **Profile name:** A name you give the scanner profile. For example, "Spider_15". While a scanner
   profile is referenced in either `.gitlab-ci.yml` or an on-demand scan, it **cannot** be renamed.
-- **Scan mode**: A passive scan monitors all HTTP messages (requests and responses) sent to the target. An active scan attacks the target to find potential vulnerabilities.
-- **Crawl timeout**: The maximum number of minutes allowed for the crawler to traverse the site.
-- **Target timeout**: The maximum number of seconds DAST waits for the site to be available before
+- **Scan mode:** A passive scan monitors all HTTP messages (requests and responses) sent to the target. An active scan attacks the target to find potential vulnerabilities.
+- **Crawl timeout:** The maximum number of minutes allowed for the crawler to traverse the site.
+- **Target timeout:** The maximum number of seconds DAST waits for the site to be available before
   starting the scan.
-- **Debug messages**: Include debug messages in the DAST console output.
+- **Debug messages:** Include debug messages in the DAST console output.
 
 You can reference a scanner profile in `.gitlab-ci.yml` and
 on-demand scans.

@@ -41,17 +41,20 @@ class Project < ApplicationRecord
   include RunnerTokenExpirationInterval
   include BlocksUnsafeSerialization
   include Subquery
+  include IssueParent
   include WorkItems::Parent
   include UpdatedAtFilterable
+  include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
   include Importable
   include SafelyChangeColumnDefault
   include Todoable
-  include Namespaces::AdjournedDeletable
 
   columns_changing_default :organization_id
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
+
+  cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
   extend Gitlab::Cache::RequestCache
   extend Gitlab::Utils::Override
@@ -87,7 +90,6 @@ class Project < ApplicationRecord
 
   MAX_SUGGESTIONS_TEMPLATE_LENGTH = 255
   MAX_COMMIT_TEMPLATE_LENGTH = 500
-  MAX_MERGE_REQUEST_TITLE_REGEX = 255
 
   INSTANCE_RUNNER_RUNNING_JOBS_MAX_BUCKET = 5
 
@@ -181,12 +183,7 @@ class Project < ApplicationRecord
 
   alias_attribute :title, :name
 
-  ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
-  ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
-  alias_attribute :marked_for_deletion_on, :marked_for_deletion_at
-
   # Relations
-  belongs_to :deleting_user, foreign_key: 'marked_for_deletion_by_user_id', class_name: 'User'
   belongs_to :pool_repository
   belongs_to :creator, class_name: 'User'
   belongs_to :organization, class_name: 'Organizations::Organization'
@@ -201,7 +198,9 @@ class Project < ApplicationRecord
 
   has_one :catalog_resource, class_name: 'Ci::Catalog::Resource', inverse_of: :project
   has_many :ci_components, class_name: 'Ci::Catalog::Resources::Component', inverse_of: :project
+  # These are usages of the ci_components owned (not used) by the project
   has_many :ci_component_last_usages, class_name: 'Ci::Catalog::Resources::Components::LastUsage', inverse_of: :component_project
+  has_many :ci_component_usages, class_name: 'Ci::Catalog::Resources::Components::Usage', inverse_of: :project
   has_many :catalog_resource_versions, class_name: 'Ci::Catalog::Resources::Version', inverse_of: :project
   has_many :catalog_resource_sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', inverse_of: :project
 
@@ -272,7 +271,9 @@ class Project < ApplicationRecord
   has_one :forked_from_project, through: :fork_network_member
 
   # Projects with a very large number of notes may time out destroying them
-  # through the foreign key.
+  # through the foreign key. Additionally, the deprecated attachment uploader
+  # for notes requires us to use dependent: :destroy to avoid orphaning uploaded
+  # files.
   #
   # https://gitlab.com/gitlab-org/gitlab/-/issues/207222
   # Order of this association is important for project deletion.
@@ -403,12 +404,7 @@ class Project < ApplicationRecord
   has_many :lfs_objects, -> { distinct }, through: :lfs_objects_projects
   has_many :lfs_file_locks
   has_many :project_group_links
-  has_many :invited_groups, through: :project_group_links, source: :group do
-    def with_developer_access
-      where(project_group_links: { group_access: [Gitlab::Access::DEVELOPER..Gitlab::Access::OWNER] })
-    end
-  end
-
+  has_many :invited_groups, through: :project_group_links, source: :group
   has_many :todos
   has_many :notification_settings, as: :source, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
@@ -431,7 +427,6 @@ class Project < ApplicationRecord
 
   has_many :container_registry_protection_rules, class_name: 'ContainerRegistry::Protection::Rule', inverse_of: :project
   has_many :container_registry_protection_tag_rules, class_name: 'ContainerRegistry::Protection::TagRule', inverse_of: :project
-
   # Container repositories need to remove data from the container registry,
   # which is not managed by the DB. Hence we're still using dependent: :destroy
   # here.
@@ -586,7 +581,6 @@ class Project < ApplicationRecord
     delegate :previous_default_branch, :previous_default_branch=
     delegate :squash_option, :squash_option=
     delegate :extended_prat_expiry_webhooks_execute, :extended_prat_expiry_webhooks_execute=
-    delegate :protect_merge_request_pipelines, :protect_merge_request_pipelines=, :protect_merge_request_pipelines?
 
     with_options allow_nil: true do
       delegate :merge_commit_template, :merge_commit_template=
@@ -596,9 +590,6 @@ class Project < ApplicationRecord
       delegate :enforce_auth_checks_on_uploads, :enforce_auth_checks_on_uploads=
       delegate :warn_about_potentially_unwanted_characters, :warn_about_potentially_unwanted_characters=
       delegate :duo_features_enabled, :duo_features_enabled=
-      delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=
-      delegate :merge_request_title_regex, :merge_request_title_regex=
-      delegate :web_based_commit_signing_enabled, :web_based_commit_signing_enabled=
     end
   end
 
@@ -659,11 +650,6 @@ class Project < ApplicationRecord
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
   scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
   scope :not_aimed_for_deletion, -> { where(marked_for_deletion_at: nil).without_deleted }
-  scope :aimed_for_deletion, ->(date) { where('marked_for_deletion_at <= ?', date).without_deleted }
-  scope :with_deleting_user, -> { includes(:deleting_user) }
-  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
-    where(marked_for_deletion_at: marked_for_deletion_on)
-  end
 
   scope :with_storage_feature, ->(feature) do
     where(arel_table[:storage_version].gteq(HASHED_STORAGE_FEATURES[feature]))
@@ -684,74 +670,16 @@ class Project < ApplicationRecord
   scope :sorted_by_stars_asc, -> { reorder(self.arel_table['star_count'].asc) }
   scope :sorted_by_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :sorted_by_path_desc, -> { reorder(self.arel_table['path'].desc) }
-  scope :sorted_by_full_path_asc, -> { order_by_full_path(:asc) }
-  scope :sorted_by_full_path_desc, -> { order_by_full_path(:desc) }
-  scope :order_by_full_path, ->(direction) do
-    build_keyset_order_on_joined_column(
-      scope: joins(:route),
-      attribute_name: 'project_full_path',
-      column: Route.arel_table[:path],
-      direction: direction,
-      nullable: :nulls_first
-    )
-  end
-
   # Sometimes queries (e.g. using CTEs) require explicit disambiguation with table name
   scope :projects_order_id_asc, -> { reorder(self.arel_table['id'].asc) }
   scope :projects_order_id_desc, -> { reorder(self.arel_table['id'].desc) }
   scope :sorted_by_storage_size_asc, -> { order_by_storage_size(:asc) }
   scope :sorted_by_storage_size_desc, -> { order_by_storage_size(:desc) }
   scope :order_by_storage_size, ->(direction) do
-    order_by_project_statistics('project_statistics_storage_size', :storage_size, direction)
-  end
-
-  scope :sorted_by_repository_size_asc, -> { order_by_repository_size(:asc) }
-  scope :sorted_by_repository_size_desc, -> { order_by_repository_size(:desc) }
-  scope :order_by_repository_size, ->(direction) do
-    order_by_project_statistics('project_statistics_repository_size', :repository_size, direction)
-  end
-
-  scope :sorted_by_snippets_size_asc, -> { order_by_snippet_size(:asc) }
-  scope :sorted_by_snippets_size_desc, -> { order_by_snippet_size(:desc) }
-  scope :order_by_snippet_size, ->(direction) do
-    order_by_project_statistics('project_statistics_snippets_size', :snippets_size, direction)
-  end
-
-  scope :sorted_by_build_artifacts_size_asc, -> { order_by_build_artifacts_size(:asc) }
-  scope :sorted_by_build_artifacts_size_desc, -> { order_by_build_artifacts_size(:desc) }
-  scope :order_by_build_artifacts_size, ->(direction) do
-    order_by_project_statistics('project_statistics_build_artifacts_size', :build_artifacts_size, direction)
-  end
-
-  scope :sorted_by_lfs_objects_size_asc, -> { order_by_lfs_objects_size(:asc) }
-  scope :sorted_by_lfs_objects_size_desc, -> { order_by_lfs_objects_size(:desc) }
-  scope :order_by_lfs_objects_size, ->(direction) do
-    order_by_project_statistics('project_statistics_lfs_objects_size', :lfs_objects_size, direction)
-  end
-
-  scope :sorted_by_packages_size_asc, -> { order_by_packages_size(:asc) }
-  scope :sorted_by_packages_size_desc, -> { order_by_packages_size(:desc) }
-  scope :order_by_packages_size, ->(direction) do
-    order_by_project_statistics('project_statistics_packages_size', :packages_size, direction)
-  end
-
-  scope :sorted_by_wiki_size_asc, -> { order_by_wiki_size(:asc) }
-  scope :sorted_by_wiki_size_desc, -> { order_by_wiki_size(:desc) }
-  scope :order_by_wiki_size, ->(direction) do
-    order_by_project_statistics('project_statistics_wiki_size', :wiki_size, direction)
-  end
-
-  scope :sorted_by_container_registry_size_asc, -> { order_by_container_registry_size(:asc) }
-  scope :sorted_by_container_registry_size_desc, -> { order_by_container_registry_size(:desc) }
-  scope :order_by_container_registry_size, ->(direction) do
-    order_by_project_statistics('project_statistics_container_registry_size', :container_registry_size, direction)
-  end
-
-  scope :order_by_project_statistics, ->(attribute_name, attribute_column, direction) do
     build_keyset_order_on_joined_column(
       scope: joins(:statistics),
-      attribute_name: attribute_name,
-      column: ::ProjectStatistics.arel_table[attribute_column],
+      attribute_name: 'project_statistics_storage_size',
+      column: ::ProjectStatistics.arel_table[:storage_size],
       direction: direction,
       nullable: :nulls_first
     )
@@ -914,8 +842,8 @@ class Project < ApplicationRecord
 
   scope :with_topic, ->(topic) { where(id: topic.project_topics.select(:project_id)) }
 
-  scope :with_topic_by_name_and_organization_id, ->(topic_name, organization_ids) do
-    topic = Projects::Topic.find_by_name_and_organization_id(topic_name, organization_ids)
+  scope :with_topic_by_name, ->(topic_name) do
+    topic = Projects::Topic.find_by_name(topic_name)
 
     topic ? with_topic(topic) : none
   end
@@ -936,7 +864,7 @@ class Project < ApplicationRecord
     left_outer_joins(:fork_network_member).where(fork_network_member: { forked_from_project_id: nil })
   }
 
-  enum :auto_cancel_pending_pipelines, { disabled: 0, enabled: 1 }
+  enum auto_cancel_pending_pipelines: { disabled: 0, enabled: 1 }
 
   chronic_duration_attr :build_timeout_human_readable, :build_timeout,
     default: 3600, error_message: N_('Maximum job timeout has a value which could not be accepted')
@@ -1081,6 +1009,35 @@ class Project < ApplicationRecord
   scope :for_group_and_its_ancestor_groups, ->(group) { where(namespace_id: group.self_and_ancestors.select(:id)) }
   scope :is_importing, -> { with_import_state.where(import_state: { status: %w[started scheduled] }) }
 
+  scope :without_created_and_owned_by_banned_user, -> do
+    where_not_exists(
+      Users::BannedUser.joins(
+        'INNER JOIN project_authorizations ON project_authorizations.user_id = banned_users.user_id'
+      ).where('projects.creator_id = banned_users.user_id')
+        .where('project_authorizations.project_id = projects.id')
+        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
+    )
+  end
+
+  scope :with_created_and_owned_by_banned_user, -> do
+    where_exists(
+      Users::BannedUser.joins(
+        'INNER JOIN project_authorizations ON project_authorizations.user_id = banned_users.user_id'
+      ).where('projects.creator_id = banned_users.user_id')
+        .where('project_authorizations.project_id = projects.id')
+        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
+    )
+  end
+
+  scope :with_active_owners, -> do
+    where_exists(
+      User.active.human.joins(
+        'INNER JOIN project_authorizations ON project_authorizations.user_id = users.id'
+      ).where('project_authorizations.project_id = projects.id')
+        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
+    )
+  end
+
   class << self
     # Searches for a list of projects based on the query given in `query`.
     #
@@ -1106,38 +1063,28 @@ class Project < ApplicationRecord
       Gitlab::VisibilityLevel.options
     end
 
-    # rubocop:disable Metrics/CyclomaticComplexity -- stick to existing implementation for sort params:
     def sort_by_attribute(method)
       case method.to_s
-      when 'storage_size_desc' then sorted_by_storage_size_desc
-      when 'storage_size_asc' then sorted_by_storage_size_asc
-      when 'repository_size_desc' then sorted_by_repository_size_desc
-      when 'repository_size_asc' then sorted_by_repository_size_asc
-      when 'snippets_size_desc'then sorted_by_snippets_size_desc
-      when 'snippets_size_asc'then sorted_by_snippets_size_asc
-      when 'build_artifacts_size_desc' then sorted_by_build_artifacts_size_desc
-      when 'build_artifacts_size_asc'then sorted_by_build_artifacts_size_asc
-      when 'lfs_objects_size_desc'then sorted_by_lfs_objects_size_desc
-      when 'lfs_objects_size_asc' then sorted_by_lfs_objects_size_asc
-      when 'packages_size_desc' then sorted_by_packages_size_desc
-      when 'packages_size_asc' then sorted_by_packages_size_asc
-      when 'wiki_size_desc' then sorted_by_wiki_size_desc
-      when 'wiki_size_asc'then sorted_by_wiki_size_asc
-      when 'container_registry_size_desc' then sorted_by_container_registry_size_desc
-      when 'container_registry_size_asc' then sorted_by_container_registry_size_asc
-      when 'latest_activity_desc' then sorted_by_updated_desc
-      when 'latest_activity_asc' then sorted_by_updated_asc
-      when 'path_desc'then sorted_by_path_desc
-      when 'path_asc' then sorted_by_path_asc
-      when 'full_path_desc'then sorted_by_full_path_desc
-      when 'full_path_asc' then sorted_by_full_path_asc
-      when 'stars_desc' then sorted_by_stars_desc
-      when 'stars_asc' then sorted_by_stars_asc
+      when 'storage_size_asc'
+        sorted_by_storage_size_asc
+      when 'storage_size_desc'
+        sorted_by_storage_size_desc
+      when 'latest_activity_desc'
+        sorted_by_updated_desc
+      when 'latest_activity_asc'
+        sorted_by_updated_asc
+      when 'path_asc'
+        sorted_by_path_asc
+      when 'path_desc'
+        sorted_by_path_desc
+      when 'stars_desc'
+        sorted_by_stars_desc
+      when 'stars_asc'
+        sorted_by_stars_asc
       else
         order_by(method)
       end
     end
-    # rubocop:enable Metrics/CyclomaticComplexity
 
     def reference_pattern
       %r{
@@ -1391,7 +1338,6 @@ class Project < ApplicationRecord
   def ancestors(hierarchy_order: nil)
     group&.self_and_ancestors(hierarchy_order: hierarchy_order) || Group.none
   end
-  alias_method :group_and_ancestors, :ancestors
 
   def ancestors_upto_ids(...)
     ancestors_upto(...).pluck(:id)
@@ -1515,16 +1461,16 @@ class Project < ApplicationRecord
     latest_successful_build_for_ref(job_name, ref) || raise(ActiveRecord::RecordNotFound, "Couldn't find job #{job_name}")
   end
 
-  def latest_pipelines(ref: default_branch, sha: nil, limit: nil, source: nil)
+  def latest_pipelines(ref: default_branch, sha: nil, limit: nil)
     ref = ref.presence || default_branch
     sha ||= commit(ref)&.sha
     return ci_pipelines.none unless sha
 
-    ci_pipelines.newest_first(ref: ref, sha: sha, limit: limit, source: source)
+    ci_pipelines.newest_first(ref: ref, sha: sha, limit: limit)
   end
 
-  def latest_pipeline(ref = default_branch, sha = nil, source = nil)
-    latest_pipelines(ref: ref, sha: sha, source: source).take
+  def latest_pipeline(ref = default_branch, sha = nil)
+    latest_pipelines(ref: ref, sha: sha).take
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)
@@ -1781,13 +1727,13 @@ class Project < ApplicationRecord
   end
 
   def pages_https_only
-    return false unless Gitlab.config.pages.external_https || Gitlab.config.pages.custom_domain_mode == 'https'
+    return false unless Gitlab.config.pages.external_https
 
     super
   end
 
   def pages_https_only?
-    return false unless Gitlab.config.pages.external_https || Gitlab.config.pages.custom_domain_mode == 'https'
+    return false unless Gitlab.config.pages.external_https
 
     super
   end
@@ -1952,6 +1898,8 @@ class Project < ApplicationRecord
   # Returns a list of integration names that should be disabled at the project-level.
   # Globally disabled integrations should go in Integration.disabled_integration_names.
   def disabled_integrations
+    return [] if Rails.env.development?
+
     %w[zentao]
   end
 
@@ -2115,10 +2063,6 @@ class Project < ApplicationRecord
     return unless forked?
 
     forked_from_project || fork_network&.root_project
-  end
-
-  def valid_lfs_oids(oids_to_check)
-    lfs_objects.where(oid: oids_to_check).pluck(:oid)
   end
 
   def lfs_objects_for_repository_types(*types)
@@ -2345,20 +2289,11 @@ class Project < ApplicationRecord
   end
 
   def public_pages?
-    !private_pages?
+    !!project_feature&.public_pages?
   end
 
   def private_pages?
-    return false unless Gitlab.config.pages.access_control
-
-    pages_access_control_forced_by_ancestor? ||
-      !!project_feature&.private_pages?
-  end
-
-  def pages_access_control_forced_by_ancestor?
-    return true if ::Gitlab::Pages.access_control_is_forced?
-
-    namespace.pages_access_control_forced_by_self_or_ancestor?
+    !!project_feature&.private_pages?
   end
 
   def operations_enabled?
@@ -2885,10 +2820,6 @@ class Project < ApplicationRecord
     self.storage_version && self.storage_version >= HASHED_STORAGE_FEATURES[feature]
   end
 
-  def archived
-    super && !marked_for_deletion?
-  end
-
   def renamed?
     persisted? && path_changed?
   end
@@ -3025,6 +2956,7 @@ class Project < ApplicationRecord
     return {} unless !forked? && git_objects_poolable?
 
     {
+      repository_storage: repository_storage,
       pool_repository: pool_repository || create_new_pool_repository
     }
   end
@@ -3272,10 +3204,10 @@ class Project < ApplicationRecord
     ci_cd_settings.restrict_user_defined_variables?
   end
 
-  def override_pipeline_variables_allowed?(access_level, user)
+  def override_pipeline_variables_allowed?(access_level)
     return false unless ci_cd_settings
 
-    ci_cd_settings.override_pipeline_variables_allowed?(access_level, user)
+    ci_cd_settings.override_pipeline_variables_allowed?(access_level)
   end
 
   def ci_push_repository_for_job_token_allowed?
@@ -3361,14 +3293,14 @@ class Project < ApplicationRecord
       end
   end
 
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :self_deletion_in_progress?
-  def self_deletion_in_progress?
-    pending_delete?
+  def pending_delete_or_hidden?
+    pending_delete? || hidden?
   end
 
-  def self_deletion_in_progress_or_hidden?
-    self_deletion_in_progress? || hidden?
+  def created_and_owned_by_banned_user?
+    return false unless creator
+
+    creator.banned? && team.max_member_access(creator.id) == Gitlab::Access::OWNER
   end
 
   def work_items_feature_flag_enabled?
@@ -3383,17 +3315,9 @@ class Project < ApplicationRecord
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
   end
 
-  def work_item_epic_milestones_feature_flag_enabled?
-    group&.work_item_epic_milestones_feature_flag_enabled? || Feature.enabled?(:work_item_epic_milestones, type: :beta)
-  end
-
   def work_item_status_feature_available?
     (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
       licensed_feature_available?(:work_item_status)
-  end
-
-  def work_item_status_transitions_enabled?
-    group&.work_item_status_transitions_enabled? || Feature.enabled?(:work_item_status_transitions, type: :wip)
   end
 
   def glql_integration_feature_flag_enabled?
@@ -3546,7 +3470,7 @@ class Project < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { project_id: id }
+    { namespace_id: namespace_id }
   end
 
   def pages_url_builder(options = nil)
@@ -3554,23 +3478,6 @@ class Project < ApplicationRecord
       Gitlab::Pages::UrlBuilder.new(self, options)
     end
   end
-
-  def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
-    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
-      container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
-    end
-  end
-
-  def has_container_registry_immutable_tag_rules?
-    strong_memoize_with(:has_container_registry_immutable_tag_rules) do
-      container_registry_protection_tag_rules.immutable.exists?
-    end
-  end
-
-  def job_token_policies_enabled?
-    namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
-  end
-  strong_memoize_attr :job_token_policies_enabled?
 
   private
 
@@ -3810,7 +3717,7 @@ class Project < ApplicationRecord
   end
 
   def sync_project_namespace?
-    (changes.keys & Namespaces::ProjectNamespace::SYNCED_ATTRIBUTES).any? && project_namespace.present?
+    (changes.keys & %w[name path namespace_id namespace visibility_level shared_runners_enabled]).any? && project_namespace.present?
   end
 
   def reload_project_namespace_details
@@ -3880,12 +3787,6 @@ class Project < ApplicationRecord
     run_after_commit do
       ::Ci::Catalog::Resources::SyncEvent.enqueue_worker
     end
-  end
-
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :all_scheduled_for_deletion_in_hierarchy_chain
-  def all_scheduled_for_deletion_in_hierarchy_chain
-    ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

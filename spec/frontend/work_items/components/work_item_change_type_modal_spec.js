@@ -2,7 +2,7 @@ import { GlModal, GlFormSelect } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -13,16 +13,15 @@ import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_ite
 import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.mutation.graphql';
 import getWorkItemDesignListQuery from '~/work_items/components/design_management/graphql/design_collection.query.graphql';
 import {
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_VALUE_TASK,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
+  WORK_ITEM_TYPE_ENUM_EPIC,
 } from '~/work_items/constants';
 
 import {
   convertWorkItemMutationResponse,
   workItemChangeTypeWidgets,
   workItemQueryResponse,
-  workItemWithEpicParentQueryResponse,
 } from '../mock_data';
 import { designCollectionResponse, mockDesign } from './design_management/mock_data';
 
@@ -33,20 +32,16 @@ describe('WorkItemChangeTypeModal component', () => {
 
   const typesQuerySuccessHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
   const issueTypeId = namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    (type) => type.name === WORK_ITEM_TYPE_NAME_ISSUE,
+    (type) => type.name === WORK_ITEM_TYPE_VALUE_ISSUE,
   ).id;
   const taskTypeId = namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    (type) => type.name === WORK_ITEM_TYPE_NAME_TASK,
+    (type) => type.name === WORK_ITEM_TYPE_VALUE_TASK,
   ).id;
-  const epicTypeId = namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-    (item) => item.name === WORK_ITEM_TYPE_NAME_EPIC,
-  ).id;
-
   namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes
-    .find((item) => item.name === WORK_ITEM_TYPE_NAME_TASK)
+    .find((item) => item.name === WORK_ITEM_TYPE_VALUE_TASK)
     .widgetDefinitions.splice(
       namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes
-        .find((item) => item.name === WORK_ITEM_TYPE_NAME_TASK)
+        .find((item) => item.name === WORK_ITEM_TYPE_VALUE_TASK)
         .widgetDefinitions.findIndex((item) => item.type === 'CRM_CONTACTS'),
       1,
     );
@@ -73,13 +68,12 @@ describe('WorkItemChangeTypeModal component', () => {
   const createComponent = ({
     hasParent = false,
     hasChildren = false,
-    workItemEpicMilestones = false,
+    workItemsAlpha = false,
     widgets = [],
-    workItemType = WORK_ITEM_TYPE_NAME_TASK,
+    workItemType = WORK_ITEM_TYPE_VALUE_TASK,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     designQueryHandler = noDesignQueryHandler,
-    allowedConversionTypesEE = [],
-    hasSubepicsFeature = true,
+    allowedWorkItemTypesEE = [],
   } = {}) => {
     wrapper = mountExtended(WorkItemChangeTypeModal, {
       apolloProvider: createMockApollo([
@@ -95,14 +89,13 @@ describe('WorkItemChangeTypeModal component', () => {
         hasChildren,
         widgets,
         workItemType,
-        allowedChildTypes: [{ name: WORK_ITEM_TYPE_NAME_TASK }],
-        allowedConversionTypesEE,
+        allowedChildTypes: [{ name: WORK_ITEM_TYPE_VALUE_TASK }],
+        allowedWorkItemTypesEE,
       },
       provide: {
         glFeatures: {
-          workItemEpicMilestones,
+          workItemsAlpha,
         },
-        hasSubepicsFeature,
       },
       stubs: {
         GlModal: stubComponent(GlModal, {
@@ -144,38 +137,24 @@ describe('WorkItemChangeTypeModal component', () => {
     expect(findGlFormSelect().findAll('option')).toHaveLength(2);
   });
 
-  describe('work item type change tests', () => {
-    it.each`
-      scenario                                    | widgets                                                      | hasSubepicsFeature | btnDisabled | parentType
-      ${'epic parent with subepics enabled'}      | ${workItemWithEpicParentQueryResponse.data.workItem.widgets} | ${true}            | ${false}    | ${''}
-      ${'epic parent with subepics disabled'}     | ${workItemWithEpicParentQueryResponse.data.workItem.widgets} | ${false}           | ${true}     | ${'epic'}
-      ${'non-epic parent with subepics enabled'}  | ${workItemQueryResponse.data.workItem.widgets}               | ${true}            | ${true}     | ${'issue'}
-      ${'non-epic parent with subepics disabled'} | ${workItemQueryResponse.data.workItem.widgets}               | ${false}           | ${true}     | ${'issue'}
-    `('$scenario', async ({ widgets, hasSubepicsFeature, btnDisabled, parentType }) => {
-      createComponent({
-        hasParent: true,
-        widgets,
-        hasSubepicsFeature,
-      });
+  it('does not allow to change type and disables `Change type` button when the work item has a parent', async () => {
+    createComponent({ hasParent: true, widgets: workItemQueryResponse.data.workItem.widgets });
 
-      await waitForPromises();
+    await waitForPromises();
 
-      findGlFormSelect().vm.$emit('change', issueTypeId);
+    findGlFormSelect().vm.$emit('change', issueTypeId);
 
-      await nextTick();
+    await nextTick();
 
-      const hasWarning = parentType !== '';
-      expect(findWarningAlert().exists()).toBe(hasWarning);
-      if (hasWarning) {
-        const warningText = `Parent item type ${parentType} is not supported on issue. Remove the parent item to change type.`;
-        expect(findWarningAlert().text()).toBe(warningText);
-      }
-      expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(btnDisabled);
-    });
+    expect(findWarningAlert().text()).toBe(
+      'Parent item type issue is not supported on issue. Remove the parent item to change type.',
+    );
+
+    expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(true);
   });
 
   it('does not allow to change type and disables `Change type` button when the work item has child items', async () => {
-    createComponent({ workItemType: WORK_ITEM_TYPE_NAME_ISSUE, hasChildren: true });
+    createComponent({ workItemType: WORK_ITEM_TYPE_VALUE_ISSUE, hasChildren: true });
 
     await waitForPromises();
 
@@ -192,7 +171,7 @@ describe('WorkItemChangeTypeModal component', () => {
   describe('when widget data has difference', () => {
     it('shows warning message in case of designs', async () => {
       createComponent({
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
         designQueryHandler: oneDesignQueryHandler,
       });
 
@@ -208,7 +187,7 @@ describe('WorkItemChangeTypeModal component', () => {
 
     it('shows warning message in case of Contacts widget', async () => {
       createComponent({
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
         widgets: [workItemChangeTypeWidgets.CRM_CONTACTS],
       });
 
@@ -223,22 +202,22 @@ describe('WorkItemChangeTypeModal component', () => {
     });
 
     it('shows no value present message if value of the widget is not present on conversion', async () => {
-      const allowedConversionTypesEE = [
+      const allowedWorkItemTypesEE = [
         {
-          id: epicTypeId,
-          name: WORK_ITEM_TYPE_NAME_EPIC,
+          text: 'Epic (Promote to group)',
+          value: WORK_ITEM_TYPE_ENUM_EPIC,
         },
       ];
       createComponent({
-        workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
         widgets: [workItemChangeTypeWidgets.MILESTONE],
-        workItemEpicMilestones: true,
-        allowedConversionTypesEE,
+        workItemsAlpha: true,
+        allowedWorkItemTypesEE,
       });
 
       await waitForPromises();
 
-      findGlFormSelect().vm.$emit('change', epicTypeId);
+      findGlFormSelect().vm.$emit('change', WORK_ITEM_TYPE_ENUM_EPIC);
 
       await nextTick();
 
