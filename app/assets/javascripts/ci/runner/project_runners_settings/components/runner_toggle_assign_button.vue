@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlButton } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { captureException } from '../../sentry_utils';
 import runnerAssignToProjectMutation from '../../graphql/list/runner_assign_to_project.mutation.graphql';
@@ -10,9 +10,6 @@ export default {
   name: 'RunnerToggleAssignButton',
   components: {
     GlButton,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   props: {
     projectFullPath: {
@@ -41,10 +38,7 @@ export default {
       }
       return runnerUnassignFromProjectMutation;
     },
-    icon() {
-      return this.assigns ? 'link' : 'unlink';
-    },
-    tooltip() {
+    text() {
       return this.assigns ? s__('Runner|Assign to project') : s__('Runner|Unassign from project');
     },
     doneMessage() {
@@ -92,5 +86,7 @@ export default {
 };
 </script>
 <template>
-  <gl-button v-gl-tooltip="tooltip" size="small" :icon="icon" :loading="loading" @click="onClick" />
+  <gl-button size="small" :loading="loading" @click="onClick">
+    {{ text }}
+  </gl-button>
 </template>

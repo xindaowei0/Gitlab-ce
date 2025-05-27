@@ -142,35 +142,6 @@ Do not add an `H1` heading in Markdown, as there can be only one per page.
 - If you use code in topic titles, ensure the code is in backticks.
 - Do not use bold text in topic titles.
 
-### Description lists in Markdown
-
-To define terms, use [description lists](../../../user/markdown.md#description-lists).
-
-```markdown
-Term 1
-: Definition of Term 1
-
-Term 2
-: Definition of Term 2
-```
-
-These lists render like this:
-
-Term 1
-: Definition of Term 1
-
-Term 2
-: Definition of Term 2
-
-You can also use description lists to differentiate between options.
-For example:
-
-On GitLab Self-Managed
-: This feature works this way.
-
-On GitLab.com
-: This feature works this way.
-
 ### Shortcodes
 
 [Shortcodes](https://gohugo.io/content-management/shortcodes/) are snippets of template code that we can include in our Markdown content to display non-standard elements on a page, such as alert boxes or tabs.
@@ -498,9 +469,10 @@ Select **Grant admin consent for `<application_name>`**.
 
 ### Quotation marks
 
-Follow [the Microsoft guidance for quotation marks](https://learn.microsoft.com/en-us/style-guide/punctuation/quotation-marks).
+Only use quotation marks when quoting direct text, and use double quotes (`"`).
+For guidance about writing UI elements and in-line code, see [Text formatting](#text-formatting).
 
-Try to avoid quotation marks for user input and instead, use backticks.
+Do not put punctuation inside quotation marks, unless it is part of the quoted text.
 
 ## Text formatting
 
