@@ -1,0 +1,9 @@
+%p
+  The owner of the pipeline schedule
+  = link_to @schedule.description, project_pipeline_schedule_url(@schedule.project, @schedule)
+  is no longer available.
+%p
+  Without an owner, this schedule will fail to run. As an owner or maintainer of this project,
+  you can take ownership to ensure the pipeline runs as expected.
+%p
+  = link_to "Learn how to take ownership.", help_page_url('ci/pipelines/schedules.md', anchor: 'take-ownership')

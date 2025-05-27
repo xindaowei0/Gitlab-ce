@@ -1,0 +1,6 @@
+The owner of the pipeline schedule "<%= @schedule.description %>" is no longer available.
+Without an owner, this schedule will fail to run. As an owner or maintainer of this project, you can take ownership to ensure the pipeline runs as expected.
+
+View pipeline schedule: <%= project_pipeline_schedule_url(@schedule.project, @schedule) %>
+Learn how to take ownership: <%= help_page_url('ci/pipelines/schedules.md', anchor: 'take-ownership') %>
+
