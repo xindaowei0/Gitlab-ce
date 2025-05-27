@@ -135,11 +135,7 @@ module API
       end
 
       def immediately_mergeable?(auto_merge, merge_request)
-        if auto_merge
-          merge_request.diff_head_pipeline_success?
-        else
-          merge_request.mergeable_state?
-        end
+        merge_request.mergeable?
       end
 
       def serializer_options_for(merge_requests)
