@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'parallel'
+require 'timeout'
 require_relative 'gitaly_setup'
 require_relative '../../../lib/gitlab/setup_helper'
 
@@ -186,9 +187,20 @@ module TestEnv
     return if gdk_path.empty?
 
     Bundler.with_unbundled_env do
-      success = system(gdk_path, 'send-telemetry', 'rspec_setup_duration', duration.to_s)
-      warn "Failed to send RSpec setup time via telemetry command." unless success
+      begin
+        gitlab_sha = IO.popen(%w[git rev-parse HEAD], chdir: Rails.root) { |p| p.read.strip }
+      rescue StandardError => e
+        warn "Failed to get GitLab SHA: #{e.message}"
+        gitlab_sha = 'unknown'
+      end
+
+      Timeout.timeout(2) do
+        success = system(gdk_path, 'send-telemetry', 'rspec_setup_duration', duration.to_s, "--extra=gitlab_sha:#{gitlab_sha}")
+        warn "Failed to send RSpec setup time via telemetry command." unless success
+      end
     end
+  rescue Timeout::Error
+    warn "Sending telemetry timed out."
   rescue StandardError => e
     warn "Failed to send telemetry: #{e.message}"
   end
