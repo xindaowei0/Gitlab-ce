@@ -25,7 +25,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   after_action :verify_known_sign_in
 
   protect_from_forgery except: [:failure] + AuthHelper.saml_providers, with: :exception, prepend: true
-  before_action :log_saml_response, only: [:saml]
+  before_action :log_saml_response, only: AuthHelper.saml_providers
 
   feature_category :system_access
 
