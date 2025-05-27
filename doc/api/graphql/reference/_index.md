@@ -8105,6 +8105,27 @@ Input type: `MergeRequestDestroyRequestedChangesInput`
 | <a id="mutationmergerequestdestroyrequestedchangeserrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationmergerequestdestroyrequestedchangesmergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Merge request after mutation. |
 
+### `Mutation.mergeRequestQuickAction`
+
+Input type: `MergeRequestQuickActionInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationmergerequestquickactionaction"></a>`action` | [`String!`](#string) | Quick action to execute. |
+| <a id="mutationmergerequestquickactionclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationmergerequestquickactioniid"></a>`iid` | [`String!`](#string) | Internal ID of the merge request. |
+| <a id="mutationmergerequestquickactionprojectpath"></a>`projectPath` | [`ID!`](#id) | Full path of the project. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationmergerequestquickactionclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationmergerequestquickactionerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during action execution. |
+| <a id="mutationmergerequestquickactionmergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Updated merge request after action execution. |
+
 ### `Mutation.mergeRequestReviewerRereview`
 
 Input type: `MergeRequestReviewerRereviewInput`

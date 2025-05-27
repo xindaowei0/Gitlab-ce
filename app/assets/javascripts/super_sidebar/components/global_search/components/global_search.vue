@@ -5,6 +5,7 @@ import { mapState, mapActions, mapGetters } from 'vuex';
 import { debounce, clamp } from 'lodash';
 import { InternalEvents } from '~/tracking';
 import { Mousetrap, addStopCallback } from '~/lib/mousetrap';
+import { keysFor, OPEN_COMMAND_PALETTE } from '~/behaviors/shortcuts/keybindings';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__, sprintf } from '~/locale';
@@ -105,6 +106,7 @@ export default {
       commandPaletteDropdownOpen: false,
       focusIndex: -1,
       childListItems: [],
+      globalKeydownHandler: null,
     };
   },
   computed: {
@@ -168,9 +170,48 @@ export default {
   },
   created() {
     addStopCallback(this.allowMousetrapBindingOnSearchInput);
+
+    // Global keydown listener for Cmd+K to open command palette
+    this.globalKeydownHandler = (e) => {
+      // Check for Cmd+K (Mac) or Ctrl+K (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k' && !e.shiftKey && !e.altKey) {
+        // Don't trigger if user is typing in an input field
+        if (
+          e.target.tagName === 'INPUT' ||
+          e.target.tagName === 'TEXTAREA' ||
+          e.target.contentEditable === 'true'
+        ) {
+          return;
+        }
+
+        // Prevent default browser behavior
+        e.preventDefault();
+        e.stopPropagation();
+
+        // Open command palette in command mode
+        if (this.$refs && this.$refs.modal) {
+          this.$refs.modal.show();
+
+          // Set command mode after modal is displayed
+          this.$nextTick(() => {
+            this.setCommand(COMMAND_HANDLE);
+            this.setSearch(COMMAND_HANDLE);
+            this.focusSearchInput();
+          });
+        }
+      }
+    };
+
+    document.addEventListener('keydown', this.globalKeydownHandler, true);
+  },
+  beforeDestroy() {
+    if (this.globalKeydownHandler) {
+      document.removeEventListener('keydown', this.globalKeydownHandler, true);
+    }
   },
   methods: {
     ...mapActions(['setSearch', 'setCommand', 'fetchAutocompleteOptions', 'clearAutocomplete']),
+
     getAutocompleteOptions: debounce(function debouncedSearch(searchTerm) {
       if (this.isCommandMode) {
         return;

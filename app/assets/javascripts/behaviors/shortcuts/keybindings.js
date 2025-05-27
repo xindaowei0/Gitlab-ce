@@ -78,6 +78,12 @@ export const START_SEARCH = {
   defaultKeys: ['s', '/'],
 };
 
+export const OPEN_COMMAND_PALETTE = {
+  id: 'globalShortcuts.openCommandPalette',
+  description: __('Open command palette'),
+  defaultKeys: ['mod+k'],
+};
+
 export const FOCUS_FILTER_BAR = {
   id: 'globalShortcuts.focusFilterBar',
   description: __('Focus filter bar'),
@@ -602,6 +608,7 @@ const GLOBAL_SHORTCUTS_GROUP = {
     GO_TO_MILESTONE_LIST,
     GO_TO_YOUR_SNIPPETS,
     START_SEARCH,
+    OPEN_COMMAND_PALETTE,
     FOCUS_FILTER_BAR,
     GO_TO_YOUR_ISSUES,
     GO_TO_YOUR_MERGE_REQUESTS,

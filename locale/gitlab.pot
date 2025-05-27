@@ -42757,6 +42757,9 @@ msgstr ""
 msgid "Open color picker"
 msgstr ""
 
+msgid "Open command palette"
+msgstr ""
+
 msgid "Open errors"
 msgstr ""
 

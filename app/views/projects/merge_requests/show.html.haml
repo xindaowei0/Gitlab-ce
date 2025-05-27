@@ -1,3 +1,17 @@
 - add_page_specific_style 'page_bundles/merge_request'
+- add_to_breadcrumbs _("Merge requests"), project_merge_requests_path(@project)
+- breadcrumb_title @merge_request.to_reference
+- page_title "#{@merge_request.title} (#{@merge_request.to_reference})", _("Merge requests")
+- page_description @merge_request.description
 
-= render 'page'
+.merge-request-page{
+  data: {
+    can_approve: can?(current_user, :approve_merge_request, @merge_request),
+    can_update: can?(current_user, :update_merge_request, @merge_request),
+    can_merge: can?(current_user, :merge_merge_request, @merge_request),
+    merge_request_id: @merge_request.id,
+    merge_request_state: @merge_request.state
+  }
+}
+  = render 'page'
+  
