@@ -255,8 +255,6 @@
   - 1
 - - compliance_management_compliance_framework_project_requirement_statuses_export_mailer
   - 1
-- - compliance_management_compliance_framework_projects_compliance_enqueue
-  - 1
 - - compliance_management_framework_export_mailer
   - 1
 - - compliance_management_merge_requests_compliance_violations
@@ -877,8 +875,6 @@
   - 1
 - - secrets_management_provision_project_secrets_manager
   - 1
-- - security_analyzer_namespace_statuses_adjustment
-  - 1
 - - security_analyzers_status_process_archived_events
   - 1
 - - security_configuration_set_group_secret_push_protection
@@ -1020,8 +1016,6 @@
 - - vulnerabilities_namespace_historical_statistics_update_traversal_ids
   - 1
 - - vulnerabilities_namespace_statistics_adjustment
-  - 1
-- - vulnerabilities_namespace_statistics_process_group_delete_events
   - 1
 - - vulnerabilities_namespace_statistics_process_group_transfer_events
   - 1

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Security::CiConfiguration::ContainerScanningBuildAction, feature_category: :software_composition_analysis do
+RSpec.describe Security::CiConfiguration::ContainerScanningBuildAction do
   subject(:result) { described_class.new(auto_devops_enabled, gitlab_ci_content).generate }
 
   let(:params) { {} }
@@ -137,8 +137,6 @@ RSpec.describe Security::CiConfiguration::ContainerScanningBuildAction, feature_
           #     DOCKER_IMAGE: ...
           #     DOCKER_USER: ...
           #     DOCKER_PASSWORD: ...
-          stages:
-          - test
           include:
           - template: Jobs/Container-Scanning.gitlab-ci.yml
         CI_YML

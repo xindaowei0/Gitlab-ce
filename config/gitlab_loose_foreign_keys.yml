@@ -498,7 +498,6 @@ p_ci_pipelines:
   - table: ci_triggers
     column: trigger_id
     on_delete: async_delete
-    delete_limit: 50
 p_ci_runner_machine_builds:
   - table: ci_runner_machines
     column: runner_machine_id
@@ -514,10 +513,6 @@ p_ci_workloads:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_knowledge_graph_replicas:
-  - table: p_knowledge_graph_enabled_namespaces
-    column: knowledge_graph_enabled_namespace_id
-    on_delete: async_nullify
 packages_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id

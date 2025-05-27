@@ -48,7 +48,7 @@ module Banzai
 
       private
 
-      # cmark-gfm's FULL_INFO_STRING render option works with the space delimiter.
+      # the `full_info_string` render option works with the space delimiter.
       # Which means the language specified on a code block is parsed with spaces. Anything
       # after the first space is placed in the `data-meta` attribute.
       # However GitLab recognizes `:` as an additional delimiter on the lang attribute.
