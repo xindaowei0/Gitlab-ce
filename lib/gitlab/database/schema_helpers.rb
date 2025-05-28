@@ -43,7 +43,7 @@ module Gitlab
       end
 
       def trigger_exists?(table_name, name, schema = nil)
-        result = connection.select_value(<<~SQL.squish)
+        query = <<~SQL.squish
           SELECT true
           FROM pg_catalog.pg_trigger trgr
             INNER JOIN pg_catalog.pg_class rel
@@ -55,7 +55,11 @@ module Gitlab
             AND trgr.tgname = #{connection.quote(name)}
         SQL
 
-        !!result
+        if view_exists?(:postgres_triggers)
+          Gitlab::Database::PostgresTrigger.exists?(table_name: table_name, trigger_name: name)
+        else
+          !!connection.select_value(query)
+        end
       end
 
       def drop_function(name, if_exists: true)
@@ -157,7 +161,11 @@ module Gitlab
             AND tr.tgrelid = '#{schema_qualified_table}'::regclass
         SQL
 
-        select_all(triggers_query).to_a
+        if view_exists?(:postgres_triggers)
+          Gitlab::Database::PostgresTrigger.by_table_name(table_name)
+        else
+          select_all(triggers_query).to_a
+        end
       end
     end
   end

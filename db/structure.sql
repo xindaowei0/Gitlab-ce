@@ -20684,6 +20684,19 @@ CREATE VIEW postgres_table_sizes AS
   WHERE (pg_total_relation_size((((quote_ident((schemaname)::text) || '.'::text) || quote_ident((relname)::text)))::regclass) IS NOT NULL)
   ORDER BY (pg_total_relation_size((((quote_ident((schemaname)::text) || '.'::text) || quote_ident((relname)::text)))::regclass)) DESC;
 
+CREATE VIEW postgres_triggers AS
+ SELECT concat(nsp.nspname, '.', rel.relname, '.', trgr.tgname) AS identifier,
+    trgr.tgname AS trigger_name,
+    rel.relname AS table_name,
+    nsp.nspname AS schema_name,
+    proc.proname AS function_name
+   FROM (((pg_trigger trgr
+     JOIN pg_class rel ON ((trgr.tgrelid = rel.oid)))
+     JOIN pg_namespace nsp ON ((nsp.oid = rel.relnamespace)))
+     LEFT JOIN pg_proc proc ON ((trgr.tgfoid = proc.oid)))
+  WHERE ((NOT trgr.tgisinternal) AND (nsp.nspname <> ALL (ARRAY['information_schema'::name, 'pg_catalog'::name, 'pg_toast'::name])))
+  ORDER BY rel.relname, trgr.tgname;
+
 CREATE TABLE programming_languages (
     id bigint NOT NULL,
     name character varying NOT NULL,
