@@ -149,7 +149,6 @@ class ApplicationSettingsAnalysis
       gitpod_enabled
       globally_allowed_ips
       gravatar_enabled
-      group_settings
       health_check_access_token
       help_page_documentation_base_url
       help_page_support_url
@@ -375,7 +374,7 @@ class ApplicationSettingsAnalysis
   DOC_API_SETTINGS_FILE_PATH = File.expand_path('../../doc/api/settings.md', __dir__)
   DOC_API_SETTINGS_TABLE_REGEX = Regexp.new(
     "## Available settings(?:.*?)(?:--\|\n)+?(?<rows>.+)" \
-      "### Dormant project settings", Regexp::MULTILINE
+      "### Inactive project settings", Regexp::MULTILINE
   )
 
   DOC_PAGE_HEADERS = [

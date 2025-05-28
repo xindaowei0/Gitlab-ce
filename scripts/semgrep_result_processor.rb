@@ -15,22 +15,9 @@ class SemgrepResultProcessor
   UNIQUE_COMMENT_RULES_IDS = %w[builds.sast-custom-rules.appsec-pings.glappsec_ci-job-token builds.sast-custom-rules.secure-coding-guidelines.ruby.glappsec_insecure-regex].freeze
   APPSEC_HANDLE = "@gitlab-com/gl-security/appsec"
 
-  LABEL_INSTRUCTION = 'Apply the ~"appsec-sast-ping::resolved" label after reviewing.'
-
-  MESSAGE_SCG_PING_APPSEC =
-    "#{APPSEC_HANDLE} please review this finding, which is a potential " \
-      'violation of [GitLab\'s secure coding guidelines]' \
-      '(https://docs.gitlab.com/development/secure_coding_guidelines/). ' \
-      "#{LABEL_INSTRUCTION}".freeze
-
-  MESSAGE_S1_PING_APPSEC =
-    "#{APPSEC_HANDLE} please review this finding. This MR potentially " \
-      'reintroduces code from a past S1 issue. ' \
-      "#{LABEL_INSTRUCTION}".freeze
-
-  MESSAGE_PING_APPSEC =
-    "#{APPSEC_HANDLE} please review this finding. " \
-      "#{LABEL_INSTRUCTION}".freeze
+  MESSAGE_SCG_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding, which is a potential violation of [GitLab's secure coding guidelines](https://docs.gitlab.com/development/secure_coding_guidelines/).".freeze
+  MESSAGE_S1_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding. This MR potentially reintroduces code from a past S1 issue.".freeze
+  MESSAGE_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding.".freeze
 
   MESSAGE_FOOTER = <<~FOOTER
 
@@ -178,10 +165,8 @@ class SemgrepResultProcessor
         http.request(request)
       end
 
-      if response.instance_of?(Net::HTTPCreated)
-        apply_label
-        next
-      end
+      # if response is not 201, exit with error
+      next if response.instance_of?(Net::HTTPCreated)
 
       puts "Failed to post inline comment with status code #{response.code}: #{response.body}. Posting normal comment instead."
       post_comment message_from_bot
@@ -203,23 +188,6 @@ class SemgrepResultProcessor
     labels.split(',').map(&:strip)
   end
   strong_memoize_attr :stripped_labels
-
-  def apply_label
-    uri = URI.parse("#{ENV['CI_API_V4_URL']}/projects/#{ENV['CI_MERGE_REQUEST_PROJECT_ID']}/merge_requests/#{ENV['CI_MERGE_REQUEST_IID']}")
-    request = Net::HTTP::Put.new(uri)
-    request["PRIVATE-TOKEN"] = ENV['CUSTOM_SAST_RULES_BOT_PAT']
-    request.set_form_data(
-      "add_labels" => "appsec-sast-ping::unresolved"
-    )
-
-    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https') do |http|
-      http.request(request)
-    end
-
-    return if response.instance_of?(Net::HTTPOK)
-
-    puts "Failed to apply labels with status code #{response.code}: #{response.body}"
-  end
 
   def get_existing_comments
     # Retrieve existing comments on the merge request

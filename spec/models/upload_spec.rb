@@ -86,11 +86,14 @@ RSpec.describe Upload do
     let_it_be(:project) { create(:project) }
 
     describe '.for_model_type_and_id' do
-      let(:snippet_uploads) { create_list(:upload, 2, :personal_snippet_upload) }
+      let(:avatar_uploads) { create_list(:upload, 2) }
+      let(:attachment_uploads) { create_list(:upload, 2, :attachment_upload) }
 
       it 'returns records matching the given model_type and ids' do
-        expect(described_class.for_model_type_and_id(Snippet, snippet_uploads.first.model_id))
-          .to contain_exactly(snippet_uploads.first)
+        model_ids = [avatar_uploads, attachment_uploads].map { |uploads| uploads.first.model_id }
+
+        expect(described_class.for_model_type_and_id(Note, model_ids))
+          .to contain_exactly(attachment_uploads.first)
       end
     end
 
@@ -333,28 +336,6 @@ RSpec.describe Upload do
         .with(project.id, [], ['uploads_size'])
 
       subject.destroy!
-    end
-  end
-
-  it_behaves_like 'object storable' do
-    let(:locally_stored) do
-      upload = create(:upload)
-
-      if upload.store == ObjectStorage::Store::REMOTE
-        upload.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-      end
-
-      upload
-    end
-
-    let(:remotely_stored) do
-      upload = create(:upload)
-
-      if upload.store == ObjectStorage::Store::LOCAL
-        upload.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
-      end
-
-      upload
     end
   end
 end

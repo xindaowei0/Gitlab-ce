@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Integrity check Rake task
 ---
@@ -426,8 +426,8 @@ To reset broken tokens:
 
 ## Troubleshooting
 
-The following are solutions to problems you might discover using the Rake tasks
-documented previously.
+The following are solutions to problems you might discover using the Rake tasks documented
+above.
 
 ### Dangling objects
 
@@ -540,7 +540,7 @@ W, [2022-11-28T13:14:09.296911 #10025]  WARN -- : Failed to transfer Ci::JobArti
 
 Attempting to [delete references to missing artifacts](check.md#delete-references-to-missing-artifacts) after you have disabled object storage, results in the following error:
 
-```plaintext
+```shell
 RuntimeError (Object Storage is not enabled for JobArtifactUploader)
 ```
 

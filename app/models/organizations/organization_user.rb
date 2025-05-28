@@ -14,7 +14,7 @@ module Organizations
 
     before_destroy :ensure_user_has_an_organization
 
-    enum :access_level, {
+    enum access_level: {
       # Until we develop more access_levels, we really don't know if the default access_level will be what we think of
       # as a guest. For now, we'll set to same value as guest, but call it default to denote the current ambivalence.
       default: Gitlab::Access::GUEST,
@@ -37,21 +37,6 @@ module Organizations
         },
         unique_by: [:organization_id, :user_id]
       )
-    end
-
-    def self.update_default_organization_record_for(user_id, user_is_admin:)
-      find_or_initialize_by(
-        user_id: user_id, organization_id: Organizations::Organization::DEFAULT_ORGANIZATION_ID
-      ).tap do |record|
-        record.access_level = default_organization_access_level(user_is_admin: user_is_admin)
-        record.save!
-      end
-    # Remove this exception after we remove the dependency on default organization
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/446293
-    rescue ActiveRecord::RecordInvalid => e
-      return if e.record.errors.any? { |error| error.attribute.in?(%i[organization user]) && error.type == :blank }
-
-      raise e
     end
 
     def self.default_organization_access_level(user_is_admin: false)

@@ -43,11 +43,6 @@ mapping:
       - 'spec/tooling/lib/tooling/find_tests_spec.rb'
       - 'spec/tooling/lib/tooling/predictive_tests_spec.rb'
 
-  # Trigger GLCI tooling specs when anything changes in the folder
-  - source: 'tooling/lib/tooling/glci/.+'
-    test:
-      - 'spec/tooling/lib/tooling/glci/**/*_spec.rb'
-
   # RuboCop related specs
   - source: 'rubocop/(?<rest>.+)\.rb'
     test: 'spec/rubocop/%{rest}_spec.rb'
@@ -190,7 +185,6 @@ mapping:
     test:
       - 'ee/spec/graphql/types/remote_development/namespace_cluster_agent_mapping_type_spec.rb'
       - 'ee/spec/requests/api/graphql/mutations/remote_development/namespace_cluster_agent_mapping_operations/create_spec.rb'
-      - 'ee/spec/requests/api/graphql/mutations/remote_development/namespace_cluster_agent_mapping_operations/delete_spec.rb'
 
   ## END Remote development GraphQL types
 

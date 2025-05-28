@@ -30,11 +30,11 @@ Label notes are not part of this API, but recorded as separate events in
 
 Not all discussion types are equally available in the API:
 
-- Note: A comment left on the _root_ of an issue, merge request, commit,
+- **Note**: A comment left on the _root_ of an issue, merge request, commit,
   or snippet.
-- Discussion: A collection, often called a _thread_, of `DiscussionNotes` in
+- **Discussion**: A collection, often called a _thread_, of `DiscussionNotes` in
   an issue, merge request, commit, or snippet.
-- DiscussionNote: An individual item in a discussion on an issue, merge request,
+- **DiscussionNote**: An individual item in a discussion on an issue, merge request,
   commit, or snippet. Items of type `DiscussionNote` are not returned as part of the Note API.
   Not available in the [Events API](events.md).
 
@@ -281,7 +281,7 @@ GET /projects/:id/snippets/:snippet_id/discussions
 | Attribute           | Type             | Required   | Description |
 | ------------------- | ---------------- | ---------- | ------------|
 | `id`                | integer/string   | yes        | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `snippet_id`        | integer          | yes        | The ID of a snippet. |
+| `snippet_id`        | integer          | yes        | The ID of an snippet. |
 
 ```json
 [
@@ -384,7 +384,7 @@ Parameters:
 | --------------- | -------------- | -------- | ----------- |
 | `discussion_id` | integer        | yes      | The ID of a discussion item. |
 | `id`            | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `snippet_id`    | integer        | yes      | The ID of a snippet. |
+| `snippet_id`    | integer        | yes      | The ID of an snippet. |
 
 ```shell
 curl --request POST \
@@ -407,7 +407,7 @@ Parameters:
 | --------------- | -------------- | -------- | ----------- |
 | `body`          | string         | yes      | The content of a discussion. |
 | `id`            | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `snippet_id`    | integer        | yes      | The ID of a snippet. |
+| `snippet_id`    | integer        | yes      | The ID of an snippet. |
 | `created_at`    | string         | no       | Date time string, ISO 8601 formatted, such as `2016-03-11T03:45:40Z`. Requires administrator or project/group owner rights. |
 
 ```shell
@@ -432,7 +432,7 @@ Parameters:
 | `discussion_id` | integer        | yes      | The ID of a thread. |
 | `id`            | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `note_id`       | integer        | yes      | The ID of a thread note. |
-| `snippet_id`    | integer        | yes      | The ID of a snippet. |
+| `snippet_id`    | integer        | yes      | The ID of an snippet. |
 | `created_at`    | string         | no       | Date time string, ISO 8601 formatted, such as `2016-03-11T03:45:40Z`. Requires administrator or project/group owner rights. |
 
 ```shell
@@ -457,7 +457,7 @@ Parameters:
 | `discussion_id` | integer        | yes      | The ID of a thread. |
 | `id`            | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `note_id`       | integer        | yes      | The ID of a thread note. |
-| `snippet_id`    | integer        | yes      | The ID of a snippet. |
+| `snippet_id`    | integer        | yes      | The ID of an snippet. |
 
 ```shell
 curl --request PUT \
@@ -480,7 +480,7 @@ Parameters:
 | `discussion_id` | integer        | yes      | The ID of a discussion. |
 | `id`            | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `note_id`       | integer        | yes      | The ID of a discussion note. |
-| `snippet_id`    | integer        | yes      | The ID of a snippet. |
+| `snippet_id`    | integer        | yes      | The ID of an snippet. |
 
 ```shell
 curl --request DELETE \
@@ -502,7 +502,7 @@ curl --request DELETE \
 The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
 and is planned for removal in v5 of the API.
 In GitLab 17.4 or later, if [the new look for epics](../user/group/epics/epic_work_items.md) is enabled, use the
-Work Items API instead. For more information, see the [guide how to migrate your existing APIs](graphql/epic_work_items_api_migration_guide.md).
+[Work Items API](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/) instead. For more information, see the [guide how to migrate your existing APIs](graphql/epic_work_items_api_migration_guide.md).
 This change is a breaking change.
 
 {{< /alert >}}
@@ -976,7 +976,7 @@ curl --request POST \
   changes in the file changed the line number. For the discussion about a fix, see
   [issue 32516](https://gitlab.com/gitlab-org/gitlab/-/issues/325161).
 - If you specify incorrect `base`, `head`, `start`, or `SHA` parameters, you might run
-  into the bug described in [issue #296829](https://gitlab.com/gitlab-org/gitlab/-/issues/296829).
+  into the bug described in [issue #296829)](https://gitlab.com/gitlab-org/gitlab/-/issues/296829).
 
 To create a new thread:
 
@@ -1375,14 +1375,15 @@ Parameters:
 | `position[position_type]` | string         | yes (if `position*` is supplied) | Type of the position reference. Allowed values: `text`, `image`, or `file`. `file` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423046) in GitLab 16.4. |
 | `created_at`              | string         | no                               | Date time string, ISO 8601 formatted, such as `2016-03-11T03:45:40Z`. Requires administrator or project/group owner rights. |
 | `position`                | hash           | no                               | Position when creating a diff note. |
-| `position[new_path]`      | string         | no                               | File path after change. |
-| `position[new_line]`      | integer        | no                               | Line number after change. |
-| `position[old_path]`      | string         | no                               | File path before change. |
-| `position[old_line]`      | integer        | no                               | Line number before change. |
-| `position[height]`        | integer        | no                               | For `image` diff notes, image height. |
-| `position[width]`         | integer        | no                               | For `image` diff notes, image width. |
-| `position[x]`             | integer        | no                               | For `image` diff notes, X coordinate. |
-| `position[y]`             | integer        | no                               | For `image` diff notes, Y coordinate. |
+
+| `position[new_path]`      | string         | no       | File path after change. |
+| `position[new_line]`      | integer        | no       | Line number after change. |
+| `position[old_path]`      | string         | no       | File path before change. |
+| `position[old_line]`      | integer        | no       | Line number before change. |
+| `position[height]`        | integer        | no       | For `image` diff notes, image height. |
+| `position[width]`         | integer        | no       | For `image` diff notes, image width. |
+| `position[x]`             | integer        | no       | For `image` diff notes, X coordinate. |
+| `position[y]`             | integer        | no       | For `image` diff notes, Y coordinate. |
 
 ```shell
 curl --request POST \

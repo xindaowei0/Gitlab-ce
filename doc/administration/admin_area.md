@@ -114,7 +114,6 @@ To administer all users from the **Admin** area's Users page:
    - User **access level**.
    - Whether **two-factor authentication** is enabled or disabled.
    - User **state**.
-   - Whether the user **type** is [placeholder](../user/project/import/_index.md#placeholder-users).
 
 1. Optional. In the user search field, enter text, then press <kbd>Enter</kbd>. This case-insensitive
    text search applies partial matching to name, username, and email.
@@ -149,12 +148,6 @@ By default, impersonation is enabled. GitLab can be configured to
 [disable impersonation](../api/rest/authentication.md#disable-impersonation).
 
 ### User identities
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
 
 {{< history >}}
 
@@ -416,7 +409,7 @@ This information is shown for each runner:
 
 | Attribute    | Description |
 |--------------|-------------|
-| Status       | The status of the runner. In [GitLab 15.1 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/22224), for the Ultimate tier, the upgrade status is available. |
+| Status       | The status of the runner. In [GitLab 15.1 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/22224), for the **Ultimate** tier, the upgrade status is available. |
 | Runner details | Information about the runner, including partial token and details about the computer the runner was registered from. |
 | Version      | GitLab Runner version. |
 | Jobs         | Total number of jobs run by the runner. |

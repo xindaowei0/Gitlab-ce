@@ -50,16 +50,13 @@ To maximize the chance of a successful and performant migration, you should:
   For more information, see [epic 9036](https://gitlab.com/groups/gitlab-org/-/epics/9036).
 - Migrate between versions that are as new as possible. Update the source and destination instances to as late a version
   as possible to take advantage of bug fixes and improvements added over time.
+- [Configure Sidekiq](../../project/import/_index.md#sidekiq-configuration) properly.
 
-If the source and destination instances are not the same version:
-
-- The destination instance must be a later version than the source instance.
-- The source instance must not be more than two [minor](../../../policy/maintenance.md#versioning)
-  versions earlier than the destination instance.
+We have successfully tested migrations between a source instance running GitLab 16.2 and a destination instance running
+GitLab 16.8.
 
 ### Configuration
 
-- Ensure [Sidekiq is properly configured](../../project/import/_index.md#sidekiq-configuration).
 - Both GitLab instances must have group migration by direct transfer
   [enabled in application settings](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer)
   by an instance administrator.
@@ -70,12 +67,10 @@ If the source and destination instances are not the same version:
     have the `api` scope.
   - For GitLab 15.0 and earlier source instances, the personal access token must
     have both the `api` and `read_repository` scopes.
-- You must have the required permissions on the source and destination instances. For:
-  - Most users, you need:
-    - The Owner role on the source group to migrate from.
-    - A role in the destination namespace that allows you to [create a subgroup](../subgroups/_index.md#create-a-subgroup) in that namespace.
-  - Administrators of both instances without the required roles, you can instead start the import by using
-    [the API](../../../api/bulk_imports.md#start-a-new-group-or-project-migration).
+- You must have the Owner role on the source group to migrate from.
+- You must have a role in the destination namespace that enables you to
+  [create a subgroup](../subgroups/_index.md#create-a-subgroup) in that
+  namespace.
 - To import project snippets, ensure snippets are
   [enabled in the source project](../../snippets.md#change-default-visibility-of-snippets).
 - To import items stored in object storage, you must either:
@@ -229,7 +224,7 @@ To view group import history:
 1. Sign in to GitLab.
 1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Import group**.
-1. In the upper-right corner, select **View import history**.
+1. In the upper-right corner, select **History**.
 1. If there are any errors for a particular import, select **Show errors** to see their details.
 
 ## Cancel a running migration

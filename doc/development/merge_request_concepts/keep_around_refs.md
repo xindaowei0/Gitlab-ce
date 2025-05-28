@@ -8,13 +8,13 @@ title: Keep-around ref usage guidelines
 ## What are keep-around refs
 
 Keep-around refs protect specific commits from the Git garbage collection process. While Git GC
-usually removes unreferenced commits (those not reachable through branches or tags), there are cases
+normally removes unreferenced commits (those not reachable through branches or tags), there are cases
 where preserving these orphaned commits is essential - such as maintaining commit comments and CI build
 history. By creating a keep-around ref, we ensure these commits remain in the repository even when
 they're no longer part of the active branch history.
 
 For more information about developing with Git references on Gitaly, see
-[Git references used by Gitaly](../gitaly.md#git-references-used-by-gitaly).
+[Git references used by Gitaly](../../development/gitaly.md#git-references-used-by-gitaly).
 
 ## Downsides of keep-around refs
 

@@ -14,16 +14,13 @@ import updatePackagesProtectionRuleMutation from '~/packages_and_registries/sett
 import { s__, __ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
+  MinimumAccessLevelOptions,
   GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
-  GRAPHQL_ACCESS_LEVEL_VALUE_NULL,
 } from '~/packages_and_registries/settings/project/constants';
 
 const PACKAGES_PROTECTION_RULES_SAVED_ERROR_MESSAGE = s__(
   'PackageRegistry|Something went wrong while saving the package protection rule.',
 );
-
-const GRAPHQL_ACCESS_LEVEL_VALUE_OWNER = 'OWNER';
-const GRAPHQL_ACCESS_LEVEL_VALUE_ADMIN = 'ADMIN';
 
 export default {
   components: {
@@ -56,12 +53,8 @@ export default {
       packageProtectionRuleFormData: {
         packageNamePattern: this.rule?.packageNamePattern ?? '',
         packageType: this.rule?.packageType ?? 'NPM',
-        minimumAccessLevelForPush: this.isExistingRule()
-          ? this.rule.minimumAccessLevelForPush ?? GRAPHQL_ACCESS_LEVEL_VALUE_NULL
-          : GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
-        minimumAccessLevelForDelete: this.isExistingRule()
-          ? this.rule.minimumAccessLevelForDelete ?? GRAPHQL_ACCESS_LEVEL_VALUE_NULL
-          : GRAPHQL_ACCESS_LEVEL_VALUE_OWNER,
+        minimumAccessLevelForPush:
+          this.rule?.minimumAccessLevelForPush ?? GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
       },
       updateInProgress: false,
       alertErrorMessage: '',
@@ -69,20 +62,18 @@ export default {
   },
   computed: {
     mutation() {
-      return this.isExistingRule()
+      return this.rule
         ? updatePackagesProtectionRuleMutation
         : createPackagesProtectionRuleMutation;
     },
     mutationKey() {
-      return this.isExistingRule()
-        ? 'updatePackagesProtectionRule'
-        : 'createPackagesProtectionRule';
+      return this.rule ? 'updatePackagesProtectionRule' : 'createPackagesProtectionRule';
     },
     showLoadingIcon() {
       return this.updateInProgress;
     },
     submitButtonText() {
-      return this.isExistingRule() ? __('Save changes') : s__('PackageRegistry|Add rule');
+      return this.rule ? __('Save changes') : s__('PackageRegistry|Add rule');
     },
     isEmptyPackageName() {
       return !this.packageProtectionRuleFormData.packageNamePattern;
@@ -97,75 +88,37 @@ export default {
       return {
         projectPath: this.projectPath,
         ...this.packageProtectionRuleFormData,
-        minimumAccessLevelForPush:
-          this.packageProtectionRuleFormData.minimumAccessLevelForPush || null,
-        minimumAccessLevelForDelete:
-          this.packageProtectionRuleFormData.minimumAccessLevelForDelete || null,
       };
     },
     updatePackagesProtectionRuleMutationInput() {
       return {
         id: this.rule?.id,
         ...this.packageProtectionRuleFormData,
-        minimumAccessLevelForPush:
-          this.packageProtectionRuleFormData.minimumAccessLevelForPush || null,
-        minimumAccessLevelForDelete:
-          this.packageProtectionRuleFormData.minimumAccessLevelForDelete || null,
       };
     },
     packageTypeOptions() {
       const packageTypeOptions = [
         { value: 'NPM', text: s__('PackageRegistry|Npm') },
         { value: 'PYPI', text: s__('PackageRegistry|PyPI') },
-        { value: 'MAVEN', text: s__('PackageRegistry|Maven') },
-        { value: 'CONAN', text: s__('PackageRegistry|Conan') },
       ];
 
-      if (this.glFeatures.packagesProtectedPackagesNuget) {
-        packageTypeOptions.push({ value: 'NUGET', text: s__('PackageRegistry|NuGet') });
+      if (this.glFeatures.packagesProtectedPackagesConan) {
+        packageTypeOptions.push({ value: 'CONAN', text: s__('PackageRegistry|Conan') });
       }
 
-      if (this.glFeatures.packagesProtectedPackagesHelm) {
-        packageTypeOptions.push({ value: 'HELM', text: s__('PackageRegistry|Helm') });
-      }
-
-      if (this.glFeatures.packagesProtectedPackagesGeneric) {
-        packageTypeOptions.push({ value: 'GENERIC', text: s__('PackageRegistry|Generic') });
+      if (this.glFeatures.packagesProtectedPackagesMaven) {
+        packageTypeOptions.push({ value: 'MAVEN', text: s__('PackageRegistry|Maven') });
       }
 
       return packageTypeOptions.sort((a, b) => a.text.localeCompare(b.text));
     },
-    minimumAccessLevelForPushOptions() {
-      return [
-        ...(this.glFeatures.packagesProtectedPackagesDelete
-          ? [{ value: GRAPHQL_ACCESS_LEVEL_VALUE_NULL, text: __('Developer (default)') }]
-          : []),
-        { value: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER, text: __('Maintainer') },
-        { value: GRAPHQL_ACCESS_LEVEL_VALUE_OWNER, text: __('Owner') },
-        { value: GRAPHQL_ACCESS_LEVEL_VALUE_ADMIN, text: s__('AdminUsers|Administrator') },
-      ];
-    },
-    minimumAccessLevelForDeleteOptions() {
-      return [
-        {
-          value: GRAPHQL_ACCESS_LEVEL_VALUE_NULL,
-          text: s__('PackageRegistry|Maintainer (default)'),
-        },
-        { value: GRAPHQL_ACCESS_LEVEL_VALUE_OWNER, text: __('Owner') },
-        { value: GRAPHQL_ACCESS_LEVEL_VALUE_ADMIN, text: s__('AdminUsers|Administrator') },
-      ];
-    },
   },
   methods: {
-    isExistingRule() {
-      return Boolean(this.rule);
-    },
     submit() {
       this.clearAlertErrorMessage();
 
       this.updateInProgress = true;
-
-      const input = this.isExistingRule()
+      const input = this.rule
         ? this.updatePackagesProtectionRuleMutationInput
         : this.createPackagesProtectionRuleMutationInput;
 
@@ -200,6 +153,7 @@ export default {
       this.$emit('cancel');
     },
   },
+  minimumAccessLevelForPushOptions: MinimumAccessLevelOptions,
 };
 </script>
 
@@ -223,7 +177,6 @@ export default {
         v-model.trim="packageProtectionRuleFormData.packageNamePattern"
         type="text"
         required
-        autofocus
         :disabled="isFieldDisabled"
       />
       <template #description>
@@ -261,22 +214,9 @@ export default {
       <gl-form-select
         id="input-minimum-access-level-for-push"
         v-model="packageProtectionRuleFormData.minimumAccessLevelForPush"
-        :options="minimumAccessLevelForPushOptions"
+        :options="$options.minimumAccessLevelForPushOptions"
         :disabled="isFieldDisabled"
-      />
-    </gl-form-group>
-
-    <gl-form-group
-      v-if="glFeatures.packagesProtectedPackagesDelete"
-      :label="s__('PackageRegistry|Minimum access level for delete')"
-      label-for="input-minimum-access-level-for-delete"
-      :disabled="isFieldDisabled"
-    >
-      <gl-form-select
-        id="input-minimum-access-level-for-delete"
-        v-model="packageProtectionRuleFormData.minimumAccessLevelForDelete"
-        :options="minimumAccessLevelForDeleteOptions"
-        :disabled="isFieldDisabled"
+        required
       />
     </gl-form-group>
 

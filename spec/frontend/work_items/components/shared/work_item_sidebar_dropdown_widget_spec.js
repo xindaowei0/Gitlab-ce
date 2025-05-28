@@ -32,7 +32,6 @@ describe('WorkItemSidebarDropdownWidget component', () => {
     clearSearchOnItemSelect = false,
     listItems = [],
     shortcut = undefined,
-    noResetButton = false,
   } = {}) => {
     wrapper = mountExtended(WorkItemSidebarDropdownWidget, {
       propsData: {
@@ -49,7 +48,6 @@ describe('WorkItemSidebarDropdownWidget component', () => {
         infiniteScrollLoading,
         clearSearchOnItemSelect,
         shortcut,
-        noResetButton,
       },
       slots,
     });
@@ -101,13 +99,6 @@ describe('WorkItemSidebarDropdownWidget component', () => {
 
       expect(wrapper.text()).toContain('None');
     });
-  });
-
-  it('does not render `Clear` button when props `noResetButton` is true', async () => {
-    createComponent({ noResetButton: true });
-    await nextTick();
-
-    expect(findWorkItemSidebarWidget().props('resetButtonLabel')).toBeUndefined();
   });
 
   describe('Dropdown', () => {
@@ -194,20 +185,26 @@ describe('WorkItemSidebarDropdownWidget component', () => {
 
   describe('watcher', () => {
     describe('when createdLabelId prop is updated', () => {
-      it('emits "updateValue" event on listbox hide', async () => {
-        createComponent({ isEditing: true, multiSelect: true });
+      it('appends itself to the selected items list', async () => {
+        createComponent({
+          isEditing: true,
+          itemValue: ['gid://gitlab/Label/11', 'gid://gitlab/Label/22'],
+          multiSelect: true,
+        });
         await nextTick();
 
-        findCollapsibleListbox().vm.$emit('hidden');
-        await nextTick();
+        expect(findCollapsibleListbox().props('selected')).toEqual([
+          'gid://gitlab/Label/11',
+          'gid://gitlab/Label/22',
+        ]);
 
-        expect(wrapper.emitted('updateValue')).toBeUndefined();
-
-        findEditButton().vm.$emit('click');
         await wrapper.setProps({ createdLabelId: 'gid://gitlab/Label/33' });
-        findCollapsibleListbox().vm.$emit('hidden');
 
-        expect(wrapper.emitted('updateValue')).toBeDefined();
+        expect(findCollapsibleListbox().props('selected')).toEqual([
+          'gid://gitlab/Label/11',
+          'gid://gitlab/Label/22',
+          'gid://gitlab/Label/33',
+        ]);
       });
     });
   });

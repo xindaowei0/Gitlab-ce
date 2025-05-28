@@ -22,22 +22,19 @@ module Environments
 
     # rubocop: disable Performance/ActiveRecordSubtransactionMethods
     def to_resource(job)
-      environment = job.project.environments
-                       .safe_find_or_create_by(name: job.expanded_environment_name) do |environment|
+      job.project.environments.safe_find_or_create_by(name: job.expanded_environment_name) do |environment|
         # Initialize the attributes at creation
         environment.auto_stop_in = expanded_auto_stop_in(job)
         environment.tier = job.environment_tier_from_options
         environment.merge_request = job.pipeline.merge_request
-      end
 
-      if environment.cluster_agent.nil?
-        authorization = matching_authorization(job)
-        if authorization && authorization.agent.resource_management_enabled?
-          environment.update(cluster_agent: authorization.agent)
+        if resource_management_feature_enabled?(job)
+          authorization = matching_authorization(job)
+          if authorization && authorization.agent.resource_management_enabled?
+            environment.cluster_agent = authorization.agent
+          end
         end
       end
-
-      environment
     end
     # rubocop: enable Performance/ActiveRecordSubtransactionMethods
 
@@ -75,6 +72,10 @@ module Environments
       return unless cluster_agent_path(job)
 
       ExpandVariables.expand(cluster_agent_path(job), -> { job.simple_variables.sort_and_expand_all })
+    end
+
+    def resource_management_feature_enabled?(job)
+      ::Feature.enabled?(:gitlab_managed_cluster_resources, job.project)
     end
   end
 end

@@ -2,7 +2,6 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: no
 title: Incoming email
 ---
 
@@ -226,7 +225,8 @@ Reply by email should now be working.
 
    {{< alert type="note" >}}
 
-   This step is necessary to avoid thread deadlocks and to support the latest MailRoom features.
+   This step is necessary to avoid thread deadlocks and to support the latest MailRoom features. See
+   [this explanation](../development/emails.md#mailroom-gem-updates) for more details.
 
    {{< /alert >}}
 

@@ -36,9 +36,9 @@ GET /projects/:id/jobs
 ```
 
 | Attribute | Type                           | Required | Description |
-| --------- | ------------------------------ | -------- | ----------- |
+|-----------|--------------------------------|----------|-------------|
 | `id`      | integer/string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `scope`   | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of [job status values](#job-status-values). All jobs are returned if `scope` is not provided. |
+| `scope`   | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of the following: `created`, `pending`, `running`, `failed`, `success`, `canceled`, `skipped`, `waiting_for_resource`, or `manual`. All jobs are returned if `scope` is not provided. |
 
 ```shell
 curl --globoff \
@@ -62,7 +62,6 @@ Example of response:
     },
     "coverage": null,
     "archived": false,
-    "source": "push",
     "allow_failure": false,
     "created_at": "2015-12-24T15:51:21.802Z",
     "started_at": "2015-12-24T17:54:27.722Z",
@@ -156,7 +155,6 @@ Example of response:
     },
     "coverage": null,
     "archived": false,
-    "source": "push",
     "allow_failure": false,
     "created_at": "2015-12-24T15:51:21.727Z",
     "started_at": "2015-12-24T17:54:24.729Z",
@@ -210,23 +208,6 @@ Example of response:
 ]
 ```
 
-### Job status values
-
-The `status` field in job responses and the `scope` parameter for filtering jobs use the following values:
-
-- `canceled`: Job was manually canceled or automatically aborted.
-- `canceling`: Job is being canceled but `after_script` is running.
-- `created`: Job has been created but not yet processed.
-- `failed`: Job execution failed.
-- `manual`: Job requires manual action to start.
-- `pending`: Job is in the queue waiting for a runner.
-- `preparing`: Runner is preparing the execution environment.
-- `running`: Job is executing on a runner.
-- `scheduled`: Job has been scheduled but execution hasn't started.
-- `skipped`: Job was skipped due to conditions or dependencies.
-- `success`: Job completed successfully.
-- `waiting_for_resource`: Job is waiting for resources to become available.
-
 ## List pipeline jobs
 
 Get a list of jobs for a pipeline.
@@ -244,11 +225,11 @@ GET /projects/:id/pipelines/:pipeline_id/jobs
 ```
 
 | Attribute         | Type                           | Required | Description |
-| ----------------- | ------------------------------ | -------- | ----------- |
+|-------------------|--------------------------------|----------|-------------|
 | `id`              | integer/string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `pipeline_id`     | integer                        | Yes      | ID of a pipeline. Can also be obtained in CI jobs using the [predefined CI variable](../ci/variables/predefined_variables.md) `CI_PIPELINE_ID`. |
+| `pipeline_id`     | integer                        | Yes      | ID of a pipeline. Can also be obtained in CI jobs via the [predefined CI variable](../ci/variables/predefined_variables.md) `CI_PIPELINE_ID`. |
 | `include_retried` | boolean                        | No       | Include retried jobs in the response. Defaults to `false`. |
-| `scope`           | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of [job status values](#job-status-values). All jobs are returned if `scope` is not provided. |
+| `scope`           | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of the following: `created`, `pending`, `running`, `failed`, `success`, `canceled`, `skipped`, `waiting_for_resource`, or `manual`. All jobs are returned if `scope` is not provided. |
 
 ```shell
 curl --globoff \
@@ -272,7 +253,6 @@ Example of response:
     },
     "coverage": null,
     "archived": false,
-    "source": "push",
     "allow_failure": false,
     "created_at": "2015-12-24T15:51:21.727Z",
     "started_at": "2015-12-24T17:54:24.729Z",
@@ -356,7 +336,6 @@ Example of response:
     },
     "coverage": null,
     "archived": false,
-    "source": "push",
     "allow_failure": false,
     "created_at": "2015-12-24T15:51:21.802Z",
     "started_at": "2015-12-24T17:54:27.722Z",
@@ -428,10 +407,10 @@ GET /projects/:id/pipelines/:pipeline_id/bridges
 ```
 
 | Attribute     | Type                           | Required | Description |
-| ------------- | ------------------------------ | -------- | ----------- |
+|---------------|--------------------------------|----------|-------------|
 | `id`          | integer/string                 | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `pipeline_id` | integer                        | Yes      | ID of a pipeline. |
-| `scope`       | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of [job status values](#job-status-values). All jobs are returned if `scope` is not provided. |
+| `scope`       | string **or** array of strings | No       | Scope of jobs to show. Either one of or an array of the following: `created`, `pending`, `running`, `failed`, `success`, `canceled`, `skipped`, `waiting_for_resource`, or `manual`. All jobs are returned if `scope` is not provided. |
 
 ```shell
 curl --globoff \
@@ -455,7 +434,6 @@ Example of response:
     },
     "coverage": null,
     "archived": false,
-    "source": "push",
     "allow_failure": false,
     "created_at": "2015-12-24T15:51:21.802Z",
     "started_at": "2015-12-24T17:54:27.722Z",
@@ -551,7 +529,6 @@ Example of response:
   },
   "coverage": null,
   "archived": false,
-  "source": "push",
   "allow_failure": false,
   "created_at": "2015-12-24T15:51:21.880Z",
   "started_at": "2015-12-24T17:54:30.733Z",
@@ -709,7 +686,6 @@ Example of response:
   },
   "coverage": null,
   "archived": false,
-  "source": "push",
   "allow_failure": false,
   "created_at": "2015-12-24T15:51:21.880Z",
   "started_at": "2015-12-24T17:54:30.733Z",
@@ -799,7 +775,7 @@ POST /projects/:id/jobs/:job_id/cancel
 |-----------|----------------|----------|-------------|
 | `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`  | integer        | Yes      | ID of a job. |
-| `force`   | boolean        | No       | [Forces cancellation](../ci/jobs/_index.md#force-cancel-a-job) of a job in `canceling` state when set to `true`. |
+| `force`   | boolean        | No       | [Forces cancellation](../ci/jobs/job_logs.md#force-cancel-a-job) of a job in `canceling` state when set to `true`. |
 
 ```shell
 curl --request POST \
@@ -822,7 +798,6 @@ Example of response:
   },
   "coverage": null,
   "archived": false,
-  "source": "push",
   "allow_failure": false,
   "created_at": "2016-01-11T10:13:33.506Z",
   "started_at": "2016-01-11T10:14:09.526Z",
@@ -881,7 +856,6 @@ Example of response:
   },
   "coverage": null,
   "archived": false,
-  "source": "push",
   "allow_failure": false,
   "created_at": "2016-01-11T10:13:33.506Z",
   "started_at": null,
@@ -950,7 +924,6 @@ Example of response:
   },
   "coverage": null,
   "archived": false,
-  "source": "push",
   "allow_failure": false,
   "download_url": null,
   "id": 1,
@@ -1039,7 +1012,6 @@ Example response:
   },
   "coverage": null,
   "archived": false,
-  "source": "push",
   "allow_failure": false,
   "created_at": "2016-01-11T10:13:33.506Z",
   "started_at": null,

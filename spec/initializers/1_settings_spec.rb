@@ -55,26 +55,6 @@ RSpec.describe '1_settings', feature_category: :shared do
     end
   end
 
-  describe 'initial_gitlab_product_usage_data' do
-    it 'is enabled by default' do
-      Settings.gitlab['initial_gitlab_product_usage_data'] = nil
-      load_settings
-
-      expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(true)
-    end
-
-    context 'when explicitly set' do
-      before do
-        Settings.gitlab['initial_gitlab_product_usage_data'] = false
-        load_settings
-      end
-
-      it 'uses the configured value' do
-        expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(false)
-      end
-    end
-  end
-
   describe 'cell configuration' do
     let(:config) do
       {
@@ -85,7 +65,7 @@ RSpec.describe '1_settings', feature_category: :shared do
       }
     end
 
-    context 'when legacy topology service client config is provided as a top-level key' do
+    context 'when legacy topology service config is provided' do
       before do
         stub_config({ cell: { enabled: true, id: 1 }, topology_service: config })
         load_settings
@@ -95,51 +75,6 @@ RSpec.describe '1_settings', feature_category: :shared do
       it { expect(Settings.cell.topology_service_client.ca_file).to eq(config[:ca_file]) }
       it { expect(Settings.cell.topology_service_client.certificate_file).to eq(config[:certificate_file]) }
       it { expect(Settings.cell.topology_service_client.private_key_file).to eq(config[:private_key_file]) }
-    end
-
-    context 'when topology service client config is provided as a key nested' do
-      before do
-        stub_config({ cell: { enabled: true, id: 1, topology_service_client: config } })
-        load_settings
-      end
-
-      it { expect(Settings.cell.topology_service_client.address).to eq(config[:address]) }
-      it { expect(Settings.cell.topology_service_client.ca_file).to eq(config[:ca_file]) }
-      it { expect(Settings.cell.topology_service_client.certificate_file).to eq(config[:certificate_file]) }
-      it { expect(Settings.cell.topology_service_client.private_key_file).to eq(config[:private_key_file]) }
-    end
-  end
-
-  describe 'Pages custom domains settings' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:external_http, :external_https, :initial_custom_domain_mode, :expected_custom_domain_mode) do
-      nil   | true  | nil     | 'https'
-      true  | nil   | nil     | 'http'
-      true  | true  | nil     | 'https'
-      nil   | nil   | 'https' | 'https'
-      false | false | 'http'  | 'http'
-      nil   | true  | 'http'  | 'https'
-      nil   | nil   | nil     | nil
-    end
-
-    with_them do
-      before do
-        stub_config(pages: {
-          enabled: true,
-          external_http: external_http,
-          external_https: external_https,
-          custom_domain_mode: initial_custom_domain_mode
-        })
-
-        allow(Settings.pages).to receive(:__getobj__).and_return(Settings.pages)
-      end
-
-      it 'sets the expected custom_domain_mode value' do
-        load_settings
-
-        expect(Settings.pages['custom_domain_mode']).to eq(expected_custom_domain_mode)
-      end
     end
   end
 end

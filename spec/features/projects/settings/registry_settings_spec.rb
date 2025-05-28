@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failures,
+RSpec.describe 'Project > Settings > Packages and registries',
   feature_category: :container_registry do
   let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) { create(:project, namespace: user.namespace) }
@@ -147,7 +147,7 @@ RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failur
   end
 
   shared_examples 'container registry settings' do
-    describe 'Container protection repository rules' do
+    describe 'Container repository protection rules' do
       let(:settings_block_id) { 'project-container-repository-protection-rules-settings' }
 
       it 'shows available section' do
@@ -165,27 +165,19 @@ RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failur
             click_button 'Add protection rule'
             fill_in 'Repository path pattern', with: "#{project.full_path}/*test*"
             select 'Owner', from: 'Minimum access level for push'
-            select 'Developer (default)', from: 'Minimum access level for delete'
             click_button 'Add rule'
           end
 
-          expect(page).not_to have_selector 'h2', text: 'Add protection rule'
-          expect(page).to have_content('Protection rule created.')
-
           settings_block = find_by_testid(settings_block_id)
+          expect(settings_block).not_to have_button 'Add rule'
           expect(settings_block).to have_content("#{project.full_path}/*test*")
-          expect(find_by_testid('minimum-access-level-push-value', context: settings_block)).to have_content('Owner')
-          expect(find_by_testid('minimum-access-level-delete-value', context: settings_block)).to have_content('Developer (default)')
+          expect(settings_block).to have_select('Minimum access level for push', selected: 'Owner')
         end
       end
 
       context 'with protection rule' do
         let_it_be(:container_repository_protection_rule) do
-          create(:container_registry_protection_rule,
-            project: project,
-            minimum_access_level_for_push: :maintainer,
-            minimum_access_level_for_delete: :owner
-          )
+          create(:container_registry_protection_rule, project: project)
         end
 
         it 'renders the rule' do
@@ -193,32 +185,17 @@ RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failur
 
           settings_block = find_by_testid(settings_block_id)
           expect(settings_block).to have_content(container_repository_protection_rule.repository_path_pattern)
-          expect(find_by_testid('minimum-access-level-push-value', context: settings_block)).to have_content('Maintainer')
-          expect(find_by_testid('minimum-access-level-delete-value', context: settings_block)).to have_content('Owner')
+          expect(settings_block).to have_select('Minimum access level for push', selected: 'Maintainer')
         end
 
-        it 'updates rule' do
+        it 'edits rule' do
           visit_method
 
           within_testid settings_block_id do
-            click_button 'Edit'
+            select 'Admin', from: 'Minimum access level for push'
           end
 
-          within_testid settings_block_id do |settings_block|
-            expect(settings_block).to have_selector 'h2', text: 'Edit protection rule'
-            fill_in 'Repository path pattern', with: "#{project.full_path}/*test*-updated"
-            select 'Administrator', from: 'Minimum access level for push'
-            click_button 'Save changes'
-          end
-
-          expect(page).not_to have_selector 'h2', text: 'Edit protection rule'
-          expect(page).to have_content('Protection rule updated.')
-
-          within_testid settings_block_id do |settings_block|
-            expect(settings_block).to have_content("#{project.full_path}/*test*-updated")
-            expect(find_by_testid('minimum-access-level-push-value', context: settings_block)).to have_content('Administrator')
-            expect(find_by_testid('minimum-access-level-delete-value', context: settings_block)).to have_content('Owner')
-          end
+          expect(page).to have_content('Container protection rule updated.')
         end
 
         it 'deletes rule' do
@@ -295,13 +272,11 @@ RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failur
             click_button 'Edit'
           end
 
-          within_testid settings_block_id do
-            expect(page).to have_selector 'h2', text: 'Edit protection rule'
-            fill_in 'Protect container tags matching', with: 'v1.*'
-            select 'Maintainer', from: 'Minimum role allowed to push'
-            select 'Maintainer', from: 'Minimum role allowed to delete'
-            click_button 'Save changes'
-          end
+          expect(page).to have_selector 'h2', text: 'Edit protection rule'
+          fill_in 'Protect container tags matching', with: 'v1.*'
+          select 'Maintainer', from: 'Minimum role allowed to push'
+          select 'Maintainer', from: 'Minimum role allowed to delete'
+          click_button 'Save changes'
 
           settings_block = find_by_testid(settings_block_id)
           expect(page).not_to have_selector 'h2', text: 'Edit protection rule'
@@ -383,7 +358,7 @@ RSpec.describe 'Project > Settings > Packages and registries', :aggregate_failur
 
       visit_method
 
-      expect(page).to have_link('Learn more', href: help_page_href)
+      expect(page).to have_link('next-generation container registry', href: help_page_href)
     end
   end
 

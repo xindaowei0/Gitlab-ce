@@ -9,8 +9,7 @@ Use vulnerability risk data to help assess the potential impact to your environm
 
 - Severity: Each vulnerability is assigned a standardized GitLab severity value.
 
-- For vulnerabilities in the [Common Vulnerabilities and Exposures (CVE)](https://www.cve.org/) catalog,
-the following data can be retrieved through the [vulnerability details](_index.md) page or by using a GraphQL query:
+- For vulnerabilities in the [Common Vulnerabilities and Exposures (CVE)](https://www.cve.org/) catalog, the following data can be retrieved by using a GraphQL query:
   - Likelihood of exploitation: [Exploit Prediction Scoring System (EPSS)](https://www.first.org/epss) score.
   - Existence of known exploits: [Known Exploited Vulnerabilities (KEV)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) status.
 
@@ -23,7 +22,7 @@ high severity and a low EPSS score.
 {{< history >}}
 
 - Introduced in GitLab 17.4 [with flags](../../../administration/feature_flags.md) named `epss_querying` (in issue [470835](https://gitlab.com/gitlab-org/gitlab/-/issues/470835)) and `epss_ingestion` (in issue [467672](https://gitlab.com/gitlab-org/gitlab/-/issues/467672)). Disabled by default.
-- Renamed to `cve_enrichment_querying` and `cve_enrichment_ingestion`, and [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/481431) in GitLab 17.6.
+- Renamed to `cve_enrichment_querying` and `cve_enrichment_ingestion` respectively and [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/481431) in GitLab 17.6.
 - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/11544) in GitLab 17.7. Feature flags `cve_enrichment_querying` and `cve_enrichment_ingestion` removed.
 
 {{< /history >}}
@@ -43,18 +42,6 @@ exploited in the next 30 days. EPSS assigns each CVE a score between 0 to 1 (equ
 The KEV catalog lists vulnerabilities that are known to have been exploited. You should prioritize
 the remediation of vulnerabilities in the KEV catalog above other vulnerabilities. Attacks using
 these vulnerabilities have occurred and the exploitation method is likely known to attackers.
-
-## Reachability
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16510) in GitLab 17.11.
-
-{{< /history >}}
-
-Reachability shows whether a vulnerable package is actively used in your application.
-Vulnerabilities in packages that your code directly interacts with pose a higher risk than those in unused dependencies.
-Prioritize fixing reachable vulnerabilities, as they represent real exposure points that attackers could exploit.
 
 ## Query risk assessment data
 
@@ -84,7 +71,6 @@ client.
           isKnownExploit
           cve
         }
-        reachability
       }
     }
   }
@@ -112,7 +98,6 @@ Example output:
               "isKnownExploit": false,
               "cve": "CVE-2019-3859"
             }
-            "reachability": "UNKNOWN"
           },
           {
             "severity": "CRITICAL",
@@ -127,7 +112,6 @@ Example output:
               "isKnownExploit": true,
               "cve": "CVE-2016-8735"
             }
-            "reachability": "IN_USE"
           },
         ]
       }

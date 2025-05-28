@@ -25,8 +25,8 @@ Every call to this endpoint requires authentication.
 
 Create a new CycloneDX JSON export for all the project dependencies detected in a pipeline.
 
-If an authenticated user does not have the [read_dependency](../user/custom_roles/abilities.md#vulnerability-management)
-permission, this request returns a `403 Forbidden` status code.
+If an authenticated user does not have permission to [read_dependency](../user/custom_roles/_index.md#available-permissions),
+this request returns a `403 Forbidden` status code.
 
 SBOM exports can be only accessed by the export's author.
 
@@ -46,7 +46,7 @@ POST /pipelines/:id/dependency_list_exports
 curl --request POST --header "PRIVATE-TOKEN: <private_token>" "https://gitlab.example.com/api/v4/pipelines/1/dependency_list_exports" --data "export_type=sbom"
 ```
 
-The created dependency list export is automatically deleted at the time specified in the `expires_at` field.
+The created dependency list export is automatically deleted after 1 hour.
 
 Example response:
 
@@ -57,7 +57,6 @@ Example response:
   "has_finished": false,
   "export_type": "sbom",
   "send_email": false,
-  "expires_at": "2025-04-06T09:35:38.746Z",
   "self": "http://gitlab.example.com/api/v4/dependency_list_exports/2",
   "download": "http://gitlab.example.com/api/v4/dependency_list_exports/2/download"
 }

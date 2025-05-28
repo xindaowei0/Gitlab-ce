@@ -20,14 +20,6 @@ module QA
           element 'submit-review-button'
         end
 
-        view 'app/assets/javascripts/batch_comments/components/review_drawer.vue' do
-          element 'submit-review-button'
-        end
-
-        view 'app/assets/javascripts/batch_comments/components/submit_review_button.vue' do
-          element 'review-drawer-toggle'
-        end
-
         view 'app/assets/javascripts/diffs/components/compare_dropdown_layout.vue' do
           element 'version-dropdown-content'
         end
@@ -193,7 +185,11 @@ module QA
             end
           end
 
-          all_elements('review-drawer-toggle', minimum: 1).first.click
+          within_element('review-bar-content') do
+            click_element('review-preview-dropdown')
+          end
+
+          click_element('submit-review-dropdown')
           click_element('submit-review-button')
 
           # After clicking the button, wait for the review bar to disappear
@@ -272,7 +268,7 @@ module QA
         end
 
         def has_merge_button?
-          has_element?('merge-button', skip_finished_loading_check: true, wait: 30)
+          has_element?('merge-button', wait: 30)
         end
 
         def has_no_merge_button?
@@ -381,10 +377,10 @@ module QA
             # merge button, in such case we must retry loop otherwise find_element will raise ElementNotFound error
             next false unless has_element?('merge-button', wait: 1)
 
+            break true unless find_element('merge-button').disabled?
+
             # If the widget shows "Merge blocked: new changes were just added" we can refresh the page and check again
             next false if merge_blocked_by_new_changes?
-
-            break true unless find_element('merge-button').disabled?
 
             QA::Runtime::Logger.debug("MR widget text: \"#{mr_widget_text}\"")
 
@@ -506,7 +502,7 @@ module QA
 
         def cherry_pick!
           click_element('cherry-pick-button', Page::Component::CommitModal)
-          submit_commit
+          click_element('submit-commit')
         end
 
         def revert_change!
@@ -515,7 +511,7 @@ module QA
           retry_on_exception(reload: true) do
             click_element('revert-button', Page::Component::CommitModal)
           end
-          submit_commit
+          click_element('submit-commit')
         end
 
         def mr_widget_text
@@ -556,13 +552,6 @@ module QA
 
         def has_exposed_artifact_with_name?(name)
           has_link?(name)
-        end
-
-        private
-
-        def submit_commit
-          # There may be two modals due to https://gitlab.com/gitlab-org/gitlab/-/issues/538079
-          all_elements('submit-commit', minimum: 1).last.click
         end
       end
     end

@@ -65,19 +65,6 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
         expect { service.execute }.to change { WebHook.find(project_hook.id).recent_failures }.to(1)
       end
 
-      context 'when the hook does not have auto-disabling enabled' do
-        before do
-          allow(project_hook).to receive(:auto_disabling_enabled?).and_return(false)
-        end
-
-        it 'does not try to obtain a lease or update failure state' do
-          lease = stub_exclusive_lease(lease_key, timeout: described_class::LOCK_TTL)
-
-          expect(lease).not_to receive(:try_obtain)
-          expect { service.execute }.not_to change { WebHook.find(project_hook.id).recent_failures }.from(0)
-        end
-      end
-
       context 'when a lease cannot be obtained' do
         where(:response_category, :executable, :needs_updating) do
           :ok     | true  | false
@@ -126,6 +113,28 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
         it 'resets the failure count' do
           expect { service.execute }.to change { project_hook.recent_failures }.to(0)
         end
+      end
+    end
+
+    context 'when response_category is :failed' do
+      let(:response_category) { :failed }
+
+      before do
+        data[:response_status] = '400'
+      end
+
+      it 'increments the failure count' do
+        expect { service.execute }.to change { project_hook.recent_failures }.by(1)
+      end
+
+      it 'does not change the disabled_until attribute' do
+        expect { service.execute }.not_to change { project_hook.disabled_until }
+      end
+
+      it 'does not allow the failure count to overflow' do
+        project_hook.update!(recent_failures: 32767)
+
+        expect { service.execute }.not_to change { project_hook.recent_failures }
       end
     end
 

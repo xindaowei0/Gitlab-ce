@@ -104,8 +104,7 @@ function bundle_install_script() {
   echo "${BUNDLE_WITHOUT}"
   bundle config
 
-  # Call `eval` explicitly to run the shell functions stored inside BUNDLE_INSTALL_FLAGS
-  eval "bundle install ${BUNDLE_INSTALL_FLAGS} ${extra_install_args}"
+  run_timed_command "bundle install ${BUNDLE_INSTALL_FLAGS} ${extra_install_args}"
 
   if [[ $(bundle info pg) ]]; then
     # Bundler will complain about replacing gems in world-writeable directories, so lock down access.
@@ -114,7 +113,7 @@ function bundle_install_script() {
     # When we test multiple versions of PG in the same pipeline, we have a single `setup-test-env`
     # job but the `pg` gem needs to be rebuilt since it includes extensions (https://guides.rubygems.org/gems-with-extensions).
     # Uncomment the following line if multiple versions of PG are tested in the same pipeline.
-    bundle pristine pg
+    run_timed_command "bundle pristine pg"
   fi
 
   section_end "bundle-install"
@@ -222,20 +221,20 @@ function setup_db() {
 }
 
 function install_gitlab_gem() {
-  gem install httparty --no-document --version 0.20.0
-  gem install gitlab --no-document --version 4.19.0
+  run_timed_command "gem install httparty --no-document --version 0.20.0"
+  run_timed_command "gem install gitlab --no-document --version 4.19.0"
 }
 
 function install_tff_gem() {
-  gem install test_file_finder --no-document --version 0.3.1
+  run_timed_command "gem install test_file_finder --no-document --version 0.3.1"
 }
 
 function install_activesupport_gem() {
-  gem install activesupport --no-document --version 7.0.8.4
+  run_timed_command "gem install activesupport --no-document --version 7.0.8.4"
 }
 
 function install_junit_merge_gem() {
-  gem install junit_merge --no-document --version 0.1.2
+  run_timed_command "gem install junit_merge --no-document --version 0.1.2"
 }
 
 function select_existing_files() {
@@ -372,6 +371,7 @@ function fail_pipeline_early() {
   fi
 }
 
+# We're inlining this function in `.gitlab/ci/test-on-omnibus/main.gitlab-ci.yml` so make sure to reflect any changes there
 function assets_image_tag() {
   local cache_assets_hash_file="cached-assets-hash.txt"
 
@@ -508,12 +508,11 @@ function log_disk_usage() {
 
   available_space=$(df -h | awk 'NR==2 {print $4}') # value at the 2nd row 4th column of the df -h output
 
-  section_start "log_disk_usage" "Disk usage detail"
-
   echo "*******************************************************"
   echo "This runner currently has ${available_space} free disk space."
   echo "*******************************************************"
 
+  section_start "log_disk_usage" "Disk usage detail" "true"
   echo -e "df -h"
   df -h
   section_end "log_disk_usage"
@@ -717,14 +716,4 @@ JSON
   curl --silent -o /dev/null -X POST "${CI_SLACK_WEBHOOK_URL}" \
     -H 'Content-type: application/json' \
     -d "${json_payload}"
-}
-
-function execute_failure_analyzer() {
-  # IMPORTANT - If you want to change the "failure-analyzer" string,
-  # please also change the logic for the failure categories, as we rely on this marker.
-  #
-  # Class relying on the marker: tooling/lib/tooling/glci/failure_categories/download_job_trace.rb
-  section_start "failure-analyzer" "Report failure category"
-  $CI_PROJECT_DIR/tooling/lib/tooling/glci/failure_analyzer.rb $CI_JOB_ID || true
-  section_end "failure-analyzer"
 }

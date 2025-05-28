@@ -14,6 +14,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
 import Tracking from '~/tracking';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_PAGE_SIZE,
   INSTRUMENT_TAB_LABELS,
@@ -22,6 +23,7 @@ import {
   TODO_WAIT_BEFORE_RELOAD,
   TABS_INDICES,
 } from '~/todos/constants';
+import { setGlobalTodoCount, userCounts } from '~/super_sidebar/user_counts_manager';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
 import TodoItem from './todo_item.vue';
@@ -48,7 +50,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   provide() {
     return {
       currentTab: computed(() => this.currentTab),
@@ -69,7 +71,6 @@ export default {
       pageInfo: {},
       todos: [],
       currentTab: TABS_INDICES.pending,
-      pendingTodosCount: '-',
       queryFilterValues: {
         groupId: [],
         projectId: [],
@@ -113,17 +114,24 @@ export default {
         this.needsRefresh = false;
       },
     },
-    pendingTodosCount: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties -- The query is not tied to an internal state property
+    refreshPendingCount: {
       query: getPendingTodosCount,
       variables() {
         return this.queryFilterValues;
       },
-      update({ currentUser: { todos: { count } } = {} }) {
-        return count;
+      manual: true,
+      result({ loading, data }) {
+        if (!loading) {
+          setGlobalTodoCount(data?.currentUser?.todos?.count);
+        }
       },
     },
   },
   computed: {
+    pendingTodosCount() {
+      return userCounts.todos;
+    },
     statusByTab() {
       return STATUS_BY_TAB[this.currentTab];
     },
@@ -221,14 +229,6 @@ export default {
     updateCursor(cursor) {
       this.cursor = cursor;
     },
-    resetPagination() {
-      this.cursor = {
-        first: this.cursor.first || this.cursor.last,
-        after: null,
-        last: null,
-        before: null,
-      };
-    },
     tabChanged(tabIndex) {
       if (tabIndex === this.currentTab) {
         return;
@@ -241,8 +241,13 @@ export default {
       });
       this.currentTab = tabIndex;
 
-      this.resetPagination();
-
+      // Use the previous page size, but fetch the first N of the new tab
+      this.cursor = {
+        first: this.cursor.first || this.cursor.last,
+        after: null,
+        last: null,
+        before: null,
+      };
       this.syncActiveTabToUrl();
     },
     syncActiveTabToUrl() {
@@ -262,7 +267,6 @@ export default {
     },
     handleFiltersChanged(data) {
       this.alert?.dismiss();
-      this.resetPagination();
       this.queryFilterValues = { ...data };
     },
     handleVisibilityChanged() {
@@ -286,7 +290,7 @@ export default {
       this.updateAllQueries(false);
     },
     updateCounts() {
-      return this.$apollo.queries.pendingTodosCount.refetch();
+      return this.$apollo.queries.refreshPendingCount.refetch();
     },
     async updateAllQueries(showLoading = true) {
       this.$root.$emit('bv::hide::tooltip', 'todo-refresh-btn');

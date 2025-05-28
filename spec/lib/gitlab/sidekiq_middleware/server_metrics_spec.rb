@@ -187,8 +187,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                                         :urgency,
                                                         :external_dependencies,
                                                         :queue,
-                                                        :destination_shard_redis),
-                                                        queue_duration_for_job)
+                                                        :destination_shard_redis), queue_duration_for_job)
           end
 
           subject.call(worker, job, :test) { nil }
@@ -492,7 +491,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
 
     around do |example|
       with_sidekiq_server_middleware do |chain|
-        Gitlab::SidekiqMiddleware::Server.configurator(
+        Gitlab::SidekiqMiddleware.server_configurator(
           metrics: true,
           arguments_logger: false,
           skip_jobs: false

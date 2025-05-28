@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe SessionsHelper, feature_category: :system_access do
-  include Devise::Test::ControllerHelpers
-
   describe '#unconfirmed_email?' do
     it 'returns true when the flash alert contains a devise failure unconfirmed message' do
       flash[:alert] = t(:unconfirmed, scope: [:devise, :failure])
@@ -93,38 +91,15 @@ RSpec.describe SessionsHelper, feature_category: :system_access do
     end
   end
 
-  describe '#session_expire_modal_data' do
-    before do
-      allow(Gitlab::Auth::SessionExpireFromInitEnforcer).to receive(:session_expires_at).and_return(5)
-    end
-
-    subject { helper.session_expire_modal_data }
-
-    it 'returns the expected data' do
-      expect(subject).to match(a_hash_including({
-        session_timeout: 5000,
-        sign_in_url: a_string_including(/^http/)
-      }))
-    end
-  end
-
   describe '#remember_me_enabled?' do
     subject { helper.remember_me_enabled? }
 
     context 'when application setting is enabled' do
       before do
-        stub_application_setting(remember_me_enabled: true, session_expire_from_init: false)
+        stub_application_setting(remember_me_enabled: true)
       end
 
       it { is_expected.to be true }
-
-      context 'and session_expire_from_init FF is disabled' do
-        before do
-          stub_feature_flags(session_expire_from_init: false)
-        end
-
-        it { is_expected.to be true }
-      end
 
       context 'and session_expire_from_init is enabled' do
         before do
@@ -138,7 +113,7 @@ RSpec.describe SessionsHelper, feature_category: :system_access do
             stub_feature_flags(session_expire_from_init: false)
           end
 
-          it { is_expected.to be true }
+          it { is_expected.to be false }
         end
       end
     end

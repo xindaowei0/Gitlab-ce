@@ -1,6 +1,5 @@
 <script>
 import { clamp } from 'lodash';
-import { fetchPolicies } from '~/lib/graphql';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
@@ -17,8 +16,9 @@ export default {
       },
       variables() {
         return {
-          perPage: PER_PAGE,
           ...this.variables,
+          includeMergeabilityChecks: this.showMergeChecksSuccess,
+          perPage: PER_PAGE,
         };
       },
       error() {
@@ -45,6 +45,9 @@ export default {
       },
     },
     count: {
+      context: {
+        batchKey: 'MergeRequestListsCounts',
+      },
       query() {
         return QUERIES[this.query].countQuery;
       },
@@ -52,14 +55,17 @@ export default {
         return d.currentUser?.mergeRequests?.count;
       },
       variables() {
-        return this.variables;
+        return {
+          ...this.variables,
+          perPage: PER_PAGE,
+        };
       },
-      fetchPolicy: fetchPolicies.CACHE_ONLY,
       skip() {
         return this.hideCount;
       },
     },
   },
+  inject: { showMergeChecksSuccess: { default: false } },
   props: {
     query: {
       type: String,
@@ -67,8 +73,7 @@ export default {
     },
     variables: {
       type: Object,
-      required: false,
-      default: () => ({}),
+      required: true,
     },
     hideCount: {
       type: Boolean,
@@ -133,8 +138,6 @@ export default {
       }
     },
     async loadMore() {
-      this.loading = true;
-
       await this.$apollo.queries.mergeRequests.fetchMore({
         variables: {
           ...this.variables,
@@ -144,8 +147,7 @@ export default {
       });
     },
     updateCurrentMergeRequestIds() {
-      this.currentMergeRequestIds =
-        this.mergeRequests?.nodes?.map((mergeRequest) => mergeRequest.id) ?? [];
+      this.currentMergeRequestIds = this.mergeRequests.nodes.map((mergeRequest) => mergeRequest.id);
     },
     resetNewMergeRequestIds() {
       this.updateCurrentMergeRequestIds();

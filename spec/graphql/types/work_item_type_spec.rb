@@ -19,7 +19,6 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
       description_html
       id
       iid
-      imported
       lock_version
       namespace
       project
@@ -38,9 +37,7 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
       name
       duplicatedToWorkItemUrl
       movedToWorkItemUrl
-      comment_templates_paths
       showPlanUpgradePromotion
-      hidden
     ]
 
     expect(described_class).to have_graphql_fields(*fields).at_least

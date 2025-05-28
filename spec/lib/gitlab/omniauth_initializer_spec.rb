@@ -228,9 +228,7 @@ RSpec.describe Gitlab::OmniauthInitializer, feature_category: :system_access do
 
     context 'when SAML providers are configured' do
       it 'configures default args for a single SAML provider' do
-        stub_omniauth_config(providers: [{ name: 'saml', args: {
-          idp_sso_service_url: 'https://saml.example.com'
-        } }])
+        stub_omniauth_config(providers: [{ name: 'saml', args: { idp_sso_service_url: 'https://saml.example.com' } }])
 
         expect(devise_config).to receive(:omniauth).with(
           :saml,
@@ -249,10 +247,7 @@ RSpec.describe Gitlab::OmniauthInitializer, feature_category: :system_access do
             providers: [
               {
                 name: 'saml',
-                args: {
-                  idp_sso_service_url: 'https://saml.example.com',
-                  attribute_statements: { email: ['custom_attr'] }
-                }
+                args: { idp_sso_service_url: 'https://saml.example.com', attribute_statements: { email: ['custom_attr'] } }
               }
             ]
           )

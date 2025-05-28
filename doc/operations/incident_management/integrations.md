@@ -84,7 +84,7 @@ side of the integrations list.
 #### Map fields in custom alerts
 
 You can integrate your monitoring tool's alert format with GitLab alerts. To show the
-correct information in the [Alert list](alerts.md#alert-list) and the
+correct information in the [Alert list](alerts.md) and the
 [Alert Details page](alerts.md#alert-details-page), map your alert's fields to
 GitLab fields when you [create an HTTP endpoint](#http-endpoints):
 
@@ -363,7 +363,7 @@ curl --request POST \
 {{< alert type="warning" >}}
 
 Using your authorization key in the URL is insecure, as it's visible in server logs. We recommend
-using one of the header options described previously if your tooling supports it.
+using one of the above header options if your tooling supports it.
 
 {{< /alert >}}
 
@@ -465,7 +465,7 @@ active at the same time.
 
 To enable Opsgenie integration:
 
-1. Sign in as a user with at least the Maintainer role.
+1. Sign in as a user with the Maintainer or Owner role.
 1. Go to **Monitor > Alerts**.
 1. In the **Integrations** select box, select **Opsgenie**.
 1. Select the **Active** toggle.

@@ -47,7 +47,7 @@ module HasUserType
   INTERNAL_USER_TYPES = (USER_TYPES.keys - NON_INTERNAL_USER_TYPES).freeze
 
   included do
-    enum :user_type, USER_TYPES
+    enum user_type: USER_TYPES
 
     scope :bots, -> { where(user_type: BOT_USER_TYPES) }
     scope :without_bots, -> { where(user_type: USER_TYPES.keys - BOT_USER_TYPES) }
@@ -59,7 +59,6 @@ module HasUserType
     scope :human_or_service_user, -> { where(user_type: %i[human service_user]) }
     scope :resource_access_token_bot, -> { where(user_type: 'project_bot') }
     scope :service_accounts, -> { where(user_type: 'service_account') }
-    scope :without_placeholders, -> { where.not(user_type: 'placeholder') }
 
     validates :user_type, presence: true
   end

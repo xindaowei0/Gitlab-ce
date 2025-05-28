@@ -1,7 +1,6 @@
 - add_page_specific_style 'page_bundles/members'
 - page_title _('Group members')
 - content_for :reload_on_member_invite_success, true
-- content_for :hide_invite_members_button, true
 
 - if can_admin_group_member?(@group)
   = render_if_exists 'shared/promotions/promote_planner_role'
@@ -13,12 +12,11 @@
         .gl-w-full.order-md-1
         = brand_member_guidelines
     - c.with_actions do
-      - if can_invite_group_member?(@group)
-        .js-invite-group-trigger{ data: { classes: 'md:gl-w-auto gl-w-full', display_text: _('Invite a group') } }
-        .js-invite-members-trigger{ data: { variant: 'confirm',
-          classes: 'md:gl-w-auto gl-w-full',
-          trigger_source: 'group_members_page',
-          display_text: _('Invite members') } }
+      .js-invite-group-trigger{ data: { classes: 'md:gl-w-auto gl-w-full', display_text: _('Invite a group') } }
+      .js-invite-members-trigger{ data: { variant: 'confirm',
+        classes: 'md:gl-w-auto gl-w-full',
+        trigger_source: 'group_members_page',
+        display_text: _('Invite members') } }
 
 = render 'groups/invite_groups_modal', group: @group, reload_page_on_submit: true
 

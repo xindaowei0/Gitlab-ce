@@ -3,13 +3,10 @@ import { GlLoadingIcon, GlPagination, GlSprintf, GlAlert } from '@gitlab/ui';
 import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { debounce, throttle } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
-import {
-  mapState as mapVuexState,
-  mapGetters as mapVuexGetters,
-  mapActions as mapVuexActions,
-} from 'vuex';
-import { mapState, mapActions } from 'pinia';
+import { mapState, mapGetters, mapActions } from 'vuex';
+import { mapState as mapPiniaState, mapActions as mapPiniaActions } from 'pinia';
 import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import {
   keysFor,
@@ -17,7 +14,6 @@ import {
   MR_NEXT_FILE_IN_DIFF,
   MR_COMMITS_NEXT_COMMIT,
   MR_COMMITS_PREVIOUS_COMMIT,
-  MR_TOGGLE_REVIEW,
 } from '~/behaviors/shortcuts/keybindings';
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
@@ -27,12 +23,11 @@ import { BV_HIDE_TOOLTIP, DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/c
 import { Mousetrap } from '~/lib/mousetrap';
 import { updateHistory, getLocationHash } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
+
 import notesEventHub from '~/notes/event_hub';
 import { DynamicScroller, DynamicScrollerItem } from 'vendor/vue-virtual-scroller';
 import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/graphql/get_mr_codequality_and_security_reports.query.graphql';
 import { useFileBrowser } from '~/diffs/stores/file_browser';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import { sortFindingsByFile } from '../utils/sort_findings_by_file';
 import {
   ALERT_OVERFLOW_HIDDEN,
@@ -51,6 +46,7 @@ import {
   EVT_DISCUSSIONS_ASSIGNED,
   FILE_BROWSER_VISIBLE,
 } from '../constants';
+
 import { isCollapsed } from '../utils/diff_file';
 import diffsEventHub from '../event_hub';
 import { reviewStatuses } from '../utils/file_reviews';
@@ -93,7 +89,7 @@ export default {
     GlSprintf,
     GlAlert,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
   alerts: {
     ALERT_OVERFLOW_HIDDEN,
     ALERT_MERGE_CONFLICT,
@@ -222,11 +218,12 @@ export default {
     },
   },
   computed: {
-    ...mapState(useLegacyDiffs, {
+    ...mapState('diffs', {
       numTotalFiles: 'realSize',
       numVisibleFiles: 'size',
     }),
-    ...mapState(useLegacyDiffs, [
+    ...mapState('findingsDrawer', ['activeDrawer']),
+    ...mapState('diffs', [
       'isLoading',
       'diffViewType',
       'commit',
@@ -249,6 +246,8 @@ export default {
       'branchName',
       'addedLines',
       'removedLines',
+    ]),
+    ...mapGetters('diffs', [
       'whichCollapsedTypes',
       'isParallelView',
       'currentDiffIndex',
@@ -258,10 +257,9 @@ export default {
       'flatBlobsList',
       'diffFiles',
     ]),
-    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData']),
-    ...mapState(useFileBrowser, ['fileBrowserVisible']),
-    ...mapVuexState('findingsDrawer', ['activeDrawer']),
-    ...mapVuexGetters('findingsDrawer', ['activeDrawer']),
+    ...mapGetters(['isNotesFetched', 'getNoteableData']),
+    ...mapGetters('findingsDrawer', ['activeDrawer']),
+    ...mapPiniaState(useFileBrowser, ['fileBrowserVisible']),
     diffs() {
       if (!this.viewDiffsFileByFile) {
         return this.diffFiles;
@@ -443,8 +441,8 @@ export default {
     diffsEventHub.$off('scrollToIndex', this.scrollVirtualScrollerToIndex);
   },
   methods: {
-    ...mapActions(useNotes, ['startTaskList']),
-    ...mapActions(useLegacyDiffs, [
+    ...mapActions(['startTaskList']),
+    ...mapActions('diffs', [
       'moveToNeighboringCommit',
       'fetchDiffFilesMeta',
       'fetchDiffFilesBatch',
@@ -467,12 +465,9 @@ export default {
       'setDiffViewType',
       'setShowWhitespace',
       'goToFile',
-      'reviewFile',
-      'setFileCollapsedByUser',
-      'toggleTreeOpen',
     ]),
-    ...mapActions(useFileBrowser, ['setFileBrowserVisibility']),
-    ...mapVuexActions('findingsDrawer', ['setDrawer']),
+    ...mapActions('findingsDrawer', ['setDrawer']),
+    ...mapPiniaActions(useFileBrowser, ['setFileBrowserVisibility']),
     closeDrawer() {
       this.setDrawer({});
     },
@@ -481,16 +476,6 @@ export default {
       createAlert({
         message: __('Something went wrong fetching the scanner findings. Please try again.'),
       });
-    },
-    toggleActiveFileReview() {
-      const activeFile = this.diffFiles.find((file) => file.file_hash === this.currentDiffFileId);
-
-      if (activeFile) {
-        const reviewed = !this.fileReviews[activeFile.id];
-        this.reviewFile({ file: activeFile, reviewed });
-
-        this.setFileCollapsedByUser({ filePath: activeFile.file_path, collapsed: reviewed });
-      }
     },
     subscribeToEvents() {
       notesEventHub.$once('fetchDiffData', this.fetchData);
@@ -660,7 +645,7 @@ export default {
       Mousetrap.bind(keysFor(MR_COMMITS_PREVIOUS_COMMIT), () =>
         this.moveToNeighboringCommit({ direction: 'previous' }),
       );
-      Mousetrap.bind(keysFor(MR_TOGGLE_REVIEW), () => this.toggleActiveFileReview());
+
       Mousetrap.bind(['mod+f', 'mod+g'], () => {
         this.keydownTime = new Date().getTime();
       });
@@ -674,7 +659,6 @@ export default {
       Mousetrap.unbind(keysFor(MR_NEXT_FILE_IN_DIFF));
       Mousetrap.unbind(keysFor(MR_COMMITS_NEXT_COMMIT));
       Mousetrap.unbind(keysFor(MR_COMMITS_PREVIOUS_COMMIT));
-      Mousetrap.unbind(keysFor(MR_TOGGLE_REVIEW));
       Mousetrap.unbind(['ctrl+f', 'command+f', 'mod+f', 'mod+g']);
       window.removeEventListener('blur', this.handleBrowserFindActivation);
       this.listenersAttached = false;
@@ -804,9 +788,7 @@ export default {
         <diffs-file-tree
           v-if="renderFileTree"
           class="gl-px-5"
-          :total-files-count="numTotalFiles"
           @clickFile="goToFile({ path: $event.path })"
-          @toggleFolder="toggleTreeOpen"
         />
         <div class="col-12 col-md-auto diff-files-holder">
           <commit-widget v-if="commit" :commit="commit" :collapsible="false" />

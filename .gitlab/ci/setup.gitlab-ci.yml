@@ -15,7 +15,7 @@ cache gems:
   script:
     - echo -e "\e[0Ksection_start:`date +%s`:bundle-package[collapsed=true]\r\e[0KPackaging gems"
     - bundle config set cache_all true
-    - bundle package --all-platforms
+    - run_timed_command "bundle package --all-platforms"
     - echo -e "\e[0Ksection_end:`date +%s`:bundle-package\r\e[0K"
   artifacts:
     paths:
@@ -90,7 +90,6 @@ gitlab_git_test:
 verify-tests-yml:
   extends:
     - .setup:rules:verify-tests-yml
-    - .failure_category_after_script
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-alpine3.20
   stage: preflight
   needs: []
@@ -112,7 +111,6 @@ generate-frontend-fixtures-mapping:
   extends:
     - .setup:rules:generate-frontend-fixtures-mapping
     - .use-pg16
-    - .failure_category_after_script
     - .ruby-cache
   needs: ["setup-test-env"]
   stage: prepare
@@ -128,24 +126,21 @@ generate-frontend-fixtures-mapping:
       - ${FRONTEND_FIXTURES_MAPPING_PATH}
 
 detect-tests:
-  extends:
-    - .rails:rules:detect-tests
-    - .failure_category_after_script
+  extends: .rails:rules:detect-tests
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-slim
   needs: []
   stage: prepare
   variables:
     RSPEC_TESTS_MAPPING_ENABLED: "true"
-    MAPPING_ARCHIVE: $RSPEC_PACKED_TESTS_MAPPING_PATH
   before_script:
     - apt update && apt install -y curl
+  script:
     - source ./scripts/utils.sh
     - source ./scripts/rspec_helpers.sh
     - install_gitlab_gem
     - install_tff_gem
-    - retrieve_tests_mapping "$MAPPING_ARCHIVE"
+    - retrieve_tests_mapping
     - retrieve_frontend_fixtures_mapping
-  script:
     - |
       # $FIND_CHANGES_MERGE_REQUEST_IID is defined in as-if-foss.gitlab-ci.yml
       if [ -n "$CI_MERGE_REQUEST_IID" ] || [ -n "$FIND_CHANGES_MERGE_REQUEST_IID" ]; then
@@ -183,14 +178,6 @@ detect-tests:
       - ${RSPEC_MATCHING_TESTS_PATH}
       - ${RSPEC_VIEWS_INCLUDING_PARTIALS_PATH}
 
-# This job is used for evaluating rspec test mappings created based on coverage strategy
-# See: https://gitlab.com/groups/gitlab-org/quality/analytics/-/epics/13
-detect-tests-alt:
-  extends: detect-tests
-  variables:
-    MAPPING_ARCHIVE: $RSPEC_PACKED_TESTS_MAPPING_ALT_PATH
-    PREDICTIVE_TESTS_STRATEGY: coverage
-
 detect-previous-failed-tests:
   extends:
     - detect-tests
@@ -225,7 +212,7 @@ e2e-test-pipeline-generate:
 
 # This is the start of the chain of E2E jobs for CE
 # After playing this, it'll follow up with:
-# compile-production-assets as-if-foss --\
+# compile-production-assets as-if-foss -> build-assets-image as-if-foss --\
 #                                                                         \-> e2e:test-on-omnibus-ce
 # build-qa-image as-if-foss ----------------------------------------------/
 e2e-test-pipeline-generate as-if-foss:

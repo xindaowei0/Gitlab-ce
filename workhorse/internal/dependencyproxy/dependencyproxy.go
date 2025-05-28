@@ -3,7 +3,6 @@ package dependencyproxy
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -16,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/labkit/log"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/forwardheaders"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper/fail"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/senddata"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/transport"
@@ -37,9 +35,9 @@ var defaultTransportOptions = []transport.Option{
 }
 
 type cacheKey struct {
-	ssrfFilter       bool
-	allowLocalhost   bool
-	allowedEndpoints string
+	ssrfFilter     bool
+	allowLocalhost bool
+	allowedURIs    string
 }
 
 var httpClients sync.Map
@@ -51,14 +49,13 @@ type Injector struct {
 }
 
 type entryParams struct {
-	URL                              string
-	Headers                          http.Header
-	ResponseHeaders                  http.Header
-	UploadConfig                     uploadConfig
-	SSRFFilter                       bool
-	AllowLocalhost                   bool
-	AllowedEndpoints                 []string
-	RestrictForwardedResponseHeaders forwardheaders.Params
+	URL             string
+	Headers         http.Header
+	ResponseHeaders http.Header
+	UploadConfig    uploadConfig
+	SSRFFilter      bool
+	AllowLocalhost  bool
+	AllowedURIs     []string
 }
 
 type uploadConfig struct {
@@ -163,7 +160,8 @@ func (p *Injector) Inject(w http.ResponseWriter, r *http.Request, sendData strin
 	}
 
 	forwardHeaders(dependencyResponse.Header, saveFileRequest)
-	params.RestrictForwardedResponseHeaders.ForwardResponseHeaders(w, dependencyResponse, []string{}, params.ResponseHeaders)
+
+	p.forwardHeadersToResponse(w, dependencyResponse.Header, params.ResponseHeaders)
 
 	// workhorse hijack overwrites the Content-Type header, but we need this header value
 	saveFileRequest.Header.Set("Workhorse-Proxy-Content-Type", dependencyResponse.Header.Get("Content-Type"))
@@ -186,14 +184,9 @@ func (p *Injector) Inject(w http.ResponseWriter, r *http.Request, sendData strin
 
 func handleFetchError(w http.ResponseWriter, r *http.Request, err error) {
 	status := http.StatusBadGateway
-	var allowedIPError *transport.AllowedIPError
-
-	if errors.As(err, &allowedIPError) {
-		status = http.StatusForbidden
-	} else if os.IsTimeout(err) {
+	if os.IsTimeout(err) {
 		status = http.StatusGatewayTimeout
 	}
-
 	fail.Request(w, r, err, fail.WithStatus(status))
 }
 
@@ -239,6 +232,17 @@ func (p *Injector) newUploadRequest(ctx context.Context, params *entryParams, or
 	}
 
 	return request, nil
+}
+
+func (p *Injector) forwardHeadersToResponse(w http.ResponseWriter, headers ...http.Header) {
+	for _, h := range headers {
+		for key, values := range h {
+			w.Header().Del(key)
+			for _, v := range values {
+				w.Header().Add(key, v)
+			}
+		}
+	}
 }
 
 func (p *Injector) unpackParams(sendData string) (*entryParams, error) {
@@ -287,9 +291,9 @@ func (p *Injector) uploadURLFrom(params *entryParams, originalRequest *http.Requ
 
 func cachedClient(params *entryParams) *http.Client {
 	key := cacheKey{
-		allowLocalhost:   params.AllowLocalhost,
-		ssrfFilter:       params.SSRFFilter,
-		allowedEndpoints: strings.Join(params.AllowedEndpoints, ","),
+		allowLocalhost: params.AllowLocalhost,
+		ssrfFilter:     params.SSRFFilter,
+		allowedURIs:    strings.Join(params.AllowedURIs, ","),
 	}
 	cachedClient, found := httpClients.Load(key)
 	if found {
@@ -299,7 +303,7 @@ func cachedClient(params *entryParams) *http.Client {
 	options := defaultTransportOptions
 
 	if params.SSRFFilter {
-		options = append(options, transport.WithSSRFFilter(params.AllowLocalhost, params.AllowedEndpoints))
+		options = append(options, transport.WithSSRFFilter(params.AllowLocalhost, params.AllowedURIs))
 	}
 
 	client := &http.Client{

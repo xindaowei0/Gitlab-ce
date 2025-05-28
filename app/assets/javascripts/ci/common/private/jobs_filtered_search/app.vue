@@ -40,14 +40,16 @@ export default {
         },
       ];
 
-      tokens.push({
-        type: TOKEN_TYPE_JOBS_SOURCE,
-        title: TOKEN_TITLE_JOBS_SOURCE,
-        icon: 'trigger-source',
-        unique: true,
-        token: JobSourceToken,
-        operators: OPERATORS_IS,
-      });
+      if (this.glFeatures.populateAndUseBuildSourceTable) {
+        tokens.push({
+          type: TOKEN_TYPE_JOBS_SOURCE,
+          title: TOKEN_TITLE_JOBS_SOURCE,
+          icon: 'trigger-source',
+          unique: true,
+          token: JobSourceToken,
+          operators: OPERATORS_IS,
+        });
+      }
 
       if (this.glFeatures.adminJobsFilterRunnerType) {
         tokens.push({
@@ -74,6 +76,10 @@ export default {
                 },
               ];
             case 'sources':
+              if (!this.glFeatures.populateAndUseBuildSourceTable) {
+                return acc;
+              }
+
               return [
                 ...acc,
                 {
@@ -124,7 +130,7 @@ export default {
 <template>
   <gl-filtered-search
     v-if="glFeatures.feSearchBuildByName"
-    :placeholder="s__('Jobs|Search or filter jobs…')"
+    :placeholder="s__('Jobs|Search or filter jobs...')"
     :available-tokens="tokens"
     :value="filteredSearchValue"
     :search-text-option-label="__('Search for this text')"

@@ -6,10 +6,8 @@
 
 require 'parallel'
 require 'rainbow'
-require 'yaml'
 
-EXCLUDED_METHODS_PATH = '.gitlab/lint/unused_helper_methods/excluded_methods.yml'
-POTENTIAL_METHODS_PATH = '.gitlab/lint/unused_helper_methods/potential_methods_to_remove.yml'
+UNUSED_METHODS = 58
 
 print_output = %w[true 1].include? ENV["REPORT_ALL_UNUSED_METHODS"]
 
@@ -35,14 +33,6 @@ helpers = source_files.keys.grep(%r{app/helpers}).flat_map do |filename|
   source_files[filename].flat_map do |line|
     line =~ /def ([^(\s]+)/ ? [{ method: Regexp.last_match(1).chomp, file: filename }] : []
   end
-end
-
-# Remove any excluded methods
-#
-excluded_methods = YAML.load_file(EXCLUDED_METHODS_PATH, symbolize_names: true)
-
-helpers.reject! do |h|
-  excluded_methods.dig(h[:method].to_sym, :file) == h[:file]
 end
 
 puts "Scanning #{source_files.size} files for #{helpers.size} helpers..." if print_output
@@ -72,21 +62,18 @@ if print_output
   exit 0
 end
 
-potential_methods_count = YAML.load_file(POTENTIAL_METHODS_PATH, symbolize_names: true).size
-
-if unused.size > potential_methods_count
-  added = unused.size - potential_methods_count
+if unused.size > UNUSED_METHODS
+  added = unused.size - UNUSED_METHODS
   puts Rainbow("ERROR: #{added} unused methods were added. Please remove them.").red.bright
 
   exit 1
-elsif unused.size < potential_methods_count
+elsif unused.size < UNUSED_METHODS
   warning = <<~UPDATE_UNUSED
-  🏆 It appears you have removed unused methods. Thank you!
+  WARNING: It appears you have removed unused methods. Thank you!
 
-  Please update potential_methods_to_remove.yml with the current list of unused methods.
+  Please update scripts/lint/unused_helper_methods.rb to reflect the new number:
+  UNUSED_METHODS = #{unused.size}
   UPDATE_UNUSED
 
-  print Rainbow(warning).yellow.bright
-
-  exit 1
+  puts Rainbow(warning).yellow.bright
 end

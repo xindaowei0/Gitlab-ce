@@ -21,8 +21,7 @@ module Keeps
   #   -k Keeps::DeleteOldFeatureFlags
   # ```
   class DeleteOldFeatureFlags < ::Gitlab::Housekeeper::Keep
-    CUTOFF_MILESTONE_FOR_DISABLED_FLAG = 12
-    CUTOFF_MILESTONE_FOR_ENABLED_FLAG = 4
+    CUTOFF_MILESTONE_OLD = 12
     Error = Class.new(StandardError)
     GREP_IGNORE = [
       'locale/',
@@ -30,8 +29,8 @@ module Keeps
     ].freeze
     ROLLOUT_ISSUE_URL_REGEX = %r{\Ahttps://gitlab\.com/(?<project_path>.*)/-/issues/(?<issue_iid>\d+)\z}
     API_ISSUE_URL = "https://gitlab.com/api/v4/projects/%<project_path>s/issues/%<issue_iid>s"
+    API_ISSUE_DISCUSSIONS_URL = "https://gitlab.com/api/v4/projects/%<project_path>s/issues/%<issue_iid>s/notes?per_page=100"
     FEATURE_FLAG_LOG_ISSUES_URL = "https://gitlab.com/gitlab-com/gl-infra/feature-flag-log/-/issues/?search=%<feature_flag_name>s&sort=created_date&state=all&label_name%%5B%%5D=host%%3A%%3Agitlab.com"
-    MISSING_URL_PLACEHOLDER = '(missing URL)'
 
     def each_change
       each_feature_flag do |feature_flag|
@@ -43,27 +42,29 @@ module Keeps
 
     private
 
-    def parse_date(date_string)
-      Date.parse(date_string)
-    rescue Date::Error
-      nil
-    end
-
     def can_remove_ff?(feature_flag, identifiers, latest_feature_flag_status)
-      intended_to_rollout_by_date = feature_flag.intended_to_rollout_by
-      if intended_to_rollout_by_date.present?
-        rollout_date = parse_date(intended_to_rollout_by_date)
-        if !rollout_date.nil? && rollout_date.future?
-          @logger.puts "#{feature_flag.name} cannot be removed, intended rollout date is #{intended_to_rollout_by_date}"
-          return false
-        elsif rollout_date.nil?
-          message = "#{feature_flag.name} intended_to_rollout_by #{intended_to_rollout_by_date}"
-          @logger.puts "#{message}, is ignored as it cannot be parsed."
-        end
-      end
-
       if feature_flag.milestone.nil?
         @logger.puts "#{feature_flag.name} has no milestone set!"
+        return false
+      end
+
+      unless milestones_helper.before_cuttoff?(milestone: feature_flag.milestone, milestones_ago: CUTOFF_MILESTONE_OLD)
+        @logger.puts "#{feature_flag.name} cannot be removed as it is after the cutoff."
+        return false
+      end
+
+      unless matches_filter_identifiers?(identifiers)
+        @logger.puts "#{feature_flag.name} cannot be removed as it is not matching passed filter."
+        return false
+      end
+
+      if feature_flag.default_enabled
+        @logger.puts "#{feature_flag.name} is default enabled moving to remove directly."
+        return true
+      end
+
+      if feature_flag_rollout_issue_url(feature_flag) == "(missing URL)"
+        @logger.puts "#{feature_flag.name} cannot be removed as it is not having a rollout issue."
         return false
       end
 
@@ -77,29 +78,13 @@ module Keeps
         return false
       end
 
-      cutoff = if latest_feature_flag_status == :disabled
-                 CUTOFF_MILESTONE_FOR_DISABLED_FLAG
-               else
-                 CUTOFF_MILESTONE_FOR_ENABLED_FLAG
-               end
-
-      unless milestones_helper.before_cuttoff?(milestone: feature_flag.milestone, milestones_ago: cutoff)
-        @logger.puts "#{feature_flag.name} cannot be removed as it is after the cutoff."
-        return false
-      end
-
-      unless matches_filter_identifiers?(identifiers)
-        @logger.puts "#{feature_flag.name} cannot be removed as it is not matching passed filter."
-        return false
-      end
-
       true
     end
 
     # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl -- Not running inside rails application
     def build_description(feature_flag, latest_feature_flag_status)
       <<~MARKDOWN
-      This feature flag was introduced in #{feature_flag.milestone}, which is more than #{latest_feature_flag_status == :enabled ? CUTOFF_MILESTONE_FOR_ENABLED_FLAG : CUTOFF_MILESTONE_FOR_DISABLED_FLAG} milestones ago.
+      This feature flag was introduced in #{feature_flag.milestone}, which is more than #{CUTOFF_MILESTONE_OLD} milestones ago.
 
       As part of our process we want to ensure [feature flags don't stay too long in the codebase](https://docs.gitlab.com/ee/development/feature_flags/#types-of-feature-flags).
 
@@ -118,12 +103,12 @@ module Keeps
       It is possible that this MR will still need some changes to remove references to the feature flag in the code.
       At the moment the `gitlab-housekeeper` is not always capable of removing all references so you must check the diff and pipeline failures to confirm if there are any issues.
       It is the responsibility of ~"#{feature_flag.group}" to push those changes to this branch.
-      If they are already removing this feature flag in another merge request then they can just close this merge request and add `intended_to_rollout_by` date in the yml file.
+      If they are already removing this feature flag in another merge request then they can just close this merge request.
 
       ## TODO for the reviewers before merging this MR
       - [ ] See the status of the rollout by checking #{feature_flag_rollout_issue_url(feature_flag)}, #{format(FEATURE_FLAG_LOG_ISSUES_URL, feature_flag_name: feature_flag.name)}
       - [ ] Verify the feature flag status via chatops by running `/chatops run feature get #{feature_flag.name}`.
-      - [ ] [Search for references to `#{feature_flag.name.split('_').map(&:capitalize).join}` in frontend part of code](https://gitlab.com/search?project_id=278964&scope=blobs&search=#{feature_flag.name.split('_').map(&:capitalize).join}&regex=false)
+      - [ ] [Search for references to `#{feature_flag.name.split('_').map(&:capitalize).join}` in frontnd part of code](https://gitlab.com/search?project_id=278964&scope=blobs&search=#{feature_flag.name.split('_').map(&:capitalize).join}&regex=false)
       - [ ] [Search for references to `#{feature_flag.name}` in code](https://gitlab.com/search?project_id=278964&scope=blobs&search=#{feature_flag.name}&regex=false)
       - [ ] Check if we need to remove any Gem or other related code by looking at the changes in #{feature_flag.introduced_by_url}
       MARKDOWN
@@ -154,7 +139,6 @@ module Keeps
       change.description = build_description(feature_flag, latest_feature_flag_status)
 
       change.labels = [
-        'automation:feature-flag-removal',
         'maintenance::removal',
         'feature flag',
         feature_flag.group
@@ -198,7 +182,6 @@ module Keeps
 
         unless ::Gitlab::Housekeeper::Shell.rubocop_autocorrect(file)
           @logger.puts "#{feature_flag.name} aborting because autocorrect failed for file #{file}"
-          change.changed_files << file # Adding file so debugging becomes easier.
           change.abort!
           return change
         end
@@ -240,7 +223,7 @@ module Keeps
     end
 
     def feature_flag_rollout_issue_url(feature_flag)
-      feature_flag.rollout_issue_url || MISSING_URL_PLACEHOLDER
+      feature_flag.rollout_issue_url || '(missing URL)'
     end
 
     def assignees(rollout_issue_url)
@@ -273,30 +256,40 @@ module Keeps
       return :enabled if feature_flag.default_enabled
 
       rollout_issue_url = feature_flag_rollout_issue_url(feature_flag)
-      if rollout_issue_url == MISSING_URL_PLACEHOLDER
-        @logger.puts "Can't fetch ff status for #{feature_flag.name} due to absence of rollout issue."
-        return
+      matches = ROLLOUT_ISSUE_URL_REGEX.match(rollout_issue_url)
+
+      return unless matches
+
+      # rubocop:disable Gitlab/HttpV2 -- Not running inside rails application
+      response = Gitlab::HTTP_V2.try_get(
+        format(API_ISSUE_DISCUSSIONS_URL, project_path: CGI.escape(matches[:project_path]),
+          issue_iid: matches[:issue_iid]), { headers: { 'Private-Token' => ENV.fetch('HOUSEKEEPER_GITLAB_API_TOKEN') } }
+      )
+      # rubocop:enable Gitlab/HttpV2
+
+      unless (200..299).cover?(response.code)
+        raise Error, "Failed with response code: #{response.code} and body:\n#{response.body}"
       end
 
-      rollout_issue = get_rollout_issue(rollout_issue_url)
-      return unless rollout_issue
+      parse_latest_feature_flag_status(Gitlab::Json.parse(response.body, symbolize_names: true))
+    end
 
-      state_label = rollout_issue[:labels].find { |label| label.start_with?('feature flag state::') }
-
-      if state_label.nil?
-        @logger.puts(
-          "Can't fetch ff status for #{feature_flag.name} due to absence of feature flag state label on rollout issue."
-        )
-        return
+    def parse_latest_feature_flag_status(notes)
+      # Filter notes by cogbot and gprd mentions
+      cogbot_notes = notes.select do |note|
+        note[:author][:username] == 'cogbot' && !note[:system] && note[:body].include?('on **gprd**')
       end
 
-      case state_label
-      when 'feature flag state::enabled'
-        :enabled
-      when 'feature flag state::disabled'
-        :disabled
-      when 'feature flag state::rolling out'
-        :conditional
+      return if cogbot_notes.empty?
+
+      # Get latest note
+      latest_note = cogbot_notes.max_by { |note| Time.parse(note[:created_at]) }
+      message = latest_note[:body]
+
+      case message
+      when /set to `false`/ then :disabled
+      when /scoped to/ then :conditional
+      when /set to `true`/ then :enabled
       end
     end
 
@@ -315,7 +308,7 @@ module Keeps
     end
 
     def all_feature_flag_files
-      Dir.glob("{,ee/}config/feature_flags/{development,gitlab_com_derisk,beta}/*.yml")
+      Dir.glob("{,ee/}config/feature_flags/{development,gitlab_com_derisk,ops,beta}/*.yml")
     end
 
     def remove_feature_flag_prompts

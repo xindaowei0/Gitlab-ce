@@ -50,7 +50,6 @@ export default {
     editorAiActions: { default: () => [] },
     mrGeneratedContent: { default: null },
     canSummarizeChanges: { default: false },
-    canUseComposer: { default: false },
   },
   props: {
     previewMarkdown: {
@@ -632,6 +631,7 @@ export default {
               v-if="!restrictedToolBarItems.includes('collapsible-section')"
               v-show="!previewMarkdown"
               :tag="mdCollapsibleSection"
+              :prepend="true"
               tag-select="Click to expand"
               :button-title="__('Add a collapsible section')"
               icon="details-block"
@@ -677,7 +677,7 @@ export default {
             :new-comment-template-paths="commentTemplatePaths"
             @select="insertSavedReply"
           />
-          <template v-if="!previewMarkdown && canSummarizeChanges && !canUseComposer">
+          <template v-if="!previewMarkdown && canSummarizeChanges">
             <header-divider />
             <summarize-code-changes />
           </template>

@@ -1,8 +1,7 @@
 <script>
 import { GlFilteredSearch, GlSorting } from '@gitlab/ui';
-import { SORT_OPTIONS, FILTER_OPTIONS_CREDENTIALS_INVENTORY } from '~/access_tokens/constants';
-import { initializeValuesFromQuery } from '~/access_tokens/utils';
-import { goTo } from '../utils';
+import { SORT_OPTIONS, TOKENS } from '~/access_tokens/constants';
+import { initializeValuesFromQuery, goTo } from '../utils';
 
 export default {
   components: {
@@ -10,7 +9,7 @@ export default {
     GlSorting,
   },
   data() {
-    const { sorting, tokens } = initializeValuesFromQuery(true);
+    const { sorting, tokens } = initializeValuesFromQuery();
     return {
       sorting,
       tokens,
@@ -20,10 +19,10 @@ export default {
     availableTokens() {
       // Once SSH or GPG key is selected, discard the rest of the tokens
       if (this.hasKey) {
-        return FILTER_OPTIONS_CREDENTIALS_INVENTORY.filter(({ type }) => type === 'filter');
+        return TOKENS.filter(({ type }) => type === 'filter');
       }
 
-      return FILTER_OPTIONS_CREDENTIALS_INVENTORY;
+      return TOKENS;
     },
     hasKey() {
       return this.tokens.some(

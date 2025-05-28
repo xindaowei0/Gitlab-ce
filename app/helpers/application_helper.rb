@@ -331,17 +331,6 @@ module ApplicationHelper
     class_names
   end
 
-  def disable_fixed_body_scroll
-    content_for :disable_fixed_body_scroll, true
-  end
-
-  def body_scroll_classes
-    return '' if content_for(:disable_fixed_body_scroll).present?
-
-    # Custom class is used instead of Tailwind so people can discover this, do not replace this with Tailwind analog
-    'body-fixed-scrollbar'
-  end
-
   def system_message_class
     class_names = []
 
@@ -396,12 +385,6 @@ module ApplicationHelper
     external_redirect_path(url: "https://bsky.app/profile/#{user.bluesky}")
   end
 
-  def orcid_url(user)
-    return '' if user.orcid.blank?
-
-    external_redirect_path(url: "https://orcid.org/#{user.orcid}")
-  end
-
   def mastodon_url(user)
     return '' if user.mastodon.blank?
 
@@ -412,12 +395,6 @@ module ApplicationHelper
     else
       external_redirect_path(url: "https://#{url[2]}/@#{url[1]}")
     end
-  end
-
-  def github_url(user)
-    return '' if user.github.blank?
-
-    "https://github.com/#{user.github}"
   end
 
   def collapsed_super_sidebar?
@@ -531,6 +508,8 @@ module ApplicationHelper
       title = format(issuable_title, issuable: _('issue'))
     when MergeRequest
       title = format(issuable_title, issuable: _('merge request'))
+    when Project
+      title = _('This project is hidden because its creator has been banned')
     end
 
     return unless title

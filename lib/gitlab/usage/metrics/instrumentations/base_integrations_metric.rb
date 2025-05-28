@@ -22,13 +22,12 @@ module Gitlab
           def initialize(metric_definition)
             super
 
-            return if options[:type]
+            type = options[:type]
 
-            raise ArgumentError, "'type' option is required"
-          end
+            return if type.in?(allowed_types)
 
-          def available?
-            options[:type].in?(allowed_types)
+            prefix = "Invalid type #{type}. " if type
+            raise ArgumentError, "#{prefix}Type must be one of: #{allowed_types.join(', ')}"
           end
 
           private

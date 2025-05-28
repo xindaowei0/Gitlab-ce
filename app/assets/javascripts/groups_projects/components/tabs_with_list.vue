@@ -1,37 +1,40 @@
 <script>
 import { GlTabs, GlTab, GlBadge, GlFilteredSearchToken } from '@gitlab/ui';
-import { isEqual, pick, get } from 'lodash';
+import { isEqual, pick } from 'lodash';
 import { __ } from '~/locale';
+import {
+  TIMESTAMP_TYPE_CREATED_AT,
+  TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
+} from '~/vue_shared/components/resource_lists/constants';
 import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from '~/graphql_shared/constants';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
-import { convertToCamelCase } from '~/lib/utils/text_utility';
 import { createAlert } from '~/alert';
 import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
 import { calculateGraphQLPaginationQueryParams } from '~/graphql_shared/utils';
 import { OPERATORS_IS } from '~/vue_shared/components/filtered_search_bar/constants';
+import { ACCESS_LEVEL_OWNER_INTEGER } from '~/access_level/constants';
 import {
-  ACCESS_LEVEL_OWNER_INTEGER,
-  ACCESS_LEVELS_INTEGER_TO_STRING,
-} from '~/access_level/constants';
+  SORT_OPTION_UPDATED,
+  SORT_OPTION_CREATED,
+} from '~/projects/filtered_search_and_sort/constants';
+import { CUSTOM_DASHBOARD_ROUTE_NAMES } from '~/projects/your_work/constants';
+import projectCountsQuery from '~/projects/your_work/graphql/queries/project_counts.query.graphql';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { InternalEvents } from '~/tracking';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   SORT_DIRECTION_ASC,
   SORT_DIRECTION_DESC,
-  PAGINATION_TYPE_KEYSET,
-  PAGINATION_TYPE_OFFSET,
-  QUERY_PARAM_PAGE,
 } from '../constants';
 import userPreferencesUpdateMutation from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import TabView from './tab_view.vue';
 
-const trackingMixin = InternalEvents.mixin();
-
 // Will be made more generic to work with groups and projects in future commits
 export default {
   name: 'TabsWithList',
+  i18n: {
+    projectCountError: __('An error occurred loading the project counts.'),
+  },
   components: {
     GlTabs,
     GlTab,
@@ -39,7 +42,7 @@ export default {
     TabView,
     FilteredSearchAndSort,
   },
-  mixins: [trackingMixin],
+  inject: ['initialSort', 'programmingLanguages'],
   props: {
     tabs: {
       type: Array,
@@ -72,80 +75,45 @@ export default {
       type: Object,
       required: true,
     },
-    timestampTypeMap: {
-      type: Object,
-      required: true,
-    },
-    firstTabRouteNames: {
-      type: Array,
-      required: false,
-      default() {
-        return [];
-      },
-    },
-    initialSort: {
-      type: String,
-      required: true,
-    },
-    programmingLanguages: {
-      type: Array,
-      required: false,
-      default() {
-        return [];
-      },
-    },
-    eventTracking: {
-      type: Object,
-      required: false,
-      default() {
-        return {};
-      },
-    },
-    tabCountsQuery: {
-      type: Object,
-      required: false,
-      default() {
-        return {};
-      },
-    },
-    tabCountsQueryErrorMessage: {
-      type: String,
-      required: false,
-      default: __('An error occurred loading the tab counts.'),
-    },
-    /**
-     * When true, the count of the active tab is updated from the individual tab query.
-     * When false, tabCountsQuery is used for all tab counts.
-     */
-    shouldUpdateActiveTabCountFromTabQuery: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    paginationType: {
-      type: String,
-      required: true,
-      validator(value) {
-        return [PAGINATION_TYPE_KEYSET, PAGINATION_TYPE_OFFSET].includes(value);
-      },
-    },
   },
   data() {
     return {
       activeTabIndex: this.initActiveTabIndex(),
-      tabCounts: this.tabs.reduce((accumulator, tab) => {
+      counts: this.tabs.reduce((accumulator, tab) => {
         return {
           ...accumulator,
           [tab.value]: undefined,
         };
       }, {}),
-      initialLoad: true,
     };
   },
-  computed: {
-    activeTab() {
-      return this.tabs[this.activeTabIndex];
+  apollo: {
+    counts() {
+      return {
+        query: projectCountsQuery,
+        update(response) {
+          const {
+            currentUser: { contributed, starred },
+            personal,
+            member,
+            inactive,
+          } = response;
+
+          return {
+            contributed: contributed.count,
+            starred: starred.count,
+            personal: personal.count,
+            member: member.count,
+            inactive: inactive.count,
+          };
+        },
+        error(error) {
+          createAlert({ message: this.$options.i18n.projectCountError, error, captureError: true });
+        },
+      };
     },
+  },
+  computed: {
     filteredSearchTokens() {
       return [
         {
@@ -211,14 +179,10 @@ export default {
     endCursor() {
       return this.$route.query[QUERY_PARAM_END_CURSOR];
     },
-    page() {
-      return parseInt(this.$route.query[QUERY_PARAM_PAGE], 10) || 1;
-    },
     routeQueryWithoutPagination() {
       const {
         [QUERY_PARAM_START_CURSOR]: startCursor,
         [QUERY_PARAM_END_CURSOR]: endCursor,
-        [QUERY_PARAM_PAGE]: page,
         ...routeQuery
       } = this.$route.query;
 
@@ -239,51 +203,29 @@ export default {
 
       return filters;
     },
-    search() {
-      return this.filters[this.filteredSearchTermKey];
-    },
-    minAccessLevel() {
-      const { [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: minAccessLevelInteger } = this.filters;
-
-      return minAccessLevelInteger && ACCESS_LEVELS_INTEGER_TO_STRING[minAccessLevelInteger];
-    },
-    programmingLanguageName() {
-      const { [FILTERED_SEARCH_TOKEN_LANGUAGE]: programmingLanguageId } = this.filters;
-
-      return (
-        programmingLanguageId &&
-        this.programmingLanguages.find(({ id }) => id === parseInt(programmingLanguageId, 10))?.name
-      );
-    },
-    filtersAsQueryVariables() {
-      return {
-        programmingLanguageName: this.programmingLanguageName,
-        minAccessLevel: this.minAccessLevel,
-      };
-    },
     timestampType() {
-      return this.timestampTypeMap[this.activeSortOption.value];
+      const SORT_MAP = {
+        [SORT_OPTION_CREATED.value]: TIMESTAMP_TYPE_CREATED_AT,
+        [SORT_OPTION_UPDATED.value]: TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
+      };
+
+      return SORT_MAP[this.activeSortOption.value] || TIMESTAMP_TYPE_CREATED_AT;
     },
-    hasTabCountsQuery() {
-      return Boolean(Object.keys(this.tabCountsQuery).length);
-    },
-  },
-  async created() {
-    this.getTabCounts();
   },
   methods: {
+    numberToMetricPrefix,
     createSortQuery({ sortBy, isAscending }) {
       return `${sortBy}_${isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC}`;
     },
     pushQuery(query) {
       if (isEqual(this.$route.query, query)) {
-        return Promise.resolve();
+        return;
       }
 
-      return this.$router.push({ query });
+      this.$router.push({ query });
     },
     initActiveTabIndex() {
-      return this.firstTabRouteNames.includes(this.$route.name)
+      return CUSTOM_DASHBOARD_ROUTE_NAMES.includes(this.$route.name)
         ? 0
         : this.tabs.findIndex((tab) => tab.value === this.$route.name);
     },
@@ -296,17 +238,12 @@ export default {
 
       const tab = this.tabs[index] || this.tabs[0];
       this.$router.push({ name: tab.value });
-
-      if (!this.eventTracking?.tabs) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.tabs, { label: tab.value });
     },
     tabCount(tab) {
-      const tabCount = this.tabCounts[tab.value];
-
-      return tabCount === undefined ? '-' : numberToMetricPrefix(tabCount);
+      return this.counts[tab.value];
+    },
+    shouldShowCountBadge(tab) {
+      return this.tabCount(tab) !== undefined;
     },
     onSortDirectionChange(isAscending) {
       const sort = this.createSortQuery({ sortBy: this.activeSortOption.value, isAscending });
@@ -318,69 +255,19 @@ export default {
 
       this.updateSort(sort);
     },
-    async updateSort(sort) {
-      await this.pushQuery({ ...this.routeQueryWithoutPagination, sort });
+    updateSort(sort) {
+      this.pushQuery({ ...this.routeQueryWithoutPagination, sort });
       this.userPreferencesUpdateMutate(sort);
-
-      if (!this.eventTracking?.sort) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.sort, { label: this.activeTab.value, property: sort });
     },
-    async onFilter(filters) {
+    onFilter(filters) {
       const { sort } = this.$route.query;
 
-      await this.pushQuery({ sort, ...filters });
-
-      if (!this.shouldUpdateActiveTabCountFromTabQuery) {
-        this.getTabCounts({ fromFilter: true });
-      }
-
-      if (!this.eventTracking?.filteredSearch) {
-        return;
-      }
-
-      Object.entries(this.eventTracking.filteredSearch).forEach(([filter, event]) => {
-        const filterValues = filters[filter];
-
-        if (!filterValues) {
-          return;
-        }
-
-        // Don't record the value when using text search.
-        // Only record with pre-set values (e.g language or access level).
-        if (filter === this.filteredSearchTermKey) {
-          this.trackEvent(event, { label: this.activeTab.value });
-
-          return;
-        }
-
-        this.trackEvent(event, {
-          label: this.activeTab.value,
-          property: filterValues.join(','),
-        });
-      });
+      this.pushQuery({ sort, ...filters });
     },
-    async onKeysetPageChange(pagination) {
-      await this.pushQuery(
+    onPageChange(pagination) {
+      this.pushQuery(
         calculateGraphQLPaginationQueryParams({ ...pagination, routeQuery: this.$route.query }),
       );
-
-      if (!this.eventTracking?.pagination) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.pagination, {
-        label: this.activeTab.value,
-        property: pagination.startCursor === null ? 'next' : 'previous',
-      });
-    },
-    async onOffsetPageChange(page) {
-      await this.pushQuery({ ...this.$route.query, [QUERY_PARAM_PAGE]: page });
-    },
-    onRefetch() {
-      this.getTabCounts();
     },
     async userPreferencesUpdateMutate(sort) {
       try {
@@ -397,89 +284,6 @@ export default {
         Sentry.captureException(error);
       }
     },
-    skipVariableName(tab) {
-      // Since GraphQL doesn't support string comparison in @skip(if:)
-      // we use the naming convention of skip${tabValue} in camelCase (e.g. skipContributed).
-      return convertToCamelCase(`skip_${tab.value}`);
-    },
-    skipVariables({ fromFilter }) {
-      // Active tab is updated from individual tab query.
-      // Skip fetching active tab count.
-      if (this.shouldUpdateActiveTabCountFromTabQuery) {
-        return { [this.skipVariableName(this.activeTab)]: true };
-      }
-
-      // This has been triggered by filtering.
-      // Skip fetching all tab counts except the active tab.
-      if (fromFilter) {
-        return this.tabs.reduce((accumulator, tab) => {
-          if (tab.value === this.activeTab.value) {
-            return accumulator;
-          }
-
-          return {
-            ...accumulator,
-            [this.skipVariableName(tab)]: true,
-          };
-        }, {});
-      }
-
-      // Fetch all tab counts.
-      return {};
-    },
-    async getTabCounts({ fromFilter = false } = {}) {
-      if (!this.hasTabCountsQuery) {
-        return;
-      }
-
-      try {
-        const { data } = await this.$apollo.query({
-          query: this.tabCountsQuery,
-          variables: {
-            ...this.filtersAsQueryVariables,
-            search: this.search,
-            ...this.skipVariables({ fromFilter }),
-          },
-        });
-
-        this.tabCounts = this.tabs.reduce((accumulator, tab) => {
-          const countsQueryPath = get(data, tab.countsQueryPath);
-          const count =
-            countsQueryPath === undefined ? this.tabCounts[tab.value] : countsQueryPath.count;
-
-          return {
-            ...accumulator,
-            [tab.value]: count,
-          };
-        }, {});
-      } catch (error) {
-        createAlert({
-          message: this.tabCountsQueryErrorMessage,
-          error,
-          captureError: true,
-        });
-      }
-    },
-    onQueryComplete() {
-      if (!this.initialLoad) {
-        return;
-      }
-
-      this.initialLoad = false;
-
-      if (!this.eventTracking?.initialLoad) {
-        return;
-      }
-
-      this.trackEvent(this.eventTracking.initialLoad, { label: this.activeTab.value });
-    },
-    onUpdateCount(tab, newCount) {
-      if (!this.shouldUpdateActiveTabCountFromTabQuery) {
-        return;
-      }
-
-      this.tabCounts[tab.value] = newCount;
-    },
   },
 };
 </script>
@@ -491,11 +295,11 @@ export default {
         <div class="gl-flex gl-items-center gl-gap-2" data-testid="projects-dashboard-tab-title">
           <span>{{ tab.text }}</span>
           <gl-badge
-            v-if="hasTabCountsQuery"
+            v-if="shouldShowCountBadge(tab)"
             size="sm"
             class="gl-tab-counter-badge"
             data-testid="tab-counter-badge"
-            >{{ tabCount(tab) }}</gl-badge
+            >{{ numberToMetricPrefix(tabCount(tab)) }}</gl-badge
           >
         </div>
       </template>
@@ -505,20 +309,10 @@ export default {
         :tab="tab"
         :start-cursor="startCursor"
         :end-cursor="endCursor"
-        :page="page"
         :sort="sort"
         :filters="filters"
-        :filters-as-query-variables="filtersAsQueryVariables"
-        :search="search"
         :timestamp-type="timestampType"
-        :filtered-search-term-key="filteredSearchTermKey"
-        :event-tracking="eventTracking"
-        :pagination-type="paginationType"
-        @keyset-page-change="onKeysetPageChange"
-        @offset-page-change="onOffsetPageChange"
-        @refetch="onRefetch"
-        @query-complete="onQueryComplete"
-        @update-count="onUpdateCount"
+        @page-change="onPageChange"
       />
       <template v-else>{{ tab.text }}</template>
     </gl-tab>

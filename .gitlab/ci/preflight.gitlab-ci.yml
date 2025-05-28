@@ -10,9 +10,8 @@
     - .default-before_script
     - .production
     - .ruby-cache
-    - .use-pg16
-    - .failure_category_after_script
     - .preflight:rules:rails-production-server-boot
+    - .use-pg16
   artifacts:
     expire_in: 7d
     when: always
@@ -60,7 +59,6 @@ rails-production-server-boot-puma-cng:
 ruby_syntax:
   extends:
     - .preflight-job-base
-    - .failure_category_after_script
     - .preflight:rules:ruby_syntax
   before_script:
     - source scripts/utils.sh
@@ -69,7 +67,7 @@ ruby_syntax:
     matrix:
       - RUBY_VERSION: ["${RUBY_VERSION_DEFAULT}", "${RUBY_VERSION_NEXT}"]
   script:
-    - fail_on_warnings scripts/lint/check_ruby_syntax.rb
+    - run_timed_command "fail_on_warnings scripts/lint/check_ruby_syntax.rb"
 
 no-ee-check:
   extends:
@@ -88,7 +86,7 @@ no-jh-check:
 .pipeline-tier-base:
   extends:
     - .preflight-job-base
-  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}alpine:latest
+  image: alpine:latest
   variables:
     GIT_STRATEGY: none
   script:

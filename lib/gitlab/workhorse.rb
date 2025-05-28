@@ -187,20 +187,19 @@ module Gitlab
         timeouts: {},
         response_statuses: {},
         response_headers: {},
-        allowed_endpoints: [],
-        restrict_forwarded_response_headers: {}
+        allowed_uris: []
       )
         params = {
           'URL' => url,
           'AllowRedirects' => allow_redirects,
           'AllowLocalhost' => allow_localhost,
-          'AllowedEndpoints' => allowed_endpoints,
+          'AllowedURIs' => allowed_uris,
           'SSRFFilter' => ssrf_filter,
           'Body' => body.to_s,
           'Header' => headers.transform_values { |v| Array.wrap(v) },
           'ResponseHeaders' => response_headers.transform_values { |v| Array.wrap(v) },
           'Method' => method
-        }.merge(restrict_forwarded_response_headers_params(restrict_forwarded_response_headers)).compact
+        }.compact
 
         if timeouts.present?
           params['DialTimeout'] = "#{timeouts[:open]}s" if timeouts[:open]
@@ -244,11 +243,10 @@ module Gitlab
         upload_config: {},
         response_headers: {},
         ssrf_filter: false,
-        allowed_endpoints: [],
-        restrict_forwarded_response_headers: {})
+        allowed_uris: [])
         params = {
           'AllowLocalhost' => allow_localhost,
-          'AllowedEndpoints' => allowed_endpoints,
+          'AllowedURIs' => allowed_uris,
           'Headers' => headers.transform_values { |v| Array.wrap(v) },
           'ResponseHeaders' => response_headers.transform_values { |v| Array.wrap(v) },
           'SSRFFilter' => ssrf_filter,
@@ -259,8 +257,9 @@ module Gitlab
             'Headers' => (upload_config[:headers] || {}).transform_values { |v| Array.wrap(v) },
             'AuthorizedUploadResponse' => upload_config[:authorized_upload_response] || {}
           }.compact_blank!
-        }.merge(restrict_forwarded_response_headers_params(restrict_forwarded_response_headers))
+        }
         params.compact_blank!
+
         [
           SEND_DATA_HEADER,
           "send-dependency:#{encode(params)}"
@@ -399,16 +398,6 @@ module Gitlab
             ).to_proto
           )
         }
-      end
-
-      def restrict_forwarded_response_headers_params(params)
-        params[:enabled] = false unless params.key?(:enabled)
-        {
-          'RestrictForwardedResponseHeaders' => {
-            'Enabled' => params[:enabled],
-            'AllowList' => params[:allow_list] || []
-          }
-        }.compact_blank!
       end
     end
   end

@@ -91,10 +91,7 @@ export default {
   apollo: {
     runners: {
       query: allRunnersQuery,
-      // Runners can be updated by users directly in this list.
-      // A "cache and network" policy prevents outdated filtered
-      // results.
-      fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
+      fetchPolicy: fetchPolicies.NETWORK_ONLY,
       variables() {
         return this.variables;
       },
@@ -186,14 +183,14 @@ export default {
 
       return url.href;
     },
-    onUpdated(event) {
-      // When a runner becomes paused or is deleted, the tab count can
+    onToggledPaused() {
+      // When a runner becomes Paused, the tab count can
       // become stale, refetch outdated counts.
       this.refetchCounts();
-
-      if (event?.message) {
-        this.$root.$toast?.show(event.message);
-      }
+    },
+    onDeleted({ message }) {
+      this.refetchCounts();
+      this.$root.$toast?.show(message);
     },
     refetchCounts() {
       this.$apollo.getClient().refetchQueries({ include: [allRunnersCountQuery] });
@@ -217,7 +214,7 @@ export default {
       <template #actions>
         <runner-dashboard-link />
         <gl-button v-if="canAdminRunners" :href="newRunnerPath" variant="confirm">
-          {{ s__('Runners|Create instance runner') }}
+          {{ s__('Runners|New instance runner') }}
         </gl-button>
         <registration-dropdown
           v-if="canAdminRunners"
@@ -254,8 +251,7 @@ export default {
         :runners="runners.items"
         :loading="runnersLoading"
         :checkable="canAdminRunners"
-        @toggledPaused="onUpdated"
-        @deleted="onUpdated"
+        @deleted="onDeleted"
       >
         <template #runner-job-status-badge="{ runner }">
           <runner-job-status-badge
@@ -272,8 +268,8 @@ export default {
           <runner-actions-cell
             :runner="runner"
             :edit-url="runner.editAdminUrl"
-            @toggledPaused="onUpdated"
-            @deleted="onUpdated"
+            @toggledPaused="onToggledPaused"
+            @deleted="onDeleted"
           />
         </template>
       </runner-list>

@@ -10,14 +10,14 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   let(:registration_token) { 'abcdefg123456' }
 
   before do
-    stub_application_setting(ci_job_live_trace_enabled: true)
+    stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
   end
 
   describe '/api/v4/runners' do
-    describe 'POST /api/v4/runners/verify', :freeze_time, :clean_gitlab_redis_cache do
-      let_it_be_with_reload(:runner) { create(:ci_runner, :unregistered, token_expires_at: 3.days.from_now) }
+    describe 'POST /api/v4/runners/verify', :freeze_time do
+      let_it_be_with_reload(:runner) { create(:ci_runner, token_expires_at: 3.days.from_now) }
 
       let(:params) { nil }
 
@@ -50,8 +50,9 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         context 'with glrt-prefixed token' do
           let_it_be(:registration_token) { 'glrt-abcdefg123456' }
+          let_it_be(:registration_type) { :authenticated_user }
           let_it_be(:runner) do
-            create(:ci_runner, :unregistered, registration_type: :authenticated_user,
+            create(:ci_runner, registration_type: registration_type,
               token: registration_token, token_expires_at: 3.days.from_now)
           end
 
@@ -66,8 +67,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             })
           end
 
-          it 'does not update creation_state' do
-            expect { verify }.not_to change { runner.reload.creation_state }.from('started')
+          it 'does not update contacted_at' do
+            expect { verify }.not_to change { runner.reload.contacted_at }.from(nil)
           end
         end
 
@@ -84,10 +85,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         it 'updates contacted_at' do
           expect { verify }.to change { runner.reload.contacted_at }.from(nil).to(Time.current)
-        end
-
-        it 'does not update creation_state' do
-          expect { verify }.not_to change { runner.reload.creation_state }.from('started')
         end
 
         context 'with non-expiring runner token' do

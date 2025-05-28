@@ -12,7 +12,6 @@ import ciConfigVariablesQuery from '~/ci/pipeline_new/graphql/queries/ci_config_
 import { VARIABLE_TYPE } from '~/ci/pipeline_new/constants';
 import InputsAdoptionBanner from '~/ci/common/pipeline_inputs/inputs_adoption_banner.vue';
 import PipelineVariablesForm from '~/ci/pipeline_new/components/pipeline_variables_form.vue';
-import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 
 Vue.use(VueApollo);
 jest.mock('~/ci/utils');
@@ -50,20 +49,11 @@ describe('PipelineVariablesForm', () => {
     },
   ];
 
-  const configVariablesWithMarkdown = [
-    {
-      key: 'VAR_WITH_MARKDOWN',
-      value: 'some-value',
-      description: 'Variable with **Markdown** _description_',
-    },
-    {
-      key: 'SIMPLE_VAR',
-      value: 'simple-value',
-      description: 'Simple variable',
-    },
-  ];
-
-  const createComponent = async ({ props = {}, configVariables = [] } = {}) => {
+  const createComponent = async ({
+    props = {},
+    configVariables = [],
+    ciInputsForPipelines = false,
+  } = {}) => {
     mockCiConfigVariables = jest.fn().mockResolvedValue({
       data: {
         project: {
@@ -80,6 +70,9 @@ describe('PipelineVariablesForm', () => {
       propsData: { ...defaultProps, ...props },
       provide: {
         ...defaultProvide,
+        glFeatures: {
+          ciInputsForPipelines,
+        },
       },
     });
 
@@ -92,7 +85,6 @@ describe('PipelineVariablesForm', () => {
   const findVariableRows = () => wrapper.findAllByTestId('ci-variable-row-container');
   const findKeyInputs = () => wrapper.findAllByTestId('pipeline-form-ci-variable-key-field');
   const findRemoveButton = () => wrapper.findByTestId('remove-ci-variable-row');
-  const findMarkdown = () => wrapper.findComponent(Markdown);
 
   beforeEach(() => {
     mockCiConfigVariables = jest.fn().mockResolvedValue({
@@ -104,13 +96,29 @@ describe('PipelineVariablesForm', () => {
     });
   });
 
-  it('displays the inputs adoption banner', async () => {
-    await createComponent();
+  describe('Feature flag', () => {
+    describe('when the ciInputsForPipelines flag is disabled', () => {
+      beforeEach(async () => {
+        await createComponent();
+      });
 
-    expect(findInputsAdoptionBanner().exists()).toBe(true);
-    expect(findInputsAdoptionBanner().props('featureName')).toBe(
-      'pipeline_new_inputs_adoption_banner',
-    );
+      it('does not display the inputs adoption banner', () => {
+        expect(findInputsAdoptionBanner().exists()).toBe(false);
+      });
+    });
+
+    describe('when the ciInputsForPipelines flag is enabled', () => {
+      beforeEach(async () => {
+        await createComponent({ ciInputsForPipelines: true });
+      });
+
+      it('displays the inputs adoption banner', () => {
+        expect(findInputsAdoptionBanner().exists()).toBe(true);
+        expect(findInputsAdoptionBanner().props('featureName')).toBe(
+          'pipeline_new_inputs_adoption_banner',
+        );
+      });
+    });
   });
 
   describe('loading states', () => {
@@ -177,23 +185,6 @@ describe('PipelineVariablesForm', () => {
       // At least the empty row should exist
       const emptyRowExists = keyInputs.wrappers.some((w) => w.props('value') === '');
       expect(emptyRowExists).toBe(true);
-    });
-
-    it('renders markdown if variable has description', async () => {
-      await createComponent({ configVariables: configVariablesWithMarkdown });
-
-      expect(findMarkdown().exists()).toBe(true);
-      expect(findMarkdown().props('markdown')).toBe('Variable with **Markdown** _description_');
-    });
-
-    it('does not render anything when description is missing', async () => {
-      await createComponent({
-        props: {
-          variableParams: { CUSTOM_VAR: 'custom-value' },
-        },
-      });
-
-      expect(findMarkdown().exists()).toBe(false);
     });
   });
 
