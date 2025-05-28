@@ -2941,9 +2941,6 @@ msgstr ""
 msgid "Access levels should either both be present or both be nil"
 msgstr ""
 
-msgid "Access protected resources in merge request pipelines"
-msgstr ""
-
 msgid "Access requests"
 msgstr ""
 
@@ -4886,7 +4883,7 @@ msgstr ""
 msgid "AdminSettings|Size and domain settings for Pages static sites."
 msgstr ""
 
-msgid "AdminSettings|Skip confirmation when administrators reassign placeholder users %{link_start}%{icon}%{link_end}"
+msgid "AdminSettings|Skip confirmation when reassigning placeholder users"
 msgstr ""
 
 msgid "AdminSettings|The URL of your Cube instance."
@@ -4944,9 +4941,6 @@ msgid "AdminSettings|Use AWS OpenSearch Service with IAM credentials"
 msgstr ""
 
 msgid "AdminSettings|Use for cluster and index migrations. When indexing is paused, GitLab still tracks changes."
-msgstr ""
-
-msgid "AdminSettings|User impersonation is not enabled on the GitLab instance."
 msgstr ""
 
 msgid "AdminSettings|Users and groups must accept the invitation before they're added to a group or project."
@@ -15598,9 +15592,6 @@ msgstr ""
 msgid "ComplianceFrameworks|External"
 msgstr ""
 
-msgid "ComplianceFrameworks|External Control Name"
-msgstr ""
-
 msgid "ComplianceFrameworks|External URL"
 msgstr ""
 
@@ -15674,9 +15665,6 @@ msgid "ComplianceFrameworks|Optional"
 msgstr ""
 
 msgid "ComplianceFrameworks|Please enter a valid URL"
-msgstr ""
-
-msgid "ComplianceFrameworks|Please enter a valid name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Policies"
@@ -16863,9 +16851,6 @@ msgstr ""
 msgid "Configure SAST IaC in `.gitlab-ci.yml`, creating this file if it does not already exist"
 msgstr ""
 
-msgid "Configure SAST and Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr ""
-
 msgid "Configure SAST in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings) to customize SAST settings."
 msgstr ""
 
@@ -17474,12 +17459,6 @@ msgid "ContainerRegistry|Protected container image tags"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container repositories"
-msgstr ""
-
-msgid "ContainerRegistry|Protection rule created."
-msgstr ""
-
-msgid "ContainerRegistry|Protection rule updated."
 msgstr ""
 
 msgid "ContainerRegistry|Protection type"
@@ -24852,9 +24831,6 @@ msgstr ""
 msgid "Epic actions"
 msgstr ""
 
-msgid "Epic and its work item parent must be the same"
-msgstr ""
-
 msgid "Epic boards"
 msgstr ""
 
@@ -27434,18 +27410,6 @@ msgstr ""
 msgid "Geo|Allowed Geo IP should contain valid IP addresses"
 msgstr ""
 
-msgid "Geo|CI Job Artifact"
-msgstr ""
-
-msgid "Geo|CI Job Artifacts"
-msgstr ""
-
-msgid "Geo|CI Secure File"
-msgstr ""
-
-msgid "Geo|CI Secure Files"
-msgstr ""
-
 msgid "Geo|Checksum: %{verificationChecksum}"
 msgstr ""
 
@@ -27453,6 +27417,12 @@ msgid "Geo|Checksummed"
 msgstr ""
 
 msgid "Geo|Choose specific groups or storage shards"
+msgstr ""
+
+msgid "Geo|Ci Secure File"
+msgstr ""
+
+msgid "Geo|Ci Secure Files"
 msgstr ""
 
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
@@ -27614,10 +27584,10 @@ msgstr ""
 msgid "Geo|Internal URL (optional)"
 msgstr ""
 
-msgid "Geo|LFS Object"
+msgid "Geo|Job Artifact"
 msgstr ""
 
-msgid "Geo|LFS Objects"
+msgid "Geo|Job Artifacts"
 msgstr ""
 
 msgid "Geo|Last event ID"
@@ -27642,6 +27612,12 @@ msgid "Geo|Learn more about Geo"
 msgstr ""
 
 msgid "Geo|Learn more about Geo site statuses"
+msgstr ""
+
+msgid "Geo|Lfs Object"
+msgstr ""
+
+msgid "Geo|Lfs Objects"
 msgstr ""
 
 msgid "Geo|Limit the number of concurrent operations this secondary site can run in the background."
@@ -30741,9 +30717,6 @@ msgstr ""
 msgid "Groups|Group path is unavailable. Path has been replaced with a suggested available path."
 msgstr ""
 
-msgid "Groups|Groups that are archived or pending deletion will appear here."
-msgstr ""
-
 msgid "Groups|Learn more about subgroups"
 msgstr ""
 
@@ -30778,9 +30751,6 @@ msgid "Groups|This will create a README.md for project %{path}."
 msgstr ""
 
 msgid "Groups|This will create a project %{path} and add a README.md."
-msgstr ""
-
-msgid "Groups|You don't have any inactive groups."
 msgstr ""
 
 msgid "Groups|You're creating a new top-level group"
@@ -36837,9 +36807,6 @@ msgstr ""
 msgid "Make everyone on your team more productive regardless of their location. GitLab Geo creates read-only mirrors of your GitLab instance so you can reduce the time it takes to clone and fetch large repos."
 msgstr ""
 
-msgid "Make protected CI/CD variables and runners available in merge request pipelines. Protected resources will only be available in merge request pipelines if both the source and target branches of the merge request are protected."
-msgstr ""
-
 msgid "Make sure you choose a strong, unique password."
 msgstr ""
 
@@ -37581,7 +37548,7 @@ msgstr ""
 msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr ""
 
-msgid "MemberRole|Automatically sync your LDAP directory to custom admin roles. For users matched to multiple LDAP syncs, the oldest sync entry will be used."
+msgid "MemberRole|Automatically sync your LDAP directory to custom admin roles."
 msgstr ""
 
 msgid "MemberRole|Base role"
@@ -37848,7 +37815,7 @@ msgstr ""
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
 msgstr ""
 
-msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will have their current role unassigned on the next sync. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
+msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will keep their current role but future changes will require manual updates. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
 msgstr ""
 
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
@@ -37861,9 +37828,6 @@ msgid "MemberRole|To delete custom role, remove role from all users."
 msgstr ""
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
-msgstr ""
-
-msgid "MemberRole|Unknown LDAP server. Please check your server settings."
 msgstr ""
 
 msgid "MemberRole|Update role"
@@ -38490,9 +38454,6 @@ msgstr ""
 msgid "MergeRequests|started a thread on commit %{linkStart}%{commitDisplay}%{linkEnd}"
 msgstr ""
 
-msgid "MergeRequest|Allow merge request pipelines to access protected variables and runners"
-msgstr ""
-
 msgid "MergeRequest|Awaiting review"
 msgstr ""
 
@@ -38518,9 +38479,6 @@ msgid "MergeRequest|Change reviewer"
 msgstr ""
 
 msgid "MergeRequest|Compare %{target} and %{source}"
-msgstr ""
-
-msgid "MergeRequest|Control access to protected variables and runners in merge request pipelines"
 msgstr ""
 
 msgid "MergeRequest|Error dismissing suggestion popover. Please try again."
@@ -47149,7 +47107,7 @@ msgstr ""
 msgid "Profiles|Disconnect SAML for %{group_name}"
 msgstr ""
 
-msgid "Profiles|Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are you sure?"
+msgid "Profiles|Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are your sure?"
 msgstr ""
 
 msgid "Profiles|Discord ID is too long (maximum is %{max_length} characters)."
@@ -48990,9 +48948,6 @@ msgstr ""
 msgid "ProjectsNew|Direct transfer projects with a top-level Group"
 msgstr ""
 
-msgid "ProjectsNew|Enable Secret Detection"
-msgstr ""
-
 msgid "ProjectsNew|Enable Static Application Security Testing (SAST)"
 msgstr ""
 
@@ -49129,9 +49084,6 @@ msgid "ProjectsNew|Recommended if you're new to GitLab"
 msgstr ""
 
 msgid "ProjectsNew|Run CI/CD for external repository"
-msgstr ""
-
-msgid "ProjectsNew|Scan your code for secrets and credentials to prevent unauthorized access."
 msgstr ""
 
 msgid "ProjectsNew|Select"
@@ -50233,9 +50185,6 @@ msgid "RapidDiffs|File moved from %{old} to %{new}"
 msgstr ""
 
 msgid "RapidDiffs|Line %d"
-msgstr ""
-
-msgid "RapidDiffs|Loading image diff..."
 msgstr ""
 
 msgid "RapidDiffs|Original line"
@@ -51487,7 +51436,7 @@ msgstr ""
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
 msgstr ""
 
-msgid "Repository|Filter (e.g. *.vue) (f)"
+msgid "Repository|Filter (e.g. *.vue)"
 msgstr ""
 
 msgid "Repository|New branch"
@@ -56868,9 +56817,6 @@ msgid "SecurityReports|There was an error reverting the dismissal."
 msgstr ""
 
 msgid "SecurityReports|There was an error while generating the report."
-msgstr ""
-
-msgid "SecurityReports|This dashboard provides an overview of your security vulnerabilities."
 msgstr ""
 
 msgid "SecurityReports|This project has reached the maximum number of vulnerabilities it can contain and some of the vulnerabilities couldn't be ingested."
@@ -66533,7 +66479,7 @@ msgstr ""
 msgid "UserMapping|Source name"
 msgstr ""
 
-msgid "UserMapping|The %{strongStart}Skip confirmation when administrators reassign placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately."
+msgid "UserMapping|The %{strongStart}Skip confirmation when reassigning placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately."
 msgstr ""
 
 msgid "UserMapping|The file is being processed and you will receive an email when completed."
@@ -72827,9 +72773,6 @@ msgstr ""
 msgid "has already been published"
 msgstr ""
 
-msgid "has already been recorded as a violation for this compliance control"
-msgstr ""
-
 msgid "has already been taken"
 msgstr ""
 
@@ -73578,9 +73521,6 @@ msgstr ""
 msgid "must be associated with a Group or a Project"
 msgstr ""
 
-msgid "must be associated with either a Project or Group entity type"
-msgstr ""
-
 msgid "must be at least 1 day"
 msgstr ""
 
@@ -73656,12 +73596,6 @@ msgstr ""
 msgid "must belong to the same namespace."
 msgstr ""
 
-msgid "must belong to the specified namespace"
-msgstr ""
-
-msgid "must belong to the specified project"
-msgstr ""
-
 msgid "must contain only a discord user ID."
 msgstr ""
 
@@ -73714,12 +73648,6 @@ msgid "must only be set for bot user types"
 msgstr ""
 
 msgid "must only contain letters, digits, forward-slash, underscore, hyphen or period"
-msgstr ""
-
-msgid "must reference the specified namespace as its entity"
-msgstr ""
-
-msgid "must reference the specified project as its entity"
 msgstr ""
 
 msgid "my-awesome-group"
