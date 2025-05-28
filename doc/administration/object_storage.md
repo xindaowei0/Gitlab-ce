@@ -1,8 +1,7 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: no
 title: Object storage
 ---
 
@@ -139,7 +138,7 @@ For an example, see how to [use the consolidated form and Amazon S3](#full-examp
 
 #### Disable object storage for specific features
 
-As seen previously, object storage can be disabled for specific types by
+As seen above, object storage can be disabled for specific types by
 setting the `enabled` flag to `false`. For example, to disable object
 storage for CI artifacts:
 

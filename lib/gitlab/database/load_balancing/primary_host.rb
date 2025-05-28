@@ -41,11 +41,7 @@ module Gitlab
         end
 
         def connection
-          if Gem::Version.new(Rails.version) >= Gem::Version.new('7.2')
-            @load_balancer.pool.lease_connection
-          else
-            @load_balancer.pool.connection
-          end
+          @load_balancer.pool.connection
         end
 
         def disconnect!(timeout: 120)

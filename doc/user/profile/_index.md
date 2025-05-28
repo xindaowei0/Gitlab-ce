@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: User account
-description: Profile settings, preferences, authentication, and notifications.
 ---
 
 {{< details >}}
@@ -254,7 +253,6 @@ To add links to other accounts:
    - Mastodon handle. In GitLab 17.4 and later, you can use your [GitLab profile](#access-your-user-profile) to verify your Mastodon account.
    - Skype username.
    - X (formerly Twitter) @username.
-   - [ORCID](https://orcid.org/).
 
    Your user ID or username must be 500 characters or less.
 1. Select **Update profile settings**.

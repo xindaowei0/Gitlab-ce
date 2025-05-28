@@ -27,40 +27,16 @@ For larger GitLab instances, alternative backup strategies include:
 
 ## Data included in a backup
 
-GitLab provides a command-line interface to back up your entire instance.
 By default, the backup creates an archive in a single compressed tar file.
 This file includes:
 
 - Database data and configuration
+- Git repositories, container registry images, and uploaded content
+- Package registry data and CI/CD artifacts
 - Account and group settings
-- CI/CD artifacts and job logs
-- Git repositories and LFS objects
-- External merge request diffs ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154914) in GitLab 17.1)
-- Package registry data and container registry images
-- Project and [group](../../user/project/wiki/group.md) wikis.
-- Project-level attachments and uploads
-- Secure Files ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121142) in GitLab 16.1)
-- GitLab Pages content
-- Terraform states
-- Snippets
-
-## Data not included in a backup
-
-- [Mattermost data](../../integration/mattermost/_index.md#back-up-gitlab-mattermost)
-- Redis (and thus Sidekiq jobs)
-- [Object storage](#object-storage) on Linux package (Omnibus) / Docker / Self-compiled installations
-
-- [Global server hooks](../server_hooks.md#create-global-server-hooks-for-all-repositories)
-- [File hooks](../file_hooks.md)
-- GitLab configuration files (`/etc/gitlab`)
-- TLS- and SSH-related keys and certificates
-- Other system files
-
-{{< alert type="warning" >}}
-
-You are highly advised to read about [storing configuration files](#storing-configuration-files) to back up those separately.
-
-{{< /alert >}}
+- Project and group wikis
+- Project-level secure files
+- External merge request diffs
 
 ## Simple backup procedure
 
@@ -169,7 +145,7 @@ The backup Rake task GitLab provides does _not_ store your configuration files. 
 The secrets file may change after upgrades.
 {{< /alert >}}
 
-You should back up the configuration directory. At the very minimum, you must back up:
+You should back up the configuration directory. At the very **minimum**, you must back up:
 
 {{< tabs >}}
 
@@ -220,6 +196,41 @@ GitLab uses Redis both as a cache store and to hold persistent data for our back
 Elasticsearch is an optional database for advanced search. It can improve search
 in both source-code level, and user generated content in issues, merge requests, and discussions. The [backup command](#backup-command) does _not_ back up Elasticsearch data. Elasticsearch data can be regenerated from PostgreSQL data after a restore. It is possible to [manually back up Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/reference/current/snapshot-restore.html).
 
+## Command-line interface
+
+GitLab provides a command-line interface to back up your entire instance,
+including:
+
+- Database
+- Attachments
+- Git repositories data
+- CI/CD job output logs
+- CI/CD job artifacts
+- LFS objects
+- Terraform states
+- Container registry images
+- GitLab Pages content
+- Packages
+- Snippets
+- [Group wikis](../../user/project/wiki/group.md)
+- Project-level Secure Files ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121142) in GitLab 16.1)
+- External merge request diffs ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154914) in GitLab 17.1)
+
+Backups do not include:
+
+- [Mattermost data](../../integration/mattermost/_index.md#back-up-gitlab-mattermost)
+- Redis (and thus Sidekiq jobs)
+- [Object storage](#object-storage) on Linux package (Omnibus) / Docker / Self-compiled installations
+- [Global server hooks](../server_hooks.md#create-global-server-hooks-for-all-repositories)
+- [File hooks](../file_hooks.md)
+
+{{< alert type="warning" >}}
+
+GitLab does not back up any configuration files (`/etc/gitlab`), TLS keys and certificates, or system
+files. You are highly advised to read about [storing configuration files](#storing-configuration-files).
+
+{{< /alert >}}
+
 ### Requirements
 
 To be able to back up and restore, ensure that Rsync is installed on your
@@ -259,7 +270,7 @@ you make sure that all backups are complete before starting a new one.
 
 {{< alert type="note" >}}
 
-You can only restore a backup to exactly the same version and type (CE/EE)
+You can only restore a backup to **exactly the same version and type (CE/EE)**
 of GitLab on which it was created.
 
 {{< /alert >}}
@@ -804,11 +815,10 @@ You can back up specific repositories using the `REPOSITORIES_PATHS` option.
 Similarly, you can use `SKIP_REPOSITORIES_PATHS` to skip certain repositories.
 Both options accept a comma-separated list of project or group paths. If you
 specify a group path, all repositories in all projects in the group and
-descendant groups are included or skipped, depending on which option you used.
+descendent groups are included or skipped, depending on which option you used.
 
-For example, to back up all repositories for all projects in Group A (`group-a`), the repository for
-Project C in Group B (`group-b/project-c`),
-and skip the Project D in Group A (`group-a/project-d`):
+For example, to back up all repositories for all projects in **Group A** (`group-a`), the repository for **Project C** in **Group B** (`group-b/project-c`),
+and skip the **Project D** in **Group A** (`group-a/project-d`):
 
 {{< tabs >}}
 
@@ -1579,11 +1589,10 @@ For manually backing up the Git repository data on disk, there are multiple poss
 
 #### Prevent writes and copy the Git repository data
 
-Git repositories must be copied in a consistent way. If repositories
-are copied during concurrent write operations,
-inconsistencies or corruption issues can occur. For more details,
-[issue 270422](https://gitlab.com/gitlab-org/gitlab/-/issues/270422)
-has a longer discussion that explains the potential problems.
+Git repositories must be copied in a consistent way. They should not be copied during concurrent write
+operations, as this can lead to inconsistencies or corruption issues. For more details,
+[issue #270422](https://gitlab.com/gitlab-org/gitlab/-/issues/270422 "Provide documentation on preferred method of migrating Gitaly servers")
+has a longer discussion explaining the potential problems.
 
 To prevent writes to the Git repository data, there are two possible approaches:
 
@@ -1622,5 +1631,5 @@ There are a few possible downsides to this:
   the last project that gets backed up.
 - Fork networks should be entirely read-only while the projects inside get backed up to prevent potential changes to the pool repository.
 
-There is an experimental script that attempts to automate this process in
+There is an **experimental** script that attempts to automate this process in
 [the Geo team Runbooks project](https://gitlab.com/gitlab-org/geo-team/runbooks/-/tree/main/experimental-online-backup-through-rsync).

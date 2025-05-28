@@ -3,7 +3,6 @@
 module RapidDiffs
   class DiffFileComponent < ViewComponent::Base
     include TreeHelper
-    include DiffHelper
 
     renders_one :header
 
@@ -34,8 +33,6 @@ module RapidDiffs
         return Viewers::Text::InlineViewComponent
       end
 
-      return Viewers::ImageViewComponent if @diff_file.image_diff?
-
       Viewers::NoPreviewComponent
     end
 
@@ -61,10 +58,6 @@ module RapidDiffs
     # enables virtual rendering through content-visibility: auto, significantly boosts client performance
     def virtual?
       total_rows > 0
-    end
-
-    def heading_id
-      file_heading_id(@diff_file)
     end
   end
 end

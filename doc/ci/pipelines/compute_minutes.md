@@ -112,9 +112,9 @@ GitLab-hosted runners have different cost factors depending on the runner type
 | Linux Arm64                | `small`                | `1`                     |
 | Linux Arm64                | `medium`               | `2`                     |
 | Linux Arm64                | `large`                | `3`                     |
-| macOS M1                   | `medium`               | `6` (**Status**: Beta)  |
-| macOS M2 Pro               | `large`                | `12` (**Status**: Beta) |
-| Windows                    | `medium`               | `1` (**Status**: Beta)  |
+| macOS M1                   | `medium`               | `6` (**Status:** Beta)  |
+| macOS M2 Pro               | `large`                | `12` (**Status:** Beta) |
+| Windows                    | `medium`               | `1` (**Status:** Beta)  |
 
 These cost factors apply to GitLab-hosted runners on GitLab.com and GitLab Dedicated.
 
@@ -133,7 +133,7 @@ Certain [discounts apply to GitLab.com](#cost-factors-for-gitlabcom) based on pr
 
 Community contributors can use up to 300,000 minutes on instance runners when contributing to open source projects
 maintained by GitLab. The maximum of 300,000 minutes would only be possible if contributing exclusively to projects
-part of the GitLab product.
+[part of the GitLab product](https://handbook.gitlab.com/handbook/product/groups/product-analysis/engineering/metrics/#projects-that-are-part-of-the-product).
 
 The total number of minutes available on instance runners is reduced by the compute minutes used by pipelines from
 other projects. The 300,000 minutes applies to all GitLab.com tiers.

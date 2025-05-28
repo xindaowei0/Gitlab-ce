@@ -1,11 +1,11 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab release and maintenance policy
 ---
 
-The Delivery Group are the owners of the maintenance policy and must approve any requested updates. This follows our DRI model and is in place to ensure predictability for customers.
+The [Delivery Group](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/gitlab-delivery/delivery/) are the owners of the maintenance policy and must approve any requested updates. This follows our [DRI model](https://handbook.gitlab.com/handbook/people-group/directly-responsible-individuals/) and is in place to ensure predictability for customers.
 
 GitLab has strict policies governing version naming, as well as release pace for major, minor,
 patch releases. New releases are announced on the [GitLab blog](https://about.gitlab.com/releases/categories/releases/).
@@ -111,21 +111,21 @@ release, depending on the severity of the bug.
 
 The decision on whether backporting a change is performed is done at the discretion of the
 [current release managers](https://about.gitlab.com/community/release-managers/),
-based on **all** of the following:
+based on *all* of the following:
 
 1. Estimated severity of the bug:
    Highest possible impact to users based on the current definition of severity.
 1. Estimated priority of the bug:
-   Immediate impact on all impacted users based on the previous estimated severity.
+   Immediate impact on all impacted users based on the above estimated severity.
 1. Potentially incurring data loss and/or security breach.
 1. Potentially affecting one or more strategic accounts due to a proven inability by the user to upgrade to the current stable version.
 
-If **all** the items in the previous list are satisfied, the backport releases can be created for
+If *all* of the above are satisfied, the backport releases can be created for
 the current stable release, and two previous monthly releases. In rare cases a release manager may grant an exception to backport to more than two previous monthly releases.
 For instance, if we release `13.2.1` with a fix for a severe bug introduced in
 `13.0.0`, we could backport the fix to a new `13.0.x`, and `13.1.x` patch release.
 
-Severity 3 and lower
+Note that severity 3 and lower
 requests are automatically turned down.
 
 To request backporting to more than one stable release for consideration, raise an issue in the

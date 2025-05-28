@@ -90,8 +90,8 @@ existing indexes are updated whenever data is written to a table. As a
 result, having many indexes on the same table slows down writes. It's therefore important
 to balance query performance with the overhead of maintaining an extra index.
 
-For example, if adding an index reduces SELECT timings by 5 milliseconds but increases
-INSERT/UPDATE/DELETE timings by 10 milliseconds, the new index may not be worth
+Let's say that adding an index reduces SELECT timings by 5 milliseconds but increases
+INSERT/UPDATE/DELETE timings by 10 milliseconds. In this case, the new index may not be worth
 it. A new index is more valuable when SELECT timings are reduced and INSERT/UPDATE/DELETE
 timings are unaffected.
 
@@ -328,12 +328,12 @@ Be aware that certain factors can give the false impression that an index is unu
           parent_idx.relname = '<PARENT_INDEX_NAME>';
         ```
 
-1. For GitLab.com, you can view index usage data in [Grafana](https://dashboards.gitlab.net/goto/TsYVxcBHR?orgId=1).
+1. For GitLab.com, you can view index usage data in [Grafana](https://dashboards.gitlab.net/goto/shHCmIxHg?orgId=1).
    - Query the metric `pg_stat_user_indexes_idx_scan` filtered by the relevant index(s) for at least the last 6 months.
-     The query below shows index usage rate across all database instances combined.
+     The query below shows index usage across all database instances combined.
 
      ```sql
-     sum by (indexrelname) (rate(pg_stat_user_indexes_idx_scan{env="gprd", relname=~"<TABLE_NAME_REGEX>", indexrelname=~"<INDEX_NAME_REGEX>"}[30d]))
+     sum by (indexrelname) (pg_stat_user_indexes_idx_scan{env="gprd", relname=~"<TABLE_NAME_REGEX>", indexrelname=~"<INDEX_NAME_REGEX>"})
      ```
 
    - For partitioned tables, we must check that **all child indexes are unused** prior to dropping the parent.

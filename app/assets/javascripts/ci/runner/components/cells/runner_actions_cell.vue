@@ -38,11 +38,11 @@ export default {
     },
   },
   methods: {
-    onToggledPaused(event) {
-      this.$emit('toggledPaused', event);
+    onToggledPaused() {
+      this.$emit('toggledPaused');
     },
-    onDeleted(event) {
-      this.$emit('deleted', event);
+    onDeleted(value) {
+      this.$emit('deleted', value);
     },
   },
 };
