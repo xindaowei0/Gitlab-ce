@@ -9,6 +9,7 @@ package upload
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -96,9 +97,54 @@ func interceptMultipartFiles(w http.ResponseWriter, r *http.Request, h http.Hand
 		return
 	}
 
+	// The want to send a response as soon as possible when the upload passes without an error
+	// To do so and in order to  monitor the left to do processing, a processingID is generated
+	// and will then be used by the requester to make sure that the processing finished properly.
+	// Generate a unique processing ID for status tracking
+	processingID := generateProcessingID()
+
+	// Store processing status (you'll need to implement this)
+	setProcessingStatus(processingID, "processing")
+
+	// Send 202 Accepted immediately with status URL
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusAccepted)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":        "accepted",
+		"processing_id": processingID,
+		"status_url":    fmt.Sprintf("/api/v4/uploads/%s/status", processingID),
+		"message":       "Upload received, processing in background",
+	})
+
+	// Process finalization in background goroutine
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				setProcessingStatus(processingID, "failed", fmt.Errorf("background processing panic: %v", r))
+			}
+		}()
+
+		if err := closeWriter(h, filter, r, writer, body); err != nil {
+			setProcessingStatus(processingID, "failed", fmt.Errorf("background processing failed: %v", err))
+			return
+		}
+
+		setProcessingStatus(processingID, "completed")
+	}()
+}
+
+func closeWriter(
+	h http.Handler,
+	filter MultipartFormProcessor,
+	r *http.Request,
+	writer *multipart.Writer,
+	body bytes.Buffer,
+) error {
+	capture := &statusCapture{}
+
 	// Close writer
 	if writerErr := writer.Close(); writerErr != nil {
-		_, _ = fmt.Fprintln(w, writerErr.Error())
+		_, _ = fmt.Fprintln(capture, writerErr.Error())
 	}
 
 	// Hijack the request
@@ -107,10 +153,16 @@ func interceptMultipartFiles(w http.ResponseWriter, r *http.Request, h http.Hand
 	r.Header.Set("Content-Type", writer.FormDataContentType())
 
 	if err := filter.Finalize(r.Context()); err != nil {
-		fail.Request(w, r, fmt.Errorf("handleFileUploads: Finalize: %v", err))
-		return
+		return fmt.Errorf("handleFileUploads: Finalize: %v", err)
 	}
 
 	// Proxy the request
-	h.ServeHTTP(w, r)
+	h.ServeHTTP(capture, r)
+
+	// Check if Rails processing was successful
+	if capture.statusCode >= 400 {
+		return fmt.Errorf("close writer failed with status %d", capture.statusCode)
+	}
+
+	return nil
 }
