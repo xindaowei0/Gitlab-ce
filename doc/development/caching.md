@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Caching guidelines
 ---
+
+# Caching guidelines
 
 This document describes the various caching strategies in use at GitLab, how to implement
 them effectively, and various gotchas. This material was extracted from the excellent
@@ -66,7 +67,7 @@ The goal for every web page should be to return in under 100 ms:
 
 Despite downsides to Redis caching, you should still feel free to make good use of the
 caching setup inside the GitLab application and on GitLab.com. Our
-[forecasting for cache utilization](https://gitlab-com.gitlab.io/gl-infra/tamland/forecasting/)
+[forecasting for cache utilization](https://gitlab-com.gitlab.io/gl-infra/tamland/saturation.html)
 indicates we have plenty of headroom.
 
 ## Workflow
@@ -194,12 +195,6 @@ This is well-documentation in the [Rails guides](https://guides.rubyonrails.org/
 This sets the Time To Live (TTL) for the cache entry, and is the single most useful
 (and most commonly used) cache option. This is supported in most Rails caching helpers.
 
-The TTL, if not set with `expires_in`,
-[defaults to 8 hours](https://gitlab.com/gitlab-org/gitlab/-/blob/a3e435da6e9f7c98dc05eccb1caa03c1aed5a2a8/lib/gitlab/redis/cache.rb#L26).
-Consider using an 8 hour TTL for general caching, as this matches a workday and would mean that a user would generally only have one cache-miss per day for the same content.
-
-When writing large amounts of data, consider using a shorter expiry to decrease its impact on the memory usage.
-
 ##### `race_condition_ttl`
 
 This option prevents multiple uncached hits for a key at the same time.
@@ -209,19 +204,13 @@ then sets the new cache value.
 Used when a cache key is under very heavy load to prevent multiple simultaneous
 writes, but should be set to a low value, such as 10 seconds.
 
-#### Rails cache behavior on GitLab
-
-`Rails.cache` uses Redis as the store.
-GitLab instances, like GitLab.com, can configure Redis for [key eviction](https://redis.io/docs/latest/develop/reference/eviction/).
-See the [Redis development guide](redis.md#caching).
-
 ### When to use HTTP caching
 
 Use conditional GET caching when the entire response is cacheable:
 
 - No privacy risk when you aren't using public caches. You're only caching what
   the user sees, for that user, in their browser.
-- Particularly useful on [endpoints that get polled](polling.md).
+- Particularly useful on [endpoints that get polled](polling.md#polling-with-etag-caching).
 - Good examples:
   - A list of discussions that we poll for updates. Use the last created entry's `updated_at` value for the `etag`.
   - API endpoints.

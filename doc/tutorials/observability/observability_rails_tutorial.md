@@ -2,15 +2,14 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Use GitLab Observability with a Ruby on Rails application'
 ---
 
-{{< alert type="flag" >}}
+# Tutorial: Use GitLab Observability with a Ruby on Rails application
 
+FLAG:
 The availability of this feature is controlled by a feature flag.
+For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
-
-{{< /alert >}}
 
 In this tutorial, you'll learn how to create, configure, instrument, and monitor a Ruby on Rails application using GitLab Observability features.
 
@@ -18,7 +17,7 @@ In this tutorial, you'll learn how to create, configure, instrument, and monitor
 
 Take a moment and make sure you have the following:
 
-- A GitLab Ultimate subscription for GitLab.com or GitLab Self-Managed
+- A GitLab Ultimate subscription for GitLab.com or GitLab self-managed
 - A local installation of Ruby on Rails
 - Basic knowledge of Git, Ruby on Rails, and the core concepts of [OpenTelemetry](https://opentelemetry.io/)
 
@@ -27,13 +26,13 @@ Take a moment and make sure you have the following:
 First, create a new GitLab project and a corresponding access token.
 This tutorial uses the project name `animals`.
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details.
    - In the **Project name** field, enter `animals`.
 1. Select **Create project**.
 1. In the `animals` project, on the left sidebar, select **Settings > Access tokens**.
-1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe because you need it later.
+1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe—you'll need it later.
 
 ## Create a Rails application
 
@@ -90,7 +89,7 @@ To create an application:
    ```
 
 1. Find your project ID:
-   1. On the `animal` project overview page, in the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}).
+   1. On the `animal` project overview page, in the upper-right corner, select **Actions** (**{ellipsis_v}**).
    1. Select **Copy project ID**. Save the copied ID for later.
 
 1. Edit `.env` and add the following code:
@@ -103,7 +102,7 @@ To create an application:
    ```
 
    Be sure to replace the `PROJECT_ID`, and `ACCESS_TOKEN` with the values you obtained earlier.
-   If using GitLab Self-Managed, replace `gitlab.com` with your GitLab Self-Managed instance hostname.
+   If using a self-managed GitLab instance, replace `gitlab.com` with your self-managed instance hostname.
 
 ## View traces
 

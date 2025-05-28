@@ -1,15 +1,10 @@
 import { start } from '@gitlab/web-ide';
 import { GITLAB_WEB_IDE_FEEDBACK_ISSUE } from '~/ide/constants';
 import { initGitlabWebIDE } from '~/ide/init_gitlab_web_ide';
-import {
-  handleTracking,
-  handleUpdateUrl,
-  isMultiDomainEnabled,
-  getBaseConfig,
-} from '~/ide/lib/gitlab_web_ide';
+import { handleTracking, handleUpdateUrl } from '~/ide/lib/gitlab_web_ide';
 import Tracking from '~/tracking';
+import { TEST_HOST } from 'helpers/test_constants';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import waitForPromises from 'helpers/wait_for_promises';
 import { renderWebIdeError } from '~/ide/render_web_ide_error';
 import { getMockCallbackUrl } from './helpers';
 
@@ -20,8 +15,6 @@ jest.mock('~/lib/utils/csrf', () => ({
 }));
 jest.mock('~/tracking');
 jest.mock('~/ide/render_web_ide_error');
-jest.mock('~/ide/lib/gitlab_web_ide/is_multi_domain_enabled');
-jest.mock('~/ide/lib/gitlab_web_ide/get_base_config');
 
 const ROOT_ELEMENT_ID = 'ide';
 const TEST_NONCE = 'test123nonce';
@@ -31,34 +24,24 @@ const TEST_BRANCH_NAME = '12345-foo-patch';
 const TEST_USER_PREFERENCES_PATH = '/user/preferences';
 const TEST_GITLAB_WEB_IDE_PUBLIC_PATH = 'test/webpack/assets/gitlab-web-ide/public/path';
 const TEST_FILE_PATH = 'foo/README.md';
-const TEST_LINE_NUMBER = { beginning: 42, end: 42 };
-const TEST_LINE_RANGE = { beginning: 42, end: 46 };
 const TEST_MR_ID = '7';
 const TEST_MR_TARGET_PROJECT = 'gitlab-org/the-real-gitlab';
 const TEST_SIGN_IN_PATH = 'sign-in';
 const TEST_SIGN_OUT_PATH = 'sign-out';
 const TEST_FORK_INFO = { fork_path: '/forky' };
-const TEST_EXTENSION_MARKETPLACE_SETTINGS = {
+const TEST_EXTENSIONS_GALLERY_SETTINGS = {
   enabled: true,
   vscode_settings: {
     item_url: 'https://gitlab.test/vscode/marketplace/item/url',
     service_url: 'https://gitlab.test/vscode/marketplace/service/url',
   },
 };
-const TEST_SETTINGS_CONTEXT_HASH = '1234';
 const TEST_EDITOR_FONT_SRC_URL = 'http://gitlab.test/assets/gitlab-mono/GitLabMono.woff2';
 const TEST_EDITOR_FONT_FORMAT = 'woff2';
 const TEST_EDITOR_FONT_FAMILY = 'GitLab Mono';
 
 const TEST_OAUTH_CLIENT_ID = 'oauth-client-id-123abc';
 const TEST_OAUTH_CALLBACK_URL = getMockCallbackUrl();
-
-const TEST_BASE_CONFIG = {
-  embedderOriginUrl: 'https://embedder.example.com',
-  gitlabUrl: 'https://gitlab.example.com',
-  workbenchBaseUrl: 'https://workbench.example.com',
-  extensionsHostBaseUrl: 'https://extensions.example.com',
-};
 
 describe('ide/init_gitlab_web_ide', () => {
   const createRootElement = () => {
@@ -100,9 +83,6 @@ describe('ide/init_gitlab_web_ide', () => {
     gon.features = { webIdeLanguageServer: true };
     process.env.GITLAB_WEB_IDE_PUBLIC_PATH = TEST_GITLAB_WEB_IDE_PUBLIC_PATH;
 
-    getBaseConfig.mockResolvedValue(TEST_BASE_CONFIG);
-    isMultiDomainEnabled.mockReturnValue(false);
-
     createRootElement();
   });
 
@@ -122,15 +102,15 @@ describe('ide/init_gitlab_web_ide', () => {
     it('calls start with element', () => {
       expect(start).toHaveBeenCalledTimes(1);
       expect(start).toHaveBeenCalledWith(findRootElement(), {
-        ...TEST_BASE_CONFIG,
+        baseUrl: `${TEST_HOST}/${TEST_GITLAB_WEB_IDE_PUBLIC_PATH}`,
         projectPath: TEST_PROJECT_PATH,
         ref: TEST_BRANCH_NAME,
         filePath: TEST_FILE_PATH,
-        lineRange: null,
         mrId: TEST_MR_ID,
         mrTargetProject: '',
         forkInfo: null,
         username: gon.current_username,
+        gitlabUrl: TEST_HOST,
         nonce: TEST_NONCE,
         httpHeaders: {
           'mock-csrf-header': 'mock-csrf-token',
@@ -144,7 +124,6 @@ describe('ide/init_gitlab_web_ide', () => {
         featureFlags: {
           crossOriginExtensionHost: false,
           languageServerWebIDE: gon.features.webIdeLanguageServer,
-          dedicatedWebIDEOrigin: false,
         },
         editorFont: {
           fallbackFontFamily: 'monospace',
@@ -160,7 +139,6 @@ describe('ide/init_gitlab_web_ide', () => {
             },
           ],
         },
-        settingsContextHash: undefined,
         handleTracking,
         telemetryEnabled,
         handleContextUpdate: handleUpdateUrl,
@@ -191,39 +169,6 @@ describe('ide/init_gitlab_web_ide', () => {
         findRootElement(),
         expect.objectContaining({
           mrTargetProject: TEST_MR_TARGET_PROJECT,
-        }),
-      );
-    });
-  });
-
-  describe('when URL has lineNumber in hash', () => {
-    beforeEach(() => {
-      setWindowLocation(`https://example.com/-/ide/path/to/file#L42`);
-
-      createSubject();
-    });
-
-    it('includes line number', () => {
-      expect(start).toHaveBeenCalledWith(
-        findRootElement(),
-        expect.objectContaining({
-          lineRange: TEST_LINE_NUMBER,
-        }),
-      );
-    });
-  });
-
-  describe('when URL has lineRange in hash', () => {
-    beforeEach(() => {
-      setWindowLocation(`https://example.com/-/ide/path/to/file#L42-46`);
-
-      createSubject();
-    });
-    it('includes line range', () => {
-      expect(start).toHaveBeenCalledWith(
-        findRootElement(),
-        expect.objectContaining({
-          lineRange: TEST_LINE_RANGE,
         }),
       );
     });
@@ -292,23 +237,17 @@ describe('ide/init_gitlab_web_ide', () => {
     });
   });
 
-  describe('when extensionMarketplaceSettings is in dataset', () => {
-    async function setMockExtensionMarketplaceSettingsDataset(
-      mockSettings = TEST_EXTENSION_MARKETPLACE_SETTINGS,
+  describe('when extensionsGallerySettings is in dataset', () => {
+    function setMockExtensionGallerySettingsDataset(
+      mockSettings = TEST_EXTENSIONS_GALLERY_SETTINGS,
     ) {
-      findRootElement().dataset.extensionMarketplaceSettings = JSON.stringify(mockSettings);
-
-      if (mockSettings.enabled) {
-        findRootElement().dataset.settingsContextHash = TEST_SETTINGS_CONTEXT_HASH;
-      }
+      findRootElement().dataset.extensionsGallerySettings = JSON.stringify(mockSettings);
 
       createSubject();
-
-      await waitForPromises();
     }
 
-    it('calls start with element and extensionsGallerySettings', async () => {
-      await setMockExtensionMarketplaceSettingsDataset();
+    it('calls start with element and extensionsGallerySettings', () => {
+      setMockExtensionGallerySettingsDataset();
       expect(start).toHaveBeenCalledTimes(1);
       expect(start).toHaveBeenCalledWith(
         findRootElement(),
@@ -324,8 +263,8 @@ describe('ide/init_gitlab_web_ide', () => {
       );
     });
 
-    it('calls start with element and crossOriginExtensionHost flag if extensionMarketplaceSettings is enabled', async () => {
-      await setMockExtensionMarketplaceSettingsDataset();
+    it('calls start with element and crossOriginExtensionHost flag if extensionsGallerySettings is enabled', () => {
+      setMockExtensionGallerySettingsDataset();
       expect(start).toHaveBeenCalledTimes(1);
       expect(start).toHaveBeenCalledWith(
         findRootElement(),
@@ -333,33 +272,20 @@ describe('ide/init_gitlab_web_ide', () => {
           featureFlags: {
             crossOriginExtensionHost: true,
             languageServerWebIDE: gon.features.webIdeLanguageServer,
-            dedicatedWebIDEOrigin: false,
           },
         }),
       );
     });
 
-    it('calls start with settingsContextHash', async () => {
-      await setMockExtensionMarketplaceSettingsDataset();
-
-      expect(start).toHaveBeenCalledTimes(1);
-      expect(start).toHaveBeenCalledWith(
-        findRootElement(),
-        expect.objectContaining({
-          settingsContextHash: TEST_SETTINGS_CONTEXT_HASH,
-        }),
-      );
-    });
-
     it.each(['opt_in_unset', 'opt_in_disabled'])(
-      'calls start with element and crossOriginExtensionHost flag if extensionMarketplaceSettings reason is $reason',
-      async (reason) => {
-        const mockExtensionMarketplaceDisabledSettings = {
+      'calls start with element and crossOriginExtensionHost flag if extensionsGallerySettings reason is $reason',
+      (reason) => {
+        const TEST_EXTENSIONS_GALLERY_SETTINGS_WITH_REASON = {
+          ...TEST_EXTENSIONS_GALLERY_SETTINGS,
           enabled: false,
           reason,
         };
-
-        await setMockExtensionMarketplaceSettingsDataset(mockExtensionMarketplaceDisabledSettings);
+        setMockExtensionGallerySettingsDataset(TEST_EXTENSIONS_GALLERY_SETTINGS_WITH_REASON);
 
         expect(start).toHaveBeenCalledTimes(1);
         expect(start).toHaveBeenCalledWith(
@@ -368,7 +294,6 @@ describe('ide/init_gitlab_web_ide', () => {
             featureFlags: {
               crossOriginExtensionHost: true,
               languageServerWebIDE: gon.features.webIdeLanguageServer,
-              dedicatedWebIDEOrigin: false,
             },
           }),
         );

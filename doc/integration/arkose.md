@@ -1,20 +1,18 @@
 ---
 stage: Software Supply Chain Security
-group: Authorization
+group: Anti-Abuse
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Arkose Protect
 ---
 
-{{< alert type="warning" >}}
+# Arkose Protect
 
-Arkose Protect is used on GitLab.com and is not supported for GitLab Self-Managed
+WARNING:
+Arkose Protect is used on GitLab.com and is not supported for self-managed GitLab
 instances. The following documents the internal requirements for maintaining
-Arkose Protect on GitLab.com. While this feature is theoretically usable in GitLab Self-Managed instances, it
+Arkose Protect on GitLab.com. While this feature is theoretically usable in self-managed instances, it
 is not recommended at the moment.
 
-{{< /alert >}}
-
-GitLab integrates [Arkose Protect](https://www.arkoselabs.com/platform/) to guard against
+GitLab integrates [Arkose Protect](https://www.arkoselabs.com/arkose-bot-manager/) to guard against
 malicious users from creating accounts.
 
 ## How does it work?
@@ -120,11 +118,7 @@ This job is performed by the `Arkose::BlockedUsersReportWorker` class.
 
 ## Test your integration
 
-{{< history >}}
-
-- Requesting specific behaviors with Data Exchange [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435275) in GitLab 16.8 [with a flag](../administration/feature_flags.md) named `arkose_labs_signup_data_exchange`. Disabled by default.
-
-{{< /history >}}
+> - Requesting specific behaviors with Data Exchange [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435275) in GitLab 16.8 [with a flag](../administration/feature_flags.md) named `arkose_labs_signup_data_exchange`. Disabled by default.
 
 In staging and development environments only, you can suppress a challenge, or force one to appear.
 You can use this feature if you want to receive a specific risk band.
@@ -156,7 +150,7 @@ index 191ae0b5cf82..b2d888b98c95 100644
 ## Additional resources
 
 <!-- markdownlint-disable MD044 -->
-The Anti-abuse team owns the ArkoseLabs Protect feature. You can join the ArkoseLabs and GitLab collaboration channel on Slack: [#ext-gitlab-arkose](https://gitlab.slack.com/archives/C02SGF6RLPQ).
+The [Anti-abuse team](https://handbook.gitlab.com/handbook/engineering/development/sec/govern/anti-abuse/#team-members) owns the ArkoseLabs Protect feature. You can join our ArkoseLabs/GitLab collaboration channel on Slack: [#ext-gitlab-arkose](https://gitlab.slack.com/archives/C02SGF6RLPQ).
 <!-- markdownlint-enable MD044 -->
 
 ArkoseLabs also maintains the following resources:

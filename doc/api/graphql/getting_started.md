@@ -2,17 +2,19 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Run GraphQL API queries and mutations
 ---
 
-{{< details >}}
+# Run GraphQL API queries and mutations
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This guide demonstrates basic usage of the GitLab GraphQL API.
+
+Read the [GraphQL API style guide](../../development/api_graphql_styleguide.md)
+for implementation details aimed at developers who wish to work on developing
+the API itself.
 
 ## Running examples
 
@@ -32,7 +34,7 @@ For most people, using GraphiQL will be the easiest way to explore the GitLab Gr
 You can either use GraphiQL:
 
 - [On GitLab.com](https://gitlab.com/-/graphql-explorer).
-- On GitLab Self-Managed on `https://<your-gitlab-site.com>/-/graphql-explorer`.
+- On your self-managed GitLab instance on `https://<your-gitlab-site.com>/-/graphql-explorer`.
 
 Sign in to GitLab first to authenticate the requests with your GitLab account.
 
@@ -44,7 +46,7 @@ You can run GraphQL queries in a `curl` request on the command line on your
 local computer. The requests `POST` to `/api/graphql`
 with the query as the payload. You can authorize your request by generating a
 [personal access token](../../user/profile/personal_access_tokens.md) to use as
-a bearer token. Read more about [GraphQL Authentication](_index.md#authentication).
+a bearer token. Read more about [GraphQL Authentication](index.md#authentication).
 
 Example:
 
@@ -56,7 +58,7 @@ curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_T
 ```
 
 To nest strings in the query string,
-wrap the data in single quotes or escape the strings with ` \\ `:
+wrap the data in single quotes or escape the strings with `\\`:
 
 ```shell
 curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \
@@ -67,12 +69,9 @@ curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_T
 
 ### Rails console
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 GraphQL queries can be run in a [Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session). For example, to search projects:
 
@@ -101,16 +100,13 @@ The GitLab GraphQL API can be used to perform:
 - Queries for data retrieval.
 - [Mutations](#mutations) for creating, updating, and deleting data.
 
-{{< alert type="note" >}}
-
+NOTE:
 In the GitLab GraphQL API, `id` refers to a
 [Global ID](https://graphql.org/learn/global-object-identification/),
 which is an object identifier in the format of `"gid://gitlab/Issue/123"`.
-For more information, see [Global IDs](_index.md#global-ids).
+For more information, see [Global IDs](index.md#global-ids).
 
-{{< /alert >}}
-
-[GitLab GraphQL Schema](reference/_index.md) outlines which objects and fields are
+[GitLab GraphQL Schema](reference/index.md) outlines which objects and fields are
 available for clients to query and their corresponding data types.
 
 Example: Get only the names of all the projects the currently authenticated user can
@@ -175,7 +171,7 @@ More about queries:
 
 If you've signed in to GitLab and use [GraphiQL](#graphiql), all queries are performed as
 you, the authenticated user. For more information, read about
-[GraphQL Authentication](_index.md#authentication).
+[GraphQL Authentication](index.md#authentication).
 
 ### Mutations
 
@@ -352,7 +348,7 @@ More about introspection:
 
 ### Query complexity
 
-The calculated [complexity score and limit](_index.md#maximum-query-complexity) for a query can be revealed to clients by
+The calculated [complexity score and limit](index.md#maximum-query-complexity) for a query can be revealed to clients by
 querying for `queryComplexity`.
 
 ```graphql
@@ -393,7 +389,7 @@ query {
 
 Pagination is a way of only asking for a subset of the records, such as the
 first ten. If we want more of them, we can make another request for the next
-ten from the server in the form of something like `give me the next ten records`.
+ten from the server in the form of something like `please give me the next ten records`.
 
 By default, the GitLab GraphQL API returns 100 records per page. To change this
 behavior, use `first` or `last` arguments. Both arguments take a value, so
@@ -450,15 +446,3 @@ query {
 
 More about pagination and cursors:
 [GraphQL documentation](https://graphql.org/learn/pagination/)
-
-## Changing the query URL
-
-Sometimes, it is necessary to send GraphQL requests to a different URL. An example are the `GeoNode` queries, which only work against a secondary Geo site URL.
-
-To change the URL of a GraphQL request in the GraphiQL explorer, set a custom header in the Header area of GraphiQL (bottom left area, right where Variables are):
-
-```JSON
-{
-  "REQUEST_PATH": "<the URL to make the graphQL request against>"
-}
-```

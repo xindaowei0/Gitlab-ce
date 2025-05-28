@@ -42,13 +42,13 @@ describe('Reusable form component', () => {
   let fakeApollo;
   let router;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     router = new VueRouter({
       base: '',
       mode: 'history',
       routes,
     });
-    await router.push('/new');
+    router.push('/test');
 
     handler = jest.fn().mockImplementation((key) => DEFAULT_RESPONSES[key]);
 

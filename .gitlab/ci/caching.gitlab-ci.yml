@@ -2,7 +2,6 @@ cache-workhorse:
   extends:
     - .default-retry
     - .default-before_script
-    - .failure_category_after_script
     - .ruby-cache
     - .setup-test-env-cache
     - .caching:rules:cache-workhorse
@@ -10,18 +9,12 @@ cache-workhorse:
   variables:
     SETUP_DB: "false"
   script:
-    - |
-      function cache_workhorse() {
-        source scripts/gitlab_component_helpers.sh
-        gitlab_workhorse_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }
-        scripts/setup-test-env
-        select_gitlab_workhorse_essentials
-        create_gitlab_workhorse_package
-        upload_gitlab_workhorse_package
-      }
-
-      run_with_custom_exit_code cache_workhorse
-
+    - source scripts/gitlab_component_helpers.sh
+    - 'gitlab_workhorse_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }'
+    - run_timed_command "scripts/setup-test-env"
+    - run_timed_command "select_gitlab_workhorse_essentials"
+    - run_timed_command "create_gitlab_workhorse_package"
+    - run_timed_command "upload_gitlab_workhorse_package"
   artifacts:
     expire_in: 7d
     paths:
@@ -35,7 +28,15 @@ cache-workhorse:
   stage: prepare
   variables:
     WEBPACK_REPORT: "false"
-    GLCI_PUSH_CACHED_ASSETS: "true"
+  script:
+    - yarn_install_script
+    - export GITLAB_ASSETS_HASH=$(bundle exec rake gitlab:assets:hash_sum)
+    - source scripts/gitlab_component_helpers.sh
+    - 'gitlab_assets_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }'
+    - assets_compile_script
+    - echo -n "${GITLAB_ASSETS_HASH}" > "cached-assets-hash.txt"
+    - run_timed_command "create_gitlab_assets_package"
+    - run_timed_command "upload_gitlab_assets_package"
 
 cache-assets:test:
   extends: .cache-assets-base
@@ -45,7 +46,7 @@ cache-assets:production:
     - .cache-assets-base
     - .production
   tags:
-    - $GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL
+    - $GITLAB_LARGE_RUNNER_OPTIONAL
 
 packages-cleanup:
   extends:

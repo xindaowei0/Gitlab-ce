@@ -3,7 +3,7 @@
 module Gitlab
   module Middleware
     class PathTraversalCheck
-      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected. Feedback issue: https://gitlab.com/gitlab-org/gitlab/-/issues/520714.'
+      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected.'
       # Query param names known to have string parts detected as path traversal even though
       # they are valid genuine requests
       EXCLUDED_QUERY_PARAM_NAMES = %w[
@@ -34,36 +34,46 @@ module Gitlab
       def call(env)
         return @app.call(env) unless Feature.enabled?(:check_path_traversal_middleware, Feature.current_request)
 
-        request = ::ActionDispatch::Request.new(env.dup)
+        request = ::Rack::Request.new(env.dup)
         log_params = {}
 
         return @app.call(env) unless path_traversal_attempt?(request, log_params)
 
-        log_params[:request_rejected] = true
+        if Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
+          result = REJECT_RESPONSE
+          log_params[:request_rejected] = true
+        else
+          result = @app.call(env)
+          log_params[:status] = result.first
+        end
+
         log(log_params)
 
-        REJECT_RESPONSE
+        result
       end
 
       private
 
       def path_traversal_attempt?(request, log_params)
         with_duration_metric do |metric_labels|
-          original_fullpath = request.filtered_path
+          original_fullpath = request.fullpath
           exclude_query_parameters(request)
 
           decoded_fullpath = CGI.unescape(request.fullpath)
 
-          path_traversal_attempt = Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
+          if Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
+            metric_labels[:request_rejected] =
+              Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
 
-          metric_labels[:request_rejected] = path_traversal_attempt
-          if path_traversal_attempt
             log_params[:method] = request.request_method
             log_params[:fullpath] = original_fullpath
             log_params[:message] = PATH_TRAVERSAL_MESSAGE
-          end
 
-          path_traversal_attempt
+            true
+          else
+            metric_labels[:request_rejected] = false
+            false
+          end
         end
       end
 

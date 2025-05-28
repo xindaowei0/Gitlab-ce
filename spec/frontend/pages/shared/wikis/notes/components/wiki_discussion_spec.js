@@ -7,15 +7,10 @@ import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_plac
 import WikiDiscussionsSignedOut from '~/pages/shared/wikis/wiki_notes/components/wiki_discussions_signed_out.vue';
 import WikiCommentForm from '~/pages/shared/wikis/wiki_notes/components/wiki_comment_form.vue';
 import * as autosave from '~/lib/utils/autosave';
-import ToggleRepliesWidget from '~/notes/components/toggle_replies_widget.vue';
 import { currentUserData, note, noteableId, noteableType } from '../mock_data';
 
 describe('WikiDiscussion', () => {
   let wrapper;
-
-  const $apollo = {
-    mutate: jest.fn(),
-  };
 
   const createWrapper = ({ props, provideData = { userData: currentUserData } } = {}) =>
     shallowMountExtended(WikiDiscussion, {
@@ -23,9 +18,6 @@ describe('WikiDiscussion', () => {
         discussion: [note],
         noteableId,
         ...props,
-      },
-      mocks: {
-        $apollo,
       },
       provide: {
         noteableType,
@@ -72,23 +64,11 @@ describe('WikiDiscussion', () => {
         });
       });
 
-      it('should toggle reply visibility when the toggle replies widget is toggled', async () => {
-        const toggleRepliesWidget = wrapper.findComponent(ToggleRepliesWidget);
-
-        toggleRepliesWidget.vm.$emit('toggle');
-        await nextTick();
-        expect(noteFooter().findComponent(WikiNote).exists()).toBe(false);
-
-        toggleRepliesWidget.vm.$emit('toggle');
-        await nextTick();
-        expect(noteFooter().findComponent(WikiNote).exists()).toBe(true);
-      });
-
       it("should set 'replyNote' prop to true when rendering replies", () => {
         expect(noteFooter().findComponent(WikiNote).props('replyNote')).toBe(true);
       });
 
-      it('should render reply in note footer by default when there is at least 1 reply', () => {
+      it('should render reply in note footer when there is at least 1 reply', () => {
         expect(noteFooter().findComponent(WikiNote).props('note')).toMatchObject({
           ...note,
           body: 'another example note',
@@ -106,54 +86,6 @@ describe('WikiDiscussion', () => {
         expect(placeholderNote.props('note')).toStrictEqual({
           body: 'another example note',
         });
-      });
-
-      describe('when note-deleted is emmitted from a note', () => {
-        beforeEach(() => {
-          wrapper = createWrapper({
-            props: {
-              discussion: [
-                note,
-                {
-                  ...note,
-                  id: 2,
-                  body: 'first note',
-                  bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">first note</p>',
-                },
-                {
-                  ...note,
-                  id: 3,
-                  body: 'second note',
-                  bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">second note</p>',
-                },
-                {
-                  ...note,
-                  id: 4,
-                  body: 'third note',
-                  bodyHtml: '<p data-sourcepos="1:1-1:29" dir="auto">third note</p>',
-                },
-              ],
-            },
-          });
-        });
-
-        it('should emit "note-deleted" with the first note id when emitted from the first note', async () => {
-          await wrapper.findComponent(WikiNote).vm.$emit('note-deleted');
-          expect(wrapper.emitted('note-deleted')).toEqual([[note.id]]);
-        });
-
-        it.each`
-          replyIndex | noteId
-          ${0}       | ${2}
-          ${1}       | ${3}
-          ${2}       | ${4}
-        `(
-          'should emit "note-deleted" with the correct id when emitted from a reply',
-          async ({ replyIndex, noteId }) => {
-            await noteFooter().findAllComponents(WikiNote).at(replyIndex).vm.$emit('note-deleted');
-            expect(wrapper.emitted('note-deleted')).toEqual([[noteId]]);
-          },
-        );
       });
     });
   });
@@ -261,7 +193,7 @@ describe('WikiDiscussion', () => {
       expect(placeholderNote.exists()).toBe(false);
     });
 
-    it('should remove placeholer when creating-note:success event is fired', async () => {
+    it('should remove placeholer and add new reply to replies list when creating-note:success event is fired', async () => {
       const newReply = {
         ...note,
         id: 'gid://gitlab/DiscussionNote/1525',
@@ -270,8 +202,11 @@ describe('WikiDiscussion', () => {
       replyForm.$emit('creating-note:success', { notes: { nodes: [newReply] } });
       await nextTick();
 
-      const placeholderNote = wrapper.findComponent(PlaceholderNote);
+      const reply = noteFooter().findComponent(WikiNote);
+      const placeholderNote = noteFooter().findComponent(PlaceholderNote);
+
       expect(placeholderNote.exists()).toBe(false);
+      expect(reply.exists()).toBe(true);
     });
   });
 });

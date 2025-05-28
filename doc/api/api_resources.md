@@ -2,34 +2,24 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: REST API resources
 ---
 
-{{< details >}}
+# REST API resources
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+Available resources for the [GitLab REST API](index.md) can be grouped in the following contexts:
 
-The GitLab REST API gives you programmatic control over GitLab resources.
-Build integrations with your existing tools, automate repetitive tasks, and extract data for custom reports.
-Access and manipulate projects, groups, issues, and merge requests without using the web interface.
+- [Projects](#project-resources)
+- [Groups](#group-resources)
+- [Standalone](#standalone-resources)
 
-Use the REST API to:
+See also:
 
-- Automate project creation and user management.
-- Trigger CI/CD pipelines from external systems.
-- Extract issue and merge request data for custom dashboards.
-- Integrate GitLab with third-party applications.
-- Implement custom workflows across multiple repositories.
-
-The REST API resources are organized into:
-
-- [Project resources](#project-resources)
-- [Group resources](#group-resources)
-- [Standalone resources](#standalone-resources)
-- [Template resources](#template-resources)
+- Adding [deploy keys for multiple projects](deploy_keys.md#add-deploy-keys-to-multiple-projects)
+- [API Resources for various templates](#templates-api-resources)
 
 ## Project resources
 
@@ -46,8 +36,7 @@ The following API resources are available in the project context:
 | [Container repository protection rules](container_repository_protection_rules.md)  | `/projects/:id/registry/protection/repository/rules` |
 | [Custom attributes](custom_attributes.md)                                      | `/projects/:id/custom_attributes` (also available for groups and users) |
 | [Composer distributions](packages/composer.md)                                 | `/projects/:id/packages/composer` (also available for groups) |
-| [Conan v1 distributions](packages/conan_v1.md)                                       | `/projects/:id/packages/conan` (also available standalone) |
-| [Conan v2 distributions](packages/conan_v2.md)                                       | `/projects/:id/packages/conan` (also available standalone) |
+| [Conan distributions](packages/conan.md)                                       | `/projects/:id/packages/conan` (also available standalone) |
 | [Debian distributions](packages/debian_project_distributions.md)               | `/projects/:id/debian_distributions` (also available for groups) |
 | [Debian packages](packages/debian.md)                                          | `/projects/:id/packages/debian` (also available for groups) |
 | [Dependencies](dependencies.md)                                                | `/projects/:id/dependencies` |
@@ -105,13 +94,13 @@ The following API resources are available in the project context:
 | [Project-level variables](project_level_variables.md)                          | `/projects/:id/variables` |
 | [Projects](projects.md) including setting Webhooks                             | `/projects`, `/projects/:id/hooks` (also available for users) |
 | [Protected branches](protected_branches.md)                                    | `/projects/:id/protected_branches` |
-| [Protected container registry](container_repository_protection_rules.md)       | `/projects/:id/registry/protection/rules` |
+| [Protected container registry](project_container_registry_protection_rules.md) | `/projects/:id/registry/protection/rules` |
 | [Protected environments](protected_environments.md)                            | `/projects/:id/protected_environments` |
 | [Protected packages](project_packages_protection_rules.md)                     | `/projects/:id/packages/protection/rules` |
 | [Protected tags](protected_tags.md)                                            | `/projects/:id/protected_tags` |
 | [PyPI packages](packages/pypi.md)                                              | `/projects/:id/packages/pypi` (also available for groups) |
 | [Release links](releases/links.md)                                             | `/projects/:id/releases/.../assets/links` |
-| [Releases](releases/_index.md)                                                 | `/projects/:id/releases` |
+| [Releases](releases/index.md)                                                  | `/projects/:id/releases` |
 | [Remote mirrors](remote_mirrors.md)                                            | `/projects/:id/remote_mirrors` |
 | [Repositories](repositories.md)                                                | `/projects/:id/repository` |
 | [Repository files](repository_files.md)                                        | `/projects/:id/repository/files` |
@@ -122,7 +111,6 @@ The following API resources are available in the project context:
 | [Search](search.md)                                                            | `/projects/:id/search` (also available for groups and standalone) |
 | [Tags](tags.md)                                                                | `/projects/:id/repository/tags` |
 | [Terraform modules](packages/terraform-modules.md)                             | `/projects/:id/packages/terraform/modules` (also available standalone) |
-| [Validate `.gitlab-ci.yml` file](lint.md)                                      | `/projects/:id/ci/lint` |
 | [Vulnerabilities](vulnerabilities.md)                                          | `/vulnerabilities/:id` |
 | [Vulnerability exports](vulnerability_exports.md)                              | `/projects/:id/vulnerability_exports` |
 | [Vulnerability findings](vulnerability_findings.md)                            | `/projects/:id/vulnerability_findings` |
@@ -218,10 +206,11 @@ The following API resources are available outside of project and group contexts 
 | [Token information](admin/token.md)                                                          | `/admin/token` |
 | [Topics](topics.md)                                                                          | `/topics` |
 | [Users](users.md)                                                                            | `/users` |
+| [Validate `.gitlab-ci.yml` file](lint.md)                                                    | `/lint` |
 | [Web commits](web_commits.md)                                                                | `/web_commits/public_key` |
 | [Version](version.md)                                                                        | `/version` |
 
-## Template resources
+## Templates API resources
 
 Endpoints are available for:
 

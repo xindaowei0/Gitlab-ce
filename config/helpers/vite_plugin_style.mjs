@@ -48,7 +48,7 @@ export function StylePlugin({ shouldWatch = false } = {}) {
               sourceMap: shouldWatch,
               sourceMapEmbed: shouldWatch,
               sourceMapContents: shouldWatch,
-              loadPaths: [...resolveLoadPaths(), imagesPath, eeImagesPath, jhImagesPath],
+              includePaths: [...resolveLoadPaths(), imagesPath, eeImagesPath, jhImagesPath],
             },
           },
         },

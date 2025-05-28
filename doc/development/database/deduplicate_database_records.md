@@ -1,9 +1,10 @@
 ---
-stage: Data Access
+stage: Data Stores
 group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Deduplicate database records in a database table
 ---
+
+# Deduplicate database records in a database table
 
 This guide describes a strategy for introducing database-level uniqueness constraint (unique index) to existing database tables with data.
 
@@ -23,7 +24,7 @@ Milestone 1:
 
 1. Add a new database index (not unique) to the table via post-migration (if not present already).
 1. Add model-level uniqueness validation to reduce the likelihood of duplicates (if not present already).
-1. Add a transaction-level [advisory lock](https://www.postgresql.org/docs/16/explicit-locking.html#ADVISORY-LOCKS) to prevent creating duplicate records.
+1. Add a transaction-level [advisory lock](https://www.postgresql.org/docs/current/explicit-locking.html#ADVISORY-LOCKS) to prevent creating duplicate records.
 
 The second step on its own will not prevent duplicate records, see the [Rails guides](https://guides.rubyonrails.org/active_record_validations.html#uniqueness) for more information.
 
@@ -69,7 +70,7 @@ Milestone 2:
 1. Implement the deduplication logic in a post deployment migration.
 1. Replace the existing index with a unique index.
 
-How to resolve duplicates (for example, merge attributes, keep the most recent record) depends on the features built on top of the database table. In this example, we keep the most recent record.
+How to resolve duplicates (e.g., merge attributes, keep the most recent record) depends on the features built on top of the database table. In this example, we keep the most recent record.
 
 ```ruby
 def up
@@ -112,11 +113,8 @@ def down
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This is a destructive operation with no possibility of rolling back. Make sure that the deduplication logic is tested thoroughly.
-
-{{< /alert >}}
 
 Replacing the old index with a unique index:
 
@@ -136,11 +134,8 @@ Milestone 3:
 
 1. Remove the advisory lock by removing the `prevent_concurrent_inserts` ActiveRecord callback method.
 
-{{< alert type="note" >}}
-
+NOTE:
 This milestone must be after a [required stop](required_stops.md).
-
-{{< /alert >}}
 
 ## Deduplicate strategy for large tables
 
@@ -150,7 +145,7 @@ Milestone 1:
 
 1. Add a new database index (not unique) to the table via post migration.
 1. Add model-level uniqueness validation to reduce the likelihood of duplicates (if not present already).
-1. Add a transaction-level [advisory lock](https://www.postgresql.org/docs/16/explicit-locking.html#ADVISORY-LOCKS) to prevent creating duplicate records.
+1. Add a transaction-level [advisory lock](https://www.postgresql.org/docs/current/explicit-locking.html#ADVISORY-LOCKS) to prevent creating duplicate records.
 
 Milestone 2:
 
@@ -162,8 +157,5 @@ Milestone 3:
 1. Replace the existing index with a unique index.
 1. Remove the advisory lock by removing the `prevent_concurrent_inserts` ActiveRecord callback method.
 
-{{< alert type="note" >}}
-
+NOTE:
 This milestone must be after a [required stop](required_stops.md).
-
-{{< /alert >}}

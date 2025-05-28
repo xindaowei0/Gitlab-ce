@@ -1,10 +1,5 @@
 import { formValidators } from '@gitlab/ui/dist/utils';
 import { s__, __ } from '~/locale';
-import {
-  SORT_LABEL_NAME,
-  SORT_LABEL_CREATED,
-  SORT_LABEL_UPDATED,
-} from '~/groups_projects/constants';
 
 export const RESOURCE_TYPE_GROUPS = 'groups';
 export const RESOURCE_TYPE_PROJECTS = 'projects';
@@ -13,15 +8,6 @@ export const ORGANIZATION_ROOT_ROUTE_NAME = 'root';
 
 export const ACCESS_LEVEL_DEFAULT = 'default';
 export const ACCESS_LEVEL_OWNER = 'owner';
-
-// Matches `app/graphql/types/organizations/organization_user_access_level_enum.rb
-export const ACCESS_LEVEL_DEFAULT_STRING = 'DEFAULT';
-export const ACCESS_LEVEL_OWNER_STRING = 'OWNER';
-
-export const ACCESS_LEVEL_LABEL = {
-  [ACCESS_LEVEL_DEFAULT_STRING]: __('User'),
-  [ACCESS_LEVEL_OWNER_STRING]: __('Owner'),
-};
 
 export const FORM_FIELD_NAME = 'name';
 export const FORM_FIELD_ID = 'id';
@@ -56,15 +42,15 @@ export const SORT_UPDATED_AT = 'updated_at';
 
 export const SORT_ITEM_NAME = {
   value: SORT_NAME,
-  text: SORT_LABEL_NAME,
+  text: __('Name'),
 };
 
 export const SORT_ITEM_CREATED_AT = {
   value: SORT_CREATED_AT,
-  text: SORT_LABEL_CREATED,
+  text: __('Created'),
 };
 
 export const SORT_ITEM_UPDATED_AT = {
   value: SORT_UPDATED_AT,
-  text: SORT_LABEL_UPDATED,
+  text: __('Updated'),
 };

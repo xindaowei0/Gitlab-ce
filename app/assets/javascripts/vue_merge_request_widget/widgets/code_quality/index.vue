@@ -27,6 +27,7 @@ export default {
       pollingFinished: false,
       hasError: false,
       collapsedData: {},
+      poll: null,
     };
   },
   computed: {
@@ -131,7 +132,6 @@ export default {
           }
           if (data) {
             this.collapsedData = data;
-            this.$emit('loaded', this.collapsedData.new_errors.length);
           }
           return {
             headers,
@@ -158,7 +158,5 @@ export default {
     :widget-name="$options.name"
     :status-icon-name="statusIcon"
     :is-collapsible="shouldCollapse"
-    :label="$options.i18n.label"
-    path="code-quality"
   />
 </template>

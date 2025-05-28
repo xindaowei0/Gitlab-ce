@@ -1,5 +1,5 @@
 <script>
-import { GlAlert, GlFormCheckbox, GlTooltipDirective, GlButton } from '@gitlab/ui';
+import { GlAlert, GlIcon, GlFormCheckbox, GlTooltipDirective, GlButton } from '@gitlab/ui';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
@@ -9,8 +9,7 @@ import createWikiPageNoteMuatation from '~/wikis/graphql/notes/create_wiki_page_
 import updateWikiPageMutation from '~/wikis/graphql/notes/update_wiki_page_note.mutation.graphql';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { COMMENT_FORM } from '~/notes/i18n';
-import { __ } from '~/locale';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
+import { __, sprintf } from '~/locale';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import * as constants from '~/notes/constants';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_action';
@@ -23,6 +22,7 @@ export default {
   i18n: COMMENT_FORM,
   components: {
     GlAlert,
+    GlIcon,
     GlFormCheckbox,
     WikiDiscussionSignedOut,
     WikiDiscussionLocked,
@@ -30,7 +30,6 @@ export default {
     CommentFieldLayout,
     MarkdownEditor,
     GlButton,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -93,6 +92,8 @@ export default {
         discussion_locked: false,
         confidential: false,
         issue_email_participants: [],
+        locked_discussion_docs_path: '',
+        confidential_issues_docs_path: '',
       },
     };
   },
@@ -143,13 +144,15 @@ export default {
         return this.$emit('cancel');
       }
 
-      const msg = this.isEdit
-        ? __('Are you sure you want to cancel editing this comment?')
-        : __('Are you sure you want to cancel creating this comment?');
+      const actionText = this.isEdit ? 'editing' : 'creating';
+
+      const msg = sprintf(__('Are you sure you want to cancel %{actionText} this comment?'), {
+        actionText,
+      });
 
       const confirmed = await confirmAction(msg, {
-        primaryBtnText: __('Discard changes'),
-        cancelBtnText: this.isEdit ? __('Continue editing') : __('Continue creating'),
+        primaryBtnText: __('Discard Changes'),
+        cancelBtnText: sprintf(__('continue %{actionText}'), { actionText }),
       });
 
       if (confirmed) {
@@ -264,6 +267,7 @@ export default {
               :is-internal-note="noteIsInternal"
               :note="note"
               :noteable-data="noteableData"
+              :noteable-type="noteableType"
             >
               <markdown-editor
                 ref="markdownEditor"
@@ -271,6 +275,7 @@ export default {
                 :autofocus="replyOrEdit"
                 :render-markdown-path="markdownPreviewPath"
                 :markdown-docs-path="markdownDocsPath"
+                :add-spacing-classes="false"
                 :form-field-props="formFieldProps"
                 :autosave-key="autosaveKey"
                 :disabled="isSubmitting"
@@ -313,9 +318,12 @@ export default {
                 data-testid="wiki-internal-note-checkbox"
               >
                 {{ $options.i18n.internal }}
-                <help-icon
+                <gl-icon
                   v-gl-tooltip:tooltipcontainer.bottom
+                  name="question-o"
+                  :size="16"
                   :title="$options.i18n.internalVisibility"
+                  class="gl-text-blue-500"
                 />
               </gl-form-checkbox>
               <gl-button

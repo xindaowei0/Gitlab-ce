@@ -2,7 +2,6 @@
 description: When a CompletionWorker gets executed to perform an AI request.
 category: Llm::CompletionWorker
 action: perform_completion_worker
-classification: duo
 extra_properties:
   client:
     type: string
@@ -11,6 +10,8 @@ identifiers:
 product_group: ai_framework
 milestone: '16.7'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137913
+distributions:
+  - ee
 tiers:
   - ultimate
 additional_properties:

@@ -2,15 +2,13 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Auto DevOps
 ---
 
-{{< details >}}
+# Troubleshooting Auto DevOps
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 The information in this documentation page describes common errors when using
 Auto DevOps, and any available workarounds.
@@ -104,9 +102,9 @@ your application. The default installation method changed in GitLab 13.0, and
 upgrading existing databases requires user involvement. The two installation
 methods are:
 
-- **channel 1 (deprecated)**: Pulls in the database as a dependency of the associated
+- **channel 1 (deprecated):** Pulls in the database as a dependency of the associated
   Helm chart. Only supports Kubernetes versions up to version 1.15.
-- **channel 2 (current)**: Installs the database as an independent Helm chart. Required
+- **channel 2 (current):** Installs the database as an independent Helm chart. Required
   for using the in-cluster database feature with Kubernetes versions 1.16 and greater.
 
 If you receive this error, you can do one of the following actions:
@@ -118,14 +116,11 @@ If you receive this error, you can do one of the following actions:
   database by setting `AUTO_DEVOPS_POSTGRES_DELETE_V1` to a non-empty value and
   redeploying.
 
-  {{< alert type="warning" >}}
-
+  WARNING:
   Deleting the channel 1 PostgreSQL database permanently deletes the existing
   channel 1 database and all its data. See
   [Upgrading PostgreSQL](upgrading_postgresql.md)
   for more information on backing up and upgrading your database.
-
-  {{< /alert >}}
 
 - If you are not using the in-cluster database, you can set
   `POSTGRES_ENABLED` to `false` and re-deploy. This option is especially relevant to
@@ -135,25 +130,9 @@ If you receive this error, you can do one of the following actions:
   and persisted by Helm, regardless of whether or not your chart uses the
   variable.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Setting `POSTGRES_ENABLED` to `false` permanently deletes any existing
 channel 1 database for your environment.
-
-{{< /alert >}}
-
-## Auto DevOps is automatically disabled for a project
-
-If Auto DevOps is automatically disabled for a project, it may be due to the following reasons:
-
-- The Auto DevOps setting has not been explicitly enabled in the [project](_index.md#per-project) itself. It is enabled only in the parent [group](_index.md#per-group) or its [instance](../../administration/settings/continuous_integration.md#configure-auto-devops-for-all-projects).
-- The project has no history of successful Auto DevOps pipelines.
-- An Auto DevOps pipeline failed.
-
-To resolve this issue:
-
-- Enable the Auto DevOps setting in the project.
-- Fix errors that are breaking the pipeline so the pipeline reruns.
 
 ## `Error: unable to recognize "": no matches for kind "Deployment" in version "extensions/v1beta1"`
 

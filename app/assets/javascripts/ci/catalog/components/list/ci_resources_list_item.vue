@@ -9,14 +9,12 @@ import {
   GlTooltipDirective,
   GlTruncate,
 } from '@gitlab/ui';
-import { s__, n__, sprintf } from '~/locale';
+import { s__, n__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { formatDate, getTimeago } from '~/lib/utils/datetime_utility';
 import { toNounSeriesText } from '~/lib/utils/grammar';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
-import { truncate } from '~/lib/utils/text_utility';
 import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
-import TopicBadges from '~/vue_shared/components/topic_badges.vue';
 import { CI_RESOURCE_DETAILS_PAGE_NAME } from '../../router/constants';
 import { VERIFICATION_LEVEL_UNVERIFIED, VISIBILITY_LEVEL_PRIVATE } from '../../constants';
 import CiVerificationBadge from '../shared/ci_verification_badge.vue';
@@ -25,12 +23,9 @@ import ProjectVisibilityIcon from '../shared/project_visibility_icon.vue';
 export default {
   i18n: {
     components: s__('CiCatalog|Components:'),
-    lastRelease: s__('CiCatalog|Released %{date}'),
-    lastReleaseMissing: s__('CiCatalog|No release available'),
     releasedMessage: s__('CiCatalog|Released %{timeAgo} by %{author}'),
     unreleased: s__('CiCatalog|Unreleased'),
   },
-  descriptionTruncateWidth: 260,
   components: {
     CiVerificationBadge,
     GlAvatar,
@@ -42,7 +37,6 @@ export default {
     GlTruncate,
     Markdown,
     ProjectVisibilityIcon,
-    TopicBadges,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -96,22 +90,11 @@ export default {
     hasReleasedVersion() {
       return Boolean(this.latestVersion?.createdAt);
     },
-    hasTopics() {
-      return this.resource?.topics?.length;
-    },
     isPrivate() {
       return this.resource?.visibilityLevel === VISIBILITY_LEVEL_PRIVATE;
     },
     isVerified() {
       return this.resource?.verificationLevel !== VERIFICATION_LEVEL_UNVERIFIED;
-    },
-    lastReleaseText() {
-      if (this.latestVersion?.createdAt) {
-        const date = formatDate(this.latestVersion.createdAt);
-        return sprintf(this.$options.i18n.lastRelease, { date });
-      }
-
-      return this.$options.i18n.lastReleaseMissing;
     },
     latestVersion() {
       return this.resource?.versions?.nodes[0] || [];
@@ -144,9 +127,6 @@ export default {
     },
     starsHref() {
       return this.resource.starrersPath;
-    },
-    truncatedDescription() {
-      return truncate(this.resource.description, this.$options.descriptionTruncateWidth);
     },
   },
   methods: {
@@ -202,15 +182,7 @@ export default {
         </gl-link>
         <project-visibility-icon v-if="isPrivate" />
         <div class="gl-flex gl-grow md:gl-justify-between">
-          <gl-badge
-            v-gl-tooltip.top
-            class="gl-h-5 gl-self-center"
-            variant="info"
-            :href="hasReleasedVersion ? latestVersion.path : undefined"
-            :title="hasReleasedVersion ? lastReleaseText : undefined"
-          >
-            {{ name }}
-          </gl-badge>
+          <gl-badge class="gl-h-5 gl-self-center" variant="info">{{ name }}</gl-badge>
           <div class="gl-ml-3 gl-flex gl-items-center">
             <div v-gl-tooltip.top class="gl-mr-3 gl-flex gl-items-center" :title="usageText">
               <gl-icon name="chart" :size="16" />
@@ -234,16 +206,16 @@ export default {
         </div>
       </div>
       <div class="gl-flex gl-flex-col gl-justify-between gl-gap-2 gl-text-sm md:gl-flex-row">
-        <div class="gl-flex gl-basis-2/3 gl-flex-col">
+        <div>
           <markdown
             v-if="resource.description"
-            class="gl-hidden md:gl-block"
-            :markdown="truncatedDescription"
+            class="gl-flex gl-basis-2/3"
+            :markdown="resource.description"
           />
           <div
             v-if="hasComponents"
             data-testid="ci-resource-component-names"
-            class="gl-mt-2 gl-inline-flex gl-flex-wrap gl-text-sm gl-text-default"
+            class="gl-mt-1 gl-inline-flex gl-flex-wrap gl-text-sm gl-text-default"
           >
             <span class="gl-font-bold"> &#8226; {{ $options.i18n.components }} </span>
             <gl-sprintf :message="componentNamesSprintfMessage">
@@ -257,12 +229,6 @@ export default {
               </template>
             </gl-sprintf>
           </div>
-          <topic-badges
-            v-if="hasTopics"
-            :topics="resource.topics"
-            :show-label="false"
-            class="gl-mb-2 gl-mt-3"
-          />
         </div>
         <div class="gl-flex gl-shrink-0 gl-justify-end">
           <div v-if="hasReleasedVersion" class="gl-shrink-0">

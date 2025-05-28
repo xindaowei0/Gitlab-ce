@@ -4,8 +4,7 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
 import ContainerRegistrySection from '~/packages_and_registries/settings/project/components/container_registry_section.vue';
 import ContainerExpirationPolicy from '~/packages_and_registries/settings/project/components/container_expiration_policy.vue';
-import ContainerProtectionRepositoryRules from '~/packages_and_registries/settings/project/components/container_protection_repository_rules.vue';
-import ContainerProtectionTagRules from '~/packages_and_registries/settings/project/components/container_protection_tag_rules.vue';
+import ContainerProtectionRules from '~/packages_and_registries/settings/project/components/container_protection_rules.vue';
 
 describe('Container registry project settings section', () => {
   let wrapper;
@@ -13,21 +12,17 @@ describe('Container registry project settings section', () => {
   const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
   const findLink = () => findSettingsBlock().findComponent(GlLink);
   const findContainerExpirationPolicy = () => wrapper.findComponent(ContainerExpirationPolicy);
-  const findContainerProtectionRepositoryRules = () =>
-    wrapper.findComponent(ContainerProtectionRepositoryRules);
-  const findContainerProtectionTagRules = () => wrapper.findComponent(ContainerProtectionTagRules);
+  const findContainerProtectionRules = () => wrapper.findComponent(ContainerProtectionRules);
 
   const defaultProvide = {
-    isContainerRegistryMetadataDatabaseEnabled: true,
+    glFeatures: {
+      containerRegistryProtectedContainers: true,
+    },
   };
 
-  const mountComponent = ({ provide = defaultProvide, props = {} } = {}) => {
+  const mountComponent = (provide = defaultProvide) => {
     wrapper = shallowMount(ContainerRegistrySection, {
       provide,
-      propsData: {
-        enabled: false,
-        ...props,
-      },
       stubs: {
         GlSprintf,
       },
@@ -41,51 +36,38 @@ describe('Container registry project settings section', () => {
 
     it('renders with title', () => {
       expect(findSettingsBlock().props('title')).toBe('Container registry');
-      expect(findSettingsBlock().props('expanded')).toBe(false);
     });
 
     it('renders with description', () => {
       expect(findSettingsBlock().text()).toBe(
-        'The GitLab container registry is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
+        'The GitLab Container Registry is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
       );
     });
 
     it('renders the help page link with correct href', () => {
       const link = findLink();
-      const docsPath = helpPagePath('/user/packages/container_registry/_index.md');
+      const docsPath = helpPagePath('/user/packages/container_registry/index.md');
 
       expect(link.attributes('href')).toBe(docsPath);
     });
 
-    it('renders container registry settings components', () => {
+    it('renders container expiration policy & protection rules', () => {
+      mountComponent();
+
       expect(findContainerExpirationPolicy().exists()).toBe(true);
-      expect(findContainerProtectionRepositoryRules().exists()).toBe(true);
-      expect(findContainerProtectionTagRules().exists()).toBe(true);
-    });
-  });
-
-  describe('with `expanded` prop set', () => {
-    beforeEach(() => {
-      mountComponent({ props: { expanded: true } });
+      expect(findContainerProtectionRules().exists()).toBe(true);
     });
 
-    it('sets settings block `expanded` prop to true', () => {
-      expect(findSettingsBlock().props('expanded')).toBe(true);
-    });
-  });
-
-  describe('when "isContainerRegistryMetadataDatabaseEnabled" is set to false', () => {
-    it('container protection tag rules settings is hidden', () => {
-      mountComponent({
-        provide: {
+    describe('when feature flag "containerRegistryProtectedContainers" is disabled', () => {
+      it('container protection rules settings is hidden', () => {
+        mountComponent({
           ...defaultProvide,
-          isContainerRegistryMetadataDatabaseEnabled: false,
-        },
-      });
+          glFeatures: { containerRegistryProtectedContainers: false },
+        });
 
-      expect(findContainerExpirationPolicy().exists()).toBe(true);
-      expect(findContainerProtectionRepositoryRules().exists()).toBe(true);
-      expect(findContainerProtectionTagRules().exists()).toBe(false);
+        expect(findContainerProtectionRules().exists()).toBe(false);
+        expect(findContainerExpirationPolicy().exists()).toBe(true);
+      });
     });
   });
 });

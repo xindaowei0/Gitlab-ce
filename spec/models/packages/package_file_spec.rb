@@ -39,20 +39,20 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
       let(:file) { fixture_file_upload('spec/fixtures/dk.png') }
       let(:params) { { file: file, file_name: file_name, status: status } }
 
-      subject(:create_package_file) { package.package_files.create!(params) }
+      subject { package.package_files.create!(params) }
 
       context 'file_name' do
         let(:file_name) { package_file.file_name }
 
         it 'can not save a duplicated file' do
-          expect { create_package_file }.to raise_error(ActiveRecord::RecordInvalid, "Validation failed: File name has already been taken")
+          expect { subject }.to raise_error(ActiveRecord::RecordInvalid, "Validation failed: File name has already been taken")
         end
 
         context 'with a pending destruction package duplicated file' do
           let(:status) { :pending_destruction }
 
           it 'can save it' do
-            expect { create_package_file }.to change { package.package_files.count }.from(1).to(2)
+            expect { subject }.to change { package.package_files.count }.from(1).to(2)
           end
         end
       end
@@ -72,9 +72,9 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
 
           it 'does not allow invalid sha256 characters' do
             if expected_success
-              expect { create_package_file }.not_to raise_error
+              expect { subject }.not_to raise_error
             else
-              expect { create_package_file }.to raise_error(ActiveRecord::RecordInvalid, "Validation failed: File sha256 is invalid")
+              expect { subject }.to raise_error(ActiveRecord::RecordInvalid, "Validation failed: File sha256 is invalid")
             end
           end
         end
@@ -113,7 +113,7 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
   end
 
   context 'updating project statistics' do
-    let_it_be(:package, reload: true) { create(:maven_package, package_files: [], maven_metadatum: nil) }
+    let_it_be(:package, reload: true) { create(:package) }
 
     context 'when the package file has an explicit size' do
       subject { build(:package_file, :jar, package: package, size: 42) }
@@ -129,6 +129,17 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
     end
   end
 
+  describe '.with_conan_package_reference' do
+    let_it_be(:non_matching_package_file) { create(:package_file, :nuget) }
+    let_it_be(:metadatum) { create(:conan_file_metadatum, :package_file) }
+    let_it_be(:reference) { metadatum.conan_package_reference }
+
+    it 'returns matching packages' do
+      expect(described_class.with_conan_package_reference(reference))
+        .to eq([metadatum.package_file])
+    end
+  end
+
   describe '.for_rubygem_with_file_name' do
     let_it_be(:non_ruby_package) { create(:nuget_package, project: project, package_type: :nuget) }
     let_it_be(:ruby_package) { create(:rubygems_package, project: project, package_type: :rubygems) }
@@ -140,145 +151,6 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
 
     it 'returns the matching gem file only for ruby packages' do
       expect(described_class.for_rubygem_with_file_name(project, file_name)).to contain_exactly(gem_file2)
-    end
-  end
-
-  context 'Conan scopes' do
-    let_it_be(:package) { create(:conan_package, without_package_files: true) }
-
-    describe '.with_conan_package_reference' do
-      let_it_be(:package_reference) { create(:conan_package_reference, package: package) }
-      let_it_be(:other_package_reference) { create(:conan_package_reference, package: package) }
-
-      let_it_be(:matching_package_file) do
-        create(:conan_package_file, :conan_package,
-          package: package,
-          conan_package_reference: package_reference)
-      end
-
-      let_it_be(:package_file_with_other_reference) do
-        create(:conan_package_file, :conan_package,
-          package: package,
-          conan_package_reference: other_package_reference)
-      end
-
-      subject(:result) { described_class.with_conan_package_reference(reference) }
-
-      context 'with existing reference' do
-        let(:reference) { matching_package_file.conan_file_metadatum.package_reference.reference }
-
-        it 'returns package files with matching reference' do
-          expect(result).to contain_exactly(matching_package_file)
-        end
-      end
-
-      context 'when reference does not exist' do
-        let(:reference) { non_existing_record_id.to_s }
-
-        it 'returns empty relation' do
-          expect(result).to be_empty
-        end
-      end
-    end
-
-    context 'recipe revision scopes' do
-      let_it_be(:recipe_revision) { package.conan_recipe_revisions.first }
-      let_it_be(:other_revision) { create(:conan_recipe_revision, package: package) }
-
-      let_it_be(:package_file_with_revision) do
-        create(:conan_package_file, :conan_recipe_file,
-          package: package,
-          conan_recipe_revision: recipe_revision)
-      end
-
-      let_it_be(:package_file_with_other_revision) do
-        create(:conan_package_file, :conan_recipe_file,
-          package: package,
-          conan_recipe_revision: other_revision)
-      end
-
-      let_it_be(:package_file_without_revision) do
-        create(:conan_package_file, :conan_recipe_file,
-          package: package, conan_recipe_revision: nil)
-      end
-
-      describe '.with_conan_recipe_revision' do
-        subject(:result) { described_class.with_conan_recipe_revision(revision) }
-
-        context 'with existing revision' do
-          let(:revision) { recipe_revision.revision }
-
-          it 'returns package files with matching recipe revision' do
-            expect(result).to contain_exactly(package_file_with_revision)
-          end
-        end
-
-        context 'when revision does not exist' do
-          let(:revision) { 'nonexistent' }
-
-          it 'returns empty relation' do
-            expect(result).to be_empty
-          end
-        end
-      end
-
-      describe '.without_conan_recipe_revision' do
-        subject(:result) { described_class.without_conan_recipe_revision }
-
-        it 'returns only package files without recipe revision' do
-          expect(result).to contain_exactly(package_file_without_revision)
-        end
-      end
-    end
-
-    context 'package revision scopes' do
-      let_it_be(:package_revision) { package.conan_package_revisions.first }
-      let_it_be(:other_package_revision) { create(:conan_package_revision, package_reference: package.conan_package_references.first) }
-
-      let_it_be(:package_file_with_revision) do
-        create(:conan_package_file, :conan_package,
-          package: package,
-          conan_package_revision: package_revision)
-      end
-
-      let_it_be(:package_file_with_other_revision) do
-        create(:conan_package_file, :conan_package,
-          package: package,
-          conan_package_revision: other_package_revision)
-      end
-
-      let_it_be(:package_file_without_revision) do
-        create(:conan_package_file, :conan_package,
-          package: package, conan_recipe_revision: nil, conan_package_revision: nil)
-      end
-
-      describe '.with_conan_package_revision' do
-        subject(:result) { described_class.with_conan_package_revision(revision) }
-
-        context 'with existing revision' do
-          let(:revision) { package_revision.revision }
-
-          it 'returns package files with matching package revision' do
-            expect(result).to contain_exactly(package_file_with_revision)
-          end
-        end
-
-        context 'when revision does not exist' do
-          let(:revision) { 'nonexistent' }
-
-          it 'returns empty relation' do
-            expect(result).to be_empty
-          end
-        end
-      end
-
-      describe '.without_conan_package_revision' do
-        subject(:result) { described_class.without_conan_package_revision }
-
-        it 'returns only package files without package revision' do
-          expect(result).to contain_exactly(package_file_without_revision)
-        end
-      end
     end
   end
 
@@ -397,35 +269,6 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
       it { is_expected.to contain_exactly(*expected_package_files) }
     end
 
-    describe '.order_by' do
-      let_it_be(:package) { create(:generic_package, project:) }
-      let_it_be(:older_file) { create(:package_file, package: package, file_name: 'beta.txt', created_at: 2.days.ago) }
-      let_it_be(:newer_file) { create(:package_file, package: package, file_name: 'alpha.txt', created_at: 1.day.ago) }
-
-      where(:column_name, :order, :expected_order) do
-        'id'         | 'asc'     | ->(older, newer) { [older, newer] }
-        'id'         | 'desc'    | ->(older, newer) { [newer, older] }
-        'file_name'  | 'asc'     | ->(older, newer) { [newer, older] }
-        'file_name'  | 'desc'    | ->(older, newer) { [older, newer] }
-        'created_at' | 'asc'     | ->(older, newer) { [older, newer] }
-        'created_at' | 'desc'    | ->(older, newer) { [newer, older] }
-        'invalid'    | 'asc'     | nil
-        'id'         | 'invalid' | nil
-      end
-
-      with_them do
-        subject(:ordered_files) { described_class.where(package:).order_by(column_name, order) }
-
-        it 'returns the package files in the expected order' do
-          if expected_order
-            expect(ordered_files.first(2)).to eq(expected_order.call(older_file, newer_file))
-          else
-            expect(ordered_files.order_values).to be_empty
-          end
-        end
-      end
-    end
-
     context 'extra join and extra where' do
       let_it_be(:helm_package) { create(:helm_package, without_package_files: true) }
       let_it_be(:helm_package_file1) { create(:helm_package_file, channel: 'alpha') }
@@ -436,17 +279,17 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
       let(:extra_join) { :helm_file_metadatum }
       let(:extra_where) { { packages_helm_file_metadata: { channel: 'alpha' } } }
 
-      subject(:joined_result) { described_class.most_recent_for(Packages::Package.id_in(helm_package.id), extra_join: extra_join, extra_where: extra_where) }
+      subject { described_class.most_recent_for(Packages::Package.id_in(helm_package.id), extra_join: extra_join, extra_where: extra_where) }
 
       it 'returns the most recent package for the selected channel' do
-        expect(joined_result).to contain_exactly(helm_package_file2)
+        expect(subject).to contain_exactly(helm_package_file2)
       end
 
       context 'with package files pending destruction' do
         let_it_be(:package_file_pending_destruction) { create(:helm_package_file, :pending_destruction, package: helm_package, channel: 'alpha') }
 
         it 'does not return them' do
-          expect(joined_result).to contain_exactly(helm_package_file2)
+          expect(subject).to contain_exactly(helm_package_file2)
         end
       end
     end
@@ -477,26 +320,26 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
   describe '#update_file_store callback' do
     let_it_be(:package_file) { build(:package_file, :nuget, size: nil) }
 
-    subject(:save_result) { package_file.save! }
+    subject { package_file.save! }
 
     it 'updates metadata columns' do
       expect(package_file)
         .to receive(:update_file_store)
         .and_call_original
 
-      expect { save_result }.to change { package_file.size }.from(nil).to(3513)
+      expect { subject }.to change { package_file.size }.from(nil).to(3513)
     end
   end
 
   context 'update callbacks' do
-    subject(:save_result) { package_file.save! }
+    subject { package_file.save! }
 
     shared_examples 'executing the default callback' do
       it 'executes the default callback' do
         expect(package_file).to receive(:remove_previously_stored_file)
         expect(package_file).not_to receive(:move_in_object_storage)
 
-        save_result
+        subject
       end
     end
 
@@ -549,14 +392,14 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
           expect(package_file.file.file).to receive(:copy_to).and_call_original
           expect(package_file.file.file).to receive(:delete).and_call_original
 
-          save_result
+          subject
         end
       end
     end
   end
 
   context 'status scopes' do
-    let_it_be(:package) { create(:generic_package) }
+    let_it_be(:package) { create(:package) }
     let_it_be(:default_package_file) { create(:package_file, package: package) }
     let_it_be(:pending_destruction_package_file) { create(:package_file, :pending_destruction, package: package) }
 
@@ -595,28 +438,6 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
       it 'returns the last component of the file name' do
         is_expected.to eq('formatted')
       end
-    end
-  end
-
-  it_behaves_like 'object storable' do
-    let(:locally_stored) do
-      package_file = create(:package_file)
-
-      if package_file.file_store == ObjectStorage::Store::REMOTE
-        package_file.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-      end
-
-      package_file
-    end
-
-    let(:remotely_stored) do
-      package_file = create(:package_file)
-
-      if package_file.file_store == ObjectStorage::Store::LOCAL
-        package_file.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
-      end
-
-      package_file
     end
   end
 end

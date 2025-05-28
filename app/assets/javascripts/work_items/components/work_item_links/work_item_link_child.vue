@@ -1,13 +1,13 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import WorkItemLinkChildContents from 'ee_else_ce/work_items/components/shared/work_item_link_child_contents.vue';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { WORK_ITEM_TYPE_NAME_TASK } from '../../constants';
-import { findHierarchyWidget, getDefaultHierarchyChildrenCount, getItems } from '../../utils';
+import { STATE_OPEN, WORK_ITEM_TYPE_VALUE_TASK } from '../../constants';
+import { findHierarchyWidgets, getDefaultHierarchyChildrenCount, getItems } from '../../utils';
 import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import isExpandedHierarchyTreeChildQuery from '../../graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
+import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 
 export default {
@@ -79,21 +79,6 @@ export default {
       required: false,
       default: () => {},
     },
-    activeChildItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    parentId: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -121,7 +106,7 @@ export default {
       update({ workItem }) {
         if (workItem) {
           this.isLoadingChildren = false;
-          const { hasChildren, children } = findHierarchyWidget(workItem);
+          const { hasChildren, children } = findHierarchyWidgets(workItem.widgets);
           this.children = children.nodes;
           return {
             pageInfo: children.pageInfo,
@@ -159,16 +144,14 @@ export default {
   },
   computed: {
     hasChildren() {
-      return findHierarchyWidget(this.childItem).hasChildren || this.hierarchyWidget?.hasChildren;
+      return (
+        findHierarchyWidgets(this.childItem.widgets).hasChildren ||
+        this.hierarchyWidget?.hasChildren
+      );
     },
     shouldExpandChildren() {
-      // In case the parent is the same as the child,
-      // it is creating a cycle and recursively expanding the tree
-      // Issue details: https://gitlab.com/gitlab-org/gitlab/-/issues/498106
-      if (this.parentId === this.childItem.id) {
-        return false;
-      }
-      const rolledUpCountsByType = findHierarchyWidget(this.childItem)?.rolledUpCountsByType || [];
+      const rolledUpCountsByType =
+        findHierarchyWidgets(this.childItem.widgets)?.rolledUpCountsByType || [];
       const nrOpenChildren = rolledUpCountsByType
         .map((i) => i.countsByState.all - i.countsByState.closed)
         .reduce((sum, n) => sum + n, 0);
@@ -184,8 +167,23 @@ export default {
     endCursor() {
       return this.pageInfo?.endCursor || '';
     },
+    isItemOpen() {
+      return this.childItem.state === STATE_OPEN;
+    },
     childItemType() {
       return this.childItem.workItemType.name;
+    },
+    iconClass() {
+      if (this.childItemType === WORK_ITEM_TYPE_VALUE_TASK) {
+        return this.isItemOpen ? 'gl-fill-icon-success' : 'gl-fill-icon-info';
+      }
+      return '';
+    },
+    stateTimestamp() {
+      return this.isItemOpen ? this.childItem.createdAt : this.childItem.closedAt;
+    },
+    stateTimestampTypeText() {
+      return this.isItemOpen ? __('Created') : __('Closed');
     },
     chevronType() {
       return this.isExpanded ? 'chevron-down' : 'chevron-right';
@@ -196,11 +194,10 @@ export default {
     childItemClass() {
       return {
         '!gl-ml-0': this.hasChildren || (!this.hasIndirectChildren && this.isTopLevel),
-        'gl-bg-blue-50 hover:gl-bg-blue-50 gl-border-default': this.isActive,
       };
     },
     shouldShowWeight() {
-      return this.childItemType === WORK_ITEM_TYPE_NAME_TASK ? this.showTaskWeight : true;
+      return this.childItemType === WORK_ITEM_TYPE_VALUE_TASK ? this.showTaskWeight : true;
     },
     allowedChildTypes() {
       return this.allowedChildrenByType?.[this.childItemType] || [];
@@ -214,9 +211,6 @@ export default {
     displayableChildren() {
       const filterClosed = getItems(this.showClosed);
       return filterClosed(this.children);
-    },
-    isActive() {
-      return this.activeChildItemId === this.childItem.id;
     },
   },
   methods: {
@@ -259,9 +253,9 @@ export default {
 </script>
 
 <template>
-  <li class="tree-item !gl-mx-0 !gl-px-0 !gl-py-2">
+  <li class="tree-item !gl-px-0 !gl-py-2">
     <div class="gl-flex gl-items-start">
-      <div v-if="hasIndirectChildren" class="gl-mr-4 gl-h-7 gl-w-5">
+      <div v-if="hasIndirectChildren" class="gl-mr-2 gl-h-7 gl-w-5">
         <gl-button
           v-if="shouldExpandChildren"
           v-gl-tooltip.hover
@@ -271,7 +265,7 @@ export default {
           category="tertiary"
           size="small"
           :loading="isLoadingChildren && !fetchNextPageInProgress"
-          class="!gl-py-3"
+          class="!gl-px-0 !gl-py-3"
           data-testid="expand-child"
           @click.stop="toggleItem"
         />
@@ -288,10 +282,12 @@ export default {
           :child-item="childItem"
           :can-update="canUpdate"
           :class="childItemClass"
+          :parent-work-item-id="issuableGid"
+          :work-item-type="workItemType"
           :show-labels="showLabels"
+          :show-closed="showClosed"
           :work-item-full-path="workItemFullPath"
           :show-weight="shouldShowWeight"
-          :contextual-view-enabled="contextualViewEnabled"
           @click="$emit('click', $event)"
           @removeChild="$emit('removeChild', childItem)"
         />
@@ -302,6 +298,7 @@ export default {
         v-if="isExpanded || showChildrenDropzone"
         :can-update="canUpdate"
         :work-item-id="issuableGid"
+        :work-item-iid="childItem.iid"
         :work-item-type="workItemType"
         :children="displayableChildren"
         :parent="childItem"
@@ -313,9 +310,6 @@ export default {
         :has-indirect-children="hasIndirectChildren"
         :dragged-item-type="draggedItemType"
         :allowed-children-by-type="allowedChildrenByType"
-        :active-child-item-id="activeChildItemId"
-        :parent-id="parentId"
-        :contextual-view-enabled="contextualViewEnabled"
         @drag="$emit('drag', $event)"
         @drop="$emit('drop')"
         @removeChild="$emit('removeChild', childItem)"

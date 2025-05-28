@@ -1,9 +1,9 @@
+import axios from 'axios';
 import Autosize from 'autosize';
 import MockAdapter from 'axios-mock-adapter';
 import { nextTick } from 'vue';
 import { GlAlert } from '@gitlab/ui';
-import axios from '~/lib/utils/axios_utils';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import {
   EDITING_MODE_MARKDOWN_FIELD,
   EDITING_MODE_CONTENT_EDITOR,
@@ -14,6 +14,7 @@ import {
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import ContentEditor from '~/content_editor/components/content_editor.vue';
+import BubbleMenu from '~/content_editor/components/bubble_menus/bubble_menu.vue';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
 import { stubComponent } from 'helpers/stub_component';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
@@ -55,16 +56,24 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
     },
   };
   const buildWrapper = ({ propsData = {}, attachTo, stubs = {} } = {}) => {
-    wrapper = shallowMountExtended(MarkdownEditor, {
+    wrapper = mountExtended(MarkdownEditor, {
       attachTo,
       propsData: {
         ...defaultProps,
         ...propsData,
       },
       stubs: {
-        MarkdownField,
-        ContentEditor,
+        BubbleMenu: stubComponent(BubbleMenu),
         ...stubs,
+      },
+      mocks: {
+        $apollo: {
+          queries: {
+            currentUser: {
+              loading: false,
+            },
+          },
+        },
       },
     });
   };
@@ -148,7 +157,7 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
   it('enables content editor switcher when contentEditorEnabled prop is true', () => {
     buildWrapper({ propsData: { enableContentEditor: true } });
 
-    expect(findMarkdownField().props('showContentEditorSwitcher')).toBe(true);
+    expect(findMarkdownField().text()).toContain('Switch to rich text editing');
   });
 
   it('hides content editor switcher when contentEditorEnabled prop is false', () => {
@@ -251,6 +260,13 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
   });
 
   describe('autosize', () => {
+    it('autosizes the textarea when the value changes', async () => {
+      buildWrapper();
+      await findTextarea().setValue('Lots of newlines\n\n\n\n\n\n\nMore content\n\n\nand newlines');
+      await nextTick();
+      expect(Autosize.update).toHaveBeenCalled();
+    });
+
     it('autosizes the textarea when the value changes from outside the component', async () => {
       buildWrapper();
       wrapper.setProps({ value: 'Lots of newlines\n\n\n\n\n\n\nMore content\n\n\nand newlines' });
@@ -305,15 +321,6 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       expect(localStorage.setItem).not.toHaveBeenCalled();
     });
 
-    it('can restore note directly from autosave', () => {
-      localStorage.setItem('autosave/issue/1234', 'foo edited');
-      buildWrapper({
-        propsData: { autosaveKey: 'issue/1234', value: 'foo', restoreFromAutosave: true },
-      });
-
-      expect(findTextarea().element.value).toBe('foo edited');
-    });
-
     describe('clear local storage event handler', () => {
       it('does not clear the local storage if the autosave key is not defined', async () => {
         buildWrapper();
@@ -356,25 +363,11 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
         name: formFieldName,
         placeholder: formFieldPlaceholder,
         'aria-label': formFieldAriaLabel,
-        'data-noteable-type': '',
         'data-supports-quick-actions': 'true',
       }),
     );
-    expect(findTextarea().attributes('data-can-suggest')).toBeUndefined();
 
     expect(findTextarea().element.value).toBe(value);
-  });
-
-  it('renders data on textarea for noteable type', () => {
-    buildWrapper({ propsData: { noteableType: 'MergeRequest' } });
-
-    expect(findTextarea().attributes('data-noteable-type')).toBe('MergeRequest');
-  });
-
-  it('renders data on textarea for can suggest', () => {
-    buildWrapper({ propsData: { codeSuggestionsConfig: { canSuggest: true } } });
-
-    expect(findTextarea().attributes('data-can-suggest')).toBe('true');
   });
 
   it(`emits ${EDITING_MODE_CONTENT_EDITOR} event when enableContentEditor emitted from markdown editor`, async () => {
@@ -399,9 +392,7 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       buildWrapper();
       const newValue = 'new value';
 
-      const textArea = findTextarea();
-      textArea.element.value = newValue;
-      await findTextarea().trigger('input');
+      await findTextarea().setValue(newValue);
 
       expect(wrapper.emitted('input')).toEqual([[value], [newValue]]);
     });

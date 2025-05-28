@@ -39,89 +39,46 @@ module WorkItems
         required: false,
         description: 'List of IIDs of work items. For example, `["1", "2"]`.'
       argument :state,
-        ::Types::IssuableStateEnum,
+        Types::IssuableStateEnum,
         required: false,
         description: 'Current state of the work item.',
         prepare: ->(state, _ctx) {
           return state unless state == 'locked'
 
-          raise Gitlab::Graphql::Errors::ArgumentError, ::Types::IssuableStateEnum::INVALID_LOCKED_MESSAGE
+          raise Gitlab::Graphql::Errors::ArgumentError, Types::IssuableStateEnum::INVALID_LOCKED_MESSAGE
         }
       argument :types,
-        [::Types::IssueTypeEnum],
+        [Types::IssueTypeEnum],
         as: :issue_types,
         description: 'Filter work items by the given work item types.',
         required: false
 
-      argument :created_before, ::Types::TimeType,
-        required: false,
-        description: 'Work items created before the timestamp.'
-      argument :created_after, ::Types::TimeType,
-        required: false,
-        description: 'Work items created after the timestamp.'
-
-      argument :updated_before, ::Types::TimeType,
-        required: false,
-        description: 'Work items updated before the timestamp.'
-      argument :updated_after, ::Types::TimeType,
-        required: false,
-        description: 'Work items updated after the timestamp.'
-
-      argument :due_before, ::Types::TimeType,
-        required: false,
-        description: 'Work items due before the timestamp.'
-      argument :due_after, ::Types::TimeType,
-        required: false,
-        description: 'Work items due after the timestamp.'
-
-      argument :closed_before, ::Types::TimeType,
-        required: false,
-        description: 'Work items closed before the date.'
-      argument :closed_after, ::Types::TimeType,
-        required: false,
-        description: 'Work items closed after the date.'
-
-      argument :subscribed, ::Types::Issuables::SubscriptionStatusEnum,
+      argument :subscribed, Types::Issuables::SubscriptionStatusEnum,
         description: 'Work items the current user is subscribed to.',
         required: false
 
-      argument :not, ::Types::WorkItems::NegatedWorkItemFilterInputType,
+      argument :not, Types::WorkItems::NegatedWorkItemFilterInputType,
         description: 'Negated work item arguments.',
         required: false,
         prepare: ->(value, _ctx) {
           value.to_h
         }
-      argument :or, ::Types::WorkItems::UnionedWorkItemFilterInputType,
+      argument :or, Types::WorkItems::UnionedWorkItemFilterInputType,
         description: 'List of arguments with inclusive `OR`.',
         required: false,
         prepare: ->(value, _ctx) {
           value.to_h
         }
 
-      argument :parent_ids, [::Types::GlobalIDType[::WorkItem]],
-        description: 'Filter work items by global IDs of their parent items (maximum is 100 items).',
-        required: false,
-        prepare: ->(global_ids, _ctx) { GitlabSchema.parse_gids(global_ids, expected_type: ::WorkItem).map(&:model_id) }
-
       validates mutually_exclusive: [:assignee_usernames, :assignee_wildcard_id]
       validates mutually_exclusive: [:milestone_title, :milestone_wildcard_id]
-    end
-
-    MAX_PARENT_IDS = 100
-
-    def resolve(**args)
-      if args[:parent_ids].to_a.size > MAX_PARENT_IDS
-        raise GraphQL::ExecutionError, "You can only provide up to #{MAX_PARENT_IDS} parent IDs at once."
-      end
-
-      super
     end
 
     private
 
     override :prepare_finder_params
     def prepare_finder_params(args)
-      params = super
+      params = super(args)
 
       rewrite_param_name(params, :assignee_usernames, :assignee_username)
       rewrite_param_name(params[:or], :assignee_usernames, :assignee_username)
@@ -130,8 +87,6 @@ module WorkItems
 
       rewrite_param_name(params[:or], :author_usernames, :author_username)
       rewrite_param_name(params[:or], :label_names, :label_name)
-
-      rewrite_param_name(params, :parent_ids, :work_item_parent_ids)
 
       params
     end

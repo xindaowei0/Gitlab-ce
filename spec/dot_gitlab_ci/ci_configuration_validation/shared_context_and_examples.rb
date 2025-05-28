@@ -24,7 +24,7 @@ RSpec.shared_context 'with simulated pipeline attributes and shared project and 
   let_it_be(:gitlab_org_gitlab_project) { create(:project, :empty_repo, group: group, path: 'gitlab') }
   let_it_be(:user) { create(:user) }
   let_it_be(:ci_glob) { Dir.glob("{.gitlab-ci.yml,.gitlab/**/*.yml}").freeze }
-  let_it_be(:ci_glob_with_common_file_globs) { [*ci_glob, 'lib/api/lint.rb', 'doc/_index.md'] }
+  let_it_be(:ci_glob_with_common_file_globs) { [*ci_glob, 'lib/api/lint.rb', 'doc/index.md'] }
   let_it_be(:master_branch) { 'master' }
 
   around do |example|
@@ -104,7 +104,7 @@ end
 
 RSpec.shared_examples 'default branch pipeline' do
   it 'is valid' do
-    expect(pipeline.yaml_errors).to be_nil
+    expect(pipeline.yaml_errors).to be nil
     expect(pipeline.errors).to be_empty
     expect(pipeline.status).to eq('created')
     expect(jobs).to include(expected_job_name)
@@ -113,7 +113,7 @@ end
 
 RSpec.shared_examples 'merge request pipeline' do
   it "succeeds with expected job" do
-    expect(pipeline.yaml_errors).to be_nil
+    expect(pipeline.yaml_errors).to be nil
     expect(pipeline.errors).to be_empty
     expect(pipeline.status).to eq('created')
     expect(jobs).to include(expected_job_name)
@@ -122,18 +122,13 @@ end
 
 RSpec.shared_examples 'merge train pipeline' do
   let(:ci_merge_request_event_type) { 'merge_train' }
-  let(:expected_job_names) do
-    %w[
-      dont-interrupt-me
-      pre-merge-checks
-    ]
-  end
 
   it "succeeds with expected job" do
-    expect(pipeline.yaml_errors).to be_nil
+    expect(pipeline.yaml_errors).to be nil
     expect(pipeline.errors).to be_empty
     expect(pipeline.status).to eq('created')
-    expect(jobs).to eq(expected_job_names)
+    expect(jobs).to include('pre-merge-checks')
+    expect(jobs).not_to include('upload-frontend-fixtures')
   end
 end
 

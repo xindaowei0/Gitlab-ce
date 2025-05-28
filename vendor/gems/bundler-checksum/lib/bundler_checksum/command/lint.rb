@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'set' # rubocop:disable Lint/RedundantRequireStatement -- Ruby 3.1 and earlier needs this. Drop this line after Ruby 3.2+ is only supported.
+
 module BundlerChecksum::Command
   module Lint
     extend self
@@ -7,14 +9,7 @@ module BundlerChecksum::Command
     def execute
       definition = Bundler.definition
       definition.validate_runtime!
-
-      # Workaround for https://github.com/rubygems/rubygems/pull/8148, which
-      # changed in Bundler 2.6.0
-      if definition.respond_to?(:check!)
-        definition.check!
-      else
-        definition.resolve_only_locally!
-      end
+      definition.resolve_only_locally!
 
       errors = lint_specs(definition.specs.sort_by(&:name))
       show_errors(errors)

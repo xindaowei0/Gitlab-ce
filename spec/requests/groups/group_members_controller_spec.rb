@@ -19,6 +19,7 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
       request
 
       expect(response.body).to have_pushed_frontend_feature_flags(importerUserMapping: true)
+      expect(response.body).to have_pushed_frontend_feature_flags(serviceAccountsCrud: true)
     end
   end
 
@@ -30,89 +31,71 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
     it_behaves_like 'request_accessable'
   end
 
-  describe 'GET /groups/*group_id/-/group_members/invite_search.json' do
+  describe 'GET /groups/*group_id/-/group_members/bulk_reassignment_file' do
+    let_it_be(:membershipable) do
+      create(:group, :public).tap do |group|
+        group.add_owner(user)
+      end
+    end
+
     subject(:request) do
-      get invite_search_group_group_members_path(membershipable, params: params, format: :json)
+      get bulk_reassignment_file_group_group_members_path(group_id: membershipable)
     end
 
-    let(:params) { {} }
-
-    let_it_be(:regular_user) { create(:user) }
-    let_it_be(:admin_user) { create(:user, :admin) }
-    let_it_be(:banned_user) { create(:user, :banned) }
-    let_it_be(:blocked_user) { create(:user, :blocked) }
-    let_it_be(:ldap_blocked_user) { create(:user, :ldap_blocked) }
-    let_it_be(:external_user) { create(:user, :external) }
-    let_it_be(:unconfirmed_user) { create(:user, confirmed_at: nil) }
-    let_it_be(:omniauth_user) { create(:omniauth_user) }
-    let_it_be(:internal_user) { Users::Internal.alert_bot }
-    let_it_be(:project_bot_user) { create(:user, :project_bot) }
-    let_it_be(:service_account_user) { create(:user, :service_account) }
-
-    let(:searchable_users) do
-      [
-        user,
-        regular_user,
-        admin_user,
-        external_user,
-        unconfirmed_user,
-        omniauth_user,
-        service_account_user
-      ]
-    end
-
-    before do
-      sign_in(user)
-    end
-
-    context 'when user has permission to manage group members' do
-      before_all do
-        membershipable.add_owner(user)
-      end
-
-      it 'returns searchable users' do
-        request
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response.pluck('id')).to match_array(searchable_users.map(&:id))
-      end
-
-      context 'for search param' do
-        let(:params) { { search: search } }
-
-        context 'with empty string' do
-          let(:search) { '' }
-
-          it 'returns searchable users' do
-            request
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response.pluck('id')).to match_array(searchable_users.map(&:id))
-          end
-        end
-
-        context "with a user's name" do
-          let(:search) { regular_user.name }
-
-          it 'returns users that match the name' do
-            request
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response.pluck('id')).to contain_exactly(regular_user.id)
-          end
-        end
-      end
-    end
-
-    context 'when user does not have permission to manage group members' do
-      before_all do
-        membershipable.add_maintainer(user)
-      end
-
-      it 'returns 403 forbidden' do
+    context 'when not signed in' do
+      it 'forbids access to the endpoint' do
         request
 
         expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+
+    context 'when signed in' do
+      before do
+        sign_in(user)
+      end
+
+      it 'responds with CSV data' do
+        request
+
+        expect(response).to have_gitlab_http_status(:success)
+      end
+
+      context 'and the user is not a group owner' do
+        let_it_be(:membershipable) { create(:group, :public) }
+
+        it 'forbids access to the endpoint' do
+          request
+
+          expect(response).to have_gitlab_http_status(:forbidden)
+        end
+      end
+
+      context 'and the CSV is not generated properly' do
+        before do
+          allow_next_instance_of(Import::SourceUsers::GenerateCsvService) do |service|
+            allow(service).to receive(:execute).and_return(ServiceResponse.error(message: 'my error message'))
+          end
+        end
+
+        it 'redirects with an error' do
+          request
+
+          expect(response).to be_redirect
+          expect(flash[:alert]).to eq('my error message')
+        end
+      end
+
+      context 'when :importer_user_mapping_reassignment_csv is disabled' do
+        before do
+          stub_feature_flags(importer_user_mapping_reassignment_csv: false)
+        end
+
+        it 'responds with 404' do
+          request
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
       end
     end
   end

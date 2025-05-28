@@ -33,11 +33,10 @@ module BulkImports
       'project_entity' => 'projects'
     }.freeze
 
-    attr_reader :current_user, :params, :credentials, :fallback_organization
+    attr_reader :current_user, :params, :credentials
 
-    def initialize(current_user, params, credentials, fallback_organization:)
+    def initialize(current_user, params, credentials)
       @current_user = current_user
-      @fallback_organization = fallback_organization
       @params = params
       @credentials = credentials
     end
@@ -51,7 +50,7 @@ module BulkImports
         self.class.name,
         'create',
         label: 'bulk_import_group',
-        extra: { source_equals_destination: bulk_import.source_equals_destination? }
+        extra: { source_equals_destination: source_equals_destination? }
       )
 
       if Feature.enabled?(:importer_user_mapping, current_user) &&
@@ -89,9 +88,7 @@ module BulkImports
           user: current_user,
           source_type: 'gitlab',
           source_version: client.instance_version,
-          source_enterprise: client.instance_enterprise,
-          # All imported groups must have the same organization, so we can safely fetch from the first
-          organization: organization(params.dig(0, :destination_namespace))
+          source_enterprise: client.instance_enterprise
         )
         bulk_import.create_configuration!(credentials.slice(:url, :access_token))
 
@@ -104,7 +101,6 @@ module BulkImports
 
           BulkImports::Entity.create!(
             bulk_import: bulk_import,
-            organization: organization(entity_params[:destination_namespace]),
             source_type: entity_params[:source_type],
             source_full_path: entity_params[:source_full_path],
             destination_slug: entity_params[:destination_slug] || entity_params[:destination_name],
@@ -121,9 +117,9 @@ module BulkImports
       gql_query = query_type(entity_type)
 
       response = graphql_client.execute(
-        query: gql_query.to_s,
-        variables: { full_path: source_full_path }
-      )
+        graphql_client.parse(gql_query.to_s),
+        { full_path: source_full_path }
+      ).original_hash
 
       self.source_entity_identifier = ::GlobalID.parse(response.dig(*gql_query.data_path, 'id'))&.model_id
 
@@ -138,11 +134,6 @@ module BulkImports
       raise BulkImports::Error.not_authorized(source_full_path) if e.response.code == 403
 
       raise e
-    end
-
-    def organization(namespace)
-      @organization ||= { '' => fallback_organization }
-      @organization[namespace] ||= Group.find_by_full_path(namespace)&.organization || fallback_organization
     end
 
     def entity_type
@@ -161,6 +152,10 @@ module BulkImports
         user: current_user,
         extra: { user_role: user_role(entity_params[:destination_namespace]), import_type: 'bulk_import_group' }
       )
+    end
+
+    def source_equals_destination?
+      credentials[:url].starts_with?(Settings.gitlab.base_url)
     end
 
     def validate_destination_namespace(entity_params)

@@ -20,7 +20,10 @@ module Gitlab
       end
 
       def validate!
-        validate_event_name!
+        unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
+          raise UnknownEventError, "Unknown event: #{event_name}"
+        end
+
         validate_properties!
         validate_additional_properties!
       end
@@ -28,13 +31,6 @@ module Gitlab
       private
 
       attr_reader :event_name, :additional_properties, :kwargs
-
-      def validate_event_name!
-        return if Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
-        return if Gitlab::UsageDataCounters::HLLRedisCounter.legacy_event?(event_name) && !Gitlab.dev_or_test_env?
-
-        raise UnknownEventError, "Unknown event: #{event_name}"
-      end
 
       def validate_properties!
         validate_property!(kwargs, :user, User)
@@ -52,13 +48,7 @@ module Gitlab
       end
 
       def validate_additional_properties!
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
-
         additional_properties.each_key do |property|
-          unless event_definition.additional_properties.has_key?(property)
-            Gitlab::AppJsonLogger.warn("Tracking event: #{event_name}, undocumented property: #{property}")
-          end
-
           next unless BASE_ADDITIONAL_PROPERTIES.has_key?(property)
 
           allowed_classes = BASE_ADDITIONAL_PROPERTIES[property]
@@ -67,10 +57,11 @@ module Gitlab
 
         # skip base properties validation. To be done in a separate MR as we have some non-compliant definitions
         custom_properties = additional_properties.except(*BASE_ADDITIONAL_PROPERTIES.keys)
+        event_definition_attributes = Gitlab::Tracking::EventDefinition.find(event_name).to_h
         allowed_types = CUSTOM_PROPERTIES_CLASSES
 
         custom_properties.each_key do |key|
-          unless event_definition.additional_properties.has_key?(key)
+          unless event_definition_attributes[:additional_properties]&.include?(key)
             error = InvalidPropertyError.new("Unknown additional property: #{key} for event_name: #{event_name}")
             log_invalid_property(error)
           end

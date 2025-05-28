@@ -19,6 +19,9 @@ events:
     filter:
       label: license_compliance
       property: failed
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

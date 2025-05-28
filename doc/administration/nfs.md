@@ -1,16 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using NFS with GitLab
 ---
 
-{{< details >}}
+# Using NFS with GitLab
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 NFS can be used as an alternative for object storage but this isn't typically
 recommended for performance reasons.
@@ -102,8 +100,7 @@ To disable NFS server delegation, do the following:
 
 1. Restart the NFS server process. For example, on CentOS run `service nfs restart`.
 
-{{< alert type="note" >}}
-
+NOTE:
 The kernel bug may be fixed in
 [more recent kernels with this commit](https://github.com/torvalds/linux/commit/95da1b3a5aded124dd1bda1e3cdb876184813140).
 Red Hat Enterprise 7 [shipped a kernel update](https://access.redhat.com/errata/RHSA-2019:2029)
@@ -111,8 +108,6 @@ on August 6, 2019 that may also have resolved this problem.
 You may not need to disable NFS server delegation if you know you are using a version of
 the Linux kernel that has been fixed. That said, GitLab still encourages instance
 administrators to keep NFS server delegation disabled.
-
-{{< /alert >}}
 
 ## NFS client
 
@@ -252,7 +247,7 @@ NFS mount point is `/gitlab-nfs`. Then, add the following bind mounts in
 
 Using bind mounts requires you to manually make sure the data directories
 are empty before attempting a restore. Read more about the
-[restore prerequisites](backup_restore/_index.md).
+[restore prerequisites](../administration/backup_restore/index.md).
 
 ### Multiple NFS mounts
 
@@ -273,7 +268,7 @@ provides configuration for [UDP log shipping](https://docs.gitlab.com/omnibus/se
 
 Having multiple NFS mounts requires you to manually make sure the data directories
 are empty before attempting a restore. Read more about the
-[restore prerequisites](backup_restore/_index.md).
+[restore prerequisites](../administration/backup_restore/index.md).
 
 ## Testing NFS
 
@@ -352,7 +347,7 @@ across NFS. The GitLab support team is not able to assist on performance issues 
 this configuration.
 
 Additionally, this configuration is specifically warned against in the
-[PostgreSQL Documentation](https://www.postgresql.org/docs/16/creating-cluster.html#CREATING-CLUSTER-NFS):
+[PostgreSQL Documentation](https://www.postgresql.org/docs/current/creating-cluster.html#CREATING-CLUSTER-NFS):
 
 >PostgreSQL does nothing special for NFS file systems, meaning it assumes NFS behaves exactly like
 >locally-connected drives. If the client or server NFS implementation does not provide standard file

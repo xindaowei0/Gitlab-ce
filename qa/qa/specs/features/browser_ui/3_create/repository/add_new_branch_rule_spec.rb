@@ -19,7 +19,7 @@ module QA
           ])
       end
 
-      it 'adds a new branch rule',
+      it 'adds a new branch rule', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/397587' do
         project.visit!
 

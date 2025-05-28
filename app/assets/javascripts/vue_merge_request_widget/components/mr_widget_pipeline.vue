@@ -13,6 +13,8 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import { s__, n__ } from '~/locale';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import { keepLatestDownstreamPipelines } from '~/ci/pipeline_details/utils/parsing_utils';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import LegacyPipelineMiniGraph from '~/ci/pipeline_mini_graph/legacy_pipeline_mini_graph/legacy_pipeline_mini_graph.vue';
 import PipelineArtifacts from '~/ci/pipelines_page/components/pipelines_artifacts.vue';
 import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
@@ -53,8 +55,9 @@ export default {
     GlSprintf,
     GlTooltip,
     GlButton,
-    PipelineMiniGraph,
+    LegacyPipelineMiniGraph,
     PipelineArtifacts,
+    PipelineMiniGraph,
     TimeAgoTooltip,
     TooltipOnTruncate,
     HelpPopover,
@@ -64,7 +67,7 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [runPipelineMixin],
+  mixins: [runPipelineMixin, glFeatureFlagsMixin()],
   props: {
     pipeline: {
       type: Object,
@@ -74,13 +77,31 @@ export default {
       type: String,
       required: false,
     },
+    pipelineEtag: {
+      type: String,
+      required: false,
+    },
+    pipelineMiniGraphVariables: {
+      type: Object,
+      required: true,
+    },
     buildsWithCoverage: {
       type: Array,
       required: false,
       default: () => [],
     },
+    // This prop needs to be camelCase, html attributes are case insensive
+    // https://vuejs.org/v2/guide/components.html#camelCase-vs-kebab-case
+    hasCi: {
+      type: Boolean,
+      required: false,
+    },
     ciStatus: {
       type: String,
+      required: false,
+    },
+    pipelineMustSucceed: {
+      type: Boolean,
       required: false,
     },
     sourceBranchLink: {
@@ -99,6 +120,11 @@ export default {
       type: String,
       required: true,
     },
+    mergeStrategy: {
+      type: String,
+      required: false,
+      default: '',
+    },
     retargeted: {
       type: Boolean,
       required: false,
@@ -107,11 +133,6 @@ export default {
     targetProjectFullPath: {
       type: String,
       required: true,
-    },
-    isPostMerge: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -140,8 +161,17 @@ export default {
     hasArtifacts() {
       return Boolean(this.pipeline?.details?.artifacts?.length);
     },
+    hasStages() {
+      return this.pipeline?.details?.stages?.length > 0;
+    },
     hasCommitInfo() {
       return this.pipeline.commit && Object.keys(this.pipeline.commit).length > 0;
+    },
+    isGraphQLPipelineMiniGraph() {
+      return this.glFeatures.ciGraphqlPipelineMiniGraph;
+    },
+    isMergeRequestPipeline() {
+      return Boolean(this.pipeline.flags && this.pipeline.flags.merge_request_pipeline);
     },
     showSourceBranch() {
       return Boolean(this.pipeline.ref.branch);
@@ -270,11 +300,18 @@ export default {
               <div class="gl-inline-flex gl-grow gl-items-center gl-justify-between">
                 <div>
                   <pipeline-mini-graph
-                    v-if="pipeline.details.stages"
+                    v-if="isGraphQLPipelineMiniGraph && pipelineMiniGraphVariables.iid"
+                    :iid="pipelineMiniGraphVariables.iid"
+                    :full-path="pipelineMiniGraphVariables.fullPath"
+                    :is-merge-train="isMergeTrain"
+                    :pipeline-etag="pipelineEtag"
+                  />
+                  <legacy-pipeline-mini-graph
+                    v-else-if="pipeline.details.stages"
                     :downstream-pipelines="downstreamPipelines"
                     :is-merge-train="isMergeTrain"
                     :pipeline-path="pipeline.path"
-                    :pipeline-stages="pipeline.details.stages"
+                    :stages="pipeline.details.stages"
                     :upstream-pipeline="pipeline.triggered_by"
                   />
                 </div>
@@ -302,13 +339,11 @@ export default {
                 <template v-if="showSourceBranch">
                   {{ s__('Pipeline|on') }}
                   <tooltip-on-truncate
+                    v-safe-html="sourceBranchLink"
                     :title="sourceBranch"
                     truncate-target="child"
                     class="label-branch label-truncate ref-container"
-                  >
-                    <template v-if="isPostMerge">{{ sourceBranchLink }}</template>
-                    <span v-else v-safe-html="sourceBranchLink"></span>
-                  </tooltip-on-truncate>
+                  />
                 </template>
                 <template v-if="finishedAt">
                   <time-ago-tooltip
@@ -320,7 +355,7 @@ export default {
               </p>
               <help-popover
                 v-if="showPipelineTypeHelpPopover"
-                class="gl-ml-2 gl-inline-flex"
+                class="gl-ml-3 gl-inline-flex"
                 :options="pipelineTypeHelpPopoverOptions"
               />
             </div>
@@ -337,7 +372,7 @@ export default {
               </span>
               {{ pipelineCoverageJobNumberText }}
               <span ref="pipelineCoverageQuestion">
-                <help-icon />
+                <help-icon size="small" />
               </span>
               <gl-tooltip
                 :target="() => $refs.pipelineCoverageQuestion"

@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category: :package_registry do
-  it { is_expected.to be_a(Packages::Conan::PackageFileable) }
-
   describe 'associations' do
     it 'belongs to package' do
       is_expected.to belong_to(:package).class_name('Packages::Conan::Package').inverse_of(:conan_package_references)
@@ -37,7 +35,7 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
 
     describe 'uniqueness of reference' do
       let_it_be(:conan_package) { create(:conan_package, without_package_files: true) }
-      let_it_be(:existing_reference) { conan_package.conan_package_references.first }
+      let_it_be(:existing_reference) { create(:conan_package_reference, package: conan_package) }
 
       context 'when recipe_revision_id is not nil' do
         it 'validates uniqueness scoped to package_id and recipe_revision_id', :aggregate_failures do
@@ -99,9 +97,6 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
           expect(package_reference).to be_valid
         end
       end
-
-      it { is_expected.to allow_value('abc123').for(:reference) }
-      it { is_expected.not_to allow_value('abc-123').for(:reference) }
     end
 
     context 'on info' do
@@ -120,12 +115,12 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
       end
 
       context 'with invalid conan info' do
-        let(:info) { { settings: 'incorrect_value' } }
+        let(:info) { { invalid_field: 'some_value' } }
 
         it 'is invalid', :aggregate_failures do
           expect(package_reference).not_to be_valid
           expect(package_reference.errors[:info]).to include(
-            'value at `/settings` is not an object')
+            'object at root is missing required properties: settings, requires, options')
         end
       end
 
@@ -166,22 +161,6 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
       let(:reference) { 'non_existent_reference' }
 
       it { is_expected.to be_empty }
-    end
-  end
-
-  describe '.pluck_reference_and_info' do
-    let_it_be(:package_references) { create_list(:conan_package_reference, 2) }
-
-    subject { described_class.id_in(package_references.map(&:id)).pluck_reference_and_info }
-
-    it { is_expected.to match_array(package_references.map { |pr| [pr.reference, pr.info] }) }
-
-    context 'when there are more records than MAX_PLUCK' do
-      before do
-        stub_const('ApplicationRecord::MAX_PLUCK', 1)
-      end
-
-      it { is_expected.to have_attributes(size: 1) }
     end
   end
 end

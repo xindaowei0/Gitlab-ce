@@ -9,8 +9,8 @@ type FlowMetricsCommits {
 extend type Query {
   flowMetricsCommits(
     fullPath: ID!
-    startDate: Time!
-    endDate: Time!
+    from: Time!
+    to: Time!
     labelNames: [String!]
   ): FlowMetricsCommits
 }

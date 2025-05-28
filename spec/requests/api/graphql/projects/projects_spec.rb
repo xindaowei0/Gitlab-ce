@@ -89,8 +89,7 @@ RSpec.describe 'getting a collection of projects', feature_category: :source_cod
         .to contain_exactly(
           *projects.map { |project| a_graphql_entity_for(project) },
           a_graphql_entity_for(other_project),
-          a_graphql_entity_for(project_with_owner_access),
-          a_graphql_entity_for(archived_project)
+          a_graphql_entity_for(project_with_owner_access)
         )
       end
     end
@@ -117,16 +116,16 @@ RSpec.describe 'getting a collection of projects', feature_category: :source_cod
     it 'avoids N+1 queries', :use_sql_query_cache, :clean_gitlab_redis_cache do
       post_graphql(single_project_query, current_user: current_user)
 
-      control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
+      control = ActiveRecord::QueryRecorder.new do
         post_graphql(single_project_query, current_user: current_user)
       end
 
-      # There is an N+1 query related to custom roles - https://gitlab.com/gitlab-org/gitlab/-/issues/515675
-      # There is an N+1 query for duo_features_enabled cascading setting - https://gitlab.com/gitlab-org/gitlab/-/issues/442164
-      # There is an N+1 query related to pipelines - https://gitlab.com/gitlab-org/gitlab/-/issues/515677
+      # There is an N+1 query for max_member_access_for_user_ids
+      # There is an N+1 query for duo_features_enabled cascading setting
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/442164
       expect do
         post_graphql(query, current_user: current_user)
-      end.not_to exceed_all_query_limit(control).with_threshold(8)
+      end.not_to exceed_all_query_limit(control).with_threshold(17)
     end
 
     it 'returns the expected projects' do
@@ -163,97 +162,6 @@ RSpec.describe 'getting a collection of projects', feature_category: :source_cod
 
       expect(graphql_data_at(:projects, :nodes))
         .to contain_exactly(a_graphql_entity_for(project))
-    end
-  end
-
-  context 'when providing the trending argument' do
-    let_it_be(:trending_project1) { create(:project, :public, group: group) }
-    let_it_be(:trending_project2) { create(:project, :public, group: group) }
-    let_it_be(:test_project) { create(:project, :public, group: group) }
-
-    let(:filters) { { trending: true } }
-
-    before do
-      create(:trending_project, project: trending_project1)
-      create(:trending_project, project: trending_project2)
-
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns only trending projects' do
-      expect(graphql_data_at(:projects, :nodes))
-        .to contain_exactly(
-          a_graphql_entity_for(trending_project1),
-          a_graphql_entity_for(trending_project2)
-        )
-    end
-
-    it 'excludes non-trending projects' do
-      expect(graphql_data_at(:projects, :nodes)).not_to include(
-        a_graphql_entity_for(archived_project),
-        a_graphql_entity_for(test_project),
-        a_graphql_entity_for(other_project)
-      )
-    end
-  end
-
-  context 'when providing the not_aimed_for_deletion argument' do
-    let_it_be(:project_aimed_for_deletion1) do
-      create(:project, :public, marked_for_deletion_at: 1.day.ago, group: group)
-    end
-
-    let_it_be(:project_aimed_for_deletion2) do
-      create(:project, :public, marked_for_deletion_at: 3.days.ago, group: group)
-    end
-
-    let_it_be(:project_not_aimed_for_deletion) { create(:project, :public, group: group) }
-
-    let(:filters) { { not_aimed_for_deletion: true, archived: :INCLUDE } }
-
-    before do
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns only projects not aimed for deletion' do
-      expect(graphql_data_at(:projects, :nodes))
-        .to contain_exactly(
-          *projects.map { |project| a_graphql_entity_for(project) },
-          a_graphql_entity_for(other_project),
-          a_graphql_entity_for(archived_project),
-          a_graphql_entity_for(project_not_aimed_for_deletion)
-        )
-    end
-
-    it 'excludes projects marked for deletion' do
-      expect(graphql_data_at(:projects, :nodes)).not_to include(
-        a_graphql_entity_for(project_aimed_for_deletion1),
-        a_graphql_entity_for(project_aimed_for_deletion2)
-      )
-    end
-  end
-
-  context 'when providing marked_for_deletion_on filter', :freeze_time do
-    let_it_be(:path) { %i[projects nodes] }
-    let_it_be(:marked_for_deletion_on) { Date.yesterday }
-    let_it_be(:project_marked_for_deletion) do
-      create(:project, marked_for_deletion_at: marked_for_deletion_on, developers: current_user)
-    end
-
-    let_it_be(:second_project_marked_for_deletion) do
-      create(:project, marked_for_deletion_at: marked_for_deletion_on - 1.day, developers: current_user)
-    end
-
-    let(:filters) { { marked_for_deletion_on: marked_for_deletion_on } }
-
-    it 'returns the expected projects' do
-      post_graphql(query, current_user: current_user)
-      returned_projects = graphql_data_at(*path)
-
-      returned_ids = returned_projects.pluck('id')
-      returned_marked_for_deletion_on = returned_projects.pluck('markedForDeletionOn')
-
-      expect(returned_ids).to contain_exactly(project_marked_for_deletion.to_global_id.to_s)
-      expect(returned_marked_for_deletion_on).to contain_exactly(marked_for_deletion_on.iso8601)
     end
   end
 end

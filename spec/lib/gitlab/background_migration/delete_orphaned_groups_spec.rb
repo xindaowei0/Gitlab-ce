@@ -3,21 +3,13 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::DeleteOrphanedGroups, feature_category: :groups_and_projects do
-  let(:organizations) { table(:organizations) }
   let(:namespaces) { table(:namespaces) }
-  let(:organization) { organizations.create!(name: 'Foobar', path: 'path1') }
-  let!(:parent) { namespaces.create!(name: 'Group', type: 'Group', path: 'space1', organization_id: organization.id) }
-  let!(:group) { namespaces.create!(name: 'GitLab', type: 'Group', path: 'group1', organization_id: organization.id) }
+  let!(:parent) { namespaces.create!(name: 'Group', type: 'Group', path: 'space1') }
+  let!(:group) { namespaces.create!(name: 'GitLab', type: 'Group', path: 'group1') }
   let!(:admin_bot) { ::Users::Internal.admin_bot }
   let!(:orphaned_groups) do
     (1..4).map do |i|
-      namespaces.create!(
-        name: "Group #{i}",
-        path: "orphaned_group_#{i}",
-        type: 'Group',
-        parent_id: parent.id,
-        organization_id: organization.id
-      )
+      namespaces.create!(name: "Group #{i}", path: "orphaned_group_#{i}", type: 'Group', parent_id: parent.id)
     end
   end
 
@@ -37,11 +29,7 @@ RSpec.describe Gitlab::BackgroundMigration::DeleteOrphanedGroups, feature_catego
     before do
       # Remove constraint so we can create invalid records
       ApplicationRecord.connection.execute("ALTER TABLE namespaces DROP CONSTRAINT fk_7f813d8c90;")
-      (1..4).map do |i|
-        namespaces.create!(
-          name: "Group #{i}", path: "group_#{i}", type: 'Group', parent_id: group.id, organization_id: organization.id
-        )
-      end
+      (1..4).map { |i| namespaces.create!(name: "Group #{i}", path: "group_#{i}", type: 'Group', parent_id: group.id) }
     end
 
     after do

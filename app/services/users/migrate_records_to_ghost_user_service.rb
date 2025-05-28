@@ -37,7 +37,6 @@ module Users
 
       return if hard_delete
 
-      migrate_authored_todos
       migrate_issues
       migrate_merge_requests
       migrate_notes
@@ -46,7 +45,6 @@ module Users
       migrate_snippets
       migrate_reviews
       migrate_releases
-      migrate_timelogs
     end
 
     def post_migrate_records
@@ -68,10 +66,6 @@ module Users
     def delete_snippets
       response = Snippets::BulkDestroyService.new(initiator_user, user.snippets).execute(skip_authorization: true)
       raise DestroyError, response.message if response.error?
-    end
-
-    def migrate_authored_todos
-      batched_migrate(Todo, :author_id)
     end
 
     def migrate_issues
@@ -112,10 +106,6 @@ module Users
     def migrate_user_achievements
       batched_migrate(Achievements::UserAchievement, :awarded_by_user_id)
       batched_migrate(Achievements::UserAchievement, :revoked_by_user_id)
-    end
-
-    def migrate_timelogs
-      batched_migrate(Timelog, :user_id)
     end
 
     # rubocop:disable CodeReuse/ActiveRecord

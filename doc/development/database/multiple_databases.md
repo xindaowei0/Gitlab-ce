@@ -1,14 +1,15 @@
 ---
-stage: Tenant Scale
-group: Cells Infrastructure
+stage: Data Stores
+group: Tenant Scale
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Multiple Databases
 ---
+
+# Multiple Databases
 
 To allow GitLab to scale further we
 [decomposed the GitLab application database into multiple databases](https://gitlab.com/groups/gitlab-org/-/epics/6168).
-The main databases are `main`, `ci`, and `sec`. GitLab supports being run with one, two, or three databases.
-On GitLab.com we are using separate `main` `ci`, and `sec` databases.
+The main databases are `main`, `ci`, and (optionally) `sec`. GitLab supports being run with one, two, or three databases.
+On GitLab.com we are using separate `main` and `ci` databases.
 
 For the purpose of building the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture, we are decomposing
 the databases further, to introduce another database `gitlab_main_clusterwide`.
@@ -19,21 +20,17 @@ For properly discovering allowed patterns between different databases
 the GitLab application implements the [database dictionary](database_dictionary.md).
 
 The database dictionary provides a virtual classification of tables into a `gitlab_schema`
-which conceptually is similar to [PostgreSQL Schema](https://www.postgresql.org/docs/16/ddl-schemas.html).
+which conceptually is similar to [PostgreSQL Schema](https://www.postgresql.org/docs/current/ddl-schemas.html).
 We decided as part of [using database schemas to better isolated CI decomposed features](https://gitlab.com/gitlab-org/gitlab/-/issues/333415)
 that we cannot use PostgreSQL schema due to complex migration procedures. Instead we implemented
 the concept of application-level classification.
 Each table of GitLab needs to have a `gitlab_schema` assigned:
 
-| Schema | Description | Notes |
+| Database | Description | Notes |
 | -------- | ----------- | ------- |
-| `gitlab_main`| All tables that are being stored in the `main:` database. | Currently, this is being replaced with `gitlab_main_cell`, for the purpose of building the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. |
-| `gitlab_main_cell` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
-| `gitlab_main_clusterwide_setting` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
-| `gitlab_main_clusterwide` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
-| `gitlab_main_cell_local` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
+| `gitlab_main`| All tables that are being stored in the `main:` database. | Currently, this is being replaced with `gitlab_main_cell`, for the purpose of building the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. `gitlab_main_cell` schema describes all tables that are local to a cell in a GitLab installation. For example, `projects` and `groups` |
+| `gitlab_main_clusterwide` | All tables where all rows, or a subset of rows needs to be present across the cluster, in the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. For example, `users` and `application_settings`.| For the [Cells 1.0 architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.0/), there are no real clusterwide tables as each cell will have its own database. In effect, these tables will still be stored locally in each cell. |
 | `gitlab_ci` | All CI tables that are being stored in the `ci:` database (for example, `ci_pipelines`, `ci_builds`) | |
-| `gitlab_ci_cell_local` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_geo` | All Geo tables that are being stored in the `geo:` database (for example, like `project_registry`, `secondary_usage_data`) | |
 | `gitlab_shared` | All application tables that contain data across all decomposed databases (for example, `loose_foreign_keys_deleted_records`) for models that inherit from `Gitlab::Database::SharedModel`. | |
 | `gitlab_internal` | All internal tables of Rails and PostgreSQL (for example, `ar_internal_metadata`, `schema_migrations`, `pg_*`) | |
@@ -49,17 +46,17 @@ The usage of schema enforces the base class to be used:
 - `Geo::TrackingBase` for `gitlab_geo`
 - `Gitlab::Database::SharedModel` for `gitlab_shared`
 - `PackageMetadata::ApplicationRecord` for `gitlab_pm`
-- `SecApplicationRecord` for `gitlab_sec`
+- `Gitlab::Database::SecApplicationRecord` for `gitlab_sec`
 
 ### Choose either the `gitlab_main_cell` or `gitlab_main_clusterwide` schema
 
 This content has been moved to a
-[new location](../cells/_index.md#choose-either-the-gitlab_main_cell-or-gitlab_main_clusterwide-schema)
+[new location](../cells/index.md#choose-either-the-gitlab_main_cell-or-gitlab_main_clusterwide-schema)
 
 ### Defining a sharding key for all cell-local tables
 
 This content has been moved to a
-[new location](../cells/_index.md#defining-a-sharding-key-for-all-organizational-tables)
+[new location](../cells/index.md#defining-a-sharding-key-for-all-cell-local-tables)
 
 ### The impact of `gitlab_schema`
 
@@ -68,7 +65,7 @@ The `gitlab_schema` primary purpose is to introduce a barrier between different 
 
 This is used as a primary source of classification for:
 
-- [Discovering cross-joins across tables from different schemas](#removing-joins-between-main-and-non-main-tables)
+- [Discovering cross-joins across tables from different schemas](#removing-joins-between-ci-and-non-ci-tables)
 - [Discovering cross-database transactions across tables from different schemas](#removing-cross-database-transactions)
 
 ### The special purpose of `gitlab_shared`
@@ -102,19 +99,16 @@ might be missing some of those application-defined `gitlab_shared` tables (like 
 
 Read [Migrations for Multiple Databases](migrations_for_multiple_databases.md).
 
-## CI and Sec Databases
+## CI/CD Database
 
 ### Configure single database
 
 By default, GDK is configured to run with multiple databases.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Switching back-and-forth between single and multiple databases in
-the same development instance is discouraged. Any data in the `ci` or `sec`
+the same development instance is discouraged. Any data in the `ci`
 database will not be accessible in single database mode. For single database, you should use a separate development instance.
-
-{{< /alert >}}
 
 To configure GDK to use a single database:
 
@@ -122,7 +116,6 @@ To configure GDK to use a single database:
 
    ```shell
    gdk config set gitlab.rails.databases.ci.enabled false
-   gdk config set gitlab.rails.databases.sec.enabled false
    ```
 
 1. Reconfigure GDK:
@@ -131,21 +124,21 @@ To configure GDK to use a single database:
    gdk reconfigure
    ```
 
-To switch back to using multiple databases, set `gitlab.rails.databases.<db_name>.enabled` to `true` and run `gdk reconfigure`.
+To switch back to using multiple databases, set `gitlab.rails.databases.ci.enabled` to `true` and run `gdk reconfigure`.
 
 <!--
-The `validate_cross_joins!` method in `spec/support/database/prevent_cross_joins.rb` references
-the following heading in the code, so if you make a change to this heading, make sure to update
-the corresponding documentation URL used in `spec/support/database/prevent_cross_joins.rb`.
+NOTE: The `validate_cross_joins!` method in `spec/support/database/prevent_cross_joins.rb` references
+      the following heading in the code, so if you make a change to this heading, make sure to update
+      the corresponding documentation URL used in `spec/support/database/prevent_cross_joins.rb`.
 -->
 
-### Removing joins between `main` and non `main` tables
+### Removing joins between `ci` and non `ci` tables
 
 Queries that join across databases raise an error. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/68620)
 in GitLab 14.3, for new queries only. Pre-existing queries do not raise an error.
 
-Because GitLab can be run with multiple separate databases, referencing `main`
-tables with non `main` tables in a single query is not possible. Therefore,
+Because GitLab can be run with multiple separate databases, referencing `ci`
+tables with non `ci` tables in a single query is not possible. Therefore,
 using any kind of `JOIN` in SQL queries will not work.
 
 #### Suggestions for removing cross-database joins
@@ -297,13 +290,13 @@ met:
 1. The data does not update often (for example, the `project_id` column is almost
    never updated for most tables).
 
-One example we found was the `terraform_state_versions` table. This table has a foreign
-key `terraform_state_versions.ci_build_id` which allows you to join to the build. Therefore
+One example we found was the `security_scans` table. This table has a foreign
+key `security_scans.build_id` which allows you to join to the build. Therefore
 you could join to the project like so:
 
 ```sql
-select projects.* from terraform_state_versions
-inner join ci_builds on terraform_state_versions.ci_build_id = ci_builds.id
+select projects.* from security_scans
+inner join ci_builds on security_scans.build_id = ci_builds.id
 inner join projects on ci_builds.project_id = projects.id
 ```
 
@@ -311,14 +304,14 @@ The problem with this query is that `ci_builds` is in a different database
 from the other two tables.
 
 The solution in this case is to add the `project_id` column to
-`terraform_state_versions`. This doesn't use much extra storage, and due to the way
+`security_scans`. This doesn't use much extra storage, and due to the way
 these features work, it's never updated (a build never moves projects).
 
 This simplified the query to:
 
 ```sql
-select projects.* from terraform_state_versions
-inner join projects on terraform_state_versions.project_id = projects.id
+select projects.* from security_scans
+inner join projects on security_scans.project_id = projects.id
 ```
 
 This also improves performance because you don't need to join through an extra
@@ -544,11 +537,8 @@ class Group < Namespace
 end
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Overriding an association can have unintended consequences and may even lead to data loss, as we noticed in [issue 424307](https://gitlab.com/gitlab-org/gitlab/-/issues/424307). Do not override existing ActiveRecord associations to mark a cross-join as allowed, as in the example below.
-
-{{< /alert >}}
 
 ```ruby
 class Group < Namespace
@@ -683,7 +673,7 @@ end
 ```
 
 Don't hesitate to reach out to the
-[Tenant Scale group](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/tenant-scale/)
+[Pods group](https://handbook.gitlab.com/handbook/engineering/infrastructure/core-platform/data_stores/tenant-scale/)
 for advice.
 
 ##### Avoid `dependent: :nullify` and `dependent: :destroy` across databases
@@ -740,7 +730,7 @@ Later, this foreign key can be converted to a loose foreign key, like we did in 
 In our testing CI pipelines, we test GitLab by default with multiple databases set up, using
 both `main` and `ci` databases. But in merge requests, for example when we modify some database-related code or
 add the label `~"pipeline:run-single-db"` to the MR, we additionally run our tests in
-[two other database modes](../pipelines/_index.md#single-database-testing):
+[two other database modes](../pipelines/index.md#single-database-testing):
 `single-db` and `single-db-ci-connection`.
 
 To handle situations where our tests need to run in specific database modes, we have some RSpec helpers
@@ -755,13 +745,12 @@ to limit the modes where tests can run, and skip them on any other modes.
 
 ## Locking writes on the tables that don't belong to the database schemas
 
-When a separate database is promoted and the split from main,
+When the CI database is promoted and the two databases are fully split,
 as an extra safeguard against creating a split brain situation,
 run the Rake task `gitlab:db:lock_writes`. This command locks writes on:
 
-- Legacy tables on `gitlab_ci` belonging to the Main or Sec Databases.
-- Legacy tables on `gitlab_main` belonging to the CI or Sec Databases.
-- Legacy tables on `gitlab_sec` belonging to the CI or Main Databases.
+- The `gitlab_main` tables on the CI Database.
+- The `gitlab_ci` tables on the Main Database.
 
 This Rake task adds triggers to all the tables, to prevent any
 `INSERT`, `UPDATE`, `DELETE`, or `TRUNCATE` statements from running
@@ -797,14 +786,6 @@ There are two processes that automatically lock tables:
 - The `Database::MonitorLockedTablesWorker` locks tables if needed.
   This can be disabled by the `lock_tables_in_monitoring` feature flag.
 
-`Gitlab::Database::MigrationHelpers::AutomaticLockWritesOnTables` compares the list of tables before and after each database migration runs. Then
-it locks the newly added tables on the relevant database. This does not
-cover all cases. Because some migrations need
-to re-create the tables within the same transactional migration. For example: To convert standard unpartitioned tables into partitioned tables.
-See [this example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184636).
-Such migrations leave the re-created tables unlocked. But the daily cron job of `Database::MonitorLockedTablesWorker` takes care of
-alerting about this on Slack, and then automatically locks these tables for writes.
-
 ### Manually lock tables
 
 If you need to manually lock a table, use a database migration.
@@ -834,31 +815,24 @@ end
 
 ## Truncating tables
 
-When separate databases from `main` are fully split, we can free up disk
+When the databases `main` and `ci` are fully split, we can free up disk
 space by truncating tables. This results in a smaller data set: For example,
 the data in `users` table on CI database is no longer read and also no
 longer updated. So this data can be removed by truncating the tables.
 
-For this purpose, GitLab provides separate Rake tasks, one for each database:
+For this purpose, GitLab provides two Rake tasks, one for each database:
 
-- `gitlab:db:truncate_legacy_tables:main` will truncate the legacy tables in Main database.
-- `gitlab:db:truncate_legacy_tables:ci` will truncate the legacy tables in CI database.
-- `gitlab:db:truncate_legacy_tables:sec` will truncate the legacy tables in Sec database.
+- `gitlab:db:truncate_legacy_tables:main` will truncate the CI tables in Main database.
+- `gitlab:db:truncate_legacy_tables:ci` will truncate the Main tables in CI database.
 
-{{< alert type="note" >}}
-
+NOTE:
 These tasks can only be run when the tables in the database are
 [locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The examples in this section use `DRY_RUN=true`. This ensures no data is actually
 truncated. GitLab highly recommends to have a backup available before you run any of
 these tasks without `DRY_RUN=true`.
-
-{{< /alert >}}
 
 These tasks have the option to see what they do without actually changing the
 data:

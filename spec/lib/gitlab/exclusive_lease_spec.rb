@@ -42,20 +42,6 @@ RSpec.describe Gitlab::ExclusiveLease, :request_store,
             expect { lease_attempt }.to raise_error(Gitlab::ExclusiveLease::LeaseWithinTransactionError)
           end
         end
-
-        it 'allows the operation if lock thread is set' do
-          described_class.skipping_transaction_check do
-            thread = Thread.new do
-              Thread.current.abort_on_exception = true
-
-              ApplicationRecord.transaction do
-                expect { lease_attempt }.not_to raise_error
-              end
-            end
-
-            thread.join
-          end
-        end
       end
 
       context 'in production environment' do
@@ -329,23 +315,6 @@ RSpec.describe Gitlab::ExclusiveLease, :request_store,
               .and_call_original
 
       described_class.throttle(1, count: 48, period: 1.day) {}
-    end
-  end
-
-  describe '#same_uuid?' do
-    it 'returns true for an existing lease' do
-      lease = described_class.new(unique_key, timeout: 3600)
-      lease.try_obtain
-
-      expect(lease.same_uuid?).to eq(true)
-    end
-
-    it 'returns false for a lease that does not exist' do
-      described_class.new(unique_key, timeout: 3600).try_obtain
-
-      lease = described_class.new(unique_key, timeout: 3600)
-
-      expect(lease.same_uuid?).to eq(false)
     end
   end
 end

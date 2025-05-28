@@ -1,15 +1,8 @@
 <script>
-import {
-  GlIcon,
-  GlButton,
-  GlDisclosureDropdownItem,
-  GlLoadingIcon,
-  GlModal,
-  GlLink,
-} from '@gitlab/ui';
+import { GlButton, GlDisclosureDropdownItem, GlLoadingIcon, GlModal, GlLink } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
-import { __, s__, sprintf } from '~/locale';
+import { __, s__ } from '~/locale';
 import {
   sprintfWorkItem,
   I18N_WORK_ITEM_ERROR_UPDATING,
@@ -19,11 +12,8 @@ import {
   TRACKING_CATEGORY_SHOW,
   LINKED_CATEGORIES_MAP,
   i18n,
-  STATE_CLOSED,
-  NAME_TO_TEXT_LOWERCASE_MAP,
 } from '../constants';
-import { findHierarchyWidget, findLinkedItemsWidget } from '../utils';
-import { updateCountsForParent } from '../graphql/cache_utils';
+import { findHierarchyWidgets, findLinkedItemsWidget } from '../utils';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import workItemLinkedItemsQuery from '../graphql/work_item_linked_items.query.graphql';
@@ -31,7 +21,6 @@ import workItemOpenChildCountQuery from '../graphql/open_child_count.query.graph
 
 export default {
   components: {
-    GlIcon,
     GlButton,
     GlDisclosureDropdownItem,
     GlLoadingIcon,
@@ -69,16 +58,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    disabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    parentId: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -127,10 +106,7 @@ export default {
         const linkedWorkItems = findLinkedItemsWidget(workspace.workItem)?.linkedItems?.nodes || [];
 
         return linkedWorkItems.filter((item) => {
-          return (
-            item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY &&
-            item.workItemState !== STATE_CLOSED
-          );
+          return item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY;
         });
       },
       error(e) {
@@ -154,7 +130,7 @@ export default {
         if (!namespace?.workItem) return 0;
 
         /** @type {Array<{countsByState: { opened : number }}> } */
-        const countsByType = findHierarchyWidget(namespace.workItem)?.rolledUpCountsByType;
+        const countsByType = findHierarchyWidgets(namespace.workItem.widgets)?.rolledUpCountsByType;
 
         if (!countsByType) {
           return 0;
@@ -182,10 +158,6 @@ export default {
       }
       return sprintfWorkItem(baseText, this.workItemType);
     },
-    toggleWorkItemStateIcon() {
-      return this.isWorkItemOpen ? 'issue-close' : 'issue-open-m';
-    },
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -268,13 +240,6 @@ export default {
               stateEvent: this.isWorkItemOpen ? STATE_EVENT_CLOSE : STATE_EVENT_REOPEN,
             },
           },
-          update: (cache) =>
-            updateCountsForParent({
-              cache,
-              parentId: this.parentId,
-              workItemType: this.workItemType,
-              isClosing: this.isWorkItemOpen,
-            }),
         });
 
         const errors = data.workItemUpdate?.errors;
@@ -283,9 +248,7 @@ export default {
           throw new Error(errors[0]);
         }
       } catch (error) {
-        const msg = sprintf(I18N_WORK_ITEM_ERROR_UPDATING, {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-        });
+        const msg = sprintfWorkItem(I18N_WORK_ITEM_ERROR_UPDATING, this.workItemType);
         this.$emit('error', msg);
         Sentry.captureException(error);
       }
@@ -310,13 +273,12 @@ export default {
           {{ toggleInProgressText }}
         </template>
         <template v-else>
-          <gl-icon :name="toggleWorkItemStateIcon" class="gl-mr-2" variant="subtle" />
           {{ toggleWorkItemStateText }}
         </template>
       </template>
     </gl-disclosure-dropdown-item>
 
-    <gl-button v-else :loading="updateInProgress" :disabled="disabled" @click="action">{{
+    <gl-button v-else :loading="updateInProgress" @click="action">{{
       toggleWorkItemStateText
     }}</gl-button>
 

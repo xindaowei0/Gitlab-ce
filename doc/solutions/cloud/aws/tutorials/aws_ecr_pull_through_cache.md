@@ -2,9 +2,10 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Integrations Solutions Index for GitLab and AWS.
-title: 'Tutorial: Configuring AWS ECR Pull Through Cache Rules for Authenticated Access to GitLab.com Projects'
+description: "Integrations Solutions Index for GitLab and AWS."
 ---
+
+# Tutorial: Configuring AWS ECR Pull Through Cache Rules for Authenticated Access to GitLab.com Projects
 
 1. Open the Amazon ECR console at <https://console.aws.amazon.com/ecr/>.
 
@@ -20,11 +21,8 @@ On Step 2: Configure authentication page, for Upstream credentials, you must sto
 
 To use an existing secret, choose Use an existing AWS secret. For Secret name use the drop down to select your existing secret, and then choose Next. For more information on creating a Secrets Manager secret using the Secrets Manager console, see Storing your upstream repository credentials in an AWS Secrets Manager secret.
 
-{{< alert type="note" >}}
-
+NOTE:
 The AWS Management Console only displays Secrets Manager secrets with names using the ecr-pullthroughcache/ prefix. The secret must also be in the same account and Region that the pull through cache rule is created in.
-
-{{< /alert >}}
 
 To create a new secret, choose Create an AWS secret, do the following, then choose Next.
 
@@ -32,7 +30,7 @@ For Secret name, specify a descriptive name for the secret. Secret names must co
 
 For GitLab Container Registry username, specify your GitLab Container Registry username.
 
-For GitLab Container Registry access token, specify your GitLab Container Registry access token. To follow principles of least privilege, create a Group Access Token with the Guest role and only the `read_registry` scope.
+For GitLab Container Registry access token, specify your GitLab Container Registry access token. To follow principles of least privilege, please create a Group Access Token with the Guest role and only the read_registry scope.
 
 On the Step 3: Specify a destination page, for Amazon ECR repository prefix, specify the repository namespace to use when caching images pulled from the source public registry and then choose Next.
 

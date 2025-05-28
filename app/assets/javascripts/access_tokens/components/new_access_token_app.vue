@@ -4,7 +4,7 @@ import { createAlert, VARIANT_INFO } from '~/alert';
 import { __, n__, sprintf } from '~/locale';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import DomElementListener from '~/vue_shared/components/dom_element_listener.vue';
-import InputCopyToggleVisibility from '~/vue_shared/components/input_copy_toggle_visibility/input_copy_toggle_visibility.vue';
+import InputCopyToggleVisibility from '~/vue_shared/components/form/input_copy_toggle_visibility.vue';
 import { EVENT_ERROR, EVENT_SUCCESS, FORM_SELECTOR } from './constants';
 
 const convertEventDetail = (event) => convertObjectPropsToCamelCase(event.detail, { deep: true });
@@ -28,13 +28,9 @@ export default {
   },
   computed: {
     alertInfoMessage() {
-      return sprintf(
-        this.$options.i18n.alertInfoMessage,
-        {
-          accessTokenType: this.accessTokenType,
-        },
-        false,
-      );
+      return sprintf(this.$options.i18n.alertInfoMessage, {
+        accessTokenType: this.accessTokenType,
+      });
     },
     alertDangerTitle() {
       return n__(
@@ -54,13 +50,7 @@ export default {
       };
     },
     label() {
-      return sprintf(
-        this.$options.i18n.label,
-        {
-          accessTokenType: this.accessTokenType,
-        },
-        false,
-      );
+      return sprintf(this.$options.i18n.label, { accessTokenType: this.accessTokenType });
     },
     isNameOrScopesSet() {
       const urlParams = new URLSearchParams(window.location.search);
@@ -143,7 +133,7 @@ export default {
 
 <template>
   <dom-element-listener
-    :selector="$options.FORM_SELECTOR"
+    selector=".js-token-card"
     @[$options.EVENT_ERROR]="onError"
     @[$options.EVENT_SUCCESS]="onSuccess"
   >

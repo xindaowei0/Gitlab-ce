@@ -2,9 +2,10 @@
 stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Connect and use GitLab Duo in Neovim.
-title: Visual Studio troubleshooting
+description: "Connect and use GitLab Duo in Neovim."
 ---
+
+# Visual Studio troubleshooting
 
 If the steps on this page don't solve your problem, check the
 [list of open issues](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/?sort=created_date&state=opened&first_page_size=100)
@@ -24,47 +25,39 @@ More logs are available in the **GitLab Extension Output** window:
 1. Verify that the debug log contains similar output:
 
    ```shell
-   GetProposalManagerAsync: Code suggestions enabled. ContentType (csharp) or file extension (cs) is supported.
-   GitlabProposalSourceProvider.GetProposalSourceAsync
+   14:48:21:344 GitlabProposalSource.GetCodeSuggestionAsync
+   14:48:21:344 LsClient.SendTextDocumentCompletionAsync("GitLab.Extension.Test\TestData.cs", 34, 0)
+   14:48:21:346 LS(55096): time="2023-07-17T14:48:21-05:00" level=info msg="update context"
    ```
 
-### View activity log
+## Extension not loaded on startup
 
-If your extension does not load or crashes, check the activity log for errors.
-Your activity log is available in this location:
+After restarting, the following error is displayed:
 
 ```plaintext
-C:\Users\WINDOWS_USERNAME\AppData\Roaming\Microsoft\VisualStudio\VS_VERSION\ActivityLog.xml
+SetSite failed for package [VisualStudioPackage]Source: 'Microsoft.VisualStudio.Composition' Description: Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase" but found 0 after applying applicable constraints.
+Microsoft.VisualStudio.Composition.CompositionFailedException: Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase" but found 0 after applying applicable constraints.
+  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports(ImportDefinition importDefinition)
+  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports[T,TMetadataView](String contractName, ImportCardinality cardinality)
+  at Microsoft.VisualStudio.Composition.ExportProvider.GetExport[T,TMetadataView](String contractName)
+  at Microsoft.VisualStudio.Composition.ExportProvider.GetExportedValue[T]()
+  at Microsoft.VisualStudio.ComponentModelHost.ComponentModel.GetService[T]()
+[...]
 ```
 
-Replace these values in the directory path:
+To fix this issue, install the IntelliCode component for Visual Studio.
 
-- `WINDOWS_USERNAME`: Your Windows username.
-- `VS_VERSION`: The version of your Visual Studio installation.
+## Error: unable to find last release
 
-## Required Information for Support
+If you receive this error message, your commits are likely on the main branch of
+your fork, instead of a feature branch:
 
-Before contacting Support, make sure the latest GitLab extension is installed. Visual Studio should automatically update to the latest version of the extension.
+```plaintext
+buildtag.sh: Error: unable to find last release.
+```
 
-Gather this information from affected users, and provide it in your bug report:
+To resolve this issue:
 
-1. The error message shown to the user.
-1. Workflow and Language Server logs:
-   1. [Enable debug logs](#view-more-logs).
-   1. [Retrieve log files](#view-activity-log).
-1. Diagnostics output:
-   1. With Visual Studio open, on the top banner, select **Help > About Microsoft Visual Studio**.
-   1. On the dialog, select **Copy Info** to copy all the required information for this section to your clipboard.
-1. System details:
-   1. With Visual Studio open, on the top banner, select **Help > About Microsoft Visual Studio**.
-   1. On the dialog, select **System Info** to see more detailed information.
-   1. For **OS type and version**: Copy the `OS Name` and `Version`.
-   1. For **Machine specifications (CPU, RAM)**: copy the `Processor` and `Installed Physical Memory (RAM)` sections.
-1. Describe the scope of impact. How many users are affected?
-1. Describe how to reproduce the error Include a screen recording, if possible.
-1. Describe how other GitLab Duo features are affected:
-   - Is Code Suggestions working?
-   - Does Web IDE Duo Chat return responses?
-1. Perform extension isolation testing. Try disabling (or uninstalling) all other extensions to determine
-   if another extension is causing the issue. This helps determine if the problem is with our extension,
-   or from an external source.
+1. Create a separate feature branch for your changes.
+1. Cherry-pick your commits into your feature branch.
+1. Retry your command.

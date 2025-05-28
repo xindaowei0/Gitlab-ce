@@ -223,19 +223,6 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
           root_namespace_id: group.parent_id
         )
     end
-
-    describe 'project authorizations refresh' do
-      let_it_be(:group) { create(:group, owners: user) }
-
-      subject(:create_proj) { create_project(user, opts.merge(namespace_id: group.id)) }
-
-      it 'enqueues a EnqueueGroupMembersRefreshAuthorizedProjectsWorker job' do
-        expect(AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker)
-          .to receive(:perform_async).with(group.id)
-
-        create_proj
-      end
-    end
   end
 
   context "admin creates project with other user's namespace_id" do
@@ -888,22 +875,6 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
     end
   end
 
-  context 'when Secret Detection initialization is requested' do
-    let(:project) { create_project(user, opts) }
-
-    before do
-      opts[:initialize_with_secret_detection] = '1'
-      allow(Gitlab::CurrentSettings).to receive(:default_branch_name).and_return('main')
-    end
-
-    it 'creates a commit for Secret Detection', :aggregate_failures do
-      expect(project.repository.commit_count).to be(1)
-      expect(project.repository.commit.message).to eq(
-        'Configure Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist'
-      )
-    end
-  end
-
   context 'when SHA256 format is requested' do
     let(:project) { create_project(user, opts) }
     let(:opts) { super().merge(initialize_with_readme: true, repository_object_format: 'sha256') }
@@ -1098,6 +1069,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
   context 'when github import source is disabled' do
     before do
       stub_application_setting(import_sources: [])
+      stub_feature_flags(override_github_disabled: false)
       opts[:import_type] = 'github'
     end
 
@@ -1107,11 +1079,25 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
       expect(project.errors[:import_source_disabled]).to include('github import source is disabled')
       expect(project).not_to be_persisted
     end
+
+    context 'when override_github_disabled ops flag is enabled for the user' do
+      before do
+        stub_feature_flags(override_github_disabled: user)
+      end
+
+      it 'creates the project' do
+        project = create_project(user, opts)
+
+        expect(project.errors).to be_blank
+        expect(project).to be_persisted
+      end
+    end
   end
 
   context 'when bitbucket server import source is disabled' do
     before do
       stub_application_setting(import_sources: [])
+      stub_feature_flags(override_bitbucket_server_disabled: false)
       opts[:import_type] = 'bitbucket_server'
     end
 
@@ -1120,6 +1106,19 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
       expect(project.errors[:import_source_disabled]).to include('bitbucket_server import source is disabled')
       expect(project).not_to be_persisted
+    end
+
+    context 'when override_bitbucket_server_disabled ops flag is enabled for the user' do
+      before do
+        stub_feature_flags(override_bitbucket_server_disabled: user)
+      end
+
+      it 'creates the project' do
+        project = create_project(user, opts)
+
+        expect(project.errors).to be_blank
+        expect(project).to be_persisted
+      end
     end
   end
 
@@ -1374,18 +1373,5 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
     expect(project.project_setting.pages_unique_domain_enabled).to eq(true)
     expect(project.project_setting.pages_unique_domain).to be_present
-  end
-
-  context 'setting protect_merge_request_pipelines settings' do
-    it 'sets the protect_merge_request_pipelines setting as true by default' do
-      project = create_project(user, opts)
-      expect(project.protect_merge_request_pipelines).to be_truthy
-    end
-
-    it 'sets the protect_merge_request_pipelines setting as false if the feature flag is disabled' do
-      stub_feature_flags(protect_merge_request_pipelines: false)
-      project = create_project(user, opts)
-      expect(project.protect_merge_request_pipelines).to be_falsey
-    end
   end
 end

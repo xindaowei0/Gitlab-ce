@@ -10,7 +10,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     allow(Gitlab::AppJsonLogger).to receive(:warn)
     allow(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
     allow(redis).to receive(:expire)
-    allow(redis).to receive(:hincrby)
     allow(redis).to receive(:incr)
     allow(redis).to receive(:incrbyfloat)
     allow(redis).to receive(:multi).and_yield(redis)
@@ -20,11 +19,11 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     allow(redis).to receive(:ttl).and_return(123456)
     allow(Gitlab::Redis::SharedState).to receive(:with).and_yield(redis)
     allow(Gitlab::Tracking).to receive(:tracker).and_return(fake_snowplow)
-    allow(Gitlab::Tracking::EventDefinition).to receive_messages(find: event_definition, internal_event_exists?: true)
+    allow(Gitlab::Tracking::EventDefinition).to receive(:find).and_return(event_definition)
     allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
       allow(instance).to receive(:validate!)
     end
-    allow(event_definition).to receive_messages(event_selection_rules: event_selection_rules, raw_attributes: {})
+    allow(event_definition).to receive_messages(event_selection_rules: event_selection_rules, attributes: {})
     allow(event_definition).to receive(:extra_tracking_classes).and_return([])
     allow(fake_snowplow).to receive(:event)
   end
@@ -41,21 +40,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
 
     expect(redis).to have_received(:pfadd).with(key_expectations, [expected_value])
     expect(redis).to have_received(:expire).with(key_expectations, described_class::KEY_EXPIRY_LENGTH)
-  end
-
-  def expect_redis_hash_counter_tracking(value_override = nil, property_name_override = nil)
-    expected_value = value_override || additional_properties[:label]
-    expected_property_name = property_name_override || :label
-
-    key_expectations = satisfy do |key|
-      key.include?(event_name) &&
-        key.include?(expected_property_name.to_s) &&
-        key.include?('operator:total') &&
-        key.end_with?(week_suffix)
-    end
-
-    expect(redis).to have_received(:hincrby).with(key_expectations, expected_value, 1)
-    expect(redis).to have_received(:ttl).with(key_expectations)
   end
 
   def expect_no_redis_hll_tracking
@@ -107,7 +91,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
   def validate_standard_context(standard_context, expected_namespace, extra)
     namespace = expected_namespace || project&.namespace
     expect(standard_context).not_to eq(nil)
-    expect(standard_context[:data][:user_id]).to eq(Gitlab::CryptoHelper.sha256(user&.id)) if user
+    expect(standard_context[:data][:user_id]).to eq(user&.id)
     expect(standard_context[:data][:namespace_id]).to eq(namespace&.id)
     expect(standard_context[:data][:project_id]).to eq(project&.id)
     expect(standard_context[:data][:extra]).to eq(extra)
@@ -136,7 +120,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
   end
 
   let(:fake_snowplow) { instance_double(Gitlab::Tracking::Destinations::Snowplow) }
-  let(:event_name) { 'an_event' }
+  let(:event_name) { 'i_search_total' }
   let(:category) { 'InternalEventTracking' }
   let(:unique_value) { user.id }
   let(:property_name) { :user }
@@ -425,30 +409,19 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     expect_snowplow_tracking
   end
 
-  describe 'errors handling' do
-    let(:params) { { user: user, project: project } }
-    let(:error) { StandardError.new("something went wrong") }
+  it 'rescues error', :aggregate_failures do
+    params = { user: user, project: project }
+    error = StandardError.new("something went wrong")
+    allow(fake_snowplow).to receive(:event).and_raise(error)
 
-    it 'rescues error from tracking', :aggregate_failures do
-      allow(fake_snowplow).to receive(:event).and_raise(error)
+    expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
+      .with(
+        error,
+        snowplow_category: 'InternalEventTracking',
+        snowplow_action: event_name
+      )
 
-      expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
-        .with(
-          error,
-          snowplow_category: 'InternalEventTracking',
-          snowplow_action: event_name
-        )
-
-      expect { described_class.track_event(event_name, **params) }.not_to raise_error
-    end
-
-    it 'rescues error from validator' do
-      allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
-        allow(instance).to receive(:validate!).and_raise(error)
-      end
-
-      expect { described_class.track_event(event_name, **params) }.not_to raise_error
-    end
+    expect { described_class.track_event(event_name, **params) }.not_to raise_error
   end
 
   it 'logs warning on missing property', :aggregate_failures do
@@ -562,21 +535,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
       expect_redis_tracking
       expect_no_redis_hll_tracking
       expect_snowplow_tracking(project.namespace)
-    end
-  end
-
-  context 'when event is not defined' do
-    let(:event_name) { 'an_event_that_does_not_exist' }
-
-    before do
-      allow(Gitlab::Tracking::EventDefinition).to receive(:internal_event_exists?).with(event_name).and_return(false)
-    end
-
-    it 'logs a warning' do
-      expect(Gitlab::AppJsonLogger).to receive(:warn)
-        .with("InternalEvents.track_event called with undefined event: an_event_that_does_not_exist")
-
-      described_class.track_event(event_name)
     end
   end
 
@@ -786,167 +744,10 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         allow(event_definition).to receive(:extra_tracking_classes).and_return([custom_tracking_class])
       end
 
-      context 'when event is not defined' do
-        let(:event_name) { 'an_event_that_does_not_exist' }
-
-        before do
-          allow(Gitlab::Tracking::EventDefinition).to receive(:find).with(event_name).and_return(nil)
-        end
-
-        it 'does not call custom classes' do
-          expect(custom_tracking_class).not_to receive(:track_event)
-
-          described_class.track_event(event_name, user: user, project: project)
-        end
-      end
-
       it 'calls the custom classes' do
         expect(custom_tracking_class).to receive(:track_event).with(event_name, **event_kwargs)
 
         described_class.track_event(event_name, additional_properties: additional_properties, **event_kwargs)
-      end
-    end
-  end
-
-  context 'when unique total counter is defined' do
-    let(:event_selection_rules) do
-      [
-        Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: false),
-        Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: true),
-        Gitlab::Usage::EventSelectionRule.new(
-          name: event_name,
-          time_framed: true,
-          unique_identifier_name: :label,
-          operator: 'total'
-        )
-      ]
-    end
-
-    let(:additional_properties) { { label: 'label_value' } }
-
-    it 'updates Redis hash counter, standard Redis counter and Snowplow', :aggregate_failures do
-      described_class.track_event(
-        event_name,
-        additional_properties: additional_properties,
-        user: user,
-        project: project
-      )
-
-      expect_redis_tracking
-      expect_redis_hash_counter_tracking
-      expect_snowplow_tracking(project.namespace, additional_properties)
-    end
-
-    context 'when no expiry is needed' do
-      let(:event_selection_rules) do
-        [
-          Gitlab::Usage::EventSelectionRule.new(
-            name: event_name,
-            time_framed: false,
-            unique_identifier_name: :label,
-            operator: 'total'
-          )
-        ]
-      end
-
-      it 'does not set expiry' do
-        described_class.track_event(
-          event_name,
-          additional_properties: additional_properties,
-          user: user,
-          project: project
-        )
-
-        expect(redis).to have_received(:hincrby).with(a_string_including(event_name), 'label_value', 1)
-        expect(redis).not_to have_received(:ttl)
-        expect(redis).not_to have_received(:expire)
-      end
-    end
-
-    context 'when property is missing' do
-      let(:additional_properties) { {} }
-
-      it 'does not update Redis hash counter' do
-        described_class.track_event(
-          event_name,
-          additional_properties: additional_properties,
-          user: user,
-          project: project
-        )
-
-        expect(redis).not_to have_received(:hincrby)
-      end
-    end
-
-    context 'with a filter defined' do
-      let(:event_selection_rules) do
-        [
-          Gitlab::Usage::EventSelectionRule.new(
-            name: event_name,
-            time_framed: true,
-            unique_identifier_name: :label,
-            operator: 'total',
-            filter: { category: 'package' }
-          )
-        ]
-      end
-
-      context 'when event matches the filter' do
-        let(:additional_properties) do
-          {
-            label: 'label_value',
-            category: 'package'
-          }
-        end
-
-        it 'updates Redis hash counter' do
-          described_class.track_event(
-            event_name,
-            additional_properties: additional_properties,
-            user: user,
-            project: project
-          )
-
-          expect(redis).to have_received(:hincrby)
-        end
-      end
-
-      context 'when event does not match the filter' do
-        let(:additional_properties) do
-          {
-            label: 'label_value',
-            category: 'not_package'
-          }
-        end
-
-        it 'does not update Redis hash counter' do
-          described_class.track_event(
-            event_name,
-            additional_properties: additional_properties,
-            user: user,
-            project: project
-          )
-
-          expect(redis).not_to have_received(:hincrby)
-        end
-      end
-    end
-
-    context 'when existing TTL is present' do
-      before do
-        allow(redis).to receive(:ttl).and_return(1)
-      end
-
-      it 'does not override the existing expiry' do
-        described_class.track_event(
-          event_name,
-          additional_properties: additional_properties,
-          user: user,
-          project: project
-        )
-
-        expect(redis).to have_received(:hincrby)
-        expect(redis).not_to have_received(:expire)
       end
     end
   end

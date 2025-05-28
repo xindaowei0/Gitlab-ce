@@ -1,7 +1,7 @@
 export const getQueryResponse = {
   data: {
     namespace: {
-      id: 1,
+      id: '1',
       __typename: 'Project',
       mergeRequests: {
         pageInfo: {
@@ -21,11 +21,10 @@ export const getQueryResponse = {
             state: 'opened',
             title: 'Merge request title',
             updatedAt: '2021-05-22T04:08:01Z',
-            mergedAt: '2021-05-22T04:08:01Z',
             upvotes: 3,
             resolvedDiscussionsCount: 4,
             resolvableDiscussionsCount: 4,
-            webPath: 'project/-/merge_requests/789',
+            webUrl: 'project/-/merge_requests/789',
             assignees: {
               nodes: [
                 {

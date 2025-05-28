@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Performance Guidelines
 ---
+
+# Performance Guidelines
 
 This document describes various guidelines to ensure good and consistent performance of GitLab.
 
@@ -17,23 +18,23 @@ This document describes various guidelines to ensure good and consistent perform
   - [Tooling](#tooling)
   - Database:
     - [Query performance guidelines](database/query_performance.md)
-    - [Pagination performance guidelines](database/pagination_performance_guidelines.md)
-    - [Keyset pagination performance](database/keyset_pagination.md#performance)
+    - [Pagination performance guidelines](../development/database/pagination_performance_guidelines.md)
+    - [Keyset pagination performance](../development/database/keyset_pagination.md#performance)
   - [Troubleshooting import/export performance issues](../user/project/settings/import_export_troubleshooting.md#troubleshooting-performance-issues)
   - [Pipelines performance in the `gitlab` project](pipelines/performance.md)
 - Frontend:
-  - [Performance guidelines and monitoring](fe_guide/performance.md)
+  - [Performance guidelines and monitoring](../development/fe_guide/performance.md)
   - [Browser performance testing guidelines](../ci/testing/browser_performance_testing.md)
   - [`gdk measure` and `gdk measure-workflow`](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/gdk_commands.md#measure-performance)
 - QA:
   - [Load performance testing](../ci/testing/load_performance_testing.md)
   - [GitLab Performance Tool project](https://gitlab.com/gitlab-org/quality/performance)
-  - [Review apps performance metrics](testing_guide/review_apps.md#performance-metrics)
+  - [Review apps performance metrics](../development/testing_guide/review_apps.md#performance-metrics)
 - Monitoring & Overview:
-  - [GitLab performance monitoring](../administration/monitoring/performance/_index.md)
+  - [GitLab performance monitoring](../administration/monitoring/performance/index.md)
   - [Development department performance indicators](https://handbook.gitlab.com/handbook/engineering/development/performance-indicators/)
-  - [Service measurement](service_measurement.md)
-- GitLab Self-Managed administration and customer-focused:
+  - [Service measurement](../development/service_measurement.md)
+- Self-managed administration and customer-focused:
   - [File system performance benchmarking](../administration/operations/filesystem_benchmarking.md)
   - [Sidekiq performance troubleshooting](../administration/sidekiq/sidekiq_troubleshooting.md)
 
@@ -71,7 +72,7 @@ GitLab provides built-in tools to help improve performance and availability:
 
 - [Profiling](profiling.md).
 - [Distributed Tracing](distributed_tracing.md)
-- [GitLab Performance Monitoring](../administration/monitoring/performance/_index.md).
+- [GitLab Performance Monitoring](../administration/monitoring/performance/index.md).
 - [QueryRecoder](database/query_recorder.md) for preventing `N+1` regressions.
 - [Chaos endpoints](chaos_endpoints.md) for testing failure scenarios. Intended mainly for testing availability.
 - [Service measurement](service_measurement.md) for measuring and logging service execution.
@@ -149,7 +150,7 @@ you to see where time is spent in a process. The
 [Stackprof](https://github.com/tmm1/stackprof) gem is included in GitLab,
 allowing you to profile which code is running on CPU in detail.
 
-Profiling an application *alters its performance*.
+It's important to note that profiling an application *alters its performance*.
 Different profiling strategies have different overheads. Stackprof is a sampling
 profiler. It samples stack traces from running threads at a configurable
 frequency (for example, 100 hz, that is 100 stacks per second). This type of profiling
@@ -190,7 +191,7 @@ exercises the troublesome code path, then run it using the `bin/rspec-stackprof`
 helper, for example:
 
 ```shell
-$ bin/rspec-stackprof --limit=10 spec/policies/project_policy_spec.rb
+$ LIMIT=10 bin/rspec-stackprof spec/policies/project_policy_spec.rb
 
 8/8 |====== 100 ======>| Time: 00:00:18
 
@@ -256,13 +257,10 @@ Currently supported profiling targets are:
 - Puma worker
 - Sidekiq
 
-{{< alert type="note" >}}
-
+NOTE:
 The Puma master process is not supported.
 Sending SIGUSR2 to it triggers restarts. In the case of Puma,
 take care to only send the signal to Puma workers.
-
-{{< /alert >}}
 
 This can be done via `pkill -USR2 puma:`. The `:` distinguishes between `puma
 4.3.3.gitlab.2 ...` (the master process) from `puma: cluster worker 0: ...` (the
@@ -294,7 +292,7 @@ qcachegrind project_policy_spec.callgrind # Mac
 ```
 
 You can also generate and view the resultant flame graph. To view a flame graph that
-`bin/rspec-stackprof` creates, you must add the `--raw=true` option when running
+`bin/rspec-stackprof` creates, you must set the `RAW` environment variable to `true` when running
 `bin/rspec-stackprof`.
 
 It might take a while to generate based on the output file size:
@@ -956,7 +954,7 @@ Assuming you are working with ActiveRecord models, you might also find these lin
 
 ### Examples
 
-You may find some useful examples in [this snippet](https://gitlab.com/gitlab-org/gitlab-foss/-/snippets/33946).
+You may find some useful examples in [this snippet](https://gitlab.com/gitlab-org/gitlab-foss/snippets/33946).
 
 ## ExclusiveLease
 

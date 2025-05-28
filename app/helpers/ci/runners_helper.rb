@@ -14,16 +14,16 @@ module Ci
 
       case status
       when :online
-        title = safe_format(s_("Runners|Runner is online; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at))
+        title = s_("Runners|Runner is online; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) }
         icon = 'status-active'
-        span_class = 'gl-text-success'
+        span_class = 'gl-text-green-500'
       when :never_contacted
         title = s_("Runners|Runner has never contacted this instance")
         icon = 'warning-solid'
       when :offline
         title =
           if contacted_at
-            safe_format(s_("Runners|Runner is offline; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at))
+            s_("Runners|Runner is offline; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) }
           else
             s_("Runners|Runner is offline; it has never contacted this instance")
           end
@@ -32,9 +32,9 @@ module Ci
         span_class = 'gl-text-subtle'
       when :stale
         # runner may have contacted (or not) and be stale: consider both cases.
-        title = contacted_at ? safe_format(s_("Runners|Runner is stale; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at)) : s_("Runners|Runner is stale; it has never contacted this instance")
+        title = contacted_at ? s_("Runners|Runner is stale; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) } : s_("Runners|Runner is stale; it has never contacted this instance")
         icon = 'time-out'
-        span_class = 'gl-text-warning'
+        span_class = 'gl-text-orange-500'
       end
 
       content_tag(:span, class: span_class, title: title, data: { toggle: 'tooltip', container: 'body', testid: 'runner-status-icon', qa_status: status }) do
@@ -59,34 +59,17 @@ module Ci
       end
     end
 
-    def admin_runners_app_data
-      data = {
+    def admin_runners_data_attributes
+      {
         # Runner install help page is external, located at
         # https://gitlab.com/gitlab-org/gitlab-runner
         runner_install_help_page: 'https://docs.gitlab.com/runner/install/',
         new_runner_path: new_admin_runner_path,
         allow_registration_token: Gitlab::CurrentSettings.allow_runner_registration_token.to_s,
-        registration_token: nil,
+        registration_token: Gitlab::CurrentSettings.runners_registration_token,
         online_contact_timeout_secs: ::Ci::Runner::ONLINE_CONTACT_TIMEOUT.to_i,
         stale_timeout_secs: ::Ci::Runner::STALE_TIMEOUT.to_i,
-        tag_suggestions_path: tag_list_admin_runners_path(format: :json),
-        can_admin_runners: false.to_s
-      }
-
-      return data unless current_user.can_admin_all_resources?
-
-      data.merge({
-        registration_token: Gitlab::CurrentSettings.runners_registration_token,
-        can_admin_runners: true.to_s
-      })
-    end
-
-    def admin_runners_fleet_dashboard_data
-      {
-        admin_runners_path: admin_runners_path,
-        new_runner_path: new_admin_runner_path,
-        clickhouse_ci_analytics_available: ::Gitlab::ClickHouse.configured?.to_s,
-        can_admin_runners: current_user.can_admin_all_resources?.to_s
+        tag_suggestions_path: tag_list_admin_runners_path(format: :json)
       }
     end
 
@@ -123,16 +106,6 @@ module Ci
         runner_install_help_page: 'https://docs.gitlab.com/runner/install/',
         online_contact_timeout_secs: ::Ci::Runner::ONLINE_CONTACT_TIMEOUT.to_i,
         stale_timeout_secs: ::Ci::Runner::STALE_TIMEOUT.to_i
-      }
-    end
-
-    def project_runners_settings_data(project)
-      {
-        can_create_runner: can?(current_user, :create_runner, project).to_s,
-        allow_registration_token: project.namespace.allow_runner_registration_token?.to_s,
-        registration_token: can?(current_user, :read_runners_registration_token, project) ? project.runners_token : nil,
-        project_full_path: project.full_path,
-        new_project_runner_path: new_project_runner_path(project)
       }
     end
 

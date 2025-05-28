@@ -292,32 +292,16 @@ module Gitlab
         end
         explanation do |users|
           reviewers = reviewers_to_add(users)
-          if reviewers.blank?
-            _("Failed to assign a reviewer because no user was specified.")
-          else
-            _('Assigns %{reviewer_users_sentence} as %{reviewer_text}.') % { reviewer_users_sentence: reviewer_users_sentence(users),
+          _('Assigns %{reviewer_users_sentence} as %{reviewer_text}.') % { reviewer_users_sentence: reviewer_users_sentence(users),
                                                                            reviewer_text: 'reviewer'.pluralize(reviewers.size) }
-          end
         end
         execution_message do |users = nil|
           reviewers = reviewers_to_add(users)
           if reviewers.blank?
             _("Failed to assign a reviewer because no user was specified.")
           else
-            processed_users = process_reviewer_users(users)
-            processed_msg = process_reviewer_users_message
-
-            if processed_users.present?
-              [
-                processed_msg,
-                _('Assigned %{reviewer_users_sentence} as %{reviewer_text}.') % {
-                  reviewer_users_sentence: reviewer_users_sentence(processed_users),
-                  reviewer_text: 'reviewer'.pluralize(processed_users.size)
-                }
-              ].compact.join(' ')
-            else
-              processed_msg
-            end
+            _('Assigned %{reviewer_users_sentence} as %{reviewer_text}.') % { reviewer_users_sentence: reviewer_users_sentence(users),
+                                                                              reviewer_text: 'reviewer'.pluralize(reviewers.size) }
           end
         end
         params do
@@ -331,15 +315,13 @@ module Gitlab
           extract_users(reviewer_param)
         end
         command :assign_reviewer, :reviewer do |users|
-          processed_users = process_reviewer_users(users)
-
-          next if processed_users.empty?
+          next if users.empty?
 
           if quick_action_target.allows_multiple_reviewers?
             @updates[:reviewer_ids] ||= quick_action_target.reviewers.map(&:id)
-            @updates[:reviewer_ids] |= processed_users.map(&:id)
+            @updates[:reviewer_ids] |= users.map(&:id)
           else
-            @updates[:reviewer_ids] = [processed_users.first.id]
+            @updates[:reviewer_ids] = [users.first.id]
           end
         end
 
@@ -351,29 +333,13 @@ module Gitlab
           _('Request a review')
         end
         explanation do |users|
-          if users.blank?
-            _("Failed to request a review because no user was specified.")
-          else
-            _('Requests a review from %{reviewer_users_sentence}.') % { reviewer_users_sentence: reviewer_users_sentence(users) }
-          end
+          _('Requests a review from %{reviewer_users_sentence}.') % { reviewer_users_sentence: reviewer_users_sentence(users) }
         end
         execution_message do |users = nil|
           if users.blank?
             _("Failed to request a review because no user was specified.")
           else
-            processed_users = process_reviewer_users(users)
-            processed_msg = process_reviewer_users_message
-
-            if processed_users.present?
-              [
-                processed_msg,
-                _('Requested a review from %{reviewer_users_sentence}.') % {
-                  reviewer_users_sentence: reviewer_users_sentence(processed_users)
-                }
-              ].compact.join(' ')
-            else
-              processed_msg
-            end
+            _('Requested a review from %{reviewer_users_sentence}.') % { reviewer_users_sentence: reviewer_users_sentence(users) }
           end
         end
         params do
@@ -387,9 +353,7 @@ module Gitlab
           extract_users(reviewer_param)
         end
         command :request_review do |users|
-          processed_users = process_reviewer_users(users)
-
-          next if processed_users.empty?
+          next if users.empty?
 
           @updates[:reviewer_ids] ||= quick_action_target.reviewers.map(&:id)
 
@@ -398,7 +362,7 @@ module Gitlab
             current_user: current_user
           )
 
-          reviewers_to_add(processed_users).each do |user|
+          reviewers_to_add(users).each do |user|
             if @updates[:reviewer_ids].include?(user.id)
               # Request a new review from the reviewer if they are already assigned
               service.execute(quick_action_target, user)
@@ -506,16 +470,6 @@ module Gitlab
 
       def preferred_auto_merge_strategy(merge_request)
         merge_orchestration_service.preferred_auto_merge_strategy(merge_request)
-      end
-
-      # Overriden in EE
-      def process_reviewer_users(users)
-        users
-      end
-
-      # Overriden in EE
-      def process_reviewer_users_message
-        nil
       end
     end
   end

@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Development style guides
 ---
+
+# Development style guides
 
 ## Editor/IDE styling standardization
 
@@ -14,7 +15,7 @@ If your editor or IDE does not automatically support `.editorconfig`, we suggest
 [see if a plugin exists](https://editorconfig.org/#download). For example, a
 [plugin for vim](https://github.com/editorconfig/editorconfig-vim).
 
-## Pre-commit and pre-push static analysis with Lefthook
+## Pre-push static analysis with Lefthook
 
 [Lefthook](https://github.com/evilmartians/lefthook) is a Git hooks manager that allows
 custom logic to be executed prior to Git committing or pushing. GitLab comes with
@@ -85,7 +86,7 @@ LEFTHOOK=0 git push ...
 
 ### Run Lefthook hooks manually
 
-You can run the `pre-commit`, `pre-push`, and `auto-fix` hooks manually. For example:
+To run the `pre-push` Git hook, run:
 
 ```shell
 bundle exec lefthook run pre-push
@@ -145,7 +146,7 @@ See the dedicated [Ruby Style Guide](../backend/ruby_style_guide.md).
 
 ## Go
 
-See the dedicated [Go standards and style guidelines](../go_guide/_index.md).
+See the dedicated [Go standards and style guidelines](../go_guide/index.md).
 
 ## Shell commands (Ruby)
 
@@ -153,11 +154,7 @@ See the dedicated [Guidelines for shell commands in the GitLab codebase](../shel
 
 ## Shell scripting
 
-See the dedicated [Shell scripting standards and style guidelines](../shell_scripting_guide/_index.md).
-
-## Publishing NPM packages to npmjs.com
-
-See the dedicated [npmjs package publishing guide](../npmjs.md).
+See the dedicated [Shell scripting standards and style guidelines](../shell_scripting_guide/index.md).
 
 ## Markdown
 
@@ -169,7 +166,7 @@ We're following [Ciro Santilli's Markdown Style Guide](https://cirosantilli.com/
 
 ## Documentation
 
-See the dedicated [Documentation Style Guide](../documentation/styleguide/_index.md).
+See the dedicated [Documentation Style Guide](../documentation/styleguide/index.md).
 
 ### Guidelines for good practices
 
@@ -199,7 +196,7 @@ guidelines, do not use it for user documentation. For user documentation, use
 
 ## Python
 
-See the dedicated [Python Development Guidelines](../python_guide/_index.md).
+See the dedicated [Python Development Guidelines](../python_guide/index.md).
 
 ## Misc
 

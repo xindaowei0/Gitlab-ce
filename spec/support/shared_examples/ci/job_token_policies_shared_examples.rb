@@ -1,43 +1,19 @@
 # frozen_string_literal: true
 
-RSpec.shared_examples 'enforcing job token policies' do |policies, expected_success_status: :success,
-    allow_public_access_for_enabled_project_features: nil|
+RSpec.shared_examples 'enforcing job token policies' do |policies|
+  context 'when authenticating with a CI Job Token from another project' do
+    let_it_be(:job) { create(:ci_build, :running, user: user) }
+    let_it_be(:allowed_policies) { Array(policies) }
+    let_it_be(:default_permissions) { false }
 
-  shared_examples 'capturing job token policies' do
-    it 'captures the policies' do
-      expect(::Ci::JobToken::Authorization).to receive(:capture_job_token_policies)
-        .with(Array(policies)).at_least(:once).and_call_original
-
-      do_request
-    end
-  end
-
-  context 'when authenticating with a CI job token from another project' do
-    let(:source_project) { project.reload }
-    let(:job_user) { user }
-    let(:target_job) { create(:ci_build, :running, user: job_user) }
-    let(:allowed_policies) { Array(policies) }
-    let(:default_permissions) { false }
-    let(:skip_allowlist_creation) { false }
-    let(:job_token_policies_enabled) { true }
-
-    let!(:allowlist) do
+    before do
       create(:ci_job_token_project_scope_link,
-        source_project: source_project,
-        target_project: target_job.project,
+        source_project: project,
+        target_project: job.project,
         direction: :inbound,
         job_token_policies: allowed_policies,
         default_permissions: default_permissions
       )
-    end
-
-    before do
-      # Make all project features private
-      enable_project_features(source_project, nil)
-      # Enable fine-grained job token permissions
-      namespace_settings = source_project.root_ancestor.namespace_settings ||
-        source_project.root_ancestor.build_namespace_settings
-      namespace_settings.update!(job_token_policies_enabled:)
     end
 
     subject(:do_request) do
@@ -45,22 +21,7 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
       response
     end
 
-    it { is_expected.to have_gitlab_http_status(expected_success_status) }
-
-    context 'when the target project is not allowlisted and job token policies are disabled' do
-      # We only want to enforce job token permissions for endpoints which are enforced by allowlists.
-      # This test makes sure that endpoints for which we want to enable job token permissions
-      # are denied access when an allowlist entry is missing.
-      let(:allowlist) { nil }
-      let(:job_token_policies_enabled) { false }
-
-      it 'denies access' do
-        expect(do_request).to have_gitlab_http_status(:forbidden)
-          .or have_gitlab_http_status(:not_found)
-      end
-    end
-
-    it_behaves_like 'capturing job token policies'
+    it { is_expected.to have_gitlab_http_status(:success) }
 
     context 'when the policies are not allowed' do
       let(:allowed_policies) { [] }
@@ -71,7 +32,7 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
         do_request
 
         expected_message = '403 Forbidden - Insufficient permissions to access this resource ' \
-          "in project #{source_project.path}. "
+          "in project #{project.path}. "
 
         expected_message << if Array(policies).size == 1
                               "The following token permission is required: #{policies}."
@@ -83,66 +44,18 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
       end
 
       context 'when fine grained permissions are disabled' do
-        let(:default_permissions) { true }
+        let_it_be(:default_permissions) { true }
 
-        it { is_expected.to have_gitlab_http_status(expected_success_status) }
-
-        it_behaves_like 'capturing job token policies'
+        it { is_expected.to have_gitlab_http_status(:success) }
       end
 
-      context 'when job token policies are disabled' do
-        let(:job_token_policies_enabled) { false }
-
-        it { is_expected.to have_gitlab_http_status(expected_success_status) }
-
-        it_behaves_like 'capturing job token policies'
-      end
-    end
-
-    context 'when the source project is public and the target job user is not a member of the source project' do
-      let(:job_user) { create(:user) }
-
-      # Make sure the source_project is public.
-      before do
-        source_project.update!(visibility_level: ::Gitlab::VisibilityLevel::PUBLIC)
-      end
-
-      context 'when policies are not allowed, but the specified project features allow public access',
-        if: allow_public_access_for_enabled_project_features.present? do
-        let(:allowed_policies) { [] }
-
-        context 'when all project features are private' do
-          it { is_expected.to have_gitlab_http_status(:forbidden) }
-        end
-
-        context 'when the specified project features are public' do
-          before do
-            enable_project_features(source_project, allow_public_access_for_enabled_project_features)
-          end
-
-          it { is_expected.to have_gitlab_http_status(expected_success_status) }
-        end
-      end
-
-      context 'when policies are allowed and all project features are public',
-        unless: allow_public_access_for_enabled_project_features.present? do
+      context 'when the `enforce_job_token_policies` feature flag is disabled' do
         before do
-          enable_project_features(source_project, ::ProjectFeature::FEATURES)
+          stub_feature_flags(enforce_job_token_policies: false)
         end
 
-        it 'denies access' do
-          expect(do_request).to have_gitlab_http_status(:forbidden)
-            .or have_gitlab_http_status(:unauthorized)
-            .or have_gitlab_http_status(:bad_request)
-        end
+        it { is_expected.to have_gitlab_http_status(:success) }
       end
     end
-  end
-
-  def enable_project_features(project, project_features)
-    attrs = ::ProjectFeature::FEATURES.index_with(::ProjectFeature::PRIVATE)
-    attrs.merge!(Array(project_features).index_with(::ProjectFeature::ENABLED)) if project_features.present?
-    attrs.transform_keys! { |feature| "#{feature}_access_level" }
-    project.project_feature.update!(attrs)
   end
 end

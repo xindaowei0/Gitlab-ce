@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Understanding EXPLAIN plans
 ---
+
+# Understanding EXPLAIN plans
 
 PostgreSQL allows you to obtain query plans using the `EXPLAIN` command. This
 command can be invaluable when trying to determine how a query performs.
@@ -86,8 +87,8 @@ Execution time: 3428.596 ms
 ```
 
 For more information, refer to the official
-[`EXPLAIN` documentation](https://www.postgresql.org/docs/16/sql-explain.html)
-and [using `EXPLAIN` guide](https://www.postgresql.org/docs/16/using-explain.html).
+[`EXPLAIN` documentation](https://www.postgresql.org/docs/current/sql-explain.html)
+and [using `EXPLAIN` guide](https://www.postgresql.org/docs/current/using-explain.html).
 
 ## Nodes
 

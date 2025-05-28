@@ -4,11 +4,11 @@
   = f.gitlab_ui_checkbox_component :lfs_enabled, checkbox_options: { checked: @group.lfs_enabled? } do |c|
     - c.with_label do
       = _('Projects in this group can use Git LFS')
-      = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/_index.md'), class: 'gl-ml-2'
+      = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/index.md'), class: 'gl-ml-2'
     - c.with_help_text do
       = _('This setting can be overridden in each project.')
 .form-group.gl-form-group{ role: 'group' }
-  = f.label s_('ProjectCreationLevel|Minimum role required to create projects'), class: 'gl-block col-form-label'
+  = f.label s_('ProjectCreationLevel|Roles allowed to create projects'), class: 'gl-block col-form-label'
   = f.select :project_creation_level, options_for_select(::Gitlab::Access.project_creation_options, @group.project_creation_level), {}, class: 'gl-form-select custom-select'
 
 .form-group.gl-form-group{ role: 'group' }
@@ -30,9 +30,6 @@
     = _("Time (in hours) that users are allowed to skip forced configuration of two-factor authentication.")
 
 - if @group.namespace_settings.present?
-  - if @group.licensed_feature_available?(:security_orchestration_policies) && @group.root?
-    = render_if_exists 'groups/admin_security_policies', form: f
-
   .form-group.gl-form-group
     %legend.col-form-label.col-form-label
       = s_('Runners|Runner Registration')

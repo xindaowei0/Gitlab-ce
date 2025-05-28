@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions, :aggregate_failures, feature_category: :system_access do
+RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, feature_category: :system_access do
   include TermsHelper
   include UserLoginHelper
   include SessionHelpers
@@ -467,27 +467,6 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
       def sign_in_using_saml!
         gitlab_sign_in_via('saml', user, 'my-uid', mock_saml_response)
       end
-    end
-  end
-
-  describe 'with auto_sign_in_with_provider enabled' do
-    before do
-      stub_omniauth_saml_config(
-        enabled: true,
-        auto_sign_in_with_provider: 'saml',
-        allow_single_sign_on: ['saml']
-      )
-
-      allow_next_instance_of(ActionDispatch::Routing::RoutesProxy) do |instance|
-        allow(instance).to receive(:user_saml_omniauth_authorize_path)
-          .and_return('/api/graphql?my_fake_idp') # A dummy page where we can do a POST request
-      end
-    end
-
-    it 'redirects to the identity provider', :js do
-      visit new_user_session_path
-
-      expect(page.current_url).to end_with('/api/graphql?my_fake_idp')
     end
   end
 

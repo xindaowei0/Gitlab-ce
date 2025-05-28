@@ -15,8 +15,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
   specify { expect(described_class.interfaces).to include(Types::TodoableInterface) }
 
-  specify { expect(described_class.interfaces).to include(::Types::Projects::ProjectInterface) }
-
   it 'has the expected fields' do
     expected_fields = %w[
       user_permissions id full_path path name_with_namespace
@@ -43,14 +41,11 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       cluster_agent cluster_agents agent_configurations ci_access_authorized_agents user_access_authorized_agents
       ci_template timelogs merge_commit_template squash_commit_template work_item_types
       recent_issue_boards ci_config_path_or_default packages_cleanup_policy ci_variables
-      timelog_categories fork_targets forked_from branch_rules ci_config_variables pipeline_schedules languages
+      timelog_categories fork_targets branch_rules ci_config_variables pipeline_schedules languages
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
       protectable_branches available_deploy_keys explore_catalog_path
-      container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
-      ci_pipeline_creation_inputs marked_for_deletion_on is_adjourned_deletion_enabled permanent_deletion_date
-      merge_request_title_regex
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -75,10 +70,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     end
 
     subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    before do
-      ::Current.organization = user.namespace.organization
-    end
 
     it 'returns valid projects count' do
       create(:project, namespace: user.namespace)
@@ -307,12 +298,10 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       let_it_be(:project) { create(:project_empty_repo) }
 
       it 'raises an error' do
-        expect(subject['errors'][0]['message']).to eq(
-          'You must <a target="_blank" rel="noopener noreferrer" ' \
-            'href="http://localhost/help/user/project/repository/_index.md#' \
-            'add-files-to-a-repository">add at least one file to the ' \
-            'repository</a> before using Security features.'
-        )
+        expect(subject['errors'][0]['message']).to eq('You must <a target="_blank" rel="noopener noreferrer" ' \
+                                                      'href="http://localhost/help/user/project/repository/index.md#' \
+                                                      'add-files-to-a-repository">add at least one file to the ' \
+                                                      'repository</a> before using Security features.')
       end
     end
   end
@@ -545,7 +534,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['pipelineAnalytics'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::AnalyticsType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Ci::PipelineAnalyticsResolver) }
+    it { is_expected.to have_graphql_resolver(Resolvers::Ci::ProjectPipelineAnalyticsResolver) }
   end
 
   describe 'jobs field' do
@@ -902,9 +891,8 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       end
 
       it 'is present and correct' do
-        expect(branch_rules_data.count).to eq(2)
-        expect(branch_rules_data.first['name']).to eq('All branches')
-        expect(branch_rules_data.last['name']).to eq(name)
+        expect(branch_rules_data.count).to eq(1)
+        expect(branch_rules_data.first['name']).to eq(name)
       end
     end
 
@@ -1394,275 +1382,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
       it 'returns correct path for explore_catalog_path' do
         expect(explore_catalog_path).to eq("/explore/catalog/#{project.path_with_namespace}")
-      end
-    end
-  end
-
-  describe 'pages_force_https' do
-    let_it_be(:current_user) { create(:user) }
-    let_it_be(:project) { create(:project, :repository) }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            pagesForceHttps
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
-
-    subject(:result) { response.dig('data', 'project', 'pagesForceHttps') }
-
-    before do
-      project.add_maintainer(current_user)
-    end
-
-    context 'when the redirect from unsecured connections to HTTPS is disabled' do
-      it 'returns "false"' do
-        expect(result).to be false
-      end
-    end
-
-    context 'when the redirect from unsecured connections to HTTPS is enabled' do
-      it 'returns "true"' do
-        allow(Gitlab.config.pages).to receive(:external_https).and_return(true)
-
-        expect(result).to be true
-      end
-    end
-  end
-
-  describe 'pages_use_unique_domain' do
-    let_it_be(:current_user) { create(:user) }
-    let(:project) { create(:project, :repository, project_setting: project_settings) }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            pagesUseUniqueDomain
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
-
-    subject(:result) { response.dig('data', 'project', 'pagesUseUniqueDomain') }
-
-    before do
-      project.add_maintainer(current_user)
-    end
-
-    context 'when the project pages site uses a unique subdomain' do
-      let(:project_settings) do
-        create(:project_setting, pages_unique_domain_enabled: true, pages_unique_domain: "test-unique-domain")
-      end
-
-      it 'returns "true"' do
-        expect(result).to be true
-      end
-    end
-
-    context 'when the project pages site does not use a unique subdomain' do
-      let(:project_settings) { create(:project_setting, pages_unique_domain_enabled: false) }
-
-      it 'returns "false"' do
-        expect(result).to be false
-      end
-    end
-  end
-
-  describe 'project adjourned deletion fields', time_travel_to: '2025-06-01', feature_category: :groups_and_projects do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:project) { create(:project) }
-    let_it_be(:marked_for_deletion_at) { Time.new(2025, 5, 25) }
-    let_it_be(:pending_delete_project) { create(:project, marked_for_deletion_at: marked_for_deletion_at) }
-
-    let(:project_full_path) { pending_delete_project.full_path }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project_full_path}") {
-            markedForDeletionOn
-            isAdjournedDeletionEnabled
-            permanentDeletionDate
-          }
-        }
-      )
-    end
-
-    before do
-      pending_delete_project.add_developer(user)
-      project.add_developer(user)
-    end
-
-    subject(:project_data) do
-      result = GitlabSchema.execute(query, context: { current_user: user }).as_json
-      {
-        marked_for_deletion_on: result.dig('data', 'project', 'markedForDeletionOn'),
-        is_adjourned_deletion_enabled: result.dig('data', 'project', 'isAdjournedDeletionEnabled'),
-        permanent_deletion_date: result.dig('data', 'project', 'permanentDeletionDate')
-      }
-    end
-
-    context 'with adjourned deletion disabled' do
-      before do
-        allow_next_found_instance_of(Project) do |project|
-          allow(project).to receive_messages(adjourned_deletion?: false, adjourned_deletion_configured?: false)
-        end
-      end
-
-      it 'marked_for_deletion_on returns nil' do
-        expect(project_data[:marked_for_deletion_on]).to be_nil
-      end
-
-      it 'is_adjourned_deletion_enabled returns false' do
-        expect(project_data[:is_adjourned_deletion_enabled]).to be false
-      end
-
-      it 'permanent_deletion_date returns nil' do
-        expect(project_data[:permanent_deletion_date]).to be_nil
-      end
-    end
-
-    context 'with adjourned deletion enabled' do
-      before do
-        allow_next_found_instance_of(Project) do |project|
-          allow(project).to receive_messages(adjourned_deletion?: true, adjourned_deletion_configured?: true)
-        end
-      end
-
-      it 'marked_for_deletion_on returns correct date' do
-        marked_for_deletion_on_time = Time.zone.parse(project_data[:marked_for_deletion_on])
-
-        expect(marked_for_deletion_on_time).to eq(pending_delete_project.marked_for_deletion_at.iso8601)
-      end
-
-      it 'is_adjourned_deletion_enabled returns true' do
-        expect(project_data[:is_adjourned_deletion_enabled]).to be true
-      end
-
-      context 'when project is scheduled for deletion' do
-        it 'returns date project will be permanently deleted for permanent_deletion_date' do
-          expect(project_data[:permanent_deletion_date])
-            .to eq(
-              ::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(marked_for_deletion_at).strftime('%F')
-            )
-        end
-      end
-
-      context 'when project is not scheduled for deletion' do
-        let(:project_full_path) { project.full_path }
-
-        it 'returns theoretical date project will be permanently deleted for permanent_deletion_date' do
-          expect(project_data[:permanent_deletion_date])
-            .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F'))
-        end
-      end
-    end
-
-    context 'with adjourned deletion enabled globally' do
-      before do
-        allow_next_found_instance_of(Project) do |project|
-          allow(project).to receive_messages(adjourned_deletion?: false, adjourned_deletion_configured?: true)
-        end
-      end
-
-      it 'permanent_deletion_date returns correct date' do
-        expect(project_data[:permanent_deletion_date])
-          .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(marked_for_deletion_at).strftime('%F'))
-      end
-    end
-  end
-
-  describe 'container_protection_tag_rules' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:user) { create(:user) }
-
-    before_all do
-      create(:container_registry_protection_tag_rule, :immutable,
-        project: project,
-        tag_name_pattern: 'immutable-1'
-      )
-
-      create(:container_registry_protection_tag_rule,
-        project: project,
-        minimum_access_level_for_push: Gitlab::Access::MAINTAINER,
-        minimum_access_level_for_delete: Gitlab::Access::OWNER,
-        tag_name_pattern: 'mutable'
-      )
-
-      create(:container_registry_protection_tag_rule, :immutable,
-        project: project,
-        tag_name_pattern: 'immutable-2'
-      )
-    end
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            containerProtectionTagRules {
-              nodes {
-                id
-                tagNamePattern
-                minimumAccessLevelForPush
-                minimumAccessLevelForDelete
-              }
-            }
-          }
-        }
-      )
-    end
-
-    subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    before do
-      project.add_maintainer(user)
-    end
-
-    it 'returns tag rules with mutable ones first' do
-      result_nodes = subject.dig('data', 'project', 'containerProtectionTagRules', 'nodes')
-
-      expect(result_nodes.size).to eq(3)
-
-      expect(result_nodes[0]).to include(
-        'tagNamePattern' => 'mutable',
-        'minimumAccessLevelForPush' => 'MAINTAINER',
-        'minimumAccessLevelForDelete' => 'OWNER'
-      )
-
-      expect(result_nodes[1]).to include(
-        'tagNamePattern' => 'immutable-1',
-        'minimumAccessLevelForPush' => nil,
-        'minimumAccessLevelForDelete' => nil
-      )
-
-      expect(result_nodes[2]).to include(
-        'tagNamePattern' => 'immutable-2',
-        'minimumAccessLevelForPush' => nil,
-        'minimumAccessLevelForDelete' => nil
-      )
-    end
-
-    context 'when the feature container_registry_immutable_tags is disabled' do
-      before do
-        stub_feature_flags(container_registry_immutable_tags: false)
-      end
-
-      it 'only returns mutable tag rules' do
-        result_nodes = subject.dig('data', 'project', 'containerProtectionTagRules', 'nodes')
-
-        expect(result_nodes.size).to eq(1)
-
-        expect(result_nodes[0]).to include(
-          'tagNamePattern' => 'mutable',
-          'minimumAccessLevelForPush' => 'MAINTAINER',
-          'minimumAccessLevelForDelete' => 'OWNER'
-        )
       end
     end
   end

@@ -5,7 +5,6 @@ query getJobs(
   $after: String
   $before: String
   $statuses: [CiJobStatus!]
-  $sources: [CiJobSource!]
   $name: String
 ) {
   project(fullPath: $fullPath) {
@@ -16,7 +15,6 @@ query getJobs(
       after: $after
       before: $before
       statuses: $statuses
-      sources: $sources
       name: $name
     ) {
       pageInfo {
@@ -27,7 +25,7 @@ query getJobs(
       }
       nodes {
         artifacts {
-          # eslint-disable-next-line @graphql-eslint/require-selections
+          # eslint-disable-next-line @graphql-eslint/require-id-when-available
           nodes {
             downloadPath
             fileType

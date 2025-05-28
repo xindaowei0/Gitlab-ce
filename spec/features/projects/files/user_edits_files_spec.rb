@@ -6,7 +6,6 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
   include Features::SourceEditorSpecHelpers
   include ProjectForksHelper
   include Features::BlobSpecHelpers
-  include Features::WebIdeSpecHelpers
   include TreeHelper
 
   let_it_be(:json_text) { '{"name":"Best package ever!"}' }
@@ -18,13 +17,8 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
   let(:project_tree_path_root_ref) { project_tree_path(project, project.repository.root_ref) }
   let(:project2_tree_path_root_ref) { project_tree_path(project2, project2.repository.root_ref) }
 
-  let_it_be(:lf_text) { 'Line 1\nLine 2\nLine 3\n' }
-  let_it_be(:crlf_text) { 'Line 1\r\nLine 2\r\nLine 3\r\n"' }
-  let_it_be(:project_with_lf) { create(:project, :custom_repo, name: 'Project with lf', files: { 'lf_file.txt' => lf_text }) }
-  let_it_be(:project_with_crlf) { create(:project, :custom_repo, name: 'Project with crlf', files: { 'crlf_file.txt' => crlf_text }) }
-
   before do
-    stub_feature_flags(blob_overflow_menu: false)
+    stub_feature_flags(vscode_web_ide: false)
 
     sign_in(user)
   end
@@ -87,19 +81,14 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
+      fill_in(:commit_message, with: 'New commit message', visible: true)
       click_button('Commit changes')
-
-      within_testid('commit-change-modal') do
-        fill_in(:commit_message, with: 'New commit message', visible: true)
-        click_button('Commit changes')
-      end
 
       expect(page).to have_current_path(project_blob_path(project, 'master/.gitignore'), ignore_query: true)
 
       wait_for_requests
 
       expect(page).to have_content('*.rbca')
-      expect(page).to have_content('New commit message')
     end
 
     it 'displays a flash message with a link when an edited file was committed' do
@@ -108,12 +97,8 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
+      fill_in(:commit_message, with: 'New commit message', visible: true)
       click_button('Commit changes')
-
-      within_testid('commit-change-modal') do
-        fill_in(:commit_message, with: 'New commit message', visible: true)
-        click_button('Commit changes')
-      end
 
       expect(page).to have_current_path(project_blob_path(project, 'master/.gitignore'), ignore_query: true)
 
@@ -132,14 +117,10 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
+      fill_in(:commit_message, with: 'New commit message', visible: true)
+      fill_in(:branch_name, with: 'new_branch_name', visible: true)
       click_button('Commit changes')
 
-      within_testid('commit-change-modal') do
-        fill_in(:commit_message, with: 'New commit message', visible: true)
-        choose(option: true)
-        fill_in(:branch_name, with: 'new_branch_name', visible: true)
-        click_button('Commit changes')
-      end
       expect(page).to have_current_path(project_new_merge_request_path(project), ignore_query: true)
 
       click_link('Changes')
@@ -203,17 +184,16 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
 
     it 'opens the Web IDE in a forked project', :sidekiq_might_not_need_inline do
       click_link('.gitignore')
-      click_button 'Edit'
-      click_link_or_button 'Web IDE'
+      edit_in_web_ide
 
       expect_fork_prompt
 
       click_link_or_button('Fork')
 
-      within_web_ide do
-        expect(page).to have_text(project2.path.upcase)
-        expect(page).to have_text('.gitignore')
-      end
+      expect_fork_status
+
+      expect(page).to have_css('.ide-sidebar-project-title', text: "#{project2.name} #{user.namespace.full_path}/#{project2.path}")
+      expect(page).to have_css('.ide .multi-file-tab', text: '.gitignore')
     end
 
     it 'commits an edited file in a forked project', :sidekiq_might_not_need_inline do
@@ -226,12 +206,8 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
+      fill_in(:commit_message, with: 'New commit message', visible: true)
       click_button('Commit changes')
-
-      within_testid('commit-change-modal') do
-        fill_in(:commit_message, with: 'New commit message', visible: true)
-        click_button('Commit changes')
-      end
 
       fork = user.fork_of(project2.reload)
 
@@ -257,12 +233,8 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
         expect(page).not_to have_link('Fork')
 
         editor_set_value('*.rbca')
+        fill_in(:commit_message, with: 'Another commit', visible: true)
         click_button('Commit changes')
-
-        within_testid('commit-change-modal') do
-          fill_in(:commit_message, with: 'Another commit', visible: true)
-          click_button('Commit changes')
-        end
 
         fork = user.fork_of(project2)
 
@@ -290,49 +262,6 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       visit(project_edit_blob_path(project_with_json, tree_join(project_with_json.default_branch, 'package.json')))
       wait_for_requests
       expect(find('.monaco-editor')).to have_content(json_text)
-    end
-  end
-
-  context 'for line endings', :js do
-    before_all do
-      project_with_lf.add_maintainer(user)
-      project_with_crlf.add_maintainer(user)
-    end
-
-    it 'does not mutate LF line endings' do
-      visit(project_edit_blob_path(project_with_lf, tree_join(project_with_lf.default_branch, 'lf_file.txt')))
-      wait_for_requests
-
-      find('.file-editor', match: :first)
-
-      click_button('Commit changes')
-
-      within_testid('commit-change-modal') do
-        fill_in(:commit_message, with: 'New commit message', visible: true)
-        choose(option: true)
-        fill_in(:branch_name, with: 'new_branch_name', visible: true)
-        click_button('Commit changes')
-      end
-
-      expect(page).to have_content('Changes 0')
-    end
-
-    it 'does not mutate CRLF line endings' do
-      visit(project_edit_blob_path(project_with_crlf, tree_join(project_with_crlf.default_branch, 'crlf_file.txt')))
-      wait_for_requests
-
-      find('.file-editor', match: :first)
-
-      click_button('Commit changes')
-
-      within_testid('commit-change-modal') do
-        fill_in(:commit_message, with: 'New commit message', visible: true)
-        choose(option: true)
-        fill_in(:branch_name, with: 'new_branch_name', visible: true)
-        click_button('Commit changes')
-      end
-
-      expect(page).to have_content('Changes 0')
     end
   end
 end

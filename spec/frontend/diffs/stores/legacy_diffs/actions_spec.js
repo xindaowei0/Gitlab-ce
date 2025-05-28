@@ -40,7 +40,7 @@ import { handleLocationHash, historyPushState, scrollToElement } from '~/lib/uti
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { globalAccessorPlugin } from '~/pinia/plugins';
+import { globalAccessorPlugin } from '~/pinia';
 import { diffMetadata } from '../../mock_data/diff_metadata';
 
 jest.mock('~/alert');
@@ -1333,18 +1333,6 @@ describe('legacyDiffs actions', () => {
     });
   });
 
-  describe('setTreeOpen', () => {
-    it('commits SET_FOLDER_OPEN', () => {
-      return testAction(
-        store.setTreeOpen,
-        { path: 'path', opened: true },
-        { treeEntries: { path: {} } },
-        [{ type: store[types.SET_FOLDER_OPEN], payload: { path: 'path', opened: true } }],
-        [],
-      );
-    });
-  });
-
   describe('goToFile', () => {
     const file = { path: 'path' };
     const fileHash = 'test';
@@ -1423,7 +1411,7 @@ describe('legacyDiffs actions', () => {
 
   describe('scrollToFile', () => {
     beforeEach(() => {
-      store.virtualScrollerDisabled = true;
+      getters = { isVirtualScrollingEnabled: false };
     });
 
     it('updates location hash', () => {
@@ -1454,6 +1442,34 @@ describe('legacyDiffs actions', () => {
       store.scrollToFile({ path: 'path' });
 
       expect(store[types.SET_CURRENT_DIFF_FILE]).toHaveBeenCalledWith('test');
+    });
+  });
+
+  describe('setShowTreeList', () => {
+    it('commits toggle', () => {
+      return testAction(
+        store.setShowTreeList,
+        { showTreeList: true },
+        {},
+        [{ type: store[types.SET_SHOW_TREE_LIST], payload: true }],
+        [],
+      );
+    });
+
+    it('updates localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      store.setShowTreeList({ showTreeList: true });
+
+      expect(localStorage.setItem).toHaveBeenCalledWith('mr_tree_show', true);
+    });
+
+    it('does not update localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      store.setShowTreeList({ showTreeList: true, saving: false });
+
+      expect(localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 

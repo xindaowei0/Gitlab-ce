@@ -2,15 +2,13 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Job logs
 ---
 
-{{< details >}}
+# Job logs
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Job logs are sent by a runner while it's processing a job. You can see
 logs in places like job pages, pipelines, and email notifications.
@@ -33,18 +31,15 @@ The `ROOT_PATH` varies per environment:
 
 ## Changing the job logs local location
 
-{{< alert type="note" >}}
-
+NOTE:
 For Docker installations, you can change the path where your data is mounted.
 For the Helm chart, use object storage.
 
-{{< /alert >}}
-
 To change the location where the job logs are stored:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Optional. If you have existing job logs, pause continuous integration data
    processing by temporarily stopping Sidekiq:
@@ -86,9 +81,7 @@ To change the location where the job logs are stored:
    sudo rm -rf /var/opt/gitlab/gitlab-ci/builds
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Optional. If you have existing job logs, pause continuous integration data
    processing by temporarily stopping Sidekiq:
@@ -144,9 +137,7 @@ To change the location where the job logs are stored:
    sudo rm -rf /home/git/gitlab/builds
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Uploading logs to object storage
 
@@ -160,14 +151,14 @@ See "Phase 3: uploading" in [Data flow](#data-flow) to learn about the process.
 
 The job log file size limit in GitLab is 100 megabytes by default.
 Any job that exceeds the limit is marked as failed, and dropped by the runner.
-For more details, see [Maximum file size for job logs](../instance_limits.md#maximum-file-size-for-job-logs).
+For more details, see [Maximum file size for job logs](../../administration/instance_limits.md#maximum-file-size-for-job-logs).
 
 ## Prevent local disk usage
 
 If you want to avoid any local disk usage for job logs,
 you can do so using one of the following options:
 
-- Turn on [incremental logging](#configure-incremental-logging).
+- Enable the [incremental logging](#incremental-logging-architecture) feature.
 - Set the [job logs location](#changing-the-job-logs-local-location)
   to an NFS drive.
 
@@ -183,30 +174,22 @@ see [Delete job logs](../../user/storage_management_automation.md#delete-job-log
 Alternatively, you can delete job logs with shell commands. For example, to delete all job logs older than 60 days, run the following
 command from a shell in your GitLab instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 For the Helm chart, use the storage management tools provided with your object
 storage.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The following command permanently deletes the log files and is irreversible.
 
-{{< /alert >}}
+::Tabs
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 find /var/opt/gitlab/gitlab-rails/shared/artifacts -name "job.log" -mtime +60 -delete
 ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 Assuming you mounted `/var/opt/gitlab` to `/srv/gitlab`:
 
@@ -214,17 +197,13 @@ Assuming you mounted `/var/opt/gitlab` to `/srv/gitlab`:
 find /srv/gitlab/gitlab-rails/shared/artifacts -name "job.log" -mtime +60 -delete
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 find /home/git/gitlab/shared/artifacts -name "job.log" -mtime +60 -delete
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 After the logs are deleted, you can find any broken file references by running
 the Rake task that checks the
@@ -232,39 +211,79 @@ the Rake task that checks the
 For more information, see how to
 [delete references to missing artifacts](../raketasks/check.md#delete-references-to-missing-artifacts).
 
-## Incremental logging
+## Incremental logging architecture
 
-Incremental logging changes how job logs are processed and stored, improving performance in scaled-out deployments.
+> - To use in GitLab self-managed instances, ask a GitLab administrator to [enable it](#enable-or-disable-incremental-logging).
 
-By default, job logs are sent from GitLab Runner in chunks and cached temporarily on disk. After the job completes, a background job archives the log to the artifacts directory or to object storage if configured.
+By default, job logs are sent from the GitLab Runner in chunks and cached
+temporarily on disk. After the job completes, a background job archives the job
+log. The log is moved to the artifacts directory by default, or to object
+storage if configured.
 
-With incremental logging, logs are stored in Redis and a persistent store instead of file storage. This approach:
+In a [scaled-out architecture](../reference_architectures/index.md) with Rails and
+Sidekiq running on more than one server, these two locations on the file system
+have to be shared using NFS, which is not recommended. Instead:
 
-- Prevents local disk usage for job logs.
-- Eliminates the need for NFS sharing between Rails and Sidekiq servers.
-- Improves performance in multi-node installations.
+1. Configure [object storage](job_artifacts.md#using-object-storage) for storing archived job logs.
+1. [Enable the incremental logging feature](#enable-or-disable-incremental-logging), which uses Redis instead of disk space for temporary caching of job logs.
 
-The incremental logging process uses Redis as temporary storage and follows this flow:
+### Enable or disable incremental logging
 
-1. The runner picks a job from GitLab.
-1. The runner sends a piece of log to GitLab.
-1. GitLab appends the data to Redis in the `Gitlab::Redis::TraceChunks` namespace.
-1. After the data in Redis reaches 128 KB, the data is flushed to a persistent store.
-1. The previous steps repeat until the job is finished.
+Before you enable the feature flag:
+
+- See [known issues](#known-issues).
+- [Enable object storage](job_artifacts.md#using-object-storage).
+
+To enable incremental logging:
+
+1. Open a [Rails console](../operations/rails_console.md#starting-a-rails-console-session).
+1. Enable the feature flag:
+
+   ```ruby
+   Feature.enable(:ci_enable_live_trace)
+   ```
+
+   Running jobs' logs continue to be written to disk, but new jobs use
+   incremental logging.
+
+To disable incremental logging:
+
+1. Open a [Rails console](../operations/rails_console.md#starting-a-rails-console-session).
+1. Disable the feature flag:
+
+   ```ruby
+   Feature.disable(:ci_enable_live_trace)
+   ```
+
+   Running jobs continue to use incremental logging, but new jobs write to the disk.
+
+### Technical details
+
+The data flow is the same as described in the [data flow section](#data-flow)
+with one change: _the stored path of the first two phases is different_. This incremental
+log architecture stores chunks of logs in Redis and a persistent store (object storage or database) instead of
+file storage. Redis is used as first-class storage, and it stores up-to 128 KB
+of data. After the full chunk is sent, it is flushed to a persistent store, either object storage (temporary directory) or database.
+After a while, the data in Redis and a persistent store is archived to [object storage](#uploading-logs-to-object-storage).
+
+The data are stored in the following Redis namespace: `Gitlab::Redis::TraceChunks`.
+
+Here is the detailed data flow:
+
+1. The runner picks a job from GitLab
+1. The runner sends a piece of log to GitLab
+1. GitLab appends the data to Redis
+1. After the data in Redis reaches 128 KB, the data is flushed to a persistent store (object storage or the database).
+1. The above steps are repeated until the job is finished.
 1. After the job is finished, GitLab schedules a Sidekiq worker to archive the log.
-1. The Sidekiq worker archives the log to object storage and cleans up temporary data.
+1. The Sidekiq worker archives the log to object storage and cleans up the log
+   in Redis and a persistent store (object storage or the database).
 
-Redis Cluster is not supported with incremental logging.
-For more information, see [issue 224171](https://gitlab.com/gitlab-org/gitlab/-/issues/224171).
+### Known issues
 
-### Configure incremental logging
+- [Redis Cluster is not supported](https://gitlab.com/gitlab-org/gitlab/-/issues/224171).
+- You must configure [object storage for CI/CD artifacts, logs, and builds](job_artifacts.md#using-object-storage)
+  before you enable the feature flag. After the flag is enabled, files cannot be written
+  to disk, and there is no protection against misconfiguration.
 
-Before you turn on incremental logging, you must [configure object storage](job_artifacts.md#using-object-storage) for CI/CD artifacts, logs, and builds. After incremental logging is turned on, files cannot be written to disk, and there is no protection against misconfiguration.
-
-When you turn on incremental logging, running jobs' logs continue to be written to disk, but new jobs use incremental logging.
-
-When you turn off incremental logging, running jobs continue to use incremental logging, but new jobs write to the disk.
-
-To configure incremental logging:
-
-- Use the setting in the [Admin area](../settings/continuous_integration.md#access-job-log-settings) or the [Settings API](../../api/settings.md).
+For more information, see [epic 3791](https://gitlab.com/groups/gitlab-org/-/epics/3791).

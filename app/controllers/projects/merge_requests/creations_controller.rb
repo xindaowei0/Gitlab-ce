@@ -5,7 +5,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   include DiffHelper
   include RendersCommits
   include ProductAnalyticsTracking
-  include RapidDiffs::Resource
 
   skip_before_action :merge_request
   before_action :authorize_create_merge_request_from!
@@ -29,12 +28,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
   def new
     define_new_vars
-    return unless rapid_diffs?
-
-    # load 'rapid_diffs' javascript entrypoint instead of 'new'
-    @js_action_name = 'rapid_diffs'
-    define_rapid_diffs_vars
-    render action: :rapid_diffs
   end
 
   def create
@@ -112,10 +105,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     render json: ProjectSerializer.new.represent(get_target_projects)
   end
 
-  def diffs_resource(options = {})
-    @merge_request&.compare&.diffs(options)
-  end
-
   private
 
   def get_target_projects
@@ -124,17 +113,25 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
       .execute(include_routes: false, include_fork_networks: true, search: params[:search]).limit(20)
   end
 
+  def build_merge_request
+    params[:merge_request] ||= ActionController::Parameters.new(source_project: @project)
+    new_params = merge_request_params.merge(diff_options: diff_options)
+
+    # Gitaly N+1 issue: https://gitlab.com/gitlab-org/gitlab-foss/issues/58096
+    Gitlab::GitalyClient.allow_n_plus_1_calls do
+      @merge_request = ::MergeRequests::BuildService
+        .new(project: project, current_user: current_user, params: new_params)
+        .execute
+    end
+  end
+
   def define_new_vars
     @noteable = @merge_request
     @target_project = @merge_request.target_project
     @source_project = @merge_request.source_project
 
-    recent_commits = @merge_request.recent_commits(
-      load_from_gitaly: Feature.enabled?(:commits_from_gitaly, @target_project)
-    ).with_latest_pipeline(@merge_request.source_branch)
-
     @commits = set_commits_for_rendering(
-      recent_commits,
+      @merge_request.recent_commits.with_latest_pipeline(@merge_request.source_branch),
       commits_count: @merge_request.commits_count
     )
 
@@ -147,21 +144,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     @labels = LabelsFinder.new(current_user, project_id: @project.id).execute
 
     set_pipeline_variables
-  end
-
-  def rapid_diffs?
-    params[:rapid_diffs_disabled] != 'true' &&
-      ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_mr_creation, current_user, type: :wip)
-  end
-
-  def define_rapid_diffs_vars
-    merge_request = { source_branch: @merge_request.source_branch, target_branch: @merge_request.target_branch }
-    @show_whitespace_default = current_user.nil? || current_user.show_whitespace_in_diffs
-    @stream_url = project_new_merge_request_diffs_stream_path(@project, merge_request: merge_request)
-    @reload_stream_url = project_new_merge_request_diffs_stream_path(@project, merge_request: merge_request)
-    @diff_files_endpoint = project_new_merge_request_diff_files_metadata_path(@project, merge_request: merge_request)
-    @diffs_stats_endpoint = project_new_merge_request_diffs_stats_path(@project, merge_request: merge_request)
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

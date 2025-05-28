@@ -101,7 +101,6 @@
       top: 1px;
       height: 18px;
       opacity: 85%;
-      min-height: 18px;
     }
   }
 
@@ -141,7 +140,7 @@
   }
 
   .discard-changes-alert {
-    @apply gl-bg-subtle;
+    background-color: var(--gray-10, $gray-10);
     text-align: right;
     padding: $gl-padding-top $gl-padding;
     color: var(--gl-text-color-default);

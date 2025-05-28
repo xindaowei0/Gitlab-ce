@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting job artifacts
 ---
 
-{{< details >}}
+# Troubleshooting job artifacts
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When working with [job artifacts](job_artifacts.md), you might encounter the following issues.
 
@@ -22,9 +20,9 @@ or `needs` do not fetch artifacts from all jobs by default.
 If you use these keywords, artifacts are fetched from only a subset of jobs. Review
 the keyword reference for information on how to fetch artifacts with these keywords:
 
-- [`dependencies`](../yaml/_index.md#dependencies)
-- [`needs`](../yaml/_index.md#needs)
-- [`needs:artifacts`](../yaml/_index.md#needsartifacts)
+- [`dependencies`](../yaml/index.md#dependencies)
+- [`needs`](../yaml/index.md#needs)
+- [`needs:artifacts`](../yaml/index.md#needsartifacts)
 
 ## Job artifacts use too much disk space
 
@@ -38,17 +36,13 @@ the path to the file is incorrect, or the file was not created. You can check th
 log for other errors or warnings that specify the filename and why it wasn't
 generated.
 
-For more detailed job logs, you can [enable CI/CD debug logging](../variables/variables_troubleshooting.md#enable-debug-logging)
+For more detailed job logs, you can [enable CI/CD debug logging](../variables/index.md#enable-debug-logging)
 and try the job again. This logging might provide more information about why the file
 wasn't created.
 
 ## Error message `Missing /usr/bin/gitlab-runner-helper. Uploading artifacts is disabled.`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/3068) in GitLab 15.2, GitLab Runner uses `RUNNER_DEBUG` instead of `DEBUG`, fixing this issue.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/3068) in GitLab 15.2, GitLab Runner uses `RUNNER_DEBUG` instead of `DEBUG`, fixing this issue.
 
 In GitLab 15.1 and earlier, setting a CI/CD variable named `DEBUG` can cause artifact uploads to fail.
 
@@ -111,13 +105,16 @@ it expects. This error is returned when:
 
 - The job's dependencies are not found. By default, jobs in later stages fetch artifacts
   from jobs in all earlier stages, so the earlier jobs are all considered dependent.
-  If the job uses the [`dependencies`](../yaml/_index.md#dependencies) keyword, only
+  If the job uses the [`dependencies`](../yaml/index.md#dependencies) keyword, only
   the listed jobs are dependent.
-- The artifacts are already expired. You can set a longer expiry with [`artifacts:expire_in`](../yaml/_index.md#artifactsexpire_in).
+- The artifacts are already expired. You can set a longer expiry with [`artifacts:expire_in`](../yaml/index.md#artifactsexpire_in).
 - The job cannot access the relevant resources due to insufficient permissions.
 
-See these additional troubleshooting steps if the job uses the [`needs:artifacts`](../yaml/_index.md#needsartifacts):
+See these additional troubleshooting steps if the job uses the [`needs:artifacts`](../yaml/index.md#needsartifacts):
 keyword with:
+
+- [`needs:project`](#for-a-job-configured-with-needsproject)
+- [`needs:pipeline:job`](#for-a-job-configured-with-needspipelinejob)
 
 - [`needs:project`](#for-a-job-configured-with-needsproject)
 - [`needs:pipeline:job`](#for-a-job-configured-with-needspipelinejob)
@@ -125,7 +122,7 @@ keyword with:
 ### For a job configured with `needs:project`
 
 The `could not retrieve the needed artifacts.` error can happen for a job using
-[`needs:project`](../yaml/_index.md#needsproject) with a configuration similar to:
+[`needs:project`](../yaml/index.md#needsproject) with a configuration similar to:
 
 ```yaml
 rspec:
@@ -143,12 +140,10 @@ To troubleshoot this error, verify that:
 - The `project`, `job`, and `ref` combination exists and results in the desired dependency.
 - Any variables in use evaluate to the correct values.
 
-If you use the `CI_JOB_TOKEN`, add the token to the project's [allowlist](ci_job_token.md#control-job-token-access-to-your-project) to pull artifacts from a different project.
-
 ### For a job configured with `needs:pipeline:job`
 
 The `could not retrieve the needed artifacts.` error can happen for a job using
-[`needs:pipeline:job`](../yaml/_index.md#needspipelinejob) with a configuration similar to:
+[`needs:pipeline:job`](../yaml/index.md#needspipelinejob) with a configuration similar to:
 
 ```yaml
 rspec:
@@ -176,13 +171,13 @@ To toggle feature flags, you must be an administrator.
 
 On GitLab SaaS:
 
-- Run the following [ChatOps](../chatops/_index.md) command:
+- Run the following [ChatOps](../chatops/index.md) command:
 
   ```ruby
   /chatops run feature set ci_unlock_pipelines_extra_low true
   ```
 
-On GitLab Self-Managed:
+On GitLab self-managed:
 
 - [Enable the feature flag](../../administration/feature_flags.md) named `ci_unlock_pipelines_extra_low`.
 

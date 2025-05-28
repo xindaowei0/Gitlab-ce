@@ -11,6 +11,9 @@ events:
   - name: create_wiki_page
     filter:
       label: template
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

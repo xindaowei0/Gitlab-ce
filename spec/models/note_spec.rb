@@ -128,7 +128,7 @@ RSpec.describe Note, feature_category: :team_planning do
       end
 
       context 'when creating a user note' do
-        subject { build(:note, project: noteable.project, noteable: noteable.reload) }
+        subject { build(:note, project: noteable.project, noteable: noteable) }
 
         it { is_expected.not_to be_valid }
       end
@@ -268,40 +268,6 @@ RSpec.describe Note, feature_category: :team_planning do
   end
 
   describe 'callbacks' do
-    describe '#touch_noteable' do
-      let_it_be_with_reload(:noteable) { create(:issue) }
-
-      it 'calls #touch on the noteable' do
-        note = build(:note, project: noteable.project, noteable: noteable)
-
-        expect(note).to receive(:touch_noteable).and_call_original
-        expect(note.noteable).to receive(:touch)
-
-        note.save!
-      end
-
-      shared_examples_for 'skips #touch_noteable' do
-        it 'skips #touch_noteable' do
-          expect(note).not_to receive(:touch_noteable)
-          expect(note.noteable).not_to receive(:touch)
-
-          note.save!
-        end
-      end
-
-      context "when 'importing' is true" do
-        let(:note) { build(:note, project: noteable.project, noteable: noteable, importing: true) }
-
-        it_behaves_like 'skips #touch_noteable'
-      end
-
-      context "when 'skip_touch_noteable' is true" do
-        let(:note) { build(:note, project: noteable.project, noteable: noteable, skip_touch_noteable: true) }
-
-        it_behaves_like 'skips #touch_noteable'
-      end
-    end
-
     describe '#keep_around_commit' do
       let!(:noteable) { create(:issue) }
 
@@ -313,20 +279,24 @@ RSpec.describe Note, feature_category: :team_planning do
         note.save!
       end
 
-      it "skips #keep_around_commit if 'skip_keep_around_commits' is true" do
-        note = build(:note, project: noteable.project, noteable: noteable, skip_keep_around_commits: true)
-
-        expect(note).not_to receive(:keep_around_commit)
-
-        note.save!
-      end
-
       it "skips #keep_around_commit if 'importing' is true" do
         note = build(:note, project: noteable.project, noteable: noteable, importing: true)
 
         expect(note).not_to receive(:keep_around_commit)
 
         note.save!
+      end
+
+      describe 'on merge request' do
+        let!(:noteable) { create(:merge_request) }
+
+        it "skips #keep_around_commit" do
+          note = build(:note, project: noteable.project, noteable: noteable)
+
+          expect(note).not_to receive(:keep_around_commit)
+
+          note.save!
+        end
       end
     end
 
@@ -760,56 +730,6 @@ RSpec.describe Note, feature_category: :team_planning do
     end
   end
 
-  describe '#last_edited_by' do
-    let_it_be(:note, reload: true) do
-      create_timestamp = 1.day.ago
-      create(:note, created_at: create_timestamp, updated_at: create_timestamp)
-    end
-
-    let(:editor) { note.author }
-
-    context 'when the note is not edited' do
-      it 'returns nil' do
-        expect(note.last_edited_by).to be_nil
-      end
-    end
-
-    def update_note(note, **attributes)
-      # Update updated_at manually because of ThrottledTouch concern
-      note.update!(attributes.merge(updated_at: Time.current))
-    end
-
-    context 'with an edited note' do
-      before do
-        update_note(note, last_edited_at: Time.current, updated_by: editor)
-      end
-
-      it 'returns the updated_by user' do
-        expect(note.last_edited_by).to eq(editor)
-      end
-    end
-
-    context 'with an edited note by a deleted user' do
-      before do
-        update_note(note, last_edited_at: Time.current, updated_by: nil)
-      end
-
-      it 'returns the ghost user' do
-        expect(note.last_edited_by).to eq(Users::Internal.ghost)
-      end
-    end
-
-    context 'with a legacy edited note where last_edited_at is not set' do
-      before do
-        update_note(note, updated_by: editor)
-      end
-
-      it 'returns the updated_by user' do
-        expect(note.last_edited_by).to eq(editor)
-      end
-    end
-  end
-
   describe '#confidential?' do
     context 'when note is not confidential' do
       context 'when include_noteable is set to true' do
@@ -1166,62 +1086,6 @@ RSpec.describe Note, feature_category: :team_planning do
           it { expect(note.system_note_with_references?).to be_truthy }
         end
       end
-    end
-  end
-
-  describe 'all_referenced_mentionables_allowed?' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:issue) { create(:issue) }
-
-    RSpec.shared_examples 'does not generate N+1 queries for reference parsing' do
-      it 'does not generate N+1 queries for reference parsing', :request_store do
-        ref1 = milestone1.to_reference(issue.project, format: :name, full: true, absolute_path: true)
-        ref2 = milestone2.to_reference(issue.project, format: :name, full: true, absolute_path: true)
-        ref3 = milestone3.to_reference(issue.project, format: :name, full: true, absolute_path: true)
-
-        text = "mentioned in #{ref1}"
-        note = create(:note, :system, noteable: issue, note: text, project: issue.project)
-
-        note.system_note_visible_for?(user)
-
-        text = "mentioned in #{ref1} and #{ref2}"
-        note.update!(note: text)
-
-        control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-          note.system_note_visible_for?(user)
-        end
-
-        text = "mentioned in #{ref1} and #{ref2} and #{ref3}"
-        note.update!(note: text)
-
-        expect do
-          note.system_note_visible_for?(user)
-        end.to issue_same_number_of_queries_as(control).or_fewer
-      end
-    end
-
-    context 'with a project level milestone' do
-      let_it_be(:milestone1) { create(:milestone, project: create(:project, :private)) }
-      let_it_be(:milestone2) { create(:milestone, project: create(:project, :private)) }
-      let_it_be(:milestone3) { create(:milestone, project: create(:project, :private)) }
-      let_it_be(:milestone_event) { create(:resource_milestone_event, issue: issue, milestone: milestone1) }
-      let_it_be(:note) { MilestoneNote.from_event(milestone_event, resource: issue, resource_parent: issue.project) }
-
-      it { expect(note.system_note_visible_for?(user)).to be false }
-
-      it_behaves_like 'does not generate N+1 queries for reference parsing'
-    end
-
-    context 'with a group level milestone' do
-      let_it_be(:milestone1) { create(:milestone, group: create(:group, :private)) }
-      let_it_be(:milestone2) { create(:milestone, group: create(:group, :private)) }
-      let_it_be(:milestone3) { create(:milestone, group: create(:group, :private)) }
-      let_it_be(:milestone_event) { create(:resource_milestone_event, issue: issue, milestone: milestone1) }
-      let_it_be(:note) { MilestoneNote.from_event(milestone_event, resource: issue, resource_parent: issue.project) }
-
-      it { expect(note.system_note_visible_for?(user)).to be false }
-
-      it_behaves_like 'does not generate N+1 queries for reference parsing'
     end
   end
 
@@ -1775,6 +1639,16 @@ RSpec.describe Note, feature_category: :team_planning do
           note.save!
         end
       end
+
+      context 'when adding a note to a commit on the MR' do
+        let(:note) { build(:note_on_commit, commit_id: merge_request.commits.first.id, project: merge_request.project) }
+
+        it 'broadcasts an Action Cable event for the MR' do
+          expect(Noteable::NotesChannel).to receive(:broadcast_to).with(merge_request, event: 'updated')
+
+          note.save!
+        end
+      end
     end
   end
 
@@ -1919,8 +1793,22 @@ RSpec.describe Note, feature_category: :team_planning do
         let_it_be(:banned_user) { create(:banned_user).user }
         let_it_be(:banned_note) { create(:note, author: banned_user) }
 
-        it { is_expected.not_to include(banned_note) }
-        it { is_expected.to include(note1) }
+        context 'when the :hidden_notes feature is disabled' do
+          before do
+            stub_feature_flags(hidden_notes: false)
+          end
+
+          it { is_expected.to include(banned_note, note1) }
+        end
+
+        context 'when the :hidden_notes feature is enabled' do
+          before do
+            stub_feature_flags(hidden_notes: true)
+          end
+
+          it { is_expected.not_to include(banned_note) }
+          it { is_expected.to include(note1) }
+        end
       end
     end
 
@@ -2009,6 +1897,18 @@ RSpec.describe Note, feature_category: :team_planning do
       let(:note) { build(:note, :with_review) }
 
       it { is_expected.to be_truthy }
+    end
+  end
+
+  describe '#attachment' do
+    it 'is cleaned up correctly when project is destroyed' do
+      note = create(:note_on_issue, :with_attachment)
+
+      attachment = note.attachment
+
+      note.project.destroy!
+
+      expect(attachment).not_to be_exist
     end
   end
 
@@ -2116,6 +2016,15 @@ RSpec.describe Note, feature_category: :team_planning do
 
         it { is_expected.to be_truthy }
       end
+    end
+  end
+
+  describe '#uploads_sharding_key' do
+    it 'returns namespace_id' do
+      namespace = build_stubbed(:namespace)
+      note = build_stubbed(:note, namespace: namespace)
+
+      expect(note.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
 end

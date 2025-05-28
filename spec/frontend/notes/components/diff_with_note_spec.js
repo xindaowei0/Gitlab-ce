@@ -1,21 +1,12 @@
-import Vue from 'vue';
 import { shallowMount } from '@vue/test-utils';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
 import discussionFixture from 'test_fixtures/merge_requests/diff_discussion.json';
 import imageDiscussionFixture from 'test_fixtures/merge_requests/image_diff_discussion.json';
 import { createStore } from '~/mr_notes/stores';
 import DiffWithNote from '~/notes/components/diff_with_note.vue';
 import DiffViewer from '~/vue_shared/components/diff_viewer/diff_viewer.vue';
-import DiffFileHeader from '~/diffs/components/diff_file_header.vue';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-
-Vue.use(PiniaVuePlugin);
 
 describe('diff_with_note', () => {
   let store;
-  let pinia;
   let wrapper;
 
   const selectors = {
@@ -31,19 +22,8 @@ describe('diff_with_note', () => {
   };
 
   const findDiffViewer = () => wrapper.findComponent(DiffViewer);
-  const findDiffFileHeader = () => wrapper.findComponent(DiffFileHeader);
-
-  const createComponent = (propsData) => {
-    wrapper = shallowMount(DiffWithNote, {
-      propsData,
-      store,
-      pinia,
-    });
-  };
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
     store = createStore();
     store.replaceState({
       ...store.state,
@@ -57,11 +37,18 @@ describe('diff_with_note', () => {
 
   describe('text diff', () => {
     beforeEach(() => {
-      createComponent({ discussion: discussionFixture[0] });
+      const diffDiscussion = discussionFixture[0];
+
+      wrapper = shallowMount(DiffWithNote, {
+        propsData: {
+          discussion: diffDiscussion,
+        },
+        store,
+      });
     });
 
     it('removes trailing "+" char', () => {
-      const richText = wrapper.element
+      const richText = wrapper.vm.$el
         .querySelectorAll('.line_holder')[4]
         .querySelector('.line_content').textContent[0];
 
@@ -69,8 +56,7 @@ describe('diff_with_note', () => {
     });
 
     it('removes trailing "-" char', () => {
-      const richText = wrapper.element.querySelector('.line .deletion').closest('.line').parentNode
-        .textContent[0];
+      const richText = wrapper.vm.$el.querySelector('#LC13').parentNode.textContent[0];
 
       expect(richText).not.toEqual('-');
     });
@@ -90,64 +76,16 @@ describe('diff_with_note', () => {
   });
 
   describe('image diff', () => {
-    describe('when discussion has a diff_file', () => {
-      beforeEach(() => {
-        const imageDiscussion = imageDiscussionFixture[0];
-        createComponent({ discussion: imageDiscussion, diffFile: {} });
-      });
-
-      it('shows image diff', () => {
-        expect(selectors.diffTable.exists()).toBe(false);
-        expect(findDiffViewer().exists()).toBe(true);
-        expect(findDiffFileHeader().exists()).toBe(true);
+    beforeEach(() => {
+      const imageDiscussion = imageDiscussionFixture[0];
+      wrapper = shallowMount(DiffWithNote, {
+        propsData: { discussion: imageDiscussion, diffFile: {} },
+        store,
       });
     });
 
-    describe('when discussion does not have a diff_file', () => {
-      beforeEach(() => {
-        const imageDiscussion = JSON.parse(JSON.stringify(imageDiscussionFixture[0]));
-        delete imageDiscussion.diff_file;
-
-        createComponent({ discussion: imageDiscussion, diffFile: {} });
-      });
-
-      it('does not show image diff', () => {
-        expect(findDiffViewer().exists()).toBe(false);
-        expect(selectors.diffTable.exists()).toBe(false);
-        expect(findDiffFileHeader().exists()).toBe(true);
-      });
-    });
-  });
-
-  describe('file diff', () => {
-    describe('when discussion has a diff_file', () => {
-      beforeEach(() => {
-        const fileDiscussion = JSON.parse(JSON.stringify(discussionFixture[0]));
-        fileDiscussion.position.position_type = 'file';
-        fileDiscussion.original_position.position_type = 'file';
-
-        createComponent({ discussion: fileDiscussion, diffFile: {} });
-      });
-
-      it('shows file header', () => {
-        expect(findDiffFileHeader().exists()).toBe(true);
-      });
-    });
-
-    describe('when discussion does not have a diff_file', () => {
-      beforeEach(() => {
-        const fileDiscussion = JSON.parse(JSON.stringify(discussionFixture[0]));
-        delete fileDiscussion.diff_file;
-
-        fileDiscussion.position.position_type = 'file';
-        fileDiscussion.original_position.position_type = 'file';
-
-        createComponent({ discussion: fileDiscussion, diffFile: {} });
-      });
-
-      it('shows file header', () => {
-        expect(findDiffFileHeader().exists()).toBe(true);
-      });
+    it('shows image diff', () => {
+      expect(selectors.diffTable.exists()).toBe(false);
     });
   });
 
@@ -168,7 +106,12 @@ describe('diff_with_note', () => {
         },
       };
 
-      createComponent({ discussion: diffDiscussion });
+      wrapper = shallowMount(DiffWithNote, {
+        propsData: {
+          discussion: diffDiscussion,
+        },
+        store,
+      });
     });
 
     it('shows file diff', () => {

@@ -63,8 +63,6 @@ export class CopyAsGFM {
     if (!gfm && !gfmHtml) return;
 
     e.preventDefault();
-    // See: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178942#note_2325656736
-    e.stopImmediatePropagation();
 
     // We have the original selection already converted to gfm
     if (gfm) {
@@ -143,8 +141,7 @@ export class CopyAsGFM {
       codeElement = document.createElement('pre');
       codeElement.className = 'code highlight';
 
-      const [firstLine] = lineElements;
-      const lang = firstLine.getAttribute('lang') || firstLine.dataset.lang;
+      const lang = lineElements[0].getAttribute('lang');
       if (lang) {
         codeElement.setAttribute('lang', lang);
       }

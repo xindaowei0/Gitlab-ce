@@ -100,10 +100,10 @@ module IssuableCollections
   end
 
   def default_sort_order
-    if %w[merged closed].include?(params[:state])
-      sort_value_recently_updated
-    else
-      sort_value_created_date
+    case params[:state]
+    when 'opened', 'all'    then sort_value_created_date
+    when 'merged', 'closed' then sort_value_recently_updated
+    else sort_value_created_date
     end
   end
 
@@ -125,13 +125,12 @@ module IssuableCollections
     @preload_for_collection ||= case collection_type
                                 when 'Issue'
                                   common_attributes + [
-                                    :work_item_type,
+                                    ::Gitlab::Issues::TypeAssociationGetter.call,
                                     :project, { project: :namespace }
                                   ]
                                 when 'MergeRequest'
                                   common_attributes + [
-                                    :target_project, :latest_merge_request_diff, :approvals,
-                                    :approved_by_users, :reviewers,
+                                    :target_project, :latest_merge_request_diff, :approvals, :approved_by_users, :reviewers,
                                     { source_project: :route, head_pipeline: :project, target_project: :namespace }
                                   ]
                                 end

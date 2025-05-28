@@ -13,7 +13,6 @@ import {
   STATE_EVENT_REOPEN,
   TRACKING_CATEGORY_SHOW,
 } from '~/work_items/constants';
-import { updateCountsForParent } from '~/work_items/graphql/cache_utils';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemLinkedItemsQuery from '~/work_items/graphql/work_item_linked_items.query.graphql';
@@ -21,18 +20,12 @@ import workItemOpenChildCountQuery from '~/work_items/graphql/open_child_count.q
 import {
   updateWorkItemMutationResponse,
   mockBlockedByLinkedItem,
-  mockBlockedByOpenAndClosedLinkedItems,
   workItemByIidResponseFactory,
   workItemBlockedByLinkedItemsResponse,
   workItemNoBlockedByLinkedItemsResponse,
-  workItemsClosedAndOpenLinkedItemsResponse,
   mockOpenChildrenCount,
   mockNoOpenChildrenCount,
-} from 'ee_else_ce_jest/work_items/mock_data';
-
-jest.mock('~/work_items/graphql/cache_utils', () => ({
-  updateCountsForParent: jest.fn(),
-}));
+} from '../mock_data';
 
 describe('Work Item State toggle button component', () => {
   let wrapper;
@@ -64,8 +57,6 @@ describe('Work Item State toggle button component', () => {
     workItemState = STATE_OPEN,
     workItemType = 'Task',
     hasComment = false,
-    disabled = false,
-    parentId = null,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemStateToggle, {
       apolloProvider: createMockApollo([
@@ -82,19 +73,9 @@ describe('Work Item State toggle button component', () => {
         workItemType,
         canUpdate,
         hasComment,
-        disabled,
-        parentId,
       },
     });
   };
-
-  it('disables button when disabled prop is set', () => {
-    createComponent({
-      disabled: true,
-    });
-
-    expect(findStateToggleButton().props('disabled')).toBe(true);
-  });
 
   describe('work item State button text', () => {
     it.each`
@@ -195,23 +176,6 @@ describe('Work Item State toggle button component', () => {
         property: 'type_Task',
       });
     });
-
-    describe('and the `parentId` prop is provided', () => {
-      it('calls the `updateCountsForParent` cache util when changing the state', async () => {
-        createComponent({ parentId: 'example-id' });
-
-        findStateToggleButton().vm.$emit('click');
-
-        await waitForPromises();
-
-        expect(updateCountsForParent).toHaveBeenCalledWith({
-          cache: expect.anything(Object),
-          parentId: 'example-id',
-          isClosing: true,
-          workItemType: 'Task',
-        });
-      });
-    });
   });
 
   describe('with blocking issues', () => {
@@ -252,22 +216,6 @@ describe('Work Item State toggle button component', () => {
           blockers[index].workItem.webUrl,
         );
       });
-    });
-
-    it('does not show closed linked items', async () => {
-      const blockersWithClosed = mockBlockedByOpenAndClosedLinkedItems.linkedItems.nodes;
-
-      createComponent({
-        workItemLinkedItemsHandler: jest
-          .fn()
-          .mockResolvedValue(workItemsClosedAndOpenLinkedItemsResponse),
-        workItemType: 'Epic',
-      });
-      await waitForPromises();
-
-      expect(findBlockedByModal().findAllComponents(GlLink).length).toEqual(
-        blockersWithClosed.length - 1,
-      );
     });
   });
 

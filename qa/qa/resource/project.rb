@@ -419,10 +419,6 @@ module QA
         auto_paginated_response(request_url(api_pipelines_path, per_page: '100', **kwargs), attempts: attempts)
       end
 
-      def has_pipeline_with_ref?(ref)
-        pipelines.any? { |pipeline| pipeline[:ref] == ref }
-      end
-
       def latest_pipeline
         # Observing in https://gitlab.com/gitlab-org/gitlab/-/issues/481642#note_2081214771
         # Sometimes in either canary or staging-canary,
@@ -468,10 +464,6 @@ module QA
 
       def job_by_name(job_name)
         jobs.find { |job| job[:name] == job_name }
-      end
-
-      def has_job?(job_name)
-        !!job_by_name(job_name)
       end
 
       def visit_job(job_name)
@@ -548,7 +540,7 @@ module QA
         return if mirror_succeeded
 
         mirror_error = api_resource[:import_error] || 'Did not complete within 360 seconds'
-        raise "Mirroring was not successful: #{mirror_error}"
+        raise "Mirroring was not successful: #{mirror_error}}"
       end
 
       def remove_via_api!

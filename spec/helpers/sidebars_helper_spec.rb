@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
-
-  before do
-    Current.organization = current_organization
-  end
-
   describe '#sidebar_tracking_attributes_by_object' do
     subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
 
@@ -70,7 +64,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
   describe '#super_sidebar_context' do
     include_context 'custom session'
 
-    let(:user) { build(:user) }
+    let_it_be(:user) { build(:user) }
     let_it_be(:group) { build(:group) }
     let_it_be(:group_with_id) { build_stubbed(:group) }
     let_it_be(:panel) { {} }
@@ -207,16 +201,24 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       })
     end
 
+    context 'when todos_vue_application is disabled' do
+      it 'returns the legacy todo dashboard path' do
+        stub_feature_flags(todos_vue_application: false)
+
+        expect(subject).to include({
+          todos_dashboard_path: dashboard_todos_path
+        })
+      end
+    end
+
     it 'returns sidebar values for work item context with group id', :use_clean_rails_memory_store_caching do
       expect(context_with_group_id).to include({
         work_items: {
           full_path: group_with_id.full_path,
           has_issuable_health_status_feature: "false",
-          has_issue_weights_feature: "false",
           issues_list_path: issues_group_path(group_with_id),
           labels_manage_path: group_labels_path(group_with_id),
-          can_admin_label: "true",
-          work_item_planning_view_enabled: "true"
+          can_admin_label: "true"
         }
       })
     end
@@ -634,15 +636,8 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     let(:organization) { build(:organization) }
 
     before do
-      project_context_data = {
-        current_user: nil,
-        container: project,
-        can_view_pipeline_editor: false,
-        learn_gitlab_enabled: false,
-        show_get_started_menu: false
-      }
-
-      allow(helper).to receive(:project_sidebar_context_data).and_return(project_context_data)
+      allow(helper).to receive(:project_sidebar_context_data).and_return(
+        { current_user: nil, container: project, can_view_pipeline_editor: false, learn_gitlab_enabled: false })
       allow(helper).to receive(:group_sidebar_context_data).and_return(
         { current_user: nil, container: group, show_discover_group_security: false })
 
@@ -695,9 +690,9 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
 
       describe 'admin user' do
-        let(:user) { build(:admin) }
+        it 'returns Admin Panel for admin nav', :aggregate_failures do
+          allow(user).to receive(:can_admin_all_resources?).and_return(true)
 
-        it 'returns Admin Panel for admin nav', :enable_admin_mode do
           expect(helper.super_sidebar_nav_panel(nav: 'admin', user: user)).to be_a(Sidebars::Admin::Panel)
         end
       end
@@ -761,44 +756,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     it 'returns empty object when project has repo but it is empty' do
       project = build(:project, :empty_repo)
       expect(helper.command_palette_data(project: project)).to eq({})
-    end
-  end
-
-  describe '#project_sidebar_context_data' do
-    # Testing this private method because:
-    # 1. This helper is just so complex that it isn't feasible to test everything through the few public methods.
-    # 2. private really isn't a thing in Rails helpers so the current private segregation is merely communicating use.
-    # 3. EE override of this method is making it public anyway due to how it is overriden in the public space.
-
-    let(:project) { build(:project) }
-
-    before do
-      allow(helper).to receive(:project_jira_issues_integration?).and_return(false)
-      allow(helper).to receive(:can_view_pipeline_editor?).with(project).and_return(true)
-      allow(helper).to receive(:show_gke_cluster_integration_callout?).with(project).and_return(false)
-    end
-
-    it 'returns the correct context data hash' do
-      user = build(:user)
-      current_ref = 'main'
-      ref_type = 'branch'
-
-      expected_hash = {
-        current_user: user,
-        container: project,
-        current_ref: current_ref,
-        ref_type: ref_type,
-        jira_issues_integration: false,
-        can_view_pipeline_editor: true,
-        show_cluster_hint: false
-      }
-
-      expect(helper.send(:project_sidebar_context_data, project, user, current_ref, ref_type: ref_type))
-        .to include(expected_hash)
-    end
-
-    it 'sets ref_type to nil when not provided' do
-      expect(helper.send(:project_sidebar_context_data, project, nil, nil)[:ref_type]).to be_nil
     end
   end
 end

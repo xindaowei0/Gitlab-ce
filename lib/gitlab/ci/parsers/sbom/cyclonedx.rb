@@ -5,6 +5,10 @@ module Gitlab
     module Parsers
       module Sbom
         class Cyclonedx
+          def initialize(project: nil)
+            @project = project
+          end
+
           def parse!(blob, sbom_report)
             @report = sbom_report
             @data = Gitlab::Json.parse(blob)
@@ -51,10 +55,6 @@ module Gitlab
             tools = data.dig('metadata', 'tools')
             authors = data.dig('metadata', 'authors')
 
-            component_data = data.dig('metadata', 'component')
-            component = CyclonedxMetadataComponent.parse(component_data)
-            report.set_metadata_component(component) if component
-
             report.metadata = ::Gitlab::Ci::Reports::Sbom::Metadata.new.tap do |metadata|
               metadata.tools = tools if tools
               metadata.authors = authors if authors
@@ -64,7 +64,7 @@ module Gitlab
 
           def parse_components
             data['components']&.each_with_index do |component_data, index|
-              component = Component.new(component_data).parse
+              component = Component.new(component_data, project: @project).parse
               report.add_component(component) if component.ingestible?
             rescue ::Sbom::PackageUrl::InvalidPackageUrl
               report.add_error("/components/#{index}/purl is invalid")

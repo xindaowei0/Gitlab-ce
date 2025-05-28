@@ -1,9 +1,10 @@
 ---
-stage: Data Access
+stage: Data Stores
 group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Database required stops
 ---
+
+# Database required stops
 
 This page describes which database changes require GitLab upgrade stops. If you're interested
 about a comprehensive list of causes, refer to [causes of required stops](../avoiding_required_stops.md#causes-of-required-stops).
@@ -20,11 +21,7 @@ background migration may cause these issues with particularly large customers, w
 introduce stops when the impact is widespread.
 
 - **Cause:** When an upgrade takes more than an hour, omnibus times out.
-- **Mitigation:** Schedule finalization for the first minor version after the next required stop. By waiting for the
-  next required stop, we ensure the customers jumping between required stops will have an opportunity to run the
-  migrations in the background ensuring their services remain operational. Otherwise, finalizing migrations in the
-  required stop would force synchronous execution during upgrade from previous required stop, causing downtime if the
-  migration runtime exceed the maintenance window.
+- **Mitigation:** Schedule finalization for the first minor version after the next required stop.
 
 ### Improperly finalized background migrations
 
@@ -73,4 +70,4 @@ to prevent these in testing, sometimes they happen.
 ## Adding a required stop
 
 If you plan to introduce a change the falls into one of the above scenarios,
-see [adding required stops](../avoiding_required_stops.md#adding-required-stops).
+please refer to [adding required stops](../avoiding_required_stops.md#adding-required-stops).

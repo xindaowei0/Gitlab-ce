@@ -22,7 +22,6 @@ function createSuggestionPlugin({
   return Suggestion({
     editor,
     char,
-    allowSpaces: true,
     pluginKey: new PluginKey(uniqueId('suggestions')),
 
     command: ({ editor: tiptapEditor, range, props }) => {
@@ -167,7 +166,6 @@ export default Node.create({
       createPlugin('&', 'reference', 'epic'),
       createPlugin('!', 'reference', 'merge_request'),
       createPlugin('[vulnerability:', 'reference', 'vulnerability', { filterOnBackend: true }),
-      createPlugin('*iteration:', 'reference', 'iteration'),
       createPlugin('%', 'reference', 'milestone'),
       createPlugin(':', 'emoji', 'emoji'),
       createPlugin('[[', 'link', 'wiki'),
@@ -187,7 +185,6 @@ export default Node.create({
           [COMMANDS.UNASSIGN_REVIEWER]: '@',
           [COMMANDS.REASSIGN_REVIEWER]: '@',
           [COMMANDS.MILESTONE]: '%',
-          [COMMANDS.ITERATION]: '*iteration:',
         },
       }),
     ];

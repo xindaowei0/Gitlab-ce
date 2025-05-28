@@ -7,8 +7,6 @@ module Types
     graphql_name 'User'
     description 'Representation of a GitLab user.'
 
-    implements Types::TodoableInterface
-
     field :user_permissions,
       type: Types::PermissionTypes::User,
       description: 'Permissions for the current user on the resource.',
@@ -16,9 +14,9 @@ module Types
       method: :itself
 
     field :id,
-      type: Types::GlobalIDType[::User],
+      type: GraphQL::Types::ID,
       null: false,
-      description: 'Global ID of the user.'
+      description: 'ID of the user.'
     field :bot,
       type: GraphQL::Types::Boolean,
       null: false,
@@ -27,7 +25,7 @@ module Types
     field :username,
       type: GraphQL::Types::String,
       null: false,
-      description: 'Username of the user. Unique within the instance of GitLab.'
+      description: 'Username of the user. Unique within this instance of GitLab.'
     field :name,
       type: GraphQL::Types::String,
       null: false,
@@ -206,11 +204,6 @@ module Types
       type: ::GraphQL::Types::String,
       null: true,
       description: 'Discord ID of the user.'
-
-    field :github,
-      type: ::GraphQL::Types::String,
-      null: true,
-      description: 'GitHub profile name of the user.'
 
     field :organization,
       type: ::GraphQL::Types::String,

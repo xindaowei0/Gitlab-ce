@@ -6,7 +6,7 @@ RSpec.describe ApplicationRecord do
   describe '#id_in' do
     let(:records) { create_list(:user, 3) }
 
-    it 'returns records of the ids', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448906' do
+    it 'returns records of the ids' do
       expect(User.id_in(records.last(2).map(&:id))).to eq(records.last(2))
     end
   end
@@ -47,13 +47,6 @@ RSpec.describe ApplicationRecord do
         expect(Suggestion).to receive(:create).and_raise(ActiveRecord::RecordNotUnique)
 
         expect(Suggestion.safe_find_or_create_by(suggestion_attributes)).to eq(existing_suggestion)
-      end
-
-      it 'logs an exception if RecordNotUnique triggered but no result returned' do
-        expect(Suggestion).to receive(:find_by).twice.and_return(nil)
-        expect(Suggestion).to receive(:create).and_raise(ActiveRecord::RecordNotUnique)
-        expect(Gitlab::ErrorTracking).to receive(:track_exception).and_call_original
-        expect(Suggestion.safe_find_or_create_by(suggestion_attributes)).to be_nil
       end
 
       it 'passes a block to find_or_create_by' do

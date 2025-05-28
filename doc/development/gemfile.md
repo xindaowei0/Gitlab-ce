@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Gemfile development guidelines
 ---
+
+# Gemfile development guidelines
 
 When adding a new entry to `Gemfile`, or upgrading an existing dependency pay
 attention to the following rules.
@@ -49,35 +50,12 @@ This needs to be done for any new, or updated gems.
 
 1. Check and commit the changes for `Gemfile.checksum`.
 
-### Updating the `Gemfile.next.lock` File
-
-Whenever gems are updated, ensure that the `Gemfile.next.lock` file remains consistent.
-
-1. Sync the gem files
-   If you update `Gemfile.checksum`, you must sync the gem files by running:
-
-   ```shell
-   bundle exec rake bundler:gemfile:sync
-   ```
-
-1. Review and commit changes
-   After syncing, verify the updates and commit any changes to `Gemfile.next.checksum` and `Gemfile.next.lock`.
-
 ## No gems fetched from Git repositories
 
 We do not allow gems that are fetched from Git repositories. All gems have
 to be available in the RubyGems index. We want to minimize external build
 dependencies and build times. It's enforced by the RuboCop rule
 [`Cop/GemFetcher`](https://gitlab.com/gitlab-org/ruby/gems/gitlab-styles/-/blob/master/lib/rubocop/cop/gem_fetcher.rb).
-
-## No gems that make HTTP calls for importers or integrations
-
-Do not add gems that make HTTP calls in importers or integrations.
-In general, other gems are also strongly discouraged from these domains.
-For more information, see:
-
-- [Integration development guidelines](integrations/_index.md#no-ruby-gems-that-make-http-calls)
-- [Principles of importer design](import/principles_of_importer_design.md#security)
 
 ## Review the new dependency for quality
 
@@ -90,7 +68,7 @@ This means that new dependencies should, at a minimum, meet the following criter
 - The project is tested using some form of test automation. The test suite must be passing
   using the Ruby version currently used by GitLab.
 - CI builds for all supported platforms must succeed using the new dependency. For more information, see
-  how to [build a package for testing](build_test_package.md).
+  how to [build a package for testing](build_test_package.md#building-a-package-for-testing).
 - If the project uses a C extension, consider requesting an additional review from a C or MRI
   domain expert. C extensions can greatly impact GitLab stability and performance.
 
@@ -140,6 +118,7 @@ Read more about [Gems development guidelines](gems.md).
 
 When upgrading the Rails gem and its dependencies, you also should update the following:
 
+- The [`activerecord_version` in the vendored `attr_encrypted` gemspec](https://gitlab.com/gitlab-org/gitlab/-/blob/master/vendor/gems/attr_encrypted/attr_encrypted.gemspec).
 - The [`Gemfile` in the `qa` directory](https://gitlab.com/gitlab-org/gitlab/-/blob/master/qa/Gemfile).
 
 You should also update npm packages that follow the current version of Rails:

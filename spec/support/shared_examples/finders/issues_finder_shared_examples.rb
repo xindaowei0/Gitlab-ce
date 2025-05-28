@@ -377,13 +377,11 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         let(:milestones) do
           [
             create(:milestone, :closed, project: project_no_upcoming_milestones),
-            create(:milestone, project: project_next_1_1, title: '1.1', start_date: two_days_from_now),
-            create(:milestone, project: project_next_1_1, title: '8.9', start_date: ten_days_from_now),
-            create(:milestone, project: project_next_8_8, title: '1.2', start_date: yesterday),
-            create(:milestone, project: project_next_8_8, title: '8.8', start_date: tomorrow),
-            create(:milestone, group: group, title: '9.9', start_date: tomorrow),
-            create(:milestone, group: group, title: '10.0', due_date: tomorrow),
-            create(:milestone, group: group, title: '11.0', due_date: yesterday)
+            create(:milestone, project: project_next_1_1, title: '1.1', due_date: two_days_from_now),
+            create(:milestone, project: project_next_1_1, title: '8.9', due_date: ten_days_from_now),
+            create(:milestone, project: project_next_8_8, title: '1.2', due_date: yesterday),
+            create(:milestone, project: project_next_8_8, title: '8.8', due_date: tomorrow),
+            create(:milestone, group: group, title: '9.9', due_date: tomorrow)
           ]
         end
 
@@ -397,44 +395,22 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
           end
         end
 
-        it 'returns items in upcoming milestones for each project or group' do
+        it 'returns items in the upcoming milestone for each project or group' do
           expect(items.map { |item| item.milestone.title })
-            .to contain_exactly('1.1', '8.8', '8.9', '9.9')
-          expect(items.map { |item| item.milestone.start_date })
-            .to contain_exactly(tomorrow, two_days_from_now, ten_days_from_now, tomorrow)
-        end
-
-        context 'when use_legacy_milestone_filtering is true' do
-          let(:params) { { milestone_title: Milestone::Upcoming.name, use_legacy_milestone_filtering: true } }
-
-          it 'returns items with a due date in the future' do
-            expect(items.map { |item| item.milestone.title }).to contain_exactly('10.0')
-            expect(items.map { |item| item.milestone.start_date }).to contain_exactly(nil)
-            expect(items.map { |item| item.milestone.due_date }).to contain_exactly(tomorrow)
-          end
+            .to contain_exactly('1.1', '8.8', '9.9')
+          expect(items.map { |item| item.milestone.due_date })
+            .to contain_exactly(tomorrow, two_days_from_now, tomorrow)
         end
 
         context 'using NOT' do
           let(:params) { { not: { milestone_title: Milestone::Upcoming.name } } }
 
-          it 'returns items not in upcoming milestones for each project or group, but must have a start date' do
+          it 'returns items not in upcoming milestones for each project or group, but must have a due date' do
             target_items = created_items.select do |item|
-              item.milestone&.start_date && item.milestone.start_date <= Date.current
+              item.milestone&.due_date && item.milestone.due_date <= Date.current
             end
 
             expect(items).to contain_exactly(*target_items)
-          end
-
-          context 'when use_legacy_milestone_filtering is true' do
-            let(:params) do
-              { not: { milestone_title: Milestone::Upcoming.name }, use_legacy_milestone_filtering: true }
-            end
-
-            it 'returns items with a due date in the past' do
-              expect(items.map { |item| item.milestone.title }).to contain_exactly('11.0')
-              expect(items.map { |item| item.milestone.start_date }).to contain_exactly(nil)
-              expect(items.map { |item| item.milestone.due_date }).to contain_exactly(yesterday)
-            end
           end
         end
       end
@@ -461,8 +437,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
             create(:milestone, :closed, project: project_started_8, title: '6.0', start_date: three_days_ago),
             create(:milestone, project: project_started_8, title: '7.0'),
             create(:milestone, project: project_started_8, title: '8.0', start_date: yesterday),
-            create(:milestone, project: project_started_8, title: '9.0', start_date: tomorrow),
-            create(:milestone, project: project_started_8, title: '10.0', due_date: tomorrow)
+            create(:milestone, project: project_started_8, title: '9.0', start_date: tomorrow)
           ]
         end
 
@@ -474,24 +449,9 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
         it 'returns items in the started milestones for each project' do
           expect(items.map { |item| item.milestone.title })
-            .to contain_exactly('1.0', '2.0', '8.0', '10.0')
+            .to contain_exactly('1.0', '2.0', '8.0')
           expect(items.map { |item| item.milestone.start_date })
-            .to contain_exactly(two_days_ago, yesterday, yesterday, nil)
-          expect(items.map { |item| item.milestone.due_date })
-            .to contain_exactly(nil, nil, nil, tomorrow)
-        end
-
-        context 'when use_legacy_milestone_filtering is true' do
-          let(:params) { { milestone_title: Milestone::Started.name, use_legacy_milestone_filtering: true } }
-
-          it 'returns items overlapping the current date for each project' do
-            expect(items.map { |item| item.milestone.title })
-              .to contain_exactly('1.0', '2.0', '8.0')
-            expect(items.map { |item| item.milestone.start_date })
-              .to contain_exactly(two_days_ago, yesterday, yesterday)
-            expect(items.map { |item| item.milestone.due_date })
-              .to contain_exactly(nil, nil, nil)
-          end
+            .to contain_exactly(two_days_ago, yesterday, yesterday)
         end
 
         context 'using NOT' do
@@ -1000,13 +960,12 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
       end
 
       context 'crm filtering' do
-        let_it_be(:crm_group) { create(:group) }
-        let_it_be(:group) { create(:group) }
-        let_it_be(:crm_settings) { create(:crm_settings, group: group, source_group: crm_group) }
+        let_it_be(:root_group) { create(:group) }
+        let_it_be(:group) { create(:group, parent: root_group) }
         let_it_be(:project_crm) { create(:project, :public, group: group) }
-        let_it_be(:crm_organization) { create(:crm_organization, group: crm_group) }
-        let_it_be(:contact1) { create(:contact, group: crm_group, organization: crm_organization) }
-        let_it_be(:contact2) { create(:contact, group: crm_group, organization: crm_organization) }
+        let_it_be(:crm_organization) { create(:crm_organization, group: root_group) }
+        let_it_be(:contact1) { create(:contact, group: root_group, organization: crm_organization) }
+        let_it_be(:contact2) { create(:contact, group: root_group, organization: crm_organization) }
 
         let_it_be(:contact1_item1) { create(factory, project: project_crm) }
         let_it_be(:contact1_item2) { create(factory, project: project_crm) }
@@ -1018,9 +977,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         end
 
         before do
-          create(:crm_settings, group: crm_group, enabled: true)
-
-          group.add_developer(user)
+          create(:crm_settings, group: root_group, enabled: true)
 
           create(:issue_customer_relations_contact, issue: contact1_item1, contact: contact1)
           create(:issue_customer_relations_contact, issue: contact1_item2, contact: contact1)
@@ -1032,7 +989,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
           context 'when the user can read crm contacts' do
             it 'returns for that contact' do
-              crm_group.add_reporter(user)
+              root_group.add_reporter(user)
 
               expect(items).to contain_exactly(contact1_item1, contact1_item2)
             end
@@ -1050,7 +1007,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
           context 'when the user can read crm organization' do
             it 'returns for that crm organization' do
-              crm_group.add_reporter(user)
+              root_group.add_reporter(user)
 
               expect(items).to contain_exactly(contact1_item1, contact1_item2, contact2_item1)
             end
@@ -1429,7 +1386,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
       end
     end
 
-    context 'when the search optimization params are falsey' do
+    context 'when the force_cte param is falsey' do
       let(:params) { { search: '日本語' } }
 
       it 'returns false' do

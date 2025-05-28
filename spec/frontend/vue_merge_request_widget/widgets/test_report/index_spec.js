@@ -51,12 +51,17 @@ describe('Test report extension', () => {
   const findAllExtensionListItems = () => wrapper.findAllByTestId('extension-list-item');
   const findModal = () => wrapper.findComponent(TestCaseDetails);
 
-  const createComponent = (props) => {
+  const createComponent = (props, flagState = false) => {
     wrapper = mountExtended(testReportExtension, {
       propsData: {
         mr: {
           ...defaultProps,
           ...props,
+        },
+      },
+      provide: {
+        glFeatures: {
+          mrShowReportsImmediately: flagState,
         },
       },
     });
@@ -79,15 +84,6 @@ describe('Test report extension', () => {
     mock.restore();
   });
 
-  it('emits loaded event', async () => {
-    mockApi(HTTP_STATUS_OK, newFailedTestReports);
-    createComponent();
-
-    await waitForPromises();
-
-    expect(wrapper.emitted('loaded')[0]).toContain(2);
-  });
-
   describe('summary', () => {
     describe('loading state', () => {
       it('displays loading state initially', () => {
@@ -106,10 +102,10 @@ describe('Test report extension', () => {
         expect(wrapper.text()).toContain('Test summary results are being parsed');
       });
 
-      describe('with in progress pipeline', () => {
+      describe('with feature flag mrShowReportsImmediately enabled', () => {
         beforeEach(async () => {
           mockApi(HTTP_STATUS_OK, recentFailures);
-          createComponent({ isPipelineActive: true });
+          createComponent({ isPipelineActive: true }, true);
 
           await waitForPromises();
         });
@@ -118,12 +114,9 @@ describe('Test report extension', () => {
           expect(wrapper.text()).toContain('Test summary results are being parsed');
         });
 
-        it('displays a link to view the partial report with tooltip text', () => {
+        it('displays a link to view the partial report', () => {
           expect(findFullReportLink().text()).toBe('View partial report');
           expect(findFullReportLink().attributes('href')).toBe('pipeline/path/test_report');
-          expect(findFullReportLink().attributes('title')).toBe(
-            'See test results while the pipeline is running',
-          );
         });
       });
     });

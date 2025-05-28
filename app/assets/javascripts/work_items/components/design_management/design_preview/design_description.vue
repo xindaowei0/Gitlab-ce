@@ -10,7 +10,7 @@ import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import { CLEAR_AUTOSAVE_ENTRY_EVENT } from '~/vue_shared/constants';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { toggleCheckbox } from '~/behaviors/markdown/utils';
+import { toggleMarkCheckboxes } from '~/behaviors/markdown/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import updateDesignDescriptionMutation from '../graphql/update_design_description.mutation.graphql';
 import { UPDATE_DESCRIPTION_ERROR } from '../constants';
@@ -46,6 +46,10 @@ export default {
   quickActionsDocsPath: helpPagePath('user/project/quick_actions'),
   props: {
     design: {
+      type: Object,
+      required: true,
+    },
+    designVariables: {
       type: Object,
       required: true,
     },
@@ -122,8 +126,6 @@ export default {
       } else {
         this.descriptionText = this.design.description;
         this.showEditor = false;
-        await this.$nextTick();
-        this.enableCheckboxes();
       }
     },
     enableCheckboxes() {
@@ -171,8 +173,6 @@ export default {
         Sentry.captureException(error);
         this.errorMessage = UPDATE_DESCRIPTION_ERROR;
       } finally {
-        await this.$nextTick();
-        this.enableCheckboxes();
         this.isSubmitting = false;
       }
     },
@@ -187,13 +187,13 @@ export default {
         if (!sourcepos) return;
 
         // Toggle checkboxes based on user input
-        this.descriptionText = toggleCheckbox({
+        this.descriptionText = toggleMarkCheckboxes({
           rawMarkdown: this.descriptionText,
           checkboxChecked: target.checked,
           sourcepos,
         });
 
-        // Update the description text using mutation
+        // Update the desciption text using mutation
         this.updateDesignDescription();
       }
     },

@@ -5,7 +5,7 @@ module QA
     # https://docs.gitlab.com/ee/api/users.html
     factory :user, class: 'QA::Resource::User' do
       trait :admin do
-        is_admin { true }
+        admin { true }
       end
 
       trait :set_public_email do

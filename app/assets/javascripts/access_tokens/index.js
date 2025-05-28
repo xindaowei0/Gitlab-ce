@@ -1,11 +1,9 @@
 import Vue from 'vue';
-import { pinia } from '~/pinia/instance';
 
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import { parseRailsFormFields } from '~/lib/utils/forms';
 import { __, sprintf } from '~/locale';
 import Translate from '~/vue_shared/translate';
-import AccessTokens from '~/vue_shared/access_tokens/components/access_tokens.vue';
 import AccessTokenTableApp from './components/access_token_table_app.vue';
 import InactiveAccessTokenTableApp from './components/inactive_access_token_table_app.vue';
 import ExpiresAtField from './components/expires_at_field.vue';
@@ -33,11 +31,7 @@ export const initAccessTokenTableApp = () => {
   // Default values
   const noActiveTokensMessage =
     noTokensMessage ||
-    sprintf(
-      __('This user has no active %{accessTokenTypePlural}.'),
-      { accessTokenTypePlural },
-      false,
-    );
+    sprintf(__('This user has no active %{accessTokenTypePlural}.'), { accessTokenTypePlural });
   const showRole = 'showRole' in el.dataset;
 
   const initialActiveAccessTokens = JSON.parse(initialActiveAccessTokensJson);
@@ -66,14 +60,30 @@ export const initInactiveAccessTokenTableApp = () => {
     return null;
   }
 
-  const { noInactiveTokensMessage, paginationUrl } = el.dataset;
+  const {
+    accessTokenType,
+    accessTokenTypePlural,
+    initialInactiveAccessTokens: initialInactiveAccessTokensJson,
+    noInactiveTokensMessage: noTokensMessage,
+  } = el.dataset;
+
+  // Default values
+  const noInactiveTokensMessage =
+    noTokensMessage ||
+    sprintf(__('This resource has no inactive %{accessTokenTypePlural}.'), {
+      accessTokenTypePlural,
+    });
+
+  const initialInactiveAccessTokens = JSON.parse(initialInactiveAccessTokensJson);
 
   return new Vue({
     el,
     name: 'InactiveAccessTokenTableRoot',
     provide: {
+      accessTokenType,
+      accessTokenTypePlural,
+      initialInactiveAccessTokens,
       noInactiveTokensMessage,
-      paginationUrl,
     },
     render(h) {
       return h(InactiveAccessTokenTableApp);
@@ -124,44 +134,6 @@ export const initNewAccessTokenApp = () => {
     },
     render(h) {
       return h(NewAccessTokenApp);
-    },
-  });
-};
-
-export const initSharedAccessTokenApp = () => {
-  const el = document.querySelector('#js-shared-access-token-app');
-
-  if (!el) {
-    return null;
-  }
-
-  const {
-    accessTokenMaxDate,
-    accessTokenMinDate,
-    accessTokenCreate,
-    accessTokenRevoke,
-    accessTokenRotate,
-    accessTokenShow,
-  } = el.dataset;
-
-  return new Vue({
-    el,
-    name: 'AccessTokensRoot',
-    pinia,
-    provide: {
-      accessTokenMaxDate,
-      accessTokenMinDate,
-      accessTokenCreate,
-      accessTokenRevoke,
-      accessTokenRotate,
-      accessTokenShow,
-    },
-    render(createElement) {
-      return createElement(AccessTokens, {
-        props: {
-          id: gon.current_user_id,
-        },
-      });
     },
   });
 };

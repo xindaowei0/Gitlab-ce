@@ -4,11 +4,7 @@ require 'spec_helper'
 
 RSpec.describe PersonalAccessTokens::RotateService, feature_category: :system_access do
   describe '#execute' do
-    let_it_be(:current_user) { create(:user, :with_namespace) }
-    let_it_be(:token, reload: true) do
-      create(:personal_access_token, user: current_user, expires_at: Time.zone.today + 30.days)
-    end
-
+    let_it_be(:token, reload: true) { create(:personal_access_token, expires_at: Time.zone.today + 30.days) }
     let(:params) { {} }
 
     subject(:response) { described_class.new(token.user, token, nil, params).execute }
@@ -22,22 +18,11 @@ RSpec.describe PersonalAccessTokens::RotateService, feature_category: :system_ac
         expect(new_token.token).not_to eq(token.token)
         expect(new_token.expires_at).to eq(Time.zone.today + 1.week)
         expect(new_token.user).to eq(token.user)
-        expect(new_token.user.namespace).to eq(token.user.namespace)
         expect(new_token.organization).to eq(token.organization)
-        expect(new_token.description).to eq(token.description)
       end
     end
 
     it_behaves_like "rotates token successfully"
-
-    it_behaves_like 'internal event tracking' do
-      let(:event) { 'rotate_pat' }
-      let(:category) { described_class.name }
-      let(:user) { token.user }
-      let(:namespace) { token.user.namespace }
-      let(:project) { nil }
-      subject(:track_event) { response }
-    end
 
     it 'revokes the previous token' do
       expect { response }.to change { token.reload.revoked? }.from(false).to(true)
@@ -112,38 +97,23 @@ RSpec.describe PersonalAccessTokens::RotateService, feature_category: :system_ac
     end
 
     context 'when creating the new token fails' do
+      let(:error_message) { 'boom!' }
+
       before do
-        # change the default expiration for rotation to create an invalid token
-        stub_const('::PersonalAccessTokens::RotateService::EXPIRATION_PERIOD', 10.years)
+        allow_next_instance_of(PersonalAccessToken) do |token|
+          allow(token).to receive_message_chain(:errors, :full_messages, :to_sentence).and_return(error_message)
+          allow(token).to receive_message_chain(:errors, :clear)
+          allow(token).to receive_message_chain(:errors, :empty?).and_return(false)
+        end
       end
 
       it 'returns an error' do
         expect(response).to be_error
-        expect(response.message).to include('Expiration date must be before')
+        expect(response.message).to eq(error_message)
       end
 
       it 'reverts the changes' do
         expect { response }.not_to change { token.reload.revoked? }.from(false)
-      end
-    end
-
-    context "for service account's token" do
-      let_it_be(:current_user) { create(:user, :service_account) }
-      let_it_be(:token, reload: true) do
-        create(:personal_access_token, user: current_user, expires_at: Time.zone.today + 30.days)
-      end
-
-      it_behaves_like "rotates token successfully"
-
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/526327
-      context 'with membership expiration date' do
-        let_it_be(:membership_with_expiration_date) do
-          create(:project_member, user: current_user, expires_at: 30.days.since)
-        end
-
-        it 'does not update membership expiration date' do
-          expect { response }.not_to change { membership_with_expiration_date.reload.expires_at }
-        end
       end
     end
   end

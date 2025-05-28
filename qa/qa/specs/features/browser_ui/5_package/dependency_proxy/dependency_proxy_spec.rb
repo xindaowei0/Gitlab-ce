@@ -86,7 +86,7 @@ module QA
           end
         end
 
-        it "pulls an image using the dependency proxy", testcase: params[:testcase] do
+        it "pulls an image using the dependency proxy", :blocking, testcase: params[:testcase] do
           Page::Group::Menu.perform(&:go_to_package_settings)
           Page::Group::Settings::PackageRegistries.perform do |index|
             expect(index).to have_dependency_proxy_enabled
@@ -100,19 +100,11 @@ module QA
                   dependency-proxy-pull-test:
                     image: "#{docker_client_version}"
                     services:
-                      - name: "#{docker_client_version}-dind"
-                        command: ["--insecure-registry=#{gitlab_host_with_port}"]
-                    variables:
-                      DOCKER_TLS_CERTDIR: ""
+                    - name: "#{docker_client_version}-dind"
+                      command: ["--insecure-registry=gitlab.test:80"]
                     before_script:
-                      - |
-                        echo "Waiting for docker to start..."
-                        for i in $(seq 1 30); do
-                          docker info && break
-                          sleep 1s
-                        done
                       - apk add curl jq grep
-                      - docker login -u #{auth_user} -p #{auth_token} #{gitlab_host_with_port}
+                      - docker login -u #{auth_user} -p #{auth_token} gitlab.test:80
                     script:
                       - docker pull #{dependency_proxy_url}/#{image_sha}
                       - TOKEN=$(curl "https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull" | jq --raw-output .token)
@@ -120,7 +112,7 @@ module QA
                       - docker pull #{dependency_proxy_url}/#{image_sha}
                       - 'curl --head --header "Authorization: Bearer $TOKEN" "https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest" 2>&1'
                     tags:
-                      - "runner-for-#{project.name}"
+                    - "runner-for-#{project.name}"
               YAML
             }
           ])

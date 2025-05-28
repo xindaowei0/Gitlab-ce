@@ -7,11 +7,6 @@ RSpec.describe 'Group empty states', feature_category: :groups_and_projects do
   let(:user) { create(:group_member, :developer, user: create(:user), group: group).user }
 
   before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-
     sign_in(user)
   end
 
@@ -91,11 +86,11 @@ RSpec.describe 'Group empty states', feature_category: :groups_and_projects do
             expect(page).to have_selector('[data-testid="issuable-empty-state"]')
           end
 
-          it "shows a new #{issuable_name} button", skip: 'Button does not exist in Vue version' do
+          it "shows a new #{issuable_name} button" do
             expect(page).to have_content("create #{issuable_name}")
           end
 
-          it "the new #{issuable_name} button opens a project dropdown", skip: 'Button does not exist in Vue version' do
+          it "the new #{issuable_name} button opens a project dropdown" do
             click_button "Select project to create #{issuable_name}"
 
             expect(page).to have_button project.name

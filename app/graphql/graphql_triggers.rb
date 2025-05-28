@@ -1,16 +1,6 @@
 # frozen_string_literal: true
 
 module GraphqlTriggers
-  def self.ci_job_status_updated(job)
-    return unless Feature.enabled?(:ci_job_status_realtime, job.project)
-
-    GitlabSchema.subscriptions.trigger(:ci_job_status_updated, { job_id: job.to_gid }, job)
-  end
-
-  def self.ci_pipeline_status_updated(pipeline)
-    GitlabSchema.subscriptions.trigger(:ci_pipeline_status_updated, { pipeline_id: pipeline.to_gid }, pipeline)
-  end
-
   def self.issuable_assignees_updated(issuable)
     GitlabSchema.subscriptions.trigger(:issuable_assignees_updated, { issuable_id: issuable.to_gid }, issuable)
   end
@@ -89,12 +79,6 @@ module GraphqlTriggers
     ::GitlabSchema.subscriptions.trigger(
       :issuable_todo_updated, { issuable_id: issuable.to_gid }, issuable
     )
-  end
-
-  def self.user_merge_request_updated(user, merge_request)
-    return unless Feature.enabled?(:merge_request_dashboard, user, type: :wip)
-
-    GitlabSchema.subscriptions.trigger(:user_merge_request_updated, { user_id: user.to_gid }, merge_request)
   end
 end
 

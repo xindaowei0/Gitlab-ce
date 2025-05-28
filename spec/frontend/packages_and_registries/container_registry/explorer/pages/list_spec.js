@@ -27,7 +27,7 @@ import component from '~/packages_and_registries/container_registry/explorer/pag
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
 import PersistedPagination from '~/packages_and_registries/shared/components/persisted_pagination.vue';
 import PersistedSearch from '~/packages_and_registries/shared/components/persisted_search.vue';
-import MetadataDatabaseBanner from '~/packages_and_registries/shared/components/container_registry_metadata_database_banner.vue';
+import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
@@ -66,7 +66,7 @@ describe('List Page', () => {
   const findRegistryHeader = () => wrapper.findComponent(RegistryHeader);
 
   const findDeleteAlert = () => wrapper.findComponent(GlAlert);
-  const findMetadataDatabaseBanner = () => wrapper.findComponent(MetadataDatabaseBanner);
+  const findMetadataDatabaseAlert = () => wrapper.findComponent(MetadataDatabaseAlert);
   const findImageList = () => wrapper.findComponent(ImageList);
   const findPersistedSearch = () => wrapper.findComponent(PersistedSearch);
   const findEmptySearchMessage = () => wrapper.find('[data-testid="emptySearch"]');
@@ -148,7 +148,7 @@ describe('List Page', () => {
     expect(findRegistryHeader().props()).toMatchObject({
       imagesCount: 2,
       metadataLoading: false,
-      helpPagePath: helpPagePath('user/packages/container_registry/_index'),
+      helpPagePath: helpPagePath('user/packages/container_registry/index'),
       hideExpirationPolicyData: false,
       showCleanupPolicyLink: false,
       expirationPolicy: {},
@@ -160,7 +160,7 @@ describe('List Page', () => {
     it('is rendered when metadata database is not enabled', () => {
       mountComponent();
 
-      expect(findMetadataDatabaseBanner().exists()).toBe(true);
+      expect(findMetadataDatabaseAlert().exists()).toBe(true);
     });
 
     it('is not rendered when metadata database is enabled', () => {
@@ -170,7 +170,7 @@ describe('List Page', () => {
         },
       });
 
-      expect(findMetadataDatabaseBanner().exists()).toBe(false);
+      expect(findMetadataDatabaseAlert().exists()).toBe(false);
     });
   });
 
@@ -569,12 +569,14 @@ describe('List Page', () => {
         expect(resolver).toHaveBeenCalledWith(
           expect.objectContaining({
             before: pageInfo.startCursor,
+            first: null,
             last: GRAPHQL_PAGE_SIZE,
           }),
         );
         expect(detailsResolver).toHaveBeenCalledWith(
           expect.objectContaining({
             before: pageInfo.startCursor,
+            first: null,
             last: GRAPHQL_PAGE_SIZE,
           }),
         );
@@ -598,6 +600,7 @@ describe('List Page', () => {
           expect.objectContaining({
             sort: 'UPDATED_DESC',
             before: pageInfo.startCursor,
+            first: null,
             last: GRAPHQL_PAGE_SIZE,
           }),
         );
@@ -605,6 +608,7 @@ describe('List Page', () => {
           expect.objectContaining({
             sort: 'UPDATED_DESC',
             before: pageInfo.startCursor,
+            first: null,
             last: GRAPHQL_PAGE_SIZE,
           }),
         );
@@ -668,7 +672,7 @@ describe('List Page', () => {
       describe('with metadata database enabled', () => {
         it.each`
           event     | expected
-          ${'prev'} | ${{ before: pageInfo.startCursor, last: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
+          ${'prev'} | ${{ before: pageInfo.startCursor, first: null, last: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
           ${'next'} | ${{ after: pageInfo.endCursor, first: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
         `('$event event triggers correct page request', async ({ event, expected }) => {
           const resolver = jest.fn().mockResolvedValue(graphQLImageListMock);
@@ -692,7 +696,7 @@ describe('List Page', () => {
 
         it.each`
           cursor                              | expected
-          ${{ before: pageInfo.startCursor }} | ${{ sort: 'UPDATED_DESC', before: pageInfo.startCursor, last: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
+          ${{ before: pageInfo.startCursor }} | ${{ sort: 'UPDATED_DESC', before: pageInfo.startCursor, first: null, last: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
           ${{ after: pageInfo.endCursor }}    | ${{ sort: 'UPDATED_DESC', after: pageInfo.endCursor, first: GRAPHQL_PAGE_SIZE_METADATA_ENABLED }}
         `(
           'calls resolver correctly when persisted search returns $cursor',

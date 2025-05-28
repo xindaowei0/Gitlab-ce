@@ -135,14 +135,13 @@ export default class AutocompleteHelper {
     });
   }
 
-  #getDataSource = (referenceType, { command, ...options } = {}) => {
+  #getDataSource = (referenceType, { command } = {}) => {
     const sources = {
       user: this.dataSourceUrls.members,
       issue: this.dataSourceUrls.issues,
       snippet: this.dataSourceUrls.snippets,
       label: this.dataSourceUrls.labels,
       epic: this.dataSourceUrls.epics,
-      iteration: this.dataSourceUrls.iterations,
       milestone: this.dataSourceUrls.milestones,
       merge_request: this.dataSourceUrls.mergeRequests,
       vulnerability: this.dataSourceUrls.vulnerabilities,
@@ -156,7 +155,6 @@ export default class AutocompleteHelper {
       snippet: ['id', 'title'],
       label: ['title'],
       epic: ['iid', 'title'],
-      iteration: ['id', 'title'],
       vulnerability: ['id', 'title'],
       merge_request: ['iid', 'title'],
       milestone: ['title', 'iid'],
@@ -214,8 +212,6 @@ export default class AutocompleteHelper {
       sorter: sorters[referenceType] || sorters.default,
       filter: filters[referenceType],
       command,
-
-      ...options,
     });
   };
 }

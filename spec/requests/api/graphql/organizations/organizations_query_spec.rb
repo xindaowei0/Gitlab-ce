@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'getting organizations information', feature_category: :organization do
+RSpec.describe 'getting organizations information', feature_category: :cell do
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
@@ -19,7 +19,7 @@ RSpec.describe 'getting organizations information', feature_category: :organizat
     FIELDS
   end
 
-  let_it_be(:private_organization) { create(:organization, :private) }
+  let_it_be(:private_organization) { create(:organization) }
 
   let_it_be(:public_organizations) { create_list(:organization, 3, :public) }
 

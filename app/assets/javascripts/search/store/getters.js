@@ -4,7 +4,6 @@ import {
   addCountOverLimit,
   injectRegexSearch,
   scopeCrawler,
-  modifySearchQuery,
 } from '~/search/store/utils';
 
 import {
@@ -94,23 +93,6 @@ export const currentScope = (state) => {
   return scopeCrawler(state.navigation);
 };
 
-export const searchNavigationLink = (item, state) => {
-  const { link } = item;
-  let newQueryParam = {};
-
-  if (item.scope === SCOPE_BLOB) {
-    newQueryParam = {
-      ...injectRegexSearch(link, true),
-    };
-  }
-
-  if (!state.query?.search) {
-    newQueryParam.search = '*';
-  }
-
-  return modifySearchQuery(link, newQueryParam);
-};
-
 export const navigationItems = (state) =>
   Object.values(state.navigation).map((item, index) => {
     const navigation = {
@@ -118,7 +100,7 @@ export const navigationItems = (state) =>
       scope: item.scope,
       title: item.label,
       icon: ICON_MAP[item.scope] || '',
-      link: searchNavigationLink(item, state),
+      link: item.scope === SCOPE_BLOB ? injectRegexSearch(item.link) : item.link,
       is_active: Boolean(item?.active),
       pill_count: `${formatSearchResultCount(item?.count)}${addCountOverLimit(item?.count)}` || '',
     };
@@ -126,11 +108,10 @@ export const navigationItems = (state) =>
     if (item?.sub_items) {
       navigation.items = Object.keys(item.sub_items)
         .filter((subItem) => Boolean(SUBITEMS_FILTER[subItem]))
-        .sort((a, b) => SUBITEMS_FILTER[a].order - SUBITEMS_FILTER[b].order)
         .map((subItem, subIndex) => {
           return {
             id: `menu-${subItem}-${subIndex}`,
-            title: SUBITEMS_FILTER[subItem].label,
+            title: item.sub_items[subItem].label,
             link: item.sub_items[subItem].link,
             is_active: Boolean(item.sub_items[subItem]?.active),
           };

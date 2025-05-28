@@ -89,7 +89,7 @@ describe('EnvironmentsFolderAppComponent', () => {
       await waitForPromises();
     });
 
-    it('should list environments in folder', () => {
+    it('should list environmnets in folder', () => {
       const items = findEnvironmentItems();
       expect(items.length).toBe(resolvedFolder.environments.length);
     });
@@ -109,6 +109,7 @@ describe('EnvironmentsFolderAppComponent', () => {
 
         expect(modal.exists()).toBe(true);
         expect(modal.props().environment).toEqual(expectedEnvironment);
+        expect(modal.props().graphql).toBe(true);
       }),
     );
 

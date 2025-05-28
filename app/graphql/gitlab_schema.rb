@@ -4,9 +4,9 @@ class GitlabSchema < GraphQL::Schema
   DEFAULT_MAX_COMPLEXITY = 200
   AUTHENTICATED_MAX_COMPLEXITY = 250
   ADMIN_MAX_COMPLEXITY = 300
-  # Current GraphiQL introspection query has complexity of 226.
+  # Current GraphiQL introspection query has complexity of 217.
   # As we cache this specific query we allow it to have a higher complexity.
-  INTROSPECTION_MAX_COMPLEXITY = 226
+  INTROSPECTION_MAX_COMPLEXITY = 217
 
   DEFAULT_MAX_DEPTH = 15
   AUTHENTICATED_MAX_DEPTH = 20
@@ -97,12 +97,7 @@ class GitlabSchema < GraphQL::Schema
       elsif gid.model_class.respond_to?(:lazy_find)
         gid.model_class.lazy_find(gid.model_id)
       else
-        begin
-          gid.find
-        # other if conditions return nil when the record is not found
-        rescue ActiveRecord::RecordNotFound
-          nil
-        end
+        gid.find
       end
     end
 

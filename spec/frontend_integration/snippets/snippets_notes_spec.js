@@ -36,26 +36,26 @@ describe('Integration Snippets notes', () => {
     it.each([
       [
         ':heart',
-        [
-          'heart',
-          'heart decoration',
-          'heart exclamation',
-          'heart hands',
-          'heart hands: dark skin tone',
-        ],
+        ['heart', 'heart decoration', 'heart with arrow', 'heart with ribbon', 'heart_exclamation'],
       ],
-      [':red', ['red apple', 'red circle', 'red envelope', 'red exclamation mark', 'red hair']],
+      [':red', ['red apple', 'red_car', 'red_circle', 'red_exclamation_mark', 'red_heart']],
       [
         ':circle',
         // TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/347549
         // These autocompleted results aren't very good. The autocompletion should be improved.
-        ['circled M', 'red circle', 'blue circle', 'black circle', 'brown circle'],
+        [
+          'circled ideograph accept',
+          'circled ideograph advantage',
+          'circled ideograph congratulation',
+          'circled ideograph secret',
+          'circled latin capital letter m',
+        ],
       ],
       [':', ['grinning', 'smiley', 'smile', 'grin', 'laughing']],
       // We do not want the search to start with space https://gitlab.com/gitlab-org/gitlab/-/issues/322548
       [': ', []],
       // We want to preserve that we can have space INSIDE the search
-      [':red ci', ['red circle', 'hollow red circle']],
+      [':red ci', ['large red circle']],
     ])('shows a correct list of matching emojis when user enters %s', async (input, expected) => {
       fillNoteTextarea(input);
 

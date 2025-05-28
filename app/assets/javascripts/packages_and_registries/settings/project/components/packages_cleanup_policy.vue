@@ -1,19 +1,21 @@
 <script>
-import { GlAlert } from '@gitlab/ui';
+import { GlAlert, GlSprintf } from '@gitlab/ui';
 import {
   FETCH_SETTINGS_ERROR_MESSAGE,
   PACKAGES_CLEANUP_POLICY_TITLE,
   PACKAGES_CLEANUP_POLICY_DESCRIPTION,
 } from '~/packages_and_registries/settings/project/constants';
-import SettingsSubSection from '~/vue_shared/components/settings/settings_sub_section.vue';
 import packagesCleanupPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_packages_cleanup_policy.query.graphql';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
+
 import PackagesCleanupPolicyForm from './packages_cleanup_policy_form.vue';
 
 export default {
   components: {
+    SettingsSection,
     GlAlert,
+    GlSprintf,
     PackagesCleanupPolicyForm,
-    SettingsSubSection,
   },
   inject: ['projectPath'],
   i18n: {
@@ -48,17 +50,20 @@ export default {
 </script>
 
 <template>
-  <settings-sub-section
-    :heading="$options.i18n.PACKAGES_CLEANUP_POLICY_TITLE"
-    :description="$options.i18n.PACKAGES_CLEANUP_POLICY_DESCRIPTION"
-  >
+  <settings-section :heading="$options.i18n.PACKAGES_CLEANUP_POLICY_TITLE">
+    <template #description>
+      <span data-testid="description">
+        <gl-sprintf :message="$options.i18n.PACKAGES_CLEANUP_POLICY_DESCRIPTION" />
+      </span>
+    </template>
+
     <gl-alert v-if="fetchSettingsError" variant="warning" :dismissible="false">
-      {{ $options.i18n.FETCH_SETTINGS_ERROR_MESSAGE }}
+      <gl-sprintf :message="$options.i18n.FETCH_SETTINGS_ERROR_MESSAGE" />
     </gl-alert>
     <packages-cleanup-policy-form
       v-else
       v-model="packagesCleanupPolicy"
       :is-loading="$apollo.queries.packagesCleanupPolicy.loading"
     />
-  </settings-sub-section>
+  </settings-section>
 </template>

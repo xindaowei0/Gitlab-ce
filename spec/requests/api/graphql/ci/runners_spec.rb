@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 require 'spec_helper'
 
 RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
@@ -30,10 +29,7 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
       create(:ci_runner_machine, runner: instance_runner, version: 'abc', revision: '123', ip_address: '127.0.0.1')
     end
 
-    let_it_be(:project_runner) do
-      create(:ci_runner, :project, :paused, description: 'Project runner', projects: [project])
-    end
-
+    let_it_be(:project_runner) { create(:ci_runner, :project, :paused, description: 'Project runner', projects: [project]) }
     let_it_be(:project_runner_manager) do
       create(:ci_runner_machine, runner: project_runner, version: 'def', revision: '456', ip_address: '127.0.0.1')
     end
@@ -75,9 +71,6 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
     end
 
     context 'with filters' do
-      let_it_be(:admin) { create(:admin) }
-      let_it_be(:user) { create(:user) }
-
       shared_examples 'a working graphql query returning expected runners' do
         it_behaves_like 'a working graphql query' do
           before do
@@ -111,7 +104,7 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
           end
         end
 
-        context 'when runner_type is INSTANCE_TYPE and status is ONLINE' do
+        context 'runner_type is INSTANCE_TYPE and status is ONLINE' do
           let(:runner_type) { 'INSTANCE_TYPE' }
           let(:status) { 'ONLINE' }
 
@@ -120,7 +113,7 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
           it_behaves_like 'a working graphql query returning expected runners'
         end
 
-        context 'when runner_type is PROJECT_TYPE and status is NEVER_CONTACTED' do
+        context 'runner_type is PROJECT_TYPE and status is NEVER_CONTACTED' do
           let(:runner_type) { 'PROJECT_TYPE' }
           let(:status) { 'NEVER_CONTACTED' }
 
@@ -192,6 +185,7 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
       end
 
       context 'when filtered by creator' do
+        let_it_be(:user) { create(:user) }
         let_it_be(:runner_created_by_user) { create(:ci_runner, creator: user) }
 
         let(:query) do
@@ -223,51 +217,6 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
             post_graphql(query, current_user: current_user)
 
             expect(graphql_data_at(:runners, :nodes)).to be_empty
-          end
-        end
-      end
-
-      context 'when filtered by owner' do
-        let_it_be(:runner_created_by_user) { create(:ci_runner, creator: user) }
-        let_it_be(:runner_created_by_admin) { create(:ci_runner, creator: admin) }
-        let_it_be(:project) { create(:project, :in_group) }
-        let_it_be(:group) { project.parent }
-        let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project], creator: user) }
-        let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group], creator: admin) }
-
-        context 'when filtered by ownerFullPath' do
-          let(:query) do
-            %(
-              query {
-                runners(ownerFullPath: "#{owner_full_path}") {
-                  #{fields}
-                }
-              }
-            )
-          end
-
-          context 'when ownerFullPath refers to group' do
-            let(:owner_full_path) { group.full_path }
-
-            it_behaves_like 'a working graphql query returning expected runners' do
-              let(:expected_runners) { group_runner }
-            end
-          end
-
-          context 'when ownerFullPath refers to project' do
-            let(:owner_full_path) { project.full_path }
-
-            it_behaves_like 'a working graphql query returning expected runners' do
-              let(:expected_runners) { project_runner }
-            end
-          end
-
-          context 'when ownerFullPath is invalid' do
-            let(:owner_full_path) { 'invalid' }
-
-            it_behaves_like 'a working graphql query returning expected runners' do
-              let(:expected_runners) { [] }
-            end
           end
         end
       end
@@ -360,6 +309,14 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
   describe 'pagination' do
     let(:data_path) { [:runners] }
 
+    def pagination_query(params)
+      graphql_query_for(:runners, params, "#{page_info} nodes { id }")
+    end
+
+    def pagination_results_data(runners)
+      runners.map { |runner| GitlabSchema.parse_gid(runner['id'], expected_type: ::Ci::Runner).model_id.to_i }
+    end
+
     let_it_be(:runners) do
       common_args = {
         version: 'abc',
@@ -374,14 +331,6 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
         create_ci_runner(created_at: 2.days.ago, contacted_at: 2.days.ago, **common_args),
         create_ci_runner(created_at: 3.days.ago, contacted_at: 1.second.ago, **common_args)
       ]
-    end
-
-    def pagination_query(params)
-      graphql_query_for(:runners, params, "#{page_info} nodes { id }")
-    end
-
-    def pagination_results_data(runners)
-      runners.map { |runner| GitlabSchema.parse_gid(runner['id'], expected_type: ::Ci::Runner).model_id.to_i }
     end
 
     context 'when sorted by contacted_at ascending' do
@@ -413,7 +362,7 @@ RSpec.describe 'Group.runners', feature_category: :fleet_visibility do
   let_it_be(:group_owner) { create_default(:user, owner_of: group) }
 
   describe 'edges' do
-    let_it_be(:runner) { create(:ci_runner, :group, :paused, description: 'Group runner', groups: [group]) }
+    let_it_be(:runner) { create(:ci_runner, :group, :paused, description: 'Project runner', groups: [group]) }
 
     let(:query) do
       %(
@@ -435,47 +384,8 @@ RSpec.describe 'Group.runners', feature_category: :fleet_visibility do
       r = GitlabSchema.execute(query, context: { current_user: group_owner }, variables: { path: group.full_path })
 
       edges = graphql_dig_at(r.to_h, :data, :group, :runners, :edges)
-      web_url = group_runner_url(group, runner)
-      edit_web_url = edit_group_runner_url(group, runner)
 
-      expect(edges).to contain_exactly(a_graphql_entity_for(web_url: web_url, edit_url: edit_web_url))
-    end
-  end
-end
-
-RSpec.describe 'Project.runners', feature_category: :fleet_visibility do
-  include GraphqlHelpers
-
-  let_it_be(:project) { create(:project) }
-  let_it_be(:maintainer) { create_default(:user, maintainer_of: project) }
-
-  describe 'edges' do
-    let_it_be(:runner) { create(:ci_runner, :project, :paused, description: 'Project runner', projects: [project]) }
-
-    let(:query) do
-      %(
-        query($path: ID!) {
-          project(fullPath: $path) {
-            runners {
-              edges {
-                webUrl
-                editUrl
-                node { #{all_graphql_fields_for('CiRunner')} }
-              }
-            }
-          }
-        }
-      )
-    end
-
-    it 'contains custom edge information' do
-      r = GitlabSchema.execute(query, context: { current_user: maintainer }, variables: { path: project.full_path })
-
-      edges = graphql_dig_at(r.to_h, :data, :project, :runners, :edges)
-      web_url = project_runner_url(project, runner)
-      edit_web_url = edit_project_runner_url(project, runner)
-
-      expect(edges).to contain_exactly(a_graphql_entity_for(web_url: web_url, edit_url: edit_web_url))
+      expect(edges).to contain_exactly(a_graphql_entity_for(web_url: be_present, edit_url: be_present))
     end
   end
 end

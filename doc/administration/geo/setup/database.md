@@ -1,34 +1,27 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Geo database replication
 ---
 
-{{< details >}}
+# Geo database replication
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 This document describes the minimal required steps to replicate your primary
 GitLab database to a secondary site's database. You may have to change some
 values, based on attributes including your database's setup and size.
 
-{{< alert type="note" >}}
-
+NOTE:
 If your GitLab installation uses external PostgreSQL instances (not managed by a Linux package installation),
 the roles cannot perform all necessary configuration steps. In this case, use the
 [Geo with external PostgreSQL instances](external_database.md) process instead.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 The stages of the setup process must be completed in the documented order.
-If not, [complete all prior stages](_index.md#using-linux-package-installations) before proceeding.
-{{< /alert >}}
+If not, [complete all prior stages](../setup/index.md#using-linux-package-installations) before proceeding.
 
 Ensure the **secondary** site is running the same version of GitLab Enterprise Edition as the **primary** site. Confirm you have added a license for a [Premium or Ultimate subscription](https://about.gitlab.com/pricing/) to your **primary** site.
 
@@ -61,19 +54,16 @@ recover. See below for more details.
 The following guide assumes that:
 
 - You are using the Linux package (so are using PostgreSQL 12 or later),
-  which includes the [`pg_basebackup` tool](https://www.postgresql.org/docs/16/app-pgbasebackup.html).
+  which includes the [`pg_basebackup` tool](https://www.postgresql.org/docs/12/app-pgbasebackup.html).
 - You have a **primary** site already set up (the GitLab server you are
   replicating from), running PostgreSQL (or equivalent version) managed by your Linux package installation, and
   you have a new **secondary** site set up with the same
-  [versions of PostgreSQL](../_index.md#requirements-for-running-geo),
+  [versions of PostgreSQL](../index.md#requirements-for-running-geo),
   OS, and GitLab on all sites.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Geo works with streaming replication. Logical replication is not supported at this time.
 There is an [issue where support is being discussed](https://gitlab.com/gitlab-org/gitlab/-/issues/7420).
-
-{{< /alert >}}
 
 #### Step 1. Configure the **primary** site
 
@@ -82,8 +72,6 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    ```shell
    sudo -i
    ```
-
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. Edit `/etc/gitlab/gitlab.rb` and add a **unique** name for your site:
 
@@ -132,7 +120,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    gitlab_rails['db_password'] = '<your_db_password_here>'
    ```
 
-1. Define a password for the database [replication user](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION).
+1. Define a password for the database [replication user](https://wiki.postgresql.org/wiki/Streaming_Replication).
 
    Use the username defined in `/etc/gitlab/gitlab.rb` under the `postgresql['sql_replication_user']`
    setting. The default value is `gitlab_replicator`. If you changed the username to something else, adapt
@@ -179,11 +167,8 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    connect to the **primary** site's database. For this reason, you need the IP address of
    each site.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    For external PostgreSQL instances, see [additional instructions](external_database.md).
-
-   {{< /alert >}}
 
    If you are using a cloud provider, you can look up the addresses for each
    Geo site through your cloud provider's management console.
@@ -216,16 +201,13 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    `postgresql['md5_auth_cidr_addresses']` and `postgresql['listen_address']`.
 
    The `listen_address` option opens PostgreSQL up to network connections with the interface
-   corresponding to the given address. See [the PostgreSQL documentation](https://www.postgresql.org/docs/16/runtime-config-connection.html)
+   corresponding to the given address. See [the PostgreSQL documentation](https://www.postgresql.org/docs/12/runtime-config-connection.html)
    for more details.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If you need to use `0.0.0.0` or `*` as the `listen_address`, you also must add
    `127.0.0.1/32` to the `postgresql['md5_auth_cidr_addresses']` setting, to allow Rails to connect through
    `127.0.0.1`. For more information, see [issue 5258](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5258).
-
-   {{< /alert >}}
 
    Depending on your network configuration, the suggested addresses may
    be incorrect. If your **primary** and **secondary** sites connect over a local
@@ -272,7 +254,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    ```
 
    You may also want to edit the `wal_keep_segments` and `max_wal_senders` to match your
-   database replication requirements. Consult the [PostgreSQL - Replication documentation](https://www.postgresql.org/docs/16/runtime-config-replication.html)
+   database replication requirements. Consult the [PostgreSQL - Replication documentation](https://www.postgresql.org/docs/12/runtime-config-replication.html)
    for more information.
 
 1. Save the file and reconfigure GitLab for the database listen changes and
@@ -336,8 +318,8 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    This allows you to use the `verify-full` SSL mode when replicating the database
    and get the extra benefit of verifying the full hostname in the CN.
 
-   Going forward, you can use this certificate (that you have also set in `postgresql['ssl_cert_file']`) instead
-   of the self-signed certificate automatically generated previously. This allows you to use `verify-full`
+   You can use this certificate (that you have also set in `postgresql['ssl_cert_file']`) instead
+   of the certificate from the point above going forward. This allows you to use `verify-full`
    without replication errors if the CN matches.
 
    On your primary database, open `/etc/gitlab/gitlab.rb` and search for `postgresql['ssl_ca_file']` (the CA certificate). Copy its value to your clipboard that you'll later paste into `server.crt`.
@@ -350,8 +332,6 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    sudo -i
    ```
 
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
-
 1. Stop application server and Sidekiq:
 
    ```shell
@@ -359,11 +339,8 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    gitlab-ctl stop sidekiq
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    This step is important so you don't try to execute anything before the site is fully configured.
-
-   {{< /alert >}}
 
 1. [Check TCP connectivity](../../raketasks/maintenance.md) to the **primary** site's PostgreSQL server:
 
@@ -371,15 +348,12 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
    gitlab-rake gitlab:tcp_check[<primary_site_ip>,5432]
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If this step fails, you may be using the wrong IP address, or a firewall may
    be preventing access to the site. Check the IP address, paying close
    attention to the difference between public and private addresses. Ensure
    that, if a firewall is present, the **secondary** site is permitted to connect to the
    **primary** site on port 5432.
-
-   {{< /alert >}}
 
 1. Create a file `server.crt` in the **secondary** site, with the content you got on the last step of the **primary** site's setup:
 
@@ -417,14 +391,11 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
       -h <primary_site_ip>
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If you are using manually generated certificates and want to use
    `sslmode=verify-full` to benefit from the full hostname verification,
    replace `verify-ca` with `verify-full` when
    running the command.
-
-   {{< /alert >}}
 
    When prompted, enter the _plaintext_ password you set in the first step for the
    `gitlab_replicator` user. If all worked correctly, you should see
@@ -493,12 +464,9 @@ needed files for streaming replication.
 The directories used are the defaults that are set up in a Linux package installation. If you have
 changed any defaults, configure the script accordingly (replacing any directories and paths).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Make sure to run this on the **secondary** site as it removes all PostgreSQL's
 data before running `pg_basebackup`.
-
-{{< /alert >}}
 
 1. SSH into your GitLab **secondary** site and sign in as root:
 
@@ -506,7 +474,7 @@ data before running `pg_basebackup`.
    sudo -i
    ```
 
-1. Choose a [database-friendly name](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION-SLOTS-MANIPULATION)
+1. Choose a [database-friendly name](https://www.postgresql.org/docs/13/warm-standby.html#STREAMING-REPLICATION-SLOTS-MANIPULATION)
    to use for your **secondary** site to
    use as the replication slot name. For example, if your domain is
    `secondary.geo.example.com`, use `secondary_example` as the slot
@@ -514,18 +482,12 @@ data before running `pg_basebackup`.
 
 1. Execute the command below to start a backup/restore and begin the replication
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    Each Geo **secondary** site must have its own unique replication slot name.
    Using the same slot name between two secondaries breaks PostgreSQL replication.
 
-   {{< /alert >}}
-
-   {{< alert type="note" >}}
-
+   NOTE:
    Replication slot names must only contain lowercase letters, numbers, and the underscore character.
-
-   {{< /alert >}}
 
    When prompted, enter the _plaintext_ password you set up for the `gitlab_replicator`
    user in the first step.
@@ -537,15 +499,12 @@ data before running `pg_basebackup`.
       --sslmode=verify-ca
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If you have generated custom PostgreSQL certificates, you need to use
    `--sslmode=verify-full` (or omit the `sslmode` line entirely), to benefit from the extra
    validation of the full host name in the certificate CN / SAN for additional security.
    Otherwise, using the automatically created certificate with `verify-full` fails,
    as it has a generic `PostgreSQL` CN which doesn't match the `--host` value in this command.
-
-   {{< /alert >}}
 
    This command also takes a number of additional options. You can use `--help`
    to list them all, but here are some tips:
@@ -568,8 +527,8 @@ data before running `pg_basebackup`.
      (for example, you know the network path is secure, or you are using a site-to-site
      VPN). It is **not** safe over the public Internet!
    - You can read more details about each `sslmode` in the
-     [PostgreSQL documentation](https://www.postgresql.org/docs/16/libpq-ssl.html#LIBPQ-SSL-PROTECTION).
-     The instructions listed previously are carefully written to ensure protection against
+     [PostgreSQL documentation](https://www.postgresql.org/docs/12/libpq-ssl.html#LIBPQ-SSL-PROTECTION).
+     The instructions above are carefully written to ensure protection against
      both passive eavesdroppers and active "man-in-the-middle" attackers.
    - If you're repurposing an old site into a Geo **secondary** site, you must
      add `--force` to the command line.
@@ -578,11 +537,8 @@ data before running `pg_basebackup`.
 
 The replication process is now complete.
 
-{{< alert type="note" >}}
-
+NOTE:
 The replication process only copies the data from the primary site's database to the secondary site's database. To complete your secondary site configuration, [add the secondary site on your primary site](../replication/configuration.md#step-3-add-the-secondary-site).
-
-{{< /alert >}}
 
 ### PgBouncer support (optional)
 
@@ -598,7 +554,7 @@ see [the relevant documentation](../../postgresql/replication_and_failover.md).
 
 ### Changing the replication password
 
-To change the password for the [replication user](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION)
+To change the password for the [replication user](https://wiki.postgresql.org/wiki/Streaming_Replication)
 when using PostgreSQL instances managed by a Linux package installation:
 
 On the GitLab Geo **primary** site:
@@ -635,7 +591,7 @@ On the GitLab Geo **primary** site:
    sudo gitlab-ctl restart postgresql
    ```
 
-Until the password is updated on any **secondary** sites, the [PostgreSQL log](../../logs/_index.md#postgresql-logs) on
+Until the password is updated on any **secondary** sites, the [PostgreSQL log](../../logs/index.md#postgresql-logs) on
 the secondaries report the following error message:
 
 ```console
@@ -683,7 +639,7 @@ With Patroni, this support is now possible. To migrate the existing PostgreSQL t
 1. [Configure a Standby Cluster](#step-4-configure-a-standby-cluster-on-the-secondary-site)
    on that single node machine.
 
-You end up with a **Standby Cluster** with a single node. That allows you to add additional Patroni nodes by following the same instructions listed previously.
+You end up with a _Standby Cluster_ with a single node. That allows you to add additional Patroni nodes by following the same instructions above.
 
 ### Patroni support
 
@@ -717,9 +673,9 @@ and other database best practices.
 Set up a persistent replication slot on the primary database to ensure continuous data replication from the primary
 database to the Patroni cluster on the secondary node.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Primary with Patroni cluster" >}}
+:::TabTitle Primary with Patroni cluster
 
 To set up database replication with Patroni on a secondary site, you must
 configure a _permanent replication slot_ on the primary site's Patroni cluster,
@@ -733,8 +689,6 @@ Leader instance**:
    ```shell
    sudo -i
    ```
-
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following:
 
@@ -786,17 +740,13 @@ Leader instance**:
    gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Primary with single PostgreSQL instance" >}}
+:::TabTitle Primary with single PostgreSQL instance
 
 1. SSH into your single node instance and sign in as root:
 
    ```shell
    sudo -i
    ```
-
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following:
 
@@ -852,9 +802,7 @@ Leader instance**:
    GRANT EXECUTE ON FUNCTION public.pg_shadow_lookup(text) TO pgbouncer;
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ##### Step 2. Configure the internal load balancer on the primary site
 
@@ -965,12 +913,9 @@ On each node running a PgBouncer instance on the **secondary** site:
 
 ##### Step 4. Configure a Standby cluster on the secondary site
 
-{{< alert type="note" >}}
-
+NOTE:
 If you are converting a secondary site with a single PostgreSQL instance to a Patroni Cluster, you must start on the PostgreSQL instance. It becomes the Patroni Standby Leader instance,
 and then you can switch over to another replica if you need to.
-
-{{< /alert >}}
 
 For each node running a Patroni instance on the secondary site:
 
@@ -979,8 +924,6 @@ For each node running a Patroni instance on the secondary site:
    ```shell
    sudo -i
    ```
-
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following:
 
@@ -1021,7 +964,6 @@ For each node running a Patroni instance on the secondary site:
    postgresql['sql_user_password'] = 'POSTGRESQL_PASSWORD_HASH'
    postgresql['listen_address'] = '0.0.0.0' # You can use a public or VPC address here instead
 
-   # GitLab Rails configuration is required for `gitlab-ctl geo-replication-pause`
    gitlab_rails['db_password'] = 'POSTGRESQL_PASSWORD'
    gitlab_rails['enable'] = true
    gitlab_rails['auto_migrate'] = false
@@ -1099,8 +1041,7 @@ the secondary site.
 
 With Patroni, it's now possible to support HA setups. However, some restrictions in Patroni
 prevent the management of two different clusters on the same machine. You should set up a new
-Patroni cluster for the tracking database by following the same instructions describing how to
-[configure a Patroni cluster for a Geo secondary site](#configuring-patroni-cluster-for-a-geo-secondary-site).
+Patroni cluster for the tracking database by following the same instructions above.
 
 The secondary nodes backfill the new tracking database, and no data
 synchronization is required.
@@ -1124,4 +1065,4 @@ Follow [Geo with external PostgreSQL instances](external_database.md#configure-t
 
 ## Troubleshooting
 
-Read the [troubleshooting document](../replication/troubleshooting/_index.md).
+Read the [troubleshooting document](../replication/troubleshooting/index.md).

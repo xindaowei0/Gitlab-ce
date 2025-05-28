@@ -10,8 +10,13 @@ module QA
         Flow::Login.sign_in
       end
 
-      it 'can preview markdown side-by-side while editing',
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/367749' do
+      it 'can preview markdown side-by-side while editing', :blocking,
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/367749',
+        quarantine: {
+          only: { job: 'gdk' },
+          type: 'test_environment',
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/466663'
+        } do
         project.visit!
         Page::Project::Show.perform do |project|
           project.click_file('README.md')
@@ -24,8 +29,7 @@ module QA
           file.add_content("# #{edited_readme_content}")
           file.preview
           expect(file.has_markdown_preview?('h1', edited_readme_content)).to be true
-          file.click_commit_changes_in_header
-          file.commit_changes_through_modal
+          file.commit_changes
         end
 
         Page::File::Show.perform do |file|

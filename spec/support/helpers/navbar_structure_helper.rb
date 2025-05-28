@@ -41,7 +41,7 @@ module NavbarStructureHelper
     insert_after_sub_nav_item(
       _("Feature flags"),
       within: _('Deploy'),
-      new_sub_nav_item_name: _("Package registry")
+      new_sub_nav_item_name: _("Package Registry")
     )
   end
 
@@ -50,7 +50,7 @@ module NavbarStructureHelper
       before,
       new_nav_item: {
         nav_item: _("Deploy"),
-        nav_sub_items: [_("Package registry")]
+        nav_sub_items: [_("Package Registry")]
       }
     )
   end
@@ -65,15 +65,15 @@ module NavbarStructureHelper
 
   def insert_container_nav
     insert_after_sub_nav_item(
-      _('Package registry'),
+      _('Package Registry'),
       within: _('Deploy'),
-      new_sub_nav_item_name: _('Container registry')
+      new_sub_nav_item_name: _('Container Registry')
     )
   end
 
   def insert_google_artifact_registry_nav
     insert_after_sub_nav_item(
-      _('Container registry'),
+      _('Container Registry'),
       within: _('Deploy'),
       new_sub_nav_item_name: _('Google Artifact Registry')
     )
@@ -97,7 +97,7 @@ module NavbarStructureHelper
 
   def insert_harbor_registry_nav
     insert_after_sub_nav_item(
-      _('Package registry'),
+      _('Package Registry'),
       within: _('Deploy'),
       new_sub_nav_item_name: _('Harbor Registry')
     )
@@ -150,8 +150,7 @@ module NavbarStructureHelper
       _('CI/CD analytics'),
       _('Repository analytics'),
       (_('Code review analytics') if Gitlab.ee?),
-      (_('Merge request analytics') if Gitlab.ee?),
-      _('Model experiments')
+      (_('Merge request analytics') if Gitlab.ee?)
     ]
   end
 

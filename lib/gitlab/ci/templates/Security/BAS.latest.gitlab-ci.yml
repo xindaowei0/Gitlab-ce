@@ -1,5 +1,5 @@
 # To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/development/cicd/templates/
+# https://docs.gitlab.com/ee/development/cicd/templates.html
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/BAS.latest.gitlab-ci.yml
 
@@ -16,7 +16,7 @@
 #   - deploy
 #   - dast
 #
-# This feature has been deprecated. Read more here: https://docs.gitlab.com/update/deprecations/#proxy-based-dast-deprecated
+# Read more about this feature here: https://docs.gitlab.com/ee/user/application_security/breach_and_attack_simulation/index.html#extend-dynamic-application-security-testing-dast
 
 include:
   - template: Security/DAST.latest.gitlab-ci.yml

@@ -19,7 +19,6 @@ import {
   TODO_ACTION_TYPE_UNMERGEABLE,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRED,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON,
-  DUO_ACCESS_GRANTED_ACTIONS,
 } from '../constants';
 
 export default {
@@ -59,15 +58,7 @@ export default {
         this.todo.action !== TODO_ACTION_TYPE_MERGE_TRAIN_REMOVED &&
         this.todo.action !== TODO_ACTION_TYPE_UNMERGEABLE &&
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRED &&
-        this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON &&
-        !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action)
-      );
-    },
-    showAvatarOnNote() {
-      // do not show avatar on duo todo's which were authored by the user
-      return (
-        !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action) ||
-        this.todo.author.id !== this.currentUserId
+        this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON
       );
     },
     author() {
@@ -125,7 +116,7 @@ export default {
         this.todo.action === TODO_ACTION_TYPE_APPROVAL_REQUIRED ||
         this.todo.action === TODO_ACTION_TYPE_ADDED_APPROVER
       ) {
-        name = s__('Todos|created a merge request you can approve');
+        name = sprintf(s__('Todos|set %{who} as an approver'), { who: this.actionSubject });
       }
 
       if (this.todo.action === TODO_ACTION_TYPE_UNMERGEABLE) {
@@ -139,7 +130,9 @@ export default {
       if (this.todo.action === TODO_ACTION_TYPE_MEMBER_ACCESS_REQUESTED) {
         name = sprintf(s__('Todos|has requested access to %{what} %{which}'), {
           what: this.todo.memberAccessType,
-          which: this.todo.targetEntity.name,
+          // This one doesn't seem to be available via GraphQL.
+          // We probably want to move this logic to the backend anyhow...
+          which: this.todo.access_request_target_name,
         });
       }
 
@@ -148,8 +141,8 @@ export default {
       }
 
       if (this.todo.action === TODO_ACTION_TYPE_OKR_CHECKIN_REQUESTED) {
-        name = sprintf(s__('Todos|requested an OKR update for %{which}'), {
-          which: this.todo.targetEntity.name,
+        name = sprintf(s__('Todos|requested an OKR update for %{what}'), {
+          what: this.todo.targetEntity.title,
         });
       }
 
@@ -159,12 +152,6 @@ export default {
 
       if (this.todo.action === TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON) {
         name = s__('Todos|Your SSH key is expiring soon');
-      }
-
-      if (DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action)) {
-        name = s__(
-          'Todos|You now have access to AI-native features. Learn how to set up Code Suggestions and Chat in your IDE',
-        );
       }
 
       if (!name) {
@@ -184,25 +171,21 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
-    <div v-if="showAvatarOnNote" class="gl-mr-3 gl-hidden sm:gl-inline-block">
-      <gl-avatar-link :href="author.webUrl" aria-hidden="true" tabindex="-1">
+  <div class="gl-flex gl-items-start gl-px-2">
+    <div class="gl-mr-3 gl-hidden sm:gl-inline-block">
+      <gl-avatar-link :href="author.webUrl">
         <gl-avatar :size="24" :src="author.avatarUrl" role="none" />
       </gl-avatar-link>
     </div>
     <div>
       <div v-if="showAuthorOnNote" class="gl-inline-flex gl-font-bold">
-        <gl-link
-          v-if="author"
-          :href="author.webUrl"
-          class="!gl-text-default"
-          data-testid="todo-author-name-content"
-          >{{ authorOnNote }}</gl-link
-        >
+        <gl-link v-if="author" :href="author.webUrl" class="!gl-text-default">{{
+          authorOnNote
+        }}</gl-link>
         <span v-else>{{ $options.i18n.removed }}</span>
         <span v-if="todo.note">:</span>
       </div>
-      <span v-if="actionName" data-testid="todo-action-name-content">
+      <span v-if="actionName">
         {{ actionName }}
       </span>
       <span v-if="noteText" v-safe-html="noteText"></span>

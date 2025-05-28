@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils';
 import { GlIcon } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { file } from 'jest/ide/helpers';
+import { escapeFileUrl } from '~/lib/utils/url_utility';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import FileHeader from '~/vue_shared/components/file_row_header.vue';
@@ -33,14 +34,6 @@ describe('File row component', () => {
     expect(name.text().trim()).toEqual(fileName);
   });
 
-  it('renders as button', () => {
-    createComponent({
-      file: file('t4'),
-      level: 0,
-    });
-    expect(wrapper.find('button').exists()).toBe(true);
-  });
-
   it('renders the full path as title', () => {
     const filePath = 'path/to/file/with a very long folder name/';
     const fileName = 'foo.txt';
@@ -70,7 +63,7 @@ describe('File row component', () => {
     expect(wrapper.element.title.trim()).toEqual('');
   });
 
-  it('emits toggleTreeOpen on tree click', () => {
+  it('emits toggleTreeOpen on click', () => {
     const fileName = 't3';
     createComponent({
       file: {
@@ -83,32 +76,6 @@ describe('File row component', () => {
     wrapper.element.click();
 
     expect(wrapper.emitted('toggleTreeOpen')[0][0]).toEqual(fileName);
-  });
-
-  it('emits clickTree on tree click with file path', () => {
-    const fileName = 'folder';
-    const filePath = 'path/to/folder';
-    createComponent({ file: { ...file(fileName), type: 'tree', path: filePath }, level: 0 });
-
-    wrapper.element.click();
-
-    expect(wrapper.emitted('clickTree')[0][0]).toEqual(filePath);
-  });
-
-  it('emits clickFile on blob click', () => {
-    const fileName = 't3';
-    const fileProp = {
-      ...file(fileName),
-      type: 'blob',
-    };
-    createComponent({
-      file: fileProp,
-      level: 1,
-    });
-
-    wrapper.element.click();
-
-    expect(wrapper.emitted('clickFile')[0][0]).toEqual(fileProp);
   });
 
   it('calls scrollIntoView if made active', () => {
@@ -145,14 +112,16 @@ describe('File row component', () => {
 
   it('matches the current route against encoded file URL', () => {
     const fileName = 'with space';
+    const rowFile = { ...file(fileName), url: `/${fileName}` };
+    const routerPath = `/project/${escapeFileUrl(fileName)}`;
     createComponent(
       {
-        file: { ...file(fileName), url: `/${fileName}` },
+        file: rowFile,
         level: 0,
       },
       {
         currentRoute: {
-          path: `/project/${fileName}`,
+          path: routerPath,
         },
       },
     );

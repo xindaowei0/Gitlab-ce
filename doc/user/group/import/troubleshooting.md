@@ -2,15 +2,13 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting direct transfer migrations
 ---
 
-{{< details >}}
+# Troubleshooting direct transfer migrations
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In a [rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session),
 you can find the failure or error messages for the group import attempt using:
@@ -68,7 +66,7 @@ grep `BulkImports::RelationBatchExportWorker` sidekiq.log | grep "interrupted_co
 If Sidekiq restarts are causing the issue:
 
 - Configure a separate Sidekiq process for export jobs.
-  For more information, see [Sidekiq configuration](../../project/import/_index.md#sidekiq-configuration).
+  For more information, see [Sidekiq configuration](../../project/import/index.md#sidekiq-configuration).
   If the problem persists, reduce Sidekiq concurrency to limit the number of jobs processed simultaneously.
 - Increase Sidekiq memory limits:
   If your instance has available memory, [increase the maximum RSS limit](../../../administration/sidekiq/sidekiq_memory_killer.md#configuring-the-limits) for Sidekiq processes.
@@ -144,61 +142,3 @@ ensure it is valid. For example, `Destination-Project-Path` is normalized to `de
 You might receive the error `command exited with error code 15 and Unable to save [FILTERED] into [FILTERED]` in logs
 when migrating projects by using direct transfer. If you receive this error, you can safely ignore it. GitLab retries
 the exited command.
-
-## Error: `Batch export [batch_number] from source instance failed`
-
-On the destination instance, you might encounter the following error:
-
-```plaintext
-Batch export [batch_number] from source instance failed: [source instance error]
-```
-
-This error occurs when the source instance fails to export some records.
-The most common reasons are:
-
-- Insufficient disk space
-- Multiple interruptions of Sidekiq jobs due to insufficient memory
-- Database statement timeout
-
-To resolve this issue:
-
-1. Identify and fix the problem on the source instance.
-1. Delete the partially imported project or group from the destination instance and initiate a new import.
-
-For more information about the relations and batches that failed to export,
-use the export status API endpoints for [projects](../../../api/project_relations_export.md#export-status)
-and [groups](../../../api/group_relations_export.md#export-status) on the source instance.
-
-## Error: `duplicate key value violates unique constraint`
-
-When importing records, you might get the following error:
-
-```plaintext
-PG::UniqueViolation: ERROR:  duplicate key value violates unique constraint
-```
-
-This error might occur when a Sidekiq worker processing the import
-restarts due to high memory or CPU usage during import.
-
-To reduce Sidekiq memory or CPU issues during import:
-
-- Optimize [Sidekiq configuration](../../project/import/_index.md#sidekiq-configuration) for imports.
-- Limit the number of concurrent jobs in the `bulk_import_concurrent_pipeline_batch_limit` [application setting](../../../api/settings.md).
-
-## Error: `BulkImports::FileDownloadService::ServiceError Invalid content type`
-
-When using direct transfer between GitLab instances, you might encounter the following error:
-
-```plaintext
-BulkImports::FileDownloadService::ServiceError Invalid content type
-```
-
-This error is related to how network traffic is routed between instances.
-If a content type other than `application/gzip` is returned,
-your network requests might be bypassing GitLab Workhorse.
-
-To resolve this issue:
-
-- Check that your Ingress is configured to route traffic through
-  GitLab Workhorse on port `8181` rather than directly to Puma.
-- Consider enabling [proxy downloads](../../../administration/object_storage.md#proxy-download) for object storage.

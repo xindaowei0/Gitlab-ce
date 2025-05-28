@@ -1,145 +1,33 @@
-@use 'constants';
-
-.rd-diff-file-component {
-  display: block;
-  scroll-margin-top: var(--rd-app-sticky-top-with-padding);
-  margin-bottom: $gl-padding;
-}
-
 .rd-diff-file {
-  $header-padding: constants.$diff-file-header-padding-y * 2;
-  // top/bottom padding + toggle button size, excluding borders
-  $file-header-height: calc($header-padding + $gl-button-small-size);
-  --rd-diff-file-header-height: #{$file-header-height};
+  padding-bottom: $gl-padding;
+
   --rd-diff-file-border-radius: #{calc($gl-border-radius-base - 1px)};
 }
 
-.rd-diff-file[data-virtual]:not([data-collapsed]) {
-  // header top/bottom borders + body border
-  $total-borders: constants.$diff-file-border-width * 3;
-  content-visibility: var(--rd-content-visibility-auto, auto);
-  contain-intrinsic-size:
-    auto 0 auto
-    calc(var(--rd-diff-file-header-height) + #{$total-borders} + (#{constants.$code-row-height-target} * var(--total-rows)));
-}
-
-// content-visibility: auto; applies paint containment, which means you can not draw outside a diff file
-// we need to disable this when we show dropdowns and other elements which extend past a diff file
-.rd-diff-file[data-virtual]:has([data-options-toggle] button[aria-expanded='true']) {
-  --rd-content-visibility-auto: visible;
-}
-
-.rd-diff-file-header-sticky {
-  position: sticky;
-  // 1px offset to hide top border
-  top: calc(var(--rd-app-sticky-top, 1px) - 1px);
-  z-index: constants.$diff-file-header-z-index;
-  container-type: scroll-state;
-}
-
 .rd-diff-file-header {
-  @apply gl-text-default;
   display: flex;
   background-color: var(--gl-background-color-subtle);
   border: 1px solid var(--gl-border-color-default);
-  padding: constants.$diff-file-header-padding-y $gl-spacing-scale-4;
+  padding: $gl-padding-8 $gl-padding;
+  min-height: px-to-rem($file-header-height);
   border-radius: var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius) 0 0;
   word-break: break-word;
-
-  @container scroll-state(stuck: top) {
-    border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
-  }
-}
-
-.rd-diff-file-header:has([data-options-toggle] button[aria-expanded='true']) {
-  z-index: 10;
-}
-
-.rd-diff-file[data-collapsed] .rd-diff-file-header {
-  border-radius: var(--rd-diff-file-border-radius);
-}
-
-.rd-diff-file-header-main {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  // extra spacing to avoid accidental file collapse clicks
-  padding: $gl-spacing-scale-3;
-  margin: -$gl-spacing-scale-3;
-  gap: $gl-padding-4;
-  z-index: 1;
-}
-
-.rd-diff-file-title {
-  @apply gl-text-default;
-  font: inherit;
-  font-weight: $gl-font-weight-heading;
-  margin: 0;
-}
-
-.rd-diff-file-moved {
-  font-weight: $gl-font-weight-normal;
-}
-
-.rd-diff-file-toggle {
-  margin-right: $gl-spacing-scale-3;
-}
-
-.rd-diff-file[data-collapsed] .rd-diff-file-toggle-button[data-opened],
-.rd-diff-file:not([data-collapsed]) .rd-diff-file-toggle-button[data-closed] {
-  display: none;
-}
-
-.rd-diff-file-toggle-button::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.rd-diff-file-info {
-  position: relative;
-  display: flex;
-  align-self: flex-start;
-  align-items: center;
-  // extra spacing to avoid accidental file collapse clicks
-  padding: $gl-spacing-scale-3;
-  margin: -$gl-spacing-scale-3;
-  margin-left: auto;
-  gap: $gl-padding;
-  z-index: 1;
 }
 
 .rd-diff-file-stats {
-  display: flex;
-  align-items: center;
-  margin: 0 0 0 auto;
-  white-space: nowrap;
+  margin-left: auto;
 }
 
 .rd-lines-added {
-  @apply gl-text-success;
-  margin: 0;
+  color: $green-600;
 }
 
 .rd-lines-removed {
-  @apply gl-text-danger;
-  margin: 0 0 0 $gl-padding-8;
+  color: $red-500;
 }
 
 .rd-diff-file-body {
-  --rd-content-border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
-  border: constants.$diff-file-border-width solid var(--gl-border-color-default);
+  border: 1px solid var(--gl-border-color-default);
   border-top: 0;
-  border-radius: var(--rd-content-border-radius);
+  border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
 }
-
-@supports (content-visibility: hidden) {
-  [data-file-body][hidden] {
-    display: block !important;
-    // https://web.dev/articles/content-visibility#hide_content_with_content-visibility_hidden
-    // content-visibility: hidden preserves element's rendering state which improves performance for larger diffs
-    content-visibility: hidden;
-  }
-}
-

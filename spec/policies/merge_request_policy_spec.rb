@@ -46,20 +46,6 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
     :mark_note_as_internal         | true
   end
 
-  # :policy, :is_allowed
-  def permission_table_for_planner(public_merge_request: false)
-    :read_merge_request            | true
-    :create_todo                   | true
-    :create_note                   | true
-    :update_subscription           | true
-    :create_merge_request_in       | public_merge_request
-    :create_merge_request_from     | false
-    :approve_merge_request         | false
-    :update_merge_request          | false
-    :reset_merge_request_approvals | false
-    :mark_note_as_internal         | true
-  end
-
   mr_perms = %i[create_merge_request_in
                 create_merge_request_from
                 read_merge_request
@@ -187,7 +173,7 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
         end
 
         describe 'a planner' do
-          let(:permission_table) { permission_table_for_planner(public_merge_request: true) }
+          let(:permission_table) { permission_table_for_reporter } # same as reporter because MR is public
 
           subject { permissions(planner, merge_request) }
 
@@ -205,7 +191,7 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
         end
 
         describe 'a planner' do
-          let(:permission_table) { permission_table_for_planner }
+          let(:permission_table) { permission_table_for_reporter }
 
           subject { permissions(planner, merge_request) }
 
@@ -397,7 +383,7 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
       end
 
       describe 'a planner' do
-        let(:permission_table) { permission_table_for_reporter } # same as reporter because MR is public
+        let(:permission_table) { permission_table_for_reporter }
 
         subject { permissions(planner, merge_request) }
 
@@ -464,7 +450,7 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
       end
 
       describe 'a planner' do
-        let(:permission_table) { permission_table_for_planner }
+        let(:permission_table) { permission_table_for_reporter }
 
         subject { permissions(planner, merge_request) }
 
@@ -631,6 +617,20 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
 
     it 'allows admin to read the merge_request', :enable_admin_mode do
       expect(permissions(admin, hidden_merge_request)).to be_allowed(:read_merge_request)
+    end
+
+    context 'when the `hide_merge_requests_from_banned_users` feature flag is disabled' do
+      before do
+        stub_feature_flags(hide_merge_requests_from_banned_users: false)
+      end
+
+      it 'allows non-admin users to read the merge_request' do
+        expect(permissions(user, hidden_merge_request)).to be_allowed(:read_merge_request)
+      end
+
+      it 'allows admin users to read the merge_request', :enable_admin_mode do
+        expect(permissions(admin, hidden_merge_request)).to be_allowed(:read_merge_request)
+      end
     end
   end
 end

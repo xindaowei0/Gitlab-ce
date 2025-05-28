@@ -2,32 +2,23 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab for Slack app administration
 ---
 
-{{< details >}}
+# GitLab for Slack app administration
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/358872) for self-managed in GitLab 16.2.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/358872) for GitLab Self-Managed in GitLab 16.2.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 This page contains administrator documentation for the GitLab for Slack app. For user documentation, see [GitLab for Slack app](../../user/project/integrations/gitlab_slack_application.md).
 
-{{< /alert >}}
-
 The GitLab for Slack app distributed through the Slack App Directory only works with GitLab.com.
-On GitLab Self-Managed, you can create your own copy of the GitLab for Slack app from a [manifest file](https://api.slack.com/reference/manifests#creating_apps) and configure your instance.
+On self-managed GitLab, you can create your own copy of the GitLab for Slack app from a [manifest file](https://api.slack.com/reference/manifests#creating_apps) and configure your instance.
 
-The app is a private one-time copy installed in your Slack workspace only and not distributed through the Slack App Directory. To have the [GitLab for Slack app](../../user/project/integrations/gitlab_slack_application.md) on your GitLab Self-Managed instance, you must enable the integration.
+The app is a private one-time copy installed in your Slack workspace only and not distributed through the Slack App Directory. To have the [GitLab for Slack app](../../user/project/integrations/gitlab_slack_application.md) on your self-managed instance, you must enable the integration.
 
 ## Create a GitLab for Slack app
 
@@ -81,13 +72,13 @@ To use Slash commands for a project, configure the [GitLab for Slack app](../../
 
 ## Install the GitLab for Slack app
 
-{{< history >}}
+> - Installation for a specific instance [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
+> - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
 
-- Installation for a specific instance [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175803) in GitLab 17.8. Feature flag `gitlab_for_slack_app_instance_and_group_level` removed.
-
-{{< /history >}}
+FLAG:
+On self-managed GitLab, by default this feature is available.
+To hide the feature, an administrator can [disable the feature flag](../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`.
+On GitLab.com and GitLab Dedicated, this feature is available.
 
 Prerequisites:
 
@@ -135,26 +126,6 @@ To enable the GitLab for Slack app functionality, your network must allow inboun
 
 - For [Slack notifications](../../user/project/integrations/gitlab_slack_application.md#slack-notifications), the GitLab instance must be able to send requests to `https://slack.com`.
 - For [Slash commands](../../user/project/integrations/gitlab_slack_application.md#slash-commands) and other features, the GitLab instance must be able to receive requests from `https://slack.com`.
-
-## Enable support for multiple workspaces
-
-By default, you can [install the GitLab for Slack app](../../user/project/integrations/gitlab_slack_application.md#install-the-gitlab-for-slack-app) in only one Slack workspace.
-An administrator selects this workspace when they [create a GitLab for Slack app](#create-a-gitlab-for-slack-app).
-
-To enable support for multiple Slack workspaces, you must configure the GitLab for Slack app
-as an [unlisted distributed app](https://api.slack.com/distribution#unlisted-distributed-apps).
-An unlisted distributed app:
-
-- Is not published in the Slack App Directory.
-- Can only be used with your GitLab instance and not by other sites.
-
-To configure the GitLab for Slack app as an unlisted distributed app:
-
-1. Go to the [**Your Apps**](https://api.slack.com/apps) page on Slack and select your GitLab for Slack app.
-1. Select **Manage Distribution**.
-1. In the **Share Your App with Other Workspaces** section, expand **Remove Hard Coded Information**.
-1. Select the **I've reviewed and removed any hard-coded information** checkbox.
-1. Select **Activate Public Distribution**.
 
 ## Troubleshooting
 

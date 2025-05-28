@@ -115,7 +115,7 @@ export default {
 
 <template>
   <div
-    class="gl-responsive-table-row deploy-key gl-items-start !gl-border-default gl-bg-subtle md:gl-pl-5 md:gl-pr-5"
+    class="gl-responsive-table-row deploy-key gl-items-start !gl-border-default gl-bg-gray-10 md:gl-pl-5 md:gl-pr-5"
   >
     <div class="table-section section-40">
       <div role="rowheader" class="table-mobile-header gl-self-start gl-font-bold gl-text-subtle">
@@ -163,7 +163,7 @@ export default {
             :title="restProjectsTooltip"
             class="deploy-project-label gl-mb-2 gl-mr-2 gl-truncate"
             href="#"
-            @click="toggleExpanded"
+            @click.native="toggleExpanded"
           >
             <span class="gl-truncate">{{ restProjectsLabel }}</span>
           </gl-badge>

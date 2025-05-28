@@ -1,17 +1,15 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Build, automate, and customize changelogs in your GitLab project.
-title: Changelogs
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Build, automate, and customize changelogs in your GitLab project."
 ---
 
-{{< details >}}
+# Changelogs
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Changelogs are generated based on commit titles and Git trailers. To be included
 in a changelog, a commit must contain a specific Git trailer. Changelogs are generated
@@ -38,7 +36,7 @@ When adding new sections, GitLab parses these titles to determine where to place
 the new information in the file. GitLab sorts sections according to their versions,
 not their dates.
 
-Each section contains changes sorted by category (like "Features"), and the format
+Each section contains changes sorted by category (like **Features**), and the format
 of these sections can be changed. The section names derive from the values of the
 Git trailer used to include or exclude commits.
 
@@ -60,20 +58,6 @@ string `Changelog: feature` to your commit message, like this:
 Changelog: feature
 ```
 
-If your merge request has multiple commits, add the `Changelog` entry to the first commit.
-This ensures the correct entry is generated when you squash commits.
-
-The `Changelog` trailer accepts these values:
-
-- `added`: New feature
-- `fixed`: Bug fix
-- `changed`: Feature change
-- `deprecated`: New deprecation
-- `removed`: Feature removal
-- `security`: Security fix
-- `performance`: Performance improvement
-- `other`: Other
-
 ## Create a changelog
 
 Changelogs are generated from the command line, using either the API or the
@@ -88,15 +72,11 @@ in the API documentation.
 
 ### From the GitLab CLI
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/cli/-/merge_requests/1222) in `glab` version 1.30.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/cli/-/merge_requests/1222) in `glab` version 1.30.0.
 
 Prerequisites:
 
-- You have installed and configured the [GitLab CLI](../../editor_extensions/gitlab_cli/_index.md),
+- You have installed and configured the [GitLab CLI](../../editor_extensions/gitlab_cli/index.md),
   version 1.30.0 or later.
 - Your repository's tag naming schema matches
   [the expected tag naming format](#customize-the-tag-format-when-extracting-versions).
@@ -157,11 +137,7 @@ The file supports these variables:
 
 ### Custom templates
 
-{{< history >}}
-
-- Default template [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806) from using `commit.reference` and `merge_request.reference` to `commit.web_url` and `merge_request.web_url` in GitLab 17.1.
-
-{{< /history >}}
+> - Default template [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806) from using `commit.reference` and `merge_request.reference` to `commit.web_url` and `merge_request.web_url` in GitLab 17.1.
 
 Category sections are generated using a template. The default template:
 
@@ -277,11 +253,7 @@ When specifying the template you should use `template: |` and not
 
 ### Template data
 
-{{< history >}}
-
-- `commit.web_url` and `merge_request.web_url` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806) in GitLab 17.1.
-
-{{< /history >}}
+> - `commit.web_url` and `merge_request.web_url` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806) in GitLab 17.1.
 
 At the top level, the following variable is available:
 

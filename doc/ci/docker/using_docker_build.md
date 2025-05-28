@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Docker to build Docker images
 ---
 
-{{< details >}}
+# Use Docker to build Docker images
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can use GitLab CI/CD with Docker to create Docker images.
 For example, you can create a Docker image of your application,
@@ -86,7 +84,7 @@ For more information, see [security of the `docker` group](https://blog.zopyx.co
 "Docker-in-Docker" (`dind`) means:
 
 - Your registered runner uses the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html) or
-  the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/).
+  the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html).
 - The executor uses a [container image of Docker](https://hub.docker.com/_/docker/), provided
   by Docker, to run your CI/CD jobs.
 
@@ -94,7 +92,7 @@ The Docker image includes all of the `docker` tools and can run
 the job script in context of the image in privileged mode.
 
 You should use Docker-in-Docker with TLS enabled,
-which is supported by [GitLab.com instance runners](../runners/_index.md).
+which is supported by [GitLab.com instance runners](../runners/index.md).
 
 You should always pin a specific version of the image, like `docker:24.0.5`.
 If you use a tag like `docker:latest`, you have no control over which version is used.
@@ -108,13 +106,10 @@ You can use the Docker executor to run jobs in a Docker container.
 
 The Docker daemon supports connections over TLS. TLS is the default in Docker 19.03.12 and later.
 
-{{< alert type="warning" >}}
-
+WARNING:
 This task enables `--docker-privileged`, which effectively disables the container's security mechanisms and exposes your host to privilege
 escalation. This action can cause container breakout. For more information, see
 [runtime privilege and Linux capabilities](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities).
-
-{{< /alert >}}
 
 To use Docker-in-Docker with TLS enabled:
 
@@ -277,6 +272,11 @@ variables:
   # The 'docker' hostname is the alias of the service container as described at
   # https://docs.gitlab.com/ee/ci/docker/using_docker_images.html#accessing-the-services
   #
+  # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+  # the variable must be set to tcp://localhost:2375 because of how the
+  # Kubernetes executor connects services to the job container
+  # DOCKER_HOST: tcp://localhost:2375
+  #
   DOCKER_HOST: tcp://docker:2375
   #
   # This instructs Docker not to start over TLS.
@@ -289,15 +289,9 @@ build:
     - docker run my-docker-image /script/to/run/tests
 ```
 
-##### Docker-in-Docker with proxy enabled in the Docker executor
-
-You might need to configure proxy settings to use the `docker push` command.
-
-For more information, see [Proxy settings when using dind service](https://docs.gitlab.com/runner/configuration/proxy.html#proxy-settings-when-using-dind-service).
-
 #### Use the Kubernetes executor with Docker-in-Docker
 
-You can use the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/) to run jobs in a Docker container.
+You can use the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html) to run jobs in a Docker container.
 
 ##### Docker-in-Docker with TLS enabled in Kubernetes
 
@@ -328,9 +322,7 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2376"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 
@@ -343,6 +335,10 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
      #
      # The 'docker' hostname is the alias of the service container as described at
      # https://docs.gitlab.com/ee/ci/services/#accessing-the-services.
+     # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+     # the variable must be set to tcp://localhost:2376 because of how the
+     # Kubernetes executor connects services to the job container
+     # DOCKER_HOST: tcp://localhost:2376
      #
      # Specify to Docker where to create the certificates. Docker
      # creates them automatically on boot, and creates
@@ -364,7 +360,7 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
 
 ##### Docker-in-Docker with TLS disabled in Kubernetes
 
-To use Docker-in-Docker with TLS disabled in Kubernetes, you must adapt the previous example to:
+To use Docker-in-Docker with TLS disabled in Kubernetes, you must adapt the example above to:
 
 - Remove the `[[runners.kubernetes.volumes.empty_dir]]` section from the `values.yml` file.
 - Change the port from `2376` to `2375` with `DOCKER_HOST: tcp://docker:2375`.
@@ -392,9 +388,7 @@ For example:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2375"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 
@@ -407,6 +401,10 @@ For example:
      #
      # The 'docker' hostname is the alias of the service container as described at
      # https://docs.gitlab.com/ee/ci/services/#accessing-the-services.
+     # If you're using GitLab Runner 12.7 or earlier with the Kubernetes executor and Kubernetes 1.6 or earlier,
+     # the variable must be set to tcp://localhost:2376 because of how the
+     # Kubernetes executor connects services to the job container
+     # DOCKER_HOST: tcp://localhost:2376
      #
      # This instructs Docker not to start over TLS.
      DOCKER_TLS_CERTDIR: ""
@@ -486,23 +484,6 @@ sudo gitlab-runner register -n \
   --docker-volumes /var/run/docker.sock:/var/run/docker.sock
 ```
 
-For the `docker-windows` executor, use a configuration similar to this example:
-
-```toml
-[[runners]]
-  url = "https://gitlab.example.com/"
-  token = RUNNER_TOKEN
-  executor = "docker-windows"
-  [runners.docker]
-    tls_verify = false
-    image = "docker:windowsservercore-ltsc2022"
-    privileged = false
-    disable_cache = false
-    volumes = ["//./pipe/docker_engine://./pipe/docker_engine", "/cache"]
-  [runners.cache]
-    Insecure = false
-```
-
 For complex Docker-in-Docker setups like [Code Quality scanning using CodeClimate](../testing/code_quality_codeclimate_scanning.md), you must match host and container paths for proper execution. For more details, see
 [Use private runners for CodeClimate-based scanning](../testing/code_quality_codeclimate_scanning.md#use-private-runners).
 
@@ -529,7 +510,7 @@ services:
 If you are a GitLab Runner administrator, you can specify the `command` to configure the registry mirror
 for the Docker daemon. The `dind` service must be defined for the
 [Docker](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-runnersdockerservices-section)
-or [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/#define-a-list-of-services).
+or [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html#define-a-list-of-services).
 
 Docker:
 
@@ -597,7 +578,7 @@ detected by the `dind` service.
 If you are a GitLab Runner administrator, you can use
 the mirror for every `dind` service. Update the
 [configuration](https://docs.gitlab.com/runner/configuration/advanced-configuration.html)
-to specify a [ConfigMap volume mount](https://docs.gitlab.com/runner/executors/kubernetes/#configmap-volume).
+to specify a [ConfigMap volume mount](https://docs.gitlab.com/runner/executors/kubernetes/index.html#configmap-volume).
 
 For example, if you have a `/tmp/daemon.json` file with the following
 content:
@@ -617,11 +598,8 @@ of this file. You can do this with a command like:
 kubectl create configmap docker-daemon --namespace gitlab-runner --from-file /tmp/daemon.json
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You must use the namespace that the Kubernetes executor for GitLab Runner uses to create job pods.
-
-{{< /alert >}}
 
 After the ConfigMap is created, you can update the `config.toml`
 file to mount the file to `/etc/docker/daemon.json`. This update
@@ -689,11 +667,8 @@ When using Docker-in-Docker, Docker downloads all layers of your image every tim
 
 ## Use the OverlayFS driver
 
-{{< alert type="note" >}}
-
+NOTE:
 The instance runners on GitLab.com use the `overlay2` driver by default.
-
-{{< /alert >}}
 
 By default, when using `docker:dind`, Docker uses the `vfs` storage driver, which
 copies the file system on every run. You can avoid this disk-intensive operation by using a different driver, for example `overlay2`.
@@ -723,7 +698,7 @@ copies the file system on every run. You can avoid this disk-intensive operation
 ### Use the OverlayFS driver per project
 
 You can enable the driver for each project individually by using the `DOCKER_DRIVER`
-[CI/CD variable](../yaml/_index.md#variables) in `.gitlab-ci.yml`:
+[CI/CD variable](../yaml/index.md#variables) in `.gitlab-ci.yml`:
 
 ```yaml
 variables:
@@ -748,22 +723,25 @@ and [using the OverlayFS storage driver](https://docs.docker.com/storage/storage
 
 ## Docker alternatives
 
-To build Docker images without enabling privileged mode on the runner,
-use [`buildah`](#buildah-example).
+To build Docker images without enabling privileged mode on the runner, you can
+use one of these alternatives:
+
+- [`kaniko`](using_kaniko.md).
+- [`buildah`](#buildah-example).
 
 ### Buildah example
 
 To use Buildah with GitLab CI/CD, you need [a runner](https://docs.gitlab.com/runner/) with one
 of the following executors:
 
-- [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/).
+- [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/index.html).
 - [Docker](https://docs.gitlab.com/runner/executors/docker.html).
 - [Docker Machine](https://docs.gitlab.com/runner/executors/docker_machine.html).
 
 In this example, you use Buildah to:
 
 1. Build a Docker image.
-1. Push it to [GitLab container registry](../../user/packages/container_registry/_index.md).
+1. Push it to [GitLab container registry](../../user/packages/container_registry/index.md).
 
 In the last step, Buildah uses the `Dockerfile` under the
 root directory of the project to build the Docker image. Finally, it pushes the image to the
@@ -784,7 +762,7 @@ build:
     FQ_IMAGE_NAME: "$CI_REGISTRY_IMAGE/test"
   before_script:
     # GitLab container registry credentials taken from the
-    # [predefined CI/CD variables](../variables/_index.md#predefined-cicd-variables)
+    # [predefined CI/CD variables](../variables/index.md#predefined-cicd-variables)
     # to authenticate to the registry.
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
@@ -801,3 +779,147 @@ If you are using GitLab Runner Operator deployed to an OpenShift cluster, try th
 
 After you've built a Docker image, you can push it to the
 [GitLab container registry](../../user/packages/container_registry/build_and_push_images.md#use-gitlab-cicd).
+
+## Troubleshooting
+
+### Error: `docker: Cannot connect to the Docker daemon at tcp://docker:2375`
+
+This error is common when you are using [Docker-in-Docker](#use-docker-in-docker)
+v19.03 or later:
+
+```plaintext
+docker: Cannot connect to the Docker daemon at tcp://docker:2375. Is the docker daemon running?
+```
+
+This error occurs because Docker starts on TLS automatically.
+
+- If this is your first time setting it up, see
+  [use the Docker executor with the Docker image](#use-docker-in-docker).
+- If you are upgrading from v18.09 or earlier, see the
+  [upgrade guide](https://about.gitlab.com/blog/2019/07/31/docker-in-docker-with-docker-19-dot-03/).
+
+This error can also occur with the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html#using-dockerdind) when attempts are made to access the Docker-in-Docker service before it has fully started up. For a more detailed explanation, see [issue 27215](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/27215).
+
+### Docker `no such host` error
+
+You might get an error that says
+`docker: error during connect: Post https://docker:2376/v1.40/containers/create: dial tcp: lookup docker on x.x.x.x:53: no such host`.
+
+This issue can occur when the service's image name
+[includes a registry hostname](../../ci/services/index.md#available-settings-for-services). For example:
+
+```yaml
+default:
+  image: docker:24.0.5
+  services:
+    - registry.hub.docker.com/library/docker:24.0.5-dind
+```
+
+A service's hostname is [derived from the full image name](../../ci/services/index.md#accessing-the-services).
+However, the shorter service hostname `docker` is expected.
+To allow service resolution and access, add an explicit alias for the service name `docker`:
+
+```yaml
+default:
+  image: docker:24.0.5
+  services:
+    - name: registry.hub.docker.com/library/docker:24.0.5-dind
+      alias: docker
+```
+
+### Error: `Cannot connect to the Docker daemon at unix:///var/run/docker.sock`
+
+You might get the following error when trying to run a `docker` command
+to access a `dind` service:
+
+```shell
+$ docker ps
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+```
+
+Make sure your job has defined these environment variables:
+
+- `DOCKER_HOST`
+- `DOCKER_TLS_CERTDIR` (optional)
+- `DOCKER_TLS_VERIFY` (optional)
+
+You may also want to update the image that provides the Docker
+client. For example, the [`docker/compose` images are obsolete](https://hub.docker.com/r/docker/compose) and should be
+replaced with [`docker`](https://hub.docker.com/_/docker).
+
+As described in [runner issue 30944](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/30944#note_1514250909),
+this error can happen if your job previously relied on environment variables derived from the deprecated
+[Docker `--link` parameter](https://docs.docker.com/network/links/#environment-variables),
+such as `DOCKER_PORT_2375_TCP`. Your job fails with this error if:
+
+- Your CI/CD image relies on a legacy variable, such as `DOCKER_PORT_2375_TCP`.
+- The [runner feature flag `FF_NETWORK_PER_BUILD`](https://docs.gitlab.com/runner/configuration/feature-flags.html) is set to `true`.
+- `DOCKER_HOST` is not explicitly set.
+
+### Error: `unauthorized: incorrect username or password`
+
+This error appears when you use the deprecated variable, `CI_BUILD_TOKEN`:
+
+```plaintext
+Error response from daemon: Get "https://registry-1.docker.io/v2/": unauthorized: incorrect username or password
+```
+
+To prevent users from receiving this error, you should:
+
+- Use [CI_JOB_TOKEN](../jobs/ci_job_token.md) instead.
+- Change from `gitlab-ci-token/CI_BUILD_TOKEN` to `$CI_REGISTRY_USER/$CI_REGISTRY_PASSWORD`.
+
+### Error during connect: `no such host`
+
+This error appears when the `dind` service has failed to start:
+
+```plaintext
+error during connect: Post "https://docker:2376/v1.24/auth": dial tcp: lookup docker on 127.0.0.11:53: no such host
+```
+
+Check the job log to see if `mount: permission denied (are you root?)`
+appears. For example:
+
+```plaintext
+Service container logs:
+2023-08-01T16:04:09.541703572Z Certificate request self-signature ok
+2023-08-01T16:04:09.541770852Z subject=CN = docker:dind server
+2023-08-01T16:04:09.556183222Z /certs/server/cert.pem: OK
+2023-08-01T16:04:10.641128729Z Certificate request self-signature ok
+2023-08-01T16:04:10.641173149Z subject=CN = docker:dind client
+2023-08-01T16:04:10.656089908Z /certs/client/cert.pem: OK
+2023-08-01T16:04:10.659571093Z ip: can't find device 'ip_tables'
+2023-08-01T16:04:10.660872131Z modprobe: can't change directory to '/lib/modules': No such file or directory
+2023-08-01T16:04:10.664620455Z mount: permission denied (are you root?)
+2023-08-01T16:04:10.664692175Z Could not mount /sys/kernel/security.
+2023-08-01T16:04:10.664703615Z AppArmor detection and --privileged mode might break.
+2023-08-01T16:04:10.665952353Z mount: permission denied (are you root?)
+```
+
+This indicates the GitLab Runner does not have permission to start the
+`dind` service:
+
+1. Check that `privileged = true` is set in the `config.toml`.
+1. Make sure the CI job has the right Runner tags to use these
+   privileged runners.
+
+### Error: `cgroups: cgroup mountpoint does not exist: unknown`
+
+There is a known incompatibility introduced by Docker Engine 20.10.
+
+When the host uses Docker Engine 20.10 or newer, then the `docker:dind` service in a version older than 20.10 does
+not work as expected.
+
+While the service itself will start without problems, trying to build the container image results in the error:
+
+```plaintext
+cgroups: cgroup mountpoint does not exist: unknown
+```
+
+To resolve this issue, update the `docker:dind` container to version at least 20.10.x,
+for example `docker:24.0.5-dind`.
+
+The opposite configuration (`docker:24.0.5-dind` service and Docker Engine on the host in version
+19.06.x or older) works without problems. For the best strategy, you should to frequently test and update
+job environment versions to the newest. This brings new features, improved security and - for this specific
+case - makes the upgrade on the underlying Docker Engine on the runner's host transparent for the job.

@@ -2,8 +2,9 @@
 stage: none
 group: Engineering Productivity
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Software design guides
 ---
+
+# Software design guides
 
 ## Use ubiquitous language instead of CRUD terminology
 
@@ -97,7 +98,7 @@ For **domain layer** we refer to:
 This includes `ActiveRecord` models, service objects, workers, and domain-specific Plain Old Ruby Objects.
 
 For now we exclude application adapters from the modularization in order to keep the effort smaller and because
-a given endpoint does not always match to a single domain (for example, settings, a merge request view, or a project view).
+a given endpoint don't always match to a single domain (e.g. settings, merge request view, project view, etc.).
 
 For **infrastructure layer** we refer to code in `lib` that is for generic purposes, not containing GitLab business concepts,
 and that could be extracted into Ruby gems.
@@ -192,7 +193,7 @@ In exceptional cases, we may need to add a new bounded context to the list. This
 
    - Existing workers would be already in the RuboCop TODO file so they do not raise offenses. However, they should
      also be moved into the bounded context whenever possible.
-     Follow the Sidekiq [renaming worker](sidekiq/compatibility_across_updates.md#renaming-worker-classes) guide.
+     Follow the Sidekiq [renaming worker](../development/sidekiq/compatibility_across_updates.md#renaming-worker-classes) guide.
 
 1. **We are renaming a feature category and the `config/bounded_contexts.yml` references that. Is it safe to update?**
 

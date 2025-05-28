@@ -8,6 +8,9 @@ value_type: number
 status: active
 time_frame: all
 data_source: database
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

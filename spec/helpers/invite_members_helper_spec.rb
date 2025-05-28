@@ -25,7 +25,7 @@ RSpec.describe InviteMembersHelper do
         full_path: project.full_path
       }
 
-      expect(helper.common_invite_group_modal_data(project, ProjectMember)).to include(attributes)
+      expect(helper.common_invite_group_modal_data(project, ProjectMember, 'true')).to include(attributes)
     end
 
     context 'when sharing with groups outside the hierarchy is disabled' do
@@ -36,7 +36,7 @@ RSpec.describe InviteMembersHelper do
       end
 
       it 'provides the correct attributes' do
-        expect(helper.common_invite_group_modal_data(group, GroupMember))
+        expect(helper.common_invite_group_modal_data(group, GroupMember, 'false'))
           .to include({ groups_filter: 'descendant_groups', parent_id: group.id })
       end
     end
@@ -47,7 +47,7 @@ RSpec.describe InviteMembersHelper do
       end
 
       it 'does not return filter attributes' do
-        expect(helper.common_invite_group_modal_data(project.group, ProjectMember).keys)
+        expect(helper.common_invite_group_modal_data(project.group, ProjectMember, 'true').keys)
           .not_to include(:groups_filter, :parent_id)
       end
     end
@@ -74,20 +74,20 @@ RSpec.describe InviteMembersHelper do
     end
 
     describe "#can_invite_members_for_project?" do
-      context 'when the user can_invite_project_members' do
+      context 'when the user can_admin_project_member' do
         before do
-          allow(helper).to receive(:can?).with(owner, :invite_project_members, project).and_return(true)
+          allow(helper).to receive(:can?).with(owner, :admin_project_member, project).and_return(true)
         end
 
         it 'returns true', :aggregate_failures do
           expect(helper.can_invite_members_for_project?(project)).to eq true
-          expect(helper).to have_received(:can?).with(owner, :invite_project_members, project)
+          expect(helper).to have_received(:can?).with(owner, :admin_project_member, project)
         end
       end
 
       context 'when the user can not manage project members' do
         it 'returns false' do
-          expect(helper).to receive(:can?).with(owner, :invite_project_members, project).and_return(false)
+          expect(helper).to receive(:can?).with(owner, :admin_project_member, project).and_return(false)
 
           expect(helper.can_invite_members_for_project?(project)).to eq false
         end

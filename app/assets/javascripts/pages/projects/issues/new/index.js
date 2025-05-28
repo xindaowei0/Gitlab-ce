@@ -8,3 +8,11 @@ initWorkItemsRoot();
 
 // eslint-disable-next-line no-new
 new IssuableTemplateSelectors({ warnTemplateOverride: true, editor: mountMarkdownEditor() });
+
+if (gon.features.workItemsViewPreference) {
+  import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
+    .then(({ initWorkItemsFeedback }) => {
+      initWorkItemsFeedback();
+    })
+    .catch({});
+}

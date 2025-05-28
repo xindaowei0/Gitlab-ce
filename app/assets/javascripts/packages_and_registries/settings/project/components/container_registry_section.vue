@@ -1,48 +1,39 @@
 <script>
 import { GlLink, GlSprintf } from '@gitlab/ui';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
 import ContainerExpirationPolicy from '~/packages_and_registries/settings/project/components/container_expiration_policy.vue';
-import ContainerProtectionRepositoryRules from '~/packages_and_registries/settings/project/components/container_protection_repository_rules.vue';
-import ContainerProtectionTagRules from '~/packages_and_registries/settings/project/components/container_protection_tag_rules.vue';
+import ContainerProtectionRules from '~/packages_and_registries/settings/project/components/container_protection_rules.vue';
 
 export default {
   components: {
     GlLink,
     GlSprintf,
     ContainerExpirationPolicy,
-    ContainerProtectionRepositoryRules,
-    ContainerProtectionTagRules,
+    ContainerProtectionRules,
     SettingsBlock,
   },
-  inject: ['isContainerRegistryMetadataDatabaseEnabled'],
-  props: {
-    expanded: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-  },
+  mixins: [glFeatureFlagsMixin()],
   computed: {
-    showContainerProtectedTagsSettings() {
-      return this.isContainerRegistryMetadataDatabaseEnabled;
+    showProtectedContainersSettings() {
+      return this.glFeatures.containerRegistryProtectedContainers;
     },
   },
-  containerRegistryHelpPath: helpPagePath('user/packages/container_registry/_index.md'),
+  containerRegistryHelpPath: helpPagePath('user/packages/container_registry/index.md'),
 };
 </script>
 
 <template>
   <settings-block
     id="container-registry-settings"
-    :expanded="expanded"
     :title="s__('ContainerRegistry|Container registry')"
   >
     <template #description>
       <gl-sprintf
         :message="
           s__(
-            'ContainerRegistry|The %{linkStart}GitLab container registry%{linkEnd} is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
+            'ContainerRegistry|The %{linkStart}GitLab Container Registry%{linkEnd} is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
           )
         "
       >
@@ -52,11 +43,8 @@ export default {
       </gl-sprintf>
     </template>
     <template #default>
-      <div class="gl-flex gl-flex-col gl-gap-5">
-        <container-protection-repository-rules />
-        <container-protection-tag-rules v-if="showContainerProtectedTagsSettings" />
-        <container-expiration-policy />
-      </div>
+      <container-protection-rules v-if="showProtectedContainersSettings" />
+      <container-expiration-policy />
     </template>
   </settings-block>
 </template>

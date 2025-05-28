@@ -1,9 +1,5 @@
-# This template is for testing cutting-edge features.
-# It is not considered stable and might include breaking changes that are planned for the next major release.
-# For more information: https://docs.gitlab.com/user/application_security/detect/roll_out_security_scanning/#template-editions
-
 # To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/development/cicd/templates/
+# https://docs.gitlab.com/ee/development/cicd/templates.html
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Container-Scanning.latest.gitlab-ci.yml
 
@@ -22,15 +18,11 @@
 # - For auto-remediation, a readable Dockerfile in the root of the project or as defined by the
 #   CS_DOCKERFILE_PATH variable.
 #
-# Configure container scanning with CI/CD variables (https://docs.gitlab.com/ee/ci/variables/).
+# Configure container scanning with CI/CD variables (https://docs.gitlab.com/ee/ci/variables/index.html).
 # List of available variables: https://docs.gitlab.com/ee/user/application_security/container_scanning/#available-variables
 
 variables:
-  # Setting this variable affects all Security templates
-  # (SAST, Dependency Scanning, ...)
-  AST_ENABLE_MR_PIPELINES: "true"
-  #
-  CS_ANALYZER_IMAGE: "$CI_TEMPLATE_REGISTRY_HOST/security-products/container-scanning:8"
+  CS_ANALYZER_IMAGE: "$CI_TEMPLATE_REGISTRY_HOST/security-products/container-scanning:7"
   CS_SCHEMA_MODEL: 15
 
 # Provide a base job for extensibility until delivery of https://gitlab.com/gitlab-org/gitlab/-/issues/215470
@@ -41,7 +33,7 @@ variables:
     # To provide a `vulnerability-allowlist.yml` file, override the GIT_STRATEGY variable in your
     # `.gitlab-ci.yml` file and set it to `fetch`.
     # For details, see the following links:
-    # https://docs.gitlab.com/ee/user/application_security/container_scanning/#overriding-the-container-scanning-template
+    # https://docs.gitlab.com/ee/user/application_security/container_scanning/index.html#overriding-the-container-scanning-template
     # https://docs.gitlab.com/ee/user/application_security/container_scanning/#vulnerability-allowlisting
     GIT_STRATEGY: none
   allow_failure: true
@@ -58,35 +50,24 @@ variables:
     - if: $CONTAINER_SCANNING_DISABLED == 'true' || $CONTAINER_SCANNING_DISABLED == '1'
       when: never
 
-    # The following 3 blocks of rules define whether the job runs in a an *MR pipeline* or a *branch pipeline*
-    # when an MR exists. If the job has additional rules to observe they should be added in the blocks 1 and 3
-    # to cover both the *MR pipeline* and the *branch pipeline* workflows.
-
-    # 1. Run the job in an *MR pipeline* if MR pipelines for AST are enabled and there's an open merge request.
-    ## When FIPS mode is enabled, use the FIPS compatible image
-    - if: $AST_ENABLE_MR_PIPELINES == "true" &&
-          $CI_PIPELINE_SOURCE == "merge_request_event" &&
+    # Add the job to merge request pipelines if there's an open merge request.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
           $CI_GITLAB_FIPS_MODE == "true" &&
           $CS_ANALYZER_IMAGE !~ /-(fips|ubi)\z/
       variables:
         CS_IMAGE_SUFFIX: -fips
-    ## When FIPS mode is not enabled, use the regular image
-    - if: $AST_ENABLE_MR_PIPELINES == "true" &&
-          $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-    # 2. Don't run the job in a *branch pipeline* if *MR pipelines* for AST are enabled and there's an open merge request.
-    - if: $AST_ENABLE_MR_PIPELINES == "true" &&
-          $CI_OPEN_MERGE_REQUESTS
+    # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
+    - if: $CI_OPEN_MERGE_REQUESTS
       when: never
 
-    # 3. Finally, run the job in a *branch pipeline* (When MR pipelines are disabled for AST, or it is enabled but no open MRs exist for the branch).
-    ## When FIPS mode is enabled, use the FIPS compatible image
+    # Add the job to branch pipelines.
     - if: $CI_COMMIT_BRANCH &&
           $CI_GITLAB_FIPS_MODE == "true" &&
           $CS_ANALYZER_IMAGE !~ /-(fips|ubi)\z/
       variables:
         CS_IMAGE_SUFFIX: -fips
-    ## When FIPS mode is not enabled, use the regular image
     - if: $CI_COMMIT_BRANCH
 
 container_scanning:

@@ -1,16 +1,14 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Database Load Balancing
 ---
 
-{{< details >}}
+# Database Load Balancing
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 With Database Load Balancing, read-only queries can be distributed across
 multiple PostgreSQL nodes to increase performance.
@@ -21,42 +19,41 @@ without any external dependencies:
 
 ```plantuml
 @startuml
-!theme plain
-card "**Internal Load Balancer**" as ilb
+card "**Internal Load Balancer**" as ilb #9370DB
 skinparam linetype ortho
 
 together {
-  collections "**GitLab Rails** x3" as gitlab
-  collections "**Sidekiq** x4" as sidekiq
+  collections "**GitLab Rails** x3" as gitlab #32CD32
+  collections "**Sidekiq** x4" as sidekiq #ff8dd1
 }
 
-collections "**Consul** x3" as consul
+collections "**Consul** x3" as consul #e76a9b
 
 card "Database" as database {
-  collections "**PGBouncer x3**\n//Consul//" as pgbouncer
+  collections "**PGBouncer x3**\n//Consul//" as pgbouncer #4EA7FF
 
-  card "**PostgreSQL** //Primary//\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_primary
-  collections "**PostgreSQL** //Secondary// **x2**\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_secondary
+  card "**PostgreSQL** //Primary//\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_primary #4EA7FF
+  collections "**PostgreSQL** //Secondary// **x2**\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_secondary #4EA7FF
 
-  pgbouncer --> postgres_primary
-  postgres_primary .r-> postgres_secondary
+  pgbouncer -[#4EA7FF]-> postgres_primary
+  postgres_primary .[#4EA7FF]r-> postgres_secondary
 }
 
-gitlab --> ilb
+gitlab -[#32CD32]-> ilb
 gitlab -[hidden]-> pgbouncer
-gitlab .[norank]-> postgres_primary
-gitlab .[norank]-> postgres_secondary
+gitlab .[#32CD32,norank]-> postgres_primary
+gitlab .[#32CD32,norank]-> postgres_secondary
 
-sidekiq --> ilb
+sidekiq -[#ff8dd1]-> ilb
 sidekiq -[hidden]-> pgbouncer
-sidekiq .[norank]-> postgres_primary
-sidekiq .[norank]-> postgres_secondary
+sidekiq .[#ff8dd1,norank]-> postgres_primary
+sidekiq .[#ff8dd1,norank]-> postgres_secondary
 
-ilb --> pgbouncer
+ilb -[#9370DB]-> pgbouncer
 
-consul -r-> pgbouncer
-consul .[norank]r-> postgres_primary
-consul .[norank]r-> postgres_secondary
+consul -[#e76a9b]r-> pgbouncer
+consul .[#e76a9b,norank]r-> postgres_primary
+consul .[#e76a9b,norank]r-> postgres_secondary
 @enduml
 ```
 
@@ -98,15 +95,12 @@ nodes for each environment you want to balance:
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< alert type="note" >}}
-
+NOTE:
 Adding the primary to the hosts list is optional, but recommended.
 This makes the primary eligible for load-balanced read queries, improving system performance
 when the primary has capacity for these queries.
 Very high-traffic instances may not have capacity on the primary for it to serve as a read replica.
 The primary will be used for write queries whether or not it is present in this list.
-
-{{< /alert >}}
 
 ### Service Discovery
 
@@ -148,7 +142,7 @@ record. For example:
 | `max_replica_pools`  | The maximum number of replicas each Rails process connects to. This is useful if you run a lot of Postgres replicas and a lot of Rails processes because without this limit every Rails process connects to every replica by default. The default behavior is unlimited if not set. | nil     |
 
 If `record_type` is set to `SRV`, then GitLab continues to use round-robin algorithm
-and ignores the `weight` and `priority` in the record. Because `SRV` records usually
+and ignores the `weight` and `priority` in the record. Since `SRV` records usually
 return hostnames instead of IPs, GitLab needs to look for the IPs of returned hostnames
 in the additional section of the `SRV` response. If no IP is found for a hostname, GitLab
 needs to query the configured `nameserver` for `ANY` record for each such hostname looking for `A` or `AAAA`
@@ -165,11 +159,7 @@ upper limit on the time it takes to terminate all old database connections.
 
 ### Handling stale reads
 
-{{< history >}}
-
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/327902) from GitLab Premium to GitLab Free in 14.0.
-
-{{< /history >}}
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/327902) from GitLab Premium to GitLab Free in 14.0.
 
 To prevent reading from an outdated secondary the load balancer checks if it
 is in sync with the primary. If the data is recent enough, the
@@ -200,7 +190,7 @@ gitlab_rails['db_load_balancing'] = {
 ## Logging
 
 The load balancer logs various events in
-[`database_load_balancing.log`](../logs/_index.md#database_load_balancinglog), such as
+[`database_load_balancing.log`](../logs/index.md#database_load_balancinglog), such as
 
 - When a host is marked as offline
 - When a host comes back online
@@ -256,4 +246,4 @@ without it immediately leading to errors being presented to the users.
 ### Development guide
 
 For detailed development guide on database load balancing,
-see the development documentation.
+see [the development documentation](../../development/database/load_balancing.md).

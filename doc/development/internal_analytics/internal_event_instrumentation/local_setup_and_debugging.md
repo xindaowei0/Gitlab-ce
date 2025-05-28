@@ -2,15 +2,13 @@
 stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Local setup and debugging
 ---
 
-{{< alert type="note" >}}
+# Local setup and debugging
 
-To track user interactions in the browser, browser settings, such as privacy filters (for example,
-AdBlock, uBlock) and Do-Not-Track (DNT). For more information, see [settings that affect tracking](https://snowplow.io/blog/how-many-of-your-visitors-block-your-snowplow-tracking).
-
-{{< /alert >}}
+NOTE:
+To track user interactions in the browser, browser settings, such as privacy filters (e.g.
+AdBlock, uBlock) and Do-Not-Track (DNT). [Read more about settings that affects tracking](https://snowplow.io/blog/how-many-visitors-block-your-tracking/).
 
 Internal events are using a tool called Snowplow under the hood. To develop and test internal events, there are several tools to test frontend and backend events:
 
@@ -86,7 +84,7 @@ The Monitor's Keyboard commands:
 
 ## Snowplow Micro
 
-By default, GitLab Self-Managed instances do not collect event data through Snowplow. We can use [Snowplow Micro](https://docs.snowplow.io/docs/testing-debugging/snowplow-micro/what-is-micro/), a Docker based Snowplow collector, to test events locally:
+By default, self-managed instances do not collect event data through Snowplow. We can use [Snowplow Micro](https://docs.snowplow.io/docs/testing-debugging/snowplow-micro/what-is-micro/), a Docker based Snowplow collector, to test events locally:
 
 1. Ensure [Docker is installed and working](https://www.docker.com/get-started/).
 
@@ -114,7 +112,7 @@ By default, GitLab Self-Managed instances do not collect event data through Snow
    gdk restart
    ```
 
-1. You can now see all events being sent by your local instance in the Snowplow Micro UI and can filter for specific events. Snowplow Micro UI can be found under the `/micro/ui` path, for example `http://localhost:9092/micro/ui`.
+1. You can now see all events being sent by your local instance in the [Snowplow Micro UI](http://localhost:9091/micro/ui) and can filter for specific events.
 
 ### Introduction to Snowplow Micro UI and API
 
@@ -155,9 +153,9 @@ It works in production, staging, and local development environments. It is espec
 
 ## Remote event collector
 
-On GitLab.com events are sent to a collector configured by GitLab. By default, GitLab Self-Managed instances do not have a collector configured and do not collect data with Snowplow.
+On GitLab.com events are sent to a collector configured by GitLab. By default, self-managed instances do not have a collector configured and do not collect data with Snowplow.
 
-You can configure your instance to use a custom Snowplow collector.
+You can configure your self-managed GitLab instance to use a custom Snowplow collector.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.

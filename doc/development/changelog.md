@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Changelog entries
 ---
+
+# Changelog entries
 
 This guide contains instructions for when and how to generate a changelog entry
 file, as well as information and history about our changelog process.
@@ -17,16 +18,25 @@ when they contain the `Changelog` [Git trailer](https://git-scm.com/docs/git-int
 When generating the changelog, author and merge request details are added
 automatically.
 
-For a list of trailers, see [Add a trailer to a Git commit](../user/project/changelogs.md#add-a-trailer-to-a-git-commit).
+The `Changelog` trailer accepts the following values:
+
+- `added`: New feature
+- `fixed`: Bug fix
+- `changed`: Feature change
+- `deprecated`: New deprecation
+- `removed`: Feature removal
+- `security`: Security fix
+- `performance`: Performance improvement
+- `other`: Other
 
 An example of a Git commit to include in the changelog is the following:
 
 ```plaintext
-Update git vendor to GitLab
+Update git vendor to gitlab
 
-Now that we are using Gitaly to compile Git, the Git version isn't known
-from the manifest. Instead, we are getting the Gitaly version. Update our
-vendor field to be `gitlab` to avoid CVE matching old versions.
+Now that we are using gitaly to compile git, the git version isn't known
+from the manifest, instead we are getting the gitaly version. Update our
+vendor field to be `gitlab` to avoid cve matching old versions.
 
 Changelog: changed
 ```
@@ -94,11 +104,11 @@ EE: true
   database records created during Cycle Analytics model spec."
 - _Any_ contribution from a community member, no matter how small, **may** have
   a changelog entry regardless of these guidelines if the contributor wants one.
-- Any [experiment](experiment_guide/_index.md) changes **should not** have a changelog entry.
+- Any [experiment](experiment_guide/index.md) changes **should not** have a changelog entry.
 - An MR that includes only documentation changes **should not** have a changelog entry.
 
 For more information, see
-[how to handle changelog entries with feature flags](feature_flags/_index.md#changelog).
+[how to handle changelog entries with feature flags](feature_flags/index.md#changelog).
 
 ## Writing good changelog entries
 
@@ -163,8 +173,8 @@ git push -f origin your-branch-name
 ```
 
 To edit older (or multiple commits), use `git rebase -i HEAD~N` where `N` is the
-last N number of commits to rebase. For example, if you have three commits on your branch,
-and only want to update the second commit, you need to run:
+last N number of commits to rebase. Let's say you have 3 commits on your branch:
+A, B, and C. If you want to update commit B, you need to run:
 
 ```shell
 git rebase -i HEAD~2
@@ -196,4 +206,4 @@ For more information about interactive rebases, take a look at
 
 ---
 
-[Return to Development documentation](_index.md)
+[Return to Development documentation](index.md)

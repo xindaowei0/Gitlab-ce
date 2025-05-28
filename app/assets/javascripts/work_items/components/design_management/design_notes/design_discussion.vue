@@ -14,7 +14,7 @@ import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_m
 import { TYPENAME_NOTE, TYPENAME_DISCUSSION } from '~/graphql_shared/constants';
 import activeDiscussionQuery from '../graphql/client/active_design_discussion.query.graphql';
 import createNoteMutation from '../graphql/create_note.mutation.graphql';
-import getDesignQuery from '../graphql/design_details.query.graphql';
+import getLocalDesignQuery from '../graphql/local_design.query.graphql';
 import toggleResolveDiscussionMutation from '../graphql/toggle_resolve_discussion.mutation.graphql';
 import destroyNoteMutation from '../graphql/destroy_note.mutation.graphql';
 import { hasErrors } from '../cache_updates';
@@ -84,10 +84,6 @@ export default {
       required: false,
       default: '',
     },
-    designVariables: {
-      type: Object,
-      required: true,
-    },
   },
   apollo: {
     activeDesignDiscussion: {
@@ -127,6 +123,12 @@ export default {
         discussionId: this.discussion.id,
       };
     },
+    designVariables() {
+      return {
+        filenames: [this.$route.params.id],
+        atVersion: this.designsVersion,
+      };
+    },
     resolveCheckboxText() {
       return this.discussion.resolved
         ? s__('DesignManagement|Unresolve thread')
@@ -160,6 +162,11 @@ export default {
     },
     isFormVisible() {
       return this.isFormRendered && this.discussionWithOpenForm === this.discussion.id;
+    },
+    designsVersion() {
+      return this.$route.query.version
+        ? `gid://gitlab/DesignManagement::Version/${this.$route.query.version}`
+        : null;
     },
   },
   mounted() {
@@ -217,13 +224,12 @@ export default {
        * Get previous todo count
        */
       const { defaultClient: client } = this.$apollo.provider.clients;
-
       const sourceData = client.readQuery({
-        query: getDesignQuery,
+        query: getLocalDesignQuery,
         variables: this.designVariables,
       });
 
-      const currentDesign = sourceData.designManagement.designAtVersion.design;
+      const currentDesign = sourceData.localDesign;
       const prevTodoCount = currentDesign.currentUserTodos?.nodes?.length || 0;
 
       try {
@@ -310,7 +316,7 @@ export default {
     <design-note-pin :is-resolved="discussion.resolved" :label="discussion.index" />
     <ul
       class="design-discussion gl-border gl-relative gl-list-none gl-rounded-base gl-border-section gl-p-0"
-      :class="{ 'active-discussion': isDiscussionActive }"
+      :class="{ 'gl-bg-blue-50': isDiscussionActive }"
       data-testid="design-discussion-content"
     >
       <design-note
@@ -368,7 +374,7 @@ export default {
       <li
         v-show="isReplyPlaceholderVisible"
         class="reply-wrapper discussion-reply-holder"
-        :class="{ 'gl-bg-subtle': !$options.isLoggedIn }"
+        :class="{ 'gl-bg-gray-10': !$options.isLoggedIn }"
       >
         <template v-if="!$options.isLoggedIn">
           <design-note-signed-out :register-path="registerPath" :sign-in-path="signInPath" />

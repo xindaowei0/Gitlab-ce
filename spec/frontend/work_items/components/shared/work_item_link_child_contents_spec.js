@@ -1,7 +1,6 @@
 import { GlLabel, GlLink, GlButton, GlAvatarsInline } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
@@ -10,7 +9,7 @@ import { createAlert } from '~/alert';
 import RichTimestampTooltip from '~/work_items/components/rich_timestamp_tooltip.vue';
 import WorkItemStateBadge from '~/work_items/components/work_item_state_badge.vue';
 import WorkItemLinkChildContents from '~/work_items/components/shared/work_item_link_child_contents.vue';
-import { WORK_ITEM_TYPE_NAME_OBJECTIVE } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '~/work_items/constants';
 import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 
 import {
@@ -35,9 +34,7 @@ describe('WorkItemLinkChildContents', () => {
   const mockLabels = LABELS.labels.nodes;
 
   const mockRouterPush = jest.fn();
-  const defaultGetRoutesMock = jest.fn().mockReturnValue([{ name: 'workItem' }]);
 
-  const findLinkChild = () => wrapper.findByTestId('links-child');
   const findStatusBadgeComponent = () =>
     wrapper.findByTestId('item-status-icon').findComponent(WorkItemStateBadge);
   const findConfidentialIconComponent = () => wrapper.findByTestId('confidential-icon');
@@ -49,7 +46,6 @@ describe('WorkItemLinkChildContents', () => {
   const findScopedLabel = () => findAllLabels().at(1);
   const findRemoveButton = () => wrapper.findComponent(GlButton);
   const findRelationshipIconsComponent = () => wrapper.findComponent(WorkItemRelationshipIcons);
-  const findIssuableCardLinkOverlay = () => wrapper.findByTestId('issuable-card-link-overlay');
 
   const createComponent = ({
     canUpdate = true,
@@ -57,8 +53,6 @@ describe('WorkItemLinkChildContents', () => {
     showLabels = true,
     workItemFullPath = 'test-project-path',
     isGroup = false,
-    getRoutesMock = defaultGetRoutesMock,
-    contextualViewEnabled = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
@@ -66,7 +60,6 @@ describe('WorkItemLinkChildContents', () => {
         childItem,
         showLabels,
         workItemFullPath,
-        contextualViewEnabled,
       },
       provide: {
         isGroup,
@@ -74,7 +67,6 @@ describe('WorkItemLinkChildContents', () => {
       mocks: {
         $router: {
           push: mockRouterPush,
-          getRoutes: getRoutesMock,
         },
       },
     });
@@ -106,14 +98,6 @@ describe('WorkItemLinkChildContents', () => {
     expect(findConfidentialIconComponent().attributes('title')).toBe('Confidential');
   });
 
-  it('emits click event with correct parameters on clicking child', () => {
-    createComponent();
-    findLinkChild().trigger('click');
-
-    expect(wrapper.emitted('click')).toHaveLength(1);
-    expect(mockRouterPush).not.toHaveBeenCalled();
-  });
-
   it('renders avatars for assignees', () => {
     createComponent();
 
@@ -128,14 +112,6 @@ describe('WorkItemLinkChildContents', () => {
       badgeTooltipProp: 'name',
       badgeSrOnlyText: '',
     });
-  });
-
-  it('renders link with unique id', () => {
-    createComponent();
-
-    expect(findTitleEl().attributes().id).toBe(
-      `listItem-${workItemTask.namespace.fullPath}/${getIdFromGraphQLId(workItemTask.id)}`,
-    );
   });
 
   describe('item title', () => {
@@ -158,7 +134,18 @@ describe('WorkItemLinkChildContents', () => {
       expect(wrapper.emitted(emittedEvent)).toEqual([[]]);
     });
 
+    it('emits click event with correct parameters on clicking title', () => {
+      const eventObj = {
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      };
+      findTitleEl().vm.$emit('click', eventObj);
+
+      expect(wrapper.emitted('click')).toEqual([[eventObj]]);
+    });
+
     describe('when the linked item can be navigated to via Vue Router', () => {
+      const preventDefault = jest.fn();
       beforeEach(() => {
         createComponent({
           childItem: workItemEpic,
@@ -166,36 +153,17 @@ describe('WorkItemLinkChildContents', () => {
           workItemFullPath: 'gitlab-org/gitlab-test',
         });
 
-        findLinkChild().trigger('click');
+        findTitleEl().vm.$emit('click', { preventDefault, stopPropagation: jest.fn() });
       });
 
       it('pushes a new router state', () => {
         expect(mockRouterPush).toHaveBeenCalled();
       });
-
+      it('prevents the default event behaviour', () => {
+        expect(preventDefault).toHaveBeenCalled();
+      });
       it('does not emit a click event', () => {
         expect(wrapper.emitted('click')).not.toBeDefined();
-      });
-    });
-
-    describe('when the router is missing the workItem route', () => {
-      beforeEach(() => {
-        createComponent({
-          childItem: workItemEpic,
-          isGroup: true,
-          workItemFullPath: 'gitlab-org/gitlab-test',
-          getRoutesMock: jest.fn().mockReturnValue([]),
-        });
-
-        findLinkChild().trigger('click');
-      });
-
-      it('does not push router state', () => {
-        expect(mockRouterPush).not.toHaveBeenCalled();
-      });
-
-      it('emits a click event', () => {
-        expect(wrapper.emitted('click')).toBeDefined();
       });
     });
   });
@@ -204,10 +172,11 @@ describe('WorkItemLinkChildContents', () => {
     it('renders item metadata component when item has metadata present', () => {
       createComponent({
         childItem: workItemObjectiveWithoutChild,
-        workItemType: WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        workItemType: WORK_ITEM_TYPE_VALUE_OBJECTIVE,
       });
 
       expect(findMetadataComponent().props()).toMatchObject({
+        iid: '12',
         reference: '#12',
         metadataWidgets: workItemObjectiveMetadataWidgets,
       });
@@ -217,7 +186,10 @@ describe('WorkItemLinkChildContents', () => {
         childItem: otherNamespaceChild,
       });
 
-      expect(findMetadataComponent().props('reference')).toBe('test-project-path/other#24');
+      expect(findMetadataComponent().props()).toMatchObject({
+        iid: '24',
+        reference: 'test-project-path/other#24',
+      });
     });
   });
 
@@ -277,22 +249,6 @@ describe('WorkItemLinkChildContents', () => {
       createComponent({ showLabels, childItem: workItemObjectiveWithChild });
 
       expect(findAllLabels().exists()).toBe(showLabels);
-    });
-  });
-
-  describe('Anchor overlay rendering based on contextual view state', () => {
-    it('renders anchor overlay on card when contextual view is enabled', () => {
-      createComponent({
-        contextualViewEnabled: true,
-      });
-      expect(findIssuableCardLinkOverlay().exists()).toBe(true);
-      expect(findIssuableCardLinkOverlay().element.tagName).toBe('A');
-      expect(findIssuableCardLinkOverlay().attributes('href')).toBe(workItemTask.webUrl);
-    });
-
-    it('does not render anchor overlay when contextual view is disabled', () => {
-      createComponent();
-      expect(findIssuableCardLinkOverlay().exists()).toBe(false);
     });
   });
 });

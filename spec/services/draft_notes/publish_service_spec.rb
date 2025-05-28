@@ -10,9 +10,6 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
   let(:commit) { project.commit(sample_commit.id) }
   let(:internal) { false }
   let(:executing_user) { nil }
-  let(:service) { described_class.new(merge_request, user) }
-  let(:todo_service) { instance_double(TodoService) }
-  let(:notification_service) { instance_double(NotificationService) }
 
   let(:position) do
     Gitlab::Diff::Position.new(
@@ -24,15 +21,8 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
     )
   end
 
-  before do
-    allow(service).to receive_messages(todo_service: todo_service, notification_service: notification_service)
-    allow(todo_service).to receive(:new_review)
-    allow(notification_service).to receive_message_chain(:async, :new_review)
-    allow(::Gitlab::EventStore).to receive(:publish)
-  end
-
   def publish(draft: nil)
-    service.execute(draft: draft, executing_user: executing_user)
+    DraftNotes::PublishService.new(merge_request, user).execute(draft: draft, executing_user: executing_user)
   end
 
   context 'single draft note' do
@@ -45,8 +35,7 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
     end
 
     it 'does not skip notification', :sidekiq_might_not_need_inline do
-      note_params = drafts.first.publish_params.merge(skip_keep_around_commits: false)
-      expect(Notes::CreateService).to receive(:new).with(project, user, note_params).and_call_original
+      expect(Notes::CreateService).to receive(:new).with(project, user, drafts.first.publish_params).and_call_original
       expect_next_instance_of(NotificationService) do |notification_service|
         expect(notification_service).to receive(:new_note)
       end
@@ -144,48 +133,20 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
       expect(notes.last.note).to eq('second note')
     end
 
-    context 'when pub-sub event feature flag is disabled' do
-      before do
-        stub_feature_flags(notification_event_store_migration_draft_published: false)
-      end
-
-      it 'resolves todos for the MR' do
-        expect(todo_service).to receive(:new_review).with(merge_request, user)
-
-        publish
-      end
-
-      it 'sends batch notification' do
+    it 'sends batch notification' do
+      expect_next_instance_of(NotificationService) do |notification_service|
         expect(notification_service).to receive_message_chain(:async, :new_review).with(kind_of(Review))
-
-        publish
       end
+
+      publish
     end
 
-    context 'when pub-sub event feature flag is enabled' do
-      before do
-        stub_feature_flags(notification_event_store_migration_draft_published: true)
+    it 'resolves todos for the MR' do
+      expect_any_instance_of(TodoService) do |todo_service|
+        expect(todo_service).to receive(:new_review).with(kind_of(Review), user)
       end
 
-      it 'creates the correct pub-sub event' do
-        expect(::Gitlab::EventStore).to receive(:publish).with(
-          an_instance_of(MergeRequests::DraftNotePublishedEvent)
-        ).and_call_original
-
-        publish
-      end
-
-      it 'does not send batch notification' do
-        expect(notification_service).not_to receive(:async)
-
-        publish
-      end
-
-      it 'does not handle todos' do
-        expect(todo_service).not_to receive(:new_review)
-
-        publish
-      end
+      publish
     end
 
     it 'tracks the publish event' do
@@ -204,17 +165,12 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
       publish
     end
 
-    context 'capturing diff notes positions and keeping around commits' do
+    context 'capturing diff notes positions' do
       before do
         # Need to execute this to ensure that we'll be able to test creation of
         # DiffNotePosition records as that only happens when the `MergeRequest#merge_ref_head`
         # is present. This service creates that for the specified merge request.
         MergeRequests::MergeToRefService.new(project: project, current_user: user).execute(merge_request)
-
-        # Need to re-stub this and call original as we are stubbing
-        # `Gitlab::Git::KeepAround#execute` in spec_helper for performance reason.
-        # Enabling it here so we can test the Gitaly calls it makes.
-        allow(Gitlab::Git::KeepAround).to receive(:execute).and_call_original
       end
 
       it 'creates diff_note_positions for diff notes' do
@@ -223,38 +179,6 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
         notes = merge_request.notes.order(id: :asc)
         expect(notes.first.diff_note_positions).to be_any
         expect(notes.last.diff_note_positions).to be_any
-      end
-
-      it 'keeps around the commits of each published note' do
-        publish
-
-        repository = project.repository
-        notes = merge_request.notes.order(id: :asc)
-
-        notes.first.shas.each do |sha|
-          expect(repository.ref_exists?("refs/keep-around/#{sha}")).to be_truthy
-        end
-
-        notes.last.shas.each do |sha|
-          expect(repository.ref_exists?("refs/keep-around/#{sha}")).to be_truthy
-        end
-      end
-
-      context 'checking gitaly calls' do
-        # NOTE: This was added to avoid test flakiness.
-        let(:merge_request) { create(:merge_request) }
-
-        it 'does not request a lot from Gitaly', :request_store, :clean_gitlab_redis_cache do
-          merge_request
-          position
-
-          Gitlab::GitalyClient.reset_counts
-
-          # NOTE: This should be reduced as we work on reducing Gitaly calls.
-          # Gitaly requests shouldn't go above this threshold as much as possible
-          # as it may add more to the Gitaly N+1 issue we are experiencing.
-          expect { publish }.to change { Gitlab::GitalyClient.get_request_count }.by(19)
-        end
       end
     end
 
@@ -290,35 +214,6 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
       recorder = ActiveRecord::QueryRecorder.new(skip_cached: false) { publish }
 
       expect(recorder.count).not_to be > 116
-    end
-  end
-
-  context 'with no draft notes' do
-    let(:merge_request) { create(:merge_request) }
-
-    context 'when pub-sub event feature flag is disabled' do
-      before do
-        stub_feature_flags(notification_event_store_migration_draft_published: false)
-      end
-
-      it 'resolves todos for the MR' do
-        expect(todo_service).to receive(:new_review).with(merge_request, user)
-
-        publish
-      end
-    end
-
-    context 'when pub-sub event feature flag is enabled' do
-      before do
-        stub_feature_flags(notification_event_store_migration_draft_published: true)
-      end
-
-      it 'creates the correct pub-sub event' do
-        expect(::Gitlab::EventStore).to receive(:publish)
-        expect(MergeRequests::DraftNotePublishedEvent).to receive(:new)
-
-        publish
-      end
     end
   end
 
@@ -447,32 +342,12 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
       expect(Note.find(note.id).discussion.resolved?).to be true
     end
 
-    context 'when pub-sub event feature flag is enabled' do
-      before do
-        stub_feature_flags(notification_event_store_migration_draft_published: true)
+    it 'sends notifications if all threads are resolved' do
+      expect_next_instance_of(MergeRequests::ResolvedDiscussionNotificationService) do |instance|
+        expect(instance).to receive(:execute).with(merge_request)
       end
 
-      it 'handles resolved discussions without sending notifications' do
-        expect_next_instance_of(MergeRequests::ResolvedDiscussionNotificationService) do |instance|
-          expect(instance).to receive(:execute).with(merge_request, send_notifications: false)
-        end
-
-        publish
-      end
-    end
-
-    context 'when pub-sub event feature flag is disabled' do
-      before do
-        stub_feature_flags(notification_event_store_migration_draft_published: false)
-      end
-
-      it 'handles resolved discussions sending notifications' do
-        expect_next_instance_of(MergeRequests::ResolvedDiscussionNotificationService) do |instance|
-          expect(instance).to receive(:execute).with(merge_request, send_notifications: true)
-        end
-
-        publish
-      end
+      publish
     end
   end
 

@@ -2,11 +2,7 @@
 
 module QA
   RSpec.describe 'Verify' do
-    describe 'Pipeline with prefill variables', product_group: :pipeline_authoring,
-      quarantine: {
-        issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/523094',
-        type: :investigating
-      } do
+    describe 'Pipeline with prefill variables', product_group: :pipeline_authoring do
       let(:prefill_variable_description1) { Faker::Lorem.sentence }
       let(:prefill_variable_value1) { Faker::Lorem.word }
       let(:prefill_variable_value5) { Faker::Lorem.word }
@@ -51,7 +47,7 @@ module QA
         Page::Project::Pipeline::Index.perform(&:click_run_pipeline_button)
       end
 
-      it 'shows only variables with description as prefill variables on the run pipeline page',
+      it 'shows only variables with description as prefill variables on the run pipeline page', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/378977' do
         Page::Project::Pipeline::New.perform do |new|
           aggregate_failures do
@@ -72,7 +68,7 @@ module QA
         end
       end
 
-      it 'shows dropdown for variables with description, value, and options defined',
+      it 'shows dropdown for variables with description, value, and options defined', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/383820' do
         Page::Project::Pipeline::New.perform do |new|
           aggregate_failures do

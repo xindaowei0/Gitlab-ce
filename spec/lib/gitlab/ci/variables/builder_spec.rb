@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :ci_variables do
+RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :secrets_management do
   include Ci::TemplateHelpers
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, namespace: group) }
@@ -75,8 +75,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         value: project.full_path_slug },
       { key: 'CI_PROJECT_NAMESPACE',
         value: project.namespace.full_path },
-      { key: 'CI_PROJECT_NAMESPACE_SLUG',
-        value: Gitlab::Utils.slugify(project.namespace.full_path) },
       { key: 'CI_PROJECT_NAMESPACE_ID',
         value: project.namespace.id.to_s },
       { key: 'CI_PROJECT_ROOT_NAMESPACE',
@@ -95,8 +93,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         value: project.ci_config_path_or_default },
       { key: 'CI_PAGES_DOMAIN',
         value: Gitlab.config.pages.host },
-      { key: 'CI_PAGES_HOSTNAME',
-        value: project.pages_hostname },
+      { key: 'CI_PAGES_URL',
+        value: Gitlab::Pages::UrlBuilder.new(project).pages_url },
       { key: 'CI_API_V4_URL',
         value: API::Helpers::Version.new('v4').root_url },
       { key: 'CI_API_GRAPHQL_URL',
@@ -121,6 +119,10 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
 
   let(:builder) { described_class.new(pipeline) }
 
+  before do
+    stub_feature_flags(fix_pages_ci_variables: false)
+  end
+
   describe '#scoped_variables' do
     let(:environment_name) { job.expanded_environment_name }
     let(:dependencies) { true }
@@ -131,8 +133,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
             value: 'rspec:test 1' },
           { key: 'CI_JOB_NAME_SLUG',
             value: 'rspec-test-1' },
-          { key: 'CI_JOB_GROUP_NAME',
-            value: 'rspec:test 1' },
           { key: 'CI_JOB_STAGE',
             value: job.stage_name },
           { key: 'CI_NODE_TOTAL',
@@ -215,8 +215,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         allow(builder).to receive(:secret_project_variables) { [var('L', 12), var('M', 12)] }
         allow(pipeline).to receive(:variables) { [var('M', 13), var('N', 13)] }
         allow(pipeline).to receive(:pipeline_schedule) { double(job_variables: [var('N', 14), var('O', 14)]) }
-        allow(job).to receive(:manual_variables) { [var('O', 15), var('P', 15)] }
-        allow(builder).to receive(:release_variables) { [var('P', 16), var('Q', 16)] }
+        allow(builder).to receive(:release_variables) { [var('P', 15), var('Q', 15)] }
       end
 
       it 'returns variables in order depending on resource hierarchy' do
@@ -234,8 +233,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
            var('L', 12), var('M', 12),
            var('M', 13), var('N', 13),
            var('N', 14), var('O', 14),
-           var('O', 15), var('P', 15),
-           var('P', 16), var('Q', 16)])
+           var('P', 15), var('Q', 15)])
       end
 
       it 'overrides duplicate keys depending on resource hierarchy' do
@@ -247,42 +245,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           'I' => '9', 'J' => '10',
           'K' => '11', 'L' => '12',
           'M' => '13', 'N' => '14',
-          'O' => '15', 'P' => '16',
-          'Q' => '16')
-      end
-    end
-
-    context 'with instance of parallel job' do
-      let(:job) do
-        create(:ci_build,
-          name: 'rspec:test 2/3',
-          pipeline: pipeline,
-          user: user
-        )
-      end
-
-      subject { builder.scoped_variables(job, environment: environment_name, dependencies: dependencies) }
-
-      it 'returns CI_JOB_NAME and CI_JOB_GROUP_NAME' do
-        expect(subject.to_hash).to include('CI_JOB_NAME' => 'rspec:test 2/3')
-        expect(subject.to_hash).to include('CI_JOB_GROUP_NAME' => 'rspec:test')
-      end
-    end
-
-    context 'with instance of parallel:matrix job' do
-      let(:job) do
-        create(:ci_build,
-          name: 'rspec:test: [ruby, rust]',
-          pipeline: pipeline,
-          user: user
-        )
-      end
-
-      subject { builder.scoped_variables(job, environment: environment_name, dependencies: dependencies) }
-
-      it 'returns CI_JOB_NAME and CI_JOB_GROUP_NAME' do
-        expect(subject.to_hash).to include('CI_JOB_NAME' => 'rspec:test: [ruby, rust]')
-        expect(subject.to_hash).to include('CI_JOB_GROUP_NAME' => 'rspec:test')
+          'O' => '14', 'P' => '15',
+          'Q' => '15')
       end
     end
 
@@ -355,69 +319,13 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         end
       end
     end
-
-    context 'when pipeline disables all except yaml variables' do
-      before do
-        pipeline.source = :duo_workflow
-      end
-
-      it 'only includes the YAML and project predefined variables' do
-        expect(subject).to include(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
-        )
-        expect(subject).to include(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'CI_PROJECT_PATH', value: project.full_path })
-        )
-      end
-    end
-
-    context 'when pipeline has trigger request' do
-      let_it_be(:trigger) { create(:ci_trigger, project: project) }
-
-      before do
-        pipeline.update!(trigger: trigger)
-      end
-
-      it 'includes CI_PIPELINE_TRIGGERED and CI_TRIGGER_SHORT_TOKEN' do
-        expect(subject.to_hash).to include(
-          'CI_PIPELINE_TRIGGERED' => 'true',
-          'CI_TRIGGER_SHORT_TOKEN' => trigger.trigger_short_token
-        )
-      end
-    end
-  end
-
-  describe '#unprotected_scoped_variables' do
-    let(:expose_project_variables) { true }
-    let(:expose_group_variables) { true }
-    let(:environment_name) { job.expanded_environment_name }
-    let(:dependencies) { true }
-
-    subject { builder.unprotected_scoped_variables(job, expose_project_variables: expose_project_variables, expose_group_variables: expose_group_variables, environment: environment_name, dependencies: dependencies) }
-
-    it { is_expected.to be_instance_of(Gitlab::Ci::Variables::Collection) }
-
-    context 'when pipeline disables all except yaml variables' do
-      before do
-        pipeline.source = :duo_workflow
-      end
-
-      it 'only includes the YAML and project predefined variables' do
-        expect(subject).to include(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
-        )
-        expect(subject).to include(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'CI_PROJECT_PATH', value: project.full_path })
-        )
-      end
-    end
   end
 
   describe '#scoped_variables_for_pipeline_seed' do
     let(:environment_name) { 'test/master' }
     let(:kubernetes_namespace) { nil }
     let(:extra_attributes) { {} }
-    let(:trigger) { nil }
+    let(:trigger_request) { nil }
     let(:yaml_variables) { [{ key: 'YAML_VARIABLE', value: 'value' }] }
 
     let(:predefined_variables) do
@@ -427,8 +335,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
             value: 'rspec:test 2' },
           { key: 'CI_JOB_NAME_SLUG',
             value: 'rspec-test-2' },
-          { key: 'CI_JOB_GROUP_NAME',
-            value: 'rspec:test 2' },
           { key: 'CI_JOB_STAGE',
             value: 'test' },
           { key: 'CI_NODE_TOTAL',
@@ -505,7 +411,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         environment: environment_name,
         kubernetes_namespace: kubernetes_namespace,
         user: user,
-        trigger: trigger
+        trigger_request: trigger_request
       )
     end
 
@@ -570,36 +476,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
       end
     end
 
-    context 'with instance of parallel job' do
-      let(:job_attr) do
-        {
-          name: 'rspec:test 1/2',
-          stage: 'test',
-          **extra_attributes
-        }
-      end
-
-      it 'returns CI_JOB_NAME and CI_JOB_GROUP_NAME' do
-        expect(subject.to_hash).to include('CI_JOB_NAME' => 'rspec:test 1/2')
-        expect(subject.to_hash).to include('CI_JOB_GROUP_NAME' => 'rspec:test')
-      end
-    end
-
-    context 'with instance of parallel:matrix job' do
-      let(:job_attr) do
-        {
-          name: 'rspec:test: [ubuntu, ruby]',
-          stage: 'test',
-          **extra_attributes
-        }
-      end
-
-      it 'returns CI_JOB_NAME and CI_JOB_GROUP_NAME' do
-        expect(subject.to_hash).to include('CI_JOB_NAME' => 'rspec:test: [ubuntu, ruby]')
-        expect(subject.to_hash).to include('CI_JOB_GROUP_NAME' => 'rspec:test')
-      end
-    end
-
     context 'with schedule variables' do
       let_it_be(:schedule) { create(:ci_pipeline_schedule, project: project) }
       let_it_be(:schedule_variable) { create(:ci_pipeline_schedule_variable, pipeline_schedule: schedule) }
@@ -646,15 +522,13 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     end
 
     context 'when pipeline has trigger request' do
-      context 'for trigger' do
-        let!(:trigger) { create(:ci_trigger, project: project) }
+      let!(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline) }
 
-        it 'includes CI_PIPELINE_TRIGGERED and CI_TRIGGER_SHORT_TOKEN' do
-          expect(subject.to_hash).to include(
-            'CI_PIPELINE_TRIGGERED' => 'true',
-            'CI_TRIGGER_SHORT_TOKEN' => trigger.trigger_short_token
-          )
-        end
+      it 'includes CI_PIPELINE_TRIGGERED and CI_TRIGGER_SHORT_TOKEN' do
+        expect(subject.to_hash).to include(
+          'CI_PIPELINE_TRIGGERED' => 'true',
+          'CI_TRIGGER_SHORT_TOKEN' => trigger_request.trigger_short_token
+        )
       end
     end
 
@@ -688,21 +562,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           expect(subject.to_hash).to include('CI_ENVIRONMENT_TIER' => 'testing')
           expect(subject.to_hash).to include('CI_ENVIRONMENT_URL' => 'https://hello.test')
         end
-      end
-    end
-
-    context 'when pipeline disables all except yaml variables' do
-      before do
-        pipeline.source = :duo_workflow
-      end
-
-      it 'only includes the YAML and project predefined variables' do
-        expect(subject).to include(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
-        )
-        expect(subject).to include(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'CI_PROJECT_PATH', value: project.full_path })
-        )
       end
     end
   end

@@ -139,7 +139,7 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       # Wait for the `ci_status` and `merge_check` requests
       wait_for_requests
 
-      click_button 'Merge…'
+      click_button 'Merge...'
 
       expect(page).to have_selector('[data-testid="merge-failed-pipeline-confirmation-dialog"]', visible: true)
     end
@@ -147,7 +147,7 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
     it 'allows me to merge with a failed pipeline', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/449599' do
       wait_for_requests
 
-      click_button 'Merge…'
+      click_button 'Merge...'
 
       within_testid('merge-failed-pipeline-confirmation-dialog') do
         click_button 'Merge unverified changes'
@@ -267,8 +267,8 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
     shared_examples 'pipeline widget' do
       it 'shows head pipeline information', :sidekiq_might_not_need_inline do
         within '.ci-widget-content' do
-          expect(page).to have_content("Merged results pipeline ##{pipeline.id} pending")
-          expect(page).to have_content("Merged results pipeline pending for #{pipeline.short_sha}")
+          expect(page).to have_content("Merged result pipeline ##{pipeline.id} pending")
+          expect(page).to have_content("Merged result pipeline pending for #{pipeline.short_sha}")
         end
       end
     end
@@ -386,8 +386,6 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
 
   context 'view merge request where fast-forward merge is not possible' do
     before do
-      stub_feature_flags(rebase_on_merge_automatic: ff_status)
-
       project.update!(merge_requests_ff_only_enabled: true)
 
       merge_request.update!(
@@ -398,28 +396,13 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       visit project_merge_request_path(project, merge_request)
     end
 
-    let(:ff_status) { true }
-
-    it 'there is no error' do
+    it 'shows information about the merge error' do
       # Wait for the `ci_status` and `merge_check` requests
       wait_for_requests
 
       click_button 'Expand merge checks'
 
-      expect(page).not_to have_content('Merge request must be rebased, because a fast-forward merge is not possible.')
-    end
-
-    context 'when ff is off' do
-      let(:ff_status) { false }
-
-      it 'shows information about the merge error' do
-        # Wait for the `ci_status` and `merge_check` requests
-        wait_for_requests
-
-        click_button 'Expand merge checks'
-
-        expect(page).to have_content('Merge request must be rebased, because a fast-forward merge is not possible.')
-      end
+      expect(page).to have_content('Merge request must be rebased, because a fast-forward merge is not possible.')
     end
   end
 

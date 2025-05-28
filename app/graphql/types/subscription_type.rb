@@ -4,16 +4,6 @@ module Types
   class SubscriptionType < ::Types::BaseObject
     graphql_name 'Subscription'
 
-    field :ci_job_status_updated,
-      subscription: Subscriptions::Ci::Jobs::StatusUpdated, null: true,
-      description: 'Triggered when a job status is updated.',
-      experiment: { milestone: '18.1' }
-
-    field :ci_pipeline_status_updated,
-      subscription: Subscriptions::Ci::Pipelines::StatusUpdated, null: true,
-      description: 'Triggered when a pipeline status is updated.',
-      experiment: { milestone: '17.10' }
-
     field :issuable_assignees_updated,
       subscription: Subscriptions::IssuableUpdated, null: true,
       description: 'Triggered when the assignees of an issuable are updated.'
@@ -82,12 +72,6 @@ module Types
       subscription: Subscriptions::IssuableUpdated, null: true,
       description: 'Triggered when a todo on an issuable is updated.',
       experiment: { milestone: '17.5' }
-
-    field :user_merge_request_updated,
-      subscription: Subscriptions::User::MergeRequestUpdated,
-      null: true,
-      description: 'Triggered when a merge request the user is an assignee or a reviewer of is updated.',
-      experiment: { milestone: '17.9' }
   end
 end
 

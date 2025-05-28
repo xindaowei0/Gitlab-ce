@@ -1,17 +1,18 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Transaction guidelines
 ---
+
+# Transaction guidelines
 
 This document gives a few examples of the usage of database transactions in application code.
 
-For further reference, check PostgreSQL documentation about [transactions](https://www.postgresql.org/docs/16/tutorial-transactions.html).
+For further reference, check PostgreSQL documentation about [transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html).
 
 ## Database decomposition and sharding
 
-The [Tenant Scale group](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/tenant-scale/) plans
+The [Pods group](https://handbook.gitlab.com/handbook/engineering/infrastructure/core-platform/data_stores/tenant-scale/) plans
 to split the main GitLab database and move some of the database tables to other database servers.
 
 We start decomposing the `ci_*`-related database tables first. To maintain the current application
@@ -36,11 +37,8 @@ end
 This transaction involves two database tables. In case of an error, each `UPDATE`
 statement rolls back to the previous consistent state.
 
-{{< alert type="note" >}}
-
+NOTE:
 Avoid referencing the `ActiveRecord::Base` class and use `ApplicationRecord` instead.
-
-{{< /alert >}}
 
 ## Transaction and database locks
 

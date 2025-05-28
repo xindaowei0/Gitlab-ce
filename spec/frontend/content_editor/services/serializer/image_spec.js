@@ -28,14 +28,6 @@ it.each`
   },
 );
 
-it('correctly escapes image links', () => {
-  // no double slashes
-  expect(serialize(paragraph(image({ src: 'gitlab\\', alt: 'x' })))).toBe('![x](gitlab\\)');
-
-  expect(serialize(paragraph(image({ src: 'foo):', alt: 'x' })))).toBe('![x](foo\\):)');
-  expect(serialize(paragraph(image({ src: '(foo', alt: 'x' })))).toBe('![x](\\(foo)');
-});
-
 it('does not serialize an image when src and canonicalSrc are empty', () => {
   expect(serialize(paragraph(image({})))).toBe('');
 });
@@ -117,19 +109,5 @@ it('serializes image as an HTML tag if sourceTagName is defined', () => {
 
   expect(serialize(paragraph(image({ ...imageAttrs, title: 'image title' })))).toBe(
     '<img src="img.jpg" alt="image" title="image title">',
-  );
-});
-
-it('does not serialize image as HTML if sourceTagName is not img', () => {
-  const imageAttrs = { src: 'img.jpg', alt: 'image', ...sourceTag('a') };
-
-  expect(serialize(paragraph(image(imageAttrs)))).toBe('![image](img.jpg)');
-
-  expect(serialize(paragraph(image({ ...imageAttrs, width: 300, height: 300 })))).toBe(
-    '![image](img.jpg){width=300 height=300}',
-  );
-
-  expect(serialize(paragraph(image({ ...imageAttrs, title: 'image title' })))).toBe(
-    '![image](img.jpg "image title")',
   );
 });

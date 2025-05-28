@@ -1,16 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Install GitLab under a relative URL
 ---
 
-{{< details >}}
+# Install GitLab under a relative URL
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 While you should install GitLab on its own (sub)domain, sometimes
 this is not possible due to a variety of reasons. In that case, GitLab can also
@@ -52,12 +50,9 @@ See the [requirements](requirements.md) document for more information.
 
 ## Enable relative URL in GitLab
 
-{{< alert type="note" >}}
-
+NOTE:
 Do not make any changes to your web server configuration file regarding
 relative URL. The relative URL support is implemented by GitLab Workhorse.
-
-{{< /alert >}}
 
 ---
 
@@ -120,12 +115,9 @@ Make sure to follow all steps below:
    -authBackend http://127.0.0.1:8080/gitlab
    ```
 
-   {{< alert type="note" >}}
-
-   If you are using a custom init script, make sure to edit the previous
+   NOTE:
+   If you are using a custom init script, make sure to edit the above
    GitLab Workhorse setting as needed.
-
-   {{< /alert >}}
 
 1. [Restart GitLab](../administration/restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
@@ -135,5 +127,17 @@ To disable the relative URL:
 
 1. Remove `/home/git/gitlab/config/initializers/relative_url.rb`
 
-1. Follow the previous steps starting from 2. and set up the
+1. Follow the same as above starting from 2. and set up the
    GitLab URL to one that doesn't contain a relative path.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

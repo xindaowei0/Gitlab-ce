@@ -23,6 +23,7 @@ module API
         tags %w[pages]
       end
       delete ':id/pages' do
+        authenticated_with_can_read_all_resources!
         authorize! :remove_pages, user_project
 
         ::Pages::DeleteService.new(user_project, current_user).execute
@@ -42,17 +43,18 @@ module API
       params do
         optional :pages_unique_domain_enabled, type: Boolean, desc: 'Whether to use unique domain'
         optional :pages_https_only, type: Boolean, desc: 'Whether to force HTTPS'
-        optional :pages_primary_domain, type: String, desc: 'Set pages primary domain'
+        optional :pages_default_domain_redirect, type: String, desc: 'Set pages default domain redirect'
       end
       patch ':id/pages' do
+        authenticated_with_can_read_all_resources!
         authorize! :update_pages, user_project
 
         break not_found! unless user_project.pages_enabled?
 
-        if params[:pages_primary_domain] &&
-            !user_project.pages_domain_present?(params[:pages_primary_domain])
-          bad_request!("The `pages_primary_domain` attribute is missing from the domain list " \
-            "in the Pages project configuration. Assign `pages_primary_domain` to " \
+        if params[:pages_default_domain_redirect] &&
+            !user_project.pages_domain_present?(params[:pages_default_domain_redirect])
+          bad_request!("The `pages_default_domain_redirect` attribute is missing from the domain list " \
+            "in the Pages project configuration. Assign `pages_default_domain_redirect` to " \
             "the Pages project or reset it.")
         end
 

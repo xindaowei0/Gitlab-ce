@@ -2,15 +2,13 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Pages DNS records
 ---
 
-{{< details >}}
+# GitLab Pages DNS records
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 A Domain Name System (DNS) web service routes visitors to websites
 by translating domain names (such as `www.example.com`) into the
@@ -50,28 +48,18 @@ for the most popular hosting services:
 
 <!-- vale gitlab_base.Spelling = YES -->
 
-If your hosting service is not listed, you can just try to
+If your hosting service is not listed above, you can just try to
 search the web for `how to add dns record on <my hosting service>`.
 
 ## `A` record
 
 A DNS `A` record maps a host to an IPv4 IP address.
 It points a root domain as `example.com` to the host's IP address as
-`192.0.2.1`.
+`192.192.192.192`.
 
 Example:
 
-- `example.com` => `A` => `192.0.2.1`
-
-## `AAAA` record
-
-A DNS `AAAA` record maps a host to an IPv6 IP address.
-It points a root domain as `example.com` to the host's IP address as
-`2001:db8::1`.
-
-Example:
-
-- `example.com` => `AAAA` => `2001:db8::1`
+- `example.com` => `A` => `192.192.192.192`
 
 ## `CNAME` record
 
@@ -111,8 +99,7 @@ This way, you can verify the ownership for that domain name.
 
 You can have one DNS record or more than one combined:
 
-- `example.com` => `A` => `192.0.2.1`
-- `example.com` => `AAAA` => `2001:db8::1`
+- `example.com` => `A` => `192.192.192.192`
 - `www` => `CNAME` => `example.com`
 - `MX` => `mail.example.com`
 - `example.com`=> `TXT` => `"google-site-verification=6P08Ow5E-8Q0m6vQ7FMAqAYIDprkVV8fUf_7hZ4Qvc8"`

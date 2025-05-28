@@ -20,11 +20,8 @@ namespace :gitlab do
     end
 
     desc 'Gitlab | DB | Troubleshoot issues with the database'
-    task :sos, [:output_path] => :environment do |_, args|
-      output_path = args[:output_path] || "tmp/sos.zip"
-      Gitlab::AppLogger.info("Starting DB SOS and saving to: #{output_path}")
-      Gitlab::Database::Sos.run(output_path)
-      Gitlab::AppLogger.info("Finished running DB SOS")
+    task sos: :environment do
+      Gitlab::Database::Sos.run
     end
 
     namespace :mark_migration_complete do
@@ -103,47 +100,6 @@ namespace :gitlab do
       configure_clickhouse_databases
     end
 
-    desc 'Bumps up the sequence range for the given sequence_names'
-    task :increase_sequences_range, [:sequence_names] => :environment do |_, args|
-      sequence_names = args[:sequence_names].split(' ')
-      next unless sequence_names.present? && Gitlab.config.cell.enabled
-
-      sequence_ranges = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_ranges
-
-      next unless sequence_ranges.present?
-
-      Gitlab::Database::EachDatabase.each_connection do |connection, _database_name|
-        sequences_last_value = fetch_sequences_last_value(connection, sequence_names)
-
-        sequences_last_value.each do |sequence_name, last_value|
-          next unless last_value.present? # last_value will be null for sequences not being used yet
-
-          # 10_000 is added as a delta
-          sequence_range = sequence_ranges.find { |sequence_range| sequence_range.minval > (last_value + 10_000) }
-
-          unless sequence_range.present?
-            Gitlab::AppLogger.info("No additional sequence range could be found for sequence: #{sequence_name}")
-            next
-          end
-
-          Gitlab::Database::AlterCellSequencesRange.new(
-            sequence_range.minval.to_i,
-            sequence_range.maxval.to_i,
-            connection,
-            sequence_names: sequence_name
-          ).execute
-        end
-      end
-    end
-
-    def fetch_sequences_last_value(connection, sequence_names)
-      quoted_names = sequence_names.map { |name| connection.quote(name) }.join(', ')
-
-      connection.exec_query(
-        "SELECT sequencename, last_value FROM pg_sequences WHERE sequencename IN (#{quoted_names})"
-      ).rows.to_h
-    end
-
     def configure_pg_databases
       databases_with_tasks = ActiveRecord::Base.configurations.configs_for(env_name: Rails.env)
 
@@ -178,7 +134,7 @@ namespace :gitlab do
       database_name = ":#{database_name}" if database_name
       load_database = connection.tables.count <= 1
 
-      ActiveRecord::Base.connection_handler.clear_all_connections!
+      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
 
       if load_database
         puts "Running db:schema:load#{database_name} rake task"
@@ -193,24 +149,21 @@ namespace :gitlab do
     end
 
     def alter_cell_sequences_range
-      return unless Gitlab.config.cell.enabled
+      return unless Gitlab.config.topology_service_enabled?
 
-      return puts "Skipping altering cell sequences range" if Gitlab.config.cell.database.skip_sequence_alteration
+      return puts "Skipping altering cell sequences range" if Gitlab.config.skip_sequence_alteration?
 
-      sequence_ranges = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_ranges
+      sequence_range = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_range
 
-      return unless sequence_ranges.present?
+      return unless sequence_range.present?
 
-      # The first range is chosen because others are additionally provided ranges,
-      # which will be used to bump the range for saturating sequences.
-      sequence_range = [sequence_ranges.first.minval, sequence_ranges.first.maxval]
       puts "Running gitlab:db:alter_cell_sequences_range rake task with (#{sequence_range.join(', ')})"
       Rake::Task["gitlab:db:alter_cell_sequences_range"].invoke(*sequence_range)
     end
 
     desc "Clear all connections"
     task :clear_all_connections do
-      ActiveRecord::Base.connection_handler.clear_all_connections!
+      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
     end
 
     ActiveRecord::Tasks::DatabaseTasks.for_each(databases) do |name|
@@ -353,9 +306,9 @@ namespace :gitlab do
       return unless Feature.enabled?(:disallow_database_ddl_feature_flags, type: :ops)
 
       puts Rainbow(<<~NOTE).yellow
-        Note: disallow_database_ddl_feature_flags feature is currently enabled. Disable it to proceed.
+          Note: disallow_database_ddl_feature_flags feature is currently enabled. Disable it to proceed.
 
-        Disable with: Feature.disable(:disallow_database_ddl_feature_flags)
+          Disable with: Feature.disable(:disallow_database_ddl_feature_flags)
       NOTE
 
       yield if block_given?
@@ -466,7 +419,7 @@ namespace :gitlab do
     namespace :migration_testing do
       # Not possible to import Gitlab::Database::DATABASE_NAMES here
       # Specs verify that a task exists for each entry in that array.
-      all_databases = %i[main ci sec]
+      all_databases = %i[main ci main_clusterwide]
 
       task up: :environment do
         Gitlab::Database::Migrations::Runner.up(database: 'main', legacy_mode: true).run
@@ -476,8 +429,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Run migrations on #{db} with instrumentation"
           task db => :environment do
-            next unless Gitlab::Database.has_database?(db)
-
             Gitlab::Database::Migrations::Runner.batched_migrations_last_id(db).store
             Gitlab::Database::Migrations::Runner.up(database: db).run
           end
@@ -488,8 +439,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Run down migrations on #{db} in current branch with instrumentation"
           task db => :environment do
-            next unless Gitlab::Database.has_database?(db)
-
             Gitlab::Database::Migrations::Runner.down(database: db).run
           end
         end
@@ -506,8 +455,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Sample batched background migrations on #{db} with instrumentation"
           task db, [:duration_s] => [:environment] do |_t, args|
-            next unless Gitlab::Database.has_database?(db)
-
             duration = args[:duration_s]&.to_i&.seconds || 30.minutes # Default of 30 minutes
 
             Gitlab::Database::Migrations::Runner.batched_background_migrations(for_database: db)

@@ -2,9 +2,10 @@
 stage: Plan
 group: Knowledge
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: An introduction to reference parsers and reference filters, and a guide to their implementation.
-title: Reference processing
+description: 'An introduction to reference parsers and reference filters, and a guide to their implementation.'
 ---
+
+# Reference processing
 
 [GitLab Flavored Markdown](../../user/markdown.md) includes the ability to process
 references to a range of GitLab domain objects. This is implemented by two
@@ -80,22 +81,19 @@ a minimum implementation of `AbstractReferenceFilter` should define:
 
 ### Add a new reference prefix and filter
 
-For reference filters for new objects, use a format following the pattern
-`[object_type:identifier]`, because:
+For reference filters for new objects, use a prefix format following the pattern
+`^<object_type>#`, because:
 
 1. Varied single-character prefixes are hard for users to track. Especially for
    lower-use object types, this can diminish value for the feature.
-1. Suitable single-character prefixes are limited and no longer allowed for new references.
+1. Suitable single-character prefixes are limited.
 1. Following a consistent pattern allows users to infer the existence of new features.
 
-The [Extensible reference filters](https://gitlab.com/groups/gitlab-org/-/epics/7563)
-epic discusses the use of this format.
-
-To add a reference prefix for a new object `apple`, which has both a name and ID,
+To add a reference prefix for a new object `apple`,which has both a name and ID,
 format the reference as:
 
-- `[apple:123]` for identification by ID.
-- `[apple:"Granny Smith"]` for identification by name.
+- `^apple#123` for identification by ID.
+- `^apple#"Granny Smith"` for identification by name.
 
 ### Performance
 

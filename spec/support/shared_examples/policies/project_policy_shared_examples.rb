@@ -3,12 +3,7 @@
 RSpec.shared_examples 'archived project policies' do
   let(:feature_write_abilities) do
     described_class.archived_features.flat_map do |feature|
-      [
-        :"create_#{feature}",
-        :"update_#{feature}",
-        :"admin_#{feature}",
-        :"destroy_#{feature}"
-      ]
+      described_class.create_update_admin_destroy(feature)
     end + additional_maintainer_permissions
   end
 
@@ -210,10 +205,7 @@ RSpec.shared_examples 'project policies as planner' do
 
   let(:disallowed_reporter_permissions) do
     disallowed_reporter_public_permissions +
-      %i[
-        fork_project read_commit_status read_container_image read_deployment
-        read_environment create_merge_request_in download_code
-      ]
+      %i[fork_project read_commit_status read_container_image read_deployment read_environment]
   end
 
   context 'as a direct project member' do

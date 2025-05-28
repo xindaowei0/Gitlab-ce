@@ -108,6 +108,7 @@ export default {
   },
   data() {
     return {
+      initialRender: true,
       recentSearchesPromise: null,
       recentSearches: [],
       filterValue: this.initialFilterValue,
@@ -154,9 +155,7 @@ export default {
           // Only include non-string history items (discard items from legacy search)
           if (typeof item !== 'string') {
             const sanitizedItem = uniqueTokens(item);
-            const itemString = sanitizedItem
-              .map((token) => `${token.type}${token.value.operator}${token.value.data}`)
-              .join('');
+            const itemString = JSON.stringify(sanitizedItem);
             // Only include items which aren't already part of history
             if (!knownItems.includes(itemString)) {
               historyItems.push(sanitizedItem);
@@ -351,8 +350,10 @@ export default {
 </script>
 
 <template>
-  <div class="vue-filtered-search-bar-container gl-flex gl-flex-col sm:gl-flex-row sm:gl-gap-3">
-    <div class="flex-grow-1 gl-flex gl-min-w-0 gl-gap-3">
+  <div
+    class="vue-filtered-search-bar-container gl-flex gl-min-w-0 gl-flex-col sm:gl-flex-row sm:gl-gap-3"
+  >
+    <div class="flex-grow-1 gl-flex gl-gap-3">
       <gl-form-checkbox
         v-if="showCheckbox"
         class="gl-min-h-0 gl-self-center"

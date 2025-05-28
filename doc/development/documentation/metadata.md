@@ -1,25 +1,25 @@
 ---
+info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 stage: none
 group: unassigned
-info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Metadata
 ---
+
+# Metadata
 
 Each documentation Markdown page contains YAML front matter.
 All values in the metadata are treated as strings and are used for the
-documentation website only.
+docs website only.
 
 ## Stage and group metadata
 
 Each page should have metadata related to the stage and group it
-belongs to, an information block, and the page title. For example:
+belongs to, as well as an information block. For example:
 
 ```yaml
 ---
 stage: Example Stage
 group: Example Group
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Example page title
 ---
 ```
 
@@ -31,7 +31,6 @@ To populate the metadata, include this information:
   that the majority of the page's content belongs to.
 - `info`: How to find the Technical Writer associated with the page's stage and
   group.
-- `title`: The page title that appears as the H1 (level one heading) at the top of the page.
 
 ### Exceptions
 
@@ -41,8 +40,7 @@ Documents in the `/development` directory get this metadata:
 ---
 stage: Example Stage
 group: Example Group
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Example page title
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 ```
 
@@ -53,26 +51,16 @@ Documents in the `/solutions` directory get this metadata:
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: Example page title
 ---
 ```
-
-## Title metadata
-
-The `title` metadata:
-
-- Generates the H1 (level one heading) at the top of the rendered page.
-- Can be used to generate automated page listings.
-- Replaces Markdown H1 headings (like `# Page title`).
 
 ## Description metadata
 
 The `description` tag:
 
-- Is used to populate text on the documentation home page.
+- Is used to populate text on the docs home page.
 - Is shown in social media previews.
 - Can be used in search result snippets.
-- Is shown when the page is included in a [`cards` shortcode](styleguide/_index.md#cards).
 
 For the top-level pages, like **Use GitLab** and one level underneath,
 the descriptions are lists of nouns. For example, for **Set up your organization**,
@@ -85,7 +73,7 @@ See the Google [Best practices for creating quality meta descriptions](https://d
 ## Avoid pages being added to global navigation
 
 If a specific page shouldn't be added to the global navigation (have an entry added to
-[`navigation.yaml`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/en-us/navigation.yaml), add
+[`navigation.yaml`](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/content/_data/navigation.yaml)), add
 the following to the page's metadata:
 
 ```yaml
@@ -94,42 +82,10 @@ ignore_in_report: true
 
 When this metadata is set on a page:
 
-- The [`pages_not_in_nav.cjs`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/scripts/pages_not_in_nav.cjs)
+- The [`pages_not_in_nav.js`](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/scripts/pages_not_in_nav.js)
   script ignores the page when processing the documentation.
 - Technical writers doing the Technical Writing team's monthly tasks aren't prompted to add the page to the global
   navigation.
-
-## Indicate GitLab Dedicated support
-
-The `gitlab_dedicated` metadata indicates whether a documentation page applies to GitLab Dedicated.
-
-Add this field to documentation pages when GitLab Dedicated availability status has been confirmed with the product team. This metadata should complement, not replace, the information from the **Offering** details.
-
-For example, usually pages that apply to GitLab Self-Managed apply to GitLab Dedicated.
-Use this metadata when they don't:
-
-```yaml
-gitlab_dedicated: no
-```
-
-When a page applies to GitLab Dedicated, use:
-
-```yaml
-gitlab_dedicated: yes
-```
-
-For pages with partial availability on GitLab Dedicated, use `gitlab_dedicated: yes`
-and update the [product availability details](styleguide/availability_details.md)
-for any topics that don't apply to GitLab Dedicated.
-
-## Indicate lack of product availability details
-
-On pages that purposely do not have availability details, add this metadata to the
-top of the page:
-
-```yaml
-availability_details: no
-```
 
 ## Additional metadata
 
@@ -178,7 +134,7 @@ When you update the `codeowners.rake` file:
   CodeOwnerRule.new('Group Name', '@writer1 @writer2'),
   ```
 
-  - To assign different writers in a group to documentation in different directories, use the `path` parameter to specify a directory:
+  - To assign different writers within a group to docs in different directories, use the `path` parameter to specify a directory:
 
     ```ruby
     CodeOwnerRule.new('Group Name', ->(path) { path.start_with?('/doc/user') ? '@writer1' : '@writer2' }),

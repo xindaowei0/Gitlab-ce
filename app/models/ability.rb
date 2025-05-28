@@ -43,7 +43,7 @@ class Ability
       issues = apply_filters_if_needed(issues, user, filters)
 
       DeclarativePolicy.user_scope do
-        issues.select { |issue| allowed?(user, :read_issue, issue) }
+        issues.select { |issue| issue.visible_to_user?(user) }
       end
     end
     alias_method :work_items_readable_by_user, :issues_readable_by_user
@@ -92,8 +92,6 @@ class Ability
       identity = ::Gitlab::Auth::Identity.fabricate(user)
 
       if identity.present? && identity.composite?
-        return false unless identity.valid?
-
         result && allowed?(identity.scoped_user, ability, subject, **opts)
       else
         result

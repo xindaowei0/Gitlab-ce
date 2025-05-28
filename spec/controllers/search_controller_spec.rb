@@ -155,9 +155,9 @@ RSpec.describe SearchController, feature_category: :global_search do
         using RSpec::Parameterized::TableSyntax
         render_views
 
-        context 'when global_search_block_anonymous_searches_enabled is disabled' do
+        context 'when block_anonymous_global_searches is disabled' do
           before do
-            stub_application_setting(global_search_block_anonymous_searches_enabled: false)
+            stub_feature_flags(block_anonymous_global_searches: false)
           end
 
           it 'omits pipeline status from load' do
@@ -212,11 +212,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
 
-        context 'when global_search_block_anonymous_searches_enabled is enabled' do
-          before do
-            stub_application_setting(global_search_block_anonymous_searches_enabled: true)
-          end
-
+        context 'when block_anonymous_global_searches is enabled' do
           context 'for unauthenticated user' do
             before do
               sign_out(user)
@@ -252,9 +248,9 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
 
-        context 'when anonymous_searches_allowed is disabled' do
+        context 'when allow_anonymous_searches is disabled' do
           before do
-            stub_application_setting(anonymous_searches_allowed: false)
+            stub_feature_flags(allow_anonymous_searches: false)
           end
 
           context 'for unauthenticated user' do
@@ -271,28 +267,31 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
 
-        context 'for tab feature flags' do
-          subject(:show) { get :show, params: { scope: scope, search: 'term' }, format: :html }
+        context 'tab feature flags' do
+          subject { get :show, params: { scope: scope, search: 'term' }, format: :html }
 
-          where(:admin_setting, :scope) do
-            :global_search_issues_enabled         | 'issues'
-            :global_search_merge_requests_enabled | 'merge_requests'
-            :global_search_users_enabled          | 'users'
+          where(:feature_flag, :scope) do
+            :global_search_code_tab           | 'blobs'
+            :global_search_issues_tab         | 'issues'
+            :global_search_merge_requests_tab | 'merge_requests'
+            :global_search_wiki_tab           | 'wiki_blobs'
+            :global_search_commits_tab        | 'commits'
+            :global_search_users_tab          | 'users'
           end
 
           with_them do
             it 'returns 200 if flag is enabled' do
-              stub_application_setting(admin_setting => true)
+              stub_feature_flags(feature_flag => true)
 
-              show
+              subject
 
               expect(response).to have_gitlab_http_status(:ok)
             end
 
             it 'redirects with alert if flag is disabled' do
-              stub_application_setting(admin_setting => false)
+              stub_feature_flags(feature_flag => false)
 
-              show
+              subject
 
               expect(response).to redirect_to search_path
               expect(controller).to set_flash[:alert].to(/Global Search is disabled for this scope/)
@@ -581,7 +580,7 @@ RSpec.describe SearchController, feature_category: :global_search do
       it 'returns an empty array when given abusive search term' do
         get :autocomplete, params: { term: ('hal' * 4000), scope: 'projects' }
         expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to be_empty
+        expect(json_response).to match_array([])
       end
 
       describe 'rate limit scope' do
@@ -754,7 +753,7 @@ RSpec.describe SearchController, feature_category: :global_search do
     describe 'redirecting' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:restricted_visibility_levels, :anonymous_searches_allowed, :block_anonymous_global_searches, :redirect) do
+      where(:restricted_visibility_levels, :allow_anonymous_searches, :block_anonymous_global_searches, :redirect) do
         [Gitlab::VisibilityLevel::PUBLIC]   | true  | false | true
         [Gitlab::VisibilityLevel::PRIVATE]  | true  | false | false
         nil                                 | true  | false | false
@@ -766,8 +765,8 @@ RSpec.describe SearchController, feature_category: :global_search do
       with_them do
         before do
           stub_application_setting(restricted_visibility_levels: restricted_visibility_levels)
-          stub_application_setting(anonymous_searches_allowed: anonymous_searches_allowed)
-          stub_application_setting(global_search_block_anonymous_searches_enabled: block_anonymous_global_searches)
+          stub_feature_flags(allow_anonymous_searches: allow_anonymous_searches)
+          stub_feature_flags(block_anonymous_global_searches: block_anonymous_global_searches)
         end
 
         it 'redirects to the sign in/sign up page when it should' do

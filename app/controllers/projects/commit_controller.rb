@@ -9,7 +9,7 @@ class Projects::CommitController < Projects::ApplicationController
   include DiffForPath
   include DiffHelper
   include SourcegraphDecorator
-  include RapidDiffs::Resource
+  include DiffsStreamResource
 
   # Authorize
   before_action :require_non_empty_project
@@ -21,6 +21,9 @@ class Projects::CommitController < Projects::ApplicationController
   before_action :define_commit_box_vars, only: [:show, :pipelines, :rapid_diffs]
   before_action :define_note_vars, only: [:show, :diff_for_path, :diff_files]
   before_action :authorize_edit_tree!, only: [:revert, :cherry_pick]
+  before_action do
+    push_frontend_feature_flag(:ci_graphql_pipeline_mini_graph, @project)
+  end
   before_action :rate_limit_for_expanded_diff_files, only: :diff_files
 
   BRANCH_SEARCH_LIMIT = 1000
@@ -122,7 +125,6 @@ class Projects::CommitController < Projects::ApplicationController
     return render_404 unless @commit
 
     assign_change_commit_vars
-    @commit_params[:revert] = true
 
     return render_404 if @start_branch.blank?
 
@@ -159,16 +161,11 @@ class Projects::CommitController < Projects::ApplicationController
   end
 
   def rapid_diffs
-    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_commit_show, current_user, type: :wip)
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
     streaming_offset = 5
-    @reload_stream_url = diffs_stream_url(@commit)
     @stream_url = diffs_stream_url(@commit, streaming_offset, diff_view)
     @diffs_slice = @commit.first_diffs_slice(streaming_offset, commit_diff_options)
-    @diff_files_endpoint = diff_files_metadata_namespace_project_commit_path
-    @diffs_stats_endpoint = diffs_stats_namespace_project_commit_path
-    @update_current_user_path = expose_path(api_v4_user_preferences_path)
 
     show
   end
@@ -302,18 +299,6 @@ class Projects::CommitController < Projects::ApplicationController
     return unless diffs_expanded?
 
     check_rate_limit!(:expanded_diff_files, scope: current_user || request.ip)
-  end
-
-  def diffs_resource(options = {})
-    commit&.diffs(commit_diff_options.merge(options))
-  end
-
-  def complete_diff_path
-    project_commit_path(project, commit, format: :diff)
-  end
-
-  def email_format_path
-    project_commit_path(project, commit, format: :patch)
   end
 end
 

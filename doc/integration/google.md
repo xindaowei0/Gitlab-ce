@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Google OAuth 2.0 as an OAuth 2.0 authentication provider
 ---
 
-{{< details >}}
+# Use Google OAuth 2.0 as an OAuth 2.0 authentication provider
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 To enable the Google OAuth 2.0 OmniAuth provider you must register your application
 with Google. Google generates a client ID and secret key for you to use.
@@ -52,7 +50,7 @@ To see your new project in the list, refresh the page.
 
 1. You should see a client ID and client secret. Note them down
    or keep this page open as you need them later.
-1. To enable projects to access [Google Kubernetes Engine](../user/infrastructure/clusters/_index.md),
+1. To enable projects to access [Google Kubernetes Engine](../user/infrastructure/clusters/index.md),
    you must also enable the:
    - Google Kubernetes Engine API
    - Cloud Resource Manager API
@@ -62,7 +60,7 @@ To see your new project in the list, refresh the page.
 
    1. Go to the [Google API Console](https://console.developers.google.com/apis/dashboard).
    1. Select **ENABLE APIS AND SERVICES** at the top of the page.
-   1. Find each of the APIs mentioned previously. On the page for the API, select **ENABLE**.
+   1. Find each of the above APIs. On the page for the API, select **ENABLE**.
       It may take a few minutes for the API to be fully functional.
 
 ## Configure the GitLab server

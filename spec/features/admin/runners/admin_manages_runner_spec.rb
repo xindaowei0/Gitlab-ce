@@ -45,7 +45,6 @@ RSpec.describe "Admin manages runner in admin section", :js, feature_category: :
 
     describe 'when a runner is deleted' do
       before do
-        click_on 'Runner actions'
         click_on 'Delete runner'
 
         within_modal do
@@ -113,8 +112,9 @@ RSpec.describe "Admin manages runner in admin section", :js, feature_category: :
 
     describe 'search' do
       before do
-        fill_in 'search', with: project1.name
-        click_button 'Search'
+        search_form = find('#runner-projects-search')
+        search_form.fill_in 'search', with: project1.name
+        search_form.click_button 'Search'
       end
 
       it 'contains name of correct project' do
@@ -123,12 +123,12 @@ RSpec.describe "Admin manages runner in admin section", :js, feature_category: :
       end
     end
 
-    describe 'assign' do
+    describe 'enable/create' do
       shared_examples 'assignable runner' do
         it 'enables a runner for a project' do
           within_testid('unassigned-projects') do
-            within('li', text: project2.full_name) do
-              click_on 'Assign'
+            within('tr', text: project2.full_name) do
+              click_on 'Enable'
             end
           end
 
@@ -160,32 +160,22 @@ RSpec.describe "Admin manages runner in admin section", :js, feature_category: :
       end
     end
 
-    describe 'unassign' do
-      let_it_be(:runner) { create(:ci_runner, :project, projects: [project1, project2]) }
-
-      let(:project_to_unassign) { project2 }
-      let(:runner_project_to_unassign) { runner.runner_projects.find_by_project_id(project_to_unassign.id) }
-      let(:delete_route_path) do
-        admin_namespace_project_runner_project_path(
-          id: runner_project_to_unassign,
-          project_id: project_to_unassign,
-          namespace_id: project_to_unassign.parent
-        )
-      end
+    describe 'disable/destroy' do
+      let_it_be(:runner) { create(:ci_runner, :project, projects: [project1]) }
 
       before do
         visit edit_admin_runner_path(runner)
       end
 
-      it 'removes project runner from project' do
+      it 'removed project runner from project' do
         within_testid('assigned-projects') do
-          find("a[href='#{delete_route_path}']").click
+          click_on 'Disable'
         end
 
         new_runner_project = find_by_testid('unassigned-projects')
 
         expect(page).to have_content('Runner unassigned from project.')
-        expect(new_runner_project).to have_content(project_to_unassign.name)
+        expect(new_runner_project).to have_content(project1.name)
       end
     end
   end

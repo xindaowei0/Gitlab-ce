@@ -74,7 +74,6 @@ Azure
 B-tree
 backfilling
 backfills
-backoff
 backport
 backported
 backporting
@@ -183,10 +182,8 @@ Coinbase
 colocate
 colocated
 colocating
-Colorama
-Command Palette
 commit's
-committer's
+Command Palette
 CommonMark
 compilable
 composable
@@ -224,9 +221,7 @@ CTAs
 CTEs
 CUnit
 customappsso
-CVE
 CVEs
-CVSS
 CWEs
 cybersecurity
 CycloneDX
@@ -254,7 +249,6 @@ deduplicated
 deduplicates
 deduplicating
 deduplication
-Deepin
 delegators
 deliverables
 denormalization
@@ -337,7 +331,6 @@ Entra
 enum
 enums
 Enviroments
-EPSS
 ESLint
 ESXi
 ETag
@@ -381,7 +374,6 @@ Flutterwave
 Flycheck
 focusable
 Forgerock
-Forky
 formatters
 Fortanix
 Fortinet
@@ -400,8 +392,6 @@ Gemojione
 getter
 getters
 gettext
-gibibyte
-gibibytes
 GIDs
 gists
 Git
@@ -422,7 +412,6 @@ GLQL's
 Gmail
 Godep
 Golang
-Goldmark
 Gollum
 Google
 goroutine
@@ -521,9 +510,7 @@ kaniko
 Karma
 Kata
 KCachegrind
-keepalive
 Kerberos
-KEV
 Keycloak
 keyless
 keyset
@@ -532,8 +519,6 @@ keystore
 keytab
 keytabs
 Kibana
-kibibyte
-kibibytes
 Kinesis
 Klar
 Knative
@@ -558,7 +543,6 @@ Lemmy
 libFuzzer
 Libgcrypt
 Libravatar
-LinuxMint
 liveness
 LLM
 LLMs
@@ -577,7 +561,6 @@ Lookbook
 lookups
 loopback
 LSP
-Lts
 Lua
 Lucene
 Lucidchart
@@ -598,8 +581,6 @@ matchers
 Matomo
 Mattermost
 mbox
-mebibyte
-mebibytes
 memoization
 memoize
 memoized
@@ -663,7 +644,6 @@ nosniff
 noteable
 noteables
 npm
-NTFSSecurity
 NuGet
 nullability
 nullable
@@ -677,6 +657,7 @@ offboarded
 offboarding
 offboards
 OIDs
+OKRs
 OKRs
 Okta
 OLM
@@ -694,7 +675,6 @@ OSs
 OTel
 outdent
 Overcommit
-Packagecloud
 Packagist
 packfile
 packfiles
@@ -928,8 +908,6 @@ SHAs
 shfmt
 Shippo
 Shopify
-shortcode
-shortcodes
 Sidekiq
 Sigstore
 Silverlight
@@ -1083,7 +1061,6 @@ triaged
 triages
 triaging
 Trivy
-Trixie
 Truststore
 truthy
 Twilio
@@ -1095,11 +1072,6 @@ Ubuntu
 Udemy
 UI
 UIDs
-ulimit
-Ulyana
-Ulyssa
-Uma
-Una
 unapplied
 unapprove
 unapproved
@@ -1254,9 +1226,7 @@ worktree
 worktrees
 Worldline
 Xcode
-Xenial
 Xeon
-Xerus
 XPath
 Yandex
 YouTrack

@@ -3,7 +3,7 @@
 class AuthorizedProjectsWorker
   include ApplicationWorker
 
-  data_consistency :sticky
+  data_consistency :always # rubocop:disable SidekiqLoadBalancing/WorkerDataConsistency -- will change to sticky with feature-flag
 
   sidekiq_options retry: 3
 
@@ -23,6 +23,10 @@ class AuthorizedProjectsWorker
 
     refresh_service = Users::RefreshAuthorizedProjectsService.new(user, source: self.class.name)
 
-    refresh_service.execute_without_lease
+    if Feature.enabled?(:drop_lease_usage_authorized_projects_worker, Feature.current_request)
+      refresh_service.execute_without_lease
+    else
+      refresh_service.execute
+    end
   end
 end

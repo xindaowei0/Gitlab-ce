@@ -1060,13 +1060,11 @@ into similar problems in the future (e.g. when new tables are created).
         plan_name_quoted = quote(plan_name)
         limit_value_quoted = quote(limit_value)
 
-        ::Gitlab::Database.allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/519892') do
-          execute <<~SQL
-            INSERT INTO plan_limits (plan_id, #{limit_name_quoted})
-            SELECT id, #{limit_value_quoted} FROM plans WHERE name = #{plan_name_quoted} LIMIT 1
-            ON CONFLICT (plan_id) DO UPDATE SET #{limit_name_quoted} = EXCLUDED.#{limit_name_quoted};
-          SQL
-        end
+        execute <<~SQL
+          INSERT INTO plan_limits (plan_id, #{limit_name_quoted})
+          SELECT id, #{limit_value_quoted} FROM plans WHERE name = #{plan_name_quoted} LIMIT 1
+          ON CONFLICT (plan_id) DO UPDATE SET #{limit_name_quoted} = EXCLUDED.#{limit_name_quoted};
+        SQL
       end
 
       # Note this should only be used with very small tables
@@ -1137,20 +1135,6 @@ into similar problems in the future (e.g. when new tables are created).
 
       def table_integer_ids
         YAML.safe_load_file(File.join(INTEGER_IDS_YET_TO_INITIALIZED_TO_BIGINT_FILE_PATH))
-      end
-
-      def feature_flag_enabled?(feature_flag_name)
-        quoted_name = connection.quote(feature_flag_name)
-
-        result = execute <<~SQL.squish
-          SELECT 1
-          FROM feature_gates
-          WHERE feature_key = #{quoted_name}
-          AND value = 'true'
-          LIMIT 1;
-        SQL
-
-        result.ntuples > 0
       end
 
       private

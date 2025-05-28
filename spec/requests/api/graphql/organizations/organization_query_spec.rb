@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'getting organization information', feature_category: :organization do
+RSpec.describe 'getting organization information', feature_category: :cell do
   include GraphqlHelpers
   using RSpec::Parameterized::TableSyntax
 
@@ -37,8 +37,6 @@ RSpec.describe 'getting organization information', feature_category: :organizati
     let(:current_user) { create(:user) }
 
     context 'when organization is private' do
-      let_it_be(:organization) { create(:organization, :private) }
-
       it 'returns no organization' do
         request_organization
 
@@ -47,6 +45,8 @@ RSpec.describe 'getting organization information', feature_category: :organizati
     end
 
     context 'when organization is public' do
+      let_it_be(:organization) { create(:organization, :public) }
+
       it 'only returns the public organization' do
         request_organization
 
@@ -133,7 +133,7 @@ RSpec.describe 'getting organization information', feature_category: :organizati
         create(:group, :private, name: 'no-access', organization: organization)
         private_group.add_developer(user)
         public_group.add_developer(user)
-        create(:group, organization: create(:organization)) { |g| g.add_developer(user) } # outside organization
+        create(:group) { |g| g.add_developer(user) } # outside organization
       end
 
       it 'returns ancestors of authorized groups' do
@@ -215,8 +215,7 @@ RSpec.describe 'getting organization information', feature_category: :organizati
       end
 
       before_all do
-        # some other project that shouldn't show up in our results
-        create(:project, organization: create(:organization)) { |p| p.add_developer(user) }
+        create(:project) { |p| p.add_developer(user) } # some other project that shouldn't show up in our results
       end
 
       before do

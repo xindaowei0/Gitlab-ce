@@ -2,16 +2,14 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: How to create a merge request for a confidential issue without leaking information publicly.
-title: Merge requests for confidential issues
+description: "How to create a merge request for a confidential issue without leaking information publicly."
 ---
 
-{{< details >}}
+# Merge requests for confidential issues
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Merge requests in a public repository are also public, even when you create a
 merge request for a [confidential issue](../issues/confidential_issues.md).
@@ -37,19 +35,16 @@ Users with the Developer role for the upstream public repository inherit those u
 permissions in your downstream private fork without action by you. These users can
 immediately push code to branches in your private fork to help fix the confidential issue.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Your private fork might expose confidential information if you create it in a different
 namespace than the upstream repository. The two namespaces might not contain the same users.
-
-{{< /alert >}}
 
 Prerequisites:
 
 - You have the Owner or Maintainer role for the public repository, as you need one
-  of these roles to [create a subgroup](../../group/subgroups/_index.md).
+  of these roles to [create a subgroup](../../group/subgroups/index.md).
 - You have [forked](../repository/forking_workflow.md) the public repository.
-- Your fork has a **Visibility level** of **Private**.
+- Your fork has a **Visibility level** of _Private_.
 
 To create a confidential merge request:
 
@@ -57,11 +52,11 @@ To create a confidential merge request:
 1. Select **Plan > Issues** and find the issue you want to create a merge request for.
 1. Scroll below the issue description, and select **Create confidential merge request**.
 1. Select the item that meets your needs:
-   - To create both a branch and a merge request, select
+   - *To create both a branch and a merge request,* select
      **Create confidential merge request and branch**. Your merge request will
      target the default branch of your fork, *not* the default branch of the
      public upstream project.
-   - To create only a branch, select **Create branch**.
+   - *To create only a branch,* select **Create branch**.
 1. Select a **Project** to use. These projects have merge requests enabled, and
    you have the Developer role (or greater) in them.
 1. Provide a **Branch name**, and select a **Source (branch or tag)**. GitLab
@@ -83,5 +78,5 @@ Open a merge request
 
 - [Confidential issues](../issues/confidential_issues.md)
 - [Make an epic confidential](../../group/epics/manage_epics.md#make-an-epic-confidential)
-- [Add an internal note](../../discussions/_index.md#add-an-internal-note)
+- [Add an internal note](../../discussions/index.md#add-an-internal-note)
 - [Security practices for confidential merge requests](https://gitlab.com/gitlab-org/release/docs/blob/master/general/security/engineer.md#security-releases-critical-non-critical-as-a-developer) at GitLab

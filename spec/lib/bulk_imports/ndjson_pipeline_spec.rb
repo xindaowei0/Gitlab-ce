@@ -104,18 +104,14 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
     context 'when importer_user_mapping is enabled' do
       before do
         allow(context).to receive(:importer_user_mapping_enabled?).and_return(true)
-
-        stub_const("#{described_class}::IGNORE_PLACEHOLDER_USER_CREATION", {})
       end
 
-      let(:relation_hash) do
-        {
+      it 'creates for each user reference in relation hash an Import::SourceUser object if they do not exist' do
+        relation_hash = {
           "author_id" => source_user_1.source_user_identifier,
           "updated_by_id" => nil,
-          "last_edited_by_id" => 107,
           "project_id" => 1,
           "title" => "Imported MR",
-          "approvals" => [{ "user_id" => 108 }],
           "notes" =>
           [
             {
@@ -147,50 +143,18 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
             "merged_by_id" => 105
           }
         }
-      end
 
-      let(:relation_definition) do
-        {
+        relation_definition = {
           "approvals" => {},
           "metrics" => {},
           "award_emoji" => {},
           "merge_request_assignees" => {},
           "notes" => { "author" => {}, "award_emoji" => {} }
         }
-      end
 
-      it 'creates for each user reference in relation hash an Import::SourceUser object if they do not exist' do
         expect { subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a } }
-          .to change { Import::SourceUser.count }.by(5).and change { User.count }.by(5)
-        expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106 107 108])
-      end
-
-      context 'when relation hash includes attributes that placeholder user creation should be ignored' do
-        before do
-          stub_const("#{described_class}::IGNORE_PLACEHOLDER_USER_CREATION", {
-            'test' => ['last_edited_by_id'],
-            'approvals' => ['user_id']
-          })
-        end
-
-        it 'does not create a source user for the ignored user references' do
-          subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a }
-
-          expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106])
-        end
-      end
-
-      context 'when relation hash includes attributes from source ghost user' do
-        before do
-          allow(context).to receive(:source_ghost_user_id).and_return('107')
-        end
-
-        it 'skips creating source user and placeholder user for ghost user references' do
-          expect { subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a } }
-          .to change { Import::SourceUser.count }.by(4).and change { User.count }.by(4)
-
-          expect(Import::SourceUser.pluck(:source_user_identifier)).not_to include('107')
-        end
+          .to change { Import::SourceUser.count }.by(3).and change { User.count }.by(3)
+        expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106])
       end
     end
 
@@ -362,29 +326,6 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
           expect(failure.subrelation).to eq('LabelPriority')
           expect(failure.exception_class).to eq('RecordInvalid')
           expect(failure.exception_message).to eq("Project can't be blank, Priority can't be blank, and Priority is not a number")
-        end
-      end
-
-      context 'when object has failed subrelations' do
-        it 'captures failed subrelations when max retries exceeded' do
-          label = group.labels.new
-          exception = ActiveRecord::QueryCanceled.new("PG::QueryCanceled: ERROR:  canceling statement due to statement timeout")
-          failed_record = { record: label.priorities.build, exception: exception }
-
-          allow_next_instance_of(Gitlab::ImportExport::Base::RelationObjectSaver) do |saver|
-            allow(saver).to receive(:execute)
-            allow(saver).to receive(:invalid_subrelations).and_return([])
-            allow(saver).to receive(:failed_subrelations).and_return([failed_record])
-          end
-
-          subject.load(context, [label])
-
-          failure = entity.failures.first
-
-          expect(failure.pipeline_class).to eq(tracker.pipeline_name)
-          expect(failure.subrelation).to eq('LabelPriority')
-          expect(failure.exception_class).to eq('ActiveRecord::QueryCanceled')
-          expect(failure.exception_message).to eq("PG::QueryCanceled: ERROR:  canceling statement due to statement timeout")
         end
       end
     end

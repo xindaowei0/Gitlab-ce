@@ -34,13 +34,7 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
       # there may be no diff and nothing to render.
       fill_editor(content: "class NextFeature#{object_id}\\nend\\n")
 
-      return unless commit_changes
-
-      click_button('Commit changes')
-
-      within_testid('commit-change-modal') do
-        click_button('Commit changes')
-      end
+      click_button 'Commit changes' if commit_changes
     end
 
     def fill_editor(content: 'class NextFeature\\nend\\n')
@@ -107,7 +101,13 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
         end
       end
 
-      it "has defined set of toolbar buttons" do
+      it "has defined set of toolbar buttons when the flag is on" do
+        stub_feature_flags(source_editor_toolbar: true)
+        has_toolbar_buttons
+      end
+
+      it "has defined set of toolbar buttons when the flag is off" do
+        stub_feature_flags(source_editor_toolbar: false)
         has_toolbar_buttons
       end
     end
@@ -204,23 +204,18 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
 
         it 'shows blob editor with same branch' do
           expect(page).to have_current_path(project_edit_blob_path(project, tree_join(branch, file_path)))
-
-          click_button('Commit changes')
-
-          expect(page).to have_selector('code', text: branch)
+          expect(find('.js-branch-name').value).to eq(branch)
         end
       end
 
       context 'with protected branch' do
-        it 'shows blob editor with patch branch and option to create MR' do
+        it 'shows blob editor with patch branch' do
           freeze_time do
             visit project_edit_blob_path(project, tree_join(protected_branch, file_path))
 
-            click_button('Commit changes')
-
             epoch = Time.zone.now.strftime('%s%L').last(5)
-            expect(page).to have_checked_field _('Create a merge request for this change')
-            expect(find_field('branch_name').value).to eq "#{user.username}-protected-branch-patch-#{epoch}"
+
+            expect(find('.js-branch-name').value).to eq "#{user.username}-protected-branch-patch-#{epoch}"
           end
         end
       end
@@ -237,10 +232,7 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
 
       it 'shows blob editor with same branch' do
         expect(page).to have_current_path(project_edit_blob_path(project, tree_join(branch, file_path)))
-
-        click_button('Commit changes')
-
-        expect(page).to have_selector('code', text: branch)
+        expect(find('.js-branch-name').value).to eq(branch)
       end
     end
   end

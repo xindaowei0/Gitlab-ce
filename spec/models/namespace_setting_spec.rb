@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :model do
-  using RSpec::Parameterized::TableSyntax
-
   let_it_be(:group) { create(:group) }
   let_it_be(:subgroup, refind: true) { create(:group, parent: group) }
   let(:namespace_settings) { group.namespace_settings }
@@ -71,9 +69,75 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
       end
     end
 
+    describe 'allow_mfa_for_subgroups' do
+      context 'group is top-level group' do
+        it 'is valid' do
+          namespace_settings.allow_mfa_for_subgroups = false
+
+          expect(namespace_settings).to be_valid
+        end
+      end
+
+      context 'group is a subgroup' do
+        let(:namespace_settings) { subgroup.namespace_settings }
+
+        it 'is valid if true' do
+          namespace_settings.allow_mfa_for_subgroups = true
+
+          expect(namespace_settings).to be_valid
+        end
+
+        it 'is invalid if false' do
+          namespace_settings.allow_mfa_for_subgroups = false
+
+          expect(namespace_settings).to be_invalid
+        end
+
+        it 'is invalid if nil' do
+          namespace_settings.allow_mfa_for_subgroups = nil
+
+          expect(namespace_settings).to be_invalid
+        end
+      end
+    end
+
+    describe 'resource_access_token_creation_allowed' do
+      context 'group is top-level group' do
+        it 'is valid' do
+          namespace_settings.resource_access_token_creation_allowed = false
+
+          expect(namespace_settings).to be_valid
+        end
+      end
+
+      context 'group is a subgroup' do
+        let(:namespace_settings) { subgroup.namespace_settings }
+
+        it 'is invalid when resource access token creation is not enabled' do
+          namespace_settings.resource_access_token_creation_allowed = false
+
+          expect(namespace_settings).to be_invalid
+        end
+
+        it 'is valid when resource access tokens are enabled' do
+          namespace_settings.resource_access_token_creation_allowed = true
+
+          expect(namespace_settings).to be_valid
+        end
+
+        it 'is invalid if nil' do
+          namespace_settings.resource_access_token_creation_allowed = nil
+
+          expect(namespace_settings).to be_invalid
+        end
+      end
+    end
+
     context 'default_branch_protections_defaults validations' do
       let(:charset) { [*'a'..'z'] + [*0..9] }
       let(:value) { Array.new(byte_size) { charset.sample }.join }
+
+      it { expect(described_class).to validate_jsonb_schema(['default_branch_protection_defaults']) }
 
       context 'when json is more than 1kb' do
         let(:byte_size) { 1.1.kilobytes }
@@ -368,10 +432,6 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
     it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :resource_access_token_notify_inherited
   end
 
-  describe '#web_based_commit_signing_enabled' do
-    it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :web_based_commit_signing_enabled
-  end
-
   describe 'default_branch_protection_defaults' do
     let(:defaults) { { name: 'main', push_access_level: 30, merge_access_level: 30, unprotect_access_level: 40 } }
 
@@ -444,33 +504,6 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
       end
 
       it { is_expected.to eq('maintainer') }
-    end
-  end
-
-  describe '#jwt_ci_cd_job_token_enabled?' do
-    let(:settings) { described_class.new }
-
-    subject(:jwt_ci_cd_job_token_enabled?) { settings.jwt_ci_cd_job_token_enabled? }
-
-    where(:jwt_ci_cd_job_token_enabled, :feature_flag_enabled?, :jwt_ci_cd_job_token_opted_out, :jwt_enabled?) do
-      false | false | false | false
-      false | false | true  | false
-      false | true  | false | true
-      true  | false | false | true
-      false | true  | true  | false
-      true  | false | true  | true
-      true  | true  | false | true
-      true  | true  | true  | true
-    end
-
-    with_them do
-      before do
-        settings.jwt_ci_cd_job_token_enabled = jwt_ci_cd_job_token_enabled
-        settings.jwt_ci_cd_job_token_opted_out = jwt_ci_cd_job_token_opted_out
-        stub_feature_flags(ci_job_token_jwt: feature_flag_enabled?)
-      end
-
-      it { is_expected.to be(jwt_enabled?) }
     end
   end
 end

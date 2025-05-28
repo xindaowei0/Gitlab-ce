@@ -1,16 +1,12 @@
 <script>
+import { GlAlert } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import { __, s__ } from '~/locale';
 import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql';
-import { ERROR_POLICY_NONE } from '~/lib/graphql';
-import { parseBoolean } from '~/lib/utils/common_utils';
-import { logError } from '~/lib/logger';
-import { EXCLUDE_FORKS_FILTER_PARAM } from '~/search/sidebar/constants';
+import { SCOPE_BLOB, SEARCH_TYPE_ZOEKT } from '~/search/sidebar/constants/index';
 import { DEFAULT_FETCH_CHUNKS } from '../constants';
 import { RECEIVE_NAVIGATION_COUNT } from '../../store/mutation_types';
-import EmptyResult from './result_empty.vue';
-import ErrorResult from './result_error.vue';
 import StatusBar from './status_bar.vue';
 
 import ZoektBlobResults from './zoekt_blob_results.vue';
@@ -26,14 +22,13 @@ export default {
   components: {
     ZoektBlobResults,
     StatusBar,
-    EmptyResult,
-    ErrorResult,
+    GlAlert,
   },
   data() {
     return {
       hasError: false,
       blobSearch: {},
-      loaded: false,
+      hasResults: true,
     };
   },
   apollo: {
@@ -41,60 +36,52 @@ export default {
       query() {
         return getBlobSearchQuery;
       },
-      errorPolicy: ERROR_POLICY_NONE,
+      errorPolicy: 'none',
       variables() {
-        const variables = {
-          search: this.query.search || '',
+        return {
+          search: this.query.search,
+          groupId: this.query.group_id && `gid://gitlab/Group/${this.query.group_id}`,
+          projectId: this.query.project_id && `gid://gitlab/Project/${this.query.project_id}`,
           page: this.currentPage,
           chunkCount: DEFAULT_FETCH_CHUNKS,
-          regex: parseBoolean(this.query?.regex),
-          includeArchived: parseBoolean(this.query?.include_archived),
-          excludeForks: parseBoolean(this.query?.[EXCLUDE_FORKS_FILTER_PARAM]),
+          regex: this.query.regex ? JSON.parse(this.query.regex) : false,
         };
-
-        if (this.query?.group_id) {
-          variables.groupId = `gid://gitlab/Group/${this.query.group_id}`;
-        }
-
-        if (this.query?.project_id) {
-          variables.projectId = `gid://gitlab/Project/${this.query.project_id}`;
-        }
-
-        return variables;
-      },
-      skip() {
-        return !this.query.search;
       },
       result({ data }) {
         this.hasError = false;
-        this.loaded = true;
         this.blobSearch = data?.blobSearch;
+        this.hasResults = data?.blobSearch?.files?.length > 0;
         this.$store.commit(RECEIVE_NAVIGATION_COUNT, {
           key: 'blobs',
           count: data?.blobSearch?.matchCount.toString(),
         });
       },
       debounce: 500,
-      error(error) {
-        logError(error);
-        this.loaded = true;
+      error() {
         this.hasError = true;
+        this.hasResults = false;
       },
     },
   },
   computed: {
-    ...mapState(['query']),
+    ...mapState(['searchType', 'query']),
+    ...mapGetters(['currentScope']),
     currentPage() {
       return this.query?.page ? parseInt(this.query?.page, 10) : 1;
     },
+    isBlobScope() {
+      return this.currentScope === SCOPE_BLOB;
+    },
+    isZoektSearch() {
+      return this.searchType === SEARCH_TYPE_ZOEKT;
+    },
     isLoading() {
-      if (!this.loaded && !this.$apollo?.queries?.blobSearch?.loading) {
-        return true;
-      }
       return this.$apollo.queries.blobSearch.loading;
     },
-    hasResults() {
-      return this.blobSearch?.files?.length > 0;
+  },
+  methods: {
+    clearErrors() {
+      this.hasError = false;
     },
   },
 };
@@ -102,16 +89,16 @@ export default {
 
 <template>
   <div>
-    <error-result v-if="hasError" />
-    <section v-else>
-      <status-bar v-if="!isLoading" :blob-search="blobSearch" />
+    <gl-alert v-if="hasError" variant="danger" @dismiss="clearErrors">
+      {{ $options.i18n.blobDataFetchError }}
+    </gl-alert>
+    <section v-else-if="isBlobScope && isZoektSearch">
+      <status-bar :blob-search="blobSearch" :has-results="hasResults" :is-loading="isLoading" />
       <zoekt-blob-results
-        v-if="hasResults || isLoading"
         :blob-search="blobSearch"
         :has-results="hasResults"
         :is-loading="isLoading"
       />
-      <empty-result v-else />
     </section>
   </div>
 </template>

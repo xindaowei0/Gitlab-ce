@@ -3,7 +3,6 @@
 class Compare
   include Gitlab::Utils::StrongMemoize
   include ActsAsPaginatedDiff
-  include ::Repositories::StreamableDiff
 
   delegate :same, :head, :base, :generated_files, to: :@compare
 
@@ -89,9 +88,7 @@ class Compare
       diff_refs: diff_refs)
   end
 
-  def repository
-    project.repository
-  end
+  alias_method :diffs_for_streaming, :diffs
 
   def diff_refs
     Gitlab::Diff::DiffRefs.new(

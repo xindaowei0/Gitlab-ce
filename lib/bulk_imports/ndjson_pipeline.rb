@@ -7,17 +7,6 @@ module BulkImports
     include Pipeline
     include Pipeline::IndexCacheStrategy
 
-    IGNORE_PLACEHOLDER_USER_CREATION = {
-      'approvals' => ['user_id'],
-      'bridges' => ['user_id'],
-      'builds' => ['user_id'],
-      'ci_pipelines' => ['user_id'],
-      'events' => ['author_id'],
-      'generic_commit_statuses' => ['user_id'],
-      'issues' => ['last_edited_by_id'],
-      'notes' => %w[updated_by_id resolved_by_id]
-    }.freeze
-
     included do
       file_extraction_pipeline!
 
@@ -68,7 +57,6 @@ module BulkImports
             saver.execute
 
             capture_invalid_subrelations(saver.invalid_subrelations)
-            capture_failed_subrelations(saver.failed_subrelations)
           else
             if object.invalid?
               Gitlab::Import::Errors.merge_nested_errors(object)
@@ -94,7 +82,7 @@ module BulkImports
             if sub_relation.is_a?(Array)
               sub_relation
                 .map { |entry| deep_transform_relation!(entry, sub_relation_key, sub_relation_definition, &block) }
-                .tap(&:compact!)
+                .tap { |entry| entry.compact! }
                 .presence
             else
               deep_transform_relation!(sub_relation, sub_relation_key, sub_relation_definition, &block)
@@ -177,22 +165,6 @@ module BulkImports
         end
       end
 
-      def capture_failed_subrelations(failed_subrelations)
-        failed_subrelations.each do |failure|
-          record = failure[:record]
-          exception = failure[:exception]
-
-          BulkImports::Failure.create(
-            bulk_import_entity_id: tracker.entity.id,
-            pipeline_class: tracker.pipeline_name,
-            exception_class: exception.class.to_s,
-            exception_message: exception.message,
-            correlation_id_value: Labkit::Correlation::CorrelationId.current_or_new_id,
-            subrelation: record.class.to_s
-          )
-        end
-      end
-
       # Creates an Import::SourceUser objects for each source_user_identifier
       # found in the relation_hash and associate it with the ImportUser.
       #
@@ -207,18 +179,9 @@ module BulkImports
       # Import::SourceUser records with source_user_identifier 100 and 101 will be
       # created if none are found in the database, along with a placeholder user
       # for each record.
-      def create_import_source_users(relation_key, relation_hash)
+      def create_import_source_users(_relation_key, relation_hash)
         relation_factory::USER_REFERENCES.each do |reference|
           next unless relation_hash[reference]
-
-          # Skip creating placeholder users for these relations.
-          # These may reference users that no longer exist in the source instance
-          # as they lack a foreign key constraint.
-          next if IGNORE_PLACEHOLDER_USER_CREATION[relation_key]&.include?(reference)
-
-          # Skip creating placeholder users for imported ghost users.
-          # Ghost user contributions are assigned directly to the destination ghost user
-          next if context.source_ghost_user_id.to_s == relation_hash[reference].to_s
 
           source_user_mapper.find_or_create_source_user(
             source_name: nil,
@@ -252,7 +215,6 @@ module BulkImports
 
           user_references.each do |attribute, source_user_identifier|
             source_user = source_user_mapper.find_source_user(source_user_identifier)
-            next unless source_user
 
             # Do not create a reference if the object is already associated
             # with a real user.

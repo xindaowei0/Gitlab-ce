@@ -1,15 +1,15 @@
 import { nextTick } from 'vue';
-import { GlAvatarLabeled, GlIcon, GlTooltip } from '@gitlab/ui';
+import { GlAvatarLabeled, GlBadge, GlIcon, GlPopover } from '@gitlab/ui';
+import uniqueId from 'lodash/uniqueId';
 import projects from 'test_fixtures/api/users/projects/get.json';
-import { stubComponent } from 'helpers/stub_component';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import ProjectListItemDescription from '~/vue_shared/components/projects_list/project_list_item_description.vue';
-import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
-import ProjectListItemInactiveBadge from '~/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
+import ProjectListItemDescription from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_description.vue';
+import ProjectListItemActions from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_actions.vue';
+import ProjectListItemInactiveBadge from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
 import ProjectsListItem from '~/vue_shared/components/projects_list/projects_list_item.vue';
-import ProjectListItemDelayedDeletionModalFooter from '~/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
   VISIBILITY_TYPE_ICON,
@@ -19,7 +19,6 @@ import {
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { FEATURABLE_DISABLED, FEATURABLE_ENABLED } from '~/featurable/constants';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import TopicBadges from '~/vue_shared/components/topic_badges.vue';
 import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
@@ -28,18 +27,17 @@ import {
 import {
   renderDeleteSuccessToast,
   deleteParams,
-} from '~/vue_shared/components/projects_list/utils';
+} from 'ee_else_ce/vue_shared/components/resource_lists/utils';
 import { deleteProject } from '~/api/projects_api';
 import { createAlert } from '~/alert';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
 
 const MOCK_DELETE_PARAMS = {
   testParam: true,
 };
 
-jest.mock('~/vue_shared/components/projects_list/utils', () => ({
-  ...jest.requireActual('~/vue_shared/components/projects_list/utils'),
+jest.mock('lodash/uniqueId');
+jest.mock('ee_else_ce/vue_shared/components/resource_lists/utils', () => ({
+  ...jest.requireActual('ee_else_ce/vue_shared/components/resource_lists/utils'),
   renderDeleteSuccessToast: jest.fn(),
   deleteParams: jest.fn(() => MOCK_DELETE_PARAMS),
 }));
@@ -49,63 +47,48 @@ jest.mock('~/api/projects_api');
 describe('ProjectsListItem', () => {
   let wrapper;
 
-  const [{ permissions, ...mockProject }] = convertObjectPropsToCamelCase(projects, { deep: true });
-
-  const project = {
-    ...mockProject,
-    accessLevel: {
-      integerValue: permissions.projectAccess.accessLevel,
-    },
-    avatarUrl: 'avatar.jpg',
-    avatarLabel: mockProject.nameWithNamespace,
-    isForked: false,
-  };
+  const [{ permissions, ...project }] = convertObjectPropsToCamelCase(projects, { deep: true });
 
   const defaultPropsData = {
-    project,
+    project: {
+      ...project,
+      accessLevel: {
+        integerValue: permissions.projectAccess.accessLevel,
+      },
+      avatarUrl: 'avatar.jpg',
+    },
   };
 
   const createComponent = ({ propsData = {} } = {}) => {
     wrapper = mountExtended(ProjectsListItem, {
       propsData: { ...defaultPropsData, ...propsData },
-      stubs: { GlTooltip: stubComponent(GlTooltip) },
+      directives: {
+        GlTooltip: createMockDirective('gl-tooltip'),
+      },
     });
   };
 
   const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
-  const findStarsStat = () => wrapper.findByTestId('stars-btn');
-  const findMergeRequestsStat = () => wrapper.findByTestId('mrs-btn');
-  const findIssuesStat = () => wrapper.findByTestId('issues-btn');
-  const findForksStat = () => wrapper.findByTestId('forks-btn');
+  const findMergeRequestsLink = () => wrapper.findByTestId('mrs-btn');
+  const findIssuesLink = () => wrapper.findByTestId('issues-btn');
+  const findForksLink = () => wrapper.findByTestId('forks-btn');
+  const findProjectTopics = () => wrapper.findByTestId('project-topics');
+  const findPopover = () => findProjectTopics().findComponent(GlPopover);
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
   const findListActions = () => wrapper.findComponent(ProjectListItemActions);
-  const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
+  const findAccessLevelBadge = () => wrapper.findByTestId('access-level-badge');
   const findCiCatalogBadge = () => wrapper.findByTestId('ci-catalog-badge');
   const findProjectDescription = () => wrapper.findComponent(ProjectListItemDescription);
   const findInactiveBadge = () => wrapper.findComponent(ProjectListItemInactiveBadge);
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
-  const findTopicBadges = () => wrapper.findComponent(TopicBadges);
   const findDeleteModal = () => wrapper.findComponent(DeleteModal);
-  const findDelayedDeletionModalFooter = () =>
-    wrapper.findComponent(ProjectListItemDelayedDeletionModalFooter);
   const deleteModalFirePrimaryEvent = async () => {
     findDeleteModal().vm.$emit('primary');
     await nextTick();
   };
-  const findTooltipByTarget = (target) =>
-    wrapper
-      .findAllComponents(GlTooltip)
-      .wrappers.find((tooltip) => tooltip.props('target')() === target.element);
 
-  describe('when ListItem component emits click-avatar event', () => {
-    beforeEach(() => {
-      createComponent();
-      wrapper.findComponent(ListItem).vm.$emit('click-avatar');
-    });
-
-    it('emits click-avatar event', () => {
-      expect(wrapper.emitted('click-avatar')).toEqual([[]]);
-    });
+  beforeEach(() => {
+    uniqueId.mockImplementation(jest.requireActual('lodash/uniqueId'));
   });
 
   it('renders project avatar', () => {
@@ -114,13 +97,13 @@ describe('ProjectsListItem', () => {
     const avatarLabeled = findAvatarLabeled();
 
     expect(avatarLabeled.props()).toMatchObject({
-      label: project.nameWithNamespace,
+      label: project.name,
       labelLink: project.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({
       'entity-id': project.id.toString(),
-      'entity-name': project.nameWithNamespace,
+      'entity-name': project.name,
       src: defaultPropsData.project.avatarUrl,
       shape: 'rect',
     });
@@ -130,19 +113,10 @@ describe('ProjectsListItem', () => {
     createComponent();
 
     const icon = findAvatarLabeled().findComponent(GlIcon);
-    const tooltip = findTooltipByTarget(icon);
+    const tooltip = getBinding(icon.element, 'gl-tooltip');
 
     expect(icon.props('name')).toBe(VISIBILITY_TYPE_ICON[VISIBILITY_LEVEL_PRIVATE_STRING]);
-    expect(tooltip.text()).toBe(PROJECT_VISIBILITY_TYPE[VISIBILITY_LEVEL_PRIVATE_STRING]);
-  });
-
-  it('emits hover-visibility event when visibility icon tooltip is shown', () => {
-    createComponent();
-
-    const icon = findAvatarLabeled().findComponent(GlIcon);
-    findTooltipByTarget(icon).vm.$emit('shown');
-
-    expect(wrapper.emitted('hover-visibility')).toEqual([[project.visibility]]);
+    expect(tooltip.value).toBe(PROJECT_VISIBILITY_TYPE[VISIBILITY_LEVEL_PRIVATE_STRING]);
   });
 
   describe('when visibility is not provided', () => {
@@ -169,7 +143,7 @@ describe('ProjectsListItem', () => {
   describe('when access level is not available', () => {
     beforeEach(() => {
       createComponent({
-        propsData: { project: { ...project, accessLevel: null } },
+        propsData: { project },
       });
     });
 
@@ -201,30 +175,13 @@ describe('ProjectsListItem', () => {
   it('renders stars count', () => {
     createComponent();
 
-    expect(findStarsStat().props()).toEqual({
-      href: `${project.webUrl}/-/starrers`,
-      tooltipText: 'Stars',
-      a11yText: `${project.avatarLabel} has ${project.starCount} stars`,
-      iconName: 'star-o',
-      stat: project.starCount.toString(),
-    });
-  });
+    const starsLink = wrapper.findByTestId('stars-btn');
+    const tooltip = getBinding(starsLink.element, 'gl-tooltip');
 
-  describe('when stars count stat emits hover and click events', () => {
-    beforeEach(async () => {
-      createComponent();
-      findStarsStat().vm.$emit('hover');
-      findStarsStat().vm.$emit('click');
-
-      await nextTick();
-    });
-
-    it('emits hover-stat and click-stat events', () => {
-      expect(wrapper.emitted()).toEqual({
-        'click-stat': [['stars-count']],
-        'hover-stat': [['stars-count']],
-      });
-    });
+    expect(tooltip.value).toBe(ProjectsListItem.i18n.stars);
+    expect(starsLink.attributes('href')).toBe(`${project.webUrl}/-/starrers`);
+    expect(starsLink.text()).toBe(project.starCount.toString());
+    expect(starsLink.findComponent(GlIcon).props('name')).toBe('star-o');
   });
 
   describe.each`
@@ -266,7 +223,7 @@ describe('ProjectsListItem', () => {
   });
 
   describe('when merge requests are enabled', () => {
-    beforeEach(() => {
+    it('renders merge requests count', () => {
       createComponent({
         propsData: {
           project: {
@@ -275,30 +232,14 @@ describe('ProjectsListItem', () => {
           },
         },
       });
-    });
 
-    it('renders merge requests count', () => {
-      expect(findMergeRequestsStat().props()).toEqual({
-        href: `${project.webUrl}/-/merge_requests`,
-        tooltipText: 'Merge requests',
-        a11yText: `${project.avatarLabel} has 5 open merge requests`,
-        iconName: 'merge-request',
-        stat: '5',
-      });
-    });
+      const mergeRequestsLink = findMergeRequestsLink();
+      const tooltip = getBinding(mergeRequestsLink.element, 'gl-tooltip');
 
-    describe('when merge request stat emits hover and click events', () => {
-      beforeEach(() => {
-        findMergeRequestsStat().vm.$emit('hover');
-        findMergeRequestsStat().vm.$emit('click');
-      });
-
-      it('emits hover-stat and click-stat events', () => {
-        expect(wrapper.emitted()).toEqual({
-          'click-stat': [['mrs-count']],
-          'hover-stat': [['mrs-count']],
-        });
-      });
+      expect(tooltip.value).toBe(ProjectsListItem.i18n.mergeRequests);
+      expect(mergeRequestsLink.attributes('href')).toBe(`${project.webUrl}/-/merge_requests`);
+      expect(mergeRequestsLink.text()).toBe('5');
+      expect(mergeRequestsLink.findComponent(GlIcon).props('name')).toBe('merge-request');
     });
   });
 
@@ -313,37 +254,21 @@ describe('ProjectsListItem', () => {
         },
       });
 
-      expect(findMergeRequestsStat().exists()).toBe(false);
+      expect(findMergeRequestsLink().exists()).toBe(false);
     });
   });
 
   describe('when issues are enabled', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     it('renders issues count', () => {
-      expect(findIssuesStat().props()).toEqual({
-        href: `${project.webUrl}/-/issues`,
-        tooltipText: 'Issues',
-        a11yText: `${project.avatarLabel} has ${project.openIssuesCount} open issues`,
-        iconName: 'issues',
-        stat: project.openIssuesCount.toString(),
-      });
-    });
+      createComponent();
 
-    describe('when issues stat emits hover and click events', () => {
-      beforeEach(() => {
-        findIssuesStat().vm.$emit('hover');
-        findIssuesStat().vm.$emit('click');
-      });
+      const issuesLink = findIssuesLink();
+      const tooltip = getBinding(issuesLink.element, 'gl-tooltip');
 
-      it('emits hover-stat and click-stat events', () => {
-        expect(wrapper.emitted()).toEqual({
-          'click-stat': [['issues-count']],
-          'hover-stat': [['issues-count']],
-        });
-      });
+      expect(tooltip.value).toBe(ProjectsListItem.i18n.issues);
+      expect(issuesLink.attributes('href')).toBe(`${project.webUrl}/-/issues`);
+      expect(issuesLink.text()).toBe(project.openIssuesCount.toString());
+      expect(issuesLink.findComponent(GlIcon).props('name')).toBe('issues');
     });
   });
 
@@ -358,37 +283,21 @@ describe('ProjectsListItem', () => {
         },
       });
 
-      expect(findIssuesStat().exists()).toBe(false);
+      expect(findIssuesLink().exists()).toBe(false);
     });
   });
 
   describe('when forking is enabled', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     it('renders forks count', () => {
-      expect(findForksStat().props()).toEqual({
-        href: `${project.webUrl}/-/forks`,
-        a11yText: `${project.avatarLabel} has ${project.forksCount} forks`,
-        tooltipText: 'Forks',
-        iconName: 'fork',
-        stat: project.forksCount.toString(),
-      });
-    });
+      createComponent();
 
-    describe('when forking stat emits hover and click events', () => {
-      beforeEach(() => {
-        findForksStat().vm.$emit('hover');
-        findForksStat().vm.$emit('click');
-      });
+      const forksLink = findForksLink();
+      const tooltip = getBinding(forksLink.element, 'gl-tooltip');
 
-      it('emits hover-stat and click-stat events', () => {
-        expect(wrapper.emitted()).toEqual({
-          'click-stat': [['forks-count']],
-          'hover-stat': [['forks-count']],
-        });
-      });
+      expect(tooltip.value).toBe(ProjectsListItem.i18n.forks);
+      expect(forksLink.attributes('href')).toBe(`${project.webUrl}/-/forks`);
+      expect(forksLink.text()).toBe(project.openIssuesCount.toString());
+      expect(forksLink.findComponent(GlIcon).props('name')).toBe('fork');
     });
   });
 
@@ -411,41 +320,71 @@ describe('ProjectsListItem', () => {
         },
       });
 
-      expect(findForksStat().exists()).toBe(false);
+      expect(findForksLink().exists()).toBe(false);
     });
   });
 
-  describe('project with topics', () => {
-    it('renders topic badges component', () => {
+  describe('if project has topics', () => {
+    beforeEach(() => {
+      uniqueId.mockImplementation((prefix) => `${prefix}1`);
+    });
+
+    it('renders first three topics', () => {
       createComponent();
 
-      expect(findTopicBadges().exists()).toBe(true);
+      const firstThreeTopics = project.topics.slice(0, 3);
+      const firstThreeBadges = findProjectTopics().findAllComponents(GlBadge).wrappers.slice(0, 3);
+      const firstThreeBadgesText = firstThreeBadges.map((badge) => badge.text());
+      const firstThreeBadgesHref = firstThreeBadges.map((badge) => badge.attributes('href'));
+
+      expect(firstThreeTopics).toEqual(firstThreeBadgesText);
+      expect(firstThreeBadgesHref).toEqual(
+        firstThreeTopics.map((topic) => `/explore/projects/topics/${encodeURIComponent(topic)}`),
+      );
     });
 
-    describe('when topic badges component emits click event', () => {
-      beforeEach(() => {
-        createComponent();
-        findTopicBadges().vm.$emit('click');
-      });
+    it('renders the rest of the topics in a popover', () => {
+      createComponent();
 
-      it('emits click-topic event', () => {
-        expect(wrapper.emitted('click-topic')).toEqual([[]]);
-      });
+      const topics = project.topics.slice(3);
+      const badges = findPopover().findAllComponents(GlBadge).wrappers;
+      const badgesText = badges.map((badge) => badge.text());
+      const badgesHref = badges.map((badge) => badge.attributes('href'));
+
+      expect(topics).toEqual(badgesText);
+      expect(badgesHref).toEqual(
+        topics.map((topic) => `/explore/projects/topics/${encodeURIComponent(topic)}`),
+      );
     });
-  });
 
-  describe('project without topics', () => {
-    it('does not render topic badges component', () => {
-      createComponent({
-        propsData: {
-          project: {
-            ...project,
-            topics: [],
+    it('renders button to open popover', () => {
+      createComponent();
+
+      const expectedButtonId = 'project-topics-popover-1';
+
+      expect(wrapper.findByText('+ 2 more').attributes('id')).toBe(expectedButtonId);
+      expect(findPopover().props('target')).toBe(expectedButtonId);
+    });
+
+    describe('when topic has a name longer than 15 characters', () => {
+      it('truncates name and shows tooltip with full name', () => {
+        const topicWithLongName = 'topic with very very very long name';
+
+        createComponent({
+          propsData: {
+            project: {
+              ...project,
+              topics: [topicWithLongName, ...project.topics],
+            },
           },
-        },
-      });
+        });
 
-      expect(findTopicBadges().exists()).toBe(false);
+        const firstTopicBadge = findProjectTopics().findComponent(GlBadge);
+        const tooltip = getBinding(firstTopicBadge.element, 'gl-tooltip');
+
+        expect(firstTopicBadge.text()).toBe('topic with ver…');
+        expect(tooltip.value).toBe(topicWithLongName);
+      });
     });
   });
 
@@ -501,8 +440,7 @@ describe('ProjectsListItem', () => {
       it('displays confirmation modal with correct props', () => {
         expect(wrapper.findComponent(DeleteModal).props()).toMatchObject({
           visible: true,
-          confirmPhrase: project.fullPath,
-          nameWithNamespace: project.nameWithNamespace,
+          confirmPhrase: project.name,
           isFork: true,
           issuesCount: '0',
           forksCount: '0',
@@ -588,72 +526,6 @@ describe('ProjectsListItem', () => {
         expect(findCiCatalogBadge().text()).toBe('CI/CD Catalog project');
         expect(findCiCatalogBadge().props('href')).toBe(`/catalog/${project.pathWithNamespace}`);
       });
-    });
-  });
-
-  describe('when project does not have a pipeline status', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('does not render CI icon component', () => {
-      expect(wrapper.findComponent(CiIcon).exists()).toBe(false);
-    });
-  });
-
-  describe('when project has pipeline status', () => {
-    const detailedStatus = {
-      detailsPath: '/foo/bar',
-      icon: 'status_warning',
-      id: '1',
-      text: 'Warning',
-    };
-
-    beforeEach(() => {
-      createComponent({
-        propsData: {
-          project: {
-            ...project,
-            pipeline: {
-              detailedStatus,
-            },
-          },
-        },
-      });
-    });
-
-    it('renders CI icon component', () => {
-      expect(wrapper.findComponent(CiIcon).props('status')).toBe(detailedStatus);
-    });
-  });
-
-  it('adds data-testid attribute to content', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('project-content').exists()).toBe(true);
-  });
-
-  it('renders listItemClass prop on first div in li element', () => {
-    createComponent({ propsData: { listItemClass: 'foo' } });
-
-    expect(wrapper.element.firstChild.classList).toContain('foo');
-  });
-
-  describe('ProjectListItemDelayedDeletionModalFooter', () => {
-    const deleteProps = {
-      project: {
-        ...project,
-        availableActions: [ACTION_DELETE],
-        actionLoadingStates: { [ACTION_DELETE]: false },
-      },
-    };
-
-    it('renders modal footer', () => {
-      createComponent({ propsData: deleteProps });
-      findListActions().vm.$emit('delete');
-
-      expect(findDeleteModal().exists()).toBe(true);
-      expect(findDelayedDeletionModalFooter().exists()).toBe(false);
     });
   });
 });

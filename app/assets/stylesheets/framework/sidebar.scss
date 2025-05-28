@@ -33,7 +33,7 @@
 
   .sidebar-collapsed-icon {
     .btn {
-      @apply gl-bg-subtle;
+      background-color: $gray-10;
     }
 
     &:not(.disabled) {
@@ -150,7 +150,7 @@
     .block {
       padding: 16px 0;
       width: 250px;
-      @apply gl-border-b;
+      border-bottom: 1px solid $border-color;
     }
   }
 
@@ -228,6 +228,14 @@
       position: relative;
       padding: $gl-padding-4 0;
 
+      &.opened {
+        color: $green-500;
+      }
+
+      &.closed {
+        color: $blue-500;
+      }
+
       svg {
         vertical-align: baseline;
       }
@@ -244,15 +252,15 @@
   @apply gl-transition-width;
   height: $toggle-sidebar-height;
   padding: 0 $gl-padding;
-  @apply gl-bg-subtle;
+  background-color: $gray-10;
   border: 0;
   @apply gl-text-subtle;
   display: flex;
   align-items: center;
-  @apply gl-border-b;
+  border-bottom: 1px solid $border-color;
 
   &:hover {
-    @apply gl-bg-strong;
+    background-color: $border-color;
     @apply gl-text-default;
   }
 }
@@ -299,6 +307,14 @@
 
 .assignee-grid,
 .reviewer-grid {
+  [data-css-area='attention'] {
+    grid-area: attention;
+
+    button.selected svg {
+      fill: $orange-500;
+    }
+  }
+
   [data-css-area='user'] {
     grid-area: user;
   }
@@ -340,7 +356,7 @@
     color: inherit;
 
     &:hover {
-      @apply gl-text-link;
+      color: $blue-800;
     }
   }
 
@@ -362,7 +378,7 @@
 
     &:hover {
       @apply gl-text-default;
-      @apply gl-bg-strong;
+      background: $gray-50;
     }
 
     &:hover,
@@ -569,7 +585,7 @@
     }
 
     .participants {
-      @apply gl-border-b;
+      border-bottom: 1px solid $border-color;
     }
 
     .hide-collapsed {
@@ -581,7 +597,7 @@
       height: $sidebar-toggle-height;
       margin-top: 0;
       margin-left: 0;
-      @apply gl-border-b #{!important};
+      border-bottom: 1px solid $border-color !important;
       border-radius: 0;
     }
 
@@ -808,7 +824,7 @@
     &.over_estimate {
       .time-remaining,
       .compare-value.spent {
-        @apply gl-text-danger;
+        color: $red-500;
       }
     }
   }

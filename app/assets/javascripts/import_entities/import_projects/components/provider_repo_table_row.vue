@@ -7,13 +7,12 @@ import {
   GlLink,
   GlTooltip,
   GlSprintf,
-  GlModal,
+  GlTooltipDirective,
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
-import { __, s__ } from '~/locale';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
+import { __ } from '~/locale';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import ImportTargetDropdown from '../../components/import_target_dropdown.vue';
 import ImportStatus from '../../components/import_status.vue';
 import { STATUSES } from '../../constants';
@@ -22,8 +21,6 @@ import { isProjectImportable, isImporting, isIncompatible, getImportStatus } fro
 export default {
   name: 'ProviderRepoTableRow',
   components: {
-    HelpPageLink,
-    HelpPopover,
     ImportStatus,
     ImportTargetDropdown,
     GlFormInput,
@@ -33,7 +30,9 @@ export default {
     GlLink,
     GlTooltip,
     GlSprintf,
-    GlModal,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   inject: {
     userNamespace: {
@@ -59,7 +58,6 @@ export default {
   data() {
     return {
       isSelectedForReimport: false,
-      showMembershipsModal: false,
     };
   },
 
@@ -73,7 +71,7 @@ export default {
 
     showMembershipsWarning() {
       const userNamespaceSelected = this.importTarget.targetNamespace === this.userNamespace;
-      return (this.isImportNotStarted || this.isSelectedForReimport) && userNamespaceSelected;
+      return this.isImportNotStarted && userNamespaceSelected;
     },
 
     isFinished() {
@@ -155,20 +153,15 @@ export default {
       }
     },
 
-    onImportClick() {
-      if (this.showMembershipsWarning) {
-        this.showMembershipsModal = true;
-      } else {
-        this.handleImportRepo();
-      }
-    },
-
     onSelect(value) {
       this.updateImportTarget({ targetNamespace: value });
     },
   },
-  actionPrimary: { text: s__('ImportProjects|Continue import') },
-  actionCancel: { text: __('Cancel') },
+
+  helpPath: helpPagePath('/user/project/import/github'),
+  membershipsHelpPath: helpPagePath('user/project/import/index', {
+    anchor: 'user-contribution-and-membership-mapping',
+  }),
 };
 </script>
 
@@ -181,11 +174,7 @@ export default {
     <td>
       <gl-link :href="repo.importSource.providerLink" target="_blank" data-testid="provider-link"
         >{{ repo.importSource.fullName }}
-        <gl-icon
-          v-if="repo.importSource.providerLink"
-          name="external-link"
-          class="gl-fill-icon-link"
-        />
+        <gl-icon v-if="repo.importSource.providerLink" name="external-link" />
       </gl-link>
       <div v-if="isFinished" class="gl-mt-2 gl-text-sm">
         <gl-sprintf :message="s__('BulkImport|Last imported to %{link}')">
@@ -213,14 +202,14 @@ export default {
               @select="onSelect"
             />
             <div
-              class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-t-1 gl-border-solid gl-border-strong gl-px-3"
+              class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-t-1 gl-border-solid gl-border-gray-400 gl-px-3"
             >
               /
             </div>
             <gl-form-input
               ref="newNameInput"
               v-model="newNameInput"
-              class="gl-rounded-bl-none gl-rounded-tl-none !gl-shadow-inner-1-border-strong"
+              class="gl-rounded-bl-none gl-rounded-tl-none"
               data-testid="project-path-field"
             />
           </div>
@@ -240,8 +229,7 @@ export default {
               'ImportProjects|Imported files will be kept. You can import this repository again later.',
             )
           }}
-          <help-page-link href="/user/project/import/github">{{ __('Learn more') }}</help-page-link
-          >.
+          <gl-link :href="$options.helpPath" target="_blank">{{ __('Learn more.') }}</gl-link>
         </div>
       </gl-tooltip>
       <gl-button
@@ -257,63 +245,43 @@ export default {
         v-if="isImportNotStarted || isFinished"
         type="button"
         data-testid="import-button"
-        @click="onImportClick"
+        @click="handleImportRepo()"
       >
         {{ importButtonText }}
       </gl-button>
-      <gl-modal
-        v-if="showMembershipsWarning"
-        v-model="showMembershipsModal"
+      <gl-tooltip :target="() => $refs.membershipsWarning.$el">
+        {{
+          s__(
+            'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead.',
+          )
+        }}
+        <gl-link :href="$options.membershipsHelpPath" target="_blank">{{
+          __('Learn more.')
+        }}</gl-link>
+      </gl-tooltip>
+      <gl-icon
+        v-show="showMembershipsWarning"
+        ref="membershipsWarning"
+        name="warning"
+        class="gl-ml-3 gl-text-orange-500"
+        data-testid="memberships-warning"
+      />
+      <gl-icon
+        v-if="isFinished"
+        v-gl-tooltip
+        :size="16"
+        name="information-o"
         :title="
-          s__('ImportProjects|Are you sure you want to import the project to a personal namespace?')
+          s__(
+            'ImportProjects|Re-import creates a new project. It does not sync with the existing project.',
+          )
         "
-        :action-primary="$options.actionPrimary"
-        :action-cancel="$options.actionCancel"
-        @primary="handleImportRepo"
-      >
-        <p>
-          {{
-            s__(
-              'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user and they cannot be reassigned. To map contributions to actual users, import the project to a group instead.',
-            )
-          }}
-          <help-page-link
-            href="/user/project/import/_index"
-            anchor="user-contribution-and-membership-mapping"
-            >{{ __('Learn more') }}</help-page-link
-          >.
-        </p>
-      </gl-modal>
-      <span class="gl-ml-3 gl-inline-flex gl-gap-3">
-        <help-popover
-          v-show="showMembershipsWarning"
-          icon="warning"
-          trigger-class="!gl-text-warning"
-          data-testid="memberships-warning"
-        >
-          {{
-            s__(
-              'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user and they cannot be reassigned. To map contributions to actual users, import the project to a group instead.',
-            )
-          }}
-          <help-page-link
-            href="/user/project/import/_index"
-            anchor="user-contribution-and-membership-mapping"
-            >{{ __('Learn more') }}</help-page-link
-          >.
-        </help-popover>
+        class="gl-ml-3"
+      />
 
-        <help-popover v-if="isFinished" icon="information-o">
-          {{
-            s__(
-              'ImportProjects|Re-import creates a new project. It does not sync with the existing project.',
-            )
-          }}
-        </help-popover>
-        <gl-badge v-else-if="isIncompatible" variant="danger">{{
-          __('Incompatible project')
-        }}</gl-badge>
-      </span>
+      <gl-badge v-else-if="isIncompatible" variant="danger">{{
+        __('Incompatible project')
+      }}</gl-badge>
     </td>
   </tr>
 </template>

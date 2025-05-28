@@ -1,8 +1,8 @@
 import { GlButton, GlFormInput, GlFormTextarea } from '@gitlab/ui';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
-import axios from '~/lib/utils/axios_utils';
 import TagCreate from '~/releases/components/tag_create.vue';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import createStore from '~/releases/stores';
@@ -47,14 +47,8 @@ describe('releases/components/tag_create', () => {
   const findTagInput = () => wrapper.findComponent(GlFormInput);
   const findTagRef = () => wrapper.findComponent(RefSelector);
   const findTagMessage = () => wrapper.findComponent(GlFormTextarea);
-  const findSave = () => {
-    const buttons = wrapper.findAllComponents(GlButton);
-    return buttons.at(buttons.length - 2);
-  };
-  const findCancel = () => {
-    const buttons = wrapper.findAllComponents(GlButton);
-    return buttons.at(buttons.length - 1);
-  };
+  const findSave = () => wrapper.findAllComponents(GlButton).at(-2);
+  const findCancel = () => wrapper.findAllComponents(GlButton).at(-1);
 
   it('initializes the input with value prop', () => {
     expect(findTagInput().attributes('value')).toBe(VALUE);

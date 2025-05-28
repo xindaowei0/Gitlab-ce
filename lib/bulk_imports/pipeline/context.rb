@@ -7,8 +7,6 @@ module BulkImports
 
       attr_reader :tracker
 
-      delegate :source_xid, :entity_type, to: :entity
-
       def initialize(tracker, extra = {})
         @tracker = tracker
         @extra = extra
@@ -44,10 +42,6 @@ module BulkImports
 
       def configuration
         @configuration ||= bulk_import.configuration
-      end
-
-      def source_ghost_user_id
-        @source_ghost_user_id ||= BulkImports::SourceInternalUserFinder.new(configuration).cached_ghost_user_id
       end
 
       def source_user_mapper

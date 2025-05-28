@@ -11,13 +11,8 @@ module Gitlab
       include Gitlab::Utils::StrongMemoize
       include Gitlab::UsageDataCounters::RedisCounter
       include Gitlab::UsageDataCounters::RedisSum
-      include Gitlab::UsageDataCounters::RedisHashCounter
 
       def track_event(event_name, category: nil, additional_properties: {}, **kwargs)
-        unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
-          Gitlab::AppJsonLogger.warn("InternalEvents.track_event called with undefined event: #{event_name}")
-        end
-
         Gitlab::Tracking::EventValidator.new(event_name, additional_properties, kwargs).validate!
 
         event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
@@ -26,26 +21,12 @@ module Gitlab
         track_analytics_event(event_name, send_snowplow_event, category: category,
           additional_properties: additional_properties, **kwargs)
 
-        return unless event_definition
+        return if Feature.disabled?(:move_ai_tracking_to_instrumentation_layer, kwargs[:user])
 
         kwargs[:additional_properties] = additional_properties
         event_definition.extra_tracking_classes.each do |tracking_class|
           tracking_class.track_event(event_name, **kwargs)
         end
-
-      rescue StandardError => e
-        extra = {}
-        kwargs.each_key do |k|
-          extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
-        end
-
-        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-          e,
-          event_name: event_name,
-          additional_properties: additional_properties,
-          kwargs: extra
-        )
-        nil
       end
 
       private
@@ -61,9 +42,21 @@ module Gitlab
         trigger_snowplow_event(event_name, category, base_additional_properties, extra, kwargs) if send_snowplow_event
         send_application_instrumentation_event(event_name, base_additional_properties, kwargs) if send_snowplow_event
 
-        return unless Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
-
-        create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
+        if Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
+          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
+        end
+      rescue StandardError => e
+        extra = {}
+        kwargs.each_key do |k|
+          extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
+        end
+        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
+          e,
+          event_name: event_name,
+          additional_properties: additional_properties,
+          kwargs: extra
+        )
+        nil
       end
 
       def update_redis_values(event_name, additional_properties, kwargs)
@@ -76,9 +69,7 @@ module Gitlab
 
           next unless matches_filter
 
-          if event_selection_rule.unique_total?
-            update_unique_hash_totals_counter(event_selection_rule, **kwargs, **additional_properties)
-          elsif event_selection_rule.total_counter?
+          if event_selection_rule.total_counter?
             update_total_counter(event_selection_rule)
           elsif event_selection_rule.sum?
             update_sums(event_selection_rule, **kwargs, **additional_properties)
@@ -107,15 +98,6 @@ module Gitlab
         expiry = event_selection_rule.time_framed? ? KEY_EXPIRY_LENGTH : nil
 
         increment_sum_by(event_selection_rule.redis_key_for_date, properties[:value], expiry: expiry)
-      end
-
-      def update_unique_hash_totals_counter(event_selection_rule, properties)
-        return unless properties.has_key?(event_selection_rule.unique_identifier_name)
-
-        value = properties[event_selection_rule.unique_identifier_name]
-        expiry = event_selection_rule.time_framed? ? KEY_EXPIRY_LENGTH : nil
-
-        hash_increment(event_selection_rule.redis_key_for_date, value, expiry: expiry)
       end
 
       def update_unique_counter(event_selection_rule, properties)
@@ -147,7 +129,7 @@ module Gitlab
         standard_context = Tracking::StandardContext.new(
           project_id: project&.id,
           user: user,
-          namespace: namespace,
+          namespace_id: namespace&.id,
           plan_name: namespace&.actual_plan_name,
           feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids,
           **extra

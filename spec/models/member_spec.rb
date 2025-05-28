@@ -57,7 +57,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
 
       it 'must not be a placeholder email' do
-        member.invite_email = 'gitlab_migration_placeholder_user@noreply.localhost'
+        member.invite_email = "gitlab_migration_5c34ae6b9_1@#{Settings.gitlab.host}"
 
         expect(member).not_to be_valid
       end
@@ -1109,10 +1109,14 @@ RSpec.describe Member, feature_category: :groups_and_projects do
   end
 
   describe '#request?' do
-    shared_examples 'calls todo service' do
+    shared_examples 'calls notification service and todo service' do
       subject { create(source_type, requested_at: Time.current.utc) }
 
       specify do
+        expect_next_instance_of(NotificationService) do |instance|
+          expect(instance).to receive(:new_access_request)
+        end
+
         expect_next_instance_of(TodoService) do |instance|
           expect(instance).to receive(:create_member_access_request_todos)
         end
@@ -1123,74 +1127,8 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
     context 'when requests for project and group are raised' do
       %i[project_member group_member].each do |source_type|
-        it_behaves_like 'calls todo service' do
+        it_behaves_like 'calls notification service and todo service' do
           let_it_be(:source_type) { source_type }
-        end
-      end
-    end
-
-    context 'for request emails' do
-      let_it_be(:new_approver) { create(:user) }
-
-      before do
-        allow(Members::AccessRequestedMailer).to receive(:with).and_call_original
-      end
-
-      context 'for a project' do
-        let_it_be(:project) { create(:project, :public, maintainers: new_approver) }
-        let_it_be(:recipient) { project.add_maintainer(project.first_owner).user }
-
-        before_all do
-          project.add_maintainer(new_approver)
-        end
-
-        it 'enqueues emails for all approvers' do
-          expect do
-            member = create(:project_member, source: project, requested_at: Time.current)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: recipient)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: new_approver)
-          end.to have_enqueued_mail(Members::AccessRequestedMailer, :email).exactly(:twice)
-        end
-
-        context 'and not eligible for notification' do
-          before do
-            allow_next_instance_of(ProjectMember) do |instance|
-              allow(instance).to receive(:notifiable?).with(:subscription).and_return(false)
-            end
-          end
-
-          it 'does not enqueue emails' do
-            expect do
-              create(:project_member, source: project, requested_at: Time.current)
-            end.not_to have_enqueued_mail(Members::AccessRequestedMailer, :email)
-          end
-        end
-      end
-
-      context 'for a group' do
-        let_it_be(:recipient) { create(:user) }
-        let_it_be(:group) { create(:group, :public, owners: [recipient, new_approver]) }
-
-        it 'enqueues emails for all approvers' do
-          expect do
-            member = create(:group_member, source: group, requested_at: Time.current)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: recipient)
-            expect(Members::AccessRequestedMailer).to have_received(:with).with(member: member, recipient: new_approver)
-          end.to have_enqueued_mail(Members::AccessRequestedMailer, :email).exactly(:twice)
-        end
-
-        context 'and not eligible for notification' do
-          before do
-            allow_next_instance_of(GroupMember) do |instance|
-              allow(instance).to receive(:notifiable?).with(:subscription).and_return(false)
-            end
-          end
-
-          it 'does not enqueue emails' do
-            expect do
-              create(:group_member, source: group, requested_at: Time.current)
-            end.not_to have_enqueued_mail(Members::AccessRequestedMailer, :email)
-          end
         end
       end
     end
@@ -1276,17 +1214,17 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     end
 
     context 'when after accepting invite' do
+      include NotificationHelpers
+
       let_it_be(:group) { create(:group, require_two_factor_authentication: true) }
       let_it_be(:member, reload: true) { create(:group_member, :invited, source: group) }
       let_it_be(:email) { member.invite_email }
       let(:user) { build(:user, email: email) }
 
-      it 'enqueues an invite accepted email' do
-        allow(Members::InviteAcceptedMailer).to receive(:email).with(member: member).and_call_original
+      it 'enqueues an email to user' do
+        member.accept_invite!(user)
 
-        expect do
-          member.accept_invite!(user)
-        end.to have_enqueued_mail(Members::InviteAcceptedMailer, :email)
+        expect_enqueud_email(member.real_source_type, member.id, mail: 'member_invite_accepted_email')
       end
 
       it 'calls updates the two factor requirement' do
@@ -1308,19 +1246,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         end
       end
     end
-
-    context 'when after accept request' do
-      let_it_be(:group) { create(:group, require_two_factor_authentication: true) }
-      let_it_be(:member, reload: true) { create(:group_member, :awaiting, source: group) }
-
-      it 'calls updates the two factor requirement' do
-        expect(member.user).to receive(:require_two_factor_authentication_from_group).and_call_original
-
-        member.accept_request(group.first_owner)
-
-        expect(member.user.require_two_factor_authentication_from_group).to be_truthy
-      end
-    end
   end
 
   describe '#decline_invite!' do
@@ -1332,12 +1257,10 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       expect(member).to be_destroyed
     end
 
-    it 'enqueues an invite declined email' do
-      allow(Members::InviteDeclinedMailer).to receive(:email).with(member: member).and_call_original
+    it 'calls #after_decline_invite' do
+      expect(member).to receive(:after_decline_invite)
 
-      expect do
-        member.decline_invite!
-      end.to have_enqueued_mail(Members::InviteDeclinedMailer, :email)
+      member.decline_invite!
     end
   end
 

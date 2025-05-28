@@ -16,6 +16,9 @@ performance_indicator_type: []
 options:
   events:
     - ci_users_executing_deployment_job
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

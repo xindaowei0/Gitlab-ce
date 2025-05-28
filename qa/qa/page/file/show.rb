@@ -7,7 +7,6 @@ module QA
         include Shared::CommitMessage
         include Layout::Flash
         include Page::Component::BlobContent
-        include Shared::Editor
 
         view 'app/assets/javascripts/repository/components/blob_button_group.vue' do
           element 'lock-button'
@@ -17,10 +16,6 @@ module QA
           element 'action-dropdown'
           element 'edit-menu-item', ':data-testid="`${action.key}-menu-item`"' # rubocop:disable QA/ElementWithPattern
           element 'webide-menu-item', ':data-testid="`${action.key}-menu-item`"' # rubocop:disable QA/ElementWithPattern
-        end
-
-        view 'app/assets/javascripts/repository/components/code_dropdown/compact_code_dropdown.vue' do
-          element 'code-dropdown'
         end
 
         def click_edit
@@ -38,6 +33,10 @@ module QA
 
         def explain_code
           click_element('question-icon')
+        end
+
+        def click_commit_changes
+          click_on 'Commit changes'
         end
       end
     end

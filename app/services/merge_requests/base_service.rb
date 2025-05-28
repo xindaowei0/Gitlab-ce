@@ -5,7 +5,6 @@ module MergeRequests
     extend ::Gitlab::Utils::Override
     include MergeRequests::AssignsMergeParams
     include MergeRequests::ErrorLogger
-    include Gitlab::Utils::StrongMemoize
 
     delegate :repository, to: :project
 
@@ -89,9 +88,7 @@ module MergeRequests
       merge_request_activity_counter.track_reviewers_changed_action(user: current_user)
       trigger_merge_request_reviewers_updated(merge_request)
 
-      set_reviewers_approved(merge_request, new_reviewers) if new_reviewers.any?
       set_first_reviewer_assigned_at_metrics(merge_request) if new_reviewers.any?
-      trigger_user_merge_request_updated(merge_request)
     end
 
     def cleanup_environments(merge_request)
@@ -219,13 +216,6 @@ module MergeRequests
       # Implemented in EE
     end
 
-    def set_reviewers_approved(merge_request, new_reviewers)
-      approval_users = merge_request.approvals_for_user_ids(new_reviewers.map(&:id))
-
-      merge_request.merge_request_reviewers_with(approval_users.select(:user_id))
-        .update_all(state: :approved)
-    end
-
     def merge_request_metrics_service(merge_request)
       MergeRequestMetricsService.new(merge_request.metrics)
     end
@@ -242,14 +232,17 @@ module MergeRequests
 
     def create_pipeline_for(merge_request, user, async: false, allow_duplicate: false)
       create_pipeline_params = params.slice(:push_options).merge(allow_duplicate: allow_duplicate)
-      service = MergeRequests::CreatePipelineService.new(
-        project: project, current_user: user, params: create_pipeline_params
-      )
 
       if async
-        service.execute_async(merge_request)
+        MergeRequests::CreatePipelineWorker.perform_async(
+          project.id,
+          user.id,
+          merge_request.id,
+          create_pipeline_params.deep_stringify_keys)
       else
-        service.execute(merge_request)
+        MergeRequests::CreatePipelineService
+          .new(project: project, current_user: user, params: create_pipeline_params)
+          .execute(merge_request)
       end
     end
 
@@ -288,12 +281,6 @@ module MergeRequests
       GraphqlTriggers.merge_request_approval_state_updated(merge_request)
     end
 
-    def trigger_user_merge_request_updated(merge_request)
-      [merge_request.assignees, merge_request.reviewers].flatten.uniq.each do |user|
-        GraphqlTriggers.user_merge_request_updated(user, merge_request)
-      end
-    end
-
     def set_first_reviewer_assigned_at_metrics(merge_request)
       metrics = merge_request.metrics
       return unless metrics
@@ -323,11 +310,6 @@ module MergeRequests
 
       todo_service.merge_request_became_unmergeable(merge_request)
     end
-
-    def duo_code_review_bot
-      ::Users::Internal.duo_code_review_bot
-    end
-    strong_memoize_attr :duo_code_review_bot
   end
 end
 

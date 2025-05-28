@@ -12,49 +12,6 @@ RSpec.describe 'Query.project(fullPath).pipelines', feature_category: :continuou
     travel_to(Time.current) { example.run }
   end
 
-  describe 'TAGS and BRANCHES scope' do
-    let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
-    let_it_be(:branch_pipeline) { create(:ci_pipeline, project: project, ref: 'feature') }
-    let_it_be(:tag_pipeline) { create(:ci_pipeline, project: project, ref: 'v1.0.0', tag: true) }
-
-    let(:scope) { '' }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            pipelines(scope: #{scope}) {
-              nodes {
-                ref
-              }
-            }
-          }
-        }
-      )
-    end
-
-    context 'when the scope is branch pipelines' do
-      let(:scope) { 'BRANCHES' }
-
-      it 'returns all branch pipelines' do
-        post_graphql(query, current_user: user)
-
-        expect(graphql_data_at(:project, :pipelines, :nodes, :ref))
-          .to contain_exactly(eq(pipeline.ref), eq(branch_pipeline.ref))
-      end
-    end
-
-    context 'when the scope is tag pipelines' do
-      let(:scope) { 'TAGS' }
-
-      it 'returns all tag pipelines' do
-        post_graphql(query, current_user: user)
-
-        expect(graphql_data_at(:project, :pipelines, :nodes, :ref)).to contain_exactly(eq(tag_pipeline.ref))
-      end
-    end
-  end
-
   describe 'sha' do
     let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
 
@@ -642,51 +599,6 @@ RSpec.describe 'Query.project(fullPath).pipelines', feature_category: :continuou
 
       expect do
         post_graphql(query, current_user: user)
-      end.not_to exceed_query_limit(control_count)
-    end
-  end
-
-  describe 'type' do
-    let_it_be(:merge_request) { create(:merge_request, source_project: project) }
-    let_it_be(:pipeline) { create(:ci_pipeline, project: project, user: user, merge_request: merge_request) }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            pipelines {
-              nodes {
-                type
-              }
-            }
-          }
-        }
-      )
-    end
-
-    let(:pipelines_graphql_data) { graphql_data.dig(*%w[project pipelines nodes]).first }
-
-    it 'returns the correct pipeline type' do
-      post_graphql(query, current_user: user)
-
-      expect(pipelines_graphql_data).to include(
-        'type' => eq(pipeline.type)
-      )
-    end
-
-    it 'avoids N+1 queries' do
-      first_user = create(:user)
-      second_user = create(:user)
-
-      control_count = ActiveRecord::QueryRecorder.new do
-        post_graphql(query, current_user: first_user)
-      end
-
-      create(:ci_pipeline, project: project, merge_request: merge_request)
-      create(:ci_pipeline, project: project, merge_request: merge_request)
-
-      expect do
-        post_graphql(query, current_user: second_user)
       end.not_to exceed_query_limit(control_count)
     end
   end

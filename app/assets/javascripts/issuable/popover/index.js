@@ -7,7 +7,6 @@ import MilestonePopover from './components/milestone_popover.vue';
 import CommentPopover from './components/comment_popover.vue';
 
 export const componentsByReferenceTypeMap = {
-  epic: IssuePopover,
   issue: IssuePopover,
   work_item: IssuePopover,
   merge_request: MRPopover,
@@ -60,7 +59,6 @@ export const handleIssuablePopoverMount = ({
   innerText,
   referenceType,
   target,
-  placement,
 }) => {
   // Add listener to actually remove it again
   target.addEventListener('mouseleave', handleIssuablePopoverMouseOut);
@@ -76,10 +74,8 @@ export const handleIssuablePopoverMount = ({
           target,
           namespacePath,
           iid,
-          placement,
           milestoneId: milestone,
           cachedTitle: title || innerText,
-          show: true,
         },
         apolloProvider,
       }).$mount();
@@ -99,13 +95,13 @@ export default (elements, issuablePopoverMount = handleIssuablePopoverMount) => 
     const listenerAddedAttr = 'data-popover-listener-added';
 
     elements.forEach((el) => {
-      const { projectPath, groupPath, iid, referenceType, milestone, placement } = el.dataset;
+      const { projectPath, groupPath, iid, referenceType, milestone, project } = el.dataset;
       let { namespacePath } = el.dataset;
       const title = el.dataset.mrTitle || el.title;
       const { innerText } = el;
       namespacePath = namespacePath || groupPath || projectPath;
       const isIssuable = Boolean(namespacePath && title && iid);
-      const isMilestone = Boolean(milestone);
+      const isMilestone = Boolean(milestone && project);
 
       if (!el.getAttribute(listenerAddedAttr) && referenceType && (isIssuable || isMilestone)) {
         el.addEventListener('mouseenter', ({ target }) => {
@@ -119,7 +115,6 @@ export default (elements, issuablePopoverMount = handleIssuablePopoverMount) => 
               innerText,
               referenceType,
               target,
-              placement,
             });
           }
         });

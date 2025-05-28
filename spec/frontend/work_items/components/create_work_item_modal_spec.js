@@ -1,68 +1,78 @@
 import Vue, { nextTick } from 'vue';
-import VueRouter from 'vue-router';
+import VueApollo from 'vue-apollo';
 import { GlDisclosureDropdownItem, GlModal } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
+import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
+import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
-import {
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  WORK_ITEM_TYPE_NAME_REQUIREMENTS,
-  WORK_ITEM_TYPE_NAME_TASK,
-  WORK_ITEM_TYPE_NAME_TEST_CASE,
-  WORK_ITEM_TYPE_NAME_TICKET,
-  WORK_ITEM_TYPE_ROUTE_EPIC,
-  WORK_ITEM_TYPE_ROUTE_ISSUE,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
-} from '~/work_items/constants';
-import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
+import { WORK_ITEMS_TYPE_MAP, WORK_ITEM_TYPE_ROUTE_WORK_ITEM } from '~/work_items/constants';
+import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 
 const showToast = jest.fn();
+jest.mock('~/work_items/graphql/cache_utils', () => ({
+  setNewWorkItemCache: jest.fn(),
+}));
+
+Vue.use(VueApollo);
 
 describe('CreateWorkItemModal', () => {
-  Vue.use(VueRouter);
   let wrapper;
-  const router = new VueRouter({
-    routes: [
-      {
-        path: `/`,
-        name: 'home',
-        component: CreateWorkItemModal,
-      },
-    ],
-    mode: 'history',
-    base: 'basePath',
-  });
+  let apolloProvider;
 
   const findTrigger = () => wrapper.find('[data-testid="new-epic-button"]');
   const findDropdownItem = () => wrapper.findComponent(GlDisclosureDropdownItem);
-  const findCreateModal = () => wrapper.findComponent(GlModal);
+  const findModal = () => wrapper.findComponent(GlModal);
   const findForm = () => wrapper.findComponent(CreateWorkItem);
   const findOpenInFullPageButton = () => wrapper.find('[data-testid="new-work-item-modal-link"]');
-  const findCancelConfirmationModal = () =>
-    wrapper.findComponent(CreateWorkItemCancelConfirmationModal);
+
+  const namespaceSingleWorkItemTypeQueryResponse = {
+    data: {
+      workspace: {
+        ...namespaceWorkItemTypesQueryResponse.data.workspace,
+        workItemTypes: {
+          nodes: [namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes[0]],
+        },
+      },
+    },
+  };
+
+  const workItemTypesQueryHandler = jest.fn().mockResolvedValue({
+    data: namespaceSingleWorkItemTypeQueryResponse.data,
+  });
+
+  const workItemTypesEmptyQueryHandler = jest.fn().mockResolvedValue({
+    data: {
+      workspace: {
+        workItemTypes: {
+          nodes: [],
+          __typename: 'WorkItemType',
+        },
+      },
+    },
+  });
 
   const createComponent = ({
     asDropdownItem = false,
     hideButton = false,
-    preselectedWorkItemType = WORK_ITEM_TYPE_NAME_EPIC,
+    workItemTypeName = 'EPIC',
+    namespaceWorkItemTypesQueryHandler = workItemTypesQueryHandler,
     relatedItem = null,
-    alwaysShowWorkItemTypeSelect = false,
-    namespaceFullName = 'GitLab.org / GitLab',
   } = {}) => {
+    apolloProvider = createMockApollo([
+      [namespaceWorkItemTypesQuery, namespaceWorkItemTypesQueryHandler],
+    ]);
+
     wrapper = shallowMount(CreateWorkItemModal, {
       propsData: {
-        preselectedWorkItemType,
+        workItemTypeName,
         asDropdownItem,
         hideButton,
         relatedItem,
-        alwaysShowWorkItemTypeSelect,
-        namespaceFullName,
       },
+      apolloProvider,
       provide: {
         fullPath: 'full-path',
       },
@@ -74,15 +84,24 @@ describe('CreateWorkItemModal', () => {
       stubs: {
         GlModal,
       },
-      router,
     });
   };
+
+  it('passes workItemTypeName to CreateWorkItem and sets the cache', async () => {
+    createComponent();
+
+    expect(findForm().props('workItemTypeName')).toBe('EPIC');
+
+    await waitForPromises();
+
+    expect(setNewWorkItemCache).toHaveBeenCalled();
+  });
 
   it('shows toast on workItemCreated', async () => {
     createComponent();
 
     await waitForPromises();
-    findForm().vm.$emit('workItemCreated', { webUrl: '/', workItemType: { name: 'Epic' } });
+    findForm().vm.$emit('workItemCreated', { webUrl: '/' });
 
     expect(showToast).toHaveBeenCalledWith('Epic created', expect.any(Object));
   });
@@ -98,8 +117,7 @@ describe('CreateWorkItemModal', () => {
 
       await nextTick();
 
-      expect(findCreateModal().props('visible')).toBe(true);
-      expect(findForm().props('namespaceFullName')).toBe('GitLab.org / GitLab');
+      expect(findModal().props('visible')).toBe(true);
       expect(mockEvent.preventDefault).toHaveBeenCalled();
     });
 
@@ -113,7 +131,7 @@ describe('CreateWorkItemModal', () => {
 
       await nextTick();
 
-      expect(findCreateModal().props('visible')).toBe(false);
+      expect(findModal().props('visible')).toBe(false);
       expect(mockEvent.preventDefault).not.toHaveBeenCalled();
     });
 
@@ -121,12 +139,6 @@ describe('CreateWorkItemModal', () => {
       createComponent({ hideButton: true });
 
       expect(findTrigger().exists()).toBe(false);
-    });
-
-    it('has text of "New item" when the `alwaysShowWorkItemTypeSelect` prop is `true` and we also have a `preselectedWorkItemType`', () => {
-      createComponent({ alwaysShowWorkItemTypeSelect: true, preselectedWorkItemType: 'ISSUE' });
-
-      expect(findTrigger().text()).toBe('New item');
     });
   });
 
@@ -141,11 +153,11 @@ describe('CreateWorkItemModal', () => {
   it('opens modal when visible prop updates to true', async () => {
     createComponent();
 
-    expect(findCreateModal().props('visible')).toBe(false);
+    expect(findModal().props('visible')).toBe(false);
 
     await wrapper.setProps({ visible: true });
 
-    expect(findCreateModal().props('visible')).toBe(true);
+    expect(findModal().props('visible')).toBe(true);
   });
 
   it('closes modal on cancel event from form', async () => {
@@ -157,41 +169,55 @@ describe('CreateWorkItemModal', () => {
 
     findForm().vm.$emit('cancel');
 
-    expect(findCreateModal().props('visible')).toBe(false);
+    expect(findModal().props('visible')).toBe(false);
   });
 
-  it.each`
-    workItemType                        | routeParamName
-    ${WORK_ITEM_TYPE_NAME_EPIC}         | ${WORK_ITEM_TYPE_ROUTE_EPIC}
-    ${WORK_ITEM_TYPE_NAME_ISSUE}        | ${WORK_ITEM_TYPE_ROUTE_ISSUE}
-    ${WORK_ITEM_TYPE_NAME_INCIDENT}     | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
-    ${WORK_ITEM_TYPE_NAME_KEY_RESULT}   | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
-    ${WORK_ITEM_TYPE_NAME_OBJECTIVE}    | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
-    ${WORK_ITEM_TYPE_NAME_REQUIREMENTS} | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
-    ${WORK_ITEM_TYPE_NAME_TASK}         | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
-    ${WORK_ITEM_TYPE_NAME_TEST_CASE}    | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
-    ${WORK_ITEM_TYPE_NAME_TICKET}       | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
-  `(
-    `has link to new work item page in modal header for $workItemType`,
-    async ({ workItemType, routeParamName }) => {
-      createComponent({ preselectedWorkItemType: workItemType });
+  for (const [workItemTypeName, vals] of Object.entries(WORK_ITEMS_TYPE_MAP)) {
+    it(`has link to new work item page in modal header for ${workItemTypeName}`, async () => {
+      createComponent({ workItemTypeName });
+
+      const routeParamName = vals.routeParamName || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
+
       await waitForPromises();
 
       expect(findOpenInFullPageButton().attributes().href).toBe(
         `/full-path/-/${routeParamName}/new`,
       );
-    },
-  );
+    });
+  }
+
+  it('when there are no work item types it does not set the cache', async () => {
+    createComponent({ namespaceWorkItemTypesQueryHandler: workItemTypesEmptyQueryHandler });
+
+    await waitForPromises();
+
+    expect(setNewWorkItemCache).not.toHaveBeenCalled();
+  });
+
+  it('when the work item type is invalid it does not set the cache', async () => {
+    createComponent({ workItemTypeName: 'INVALID' });
+
+    await waitForPromises();
+
+    expect(setNewWorkItemCache).not.toHaveBeenCalled();
+  });
+
+  it('resets the cache on work item created event', async () => {
+    createComponent();
+
+    await waitForPromises();
+
+    await nextTick();
+
+    findForm().vm.$emit('workItemCreated', { webUrl: '/' });
+
+    expect(setNewWorkItemCache).toHaveBeenCalled();
+  });
 
   describe('when there is a related item', () => {
     beforeEach(async () => {
       createComponent({
-        relatedItem: {
-          id: 'gid://gitlab/WorkItem/843',
-          type: 'Epic',
-          reference: 'flightjs#53',
-          webUrl: 'http://gdk.test:3000/flightjs/Flight',
-        },
+        relatedItem: { id: 'gid://gitlab/WorkItem/843', type: 'Epic', reference: 'flightjs#53' },
       });
       await waitForPromises();
       await nextTick();
@@ -201,62 +227,6 @@ describe('CreateWorkItemModal', () => {
       expect(findOpenInFullPageButton().attributes('href')).toBe(
         '/full-path/-/epics/new?related_item_id=gid://gitlab/WorkItem/843',
       );
-    });
-  });
-
-  describe('when "changeType" event is emitted', () => {
-    it('updates the selected type', async () => {
-      createComponent();
-
-      expect(wrapper.find('h2').text()).toBe('New epic');
-
-      findForm().vm.$emit('changeType', WORK_ITEM_TYPE_NAME_KEY_RESULT);
-      await nextTick();
-      findForm().vm.$emit('workItemCreated', { webUrl: '/' });
-
-      expect(wrapper.find('h2').text()).toBe('New key result');
-      expect(findTrigger().text()).toBe('New key result');
-      expect(showToast).toHaveBeenCalledWith('Key result created', expect.any(Object));
-    });
-  });
-
-  describe('CreateWorkItemCancelConfirmationModal', () => {
-    it('confirmation modal is rendered but not visible initially', () => {
-      createComponent();
-
-      expect(findCancelConfirmationModal().exists()).toBe(true);
-      expect(findCancelConfirmationModal().props('isVisible')).toBe(false);
-    });
-
-    it('confirmation modal is displayed over create modal when user clicks cancel on the form', async () => {
-      createComponent();
-
-      await wrapper.setProps({ visible: true });
-      expect(findCreateModal().props('visible')).toBe(true);
-
-      findForm().vm.$emit('confirmCancel');
-      await nextTick();
-
-      expect(findCancelConfirmationModal().props('isVisible')).toBe(true);
-      expect(findCreateModal().props('visible')).toBe(true);
-    });
-
-    it('confirmation modal closes when user clicks "Continue Editing" and create modal continues visible', async () => {
-      createComponent();
-
-      await wrapper.setProps({ visible: true });
-      expect(findCreateModal().props('visible')).toBe(true);
-
-      findForm().vm.$emit('confirmCancel');
-      await nextTick();
-
-      expect(findCancelConfirmationModal().props('isVisible')).toBe(true);
-
-      findCancelConfirmationModal().vm.$emit('continueEditing');
-      await nextTick();
-
-      expect(findCancelConfirmationModal().props('isVisible')).toBe(false);
-      expect(findCreateModal().props('visible')).toBe(true);
     });
   });
 });

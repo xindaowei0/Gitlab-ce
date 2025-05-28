@@ -11,6 +11,8 @@ RSpec.describe 'Project Network Graph', :js, feature_category: :groups_and_proje
   before do
     sign_in(user)
 
+    stub_feature_flags(use_list_commits_rpc_network_graph: false)
+
     project.repository.create_branch(ref_with_hash, 'master')
 
     # Stub Graph max_size to speed up test (10 commits vs. 650)
@@ -86,7 +88,7 @@ RSpec.describe 'Project Network Graph', :js, feature_category: :groups_and_proje
       it 'filters select tag' do
         switch_ref_to('v1.0.0')
 
-        expect(page).to have_css 'title', text: 'Repository graph · v1.0.0', visible: false
+        expect(page).to have_css 'title', text: 'Graph · v1.0.0', visible: false
         page.within '.network-graph' do
           expect(page).to have_content 'Change some files'
         end

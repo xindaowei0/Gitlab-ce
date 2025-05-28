@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', product_group: :pipeline_authoring,
-    quarantine: {
-      issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/523094',
-      type: :investigating
-    } do
+  RSpec.describe 'Verify', :runner, product_group: :pipeline_authoring do
     describe 'Pipeline with customizable variable' do
       let(:executor) { "qa-runner-#{SecureRandom.hex(6)}" }
       let(:pipeline_job_name) { 'customizable-variable' }
@@ -33,19 +29,20 @@ module QA
       end
 
       before do
+        Flow::Login.sign_in
+
         project.change_pipeline_variables_minimum_override_role('developer')
 
-        Flow::Login.sign_in
         project.visit!
         Page::Project::Menu.perform(&:go_to_pipelines)
         Page::Project::Pipeline::Index.perform(&:click_run_pipeline_button)
       end
 
       after do
-        runner.remove_via_api!
+        runner&.remove_via_api!
       end
 
-      it 'manually creates a pipeline and uses the defined custom variable value',
+      it 'manually creates a pipeline and uses the defined custom variable value', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/378975' do
         Page::Project::Pipeline::New.perform do |new|
           new.configure_variable(value: variable_custom_value)

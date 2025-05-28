@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Dynamic Element Validation
 ---
+
+# Dynamic Element Validation
 
 We devised a solution to solve common test automation problems such as the dreaded `NoSuchElementException`.
 
@@ -13,7 +14,7 @@ Other problems that dynamic element validations solve are...
 - When our test is navigating to (or from) a page, we ensure that we are on the page we expect before
   test continuation.
 
-## How dynamic element validation works
+## How it works
 
 We interpret user actions on the page to have some sort of effect. These actions are
 

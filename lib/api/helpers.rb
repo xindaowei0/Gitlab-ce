@@ -169,7 +169,7 @@ module API
         return handle_job_token_failure!(project)
       end
 
-      authorize_job_token_policies!(project) && return
+      return forbidden!(job_token_policies_unauthorized_message(project)) unless job_token_policies_authorized?(project)
 
       if project_moved?(id, project)
         return not_allowed!('Non GET methods are not allowed for moved projects') unless request.get?
@@ -178,10 +178,6 @@ module API
       end
 
       project
-    end
-
-    def authorize_job_token_policies!(project)
-      forbidden!(job_token_policies_unauthorized_message(project)) unless job_token_policies_authorized?(project)
     end
 
     def read_project_ability
@@ -267,11 +263,6 @@ module API
     # rubocop: disable CodeReuse/ActiveRecord
     def find_namespace(id)
       if INTEGER_ID_REGEX.match?(id.to_s)
-        # We need to stick to an up-to-date replica or primary db here in order to properly observe the namespace
-        # recently created by GitlabSubscriptions::Trials::CreateService#create_group_flow.
-        # See https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/9808
-        ::Namespace.sticking.find_caught_up_replica(:namespace, id)
-
         Namespace.without_project_namespaces.find_by(id: id)
       else
         find_namespace_by_path(id)
@@ -375,11 +366,6 @@ module API
       forbidden! unless current_user.can_admin_all_resources?
     end
 
-    def authorize_read_application_statistics!
-      authenticate!
-      forbidden! unless current_user.can?(:read_application_statistics)
-    end
-
     def authorize!(action, subject = :global, reason = nil)
       forbidden!(reason) unless can?(current_user, action, subject)
     end
@@ -400,12 +386,8 @@ module API
       authorize! :admin_project, user_project
     end
 
-    def authorize_admin_project_integrations
+    def authorize_admin_integrations
       authorize! :admin_integrations, user_project
-    end
-
-    def authorize_admin_group_integrations
-      authorize! :admin_integrations, user_group
     end
 
     def authorize_admin_group
@@ -728,8 +710,7 @@ module API
     # @content_disposition controls the Content-Disposition response header. nil by default. Forced to attachment for object storage disabled mode.
     # @content_type controls the Content-Type response header. By default, it will rely on the 'application/octet-stream' value or the content type detected by carrierwave.
     # @extra_response_headers. Set additional response headers. Not used in the direct download supported case.
-    # @extra_send_url_params. Additional parameters to send to workhorse send_url call. See Gitlab::Workhorse.send_url for more information
-    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil, extra_response_headers: {}, extra_send_url_params: {})
+    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil, extra_response_headers: {})
       return not_found! unless file&.exists?
 
       if content_disposition
@@ -751,7 +732,7 @@ module API
       else
         response_headers = extra_response_headers.merge('Content-Type' => content_type, 'Content-Disposition' => response_disposition).compact_blank
 
-        header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers, **extra_send_url_params))
+        header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers))
         status :ok
         body '' # to avoid an error from API::APIGuard::ResponseCoercerMiddleware
       end
@@ -811,7 +792,6 @@ module API
       finder_params[:non_public] = true if params[:membership].present?
       finder_params[:starred] = true if params[:starred].present?
       finder_params[:archived] = archived_param unless params[:archived].nil?
-      finder_params[:active] = params[:active] unless params[:active].nil?
       finder_params
     end
 
@@ -837,11 +817,9 @@ module API
       finder_params[:user] = params.delete(:user) if params[:user]
       finder_params[:id_after] = sanitize_id_param(params[:id_after]) if params[:id_after]
       finder_params[:id_before] = sanitize_id_param(params[:id_before]) if params[:id_before]
-
-      %i[updated_after updated_before include_pending_delete marked_for_deletion_on].each do |param|
-        finder_params[param] = declared_params[param] if declared_params[param]
-      end
-
+      finder_params[:updated_after] = declared_params[:updated_after] if declared_params[:updated_after]
+      finder_params[:updated_before] = declared_params[:updated_before] if declared_params[:updated_before]
+      finder_params[:include_pending_delete] = declared_params[:include_pending_delete] if declared_params[:include_pending_delete]
       finder_params
     end
 
@@ -953,14 +931,6 @@ module API
       body ''
     end
 
-    def send_git_diff(repository, diff_refs)
-      header(*Gitlab::Workhorse.send_git_diff(repository, diff_refs))
-
-      headers['Content-Disposition'] = 'inline'
-
-      body ''
-    end
-
     def send_git_archive(repository, **kwargs)
       header(*Gitlab::Workhorse.send_git_archive(repository, **kwargs))
 
@@ -1029,7 +999,7 @@ module API
     end
 
     def handle_job_token_failure!(project)
-      if current_user&.from_ci_job_token? && current_user.ci_job_token_scope
+      if current_user&.from_ci_job_token? && current_user&.ci_job_token_scope
         source_project = current_user.ci_job_token_scope.current_project
         error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
 
@@ -1041,8 +1011,7 @@ module API
 
     def job_token_policies_authorized?(project)
       return true unless current_user&.from_ci_job_token?
-      return true if skip_job_token_policies?
-      return true if publicly_accessible_feature?(project)
+      return true unless Feature.enabled?(:enforce_job_token_policies, current_user)
 
       current_user.ci_job_token_scope.policies_allowed?(project, job_token_policies)
     end
@@ -1067,25 +1036,6 @@ module API
       return [] unless respond_to?(:route_setting)
 
       Array(route_setting(:authorization).try(:fetch, :job_token_policies, nil))
-    end
-
-    def skip_job_token_policies?
-      return false unless respond_to?(:route_setting)
-
-      route_setting(:authorization).try(:fetch, :skip_job_token_policies, false)
-    end
-
-    def publicly_accessible_feature?(project)
-      return false unless respond_to?(:route_setting)
-      return false unless project.public? || project.internal?
-      return false unless project&.project_feature
-
-      project_features = Array(route_setting(:authorization).try(:fetch, :allow_public_access_for_enabled_project_features, nil))
-      return false if project_features.empty?
-
-      project_features.all? do |project_feature|
-        project.project_feature.access_level(project_feature) >= ProjectFeature::ENABLED
-      end
     end
   end
 end

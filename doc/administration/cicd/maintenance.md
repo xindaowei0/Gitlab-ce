@@ -2,24 +2,19 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD maintenance console commands
 ---
 
-{{< details >}}
+# CI/CD maintenance console commands
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 The following commands are run in the [Rails console](../operations/rails_console.md#starting-a-rails-console-session).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Any command that changes data directly could be damaging if not run correctly, or under the right conditions.
 We highly recommend running them in a test environment with a backup of the instance ready to be restored, just in case.
-
-{{< /alert >}}
 
 ## Cancel all running pipelines and their jobs
 
@@ -56,7 +51,7 @@ mr.project.try(:ci_integration)
 
 ```ruby
 project = Project.find_by_full_path('<project_path>')
-content = project.ci_config_for(project.repository.root_ref_sha)
+content = p.ci_config_for(project.repository.root_ref_sha)
 Gitlab::Ci::Lint.new(project: project, current_user: User.first).validate(content)
 ```
 
@@ -88,21 +83,15 @@ ps = Ci::CreatePipelineService.new(schedule.project, user, ref: schedule.ref).ex
 
 ## Obtain runners registration token (deprecated)
 
-{{< alert type="warning" >}}
-
-The option to pass runner registration tokens and support for certain configuration arguments are
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
-Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-to generate an authentication token to register runners. This process provides full
-traceability of runner ownership and enhances your runner fleet's security.
-For more information, see
+WARNING:
+The ability to pass a runner registration token, and support for certain configuration arguments, was
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal
+in GitLab 18.0. Runner authentication tokens should be used instead. For more information, see
 [Migrating to the new runner registration workflow](../../ci/runners/new_creation_workflow.md).
-
-{{< /alert >}}
 
 Prerequisites:
 
-- Runner registration tokens must be [enabled](../settings/continuous_integration.md#control-runner-registration) in the **Admin** area.
+- Runner registration tokens must be [enabled](../settings/continuous_integration.md#allow-runner-registrations-tokens) in the **Admin** area.
 
 ```ruby
 Gitlab::CurrentSettings.current_application_settings.runners_registration_token
@@ -110,17 +99,11 @@ Gitlab::CurrentSettings.current_application_settings.runners_registration_token
 
 ## Seed runners registration token (deprecated)
 
-{{< alert type="warning" >}}
-
-The option to pass runner registration tokens and support for certain configuration arguments are
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
-Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-to generate an authentication token to register runners. This process provides full
-traceability of runner ownership and enhances your runner fleet's security.
-For more information, see
+WARNING:
+The ability to pass a runner registration token, and support for certain configuration arguments, was
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal
+in GitLab 18.0. Runner authentication tokens should be used instead. For more information, see
 [Migrating to the new runner registration workflow](../../ci/runners/new_creation_workflow.md).
-
-{{< /alert >}}
 
 ```ruby
 appSetting = Gitlab::CurrentSettings.current_application_settings

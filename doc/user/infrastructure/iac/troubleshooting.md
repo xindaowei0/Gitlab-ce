@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting the Terraform integration with GitLab
 ---
+
+# Troubleshooting the Terraform integration with GitLab
 
 When you are using the integration with Terraform and GitLab, you might experience issues you need to troubleshoot.
 
@@ -37,6 +38,54 @@ To workaround this issue, make sure to apply one of the following conditions:
 1. Grant Maintainer or Owner role to the `terraform-user` user on `subgroup-B`.
 1. The `terraform-user` inherited access to `subgroup-B` and `subgroup-B` contains at least one project.
 
+### Invalid CI/CD syntax error when using the base template
+
+You might encounter a CI/CD syntax error when using the Terraform templates:
+
+- On GitLab 14.2 and later, using the `latest` template.
+- On GitLab 15.0 and later, using any version of the template.
+
+For example:
+
+```yaml
+include:
+  # On 14.2 and later, when using either of the following:
+  - template: Terraform/Base.latest.gitlab-ci.yml
+  - template: Terraform.latest.gitlab-ci.yml
+  # On 15.0 and later, the following templates have also been updated:
+  - template: Terraform/Base.gitlab-ci.yml
+  - template: Terraform.gitlab-ci.yml
+
+my-terraform-job:
+  extends: .apply
+```
+
+There are three different causes for the error:
+
+- In the case of `.init`, the error occurs because the init stage and jobs [were removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/71188) from the templates, since they are no longer required. To resolve the syntax error, you can safely remove any jobs extending `.init`.
+- For all other jobs, the reason for the failure is that the base jobs have been [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/67719): A `.terraform:` prefix has been added to every job name. For example, `.apply` became `.terraform:apply`. To fix this error, you can update the base job names. For example:
+
+  ```diff
+    my-terraform-job:
+  -   extends: .apply
+  +   extends: .terraform:apply
+  ```
+
+- In GitLab 15.0, templates use [`rules`](../../../ci/yaml/index.md#rules) syntax
+  instead of [`only/except`](../../../ci/yaml/index.md#only--except).
+  Ensure the syntax in your `.gitlab-ci.yml` file does not include both.
+
+#### Use an older version of the template
+
+Breaking changes can occur during major releases. If you encounter a breaking change or want to use an older version of a template, you can update your `.gitlab-ci.yml` to refer to an older one. For example:
+
+```yaml
+include:
+  remote: https://gitlab.com/gitlab-org/configure/template-archive/-/raw/main/14-10/Terraform.gitlab-ci.yml
+```
+
+View the [template-archive](https://gitlab.com/gitlab-org/configure/template-archive) to see which templates are available.
+
 ## Troubleshooting Terraform state
 
 ### Can't lock Terraform state files in CI jobs for `terraform apply` with a previous job's plan
@@ -61,8 +110,8 @@ If you don't set `TF_STATE_NAME` or `TF_ADDRESS` in your job, the job fails with
 To resolve this, ensure that either `TF_ADDRESS` or `TF_STATE_NAME` is accessible in the
 job that returned the error:
 
-1. Configure the [CI/CD environment scope](../../../ci/variables/_index.md#for-a-project) for the job.
-1. Set the job's [environment](../../../ci/yaml/_index.md#environment), matching the environment scope from the previous step.
+1. Configure the [CI/CD environment scope](../../../ci/variables/index.md#for-a-project) for the job.
+1. Set the job's [environment](../../../ci/yaml/index.md#environment), matching the environment scope from the previous step.
 
 ### Error refreshing state: HTTP remote state endpoint requires auth
 
@@ -96,15 +145,18 @@ and could even cause state name collisions.
 In GitLab 15.7 and later, [state names with periods are supported](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106861). If you use the `-lock=false` workaround and upgrade to GitLab 15.7 or later,
 your jobs might fail. The failure is caused by the GitLab backend storing a new state with the full state name, which diverges from the existing state name.
 
-To fix the failing jobs, rename your state names to exclude the period and any characters that follow it.
+To fix the failing jobs, rename your state names to exclude the period and any characters that follow it. For example,
+if you use the Terraform template:
+
+```yaml
+include:
+  - template: Terraform.gitlab-ci.yml
+
+variables:
+  TF_STATE_NAME: foo
+```
 
 If your `TF_HTTP_ADDRESS`, `TF_HTTP_LOCK_ADDRESS` and `TF_HTTP_UNLOCK_ADDRESS` are set, be sure
 to update the state names there.
 
 Alternatively, you can [migrate your OpenTofu state](terraform_state.md#migrate-to-a-gitlab-managed-opentofu-state).
-
-### Error saving state: HTTP error: 404
-
-This error might happen if the state name includes a forward slash (`/`) character.
-To resolve this, ensure that state name does not contain any forward slash (`/`)
-characters.

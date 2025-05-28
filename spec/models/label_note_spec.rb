@@ -2,13 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe LabelNote, feature_category: :team_planning do
+RSpec.describe LabelNote do
   include Gitlab::Routing.url_helpers
 
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { create(:user) }
-  let_it_be(:label) { create(:label, project: project, title: 'label-1') }
-  let_it_be(:label2) { create(:label, project: project, title: 'label-2') }
+  let_it_be(:label) { create(:label, project: project) }
+  let_it_be(:label2) { create(:label, project: project) }
 
   let(:resource_parent) { project }
 
@@ -21,7 +21,7 @@ RSpec.describe LabelNote, feature_category: :team_planning do
       note = described_class.from_events(
         [
           create(:resource_label_event, label: label, issue: resource)
-        ], resource: resource, resource_parent: resource.resource_parent)
+        ])
 
       expect(note.note_html).to include(project_issues_path(project, label_name: label.title))
     end
@@ -36,7 +36,7 @@ RSpec.describe LabelNote, feature_category: :team_planning do
       note = described_class.from_events(
         [
           create(:resource_label_event, label: label, merge_request: resource)
-        ], resource: resource, resource_parent: resource.resource_parent)
+        ])
 
       expect(note.note_html).to include(project_merge_requests_path(project, label_name: label.title))
     end

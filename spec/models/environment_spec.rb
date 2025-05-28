@@ -25,7 +25,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
   it { is_expected.to have_many(:deployments) }
   it { is_expected.to have_many(:alert_management_alerts) }
-  it { is_expected.to have_many(:managed_resources) }
   it { is_expected.to have_one(:upcoming_deployment) }
   it { is_expected.to have_one(:latest_opened_most_severe_alert) }
 
@@ -283,14 +282,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       expect(environment).to receive(:expire_etag_cache)
 
       environment.stop
-    end
-
-    it 'allows to start environment in stopping state' do
-      environment.update!(state: :stopping)
-
-      environment.start
-
-      expect(environment.state).to eq('available')
     end
 
     context 'when environment has auto stop period' do
@@ -807,7 +798,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
   end
 
-  describe '#stop_with_actions!', :request_store do
+  describe '#stop_with_actions!' do
     let(:user) { create(:user) }
 
     subject { environment.stop_with_actions! }
@@ -823,7 +814,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             actions = subject
 
             expect(environment).to be_stopped
-            expect(actions).to be_empty
+            expect(actions).to match_array([])
           end
 
           context 'when the auto stop setting is set to :with_action' do
@@ -835,7 +826,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
               actions = subject
 
               expect(environment).to be_available
-              expect(actions).to be_empty
+              expect(actions).to match_array([])
             end
           end
         end
@@ -998,73 +989,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           expect(actions.count).to eq(close_actions.count)
           expect(actions.pluck(:id)).to match_array(close_actions.pluck(:id))
           expect(actions.pluck(:user)).to match_array(close_actions.pluck(:user))
-        end
-
-        context 'when stop actions are associated to users requiring composite identity' do
-          let(:user) { create(:user, :service_account, composite_identity_enforced: true) }
-          let(:scoped_user) { create(:user) }
-          let(:user_a) { user }
-          let(:user_b) { user }
-
-          before do
-            project.add_maintainer(user_a)
-            project.add_maintainer(user_b)
-            project.add_maintainer(scoped_user)
-
-            job = close_actions.first
-            job.update!(user: user_a, options: job.options.merge(scoped_user_id: scoped_user.id))
-            job = close_actions.last
-            job.update!(user: user_b, options: job.options.merge(scoped_user_id: scoped_user.id))
-          end
-
-          it 'ensures composite identity is present when checking permissions to run the actions' do
-            expect(::Gitlab::Auth::Identity).to receive(:link_from_job).twice.and_call_original
-
-            actions = subject
-
-            expect(actions.count).to eq(close_actions.count)
-            expect(actions.pluck(:id)).to match_array(close_actions.pluck(:id))
-            expect(actions.pluck(:user)).to match_array(close_actions.pluck(:user))
-          end
-
-          context 'when request has composite identity is already linked under different users' do
-            let(:another_scoped_user) { create(:user) }
-
-            before do
-              ::Gitlab::Auth::Identity.new(user).link!(another_scoped_user)
-            end
-
-            it 'denies access' do
-              expect { subject }.to raise_error(::Gitlab::Access::AccessDeniedError)
-            end
-          end
-
-          context 'when stop actions have different users' do
-            context 'when stop actions have different human users' do
-              let(:user_a) { create(:user) }
-              let(:user_b) { create(:user) }
-
-              it 'process the jobs' do
-                expect(subject.count).to eq(close_actions.count)
-              end
-            end
-
-            context 'when stop actions have composite identity user and human user' do
-              let(:user_b) { create(:user) }
-
-              it 'process the jobs' do
-                expect(subject.count).to eq(close_actions.count)
-              end
-            end
-
-            context 'when stop actions have different composite identity users' do
-              let(:user_b) { create(:user, :service_account, composite_identity_enforced: true) }
-
-              it 'raises an error' do
-                expect { subject }.to raise_error(Gitlab::Auth::Identity::TooManyIdentitiesLinkedError)
-              end
-            end
-          end
         end
 
         context 'when there are failed builds' do
@@ -1643,7 +1567,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     subject { environment.calculate_reactive_cache }
 
     it 'overrides default reactive_cache_hard_limit to 10 Mb' do
-      expect(described_class.reactive_cache_hard_limit).to eq(10.megabytes)
+      expect(described_class.reactive_cache_hard_limit).to eq(10.megabyte)
     end
 
     it 'returns cache data from the deployment platform' do
@@ -1675,10 +1599,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
     context 'when the environment is available' do
       context 'with a deployment service' do
-        let_it_be(:project) { create(:project, :repository) }
-        let_it_be(:cluster) do
-          create(:cluster, :provided_by_gcp, :with_installed_prometheus, environment_scope: '*', projects: [project])
-        end
+        let_it_be(:project) { create(:project, :with_prometheus_integration, :repository) }
 
         context 'and a deployment' do
           let!(:deployment) { create(:deployment, environment: environment) }
@@ -1710,7 +1631,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
         context 'with no prometheus adapter configured' do
           before do
-            allow(environment).to receive(:prometheus_adapter).and_return(nil)
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
           end
 
           it { is_expected.to be_truthy }
@@ -1730,7 +1651,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
         context 'with no prometheus adapter configured' do
           before do
-            allow(environment).to receive(:prometheus_adapter).and_return(nil)
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
           end
 
           it { is_expected.to be_truthy }
@@ -1778,18 +1699,14 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   end
 
   describe '#additional_metrics' do
-    let_it_be(:project) { create(:project, :repository) }
-    let_it_be(:cluster) do
-      create(:cluster, :provided_by_gcp, :with_installed_prometheus, environment_scope: '*', projects: [project])
-    end
-
+    let_it_be(:project) { create(:project, :with_prometheus_integration) }
     let(:metric_params) { [] }
 
     subject { environment.additional_metrics(*metric_params) }
 
     context 'when the environment has additional metrics' do
       before do
-        allow(environment).to receive(:has_metrics_and_can_query?).and_return(true)
+        allow(environment).to receive(:has_metrics?).and_return(true)
       end
 
       it 'returns the additional metrics from the deployment service' do
@@ -2331,50 +2248,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       create(:deployment, environment: environment1, updated_at: 2.weeks.ago)
 
       is_expected.to match_array([environment])
-    end
-  end
-
-  describe '#set_default_auto_stop_setting' do
-    let(:environment) { create(:environment, project: project) }
-
-    subject { environment.set_default_auto_stop_setting }
-
-    context 'when auto_stop_setting is not set' do
-      %w[production staging].each do |tier|
-        context "when #{tier} environment" do
-          let(:environment) { create(:environment, project: project, name: 'production', tier: :production) }
-
-          it 'sets auto_stop_setting to :with_action' do
-            expect { subject }.to change { environment.auto_stop_setting }.from('always').to('with_action')
-          end
-        end
-      end
-
-      %w[testing development other].each do |tier|
-        context "when #{tier} environment" do
-          let(:environment) { create(:environment, project: project, name: tier, tier: tier.to_sym) }
-
-          it 'sets auto_stop_setting to :always' do
-            expect { subject }.not_to change { environment.auto_stop_setting }
-          end
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(new_default_for_auto_stop: false)
-        end
-
-        %w[production staging testing development other].each do |tier|
-          context "when #{tier} environment" do
-            let(:environment) { create(:environment, project: project, name: tier, tier: tier.to_sym) }
-
-            it 'sets auto_stop_setting to :always' do
-              expect { subject }.not_to change { environment.auto_stop_setting }
-            end
-          end
-        end
-      end
     end
   end
 end

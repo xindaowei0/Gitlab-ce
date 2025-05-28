@@ -6,6 +6,8 @@ RSpec.describe Clusters::Agents::Authorizations::UserAccess::GroupAuthorization,
   it { is_expected.to belong_to(:agent).class_name('Clusters::Agent').required }
   it { is_expected.to belong_to(:group).class_name('::Group').required }
 
+  it { expect(described_class).to validate_jsonb_schema(['config']) }
+
   describe '.for_user' do
     using RSpec::Parameterized::TableSyntax
 

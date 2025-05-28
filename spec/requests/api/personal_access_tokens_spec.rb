@@ -57,26 +57,6 @@ RSpec.describe API::PersonalAccessTokens, :aggregate_failures, feature_category:
           expect(json_response.first['user_id']).to eq(token.user.id)
           expect(json_response.last['id']).to eq(token_impersonated.id)
         end
-
-        context 'validations for user_id parameter' do
-          let_it_be(:user) { create(:user) }
-          let_it_be(:admin_token) { create(:personal_access_token, :admin_mode, user: current_user) }
-          let_it_be(:user_token) { create(:personal_access_token, user: user) }
-
-          it 'returns 404 if user_id is provided but does not exist' do
-            get api(path, current_user, admin_mode: true), params: { user_id: non_existing_record_id }
-
-            expect(response).to have_gitlab_http_status(:not_found)
-            expect(json_response['message']).to eq("404 Not Found")
-          end
-
-          it 'returns 404 if user_id is explicitly blank' do
-            get api(path, current_user, admin_mode: true), params: { user_id: '' }
-
-            expect(response).to have_gitlab_http_status(:not_found)
-            expect(json_response['message']).to eq("404 Not Found")
-          end
-        end
       end
 
       context 'filter with revoked parameter' do
@@ -176,37 +156,6 @@ RSpec.describe API::PersonalAccessTokens, :aggregate_failures, feature_category:
 
           with_them do
             it_behaves_like 'response as expected', last_used_after: params[:last_used_at]
-          end
-        end
-      end
-
-      context 'filter with expires parameter' do
-        let_it_be(:token1) { create(:personal_access_token, expires_at: Date.new(2022, 01, 01)) }
-
-        context 'test expires_before' do
-          where(:expires_at, :status, :result_count, :result) do
-            '2022-01-02'          | :ok          | 1 | lazy { [token1.id] }
-            '2022-01-01'          | :ok          | 0 | lazy { [] }
-            '2022-01-01T12:30:24' | :ok          | 0 | lazy { [] }
-            'asdf'                | :bad_request | 1 | { "error" => "expires_before is invalid" }
-          end
-
-          with_them do
-            it_behaves_like 'response as expected', expires_before: params[:expires_at]
-          end
-        end
-
-        context 'test expires_after' do
-          where(:expires_at, :status, :result_count, :result) do
-            '2022-01-03'            | :ok          | 1 | lazy { [current_users_token.id] }
-            '2022-01-01'            | :ok          | 2 | lazy { [token1.id, current_users_token.id] }
-            '2022-01-01T12:30:26'   | :ok          | 2 | lazy { [token1.id, current_users_token.id] }
-            (DateTime.now + 1).to_s | :ok          | 1 | lazy { [current_users_token.id] }
-            'asdf'                  | :bad_request | 1 | { "error" => "expires_after is invalid" }
-          end
-
-          with_them do
-            it_behaves_like 'response as expected', expires_after: params[:expires_at]
           end
         end
       end
@@ -475,26 +424,6 @@ RSpec.describe API::PersonalAccessTokens, :aggregate_failures, feature_category:
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['id']).to eq(user_token.id)
-      end
-
-      context 'when an ip is recently used' do
-        let(:request_ip_address) { '192.168.1.2' }
-
-        it 'returns ips used' do
-          get api(user_token_path, personal_access_token: user_token), headers: { 'REMOTE_ADDR' => request_ip_address }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['last_used_ips']).to match_array([request_ip_address])
-        end
-      end
-
-      context 'when there is not an ip recently used' do
-        it 'does not return an ip' do
-          get api(user_token_path, current_user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['last_used_ips']).to be_empty
-        end
       end
 
       it 'fails to return other users PAT by id' do

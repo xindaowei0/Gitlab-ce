@@ -27,9 +27,11 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown-item v-gl-modal="$options.modalId" variant="danger">
+  <gl-disclosure-dropdown-item v-gl-modal="$options.modalId">
     <template #list-item>
-      <slot></slot>
+      <span class="gl-text-red-500">
+        <slot></slot>
+      </span>
       <leave-modal :member="member" :permissions="permissions" />
     </template>
   </gl-disclosure-dropdown-item>

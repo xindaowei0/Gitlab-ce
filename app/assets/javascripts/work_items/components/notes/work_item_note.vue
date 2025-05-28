@@ -6,10 +6,10 @@ import toast from '~/vue_shared/plugins/global_toast';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import { updateDraft, clearDraft } from '~/lib/utils/autosave';
+import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import EditedAt from '~/issues/show/components/edited.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import NoteHeader from '~/notes/components/note_header.vue';
@@ -77,11 +77,6 @@ export default {
       type: String,
       required: true,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     autocompleteDataSources: {
       type: Object,
       required: false,
@@ -112,30 +107,14 @@ export default {
       required: false,
       default: false,
     },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    uploadsPath: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
       isEditing: false,
-      isUpdating: false,
       workItem: {},
     };
   },
   computed: {
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -188,7 +167,10 @@ export default {
       return `note_${getIdFromGraphQLId(this.note.id)}`;
     },
     isTarget() {
-      return getLocationHash() === this.noteAnchorId;
+      return this.targetNoteHash === this.noteAnchorId;
+    },
+    targetNoteHash() {
+      return getLocationHash();
     },
     noteUrl() {
       const routeParamType = this.$route?.params?.type;
@@ -218,14 +200,15 @@ export default {
     isWorkItemConfidential() {
       return this.workItem.confidential;
     },
+    discussionResolvedBy() {
+      return this.note.discussion.resolvedBy;
+    },
   },
   mounted() {
-    gfmEventHub.$on('edit-note', this.handleEditNote);
+    if (this.isTarget) {
+      scrollToTargetOnResize();
+    }
   },
-  beforeDestroy() {
-    gfmEventHub.$off('edit-note', this.handleEditNote);
-  },
-
   apollo: {
     workItem: {
       query: workItemByIidQuery,
@@ -249,23 +232,14 @@ export default {
   methods: {
     showReplyForm() {
       this.$emit('startReplying');
-      this.$emit('startEditing');
     },
     startEditing() {
-      this.$emit('startEditing');
       this.isEditing = true;
       updateDraft(this.autosaveKey, this.note.body);
     },
-    handleEditNote({ note }) {
-      if (this.hasAdminPermission && note.id === this.note.id) {
-        this.startEditing();
-      }
-    },
-    async updateNote({ commentText, executeOptimisticResponse = true }) {
+    async updateNote({ commentText }) {
       try {
         this.isEditing = false;
-        this.isUpdating = true;
-
         await this.$apollo.mutate({
           mutation: updateWorkItemNoteMutation,
           variables: {
@@ -274,18 +248,15 @@ export default {
               body: commentText,
             },
           },
-          // Ignore this when toggling checkbox https://gitlab.com/gitlab-org/gitlab/-/issues/521723
-          optimisticResponse: executeOptimisticResponse
-            ? {
-                updateNote: {
-                  errors: [],
-                  note: {
-                    ...this.note,
-                    bodyHtml: renderMarkdown(commentText),
-                  },
-                },
-              }
-            : undefined,
+          optimisticResponse: {
+            updateNote: {
+              errors: [],
+              note: {
+                ...this.note,
+                bodyHtml: renderMarkdown(commentText),
+              },
+            },
+          },
         });
         clearDraft(this.autosaveKey);
       } catch (error) {
@@ -293,8 +264,6 @@ export default {
         this.isEditing = true;
         this.$emit('error', __('Something went wrong when updating a comment. Please try again'));
         Sentry.captureException(error);
-      } finally {
-        this.isUpdating = false;
       }
     },
     getNewAssigneesAndWidget() {
@@ -357,10 +326,6 @@ export default {
         Sentry.captureException(error);
       }
     },
-    cancelEditing() {
-      this.isEditing = false;
-      this.$emit('cancelEditing');
-    },
   },
 };
 </script>
@@ -391,9 +356,10 @@ export default {
             :note-id="note.id"
             :note-url="noteUrl"
             :is-internal-note="note.internal"
-            :is-imported="note.imported"
             :email-participant="externalAuthor"
-          />
+          >
+            <span v-if="note.createdAt" class="gl-hidden sm:gl-inline">&middot;</span>
+          </note-header>
           <div class="gl-inline-flex">
             <note-actions
               v-if="!isEditing"
@@ -404,6 +370,7 @@ export default {
               :note-url="noteUrl"
               :show-reply="showReply"
               :show-edit="hasAdminPermission"
+              :note-id="note.id"
               :is-author-an-assignee="isAuthorAnAssignee"
               :show-assign-unassign="canSetWorkItemMetadata && hasAuthor"
               :can-report-abuse="!isCurrentUserAuthorOfNote"
@@ -413,9 +380,10 @@ export default {
               :max-access-level-of-author="note.maxAccessLevelOfAuthor"
               :project-name="projectName"
               :can-resolve="canResolve"
+              :resolvable="isDiscussionResolvable"
               :is-resolved="isDiscussionResolved"
               :is-resolving="isResolving"
-              :resolved-by="resolvedBy"
+              :resolved-by="discussionResolvedBy"
               @startReplying="showReplyForm"
               @startEditing="startEditing"
               @resolve="$emit('resolve')"
@@ -437,7 +405,6 @@ export default {
             :comment-button-text="__('Save comment')"
             :autocomplete-data-sources="autocompleteDataSources"
             :markdown-preview-path="markdownPreviewPath"
-            :new-comment-template-paths="newCommentTemplatePaths"
             :work-item-id="workItemId"
             :autofocus="isEditing"
             :is-work-item-confidential="isWorkItemConfidential"
@@ -445,21 +412,13 @@ export default {
             :is-discussion-resolvable="isDiscussionResolvable"
             :has-replies="hasReplies"
             :full-path="fullPath"
-            :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :uploads-path="uploadsPath"
             class="gl-mt-3"
-            @cancelEditing="cancelEditing"
+            @cancelEditing="isEditing = false"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateNote"
           />
           <div v-else class="timeline-discussion-body">
-            <note-body
-              ref="noteBody"
-              :note="note"
-              :has-admin-note-permission="hasAdminPermission"
-              :is-updating="isUpdating"
-              @updateNote="updateNote"
-            />
+            <note-body ref="noteBody" :note="note" :has-replies="hasReplies" />
           </div>
           <edited-at
             v-if="note.lastEditedBy && !isEditing"
@@ -475,6 +434,7 @@ export default {
               :full-path="fullPath"
               :note="note"
               :work-item-iid="workItemIid"
+              :is-modal="isModal"
             />
           </div>
         </div>

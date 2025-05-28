@@ -1,7 +1,6 @@
 <script>
-import { GlAlert, GlOutsideDirective as Outside } from '@gitlab/ui';
+import { GlAlert } from '@gitlab/ui';
 import Autosize from 'autosize';
-import MarkdownComposer from 'ee_component/vue_shared/components/markdown/composer.vue';
 import { __ } from '~/locale';
 import axios from '~/lib/utils/axios_utils';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
@@ -37,14 +36,11 @@ export default {
     GlAlert,
     MarkdownField,
     LocalStorageSync,
-    MarkdownComposer,
     ContentEditor: () =>
       import(
         /* webpackChunkName: 'content_editor' */ '~/content_editor/components/content_editor.vue'
       ),
   },
-  directives: { Outside },
-  inject: { canUseComposer: { default: false } },
   props: {
     value: {
       type: String,
@@ -123,22 +119,7 @@ export default {
       required: false,
       default: () => ({}),
     },
-    noteableType: {
-      type: String,
-      required: false,
-      default: '',
-    },
     restrictedToolBarItems: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    newCommentTemplatePaths: {
       type: Array,
       required: false,
       default: () => [],
@@ -158,12 +139,9 @@ export default {
           localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
     }
 
-    const autosaveValue = this.autosaveKey ? getDraft(this.autosaveKey) : '';
-    const initialValue = this.restoreFromAutosave ? autosaveValue : this.value;
-
     return {
       alert: null,
-      markdown: initialValue || autosaveValue || '',
+      markdown: this.value || (this.autosaveKey ? getDraft(this.autosaveKey) : '') || '',
       editingMode,
       autofocused: false,
     };
@@ -183,9 +161,6 @@ export default {
     },
     isDefaultEditorEnabled() {
       return ['plain_text_editor', 'rich_text_editor'].includes(window.gon?.text_editor);
-    },
-    composerComponent() {
-      return this.canUseComposer ? 'markdown-composer' : 'div';
     },
   },
   watch: {
@@ -220,7 +195,6 @@ export default {
       this.saveDraft();
       this.autosizeTextarea();
     },
-    // eslint-disable-next-line vue/no-unused-properties -- append() is part of the component's public API.
     append(value) {
       if (!value) {
         this.focus();
@@ -232,7 +206,6 @@ export default {
         this.focus();
       });
     },
-    // eslint-disable-next-line vue/no-unused-properties -- setTemplate() is part of the component's public API.
     setTemplate(template, force = false) {
       if (!this.markdown || force) {
         this.setValue(template);
@@ -265,6 +238,7 @@ export default {
       this.$emit('input', target.value);
 
       this.saveDraft();
+      this.autosizeTextarea();
     },
     renderMarkdown(markdown) {
       const url = setUrlParams(
@@ -274,7 +248,7 @@ export default {
       return axios
         .post(url, { text: markdown })
         .then(({ data: { html, body, ...otherData } = {} } = {}) => ({
-          body: body || html || '',
+          body: body || html,
           ...otherData,
         }));
     },
@@ -328,7 +302,6 @@ export default {
       if (!this.autosaveKey || key !== this.autosaveKey) return;
       clearDraft(this.autosaveKey);
     },
-    // eslint-disable-next-line vue/no-unused-properties -- togglePreview() is part of the component's public API.
     togglePreview(value) {
       if (this.editingMode === EDITING_MODE_MARKDOWN_FIELD) {
         this.$refs.markdownField.previewMarkdown = value;
@@ -348,11 +321,6 @@ export default {
       }
       this.$emit('keydown', event);
     },
-    onClickOutside() {
-      if (!this.canUseComposer) return;
-
-      eventHub.$emit('CLOSE_COMPOSER');
-    },
   },
   EDITING_MODE_KEY,
   i18n: {
@@ -367,7 +335,7 @@ export default {
 };
 </script>
 <template>
-  <div class="js-editor md-area-wrapper gl-rounded-lg !gl-px-0">
+  <div class="md-area-wrapper gl-rounded-lg !gl-px-0">
     <local-storage-sync
       v-if="!isDefaultEditorEnabled"
       :value="editingMode"
@@ -387,14 +355,12 @@ export default {
     >
       {{ alert.message }}
     </gl-alert>
-    <!-- <markdown-composer v-if="!isContentEditorActive && canUseComposer"  /> -->
     <markdown-field
       v-if="!isContentEditorActive"
       ref="markdownField"
       v-bind="$attrs"
       data-testid="markdown-field"
       :markdown-preview-path="renderMarkdownPath"
-      :new-comment-template-paths="newCommentTemplatePaths"
       :can-attach-file="!disableAttachments"
       :can-suggest="codeSuggestionsConfig.canSuggest"
       :line="codeSuggestionsConfig.line"
@@ -409,33 +375,25 @@ export default {
       :show-content-editor-switcher="enableContentEditor"
       :drawio-enabled="drawioEnabled"
       :restricted-tool-bar-items="markdownFieldRestrictedToolBarItems"
+      :remove-border="true"
       @enableContentEditor="onEditingModeChange('contentEditor')"
       @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
     >
       <template #header-buttons><slot name="header-buttons"></slot></template>
       <template #toolbar><slot name="toolbar"></slot></template>
       <template #textarea>
-        <component
-          :is="composerComponent"
-          v-outside="onClickOutside"
-          :markdown="canUseComposer ? markdown : null"
-        >
-          <textarea
-            v-bind="formFieldProps"
-            ref="textarea"
-            :value="markdown"
-            class="note-textarea js-gfm-input markdown-area"
-            :class="[{ 'gl-relative gl-z-3': canUseComposer }, formFieldProps.class || '']"
-            dir="auto"
-            :data-can-suggest="codeSuggestionsConfig.canSuggest"
-            :data-noteable-type="noteableType"
-            :data-supports-quick-actions="supportsQuickActions"
-            :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
-            :disabled="disabled"
-            @input="updateMarkdownFromMarkdownField"
-            @keydown="$emit('keydown', $event)"
-          ></textarea>
-        </component>
+        <textarea
+          v-bind="formFieldProps"
+          ref="textarea"
+          :value="markdown"
+          class="note-textarea js-gfm-input markdown-area"
+          dir="auto"
+          :data-supports-quick-actions="supportsQuickActions"
+          :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
+          :disabled="disabled"
+          @input="updateMarkdownFromMarkdownField"
+          @keydown="$emit('keydown', $event)"
+        ></textarea>
       </template>
     </markdown-field>
     <div v-else>
@@ -443,7 +401,6 @@ export default {
         ref="contentEditor"
         :render-markdown="renderMarkdown"
         :markdown-docs-path="markdownDocsPath"
-        :new-comment-template-paths="newCommentTemplatePaths"
         :uploads-path="uploadsPath"
         :markdown="markdown"
         :supports-quick-actions="supportsQuickActions"

@@ -1,7 +1,7 @@
 <script>
 import { GlAvatar, GlBadge, GlButton, GlTab, GlTabs, GlSprintf, GlIcon, GlLink } from '@gitlab/ui';
 import VueRouter from 'vue-router';
-import { __, n__, s__, sprintf } from '~/locale';
+import { n__, s__, sprintf } from '~/locale';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import { MODEL_ENTITIES } from '~/ml/model_registry/constants';
 import ModelVersionList from '~/ml/model_registry/components/model_version_list.vue';
@@ -17,7 +17,6 @@ import CandidateList from '~/ml/model_registry/components/candidate_list.vue';
 import DeleteModelDisclosureDropdownItem from '../components/delete_model_disclosure_dropdown_item.vue';
 import LoadOrErrorOrShow from '../components/load_or_error_or_show.vue';
 import DeleteModel from '../components/functional/delete_model.vue';
-import SidebarItem from '../components/model_sidebar_item.vue';
 
 const ROUTE_DETAILS = 'details';
 const ROUTE_VERSIONS = 'versions';
@@ -65,7 +64,6 @@ export default {
     GlSprintf,
     GlIcon,
     GlLink,
-    SidebarItem,
   },
   mixins: [timeagoMixin],
   router: new VueRouter({
@@ -188,9 +186,6 @@ export default {
     showModelLatestVersion() {
       return Boolean(this.model?.latestVersion);
     },
-    showDefaultExperiment() {
-      return this.model?.defaultExperimentPath;
-    },
   },
   methods: {
     goTo(name) {
@@ -224,9 +219,6 @@ export default {
     versionCountTitle: s__('MlModelRegistry|Total versions'),
     latestVersionTitle: s__('MlModelRegistry|Latest version'),
     authorTitle: s__('MlModelRegistry|Publisher'),
-    noneText: __('None'),
-    experimentTitle: s__('MlModelRegistry|Experiment'),
-    defaultExperimentPath: s__('MlModelRegistry|Default experiment'),
   },
   modelVersionEntity: MODEL_ENTITIES.modelVersion,
   ROUTE_DETAILS,
@@ -292,7 +284,7 @@ export default {
         <div class="gl-grid gl-gap-3 md:gl-grid-cols-4">
           <div class="gl-pr-8 md:gl-col-span-3">
             <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
-              <gl-tabs :value="tabIndex">
+              <gl-tabs class="gl-mt-4" :value="tabIndex">
                 <gl-tab
                   :title="$options.i18n.tabModelCardTitle"
                   @click="goTo($options.ROUTE_DETAILS)"
@@ -307,7 +299,7 @@ export default {
                 </gl-tab>
                 <gl-tab @click="goTo($options.ROUTE_CANDIDATES)">
                   <template #title>
-                    {{ s__('MlModelRegistry|Runs') }}
+                    {{ s__('MlModelRegistry|Version candidates') }}
                     <gl-badge class="gl-tab-counter-badge">{{ candidateCount }}</gl-badge>
                   </template>
                 </gl-tab>
@@ -317,11 +309,11 @@ export default {
             </load-or-error-or-show>
           </div>
 
-          <div class="gl-flex gl-flex-col gl-gap-5 md:gl-col-span-1">
-            <sidebar-item :title="$options.i18n.authorTitle" class="gl-border-t-0">
-              <div class="gl-mt-2" data-testid="sidebar-author">
+          <div class="gl-pt-6 md:gl-col-span-1">
+            <div>
+              <div class="gl-text-lg gl-font-bold">{{ $options.i18n.authorTitle }}</div>
+              <div v-if="showModelAuthor" class="gl-pt-2 gl-text-subtle">
                 <gl-link
-                  v-if="showModelAuthor"
                   data-testid="sidebar-author-link"
                   class="js-user-link gl-font-bold !gl-text-subtle"
                   :href="model.author.webUrl"
@@ -329,46 +321,27 @@ export default {
                   <gl-avatar :label="model.author.name" :src="model.author.avatarUrl" :size="24" />
                   {{ model.author.name }}
                 </gl-link>
-                <span v-else>{{ $options.i18n.noneText }}</span>
               </div>
-            </sidebar-item>
-
-            <sidebar-item
-              v-if="showDefaultExperiment"
-              :title="$options.i18n.experimentTitle"
-              data-testid="sidebar-experiment"
-            >
-              <div data-testid="sidebar-experiment-label">
+            </div>
+            <div v-if="showModelLatestVersion" class="gl-mt-5" data-testid="latest-version-label">
+              <div class="gl-text-lg gl-font-bold">{{ $options.i18n.latestVersionTitle }}</div>
+              <div class="gl-pt-2 gl-text-subtle">
                 <gl-link
-                  data-testid="sidebar-latest-experiment-link"
-                  :href="model.defaultExperimentPath"
-                >
-                  {{ $options.i18n.defaultExperimentPath }}
-                </gl-link>
-              </div>
-            </sidebar-item>
-
-            <sidebar-item :title="$options.i18n.latestVersionTitle">
-              <div data-testid="sidebar-latest-version">
-                <gl-link
-                  v-if="showModelLatestVersion"
                   data-testid="sidebar-latest-version-link"
                   :href="model.latestVersion._links.showPath"
                 >
                   {{ model.latestVersion.version }}
                 </gl-link>
-                <span v-else>{{ $options.i18n.noneText }}</span>
               </div>
-            </sidebar-item>
-
-            <sidebar-item :title="$options.i18n.versionCountTitle">
-              <div data-testid="sidebar-version-count">
-                <span v-if="versionCount">
+            </div>
+            <div class="gl-mt-5">
+              <div class="gl-text-lg gl-font-bold">{{ $options.i18n.versionCountTitle }}</div>
+              <div v-if="showCreatedDetail" class="gl-pt-2 gl-text-subtle">
+                <span data-testid="sidebar-version-count">
                   {{ versionCount }}
                 </span>
-                <span v-else>{{ $options.i18n.noneText }}</span>
               </div>
-            </sidebar-item>
+            </div>
           </div>
         </div>
       </div>

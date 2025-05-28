@@ -1,11 +1,12 @@
-import { GlCollapsibleListbox, GlIcon, GlAvatar } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlListboxItem, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import FilterDropdown from '~/search/sidebar/components/shared/filter_dropdown.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+
 import { mockSourceBranches } from 'jest/search/mock_data';
 
-describe('FilterDropdown', () => {
+describe('BranchDropdown', () => {
   let wrapper;
 
   const defaultProps = {
@@ -14,8 +15,9 @@ describe('FilterDropdown', () => {
     selectedItem: 'Master Item',
     headerText: 'Filter header',
     searchText: 'Search filter items',
+    selectedBranch: 'Master Item',
+    icon: 'work',
     isLoading: false,
-    hasApiSearch: false,
   };
 
   const createComponent = (props = {}) => {
@@ -27,95 +29,103 @@ describe('FilterDropdown', () => {
       stubs: {
         GlCollapsibleListbox,
         GlIcon,
-        GlAvatar,
       },
     });
   };
 
   const findGlCollapsibleListbox = () => wrapper.findComponent(GlCollapsibleListbox);
+  const findGlListboxItems = () => wrapper.findAllComponents(GlListboxItem);
   const findErrorMessage = () => wrapper.findByTestId('branch-dropdown-error');
 
-  beforeEach(() => {
-    createComponent();
-  });
+  describe('when nothing is selected', () => {
+    beforeEach(() => {
+      createComponent();
+    });
 
-  it('renders the GlCollapsibleListbox component with correct props', () => {
-    const props = findGlCollapsibleListbox().props();
+    it('renders the GlCollapsibleListbox component with correct props', () => {
+      const toggleClass = [
+        {
+          '!gl-shadow-inner-1-red-500': false,
+          'gl-font-monospace': true,
+        },
+        'gl-mb-0',
+      ];
 
-    expect(props.selected).toBe('Master Item');
-    expect(props.headerText).toBe('Filter header');
-    expect(props.items).toMatchObject(mockSourceBranches);
-    expect(props.noResultsText).toBe('No results found');
-    expect(props.searching).toBe(false);
-    expect(props.searchPlaceholder).toBe('Search filter items');
-    expect(props.toggleClass).toBe('gl-mb-0');
-    expect(props.toggleText).toBe('Search filter items');
-    expect(props.loading).toBe(false);
-    expect(props.resetButtonLabel).toBe('Reset');
-  });
+      // This is a workaround for "Property or method `nodeType` is not defined"
+      // https://docs.gitlab.com/ee/development/fe_guide/troubleshooting.html#property-or-method-nodetype-is-not-defined-but-youre-not-using-nodetype-anywhere
+      // usual workourounds didn't work so I had to do following:
 
-  it('renders error message when error prop is passed', async () => {
-    createComponent({ error: 'Error 1' });
-    await waitForPromises();
+      const props = findGlCollapsibleListbox().props();
 
-    expect(findErrorMessage().exists()).toBe(true);
-    expect(findErrorMessage().text()).toBe('Error 1');
-  });
+      expect(props.selected).toBe('Master Item');
+      expect(props.headerText).toBe('Filter header');
+      expect(props.items).toMatchObject(mockSourceBranches);
+      expect(props.noResultsText).toBe('No results found');
+      expect(props.searching).toBe(false);
+      expect(props.searchPlaceholder).toBe('Search filter items');
+      expect(props.toggleClass).toMatchObject(toggleClass);
+      expect(props.toggleText).toBe('Search filter items');
+      expect(props.icon).toBe('work');
+      expect(props.loading).toBe(false);
+      expect(props.resetButtonLabel).toBe('Reset');
+    });
 
-  it('renders error message reactively', async () => {
-    expect(findErrorMessage().exists()).toBe(false);
+    it('renders error message when error prop is passed', async () => {
+      createComponent({ error: 'Error 1' });
 
-    wrapper.setProps({ error: 'Error 1' });
-    await waitForPromises();
+      await waitForPromises();
+      expect(findErrorMessage().exists()).toBe(true);
+      expect(findErrorMessage().text()).toBe('Error 1');
+    });
 
-    expect(findErrorMessage().exists()).toBe(true);
-    expect(findErrorMessage().text()).toBe('Error 1');
-  });
+    it('renders error message reactivly', async () => {
+      createComponent();
 
-  it('filters items using local fuzzy search', async () => {
-    findGlCollapsibleListbox().vm.$emit('search', 'fea');
+      await waitForPromises();
+      expect(findErrorMessage().exists()).toBe(false);
 
-    jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
-    await waitForPromises();
+      wrapper.setProps({ error: 'Error 1' });
+      await waitForPromises();
+      expect(findErrorMessage().exists()).toBe(true);
+      expect(findErrorMessage().text()).toBe('Error 1');
+    });
 
-    expect(findGlCollapsibleListbox().props('items')).toHaveLength(1);
-  });
+    it('search filters items', async () => {
+      findGlCollapsibleListbox().vm.$emit('search', 'fea');
+      jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
+      await waitForPromises();
+      expect(findGlListboxItems()).toHaveLength(1);
+    });
 
-  it('emits search event for API search', () => {
-    createComponent({ hasApiSearch: true });
+    it('emits hide', () => {
+      findGlCollapsibleListbox().vm.$emit('hidden');
 
-    findGlCollapsibleListbox().vm.$emit('search', 'api query');
+      expect(wrapper.emitted('hide')).toStrictEqual([[]]);
+    });
 
-    expect(wrapper.emitted('search')).toEqual([['api query']]);
-  });
+    it('emits selected', () => {
+      findGlCollapsibleListbox().vm.$emit('select', 'main');
 
-  it('emits hide event', () => {
-    findGlCollapsibleListbox().vm.$emit('hidden');
+      expect(wrapper.emitted('selected')).toStrictEqual([['main']]);
+    });
 
-    expect(wrapper.emitted('hide')).toEqual([[]]);
-  });
+    it('emits reset', () => {
+      findGlCollapsibleListbox().vm.$emit('reset');
 
-  it('emits selected event', () => {
-    findGlCollapsibleListbox().vm.$emit('select', 'main');
+      expect(wrapper.emitted('reset')).toStrictEqual([[]]);
+    });
 
-    expect(wrapper.emitted('selected')).toEqual([['main']]);
-  });
+    it('emits hide and selected if there are no results but query contains strings', async () => {
+      findGlCollapsibleListbox().vm.$emit('search', 'ttteeeeessssssttttt');
+      jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
+      await waitForPromises();
 
-  it('emits reset event', () => {
-    findGlCollapsibleListbox().vm.$emit('reset');
+      expect(findGlListboxItems()).toHaveLength(0);
 
-    expect(wrapper.emitted('reset')).toEqual([[]]);
-  });
+      findGlCollapsibleListbox().vm.$emit('hidden');
 
-  it('emits selected with query text if no local results on hide', async () => {
-    findGlCollapsibleListbox().vm.$emit('search', 'noresultquery');
-
-    jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
-    await waitForPromises();
-
-    wrapper.findComponent(GlCollapsibleListbox).vm.$emit('hidden');
-
-    expect(wrapper.emitted('selected')).toEqual([['noresultquery']]);
-    expect(wrapper.emitted('hide')).toEqual([[]]);
+      expect(wrapper.emitted('hide')).toStrictEqual([[]]);
+      expect(wrapper.emitted('selected')).toStrictEqual([['ttteeeeessssssttttt']]);
+    });
   });
 });

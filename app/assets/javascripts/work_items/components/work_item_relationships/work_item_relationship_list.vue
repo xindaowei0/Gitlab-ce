@@ -3,17 +3,16 @@ import DraggableList from 'vuedraggable';
 
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
-import { visitUrl } from '~/lib/utils/url_utility';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 
-import WorkItemLinkChildContents from 'ee_else_ce/work_items/components/shared/work_item_link_child_contents.vue';
+import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
 import addLinkedItemsMutation from '../../graphql/add_linked_items.mutation.graphql';
 
-import { RELATIONSHIP_TYPE_ENUM, WORK_ITEM_TYPE_NAME_INCIDENT } from '../../constants';
+import { RELATIONSHIP_TYPE_ENUM } from '../../constants';
 
 export default {
   RELATIONSHIP_TYPE_ENUM,
@@ -22,6 +21,10 @@ export default {
   },
   props: {
     parentWorkItemId: {
+      type: String,
+      required: true,
+    },
+    parentWorkItemIid: {
       type: String,
       required: true,
     },
@@ -51,16 +54,6 @@ export default {
     workItemFullPath: {
       type: String,
       required: true,
-    },
-    activeChildItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -188,14 +181,6 @@ export default {
         Sentry.captureException(error);
       }
     },
-    handleLinkedItemClick(event, linkedItem) {
-      // if the linkedItem is incident, redirect to the incident page
-      if (linkedItem?.workItem?.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT) {
-        visitUrl(linkedItem.workItem.webUrl);
-      } else {
-        this.$emit('showModal', { event, child: linkedItem.workItem });
-      }
-    },
   },
 };
 </script>
@@ -225,7 +210,7 @@ export default {
         v-for="linkedItem in linkedItems"
         :key="linkedItem.workItem.id"
         data-testid="link-child-contents-container"
-        class="linked-item !gl-mx-0 !gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid !gl-px-0 !gl-py-2 last:!gl-border-b-0"
+        class="linked-item !gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid !gl-px-0 !gl-py-2 last:!gl-border-b-0"
         :data-work-item-id="linkedItem.workItem.id"
       >
         <work-item-link-child-contents
@@ -233,12 +218,7 @@ export default {
           :can-update="canUpdate"
           :show-labels="showLabels"
           :work-item-full-path="workItemFullPath"
-          :class="{
-            'gl-border-default gl-bg-blue-50 hover:gl-bg-blue-50':
-              activeChildItemId === linkedItem.workItem.id,
-          }"
-          :contextual-view-enabled="contextualViewEnabled"
-          @click="handleLinkedItemClick($event, linkedItem)"
+          @click="$emit('showModal', { event: $event, child: linkedItem.workItem })"
           @removeChild="$emit('removeLinkedItem', linkedItem.workItem)"
         />
       </li>

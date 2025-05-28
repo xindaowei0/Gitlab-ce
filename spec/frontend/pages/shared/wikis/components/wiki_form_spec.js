@@ -8,8 +8,8 @@ import {
   GlFormCheckbox,
 } from '@gitlab/ui';
 import { mount, shallowMount } from '@vue/test-utils';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import axios from '~/lib/utils/axios_utils';
 import { mockTracking } from 'helpers/tracking_helper';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import WikiForm from '~/pages/shared/wikis/components/wiki_form.vue';
@@ -57,7 +57,7 @@ describe('WikiForm', () => {
     persisted: false,
     uploadsPath: '/project/path/-/wikis/attachments',
     wikiPath: '/project/path/-/wikis',
-    helpPath: '/help/user/project/wiki/_index',
+    helpPath: '/help/user/project/wiki/index',
     markdownHelpPath: '/help/user/markdown',
     markdownPreviewPath: '/project/path/-/wikis/.md/preview-markdown',
     createPath: '/project/path/-/wikis/new',
@@ -92,6 +92,7 @@ describe('WikiForm', () => {
     mountFn = shallowMount,
     persisted = false,
     pageInfo,
+    glFeatures = { wikiSwitchBetweenContentEditorRawMarkdown: false },
     provide = {},
     templates = [],
   } = {}) {
@@ -101,12 +102,12 @@ describe('WikiForm', () => {
           isEditingPath: true,
           templates,
           formatOptions,
+          glFeatures,
           pageInfo: {
             ...(persisted ? pageInfoPersisted : pageInfoNew),
             ...pageInfo,
           },
           wikiUrl: '',
-          templatesUrl: '',
           pageHeading: '',
           csrfToken: '',
           pagePersisted: false,
@@ -241,10 +242,10 @@ describe('WikiForm', () => {
       expect(findTemplatesDropdown().exists()).toBe(true);
     });
 
-    it('shows templates dropdown even if no templates to show', () => {
+    it('does not show templates dropdown if no templates to show', () => {
       createWrapper({ mountFn: mount });
 
-      expect(findTemplatesDropdown().exists()).toBe(true);
+      expect(findTemplatesDropdown().exists()).toBe(false);
     });
 
     it.each`

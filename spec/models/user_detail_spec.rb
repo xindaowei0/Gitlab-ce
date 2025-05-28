@@ -6,13 +6,16 @@ RSpec.describe UserDetail, feature_category: :system_access do
   it { is_expected.to belong_to(:user) }
   it { is_expected.to belong_to(:bot_namespace).inverse_of(:bot_user_details) }
 
+  specify do
+    values = [:basics, :move_repository, :code_storage, :exploring, :ci, :other, :joining_team]
+    is_expected.to define_enum_for(:registration_objective).with_values(values).with_suffix
+  end
+
   describe 'validations' do
     context 'for onboarding_status json schema' do
       let(:step_url) { '_some_string_' }
       let(:email_opt_in) { true }
       let(:registration_type) { 'free' }
-      let(:registration_objective) { 0 }
-      let(:setup_for_company) { true }
       let(:glm_source) { 'glm_source' }
       let(:glm_content) { 'glm_content' }
       let(:joining_project) { true }
@@ -23,11 +26,9 @@ RSpec.describe UserDetail, feature_category: :system_access do
           email_opt_in: email_opt_in,
           initial_registration_type: registration_type,
           registration_type: registration_type,
-          registration_objective: registration_objective,
           glm_source: glm_source,
           glm_content: glm_content,
           joining_project: joining_project,
-          setup_for_company: setup_for_company,
           role: role
         }
       end
@@ -98,34 +99,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         end
       end
 
-      context 'for registration_objective' do
-        let(:onboarding_status) do
-          {
-            registration_objective: registration_objective
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'registration_objective' is invalid" do
-          let(:registration_objective) { [] }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'registration_objective' is invalid integer" do
-          let(:registration_objective) { 10 }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'registration_objective' is invalid string" do
-          let(:registration_objective) { 'long-string-not-listed' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
       context 'for glm_content' do
         let(:onboarding_status) do
           {
@@ -169,22 +142,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
         context "when 'joining_project' is invalid" do
           let(:joining_project) { 'true' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for setup_for_company' do
-        let(:onboarding_status) do
-          {
-            setup_for_company: setup_for_company
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'setup_for_company' is invalid" do
-          let(:setup_for_company) { 'true' }
 
           it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
         end
@@ -385,44 +342,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
       end
     end
 
-    describe '#orcid' do
-      context 'when orcid is set' do
-        let_it_be(:user_detail) { create(:user).user_detail }
-
-        it 'accepts a valid orcid username' do
-          user_detail.orcid = '1234-1234-1234-1234'
-
-          expect(user_detail).to be_valid
-        end
-
-        context 'when orcid id is wrong' do
-          it 'throws an error when orcid username format is too long' do
-            user_detail.orcid = '1234-1234-1234-1234-1234'
-
-            expect(user_detail).not_to be_valid
-            expect(user_detail.errors.full_messages)
-              .to match_array([_('Orcid must contain only a orcid ID.')])
-          end
-
-          it 'throws an error when orcid username format is too short' do
-            user_detail.orcid = '1234-1234'
-
-            expect(user_detail).not_to be_valid
-            expect(user_detail.errors.full_messages)
-              .to match_array([_('Orcid must contain only a orcid ID.')])
-          end
-
-          it 'throws an error when orcid username format is letters' do
-            user_detail.orcid = 'abcd-abcd-abcd-abcd'
-
-            expect(user_detail).not_to be_valid
-            expect(user_detail.errors.full_messages)
-              .to match_array([_('Orcid must contain only a orcid ID.')])
-          end
-        end
-      end
-    end
-
     describe '#location' do
       it { is_expected.to validate_length_of(:location).is_at_most(500) }
     end
@@ -461,7 +380,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         linkedin: 'linkedin',
         location: 'location',
         bluesky: 'did:plc:ewvi7nxzyoun6zhxrhs64oiz',
-        orcid: '1234-1234-1234-1234',
         mastodon: '@robin@example.com',
         organization: 'organization',
         skype: 'skype',
@@ -486,7 +404,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
     it_behaves_like 'prevents `nil` value', :linkedin
     it_behaves_like 'prevents `nil` value', :location
     it_behaves_like 'prevents `nil` value', :bluesky
-    it_behaves_like 'prevents `nil` value', :orcid
     it_behaves_like 'prevents `nil` value', :mastodon
     it_behaves_like 'prevents `nil` value', :organization
     it_behaves_like 'prevents `nil` value', :skype

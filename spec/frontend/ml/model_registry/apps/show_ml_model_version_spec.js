@@ -14,7 +14,6 @@ import ModelVersionActionsDropdown from '~/ml/model_registry/components/model_ve
 import deleteModelVersionMutation from '~/ml/model_registry/graphql/mutations/delete_model_version.mutation.graphql';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import LoadOrErrorOrShow from '~/ml/model_registry/components/load_or_error_or_show.vue';
-import SidebarItem from '~/ml/model_registry/components/model_sidebar_item.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import getModelVersionQuery from '~/ml/model_registry/graphql/queries/get_model_version.query.graphql';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -62,11 +61,9 @@ jest.mock('~/lib/utils/url_utility', () => ({
   visitUrlWithAlerts: jest.fn(),
 }));
 
+let wrapper;
+let apolloProvider;
 describe('ml/model_registry/apps/show_model_version.vue', () => {
-  let wrapper;
-  let apolloProvider;
-  const successfulDeleteResolver = jest.fn().mockResolvedValue(deleteModelVersionResponses.success);
-
   Vue.use(VueApollo);
   Vue.use(VueRouter);
 
@@ -80,7 +77,7 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
 
   const createWrapper = ({
     resolver = jest.fn().mockResolvedValue(modelVersionQueryWithAuthor),
-    deleteResolver = successfulDeleteResolver,
+    deleteResolver = jest.fn().mockResolvedValue(deleteModelVersionResponses.success),
     canWriteModelRegistry = true,
     mountFn = shallowMountExtended,
   } = {}) => {
@@ -112,7 +109,6 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
         GlSprintf,
         GlLink,
         TimeAgoTooltip,
-        SidebarItem,
       },
     });
 
@@ -133,14 +129,11 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
   const findPerformanceTab = () => wrapper.findAllComponents(GlTab).at(2);
   const findModelVersionPerformance = () => wrapper.findComponent(ModelVersionPerformance);
   const findModelVersionArtifacts = () => wrapper.findComponent(ModelVersionArtifacts);
-  const findMlflowRunId = () => wrapper.findByTestId('mlflow-id');
-  const findCopyMlflowIdButton = () => wrapper.findByTestId('mlflow-id-button');
-  const findCandidateLink = () => wrapper.findByTestId('mlflow-id-link');
 
   it('renders the title', () => {
     createWrapper();
 
-    expect(findTitleArea().props('title')).toBe('blah / version 1.2.3');
+    expect(findTitleArea().props('title')).toBe('blah / 1.2.3');
   });
 
   describe('Model version edit button', () => {
@@ -183,36 +176,6 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
         createWrapper({ resolver: jest.fn().mockRejectedValue(new Error('Failure!')) });
         await waitForPromises();
         expect(findSidebarAuthorLink().exists()).toBe(false);
-        expect(wrapper.findByTestId('sidebar-author').text()).toBe('None');
-      });
-    });
-
-    describe('mlflow run ID', () => {
-      beforeEach(async () => {
-        const resolver = jest.fn().mockResolvedValue(modelVersionQueryWithAuthor);
-        createWrapper({ resolver });
-        await waitForPromises();
-      });
-
-      it('shows the copy mlflow id button', () => {
-        expect(findCopyMlflowIdButton().exists()).toBe(true);
-        expect(findCopyMlflowIdButton().props('icon')).toBe('copy-to-clipboard');
-      });
-
-      it('shows the mlflow label string', () => {
-        expect(findMlflowRunId().props('title')).toBe('MLflow run ID');
-      });
-
-      it('shows the mlflow id', () => {
-        expect(findMlflowRunId().text()).toContain(
-          modelVersionWithCandidateAndAuthor.candidate.eid,
-        );
-      });
-
-      it('links to candidate', () => {
-        expect(findCandidateLink().attributes('href')).toBe(
-          modelVersionWithCandidateAndAuthor.candidate._links.showPath,
-        );
       });
     });
   });
@@ -326,7 +289,7 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
     await waitForPromises();
 
     expect(findLoadOrErrorOrShow().props('errorMessage')).toBe(
-      'Failed to load model version with error: Failure!',
+      'Failed to load model versions with error: Failure!',
     );
     expect(Sentry.captureException).toHaveBeenCalled();
   });
@@ -334,13 +297,20 @@ describe('ml/model_registry/apps/show_model_version.vue', () => {
   it('Makes a delete mutation upon receiving delete-model-version event', async () => {
     createWrapper();
 
+    jest.spyOn(apolloProvider.defaultClient, 'mutate');
+
     findModelVersionActionsDropdown().vm.$emit('delete-model-version');
 
     await waitForPromises();
 
-    expect(successfulDeleteResolver).toHaveBeenCalledWith({
-      id: 'gid://gitlab/Ml::ModelVersion/2',
-    });
+    expect(apolloProvider.defaultClient.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mutation: deleteModelVersionMutation,
+        variables: {
+          id: 'gid://gitlab/Ml::ModelVersion/2',
+        },
+      }),
+    );
   });
 
   it('Visits the model versions page upon successful delete mutation', async () => {

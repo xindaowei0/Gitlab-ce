@@ -13,10 +13,10 @@ import {
   FORM_FIELD_AVATAR,
   FORM_FIELD_DESCRIPTION,
 } from '~/organizations/shared/constants';
-import FormErrorsAlert from '~/organizations/shared/components/errors_alert.vue';
 import organizationUpdateMutation from '~/organizations/settings/general/graphql/mutations/organization_update.mutation.graphql';
 import { createAlert } from '~/alert';
 import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
+import FormErrorsAlert from '~/vue_shared/components/form/errors_alert.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
@@ -41,29 +41,20 @@ describe('OrganizationSettings', () => {
     },
   };
 
-  const defaultPropsData = {
-    id: 'organization-settings',
-    expanded: false,
-  };
-
   const file = new File(['foo'], 'foo.jpg', {
     type: 'text/plain',
   });
 
   const successfulResponseHandler = jest.fn().mockResolvedValue(organizationUpdateResponse);
 
-  const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
-
   const createComponent = ({
     handlers = [[organizationUpdateMutation, successfulResponseHandler]],
     provide = {},
-    propsData = {},
   } = {}) => {
     mockApollo = createMockApollo(handlers);
 
     wrapper = shallowMountExtended(OrganizationSettings, {
       provide: { ...defaultProvide, ...provide },
-      propsData: { ...defaultPropsData, ...propsData },
       apolloProvider: mockApollo,
     });
   };
@@ -88,11 +79,8 @@ describe('OrganizationSettings', () => {
     mockApollo = null;
   });
 
-  it('renders settings block with correct props', () => {
-    expect(findSettingsBlock().props()).toEqual({
-      title: 'Organization settings',
-      ...defaultPropsData,
-    });
+  it('renders settings block', () => {
+    expect(wrapper.findComponent(SettingsBlock).exists()).toBe(true);
   });
 
   it('renders form with correct props', () => {
@@ -102,16 +90,6 @@ describe('OrganizationSettings', () => {
       loading: false,
       initialFormValues: defaultProvide.organization,
       fieldsToRender: [FORM_FIELD_NAME, FORM_FIELD_ID, FORM_FIELD_DESCRIPTION, FORM_FIELD_AVATAR],
-    });
-  });
-
-  describe('when SettingsBlock component emits `toggle-expand` event', () => {
-    beforeEach(() => {
-      findSettingsBlock().vm.$emit('toggle-expand', true);
-    });
-
-    it('emits `toggle-expand` event', () => {
-      expect(wrapper.emitted('toggle-expand')).toEqual([[true]]);
     });
   });
 

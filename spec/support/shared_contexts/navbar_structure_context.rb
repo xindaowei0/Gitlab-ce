@@ -26,7 +26,7 @@ RSpec.shared_context 'project navbar structure' do
       {
         nav_item: _('Plan'),
         nav_sub_items: [
-          s_('WorkItem|Work items'),
+          _('Issues'),
           _('Issue boards'),
           _('Milestones'),
           _('Wiki')
@@ -140,6 +140,7 @@ RSpec.shared_context 'group navbar structure' do
         _('Integrations'),
         _('Webhooks'),
         _('Access tokens'),
+        _('Projects'),
         _('Repository'),
         _('CI/CD'),
         _('Applications'),
@@ -165,7 +166,7 @@ RSpec.shared_context 'group navbar structure' do
   end
 
   let(:plan_nav_items) do
-    [s_("WorkItem|Work items"), _("Issue board"), _("Milestones"), (_('Iterations') if Gitlab.ee?)]
+    [_("Issues"), _("Issue board"), _("Milestones"), (_('Iterations') if Gitlab.ee?)]
   end
 
   let(:customer_relations_nav_item) do
@@ -246,10 +247,6 @@ RSpec.shared_context 'dashboard navbar structure' do
       },
       {
         nav_item: _("Activity"),
-        nav_sub_items: []
-      },
-      {
-        nav_item: _("Import history"),
         nav_sub_items: []
       }
     ]

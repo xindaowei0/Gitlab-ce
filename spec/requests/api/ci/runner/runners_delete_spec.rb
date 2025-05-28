@@ -8,13 +8,18 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   include WorkhorseHelpers
 
   before do
-    stub_application_setting(ci_job_live_trace_enabled: true)
+    stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
     allow_next_instance_of(::Ci::Runner) { |runner| allow(runner).to receive(:cache_attributes) }
   end
 
   describe '/api/v4/runners' do
     let(:params) { nil }
+    let(:registration_token) { 'abcdefg123456' }
+
+    before do
+      stub_application_setting(runners_registration_token: registration_token)
+    end
 
     subject(:perform_request) { delete api('/runners'), params: params }
 

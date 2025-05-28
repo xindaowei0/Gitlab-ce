@@ -2,47 +2,20 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: ClickHouse integration guidelines
 ---
 
-{{< details >}}
+# ClickHouse integration guidelines
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta on GitLab Self-Managed
+DETAILS:
+**Status:** Experiment
 
-{{< /details >}}
+This feature is an [experiment](../policy/development_stages_support.md).
 
-{{< alert type="note" >}}
+Instructions about how to set up integration between GitLab and ClickHouse database.
 
-For more information on plans for ClickHouse support for GitLab Self-Managed, see [this epic](https://gitlab.com/groups/gitlab-com/gl-infra/data-access/dbo/-/epics/29).
+## Setup
 
-{{< /alert >}}
-
-[ClickHouse](https://clickhouse.com) is an open-source column-oriented database management system. It can efficiently filter, aggregate, and query across large data sets.
-
-ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for advanced analytical features such as [AI impact analytics](../user/analytics/ai_impact_analytics.md) and [CI Analytics](../ci/runners/runner_fleet_dashboard.md#enable-more-ci-analytics-features-with-clickhouse).
-
-You can connect ClickHouse to GitLab either:
-
-- Recommended. With [ClickHouse Cloud](https://clickhouse.com/cloud).
-- By [bringing your own ClickHouse](https://clickhouse.com/docs/en/install). For more information, see [ClickHouse recommendations for GitLab Self-Managed](https://clickhouse.com/docs/en/install#recommendations-for-self-managed-clickhouse).
-
-## Supported ClickHouse versions
-
-| First GitLab version | ClickHouse versions |
-|-|-|
-|18.1.0 | 23.x, 24.x, 25.x |
-
-{{< alert type="note" >}}
-
-[ClickHouse Cloud](https://clickhouse.com/cloud) is supported. Compatibility is generally ensured with the latest major GitLab release and newer versions.
-
-{{< /alert >}}
-
-## Set up ClickHouse
-
-To set up ClickHouse with GitLab:
+To set up ClickHouse as the GitLab data storage:
 
 1. [Run ClickHouse Cluster and configure database](#run-and-configure-clickhouse).
 1. [Configure GitLab connection to ClickHouse](#configure-the-gitlab-connection-to-clickhouse).
@@ -50,11 +23,18 @@ To set up ClickHouse with GitLab:
 
 ### Run and configure ClickHouse
 
+The most straightforward way to run ClickHouse is with [ClickHouse Cloud](https://clickhouse.cloud/).
+You can also [run ClickHouse on your own server](https://clickhouse.com/docs/en/install). Refer to the ClickHouse
+documentation regarding [recommendations for self-managed instances](https://clickhouse.com/docs/en/install#recommendations-for-self-managed-clickhouse).
+
 When you run ClickHouse on a hosted server, various data points might impact the resource consumption, like the number
 of builds that run on your instance each month, the selected hardware, the data center choice to host ClickHouse, and more.
 Regardless, the cost should not be significant.
 
-To create the necessary user and database objects:
+NOTE:
+ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for analytics purposes.
+
+To create necessary user and database objects:
 
 1. Generate a secure password and save it.
 1. Sign in to the ClickHouse SQL console.
@@ -71,9 +51,9 @@ To create the necessary user and database objects:
 
 ### Configure the GitLab connection to ClickHouse
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package" >}}
+:::TabTitle Linux package
 
 To provide GitLab with ClickHouse credentials:
 
@@ -92,9 +72,7 @@ To provide GitLab with ClickHouse credentials:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Save the ClickHouse password as a Kubernetes Secret:
 
@@ -129,9 +107,7 @@ To provide GitLab with ClickHouse credentials:
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To verify that your connection is set up successfully:
 

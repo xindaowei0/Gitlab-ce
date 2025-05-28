@@ -1,23 +1,22 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Bundle URIs
 ---
 
-{{< details >}}
+# Bundle URIs
 
-Tier: Free, Premium, Ultimate
+DETAILS:
+**Status:** Experiment
 
-Offering: GitLab Self-Managed
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8939) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `gitaly_bundle_uri`. Disabled by default.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8939) in GitLab 17.0 [with a flag](../feature_flags.md) named `gitaly_bundle_uri`. Disabled by default.
-
-{{< /history >}}
+FLAG:
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can [enable the feature flag](../feature_flags.md)
+named `gitaly_bundle_uri`.
+On GitLab.com and GitLab Dedicated, this feature is not available. This feature
+is not ready for production use.
 
 Gitaly supports Git [bundle URIs](https://git-scm.com/docs/bundle-uri). Bundle
 URIs are locations where Git can download one or more bundles to bootstrap the
@@ -35,69 +34,11 @@ Using Bundle URIs can:
 
 ## Prerequisites
 
-The prerequisites for using bundle URI depend on whether cloning in a CI/CD job or locally in a terminal.
-
-### Cloning in CI/CD jobs
-
-To prepare to use bundle URI in CI/CD jobs:
-
-1. Select a [GitLab Runner helper image](https://gitlab.com/gitlab-org/gitlab-runner/container_registry/1472754) used
-   by GitLab Runner to a version that runs:
-
-   - Git version 2.49.0 or later.
-   - GitLab Runner helper version 18.0 or later.
-
-   This step is required because bundle URI is a mechanism that aims to reduce the load on the Git
-   server during a `git clone`. Therefore, when a CI/CD pipeline runs, the `git` client that initiates the `git clone` command is the GitLab Runner. The `git` process runs inside the
-   helper image.
-
-   Make sure to select an image that corresponds to the operating system distribution and the architecture you use for your GitLab
-   runners.
-
-   You can verify that the image satisfies the requirements by running these commands:
-
-   ```shell
-   docker run -it <image:tag>
-   $ git version
-   $ gitlab-runner-helper -v
-   ```
-
-   We rely on the operating system distribution's package manager to manage the Git version in the
-   `gitlab-runner-helper` image. Therefore, some of the latest available images might still not run Git 2.49.
-
-   If you do not find an image that meets the requirements, use the `gitlab-runner-helper` as a base image for your own
-   custom-built image. You can host on your custom-build image by using
-   [GitLab container registry](../../user/packages/container_registry/_index.md).
-
-1. Configure your GitLab Runner instances to use the select image by updating your `config.toml` file:
-
-   ```toml
-   [[runners]]
-     (...)
-     executor = "docker"
-     [runners.docker]
-       (...)
-       helper_image = "image:tag" ## <-- put the image name and tag here
-   ```
-
-    For more details, see [information on the helper image](https://docs.gitlab.com/runner/configuration/advanced-configuration/#helper-image).
-
-1. Restart the runners for the new configuration to take effect.
-1. Enable the `FF_USE_GIT_NATIVE_CLONE` [GitLab Runner feature flag](https://docs.gitlab.com/runner/configuration/feature-flags/)
-   in your `.gitlab-ci.yml` file by setting it `true` :
-
-   ```yaml
-   variables:
-     FF_USE_GIT_NATIVE_CLONE: "true"
-   ```
-
-### Cloning locally in your terminal
-
-To prepare to use bundle URI for cloning locally in your terminal, enable `bundle-uri` in your local Git configuration:
-
-```shell
-git config --global transfer.bundleuri true
-```
+- The Git configuration [`transfer.bundleURI`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-transferbundleURI)
+  must be enabled on Git clients.
+- GitLab Runner 16.6 or later.
+- In CI/CD pipeline configuration, the
+  [default Git strategy](../../ci/pipelines/settings.md#choose-the-default-git-strategy) set to `git clone`.
 
 ## Server configuration
 
@@ -107,7 +48,7 @@ storage services:
 - Google Cloud Storage
 - AWS S3 (or compatible)
 - Azure Blob Storage
-- Local file storage (not recommended)
+- Local file storage (**not recommended**)
 
 ### Configure Azure Blob storage
 
@@ -116,9 +57,9 @@ installation you have. For self-compiled installations, you must set the
 `AZURE_STORAGE_ACCOUNT` and `AZURE_STORAGE_KEY` environment variables outside of
 GitLab.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `bundle_uri.go_cloud_url`:
 
@@ -134,9 +75,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -145,9 +84,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "azblob://<bucket>"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure Google Cloud storage
 
@@ -164,9 +101,9 @@ For more information, see
 
 The destination bucket is configured using the `go_cloud_url` option.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -181,9 +118,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -192,9 +127,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "gs://<bucket>"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure S3 storage
 
@@ -210,9 +143,9 @@ For more information, see
 
 The destination bucket and region are configured using the `go_cloud_url` option.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -228,9 +161,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -239,9 +170,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "s3://<bucket>?region=us-west-1"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Configure S3-compatible servers
 
@@ -255,9 +184,9 @@ The following parameters are supported:
 - `disabledSSL`: A value of `true` disables SSL.
 - `s3ForcePathStyle`: A value of `true` forces path-style addressing.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -273,9 +202,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -284,17 +211,12 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "s3://<bucket>?region=minio&endpoint=my.minio.local:8080&disableSSL=true&s3ForcePathStyle=true"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Generating bundles
 
-After Gitaly is configured, Gitaly can generate bundles either manually or automatically.
-
-### Manual generation
-
-This command generates the bundle and stores it on the configured storage service.
+After Gitaly is properly configured, Gitaly can generate bundles, which is a
+manual process. To generate a bundle for Bundle URI, run:
 
 ```shell
 sudo -u git -- /opt/gitlab/embedded/bin/gitaly bundle-uri \
@@ -303,34 +225,11 @@ sudo -u git -- /opt/gitlab/embedded/bin/gitaly bundle-uri \
                                                --repository=<relative-path>
 ```
 
+This command generates the bundle and stores it on the configured storage service.
 Gitaly does not automatically refresh the generated bundle. When you want to generate
 a more recent version of a bundle, you must run the command again.
 
 You can schedule this command with a tool like `cron(8)`.
-
-### Automatic generation
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16007) in GitLab 18.0 [with a flag](../feature_flags.md) named `gitaly_bundle_generation`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-Gitaly can generate bundles automatically by determining if it is handling frequent clones for the same repository.
-The current heuristic keeps track of the number of times a `git fetch` request is issued for each repository. If the
-number of requests reaches a certain threshold in a given interval, Gitaly automatically generates a bundle.
-
-Gitaly also keeps track of the last time it generated a bundle for a repository. When a new bundle should be regenerated,
-based on the `threshold` and `interval`, Gitaly looks at the last time a bundle was generated for the given repository.
-Gitaly only generates a new bundle if the existing bundle is older than `maxBundleAge` configuration, in which case the
-old bundle is overwritten. There can only be one bundle per repository in cloud storage.
 
 ## Bundle URI example
 

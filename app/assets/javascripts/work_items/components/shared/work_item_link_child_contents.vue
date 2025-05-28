@@ -13,7 +13,6 @@ import {
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
 import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
@@ -23,6 +22,7 @@ import {
   STATE_OPEN,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
+  LINKED_CATEGORIES_MAP,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '../../constants';
 import WorkItemRelationshipIcons from './work_item_relationship_icons.vue';
@@ -83,11 +83,6 @@ export default {
       required: false,
       default: true,
     },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     labels() {
@@ -146,36 +141,27 @@ export default {
     displayReference() {
       return getDisplayReference(this.workItemFullPath, this.childItem.reference);
     },
-    linkedItemsWidget() {
-      return findLinkedItemsWidget(this.childItem);
-    },
-    blockingCount() {
-      return this.linkedItemsWidget?.blockingCount || 0;
-    },
-    blockedByCount() {
-      return this.linkedItemsWidget?.blockedByCount || 0;
-    },
-    hasBlockingRelationships() {
-      return this.blockingCount > 0 || this.blockedByCount > 0;
+    filteredLinkedChildItems() {
+      const linkedChildWorkItems = findLinkedItemsWidget(this.childItem).linkedItems?.nodes || [];
+      return linkedChildWorkItems.filter((item) => {
+        return item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO;
+      });
     },
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues ||
-          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
+        this.glFeatures.workItemsViewPreference &&
+        gon.current_user_use_work_items_view
       );
-    },
-    childItemUniqueId() {
-      return `listItem-${this.childItemFullPath}/${getIdFromGraphQLId(this.childItem.id)}`;
     },
   },
   methods: {
     showScopedLabel(label) {
       return isScopedLabel(label) && this.allowsScopedLabels;
     },
-    handleItemClick(e) {
+    handleTitleClick(e) {
       const workItem = this.childItem;
-      if (e.metaKey || e.ctrlKey || e.shiftKey) {
+      if (e.metaKey || e.ctrlKey) {
         return;
       }
       const shouldDefaultNavigate =
@@ -186,8 +172,8 @@ export default {
           isGroup: this.isGroup,
           issueAsWorkItem: this.issueAsWorkItem,
         });
-      const hasListRoute = this.$router.getRoutes().some((route) => route.name === 'workItem');
-      if (shouldDefaultNavigate || !hasListRoute) {
+
+      if (shouldDefaultNavigate) {
         this.$emit('click', e);
       } else {
         e.preventDefault();
@@ -205,18 +191,10 @@ export default {
 
 <template>
   <div
-    data-testid="links-child"
     class="item-body work-item-link-child gl-relative gl-flex gl-min-w-0 gl-grow gl-gap-3 gl-hyphens-auto gl-break-words gl-rounded-base gl-p-3"
-    @click="handleItemClick"
+    data-testid="links-child"
   >
-    <a
-      v-if="contextualViewEnabled"
-      :href="childItemWebUrl"
-      class="!gl-absolute gl-left-0 gl-top-0 !gl-z-1 !gl-flex gl-h-full gl-w-full"
-      data-testid="issuable-card-link-overlay"
-      :aria-label="__('Work item')"
-    ></a>
-    <div ref="stateIcon" class="gl-z-2 gl-cursor-help">
+    <div ref="stateIcon" class="gl-cursor-help">
       <work-item-type-icon
         :icon-variant="childItemTypeIconVariant"
         :work-item-type="childItemType"
@@ -225,29 +203,24 @@ export default {
         {{ childItemType }}
       </gl-tooltip>
     </div>
-    <div
-      class="gl-flex gl-min-w-0 gl-grow gl-flex-col gl-flex-wrap"
-      :class="{
-        'issue-clickable': contextualViewEnabled,
-      }"
-    >
+    <div class="gl-flex gl-min-w-0 gl-grow gl-flex-col gl-flex-wrap">
       <div class="gl-mb-2 gl-min-w-0 gl-justify-between gl-gap-3 sm:gl-flex">
         <div class="item-title gl-mb-2 gl-min-w-0 sm:gl-mb-0">
           <span v-if="childItem.confidential">
             <gl-icon
               v-gl-tooltip.top
               name="eye-slash"
+              class="gl-text-orange-500"
               data-testid="confidential-icon"
               :aria-label="$options.i18n.confidential"
               :title="$options.i18n.confidential"
-              variant="warning"
             />
           </span>
           <gl-link
-            :id="childItemUniqueId"
             :href="childItemWebUrl"
             :class="{ '!gl-text-subtle': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"
+            @click.exact.stop="handleTitleClick"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"
           >
@@ -273,15 +246,13 @@ export default {
             </template>
           </gl-avatars-inline>
           <work-item-relationship-icons
-            v-if="isChildItemOpen && hasBlockingRelationships"
+            v-if="isChildItemOpen && filteredLinkedChildItems.length"
             :work-item-type="childItemType"
+            :linked-work-items="filteredLinkedChildItems"
             :work-item-full-path="childItemFullPath"
             :work-item-iid="childItemIid"
             :work-item-web-url="childItemWebUrl"
-            :blocking-count="blockingCount"
-            :blocked-by-count="blockedByCount"
           />
-          <slot name="child-contents"></slot>
           <span
             :id="`statusIcon-${childItem.id}`"
             class="gl-cursor-help"
@@ -298,6 +269,7 @@ export default {
       </div>
       <work-item-link-child-metadata
         :reference="displayReference"
+        :iid="childItem.iid"
         :is-child-item-open="isChildItemOpen"
         :metadata-widgets="metadataWidgets"
         :show-weight="showWeight"
@@ -321,7 +293,7 @@ export default {
     <div v-if="canUpdate">
       <gl-button
         v-gl-tooltip
-        class="gl-relative gl-z-2 -gl-mr-2 -gl-mt-1"
+        class="-gl-mr-2 -gl-mt-1"
         category="tertiary"
         size="small"
         icon="close"

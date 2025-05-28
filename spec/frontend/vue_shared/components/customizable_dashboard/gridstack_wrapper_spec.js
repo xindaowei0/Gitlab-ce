@@ -22,7 +22,21 @@ const mockGridSetStatic = jest.fn();
 const mockGridDestroy = jest.fn();
 const mockGridLoad = jest.fn();
 
-jest.mock('gridstack');
+jest.mock('gridstack', () => {
+  const actualModule = jest.requireActual('gridstack');
+
+  return {
+    GridStack: {
+      init: jest.fn().mockImplementation((config) => {
+        const instance = actualModule.GridStack.init(config);
+        instance.load = mockGridLoad.mockImplementation(instance.load);
+        instance.setStatic = mockGridSetStatic;
+        instance.destroy = mockGridDestroy;
+        return instance;
+      }),
+    },
+  };
+});
 
 jest.mock('~/lib/utils/css_utils', () => ({
   loadCSSFile: jest.fn(),
@@ -48,7 +62,6 @@ describe('GridstackWrapper', () => {
     });
   };
 
-  const findGrid = () => wrapper.findByTestId('gridstack-grid');
   const findGridStackPanels = () => wrapper.findAllByTestId('grid-stack-panel');
   const findGridItemContentById = (panelId) =>
     wrapper.find(`[gs-id="${panelId}"]`).find('.grid-stack-item-content');
@@ -60,16 +73,6 @@ describe('GridstackWrapper', () => {
 
     panelSlots = [];
   });
-  beforeEach(() => {
-    GridStack.init = jest.fn().mockImplementation((config) => {
-      const actualModule = jest.requireActual('gridstack');
-      const instance = actualModule.GridStack.init(config);
-      instance.load = mockGridLoad.mockImplementation(instance.load);
-      instance.setStatic = mockGridSetStatic;
-      instance.destroy = mockGridDestroy;
-      return instance;
-    });
-  });
 
   describe('default behaviour', () => {
     beforeEach(() => {
@@ -78,20 +81,17 @@ describe('GridstackWrapper', () => {
     });
 
     it('sets up GridStack', () => {
-      expect(GridStack.init).toHaveBeenCalledWith(
-        {
-          alwaysShowResizeHandle: true,
-          staticGrid: true,
-          animate: true,
-          margin: GRIDSTACK_MARGIN,
-          handle: GRIDSTACK_CSS_HANDLE,
-          cellHeight: GRIDSTACK_CELL_HEIGHT,
-          minRow: GRIDSTACK_MIN_ROW,
-          columnOpts: { breakpoints: [{ w: breakpoints.md, c: 1 }] },
-          float: true,
-        },
-        findGrid().element,
-      );
+      expect(GridStack.init).toHaveBeenCalledWith({
+        alwaysShowResizeHandle: true,
+        staticGrid: true,
+        animate: true,
+        margin: GRIDSTACK_MARGIN,
+        handle: GRIDSTACK_CSS_HANDLE,
+        cellHeight: GRIDSTACK_CELL_HEIGHT,
+        minRow: GRIDSTACK_MIN_ROW,
+        columnOpts: { breakpoints: [{ w: breakpoints.md, c: 1 }] },
+        float: true,
+      });
     });
 
     it('loads the parsed dashboard config', () => {
@@ -153,7 +153,7 @@ describe('GridstackWrapper', () => {
         it('sets the panel props on the panel slot', () => {
           const { gridAttributes, ...panelProps } = panel;
 
-          expect(panelSlots[index]).toMatchObject({ panel: panelProps });
+          expect(panelSlots[index]).toStrictEqual({ panel: panelProps });
         });
 
         it("renders the panel inside the grid item's content", async () => {
@@ -180,7 +180,6 @@ describe('GridstackWrapper', () => {
         expect.objectContaining({
           staticGrid: false,
         }),
-        findGrid().element,
       );
     });
 

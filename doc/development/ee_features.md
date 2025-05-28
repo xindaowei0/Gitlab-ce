@@ -1,9 +1,10 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Guidelines for implementing Enterprise Edition features
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Guidelines for implementing Enterprise Edition features
 
 - **Place code in `ee/`**: Put all Enterprise Edition (EE) inside the `ee/` top-level directory. The
   rest of the code must be as close to the Community Edition (CE) files as possible.
@@ -16,13 +17,6 @@ title: Guidelines for implementing Enterprise Edition features
 - **Submit a MR to the [`www-gitlab-com`](https://gitlab.com/gitlab-com/www-gitlab-com) project.**: Add the new feature to the
   [EE features list](https://about.gitlab.com/features/).
 <!-- markdownlint-enable MD044 -->
-
-## Runtime modes in development
-
-1. **EE Unlicensed**: this is what you have from a plain GDK installation, if you've installed from the [main repository](https://gitlab.com/gitlab-org/gitlab)
-1. **EE licensed**: when you [add a valid license to your GDK](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/doc/setup/gitlab.md#adding-a-license-from-staging-customers-portal-to-your-gdk)
-1. **GitLab.com SaaS**: when you [simulate SaaS](#simulate-a-saas-instance)
-1. **CE**: in any of the states above, when you [simulate CE](#simulate-a-ce-instance-with-a-licensed-gdk)
 
 ## SaaS-only feature
 
@@ -113,10 +107,8 @@ See [extending CE with EE guide](#extend-ce-features-with-ee-backend-code).
 ### SaaS-only features in tests
 
 Introducing a SaaS-only feature into the codebase creates an additional code path that should be tested.
-Include automated tests for all code affected by a SaaS-only feature, both when the feature is **enabled**
-and **disabled** to ensure the feature works properly.
-
-#### Use the `stub_saas_features` helper
+It is strongly advised to include automated tests for all code affected by a SaaS-only feature, both when **enabled** and **disabled**
+to ensure the feature works properly.
 
 To enable a SaaS-only feature in a test, use the `stub_saas_features`
 helper. For example, to globally disable the `purchases_additional_minutes` feature
@@ -143,32 +135,6 @@ context 'when purchases_additional_minutes is available' do
 
   it 'returns true' do
     ::Gitlab::Saas.feature_available?(:purchases_additional_minutes) # => true
-  end
-end
-```
-
-#### Use the `:saas` metadata helper
-
-Depending on the type of tests, the `stub_saas_features` approach might not be enough to enable SaaS.
-In those cases, you can use the `:saas` RSpec metadata helper.
-
-For more information about tests, see
-[Tests depending on SaaS](testing_guide/best_practices.md#tests-depending-on-saas).
-
-Testing both paths with the metadata helper looks like:
-
-```ruby
-it 'shows custom projects templates tab' do
-  page.within '.project-template .custom-instance-project-templates-tab' do
-    expect(page).to have_content 'Instance'
-  end
-end
-
-context 'when SaaS', :saas do
-  it 'does not show Instance tab' do
-    page.within '.project-template' do
-      expect(page).not_to have_content 'Instance'
-    end
   end
 end
 ```
@@ -228,7 +194,7 @@ Use the following questions to guide you:
    - Based on the plan you choose to use the feature in, add the feature identifier to `PREMIUM_FEATURES`
      or `ULTIMATE_FEATURES`.
 1. Will this feature be available globally (system-wide for the GitLab instance)?
-   - Features such as [Geo](../administration/geo/_index.md) and
+   - Features such as [Geo](../administration/geo/index.md) and
      [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
      and cannot be restricted to individual user namespaces. These features are defined in the instance license.
      Add these features to `GLOBAL_FEATURES`.
@@ -336,7 +302,7 @@ FOSS context as well.
 
 To run pipelines in both contexts, add the `~"pipeline:run-as-if-foss"` label to the merge request.
 
-See the [As-if-FOSS jobs and cross project downstream pipeline](pipelines/_index.md#as-if-foss-jobs-and-cross-project-downstream-pipeline) pipelines documentation for more information.
+See the [As-if-FOSS jobs and cross project downstream pipeline](pipelines/index.md#as-if-foss-jobs-and-cross-project-downstream-pipeline) pipelines documentation for more information.
 
 ## Separation of EE code in the backend
 
@@ -428,7 +394,7 @@ User.prepend_mod_with('UserExtension')
 ```
 
 Since the module would require an `EE` namespace, the file should also be
-put in an `ee/` subdirectory. For example, we want to extend the user model
+put in an `ee/` sub-directory. For example, we want to extend the user model
 in EE, so we have a module called `::EE::User` put inside
 `ee/app/models/ee/user.rb`.
 
@@ -465,7 +431,7 @@ end
 
 To override a method present in the CE codebase, use `prepend`. It
 lets you override a method in a class with a method from a module, while
-still having access to the class's implementation with `super`.
+still having access the class's implementation with `super`.
 
 There are a few gotchas with it:
 
@@ -530,7 +496,7 @@ There are a few gotchas with it:
     end
   ```
 
-When prepending, place them in the `ee/` specific subdirectory, and
+When prepending, place them in the `ee/` specific sub-directory, and
 wrap class or module in `module EE` to avoid naming conflicts.
 
 For example to override the CE implementation of
@@ -559,7 +525,7 @@ end
 ApplicationController.prepend_mod_with('ApplicationController')
 ```
 
-And create a new file in the `ee/` subdirectory with the altered
+And create a new file in the `ee/` sub-directory with the altered
 implementation:
 
 ```ruby
@@ -730,7 +696,7 @@ avoids conflicts with big chunks of HAML code that are not fun to
 resolve when you add the indentation to the equation.
 
 EE-specific views should be placed in `ee/app/views/`, using extra
-subdirectories if appropriate.
+sub-directories if appropriate.
 
 #### Using `render_if_exists`
 
@@ -752,7 +718,7 @@ The disadvantage of this:
 The `render_if_exists` view path argument must be relative to `app/views/` and `ee/app/views`.
 Resolving an EE template path that is relative to the CE view path doesn't work.
 
-```ruby
+```haml
 - # app/views/projects/index.html.haml
 
 = render_if_exists 'button' # Will not render `ee/app/views/projects/_button` and will quietly fail
@@ -780,7 +746,7 @@ In this case, we could as well just use `render_ce` which would ignore any EE
 partials. One example would be
 `ee/app/views/projects/settings/_archive.html.haml`:
 
-```ruby
+```haml
 - return if @project.marked_for_deletion?
 = render_ce 'projects/settings/archive'
 ```
@@ -876,13 +842,11 @@ end
 
 ### Code in `lib/`
 
-Place EE logic that overrides CE in the top-level `EE` module namespace. Namespace the
+Place EE-specific logic in the top-level `EE` module namespace. Namespace the
 class beneath the `EE` module as you usually would.
 
 For example, if CE has LDAP classes in `lib/gitlab/ldap/` then you would place
-EE-specific overrides in `ee/lib/ee/gitlab/ldap`.
-
-EE-only classes, with no CE counterpart, would be placed in `ee/lib/gitlab/ldap`.
+EE-specific LDAP classes in `ee/lib/ee/gitlab/ldap`.
 
 ### Code in `lib/api/`
 
@@ -1239,13 +1203,10 @@ end
 ### Code in `spec/`
 
 When you're testing EE-only features, avoid adding examples to the
-existing CE specs. Instead, place EE specs in the `ee/spec` folder.
+existing CE specs. Also do not change existing CE examples, since they
+should remain working as-is when EE is running without a license.
 
-By default, CE specs run with EE code loaded as they should remain
-working as-is when EE is running without a license.
-
-These specs also need to pass when EE code is removed. You can run
-the tests without EE code by [simulating a CE instance](#simulate-a-ce-instance-with-a-licensed-gdk).
+Instead place EE specs in the `ee/spec` folder.
 
 ### Code in `spec/factories`
 
@@ -1385,13 +1346,10 @@ export default {
 </template>
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 An EE component can be imported
 [asynchronously](https://v2.vuejs.org/v2/guide/components-dynamic-async.html#Async-Components) if
-its rendering within CE codebase relies on some check (for example, a feature flag check).
-
-{{< /alert >}}
+its rendering within CE codebase relies on some check (e.g. a feature flag check).
 
 Check `glFeatures` to ensure that the Vue components are guarded. The components render only when
 the license is present.
@@ -1420,11 +1378,8 @@ export default {
 </template>
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Do not use mixins unless ABSOLUTELY NECESSARY. Try to find an alternative pattern.
-
-{{< /alert >}}
 
 ##### Recommended alternative approach (named/scoped slots)
 

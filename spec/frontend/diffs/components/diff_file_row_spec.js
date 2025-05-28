@@ -48,7 +48,6 @@ describe('Diff File Row component', () => {
         file: {},
         size: 16,
         showTooltip: true,
-        asButton: false,
       }),
     );
   });
@@ -65,7 +64,7 @@ describe('Diff File Row component', () => {
       createComponent({
         file: {
           type: fileType,
-          id: '#123456789',
+          fileHash: '#123456789',
         },
         level: 0,
         hideFileStats: false,

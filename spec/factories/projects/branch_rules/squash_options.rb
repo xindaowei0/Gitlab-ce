@@ -2,8 +2,7 @@
 
 FactoryBot.define do
   factory :branch_rule_squash_option, class: 'Projects::BranchRules::SquashOption' do
-    project
-    protected_branch { association :protected_branch, project: project }
+    protected_branch
 
     trait :always do
       squash_option { :always }

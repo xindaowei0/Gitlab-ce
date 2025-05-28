@@ -193,11 +193,8 @@ class TodoService
   #
   #   * Mark all outstanding todos on this MR for the current user as done
   #
-  def new_review(merge_request, current_user)
-    resolve_todos_for_target(merge_request, current_user)
-
-    # Create a new todo for assignees and author
-    create_review_submitted_todo(merge_request, current_user)
+  def new_review(review, current_user)
+    resolve_todos_for_target(review.merge_request, current_user)
   end
 
   # When user marks a target as todo
@@ -224,8 +221,21 @@ class TodoService
     GraphqlTriggers.issuable_todo_updated(target)
   end
 
+  # Resolves all todos related to target for all users
+  def resolve_todos_with_attributes_for_target(target, attributes, resolution: :done, resolved_by_action: :system_done)
+    target_attributes = { target_id: target.id, target_type: target.class.polymorphic_name }
+    attributes.merge!(target_attributes)
+    attributes[:preload_user_association] = true
+
+    todos = PendingTodosFinder.new(attributes).execute
+    users = todos.map(&:user)
+    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action)
+    users.each(&:update_todos_count_cache)
+    todos_ids
+  end
+
   def resolve_todos(todos, current_user, resolution: :done, resolved_by_action: :system_done)
-    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action, snoozed_until: nil)
+    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action)
 
     current_user.update_todos_count_cache
 
@@ -235,7 +245,7 @@ class TodoService
   def resolve_todo(todo, current_user, resolution: :done, resolved_by_action: :system_done)
     return if todo.done?
 
-    todo.update(state: resolution, resolved_by_action: resolved_by_action, snoozed_until: nil)
+    todo.update(state: resolution, resolved_by_action: resolved_by_action)
 
     GraphqlTriggers.issuable_todo_updated(todo.target)
 
@@ -298,28 +308,7 @@ class TodoService
     create_todos(approvers, attributes, namespace, project)
   end
 
-  def create_review_submitted_todo(target, review_author)
-    users = (target.assignees | [target.author]).reject { |u| u.id == review_author.id }
-    project = target.project
-    attributes = attributes_for_todo(project, target, review_author, Todo::REVIEW_SUBMITTED)
-
-    create_todos(users, attributes, project.namespace, project)
-  end
-
   private
-
-  # Resolves all todos related to target for all users
-  def resolve_todos_with_attributes_for_target(target, attributes, resolution: :done, resolved_by_action: :system_done)
-    target_attributes = { target_id: target.id, target_type: target.class.polymorphic_name }
-    attributes.merge!(target_attributes)
-    attributes[:preload_user_association] = true
-
-    todos = PendingTodosFinder.new(attributes).execute
-    users = todos.map(&:user)
-    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action)
-    users.each(&:update_todos_count_cache)
-    todos_ids
-  end
 
   def create_todos(users, attributes, namespace, project)
     users = Array(users)
@@ -334,28 +323,41 @@ class TodoService
     todos = bulk_insert_todos(users, attributes)
     users.each { |user| track_todo_creation(user, issue_type, namespace, project) }
 
+    # replicate `keep_around_commit` after_save callback
+    todos.select { |todo| todo.commit_id.present? }.each(&:keep_around_commit)
+
     Users::UpdateTodoCountCacheService.new(users.map(&:id)).execute
 
     todos
   end
 
   def excluded_user_ids(users, attributes)
-    return [] unless users.present?
-    return [] if Todo::ACTIONS_MULTIPLE_ALLOWED.include?(attributes.fetch(:action))
+    users_single_todos, users_multiple_todos = users.partition { |u| Feature.disabled?(:multiple_todos, u) }
+    excluded_user_ids = []
 
-    pending_todos(
-      users,
-      attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
-    ).distinct_user_ids
+    if users_single_todos.present?
+      excluded_user_ids += pending_todos(
+        users_single_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion)
+      ).distinct_user_ids
+    end
+
+    if users_multiple_todos.present? && Todo::ACTIONS_MULTIPLE_ALLOWED.exclude?(attributes.fetch(:action))
+      excluded_user_ids += pending_todos(
+        users_multiple_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
+      ).distinct_user_ids
+    end
+
+    excluded_user_ids
   end
 
-  def bulk_insert_todos(users, attributes, &attribute_merger)
+  def bulk_insert_todos(users, attributes)
     todos_ids = []
-    attribute_merger ||= ->(user, attrs) { attrs.merge(user_id: user.id) }
 
     users.each_slice(BATCH_SIZE) do |users_batch|
       todos_attributes = users_batch.map do |user|
-        Todo.new(attribute_merger.call(user, attributes)).attributes.except('id', 'created_at', 'updated_at')
+        Todo.new(attributes.merge(user_id: user.id)).attributes.except('id', 'created_at', 'updated_at')
       end
 
       todos_ids += Todo.insert_all(todos_attributes, returning: :id).rows.flatten unless todos_attributes.blank?
@@ -399,20 +401,20 @@ class TodoService
   end
 
   def create_assignment_todo(target, author, old_assignees = [])
-    return unless target.assignees.any?
+    if target.assignees.any?
+      project = target.project
+      assignees = target.assignees - old_assignees
+      attributes = attributes_for_todo(project, target, author, Todo::ASSIGNED)
 
-    project = target.project
-    assignees = target.assignees - old_assignees
-    attributes = attributes_for_todo(project, target, author, ::Todo::ASSIGNED)
-
-    create_todos(assignees, attributes, target_namespace(target), project)
+      create_todos(assignees, attributes, target_namespace(target), project)
+    end
   end
 
   def create_reviewer_todo(target, author, old_reviewers = [])
-    return unless target.reviewers.any?
-
-    reviewers = target.reviewers - old_reviewers
-    create_request_review_todo(target, author, reviewers)
+    if target.reviewers.any?
+      reviewers = target.reviewers - old_reviewers
+      create_request_review_todo(target, author, reviewers)
+    end
   end
 
   def create_mention_todos(parent, target, author, note = nil, skip_users = [])

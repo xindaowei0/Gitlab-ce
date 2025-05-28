@@ -273,7 +273,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
       context 'user is authenticated with a job token from another project and fine grained policies are enabled' do
         let_it_be(:runner_project) { create(:project) }
         let_it_be(:job) { create(:ci_build, project: runner_project) }
-        let_it_be(:allowed_job_token_policy) { ::Ci::JobToken::Policies::POLICIES.first }
+        let_it_be(:allowed_job_token_policy) { ::Ci::JobToken::Policies.all_policies.pick(:value) }
         let_it_be(:job_token_policy) { allowed_job_token_policy }
 
         before do
@@ -288,9 +288,6 @@ RSpec.describe API::Helpers, feature_category: :shared do
           allow(helper).to receive(:route_authentication_setting).and_return({})
           allow(helper).to receive(:route_setting).with(:authorization).and_return(job_token_policies: job_token_policy)
           allow(user).to receive(:ci_job_token_scope).and_return(user.set_ci_job_token_scope!(job))
-          allow_next_found_instance_of(Project) do |project|
-            allow(project).to receive(:job_token_policies_enabled?).and_return(true)
-          end
         end
 
         subject(:find_project!) { helper.find_project!(project.id) }
@@ -322,19 +319,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             end
           end
 
-          context 'when job token policies are skipped' do
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
             before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(skip_job_token_policies: true)
-            end
-
-            it { is_expected.to eq project }
-          end
-
-          context 'when the project feature is publicly accessible' do
-            let_it_be(:project) { create(:project, :public, :builds_enabled) }
-
-            before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(allow_public_access_for_enabled_project_features: :builds)
+              stub_feature_flags(enforce_job_token_policies: false)
             end
 
             it { is_expected.to eq project }
@@ -350,11 +337,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             find_project!
           end
 
-          context 'when job token policies are disabled' do
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
             before do
-              allow_next_found_instance_of(Project) do |project|
-                allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-              end
+              stub_feature_flags(enforce_job_token_policies: false)
             end
 
             it { is_expected.to eq project }
@@ -632,7 +617,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
     end
 
     context 'when organization is private' do
-      let_it_be(:private_organization) { create(:organization, :private) }
+      let_it_be(:private_organization) { create(:organization) }
 
       context 'when user is authenticated' do
         context 'when user is part of the organization' do
@@ -883,13 +868,6 @@ RSpec.describe API::Helpers, feature_category: :shared do
       let(:non_existing_id) { non_existing_record_id }
 
       it_behaves_like 'namespace finder'
-
-      it 'find the namespace from up-to-date replica or primary DB' do
-        allow(Namespace.sticking).to receive(:find_caught_up_replica).and_call_original
-
-        expect(Namespace.sticking).to receive(:find_caught_up_replica).with(:namespace, existing_id)
-        expect(helper.find_namespace(existing_id)).to eq(namespace)
-      end
     end
 
     context 'when PATH is used as an argument' do
@@ -1391,16 +1369,14 @@ RSpec.describe API::Helpers, feature_category: :shared do
     let(:content_type) { nil }
     let(:content_disposition) { nil }
     let(:extra_response_headers) { {} }
-    let(:extra_send_url_params) { {} }
 
     subject do
       helper.present_carrierwave_file!(
         artifact.file,
-        supports_direct_download:,
-        content_disposition:,
-        content_type:,
-        extra_response_headers:,
-        extra_send_url_params:
+        supports_direct_download: supports_direct_download,
+        content_disposition: content_disposition,
+        content_type: content_type,
+        extra_response_headers: extra_response_headers
       )
     end
 
@@ -1516,27 +1492,6 @@ RSpec.describe API::Helpers, feature_category: :shared do
             subject
           end
         end
-
-        context 'with extra_send_url_params set' do
-          let(:extra_send_url_params) { { restrict_forwarded_response_headers: { enabled: true, allow_list: ['x-optional-header'] } } }
-
-          it 'sends a workhorse header with the response headers' do
-            expect(helper).to receive(:status).with(:ok)
-            expect(helper).to receive(:body).with('')
-            expect(helper).to receive(:header) do |name, value|
-              expect(name).to eq(Gitlab::Workhorse::SEND_DATA_HEADER)
-              command, encoded_params = value.split(":")
-              params = Gitlab::Json.parse(Base64.urlsafe_decode64(encoded_params))
-
-              expect(command).to eq('send-url')
-              restrict_forwarded_response_headers_params = params['RestrictForwardedResponseHeaders']
-              expect(restrict_forwarded_response_headers_params['Enabled']).to be_truthy
-              expect(restrict_forwarded_response_headers_params['AllowList']).to contain_exactly('x-optional-header')
-            end
-
-            subject
-          end
-        end
       end
     end
   end
@@ -1555,13 +1510,12 @@ RSpec.describe API::Helpers, feature_category: :shared do
       end
 
       it 'redirects to a CDN-fronted URL' do
+        expect(helper).to receive(:redirect)
         expect_next_instance_of(ObjectStorage::CDN::FileUrl) do |instance|
           expect(instance).to receive(:url).and_call_original
         end
-
         expect(Gitlab::ApplicationContext).to receive(:push).with(artifact: artifact.file.model).and_call_original
         expect(Gitlab::ApplicationContext).to receive(:push).with(artifact_used_cdn: false).and_call_original
-        expect(helper).to receive(:redirect)
 
         subject
       end
@@ -1570,9 +1524,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
         let(:is_head_request) { true }
 
         it 'redirects to a CDN-fronted URL' do
+          expect(helper).to receive(:redirect)
           expect(ObjectStorage::S3).to receive(:signed_head_url).and_call_original
           expect(Gitlab::ApplicationContext).to receive(:push).with(artifact: artifact.file.model).and_call_original
-          expect(helper).to receive(:redirect)
 
           subject
         end

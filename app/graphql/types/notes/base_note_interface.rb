@@ -7,6 +7,8 @@ module Types
 
       implements Types::ResolvableInterface
 
+      include MarkupHelper
+
       field :author, Types::UserType,
         null: true,
         description: 'User who wrote the note.'
@@ -21,14 +23,12 @@ module Types
         description: 'Content of the note.'
 
       field :body_first_line_html, GraphQL::Types::String,
-        method: :note_first_line_html,
         null: false,
         description: 'First line of the note content.'
 
       field :body_html, GraphQL::Types::String,
         method: :note_html,
         null: true,
-        calls_gitaly: true,
         description: "GitLab Flavored Markdown rendering of the content of the note."
 
       field :created_at, Types::TimeType,
@@ -56,10 +56,11 @@ module Types
       end
 
       def url
-        # compute note url if noteable_url is not already precomputed
-        return ::Gitlab::UrlBuilder.build(object) unless context[:noteable_url]
+        ::Gitlab::UrlBuilder.build(object)
+      end
 
-        context[:noteable_url] + "#note_#{object.id}"
+      def body_first_line_html
+        first_line_in_markdown(object, :note, 125, project: note_project)
       end
     end
   end

@@ -5,7 +5,6 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
   include PageLayoutHelper
   include OauthApplications
   include InitializesCurrentUserMode
-  include ViteCSP
 
   # Defined by the `Doorkeeper::ApplicationsController` and is redundant as we call `authenticate_user!` below. Not
   # defining or skipping this will result in a `403` response to all requests.
@@ -61,8 +60,7 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
   end
 
   def set_index_vars
-    @applications = current_user.oauth_applications.keyset_paginate(cursor: params[:cursor])
-    @applications_total_count = current_user.oauth_applications.count
+    @applications = current_user.oauth_applications.load
     @authorized_tokens = current_user.oauth_authorized_tokens
                                      .latest_per_application
                                      .preload_application

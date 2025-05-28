@@ -1,16 +1,14 @@
 ---
-stage: Tenant Scale
+stage: Data Stores
 group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Managing PostgreSQL extensions
 ---
 
-{{< details >}}
+# Managing PostgreSQL extensions
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 This guide documents how to manage PostgreSQL extensions for installations with an external
 PostgreSQL database.
@@ -23,7 +21,7 @@ You must load the following extensions into the main GitLab database (defaults t
 | `btree_gist` | 13.1                   |
 | `plpgsql`    | 11.7                   |
 
-If you are using [GitLab Geo](../administration/geo/_index.md), you must load the following
+If you are using [GitLab Geo](../administration/geo/index.md), you must load the following
 extensions into all secondary tracking databases (defaults to `gitlabhq_geo_production`):
 
 | Extension    | Minimum GitLab version |
@@ -45,7 +43,7 @@ To install a PostgreSQL extension, this procedure should be followed:
    sudo gitlab-psql -d gitlabhq_production
    ```
 
-1. Install the extension (`btree_gist` in this example) using [`CREATE EXTENSION`](https://www.postgresql.org/docs/16/sql-createextension.html):
+1. Install the extension (`btree_gist` in this example) using [`CREATE EXTENSION`](https://www.postgresql.org/docs/11/sql-createextension.html):
 
    ```sql
    CREATE EXTENSION IF NOT EXISTS btree_gist

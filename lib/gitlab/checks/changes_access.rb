@@ -5,12 +5,12 @@ module Gitlab
     class ChangesAccess
       include Gitlab::Utils::StrongMemoize
 
-      ATTRIBUTES = %i[user_access project protocol changes logger push_options gitaly_context].freeze
+      ATTRIBUTES = %i[user_access project protocol changes logger push_options].freeze
 
       attr_reader(*ATTRIBUTES)
 
       def initialize(
-        changes, user_access:, project:, protocol:, logger:, push_options:, gitaly_context:
+        changes, user_access:, project:, protocol:, logger:, push_options:
       )
         @changes = changes
         @user_access = user_access
@@ -18,7 +18,6 @@ module Gitlab
         @protocol = protocol
         @logger = logger
         @push_options = push_options
-        @gitaly_context = gitaly_context
       end
 
       def validate!
@@ -103,8 +102,7 @@ module Gitlab
               project: project,
               protocol: protocol,
               logger: logger,
-              commits: commits,
-              gitaly_context: gitaly_context
+              commits: commits
             )
           end
       end
@@ -120,7 +118,7 @@ module Gitlab
 
       def bulk_access_checks!
         Gitlab::Checks::LfsCheck.new(self).validate!
-        Gitlab::Checks::FileSizeLimitCheck.new(self).validate!
+        Gitlab::Checks::GlobalFileSizeCheck.new(self).validate!
         Gitlab::Checks::IntegrationsCheck.new(self).validate!
       end
 

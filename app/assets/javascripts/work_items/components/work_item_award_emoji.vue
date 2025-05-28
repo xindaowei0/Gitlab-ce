@@ -3,7 +3,6 @@ import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
-import { s__ } from '~/locale';
 import AwardsList from '~/vue_shared/components/awards_list.vue';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
@@ -11,8 +10,11 @@ import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
 import projectWorkItemAwardEmojiQuery from '../graphql/award_emoji.query.graphql';
 import updateAwardEmojiMutation from '../graphql/update_award_emoji.mutation.graphql';
-import { DEFAULT_PAGE_SIZE_EMOJIS } from '../constants';
-import { findAwardEmojiWidget } from '../utils';
+import {
+  WIDGET_TYPE_AWARD_EMOJI,
+  DEFAULT_PAGE_SIZE_EMOJIS,
+  I18N_WORK_ITEM_FETCH_AWARD_EMOJI_ERROR,
+} from '../constants';
 
 export default {
   defaultAwards: [EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN],
@@ -37,7 +39,6 @@ export default {
   },
   data() {
     return {
-      newCustomEmojiPath: '',
       isLoading: false,
     };
   },
@@ -64,9 +65,6 @@ export default {
         },
       }));
     },
-    customEmojiPath() {
-      return this.newCustomEmojiPath;
-    },
     pageInfo() {
       return this.awardEmoji?.pageInfo;
     },
@@ -87,7 +85,8 @@ export default {
         };
       },
       update(data) {
-        return findAwardEmojiWidget(data.workspace?.workItem).awardEmoji || {};
+        const widgets = data.workspace?.workItem?.widgets;
+        return widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI).awardEmoji || {};
       },
       skip() {
         return !this.workItemIid;
@@ -99,18 +98,11 @@ export default {
           this.isLoading = false;
         }
         if (data) {
-          this.newCustomEmojiPath =
-            findAwardEmojiWidget(data.workspace?.workItem)?.newCustomEmojiPath || '';
           this.$emit('emoji-updated', data.workspace?.workItem);
         }
       },
       error() {
-        this.$emit(
-          'error',
-          s__(
-            'WorkItem|Something went wrong while fetching work item award emojis. Please try again.',
-          ),
-        );
+        this.$emit('error', I18N_WORK_ITEM_FETCH_AWARD_EMOJI_ERROR);
       },
     },
   },
@@ -125,12 +117,7 @@ export default {
           },
         });
       } catch {
-        this.$emit(
-          'error',
-          s__(
-            'WorkItem|Something went wrong while fetching work item award emojis. Please try again.',
-          ),
-        );
+        this.$emit('error', I18N_WORK_ITEM_FETCH_AWARD_EMOJI_ERROR);
       }
     },
     isEmojiPresentForCurrentUser(name) {
@@ -186,7 +173,8 @@ export default {
       const sourceData = cache.readQuery(query);
 
       const newData = produce(sourceData, (draftState) => {
-        const widgetAwardEmoji = findAwardEmojiWidget(draftState.workspace.workItem);
+        const { widgets } = draftState.workspace.workItem;
+        const widgetAwardEmoji = widgets.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
         widgetAwardEmoji.awardEmoji.nodes = this.getAwardEmojiNodes(name, toggledOn);
       });
 
@@ -244,13 +232,12 @@ export default {
 </script>
 
 <template>
-  <div v-if="!isLoading">
+  <div v-if="!isLoading" class="gl-mt-3">
     <awards-list
       :awards="awards"
       :can-award-emoji="$options.isLoggedIn"
       :current-user-id="currentUserId"
       :default-awards="$options.defaultAwards"
-      :custom-emoji-path="customEmojiPath"
       selected-class="selected"
       @award="handleAward"
     />

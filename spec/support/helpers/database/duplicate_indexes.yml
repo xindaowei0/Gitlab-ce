@@ -35,6 +35,9 @@ instance_audit_events_streaming_headers:
 issue_links:
   index_issue_links_on_source_id_and_target_id:
   - index_issue_links_on_source_id
+issues:
+  index_issues_on_author_id_and_id_and_created_at:
+  - index_issues_on_author_id
 list_user_preferences:
   index_list_user_preferences_on_user_id_and_list_id:
   - index_list_user_preferences_on_user_id
@@ -88,6 +91,9 @@ taggings:
 term_agreements:
   term_agreements_unique_index:
   - index_term_agreements_on_user_id
+todos:
+  index_todos_on_author_id_and_created_at:
+  - index_todos_on_author_id
 work_item_hierarchy_restrictions:
   index_work_item_hierarchy_restrictions_on_parent_and_child:
   - index_work_item_hierarchy_restrictions_on_parent_type_id

@@ -140,30 +140,9 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
       end
     end
 
-    context 'for todos' do
-      include_examples 'migrating records to the ghost user', Todo, [:author] do
-        let(:issue) { create(:issue, project: project, author: user) }
-        let(:created_record) do
-          create(
-            :todo,
-            project: issue.project,
-            user: create(:user),
-            author: user,
-            target: issue
-          )
-        end
-      end
-    end
-
     context 'for releases' do
       include_examples 'migrating records to the ghost user', Release, [:author] do
         let(:created_record) { create(:release, author: user) }
-      end
-    end
-
-    context 'for timelogs' do
-      include_examples 'migrating records to the ghost user', Timelog, [:user] do
-        let(:created_record) { create(:timelog, user: user) }
       end
     end
 
@@ -206,7 +185,11 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
     context 'for batched nullify' do
       # rubocop:disable Layout/LineLength
       def nullify_in_batches_regexp(table, column, user, batch_size: 100)
-        %r{^UPDATE "#{table}" SET "#{column}" = NULL WHERE \("#{table}"."id"\) IN \(SELECT "#{table}"."id" FROM "#{table}" WHERE "#{table}"."#{column}" = #{user.id} LIMIT #{batch_size}\)}
+        if ::Gitlab.next_rails?
+          %r{^UPDATE "#{table}" SET "#{column}" = NULL WHERE \("#{table}"."id"\) IN \(SELECT "#{table}"."id" FROM "#{table}" WHERE "#{table}"."#{column}" = #{user.id} LIMIT #{batch_size}\)}
+        else
+          %r{^UPDATE "#{table}" SET "#{column}" = NULL WHERE "#{table}"."id" IN \(SELECT "#{table}"."id" FROM "#{table}" WHERE "#{table}"."#{column}" = #{user.id} LIMIT #{batch_size}\)}
+        end
       end
       # rubocop:enable Layout/LineLength
 
@@ -225,7 +208,7 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
         created_project = create(:project, creator: user)
 
         # associations to be destroyed
-        todos = create_list(:todo, 2, project: issue.project, user: user, author: create(:user), target: issue)
+        todos = create_list(:todo, 2, project: issue.project, user: user, author: user, target: issue)
         event = create(:event, project: issue.project, author: user)
 
         query_recorder = ActiveRecord::QueryRecorder.new do
@@ -242,6 +225,7 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
         expect(resource_label_event.user_id).to be_nil
         expect(resource_state_event.user_id).to be_nil
         expect(created_project.creator_id).to be_nil
+        expect(user.authored_todos).to be_empty
         expect(user.todos).to be_empty
         expect(user.authored_events).to be_empty
 
@@ -254,6 +238,7 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
         ]
 
         expected_queries += delete_in_batches_regexps(:todos, :user_id, user, todos)
+        expected_queries += delete_in_batches_regexps(:todos, :author_id, user, todos)
         expected_queries += delete_in_batches_regexps(:events, :author_id, user, [event])
 
         expect(query_recorder.log).to include(*expected_queries)

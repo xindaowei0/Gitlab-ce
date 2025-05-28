@@ -66,9 +66,7 @@ module API
           authentication_abilities: ssh_authentication_abilities,
           repository_path: repository_path,
           redirected_path: redirected_path,
-          push_options: params[:push_options],
-          gitaly_context: gitaly_context(params)
-        )
+          push_options: params[:push_options])
       end
 
       def access_checker_klass
@@ -140,27 +138,7 @@ module API
         false
       end
 
-      def include_ip_address_in_audit_event?(ip_address)
-        params[:protocol] == 'ssh' && ip_address && Feature.enabled?(
-          :stream_audit_events_remote_ip_proxy_protocol, project
-        )
-      end
-
       private
-
-      def gitaly_context(params)
-        return unless params[:gitaly_client_context_bin].present?
-
-        raw_context = Base64.decode64(params[:gitaly_client_context_bin])
-        context = Gitlab::Json.parse(raw_context)
-
-        raise bad_request!('Decoded gitaly_client_context_bin is not a valid JSON object') unless context.is_a?(Hash)
-
-        context
-      rescue JSON::ParserError => e
-        Gitlab::ErrorTracking.log_exception(e, gitaly_context: params[:gitaly_client_context_bin])
-        bad_request!('malformed gitaly_client_context_bin')
-      end
 
       def repository_path
         if container

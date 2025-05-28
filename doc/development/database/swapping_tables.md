@@ -1,15 +1,17 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Swapping Tables
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Swapping Tables
 
 Sometimes you need to replace one table with another. For example, when
 migrating data in a very large table it's often better to create a copy of the
 table and insert & migrate the data into this new table in the background.
 
-For example, to swap a table called `events` with another table called `events_for_migration`, you would need to:
+Let's say you want to swap the table `events` with `events_for_migration`. In
+this case you need to follow 3 steps:
 
 1. Rename `events` to `events_temporary`
 1. Rename `events_for_migration` to `events`

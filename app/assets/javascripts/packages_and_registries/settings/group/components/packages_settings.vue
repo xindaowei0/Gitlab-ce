@@ -1,5 +1,6 @@
 <script>
 import { GlTableLite, GlToggle } from '@gitlab/ui';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   GENERIC_PACKAGE_FORMAT,
   MAVEN_PACKAGE_FORMAT,
@@ -8,14 +9,12 @@ import {
   PACKAGE_FORMATS_TABLE_HEADER,
   PACKAGE_SETTINGS_HEADER,
   PACKAGE_SETTINGS_DESCRIPTION,
-  PACKAGE_CRUD_HEADER,
   DUPLICATES_SETTING_EXCEPTION_TITLE,
   DUPLICATES_TOGGLE_LABEL,
 } from '~/packages_and_registries/settings/group/constants';
 import updateNamespacePackageSettings from '~/packages_and_registries/settings/group/graphql/mutations/update_group_packages_settings.mutation.graphql';
 import { updateGroupPackageSettings } from '~/packages_and_registries/settings/group/graphql/utils/cache_update';
 import { updateGroupPackagesSettingsOptimisticResponse } from '~/packages_and_registries/settings/group/graphql/utils/optimistic_responses';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import ExceptionsInput from '~/packages_and_registries/settings/group/components/exceptions_input.vue';
 
@@ -24,7 +23,6 @@ export default {
   i18n: {
     PACKAGE_SETTINGS_HEADER,
     PACKAGE_SETTINGS_DESCRIPTION,
-    PACKAGE_CRUD_HEADER,
     DUPLICATES_SETTING_EXCEPTION_TITLE,
     DUPLICATES_TOGGLE_LABEL,
   },
@@ -32,17 +30,17 @@ export default {
     {
       key: 'packageFormat',
       label: PACKAGE_FORMATS_TABLE_HEADER,
-      thClass: '!gl-bg-subtle',
+      thClass: '!gl-bg-gray-10',
     },
     {
       key: 'allowDuplicates',
       label: DUPLICATES_TOGGLE_LABEL,
-      thClass: '!gl-bg-subtle',
+      thClass: '!gl-bg-gray-10',
     },
     {
       key: 'exceptions',
       label: DUPLICATES_SETTING_EXCEPTION_TITLE,
-      thClass: '!gl-bg-subtle',
+      thClass: '!gl-bg-gray-10',
     },
   ],
   components: {
@@ -50,8 +48,8 @@ export default {
     GlTableLite,
     GlToggle,
     ExceptionsInput,
-    CrudComponent,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: ['groupPath'],
   props: {
     packageSettings: {
@@ -162,6 +160,13 @@ export default {
         this.$emit('error');
       }
     },
+    allowDuplicateExceptions(item) {
+      if (item.format === NUGET_PACKAGE_FORMAT) return item.duplicatesAllowed;
+
+      // We're also enabling the duplicate exceptions input when duplicates are allowed
+      // But the change is behind the packagesAllowDuplicateExceptions feature flag
+      return !this.glFeatures.packagesAllowDuplicateExceptions && item.duplicatesAllowed;
+    },
     update(type, value) {
       this.updateSettings({ [type]: value });
     },
@@ -173,10 +178,9 @@ export default {
   <settings-section
     :heading="$options.i18n.PACKAGE_SETTINGS_HEADER"
     :description="$options.i18n.PACKAGE_SETTINGS_DESCRIPTION"
-    no-bottom-border
     data-testid="package-registry-settings-content"
   >
-    <crud-component :title="$options.i18n.PACKAGE_CRUD_HEADER">
+    <form>
       <gl-table-lite
         :fields="$options.tableHeaderFields"
         :items="tableRows"
@@ -200,6 +204,7 @@ export default {
         <template #cell(exceptions)="{ item }">
           <exceptions-input
             :id="item.id"
+            :duplicates-allowed="allowDuplicateExceptions(item)"
             :duplicate-exception-regex="item.duplicateExceptionRegex"
             :duplicate-exception-regex-error="item.duplicateExceptionRegexError"
             :name="item.modelNames.exception"
@@ -208,6 +213,6 @@ export default {
           />
         </template>
       </gl-table-lite>
-    </crud-component>
+    </form>
   </settings-section>
 </template>

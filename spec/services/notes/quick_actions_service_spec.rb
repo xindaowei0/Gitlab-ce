@@ -3,18 +3,19 @@
 require 'spec_helper'
 
 RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
-  let_it_be_with_reload(:project) { create(:project, :repository) }
-
   shared_context 'note on noteable' do
+    let_it_be(:project) { create(:project, :repository) }
     let_it_be(:maintainer) { create(:user, maintainer_of: project) }
     let_it_be(:assignee) { create(:user) }
 
-    before_all do
+    before do
       project.add_maintainer(assignee)
     end
   end
 
   shared_examples 'note on noteable that supports quick actions' do
+    include_context 'note on noteable'
+
     before do
       note.note = note_text
     end
@@ -122,26 +123,22 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
           context 'when not specifying a date' do
             let(:note_text) { "/spend 1h" }
 
-            it 'includes the date, time and timezone' do
-              allow_any_instance_of(User).to receive(:timezone).and_return('Hawaii') # rubocop:disable RSpec/AnyInstanceOf -- It's not the next instance
+            it 'does not include the date' do
+              _, update_params = service.execute(note)
+              service.apply_updates(update_params, note)
 
-              travel_to(Time.utc(2025, 5, 1)) do
-                _, update_params = service.execute(note)
-                service.apply_updates(update_params, note)
-
-                expect(Note.last.note).to eq('added 1h of time spent at 2025-04-30 14:00:00 -1000')
-              end
+              expect(Note.last.note).to eq('added 1h of time spent')
             end
           end
 
           context 'when specifying a date' do
             let(:note_text) { "/spend 1h 2020-01-01" }
 
-            it 'includes the date, time and timezone' do
+            it 'does include the date' do
               _, update_params = service.execute(note)
               service.apply_updates(update_params, note)
 
-              expect(Note.last.note).to eq('added 1h of time spent at 2020-01-01 12:00:00 UTC')
+              expect(Note.last.note).to eq('added 1h of time spent at 2020-01-01')
             end
           end
         end
@@ -209,7 +206,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
     describe '/confidential' do
       let_it_be_with_reload(:noteable) { create(:work_item, :issue, project: project) }
       let_it_be(:note_text) { '/confidential' }
-      let(:note) { create(:note, noteable: noteable, project: project, note: note_text) }
+      let_it_be(:note) { create(:note, noteable: noteable, project: project, note: note_text) }
 
       context 'when work item does not have children' do
         it 'leaves the note empty' do
@@ -353,13 +350,45 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       end
     end
 
+    describe '/remind_me' do
+      let(:issue) { create(:issue, project: project, milestone: milestone) }
+      let(:note_text) { '/remind_me 1d' }
+      let(:note) { create(:note_on_issue, noteable: issue, project: project, note: note_text) }
+
+      context 'on an issue' do
+        it 'leaves the note empty' do
+          expect(execute(note)).to be_empty
+        end
+
+        it 'attempts to set a reminder' do
+          expect(Issuable::CreateReminderWorker).to receive(:perform_in)
+
+          execute(note)
+        end
+      end
+
+      context 'on a merge request' do
+        let(:note_mr) { create(:note_on_merge_request, project: project, note: note_text) }
+
+        it 'leaves the note empty' do
+          expect(execute(note_mr)).to be_empty
+        end
+
+        it 'attempts to set a reminder' do
+          expect(Issuable::CreateReminderWorker).to receive(:perform_in)
+
+          execute(note)
+        end
+      end
+    end
+
     describe '/add_child' do
-      let_it_be_with_reload(:noteable) { create(:work_item, :objective, project: project) }
+      let_it_be(:noteable) { create(:work_item, :objective, project: project) }
       let_it_be(:child) { create(:work_item, :objective, project: project) }
       let_it_be(:second_child) { create(:work_item, :objective, project: project) }
       let_it_be(:note_text) { "/add_child #{child.to_reference}, #{second_child.to_reference}" }
-      let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
-      let(:children) { [child, second_child] }
+      let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
+      let_it_be(:children) { [child, second_child] }
 
       it_behaves_like 'adds child work items'
 
@@ -382,7 +411,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       let_it_be_with_reload(:noteable) { create(:work_item, :objective, project: project) }
       let_it_be_with_reload(:child) { create(:work_item, :objective, project: project) }
       let_it_be(:note_text) { "/remove_child #{child.to_reference}" }
-      let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
+      let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
 
       before do
         create(:parent_link, work_item_parent: noteable, work_item: child)
@@ -424,7 +453,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       let_it_be_with_reload(:noteable) { create(:work_item, :objective, project: project) }
       let_it_be_with_reload(:parent) { create(:work_item, :objective, project: project) }
       let_it_be(:note_text) { "/set_parent #{parent.to_reference}" }
-      let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
+      let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
 
       context 'when using work item reference' do
         let_it_be(:note_text) { "/set_parent #{project.full_path}#{parent.to_reference}" }
@@ -444,26 +473,13 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
 
         it_behaves_like 'sets work item parent'
       end
-
-      context 'when user has no access to the work_item' do
-        before do
-          allow(maintainer).to receive(:can?).and_call_original
-          allow(maintainer).to receive(:can?).with(:admin_issue_relation, noteable).and_return(false)
-        end
-
-        let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
-
-        it 'does not assign the parent' do
-          expect { execute(note) }.not_to change { noteable.reload.work_item_parent }
-        end
-      end
     end
 
     describe '/remove_parent' do
       let_it_be_with_reload(:parent) { create(:work_item, :objective, project: project) }
       let_it_be_with_reload(:noteable) { create(:work_item, :objective, project: project) }
       let_it_be(:note_text) { "/remove_parent" }
-      let(:note) { create(:note, noteable: noteable, project: project, note: note_text) }
+      let_it_be(:note) { create(:note, noteable: noteable, project: project, note: note_text) }
 
       before do
         create(:parent_link, work_item_parent: parent, work_item: noteable)
@@ -478,19 +494,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
 
         expect(noteable.valid?).to be_truthy
         expect(noteable.work_item_parent).to eq(nil)
-      end
-
-      context 'when user has no access to the work_item' do
-        before do
-          allow(maintainer).to receive(:can?).and_call_original
-          allow(maintainer).to receive(:can?).with(:admin_issue_relation, noteable).and_return(false)
-        end
-
-        let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
-
-        it 'does not assign the parent' do
-          expect { execute(note) }.not_to change { noteable.reload.work_item_parent }
-        end
       end
     end
 
@@ -508,7 +511,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       context 'when user is not allowed to promote work item' do
         let_it_be_with_reload(:noteable) { create(:work_item, :task, project: project) }
         let_it_be(:note_text) { '/promote_to issue' }
-        let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
+        let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
 
         before do
           project.team.find_member(maintainer.id).destroy!
@@ -523,7 +526,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       context 'on a task' do
         let_it_be_with_reload(:noteable) { create(:work_item, :task, project: project) }
         let_it_be(:note_text) { '/promote_to Issue' }
-        let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
+        let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
 
         it_behaves_like 'promotes work item', from: 'task', to: 'issue'
 
@@ -537,7 +540,7 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       context 'on an issue' do
         let_it_be_with_reload(:noteable) { create(:work_item, :issue, project: project) }
         let_it_be(:note_text) { '/promote_to Incident' }
-        let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
+        let_it_be(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
 
         it_behaves_like 'promotes work item', from: 'issue', to: 'incident'
 
@@ -616,8 +619,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
   end
 
   describe '#execute' do
-    include_context 'note on noteable'
-
     let(:service) { described_class.new(project, maintainer) }
 
     it_behaves_like 'note on noteable that supports quick actions' do
@@ -635,44 +636,9 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       let(:note) { build(:note_on_merge_request, project: project, noteable: merge_request) }
     end
 
-    describe '/create_merge_request' do
-      let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
-
-      context 'when noteable is a work item' do
-        let_it_be(:noteable) { create(:work_item, project: project) }
-
-        context 'when no branch name is provided' do
-          let(:note_text) { '/create_merge_request' }
-
-          it 'creates a merge request with default branch name', :aggregate_failures do
-            expect { execute(note) }.to change { MergeRequest.count }.by(1)
-
-            expect(MergeRequest.last.source_branch).to eq(noteable.to_branch_name)
-          end
-
-          context 'when work item type does not have the development widget' do
-            let_it_be(:work_item_type) { create(:work_item_type, :non_default) }
-            let_it_be(:noteable) { create(:work_item, project: project, work_item_type: work_item_type) }
-
-            it 'does not create a merge request' do
-              expect { execute(note) }.to not_change { MergeRequest.count }
-            end
-          end
-        end
-
-        context 'when a branch name is provided' do
-          let(:note_text) { '/create_merge_request test-branch-1' }
-
-          it 'creates a merge request with default branch name', :aggregate_failures do
-            expect { execute(note) }.to change { MergeRequest.count }.by(1)
-
-            expect(MergeRequest.last.source_branch).to eq('test-branch-1')
-          end
-        end
-      end
-    end
-
     context 'note on work item that supports quick actions' do
+      include_context 'note on noteable'
+
       let_it_be(:work_item, reload: true) { create(:work_item, project: project) }
 
       let(:note) { build(:note_on_work_item, project: project, noteable: work_item) }
@@ -754,13 +720,13 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
   describe '#apply_updates' do
     include_context 'note on noteable'
 
-    let_it_be_with_reload(:issue) { create(:issue, project: project) }
-    let_it_be_with_reload(:work_item) { create(:work_item, :issue, project: project) }
-    let_it_be_with_reload(:merge_request) { create(:merge_request, source_project: project) }
-    let_it_be_with_reload(:issue_note) { create(:note_on_issue, project: project, noteable: issue) }
-    let_it_be_with_reload(:work_item_note) { create(:note, project: project, noteable: work_item) }
-    let_it_be_with_reload(:mr_note) { create(:note_on_merge_request, project: project, noteable: merge_request) }
-    let_it_be_with_reload(:commit_note) { create(:note_on_commit, project: project) }
+    let_it_be(:issue) { create(:issue, project: project) }
+    let_it_be(:work_item, reload: true) { create(:work_item, :issue, project: project) }
+    let_it_be(:merge_request) { create(:merge_request, source_project: project) }
+    let_it_be(:issue_note) { create(:note_on_issue, project: project, noteable: issue) }
+    let_it_be(:work_item_note) { create(:note, project: project, noteable: work_item) }
+    let_it_be(:mr_note) { create(:note_on_merge_request, project: project, noteable: merge_request) }
+    let_it_be(:commit_note) { create(:note_on_commit, project: project) }
     let(:update_params) { {} }
 
     subject(:apply_updates) { described_class.new(project, maintainer).apply_updates(update_params, note) }
@@ -811,9 +777,8 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
         create(:parent_link, work_item: task, work_item_parent: work_item)
 
         expect(apply_updates.success?).to be false
-        expect(apply_updates.message).to include(
-          "A confidential issue must have only confidential children. Make any child items confidential and try again."
-        )
+        expect(apply_updates.message)
+          .to include("All child items must be confidential in order to turn on confidentiality.")
       end
     end
 
@@ -835,8 +800,9 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
 
   context 'CE restriction for issue assignees' do
     describe '/assign' do
-      let_it_be(:assignee) { create(:user) }
-      let_it_be(:maintainer) { create(:user) }
+      let(:project) { create(:project) }
+      let(:assignee) { create(:user) }
+      let(:maintainer) { create(:user) }
       let(:service) { described_class.new(project, maintainer) }
       let(:note) { create(:note_on_issue, note: note_text, project: project) }
 
@@ -844,13 +810,10 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
         %(/assign @#{assignee.username} @#{maintainer.username}\n")
       end
 
-      before_all do
-        project.add_maintainer(maintainer)
-        project.add_maintainer(assignee)
-      end
-
       before do
         stub_licensed_features(multiple_issue_assignees: false)
+        project.add_maintainer(maintainer)
+        project.add_maintainer(assignee)
       end
 
       it 'adds only one assignee from the list' do

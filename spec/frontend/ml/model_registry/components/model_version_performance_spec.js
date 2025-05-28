@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import { GlIcon, GlButton } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ModelVersionPerformance from '~/ml/model_registry/components/model_version_performance.vue';
 import CandidateDetail from '~/ml/model_registry/components/candidate_detail.vue';
@@ -32,11 +33,15 @@ const createWrapper = (modelVersion = modelVersionWithCandidate, props = {}, pro
       maxAllowedFileSize: 99999,
       ...provide,
     },
+    stubs: {
+      GlButton,
+      GlIcon,
+    },
   });
 };
 
 const findCandidateDetail = () => wrapper.findComponent(CandidateDetail);
-
+const findCopyMlflowIdButton = () => wrapper.findComponent(GlButton);
 describe('ml/model_registry/components/model_version_detail.vue', () => {
   describe('base behaviour', () => {
     beforeEach(() => createWrapper());
@@ -45,6 +50,22 @@ describe('ml/model_registry/components/model_version_detail.vue', () => {
       expect(findCandidateDetail().props('candidate')).toMatchObject(
         convertCandidateFromGraphql(modelVersionWithCandidate.candidate),
       );
+    });
+
+    it('shows the copy mlflow id button', () => {
+      expect(findCopyMlflowIdButton().exists()).toBe(true);
+      expect(findCopyMlflowIdButton().props('icon')).toBe('copy-to-clipboard');
+      expect(findCopyMlflowIdButton().findComponent(GlIcon).props('name')).toBe(
+        'copy-to-clipboard',
+      );
+    });
+
+    it('shows the mlflow label string', () => {
+      expect(wrapper.text()).toContain('MLflow run ID');
+    });
+
+    it('shows the mlflow id', () => {
+      expect(wrapper.text()).toContain(modelVersionWithCandidate.candidate.eid);
     });
   });
 });

@@ -21,7 +21,7 @@ class ProcessCommitWorker
   loggable_arguments 2, 3
   deduplicate :until_executed, feature_flag: :deduplicate_process_commit_worker
 
-  concurrency_limit -> { 1000 }
+  concurrency_limit -> { 1000 if Feature.enabled?(:concurrency_limit_process_commit_worker, Feature.current_request) }
 
   # project_id - The ID of the project this commit belongs to.
   # user_id - The ID of the user that pushed the commit.
@@ -59,12 +59,7 @@ class ProcessCommitWorker
     Issues::CloseWorker.bulk_perform_async_with_contexts(
       issues,
       arguments_proc: ->(issue) {
-        [
-          project.id,
-          issue.id,
-          issue.class.to_s,
-          { closed_by: author.id, user_id: user.id, commit_hash: commit.to_hash }
-        ]
+        [project.id, issue.id, issue.class.to_s, { closed_by: author.id, commit_hash: commit.to_hash }]
       },
       context_proc: ->(issue) { { project: project } }
     )

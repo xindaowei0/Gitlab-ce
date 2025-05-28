@@ -5,8 +5,8 @@ module Ci
     class UpdatePoliciesService < ::BaseService
       include EditScopeValidations
 
-      def execute(target, default_permissions, policies)
-        return unless project.job_token_policies_enabled?
+      def execute(target, policies)
+        return unless Feature.enabled?(:add_policies_to_ci_job_token, project)
 
         validate_target_exists!(target)
         validate_permissions!(target)
@@ -15,7 +15,7 @@ module Ci
 
         return error_link_not_found unless link
 
-        if link.update(default_permissions: default_permissions, job_token_policies: policies)
+        if link.update(job_token_policies: policies)
           ServiceResponse.success(payload: link)
         else
           error_updating(link)

@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Integrate your GitLab server with Bitbucket Cloud
 ---
 
-{{< details >}}
+# Integrate your GitLab server with Bitbucket Cloud
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 You can set up Bitbucket.org as an OAuth 2.0 provider to use your Bitbucket.org
 account credentials to sign in to GitLab. You can also import your projects from
@@ -37,38 +35,41 @@ you to use.
 1. Select **Add consumer**.
 1. Provide the required details:
 
-   - **Name**: This can be anything. Consider something like `<Organization>'s GitLab`
+   - **Name:** This can be anything. Consider something like `<Organization>'s GitLab`
      or `<Your Name>'s GitLab` or something else descriptive.
-   - **Application description**: Optional. Fill this in if you wish.
-   - **Callback URL**: (Required in GitLab versions 8.15 and greater)
+   - **Application description:** Optional. Fill this in if you wish.
+   - **Callback URL:** (Required in GitLab versions 8.15 and greater)
      The URL to your GitLab installation, such as
      `https://gitlab.example.com/users/auth`.
      Leaving this field empty
      results in an `Invalid redirect_uri` message.
 
-     {{< alert type="warning" >}}
-
+     WARNING:
      To help prevent an [OAuth 2 covert redirect](https://oauth.net/advisories/2014-1-covert-redirect/)
      vulnerability in which users' GitLab accounts could be compromised, append `/users/auth`
      to the end of the Bitbucket authorization callback URL.
 
-     {{< /alert >}}
-
-   - **URL**: The URL to your GitLab installation, such as `https://gitlab.example.com`.
+   - **URL:** The URL to your GitLab installation, such as `https://gitlab.example.com`.
 
 1. Grant at least the following permissions:
 
-   - **Account**: `Email`, `Read`
-   - **Projects**: `Read`
-   - **Repositories**: `Read`
-   - **Pull Requests**: `Read`
-   - **Issues**: `Read`
-   - **Wikis**: `Read and write`
+   ```plaintext
+   Account: Email, Read
+   Projects: Read
+   Repositories: Read
+   Pull Requests: Read
+   Issues: Read
+   Wiki: Read and Write
+   ```
+
+   ![Bitbucket OAuth settings page](img/bitbucket_oauth_settings_page_v8_15.png)
 
 1. Select **Save**.
 1. Select your newly created OAuth consumer, and you should now see a **Key** and
    **Secret** in the list of OAuth consumers. Keep this page open as you continue
    the configuration.
+
+   ![Bitbucket OAuth key](img/bitbucket_oauth_keys_v8_12.png)
 
 1. On your GitLab server, open the configuration file:
 
@@ -125,15 +126,9 @@ sign-in form. Select the icon to begin the authentication process. Bitbucket ask
 the user to sign in and authorize the GitLab application. If successful, the user
 is returned to GitLab and signed in.
 
-{{< alert type="note" >}}
-
-For multi-node architectures, the Bitbucket provider configuration must also be included on the Sidekiq nodes to be able to import projects.
-
-{{< /alert >}}
-
 ## Bitbucket project import
 
-After the previous configuration is set up, you can use Bitbucket to sign in to
+After the above configuration is set up, you can use Bitbucket to sign in to
 GitLab and [start importing your projects](../user/project/import/bitbucket.md).
 
 If you want to import projects from Bitbucket, but don't want to enable signing in,

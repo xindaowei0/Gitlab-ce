@@ -17,6 +17,7 @@ itself: # project
     - last_repository_updated_at
     - marked_for_deletion_at
     - marked_for_deletion_by_user_id
+    - max_artifacts_size
     - max_pages_size
     - merge_requests_author_approval
     - merge_requests_disable_committers_approval
@@ -78,8 +79,6 @@ itself: # project
     - web_url
     - description_html
     - repository_object_format
-    - marked_for_deletion_at
-    - marked_for_deletion_on
 
 build_auto_devops: # auto_devops
   unexposed_attributes:
@@ -104,7 +103,6 @@ ci_cd_settings:
     - push_repository_for_job_token_allowed
     - id_token_sub_claim_components
     - delete_pipelines_in_seconds
-    - allow_composite_identities_to_run_pipelines
   remapped_attributes:
     pipeline_variables_minimum_override_role: ci_pipeline_variables_minimum_override_role
     push_repository_for_job_token_allowed: ci_push_repository_for_job_token_allowed
@@ -178,7 +176,7 @@ project_setting:
     - allow_pipeline_trigger_approve_deployment
     - pages_unique_domain_enabled
     - pages_unique_domain
-    - pages_primary_domain
+    - pages_default_domain_redirect
     - pages_multiple_versions_enabled
     - runner_registration_enabled
     - product_analytics_instrumentation_key
@@ -192,15 +190,10 @@ project_setting:
     - product_analytics_configurator_connection_string
     - code_suggestions
     - duo_features_enabled
-    - auto_duo_code_review_enabled
     - require_reauthentication_to_approve
     - observability_alerts_enabled
     - spp_repository_pipeline_access
     - max_number_of_vulnerabilities
-    - extended_prat_expiry_webhooks_execute
-    - protect_merge_request_pipelines
-    - model_prompt_cache_enabled
-    - web_based_commit_signing_enabled
 
 build_service_desk_setting: # service_desk_setting
   unexposed_attributes:

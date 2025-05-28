@@ -557,14 +557,6 @@ EOS
       let(:commit) { project.commit('video') }
 
       it { expect(commit.cherry_pick_message(user)).to include("\n\n(cherry picked from commit 88790590ed1337ab189bccaa355f068481c90bec)") }
-
-      context 'when "commits_from_gitaly" feature flag is disabled' do
-        before do
-          stub_feature_flags(commits_from_gitaly: false)
-        end
-
-        it { expect(commit.cherry_pick_message(user)).to include("\n\n(cherry picked from commit 88790590ed1337ab189bccaa355f068481c90bec)") }
-      end
     end
 
     context 'of a merge commit' do
@@ -1100,17 +1092,6 @@ EOS
 
     it 'returns limited diffs' do
       expect(first_diffs_slice.count).to eq(limit)
-    end
-  end
-
-  describe '#diffs_for_streaming' do
-    it 'returns a diff file collection commit' do
-      expect(commit.diffs_for_streaming).to be_a_kind_of(Gitlab::Diff::FileCollection::Commit)
-    end
-
-    it_behaves_like 'diffs for streaming' do
-      let(:repository) { commit.repository }
-      let(:resource) { commit }
     end
   end
 end

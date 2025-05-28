@@ -43,6 +43,7 @@ export default {
   data() {
     return {
       isDropdownVisible: false,
+      isPromotionModalVisible: false,
       isDeleteModalVisible: false,
       isPromoteModalVisible: false,
     };
@@ -50,6 +51,9 @@ export default {
   computed: {
     widthClasses() {
       return this.size === 'small' ? 'gl-min-w-6' : 'gl-min-w-7';
+    },
+    hasUrl() {
+      return this.editUrl || this.closeUrl || this.reopenUrl || this.promoteUrl;
     },
     copiedToClipboard() {
       return this.$options.i18n.copiedToClipboard;
@@ -98,8 +102,8 @@ export default {
     deleteItem() {
       return {
         text: this.$options.i18n.delete,
-        variant: 'danger',
         extraAttrs: {
+          class: '!gl-text-red-500',
           'data-testid': 'milestone-delete-item',
         },
       };
@@ -235,6 +239,7 @@ export default {
       :visible="isDeleteModalVisible"
       :issue-count="issueCount"
       :merge-request-count="mergeRequestCount"
+      :milestone-id="id"
       :milestone-title="title"
       :milestone-url="milestoneUrl"
       @deleteModalVisible="setDeleteModalVisibility"

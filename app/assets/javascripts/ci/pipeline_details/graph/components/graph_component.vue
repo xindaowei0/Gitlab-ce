@@ -7,6 +7,7 @@ import LinksLayer from '../../../common/private/job_links_layer.vue';
 import { DOWNSTREAM, MAIN, UPSTREAM, ONE_COL_WIDTH, STAGE_VIEW } from '../constants';
 import { validateConfigPaths } from '../utils';
 import LinkedGraphWrapper from './linked_graph_wrapper.vue';
+import LinkedPipelinesColumn from './linked_pipelines_column.vue';
 import StageColumnComponent from './stage_column_component.vue';
 
 export default {
@@ -14,8 +15,7 @@ export default {
   components: {
     LinksLayer,
     LinkedGraphWrapper,
-    LinkedPipelinesColumn: () =>
-      import(/* webpackChunkName: 'linked_pipelines_column' */ './linked_pipelines_column.vue'),
+    LinkedPipelinesColumn,
     StageColumnComponent,
   },
   props: {
@@ -178,7 +178,7 @@ export default {
       :class="{
         'pipeline-graph-container gl-pipeline-min-h gl-mt-3 gl-items-start gl-overflow-auto gl-bg-subtle gl-pb-8 gl-pt-3':
           !isLinkedPipeline,
-        'gl-bg-strong sm:gl-ml-5': isLinkedPipeline,
+        'gl-bg-gray-50 sm:gl-ml-5': isLinkedPipeline,
       }"
       data-testid="pipeline-container"
     >

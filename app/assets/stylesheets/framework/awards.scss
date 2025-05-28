@@ -9,11 +9,8 @@
 
   // Show active state.
   .gl-button.selected {
-    @apply gl-text-default #{!important};
-    @apply gl-bg-blue-50 #{!important};
-    @apply gl-border-blue-500 #{!important};
-    @apply gl-shadow-none #{!important};
-    @apply gl-border-2 #{!important};
+    background-color: var(--blue-50) !important;
+    border-color: var(--blue-500) !important;
   }
 }
 
@@ -27,7 +24,7 @@
   width: $award-emoji-width;
   font-size: 14px;
   background-color: $white;
-  @apply gl-border;
+  border: 1px solid $border-color;
   border-radius: $border-radius-base;
   box-shadow: 0 6px 12px $award-emoji-menu-shadow;
   pointer-events: none;
@@ -132,6 +129,19 @@
 }
 
 .gl-button.btn.award-control {
+  margin: 4px 8px 4px 0;
+
+  &.disabled {
+    cursor: default;
+
+    &:hover,
+    &:focus,
+    &:active {
+      background-color: $white;
+      border-color: $border-color;
+    }
+  }
+
   &.active,
   &:hover,
   &:active,

@@ -72,7 +72,6 @@ import {
   TOKEN_TITLE_TYPE,
   TOKEN_TITLE_CREATED,
   TOKEN_TITLE_CLOSED,
-  TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_CONFIDENTIAL,
@@ -86,7 +85,6 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
-  TOKEN_TYPE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
@@ -95,7 +93,6 @@ import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/n
 import {
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '~/work_items/constants';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import { makeDrawerUrlParam } from '~/work_items/utils';
@@ -168,9 +165,6 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagMixin(), hasNewIssueDropdown()],
-  provide: {
-    [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
-  },
   inject: [
     'autocompleteAwardEmojisPath',
     'calendarPath',
@@ -183,7 +177,6 @@ export default {
     'hasAnyIssues',
     'hasAnyProjects',
     'hasBlockedIssuesFeature',
-    'hasCustomFieldsFeature',
     'hasIssuableHealthStatusFeature',
     'hasIssueDateFilterFeature',
     'hasIssueWeightsFeature',
@@ -201,18 +194,12 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
-    'commentTemplatePaths',
   ],
   props: {
     eeSearchTokens: {
       type: Array,
       required: false,
       default: () => [],
-    },
-    searchedByEpic: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -302,14 +289,12 @@ export default {
         iid: isIidSearch ? this.searchQuery.slice(1) : undefined,
         isProject: this.isProject,
         isSignedIn: this.isSignedIn,
-        searchByEpic: Boolean(this.apiFilterParams.epicId),
         sort: this.sortKey,
         state: this.state,
         ...this.pageParams,
         ...this.apiFilterParams,
         search: isIidSearch ? undefined : this.searchQuery,
         types: this.apiFilterParams.types || this.defaultWorkItemTypes,
-        searchedByEpic: this.searchedByEpic,
       };
     },
     namespace() {
@@ -348,14 +333,10 @@ export default {
       return !this.isProject && this.hasAnyProjects;
     },
     apiFilterParams() {
-      return convertToApiParams(this.filterTokens, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-      });
+      return convertToApiParams(this.filterTokens);
     },
     urlFilterParams() {
-      return convertToUrlParams(this.filterTokens, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-      });
+      return convertToUrlParams(this.filterTokens);
     },
     searchQuery() {
       return convertToSearchQuery(this.filterTokens);
@@ -443,26 +424,6 @@ export default {
           icon: 'issues',
           token: GlFilteredSearchToken,
           options: this.typeTokenOptions,
-        },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: this.$options.i18n.subscribedExplicitly,
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: this.$options.i18n.unsubscribedExplicitly,
-            },
-          ],
         },
       ];
 
@@ -625,11 +586,7 @@ export default {
       return !isEmpty(this.activeIssuable);
     },
     issuesDrawerEnabled() {
-      return (
-        this.glFeatures?.issuesListDrawer ||
-        this.glFeatures?.workItemViewForIssues ||
-        gon.current_user_use_work_items_view
-      );
+      return this.glFeatures?.issuesListDrawer;
     },
   },
   watch: {
@@ -645,16 +602,14 @@ export default {
     },
   },
   created() {
-    this.updateData(getParameterByName(PARAM_SORT) || this.initialSort);
+    this.updateData(this.initialSort);
     this.cache = {};
-    window.addEventListener('popstate', this.checkDrawerParams);
   },
   mounted() {
     eventHub.$on('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
   },
   beforeDestroy() {
     eventHub.$off('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
-    window.removeEventListener('popstate', this.checkDrawerParams);
   },
   methods: {
     // eslint-disable-next-line max-params
@@ -741,9 +696,6 @@ export default {
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
       this.pageParams = getInitialPageParams(this.pageSize);
 
       this.$router.push({ query: this.urlParams });
@@ -864,14 +816,8 @@ export default {
         sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
       }
 
-      const tokens = getFilterTokens(window.location.search, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-      });
+      const tokens = getFilterTokens(window.location.search);
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
-
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
 
       this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
       this.pageParams = getInitialPageParams(
@@ -894,24 +840,9 @@ export default {
       this.viewType = ISSUES_LIST_VIEW_KEY;
     },
     handleSelectIssuable(issuable) {
-      if (
-        this.issuesDrawerEnabled &&
-        this.activeIssuable &&
-        this.activeIssuable.iid === issuable.iid
-      ) {
-        this.activeIssuable = null;
-
-        const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        if (queryParam) {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      } else {
-        this.activeIssuable = {
-          ...issuable,
-        };
-      }
+      this.activeIssuable = {
+        ...issuable,
+      };
     },
     updateIssuablesCache(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -980,8 +911,7 @@ export default {
     checkDrawerParams() {
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
-      if (!queryParam) {
-        this.activeIssuable = null;
+      if (this.activeIssuable || !queryParam) {
         return;
       }
 
@@ -1012,7 +942,6 @@ export default {
       :open="isIssuableSelected"
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
-      :new-comment-template-paths="commentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeIssuable = null"
       @work-item-updated="updateIssuablesCache"
@@ -1021,7 +950,6 @@ export default {
       @deleteWorkItemError="issuesError = __('An error occurred while deleting an issuable.')"
       @workItemDeleted="deleteIssuable"
       @promotedToObjective="promoteToObjective"
-      @workItemTypeChanged="updateIssuablesCache($event)"
     />
     <issuable-list
       v-if="hasAnyIssues"
@@ -1159,10 +1087,6 @@ export default {
 
       <template #list-body>
         <slot name="list-body"></slot>
-      </template>
-
-      <template #custom-status="{ issuable = {} }">
-        <slot name="custom-status" v-bind="{ issuable }"></slot>
       </template>
 
       <template #title-icons="{ issuable }">

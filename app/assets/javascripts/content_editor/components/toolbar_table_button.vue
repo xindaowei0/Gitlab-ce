@@ -17,6 +17,7 @@ export default {
     GlDisclosureDropdown,
     GlTooltip,
   },
+  inject: ['tiptapEditor'],
   data() {
     return {
       toggleId: uniqueId('dropdown-toggle-btn-'),
@@ -43,9 +44,19 @@ export default {
       this.maxCols = MIN_COLS;
     },
     insertTable() {
-      this.$emit('insert-table', { rows: this.rows, cols: this.cols });
+      this.tiptapEditor
+        .chain()
+        .focus()
+        .insertTable({
+          rows: this.rows,
+          cols: this.cols,
+          withHeaderRow: true,
+        })
+        .run();
+
       this.resetState();
       this.$refs.dropdown.close();
+
       this.$emit('execute', { contentType: 'table' });
     },
     getButtonLabel(rows, cols) {
@@ -85,6 +96,7 @@ export default {
       no-caret
       :aria-label="__('Insert table')"
       :toggle-text="__('Insert table')"
+      positioning-strategy="fixed"
       class="content-editor-table-dropdown gl-mr-2"
       text-sr-only
       :fluid-width="true"
@@ -101,7 +113,7 @@ export default {
           <div v-for="c of list(maxCols)" :key="c" role="gridcell">
             <gl-button
               :ref="`table-${r}-${c}`"
-              :class="{ active: r <= rows && c <= cols }"
+              :class="{ 'active !gl-bg-blue-50': r <= rows && c <= cols }"
               :aria-label="getButtonLabel(r, c)"
               class="table-creator-grid-item gl-m-2 !gl-rounded-none !gl-p-0"
               @mouseover="setRowsAndCols(r, c)"

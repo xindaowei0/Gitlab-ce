@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, product_group: :package_registry do
+  RSpec.describe 'Package', :object_storage, :blocking, product_group: :package_registry do
     describe 'Helm Registry', :external_api_calls do
       using RSpec::Parameterized::TableSyntax
       include Runtime::Fixtures
@@ -11,10 +11,6 @@ module QA
       let(:package_name) { "gitlab_qa_helm-#{SecureRandom.hex(8)}" }
       let(:package_version) { '1.3.7' }
       let(:package_type) { 'helm' }
-
-      before do
-        Runtime::ApplicationSettings.set_application_settings(enforce_ci_inbound_job_token_scope_enabled: false)
-      end
 
       where(:case_name, :authentication_token_type, :testcase) do
         'using personal access token' | :personal_access_token | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347586'
@@ -76,7 +72,7 @@ module QA
           end
 
           Page::Project::Packages::Show.perform do |show|
-            expect(show).to have_package_info(name: package_name, version: package_version)
+            expect(show).to have_package_info(package_name, package_version)
           end
 
           helm_install_yaml = ERB.new(read_fixture('package_managers/helm',

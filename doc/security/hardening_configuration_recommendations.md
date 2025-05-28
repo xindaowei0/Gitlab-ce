@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hardening - Configuration Recommendations
 ---
+
+# Hardening - Configuration Recommendations
 
 General hardening guidelines are outlined in the [main hardening documentation](hardening.md).
 
@@ -110,7 +111,7 @@ under [Configuring Git Protocol](../administration/git_protocol.md).
 
 ## Incoming Email
 
-You can configure GitLab Self-Managed to allow for incoming email to be
+You can configure a GitLab self-managed instance to allow for incoming email to be
 used for commenting or creating issues and merge requests by registered users on
 the GitLab instance. In a hardened environment you should not configure
 this feature as it involves outside communications sending in information.
@@ -135,9 +136,9 @@ nodes that only allow the other node to access those particular ports.
 
 ## Sidekiq Configuration
 
-In the [instructions for configuring an external Sidekiq](../administration/sidekiq/_index.md)
+In the [instructions for configuring an external Sidekiq](../administration/sidekiq/index.md)
 there are numerous references to configuring IP ranges. You must
-[configure HTTPS](../administration/sidekiq/_index.md#enable-https),
+[configure HTTPS](../administration/sidekiq/index.md#enable-https),
 and consider restricting those IP addresses to specific systems that Sidekiq talks to.
 You might have to adjust firewall rules at the operating system level as well.
 
@@ -157,3 +158,15 @@ disabling the container registry entirely. You may have to adjust firewall rules
 allow access - if a completely standalone system, you should restrict access to the
 Container Registry to localhost only. Specific examples of ports used and their
 configuration are also included in the documentation.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

@@ -54,13 +54,10 @@ func TestMain(m *testing.M) {
 		log.WithError(err).Fatal()
 	}
 
+	defer gitaly.CloseConnections()
 	gitaly.InitializeSidechannelRegistry(logrus.StandardLogger())
 
-	code := m.Run()
-
-	gitaly.CloseConnections()
-
-	os.Exit(code)
+	os.Exit(m.Run())
 }
 
 func TestDeniedClone(t *testing.T) {

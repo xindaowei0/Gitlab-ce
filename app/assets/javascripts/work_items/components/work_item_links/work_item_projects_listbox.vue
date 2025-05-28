@@ -57,7 +57,6 @@ export default {
         return {
           fullPath: this.fullPath,
           projectSearch: this.searchKey,
-          includeArchived: false,
         };
       },
       update(data) {
@@ -200,6 +199,11 @@ export default {
         MAX_FREQUENT_PROJECTS,
       ).map((item) => {
         return { ...item, avatar_url: item.avatarUrl, web_url: item.webUrl };
+      });
+    },
+    handleFrequentProjectSelection(selectedProject) {
+      this.project = this.projects.find((proj) => {
+        return `/${proj.fullPath}` === selectedProject.webUrl;
       });
     },
   },

@@ -668,28 +668,6 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
     end
   end
 
-  it_behaves_like 'object storable' do
-    let(:locally_stored) do
-      ci_job_artifact = create(:ci_job_artifact)
-
-      if ci_job_artifact.file_store == ObjectStorage::Store::REMOTE
-        ci_job_artifact.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-      end
-
-      ci_job_artifact
-    end
-
-    let(:remotely_stored) do
-      ci_job_artifact = create(:ci_job_artifact)
-
-      if ci_job_artifact.file_store == ObjectStorage::Store::LOCAL
-        ci_job_artifact.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
-      end
-
-      ci_job_artifact
-    end
-  end
-
   describe '.file_types' do
     context 'all file types have corresponding limit' do
       let_it_be(:plan_limits) { create(:plan_limits) }
@@ -766,8 +744,8 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
 
   context 'FastDestroyAll' do
     let_it_be(:project) { create(:project) }
-    let_it_be_with_refind(:pipeline) { create(:ci_pipeline, project: project) }
-    let_it_be_with_refind(:job) { create(:ci_build, pipeline: pipeline, project: project) }
+    let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
+    let_it_be(:job) { create(:ci_build, pipeline: pipeline, project: project) }
 
     let!(:job_artifact) { create(:ci_job_artifact, :archive, job: job) }
     let(:subjects) { pipeline.job_artifacts }
@@ -947,17 +925,15 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
       end
     end
 
-    context 'when parsing the junit fails from size error' do
+    context 'when parsing the junit fails' do
       before do
         allow_next_instance_of(Gitlab::Ci::Artifacts::DecompressedArtifactSizeValidator) do |instance|
-          allow(instance).to receive(:validate!)
-            .and_raise(Gitlab::Ci::Artifacts::DecompressedArtifactSizeValidator::FileDecompressionError)
+          allow(instance).to receive(:validate!).and_raise(StandardError)
         end
       end
 
       it 'updates the artifact report to failed state' do
-        expect { job_artifact.each_blob { |b| } }
-          .to raise_error(Gitlab::Ci::Artifacts::DecompressedArtifactSizeValidator::FileDecompressionError)
+        expect { job_artifact.each_blob { |b| } }.to raise_error(StandardError)
         expect(job_artifact.artifact_report.status).to eq("faulty")
       end
     end
@@ -971,11 +947,10 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
         expect(job_artifact.artifact_report.status).to eq("validated")
       end
 
-      context 'and parsing the junit fails from size error' do
+      context 'and parsing the junit fails' do
         before do
           allow_next_instance_of(Gitlab::Ci::Artifacts::DecompressedArtifactSizeValidator) do |instance|
-            allow(instance).to receive(:validate!)
-              .and_raise(Gitlab::Ci::Artifacts::DecompressedArtifactSizeValidator::FileDecompressionError)
+            allow(instance).to receive(:validate!).and_raise(StandardError)
           end
         end
 
@@ -983,20 +958,6 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
           expect { job_artifact.each_blob { |b| } }.to raise_error(StandardError)
           expect { job_artifact.save! }.to change { Ci::JobArtifactReport.count }.by(1)
           expect(job_artifact.artifact_report.status).to eq("faulty")
-        end
-      end
-
-      context 'and parsing the junit fails from unknown error' do
-        before do
-          allow_next_instance_of(Gitlab::Ci::Artifacts::DecompressedArtifactSizeValidator) do |instance|
-            allow(instance).to receive(:validate!).and_raise(StandardError)
-          end
-        end
-
-        it 'updates the artifact report to validated and saves when job artifact saves' do
-          expect { job_artifact.each_blob { |b| } }.to raise_error(StandardError)
-          expect { job_artifact.save! }.to change { Ci::JobArtifactReport.count }.by(1)
-          expect(job_artifact.artifact_report.status).to eq("validated")
         end
       end
     end

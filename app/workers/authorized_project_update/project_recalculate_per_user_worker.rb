@@ -2,7 +2,7 @@
 
 module AuthorizedProjectUpdate
   class ProjectRecalculatePerUserWorker < ProjectRecalculateWorker
-    data_consistency :sticky
+    data_consistency :always
 
     feature_category :permissions
     urgency :high
@@ -18,7 +18,7 @@ module AuthorizedProjectUpdate
 
       service = AuthorizedProjectUpdate::ProjectRecalculatePerUserService.new(project, user)
 
-      recalculate(service)
+      recalculate(project, service)
     end
   end
 end

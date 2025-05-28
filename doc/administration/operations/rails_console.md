@@ -1,30 +1,25 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Rails console
 ---
 
-{{< details >}}
+# Rails console
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 At the heart of GitLab is a web application
 [built using the Ruby on Rails framework](https://about.gitlab.com/blog/2018/10/29/why-we-use-rails-to-build-gitlab/).
 The [Rails console](https://guides.rubyonrails.org/command_line.html#rails-console)
 provides a way to interact with your GitLab instance from the command line, and also grants access to the amazing tools built right into Rails.
 
-{{< alert type="warning" >}}
-
+WARNING:
 The Rails console interacts directly with GitLab. In many cases,
 there are no handrails to prevent you from permanently modifying, corrupting
 or destroying production data. If you would like to explore the Rails console
 with no consequences, you are strongly advised to do so in a test environment.
-
-{{< /alert >}}
 
 The Rails console is for GitLab system administrators who are troubleshooting
 a problem or need to retrieve some data that can only be done through direct
@@ -36,33 +31,27 @@ Rails experience is useful but not required.
 
 The process for starting a Rails console session depends on the type of GitLab installation.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 sudo gitlab-rails console
 ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 ```shell
 docker exec -it <container-id> gitlab-rails console
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 sudo -u git -H bundle exec rails console -e production
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 ```shell
 # find the pod
@@ -72,9 +61,7 @@ kubectl get pods --namespace <namespace> -lapp=toolbox
 kubectl exec -it -c toolbox <toolbox-pod-name> -- gitlab-rails console
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To exit the console, type: `quit`.
 
@@ -289,7 +276,7 @@ Benchmark.bm do |x|
 end
 ```
 
-For more information, review our developer documentation about benchmarks.
+For more information, review [our developer documentation about benchmarks](../../development/performance.md#benchmarks).
 
 ## Active Record objects
 
@@ -530,7 +517,7 @@ user.password_confirmation = 'hunter2'
 user.save!(validate: false)
 ```
 
-This is not recommended because validations are usually put in place to ensure the
+This is not recommended, as validations are usually put in place to ensure the
 integrity and consistency of user-provided data.
 
 A validation error prevents the entire object from being saved to
@@ -640,14 +627,14 @@ back to a good state is direct manipulation via Rails console.
 
 ### Commonly used Active Record models and how to look up objects
 
-**Get a user by primary email address or username**:
+**Get a user by primary email address or username:**
 
 ```ruby
 User.find_by(email: 'admin@example.com')
 User.find_by(username: 'root')
 ```
 
-**Get a user by primary OR secondary email address**:
+**Get a user by primary OR secondary email address:**
 
 ```ruby
 User.find_by_any_email('user@example.com')
@@ -656,7 +643,7 @@ User.find_by_any_email('user@example.com')
 The `find_by_any_email` method is a custom method added by GitLab developers rather
 than a Rails-provided default method.
 
-**Get a collection of administrator users**:
+**Get a collection of administrator users:**
 
 ```ruby
 User.admins
@@ -665,7 +652,7 @@ User.admins
 `admins` is a [scope convenience method](https://guides.rubyonrails.org/active_record_querying.html#scopes)
 which does `where(admin: true)` under the hood.
 
-**Get a project by its path**:
+**Get a project by its path:**
 
 ```ruby
 Project.find_by_full_path('group/subgroup/project')
@@ -674,7 +661,7 @@ Project.find_by_full_path('group/subgroup/project')
 `find_by_full_path` is a custom method added by GitLab developers rather
 than a Rails-provided default method.
 
-**Get a project's issue or merge request by its numeric ID**:
+**Get a project's issue or merge request by its numeric ID:**
 
 ```ruby
 project = Project.find_by_full_path('group/subgroup/project')
@@ -685,13 +672,13 @@ project.merge_requests.find_by(iid: 42)
 `iid` means "internal ID" and is how we keep issue and merge request IDs
 scoped to each GitLab project.
 
-**Get a group by its path**:
+**Get a group by its path:**
 
 ```ruby
 Group.find_by_full_path('group/subgroup')
 ```
 
-**Get a group's related groups**:
+**Get a group's related groups:**
 
 ```ruby
 group = Group.find_by_full_path('group/subgroup')
@@ -703,7 +690,7 @@ group.parent
 group.children
 ```
 
-**Get a group's projects**:
+**Get a group's projects:**
 
 ```ruby
 group = Group.find_by_full_path('group/subgroup')
@@ -715,7 +702,7 @@ group.projects
 group.all_projects
 ```
 
-**Get CI pipeline or builds**:
+**Get CI pipeline or builds:**
 
 ```ruby
 Ci::Pipeline.find(4151)
@@ -726,7 +713,7 @@ The pipeline and job ID numbers increment globally across your GitLab
 instance, so there's no requirement to use an internal ID attribute to look them up,
 unlike with issues or merge requests.
 
-**Get the current application settings object**:
+**Get the current application settings object:**
 
 ```ruby
 ApplicationSetting.current
@@ -734,11 +721,8 @@ ApplicationSetting.current
 
 ### Open object in `irb`
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 Sometimes it is easier to go through a method if you are in the context of the object. You can shim into the namespace of `Object` to let you open `irb` in the context of any object:
 
@@ -822,14 +806,14 @@ sudo gitlab-rails runner /scripts/helloworld.rb
 Some output in the console might be filtered by default to prevent leaks of certain values
 like variables, logs, or secrets. This output displays as `[FILTERED]`. For example:
 
-```plaintext
+```plain_text
 > Plan.default.actual_limits
 => ci_instance_level_variables: "[FILTERED]",
 ```
 
 To work around the filtering, read the values directly from the object. For example:
 
-```plaintext
+```plain_text
 > Plan.default.limits.ci_instance_level_variables
 => 25
 ```

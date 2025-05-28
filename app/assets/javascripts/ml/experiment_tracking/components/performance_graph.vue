@@ -1,12 +1,10 @@
 <script>
 import { GlLineChart } from '@gitlab/ui/dist/charts';
-import { GlEmptyState } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import { CREATE_EXPERIMENT_HELP_PATH } from '~/ml/experiment_tracking/routes/experiments/index/constants';
 
 export default {
   name: 'PerformanceGraph',
-  components: { GlLineChart, GlEmptyState },
+  components: { GlLineChart },
   props: {
     candidates: {
       type: Array,
@@ -16,11 +14,6 @@ export default {
       type: Array,
       required: true,
     },
-    emptyStateSvgPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -29,21 +22,15 @@ export default {
     };
   },
   i18n: {
-    xAxisLabel: s__('ExperimentTracking|Run'),
+    xAxisLabel: s__('ExperimentTracking|Candidate'),
     yAxisLabel: s__('ExperimentTracking|Metric value'),
-    createNewCandidateLabel: s__('ExperimentTracking|Create run using MLflow'),
-    emptyStateLabel: s__('ExperimentTracking|No runs with logged metrics'),
-    emptyStateDescriptionLabel: s__(
-      'ExperimentTracking|Performance graph will be shown when runs with logged metrics are available',
-    ),
   },
   computed: {
     graphData() {
       return this.metricNames.map((metric) => {
         return {
           name: metric,
-          data: [...this.candidates]
-            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+          data: this.candidates
             .filter((candidate) => candidate[metric] !== undefined && candidate[metric] !== null)
             .map((candidate, index) => ({
               value: [index + 1, parseFloat(candidate[metric])],
@@ -68,12 +55,6 @@ export default {
         toolbox: { show: true },
       };
     },
-    showGraph() {
-      return this.candidates.length > 0 && this.metricNames.length > 0;
-    },
-  },
-  constants: {
-    CREATE_EXPERIMENT_HELP_PATH,
   },
   methods: {
     formatTooltipText(params) {
@@ -89,7 +70,6 @@ export default {
 
 <template>
   <gl-line-chart
-    v-if="showGraph"
     :data="graphData"
     :option="graphOptions"
     show-legend
@@ -107,14 +87,4 @@ export default {
       </div>
     </template>
   </gl-line-chart>
-  <gl-empty-state
-    v-else
-    :title="$options.i18n.emptyStateLabel"
-    :secondary-button-text="$options.i18n.createNewCandidateLabel"
-    :secondary-button-link="$options.constants.CREATE_EXPERIMENT_HELP_PATH"
-    :svg-path="emptyStateSvgPath"
-    :svg-height="null"
-    :description="$options.i18n.emptyStateDescriptionLabel"
-    class="gl-py-8"
-  />
 </template>

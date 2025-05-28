@@ -81,16 +81,6 @@ export default {
       required: false,
       default: '',
     },
-    hideUploadTextOnDragging: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    hasUploadError: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -107,6 +97,9 @@ export default {
       return {
         class: this.displayAsCard ? 'gl-mb-3' : 'gl-mr-3',
       };
+    },
+    validMimeTypeString() {
+      return this.validFileMimetypes.join();
     },
     showDropzoneOverlay() {
       if (this.validateDesignUploadOnDragover && this.acceptDesignFormats) {
@@ -183,11 +176,6 @@ export default {
       this.$refs.fileUpload.click();
     },
     onFileInputChange(e) {
-      if (!this.isValidUpload(Array.from(e.target.files))) {
-        this.$emit('error');
-        return;
-      }
-
       this.$emit('change', this.singleFileSelection ? e.target.files[0] : e.target.files);
     },
     onMouseEnter() {
@@ -213,8 +201,7 @@ export default {
   >
     <slot>
       <button
-        class="upload-dropzone-card gl-mb-0 gl-h-full gl-w-full gl-items-center gl-justify-center gl-rounded-base gl-border-0 gl-bg-default gl-px-5 gl-py-4"
-        :class="hasUploadError ? 'upload-dropzone-border-error' : 'upload-dropzone-border'"
+        class="card upload-dropzone-card upload-dropzone-border gl-mb-0 gl-h-full gl-w-full gl-items-center gl-justify-center gl-px-5 gl-py-4"
         type="button"
         @click="openFileUpload"
         @mouseenter="onMouseEnter"
@@ -225,15 +212,8 @@ export default {
           class="gl-flex gl-items-center gl-justify-center gl-text-center"
           data-testid="dropzone-area"
         >
-          <gl-animated-upload-icon
-            :is-on="animateUploadIcon || hideUploadTextOnDragging"
-            :class="iconStyles.class"
-          />
-          <p
-            v-if="!hideUploadTextOnDragging || !dragging"
-            class="gl-mb-0"
-            data-testid="upload-text"
-          >
+          <gl-animated-upload-icon :is-on="animateUploadIcon" :class="iconStyles.class" />
+          <p class="gl-mb-0" data-testid="upload-text">
             <slot name="upload-text" :open-file-upload="openFileUpload">
               <gl-sprintf
                 :message="singleFileSelection ? uploadSingleMessage : uploadMultipleMessage"
@@ -244,9 +224,6 @@ export default {
               </gl-sprintf>
             </slot>
           </p>
-          <span v-if="hideUploadTextOnDragging && dragging">
-            {{ s__('DesignManagement|Drop your images to start the upload.') }}
-          </span>
         </div>
       </button>
 
@@ -263,17 +240,18 @@ export default {
     <transition name="upload-dropzone-fade">
       <div
         v-show="showDropzoneOverlay"
-        class="gl-absolute gl-flex gl-h-full gl-w-full gl-items-center gl-justify-center gl-p-4"
+        class="card gl-absolute gl-flex gl-h-full gl-w-full gl-items-center gl-justify-center gl-p-4"
         :class="{
-          'design-upload-dropzone-overlay gl-z-200': showUploadDesignOverlay && isDragDataValid,
+          'design-upload-dropzone-overlay gl-z-200 gl-border-1 gl-border-dashed gl-border-blue-500':
+            showUploadDesignOverlay && isDragDataValid,
           'upload-dropzone-overlay upload-dropzone-border': !showUploadDesignOverlay,
         }"
       >
         <!-- Design Upload Overlay Style for Work Items -->
         <template v-if="showUploadDesignOverlay">
           <div
-            v-if="isDragDataValid && !hideUploadTextOnDragging"
-            class="gl-absolute gl-bottom-6 gl-flex gl-items-center gl-rounded-base gl-bg-feedback-strong gl-px-3 gl-py-2 gl-text-feedback-strong gl-shadow-sm"
+            v-if="isDragDataValid"
+            class="gl-absolute gl-bottom-6 gl-flex gl-items-center gl-rounded-base gl-bg-blue-950 gl-px-3 gl-py-2 gl-text-white"
             data-testid="design-upload-overlay"
           >
             <gl-animated-upload-icon :is-on="true" name="upload" />

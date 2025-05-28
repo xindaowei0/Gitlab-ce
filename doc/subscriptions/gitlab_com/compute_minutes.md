@@ -2,30 +2,26 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Purchase additional compute minutes
 ---
 
-{{< details >}}
+# Purchase additional compute minutes
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
 [Compute minutes](../../ci/pipelines/compute_minutes.md) is the resource consumed
-when running [CI/CD pipelines](../../ci/_index.md) on GitLab.com instance runners. You can find
+when running [CI/CD pipelines](../../ci/index.md) on GitLab instance runners. You can find
 pricing for additional compute minutes on the [GitLab Pricing page](https://about.gitlab.com/pricing/#compute-minutes).
 
 Additional compute minutes:
 
+- Are valid for 12 months from date of purchase or until all compute minutes are consumed,
+  whichever comes first. Expiry of compute minutes is not enforced.
 - Are used only after the monthly quota included in your subscription runs out.
 - Are [carried over to the next month](#monthly-rollover-of-purchased-compute-minutes),
   if any remain at the end of the month.
-- Are valid for 12 months from date of purchase if not consumed earlier.
-- Expiry of compute minutes is not yet enforced, which allows their use even after the expiry date.
-  However, GitLab does not guarantee that compute minutes will remain valid after the expiry date.
 - Bought on a trial subscription are available after the trial ends or upgrading to a paid plan.
-- Remain available when you change subscription tiers, including changes between paid tiers or to the Free tier.
 
 ## Purchase compute minutes for a group
 
@@ -37,7 +33,6 @@ You can purchase additional compute minutes for your group.
 You cannot transfer purchased compute minutes from one group to another,
 so be sure to select the correct group.
 
-1. Sign in to GitLab.com.
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Usage Quotas**.
 1. Select **Pipelines**.
@@ -55,7 +50,6 @@ namespace.
 
 To purchase additional compute minutes for your personal namespace:
 
-1. Sign in to GitLab.com.
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Usage Quotas**.
@@ -81,7 +75,7 @@ For example, if you have a monthly quota of 10,000 compute minutes:
 - On April 1, you purchase 5,000 additional compute minutes, so you have 15,000 minutes
   available for April.
 - During April, you use 13,000 minutes, so you used 3,000 of the 5,000 additional compute minutes.
-- On May 1, [the monthly quota resets](../../ci/pipelines/instance_runner_compute_minutes.md#monthly-reset)
+- On May 1, [the monthly quota resets](../../ci/pipelines/compute_minutes.md#monthly-reset-of-compute-usage)
   and the unused compute minutes roll over. So you have 2,000 additional compute minutes remaining
   and a total of 12,000 available for May.
 

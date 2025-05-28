@@ -2,17 +2,15 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD job logs
 ---
 
-{{< details >}}
+# CI/CD job logs
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-A job log displays the full execution history of a [CI/CD job](_index.md).
+A job log displays the full execution history of a [CI/CD job](index.md).
 
 ## View job logs
 
@@ -27,11 +25,7 @@ To view detailed information about the job and its log output, scroll through th
 
 ## View job logs in full screen mode
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363617) in GitLab 16.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363617) in GitLab 16.7.
 
 You can view the contents of a job log in full screen mode by clicking **Show full screen**.
 
@@ -39,11 +33,7 @@ To use full screen mode, your web browser must also support it. If your web brow
 
 ## Expand and collapse job log sections
 
-{{< history >}}
-
-- Support for output of multi-line command bash shell output [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3486) in GitLab 16.5 behind the [GitLab Runner feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html), `FF_SCRIPT_SECTIONS`.
-
-{{< /history >}}
+> - Support for output of multi-line command bash shell output [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3486) in GitLab 16.5 behind the [GitLab Runner feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html), `FF_SCRIPT_SECTIONS`.
 
 Job logs are divided into sections that can be collapsed or expanded. Each section displays
 the duration.
@@ -53,7 +43,7 @@ In the following example:
 - Three sections have been collapsed and can be expanded.
 - Three sections are expanded and can be collapsed.
 
-![A job log with expandable and collapsible sections](img/collapsible_log_v13_10.png)
+![Collapsible sections](img/collapsible_log_v13_10.png)
 
 ### Custom collapsible sections
 
@@ -86,7 +76,7 @@ In the example above:
   of letters, numbers, and the `_`, `.`, or `-` characters.
 - `\r\e[0K`: Escape sequence that prevents the section markers from displaying in the
   rendered (colored) job log. They are displayed when viewing the raw job log, accessed
-  in the upper-right corner of the job log by selecting **Show complete raw** ({{< icon name="doc-text" >}}).
+  in the upper-right corner of the job log by selecting **Show complete raw** (**{doc-text}**).
   - `\r`: carriage return (returns the cursor to the start of the line).
   - `\e[0K`: ANSI escape code to clear the line from the cursor position to the end of the line.
     (`\e[K` alone does not work; the `0` must be included).
@@ -101,7 +91,7 @@ this line should be hidden when collapsed
 
 Sample job console log:
 
-![A job log showing a collapsed section with hidden content](img/collapsible_job_v16_10.png)
+![Custom collapsible sections](img/collapsible_job_v16_10.png)
 
 #### Use a script to improve display of collapsible sections
 
@@ -172,19 +162,12 @@ For more details, see [Delete job logs](../../user/storage_management_automation
 
 ## Job log timestamps
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455582) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `parse_ci_job_timestamps`. Disabled by default.
-- Feature flag `parse_ci_job_timestamps` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/464785) in GitLab 17.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455582) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `parse_ci_job_timestamps`. Disabled by default.
+> - Feature flag `parse_ci_job_timestamps` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/464785) in GitLab 17.2.
 
 You can generate a timestamp in the [ISO 8601 format](https://www.iso.org/iso-8601-date-and-time-format.html)
 for each line in a CI/CD job log. With job log timestamps, you can identify the duration
@@ -199,7 +182,7 @@ Prerequisites:
 To enable timestamps in job logs, add a `FF_TIMESTAMPS` [CI/CD variable](../runners/configure_runners.md#configure-runner-behavior-with-variables)
 to your pipeline and set it to `true`.
 
-For example, [add the variable to your `.gitlab-ci.yml` file](../variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file):
+For example, [add the variable to your `.gitlab-ci.yml` file](../variables/index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file):
 
 ```yaml
 variables:
@@ -212,7 +195,7 @@ job:
 
 Here's an example log output with `FF_TIMESTAMPS` enabled:
 
-![A job log showing timestamps in UTC for each line](img/ci_log_timestamp_v17_6.png)
+![Timestamps for each log line](img/ci_log_timestamp_v17_6.png)
 
 To provide feedback on this feature, leave a comment on [issue 463391](https://gitlab.com/gitlab-org/gitlab/-/issues/463391).
 

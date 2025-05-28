@@ -199,24 +199,6 @@ end
 RSpec.shared_examples 'a container registry auth service' do
   include_context 'container registry auth service context'
 
-  let(:push_delete_patterns_meta) { {} }
-
-  shared_examples 'returning tag name patterns when tag rules exist' do
-    context 'when the project has protection rules' do
-      let(:push_delete_patterns_meta) { { 'tag_immutable_patterns' => %w[immutable1 immutable2] } }
-
-      before do
-        create(:container_registry_protection_tag_rule, project: project, tag_name_pattern: 'mutable')
-        create(:container_registry_protection_tag_rule, :immutable, project: project, tag_name_pattern: 'immutable1')
-        create(:container_registry_protection_tag_rule, :immutable, project: project, tag_name_pattern: 'immutable2')
-      end
-
-      it_behaves_like 'having the correct scope'
-      it_behaves_like 'a valid token'
-      it_behaves_like 'not a container repository factory'
-    end
-  end
-
   describe '.full_access_token' do
     let_it_be(:project) { create(:project) }
 
@@ -293,15 +275,14 @@ RSpec.shared_examples 'a container registry auth service' do
   describe '.push_pull_nested_repositories_access_token' do
     let_it_be(:project) { create(:project) }
     let(:name) { project.full_path }
-    let(:token) { described_class.push_pull_nested_repositories_access_token(name, project:) }
-
+    let(:token) { described_class.push_pull_nested_repositories_access_token(name) }
     let(:access) do
       [
         {
           'type' => 'repository',
           'name' => project.full_path,
           'actions' => %w[pull push],
-          'meta' => { 'project_path' => project.full_path }.merge(push_delete_patterns_meta)
+          'meta' => { 'project_path' => project.full_path }
         },
         {
           'type' => 'repository',
@@ -315,7 +296,7 @@ RSpec.shared_examples 'a container registry auth service' do
     subject { { token: token } }
 
     it 'sends override project path as true for the access token' do
-      expect(described_class).to receive(:access_token).with(anything, project: project, use_key_as_project_path: true)
+      expect(described_class).to receive(:access_token).with(anything, use_key_as_project_path: true)
 
       subject
     end
@@ -331,23 +312,20 @@ RSpec.shared_examples 'a container registry auth service' do
       it_behaves_like 'a valid token'
       it_behaves_like 'not a container repository factory'
     end
-
-    it_behaves_like 'returning tag name patterns when tag rules exist'
   end
 
   describe '.push_pull_move_repositories_access_token' do
     let_it_be(:project) { create(:project) }
     let_it_be(:group) { create(:group) }
     let(:name) { project.full_path }
-    let(:token) { described_class.push_pull_move_repositories_access_token(name, group.full_path, project:) }
-
+    let(:token) { described_class.push_pull_move_repositories_access_token(name, group.full_path) }
     let(:access) do
       [
         {
           'type' => 'repository',
           'name' => project.full_path,
           'actions' => %w[pull push],
-          'meta' => { 'project_path' => project.full_path }.merge(push_delete_patterns_meta)
+          'meta' => { 'project_path' => project.full_path }
         },
         {
           'type' => 'repository',
@@ -359,7 +337,7 @@ RSpec.shared_examples 'a container registry auth service' do
           'type' => 'repository',
           'name' => "#{group.full_path}/*",
           'actions' => %w[push],
-          'meta' => { 'project_path' => group.full_path }.merge(push_delete_patterns_meta)
+          'meta' => { 'project_path' => group.full_path }
         }
       ]
     end
@@ -377,8 +355,6 @@ RSpec.shared_examples 'a container registry auth service' do
       it_behaves_like 'a valid token'
       it_behaves_like 'not a container repository factory'
     end
-
-    it_behaves_like 'returning tag name patterns when tag rules exist'
   end
 
   context 'user authorization' do
@@ -1521,31 +1497,31 @@ RSpec.shared_examples 'a container registry auth service' do
       end
     end
 
-    context 'for deploy tokens' do
-      let_it_be(:deploy_token) { create(:deploy_token, write_registry: true, projects: [current_project]) }
-
-      let(:current_params) { { scopes: current_params_scopes, deploy_token: deploy_token } }
+    context 'when feature flag :container_registry_protected_containers is disabled' do
+      let_it_be(:current_user) { current_project.owner }
 
       before do
-        container_registry_protection_rule.update!(
-          repository_path_pattern: repository_path_pattern,
-          minimum_access_level_for_push: minimum_access_level_for_push
-        )
+        stub_feature_flags(container_registry_protected_containers: false)
       end
 
-      # rubocop:disable Layout/LineLength -- Avoid formatting to keep one-line table layout
-      where(:repository_path_pattern, :minimum_access_level_for_push, :current_params_scopes, :shared_examples_name) do
-        ref(:container_repository_path)                  | :maintainer | lazy { ["repository:#{container_repository_path}:push"] }      | 'a protected container repository'
-        ref(:container_repository_path)                  | :maintainer | lazy { ["repository:#{container_repository_path}:push,pull"] } | 'a protected container repository'
-        ref(:container_repository_path)                  | :owner      | lazy { ["repository:#{container_repository_path}:push"] }      | 'a protected container repository'
-        ref(:container_repository_path)                  | :admin      | lazy { ["repository:#{container_repository_path}:push"] }      | 'a protected container repository'
-        ref(:container_repository_path_pattern_no_match) | :maintainer | lazy { ["repository:#{container_repository_path}:push"] }      | 'a pushable'
-        ref(:container_repository_path_pattern_no_match) | :admin      | lazy { ["repository:#{container_repository_path}:push"] }      | 'a pushable'
-      end
-      # rubocop:enable Layout/LineLength
+      context 'with matching package protection rule for all roles' do
+        where(:repository_path_pattern, :minimum_access_level_for_push, :shared_examples_name) do
+          ref(:container_repository_path)                  | :maintainer | 'a pushable'
+          ref(:container_repository_path)                  | :admin      | 'a pushable'
+          ref(:container_repository_path_pattern_no_match) | :maintainer | 'a pushable'
+          ref(:container_repository_path_pattern_no_match) | :admin      | 'a pushable'
+        end
 
-      with_them do
-        it_behaves_like params[:shared_examples_name]
+        with_them do
+          before do
+            container_registry_protection_rule.update!(
+              repository_path_pattern: repository_path_pattern,
+              minimum_access_level_for_push: minimum_access_level_for_push
+            )
+          end
+
+          it_behaves_like params[:shared_examples_name]
+        end
       end
     end
   end
@@ -1574,67 +1550,62 @@ RSpec.shared_examples 'a container registry auth service' do
           project: current_project,
           tag_name_pattern: 'admin-only',
           minimum_access_level_for_push: :admin,
-          minimum_access_level_for_delete: :owner),
-        create(:container_registry_protection_tag_rule,
-          :immutable,
-          project: current_project,
-          tag_name_pattern: 'immutable-pattern-not-included')
+          minimum_access_level_for_delete: :owner)
       ]
+    end
+
+    before do
+      enable_admin_mode!(current_user) if current_user == instance_admin
     end
 
     using RSpec::Parameterized::TableSyntax
 
     # rubocop:disable Layout/LineLength -- Avoid formatting to keep one-line table layout
-    where(:user, :requested_scopes, :enable_admin_mode, :expected_access, :expected_deny_patterns) do
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull"] }                | false | true  | {}
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push"] }                | false | true  | { 'push' => %w[v1.* latest admin-only] }
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:delete"] }              | false | false | nil # developers can't obtain delete access
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull,push"] }           | false | true  | { 'push' => %w[v1.* latest admin-only] }
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | false | true  | {}
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push,delete"] }         | false | true  | { 'push' => %w[v1.* latest admin-only] }
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | false | true  | { 'push' => %w[v1.* latest admin-only] }
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:*"] }                   | false | false | nil # developers can't obtain full access
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push,push"] }           | false | true  | { 'push' => %w[v1.* latest admin-only] } # single test for edge case where access may be repeated
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push,foo"] }            | false | true  | { 'push' => %w[v1.* latest admin-only] } # test for (today impossible) case where an access is unknown
-      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:foo"] }                 | false | false | {} # test for (today impossible) case where the access is unknown
+    where(:user, :requested_scopes, :expected_access, :expected_deny_patterns) do
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull"] }                | true  | {}
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push"] }                | true  | { 'push' => %w[v1.* latest admin-only] }
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:delete"] }              | false | nil # developers can't obtain delete access
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull,push"] }           | true  | { 'push' => %w[v1.* latest admin-only] }
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | true  | {}
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push,delete"] }         | true  | { 'push' => %w[v1.* latest admin-only] }
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | true  | { 'push' => %w[v1.* latest admin-only] }
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:*"] }                   | false | nil # developers can't obtain full access
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push,push"] }           | true  | { 'push' => %w[v1.* latest admin-only] } # single test for edge case where access may be repeated
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:push,foo"] }            | true  | { 'push' => %w[v1.* latest admin-only] } # test for (today impossible) case where an access is unknown
+      ref(:project_developer)  | lazy { ["repository:#{container_repository_path}:foo"] }                 | false | {} # test for (today impossible) case where the access is unknown
 
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull"] }                | false | true  | {}
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:push"] }                | false | true  | { 'push' => %w[latest admin-only] }
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:delete"] }              | false | true  | { 'delete' => %w[admin-only] }
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull,push"] }           | false | true  | { 'push' => %w[latest admin-only] }
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | false | true  | { 'delete' => %w[admin-only] }
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:push,delete"] }         | false | true  | { 'push' => %w[latest admin-only], 'delete' => %w[admin-only] }
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | false | true  | { 'push' => %w[latest admin-only], 'delete' => %w[admin-only] }
-      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:*"] }                   | false | true  | { 'push' => %w[latest admin-only], 'delete' => %w[admin-only] }
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull"] }                | true  | {}
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:push"] }                | true  | { 'push' => %w[latest admin-only] }
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:delete"] }              | true  | { 'delete' => %w[admin-only] }
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull,push"] }           | true  | { 'push' => %w[latest admin-only] }
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | true  | { 'delete' => %w[admin-only] }
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:push,delete"] }         | true  | { 'push' => %w[latest admin-only], 'delete' => %w[admin-only] }
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | true  | { 'push' => %w[latest admin-only], 'delete' => %w[admin-only] }
+      ref(:project_maintainer) | lazy { ["repository:#{container_repository_path}:*"] }                   | true  | { 'push' => %w[latest admin-only], 'delete' => %w[admin-only] }
 
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull"] }                | false | true  | {}
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:push"] }                | false | true  | { 'push' => %w[admin-only] }
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:delete"] }              | false | true  | { 'delete' => [] }
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull,push"] }           | false | true  | { 'push' => %w[admin-only] }
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | false | true  | { 'delete' => [] }
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:push,delete"] }         | false | true  | { 'push' => %w[admin-only], 'delete' => [] }
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | false | true  | { 'push' => %w[admin-only], 'delete' => [] }
-      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:*"] }                   | false | true  | { 'push' => %w[admin-only], 'delete' => [] }
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull"] }                | true  | {}
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:push"] }                | true  | { 'push' => %w[admin-only] }
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:delete"] }              | true  | { 'delete' => [] }
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull,push"] }           | true  | { 'push' => %w[admin-only] }
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | true  | { 'delete' => [] }
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:push,delete"] }         | true  | { 'push' => %w[admin-only], 'delete' => [] }
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | true  | { 'push' => %w[admin-only], 'delete' => [] }
+      ref(:project_owner)      | lazy { ["repository:#{container_repository_path}:*"] }                   | true  | { 'push' => %w[admin-only], 'delete' => [] }
 
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull"] }                | true  | true  | {}
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:push"] }                | true  | true  | { 'push' => [] }
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:delete"] }              | true  | true  | { 'delete' => [] }
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull,push"] }           | true  | true  | { 'push' => [] }
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | true  | true  | { 'delete' => [] }
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:push,delete"] }         | true  | true  | { 'push' => [], 'delete' => [] }
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | true  | true  | { 'push' => [], 'delete' => [] }
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:*"] }                   | true  | true  | { 'push' => [], 'delete' => [] }
-      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:*"] }                   | false | false | {} # ensure that admin mode is properly enforced
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull"] }                | true  | {}
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:push"] }                | true  | { 'push' => [] }
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:delete"] }              | true  | { 'delete' => [] }
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull,push"] }           | true  | { 'push' => [] }
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull,delete"] }         | true  | { 'delete' => [] }
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:push,delete"] }         | true  | { 'push' => [], 'delete' => [] }
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:pull,push,delete"] }    | true  | { 'push' => [], 'delete' => [] }
+      ref(:instance_admin)     | lazy { ["repository:#{container_repository_path}:*"] }                   | true  | { 'push' => [], 'delete' => [] }
     end
     # rubocop:enable Layout/LineLength
 
     with_them do
       let(:current_user) { user }
       let(:current_params) { { scopes: requested_scopes } }
-
-      before do
-        enable_admin_mode!(current_user) if enable_admin_mode
-      end
 
       it 'returns the expected tag deny access patterns' do
         is_expected.to include(:token)
@@ -1651,149 +1622,6 @@ RSpec.shared_examples 'a container registry auth service' do
           end
         else
           expect(payload['access']).to be_empty
-        end
-      end
-    end
-  end
-
-  describe '.tag_immutable_patterns' do
-    let_it_be(:current_project) { create(:project) }
-    let_it_be(:container_repository_path) { current_project.full_path }
-
-    let(:current_user) { create(:user, developer_of: current_project) }
-    let(:current_params) { { scopes: ["repository:#{container_repository_path}:push"] } }
-
-    shared_examples 'not including tag_immutable_patterns' do
-      it 'does not include tag_immutable_patterns' do
-        is_expected.to include(:token)
-        expect(payload['access']).not_to be_empty
-        expect(payload['access'].first['meta']).not_to include('tag_immutable_patterns')
-      end
-    end
-
-    shared_examples 'including tag_immutable_patterns' do
-      it 'includes tag_immutable_patterns' do
-        is_expected.to include(:token)
-        expect(payload['access']).not_to be_empty
-
-        expect(payload['access'].first['meta']).to include('tag_immutable_patterns')
-
-        actual_patterns = payload['access'].first['meta']['tag_immutable_patterns']
-        expect(actual_patterns).to match_array(%w[immutable1 immutable2])
-      end
-    end
-
-    shared_examples 'returning an empty access field' do
-      it 'returns an empty access field' do
-        is_expected.to include(:token)
-        expect(payload['access']).to be_empty
-      end
-    end
-
-    context 'when there are no tag rules for immutability' do
-      it_behaves_like 'not including tag_immutable_patterns'
-    end
-
-    context 'when there are tag rules for immutability' do
-      using RSpec::Parameterized::TableSyntax
-
-      before_all do
-        create(:container_registry_protection_tag_rule,
-          project: current_project,
-          tag_name_pattern: 'not-included',
-          minimum_access_level_for_push: :maintainer,
-          minimum_access_level_for_delete: :maintainer
-        )
-        create(:container_registry_protection_tag_rule,
-          :immutable,
-          project: current_project,
-          tag_name_pattern: 'immutable1'
-        )
-        create(:container_registry_protection_tag_rule,
-          :immutable,
-          project: current_project,
-          tag_name_pattern: 'immutable2'
-        )
-      end
-
-      context 'when feature container_registry_immutable_tags is disabled' do
-        let(:current_params) { { scopes: ["repository:#{container_repository_path}:push"] } }
-
-        before do
-          stub_feature_flags(container_registry_immutable_tags: false)
-        end
-
-        it_behaves_like 'not including tag_immutable_patterns'
-      end
-
-      context 'when the actions do not include push, delete, or *' do
-        let(:current_params) { { scopes: ["repository:#{container_repository_path}:pull"] } }
-
-        it_behaves_like 'not including tag_immutable_patterns'
-      end
-
-      # rubocop:disable Layout/LineLength -- Avoid formatting to keep one-line table layout
-      where(:user_role, :requested_scopes, :shared_example_name) do
-        :developer  | lazy { ["repository:#{container_repository_path}:pull"] }             | 'not including tag_immutable_patterns'
-        :developer  | lazy { ["repository:#{container_repository_path}:push"] }             | 'including tag_immutable_patterns'
-        :developer  | lazy { ["repository:#{container_repository_path}:delete"] }           | 'returning an empty access field' # developers can't obtain delete access
-        :developer  | lazy { ["repository:#{container_repository_path}:pull,push"] }        | 'including tag_immutable_patterns'
-        :developer  | lazy { ["repository:#{container_repository_path}:pull,delete"] }      | 'not including tag_immutable_patterns'
-        :developer  | lazy { ["repository:#{container_repository_path}:push,delete"] }      | 'including tag_immutable_patterns'
-        :developer  | lazy { ["repository:#{container_repository_path}:pull,push,delete"] } | 'including tag_immutable_patterns'
-        :developer  | lazy { ["repository:#{container_repository_path}:*"] }                | 'returning an empty access field' # developers can't obtain full access
-        :developer  | lazy { ["repository:#{container_repository_path}:push,push"] }        | 'including tag_immutable_patterns'
-        :developer  | lazy { ["repository:#{container_repository_path}:push,foo"] }         | 'including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:pull"] }             | 'not including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:push"] }             | 'including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:delete"] }           | 'including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:pull,push"] }        | 'including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:pull,delete"] }      | 'including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:push,delete"] }      | 'including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:pull,push,delete"] } | 'including tag_immutable_patterns'
-        :maintainer | lazy { ["repository:#{container_repository_path}:*"] }                | 'including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:pull"] }             | 'not including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:push"] }             | 'including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:delete"] }           | 'including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:pull,push"] }        | 'including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:pull,delete"] }      | 'including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:push,delete"] }      | 'including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:pull,push,delete"] } | 'including tag_immutable_patterns'
-        :owner      | lazy { ["repository:#{container_repository_path}:*"] }                | 'including tag_immutable_patterns'
-      end
-      # rubocop:enable Layout/LineLength
-
-      with_them do
-        let(:current_params) { { scopes: requested_scopes } }
-
-        before do
-          current_project.send(:"add_#{user_role}", current_user)
-        end
-
-        it_behaves_like params[:shared_example_name]
-      end
-
-      context 'when user is admin', :enable_admin_mode do
-        let(:current_user) { build_stubbed(:admin) }
-
-        where(:requested_scopes, :shared_example_name) do
-          lazy { ["repository:#{container_repository_path}:push"] }             | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:delete"] }           | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:pull,push"] }        | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:pull,delete"] }      | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:push,delete"] }      | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:pull,push,delete"] } | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:*"] }                | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:push,push"] }        | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:push,foo"] }         | 'including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:pull"] }             | 'not including tag_immutable_patterns'
-          lazy { ["repository:#{container_repository_path}:pull,foo"] }         | 'not including tag_immutable_patterns'
-        end
-
-        with_them do
-          let(:current_params) { { scopes: requested_scopes } }
-
-          it_behaves_like params[:shared_example_name]
         end
       end
     end

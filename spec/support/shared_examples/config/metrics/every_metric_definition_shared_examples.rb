@@ -8,6 +8,13 @@ RSpec.shared_examples 'every metric definition' do
     %w[
       testing_total_unique_counts
       user_auth_by_provider
+      counts.groups_google_cloud_platform_artifact_registry_active
+      counts.groups_inheriting_google_cloud_platform_artifact_registry_active
+      counts.groups_inheriting_google_cloud_platform_workload_identity_federation_active
+      counts.instances_google_cloud_platform_artifact_registry_active
+      counts.instances_google_cloud_platform_workload_identity_federation_active
+      counts.projects_inheriting_google_cloud_platform_artifact_registry_active
+      counts.projects_inheriting_google_cloud_platform_workload_identity_federation_active
     ].freeze
   end
 
@@ -109,7 +116,6 @@ RSpec.shared_examples 'every metric definition' do
     let(:parent_metric_classes) do
       [
         Gitlab::Usage::Metrics::Instrumentations::BaseMetric,
-        Gitlab::Usage::Metrics::Instrumentations::BaseIntegrationsMetric,
         Gitlab::Usage::Metrics::Instrumentations::GenericMetric,
         Gitlab::Usage::Metrics::Instrumentations::DatabaseMetric,
         Gitlab::Usage::Metrics::Instrumentations::RedisMetric,
@@ -127,7 +133,6 @@ RSpec.shared_examples 'every metric definition' do
     def assert_uses_all_nested_classes(parent_module)
       parent_module.constants(false).each do |const_name|
         next if const_name == :TotalSumMetric # TODO: Remove when first metric is implemented
-        next if const_name == :UniqueTotalsMetric # TODO: Remove when first metric is implemented
 
         constant = parent_module.const_get(const_name, false)
         next if parent_metric_classes.include?(constant) ||

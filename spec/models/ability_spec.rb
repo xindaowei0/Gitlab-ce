@@ -308,6 +308,72 @@ RSpec.describe Ability, feature_category: :system_access do
         .to eq(described_class.method(:work_items_readable_by_user))
     end
 
+    context 'with an admin when admin mode is enabled', :enable_admin_mode do
+      it 'returns all given issues' do
+        user = build(:user, admin: true)
+        issue = build(:issue)
+
+        expect(described_class.issues_readable_by_user([issue], user))
+          .to eq([issue])
+      end
+    end
+
+    context 'with an admin when admin mode is disabled' do
+      it 'returns the issues readable by the admin' do
+        user = build(:user, admin: true)
+        issue = build(:issue)
+
+        expect(issue).to receive(:readable_by?).with(user).and_return(true)
+
+        expect(described_class.issues_readable_by_user([issue], user))
+          .to eq([issue])
+      end
+
+      it 'returns no issues when not given access' do
+        user = build(:user, admin: true)
+        issue = build(:issue)
+
+        expect(described_class.issues_readable_by_user([issue], user))
+          .to be_empty
+      end
+    end
+
+    context 'with a regular user' do
+      it 'returns the issues readable by the user' do
+        user = build(:user)
+        issue = build(:issue)
+
+        expect(issue).to receive(:readable_by?).with(user).and_return(true)
+
+        expect(described_class.issues_readable_by_user([issue], user))
+          .to eq([issue])
+      end
+
+      it 'returns an empty Array when no issues are readable' do
+        user = build(:user)
+        issue = build(:issue)
+
+        expect(issue).to receive(:readable_by?).with(user).and_return(false)
+
+        expect(described_class.issues_readable_by_user([issue], user)).to eq([])
+      end
+    end
+
+    context 'without a regular user' do
+      it 'returns issues that are publicly visible' do
+        hidden_issue = build(:issue)
+        visible_issue = build(:issue)
+
+        expect(hidden_issue).to receive(:publicly_visible?).and_return(false)
+        expect(visible_issue).to receive(:publicly_visible?).and_return(true)
+
+        issues = described_class
+          .issues_readable_by_user([hidden_issue, visible_issue])
+
+        expect(issues).to eq([visible_issue])
+      end
+    end
+
     context 'when the user cannot read cross project' do
       let(:user) { create(:user) }
       let(:issue) { create(:issue) }
@@ -422,7 +488,7 @@ RSpec.describe Ability, feature_category: :system_access do
     context 'with composite identity', :request_store do
       before do
         ::Gitlab::SafeRequestStore[request_store_key] = delegated_user
-        allow(user).to receive(:composite_identity_enforced).and_return(true)
+        allow(user).to receive(:has_composite_identity?).and_return(true)
       end
 
       context 'when both users are members' do
@@ -440,8 +506,8 @@ RSpec.describe Ability, feature_category: :system_access do
             ::Gitlab::SafeRequestStore.delete(request_store_key)
           end
 
-          it 'returns false' do
-            expect(subject).to be_falsey
+          it 'raises an exception' do
+            expect { subject }.to raise_exception(::Gitlab::Auth::Identity::MissingCompositeIdentityError)
           end
         end
       end
@@ -455,9 +521,19 @@ RSpec.describe Ability, feature_category: :system_access do
           expect(subject).to be_falsey
         end
 
+        context 'with disabled composite_identity feature flag' do
+          before do
+            stub_feature_flags(composite_identity: false)
+          end
+
+          it 'returns true' do
+            expect(subject).to be_truthy
+          end
+        end
+
         context 'with unenforced composite identity' do
           before do
-            allow(user).to receive(:composite_identity_enforced).and_return(false)
+            allow(user).to receive(:has_composite_identity?).and_return(false)
           end
 
           it 'returns true' do
