@@ -53,14 +53,6 @@ module Gitlab
                 desc: "Max number of retries for failed deployment",
                 default: 0,
                 type: :numeric
-              option :resource_preset,
-                desc: "Kubernetes resource definition preset",
-                default: Gitlab::Orchestrator::Deployment::ResourcePresets::DEFAULT,
-                type: :string,
-                enum: [
-                  Gitlab::Orchestrator::Deployment::ResourcePresets::DEFAULT,
-                  Gitlab::Orchestrator::Deployment::ResourcePresets::HIGH
-                ]
 
               super
             end
@@ -121,8 +113,7 @@ module Gitlab
               :admin_token,
               :host_http_port,
               :host_ssh_port,
-              :host_registry_port,
-              :resource_preset
+              :host_registry_port
             )
 
             installation(name, Orchestrator::Deployment::Configurations::Kind.new(**configuration_args)).create

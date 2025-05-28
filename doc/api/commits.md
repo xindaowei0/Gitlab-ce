@@ -56,7 +56,7 @@ GET /projects/:id/repository/commits
 | `until` | string | no | Only commits before or on this date are returned in ISO 8601 format `YYYY-MM-DDTHH:MM:SSZ` |
 | `path` | string | no | The file path |
 | `author` | string | no | Search commits by commit author.|
-| `all` | boolean | no | Retrieve every commit from the repository. When set to `true`, the `ref_name` parameter is ignored |
+| `all` | boolean | no | Retrieve every commit from the repository |
 | `with_stats` | boolean | no | Stats about each commit are added to the response |
 | `first_parent` | boolean | no | Follow only the first parent commit upon seeing a merge commit |
 | `order` | string | no | List commits in order. Possible values: `default`, [`topo`](https://git-scm.com/docs/git-log#Documentation/git-log.txt---topo-order). Defaults to `default`, the commits are shown in reverse chronological order. |
@@ -615,13 +615,13 @@ To post a comment in a particular line of a particular file, you must specify
 the full commit SHA, the `path`, the `line`, and `line_type` should be `new`.
 
 The comment is added at the end of the last commit if at least one of the
-following cases is valid:
+cases below is valid:
 
 - the `sha` is instead a branch or a tag and the `line` or `path` are invalid
 - the `line` number is invalid (does not exist)
 - the `path` is invalid (does not exist)
 
-In any of the previous cases, the response of `line`, `line_type` and `path` is
+In any of the above cases, the response of `line`, `line_type` and `path` is
 set to `null`.
 
 For other approaches to commenting on a merge request, see

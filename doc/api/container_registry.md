@@ -354,7 +354,7 @@ DELETE /projects/:id/registry/repositories/:repository_id/tags
 |---------------------|----------------|----------|-------------|
 | `id`                | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `repository_id`     | integer        | yes      | The ID of registry repository. |
-| `name_regex`        | string         | no       | The [re2](https://github.com/google/re2/wiki/Syntax) regex of the name to delete. To delete all tags specify `.*`. **Note**: `name_regex` is deprecated in favor of `name_regex_delete`. This field is validated. |
+| `name_regex`        | string         | no       | The [re2](https://github.com/google/re2/wiki/Syntax) regex of the name to delete. To delete all tags specify `.*`. **Note:** `name_regex` is deprecated in favor of `name_regex_delete`. This field is validated. |
 | `name_regex_delete` | string         | yes      | The [re2](https://github.com/google/re2/wiki/Syntax) regex of the name to delete. To delete all tags specify `.*`. This field is validated. |
 | `name_regex_keep`   | string         | no       | The [re2](https://github.com/google/re2/wiki/Syntax) regex of the name to keep. This value overrides any matches from `name_regex_delete`. This field is validated. Note: setting to `.*` results in a no-op. |
 | `keep_n`            | integer        | no       | The amount of latest tags of given name to keep. |
@@ -448,7 +448,7 @@ curl --request DELETE \
 
 ## Instance-wide endpoints
 
-Beside the group- and project-specific GitLab APIs explained previously,
+Beside the group- and project-specific GitLab APIs explained above,
 the container registry has its own endpoints.
 To query those, follow the Registry's built-in mechanism to obtain and use an
 [authentication token](https://distribution.github.io/distribution/spec/auth/token/).

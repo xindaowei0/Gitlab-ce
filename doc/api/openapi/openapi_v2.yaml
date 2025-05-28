@@ -15418,62 +15418,6 @@ paths:
       tags:
       - conan_packages
       operationId: putApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionFilesFileNameAuthorize
-  ? "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/revisions/{recipe_revision}/search"
-  : get:
-      summary: Get package references metadata
-      description: This feature was introduced in GitLab 18.1
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: package_name
-        description: Package name
-        type: string
-        required: true
-        example: my-package
-      - in: path
-        name: package_version
-        description: Package version
-        type: string
-        required: true
-        example: '1.0'
-      - in: path
-        name: package_username
-        description: Package username
-        type: string
-        required: true
-        example: my-group+my-project
-      - in: path
-        name: package_channel
-        description: Package channel
-        type: string
-        required: true
-        example: stable
-      - in: path
-        name: recipe_revision
-        description: Recipe revision
-        type: string
-        required: true
-        example: df28fd816be3a119de5ce4d374436b25
-      responses:
-        '200':
-          description: Get package references metadata
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionSearch
   ? "/api/v4/projects/{id}/packages/conan/v2/conans/{package_name}/{package_version}/{package_username}/{package_channel}/revisions/{recipe_revision}/packages/{conan_package_reference}/latest"
   : get:
       summary: Get the latest package revision
@@ -45612,8 +45556,6 @@ definitions:
         type: string
       website_url:
         type: string
-      github:
-        type: string
       organization:
         type: string
       job_title:
@@ -50004,8 +49946,6 @@ definitions:
       discord:
         type: string
       website_url:
-        type: string
-      github:
         type: string
       organization:
         type: string
@@ -59426,7 +59366,6 @@ definitions:
         description: Package type protected by the rule. For example npm.
         enum:
         - conan
-        - generic
         - helm
         - maven
         - npm
@@ -59469,7 +59408,6 @@ definitions:
         description: Package type protected by the rule. For example npm.
         enum:
         - conan
-        - generic
         - helm
         - maven
         - npm
@@ -62305,24 +62243,11 @@ definitions:
       size:
         type: integer
         format: int32
+        description: Repository size in bytes.
       references:
         "$ref": "#/definitions/API_Entities_RepositoryHealth_References"
       objects:
         "$ref": "#/definitions/API_Entities_RepositoryHealth_Objects"
-      commit_graph:
-        "$ref": "#/definitions/API_Entities_RepositoryHealth_CommitGraph"
-      bitmap:
-        "$ref": "#/definitions/API_Entities_RepositoryHealth_Bitmap"
-      multi_pack_index:
-        "$ref": "#/definitions/API_Entities_RepositoryHealth_MultiPackIndex"
-      multi_pack_index_bitmap:
-        "$ref": "#/definitions/API_Entities_RepositoryHealth_Bitmap"
-      alternates:
-        type: object
-      is_object_pool:
-        type: boolean
-      last_full_repack:
-        "$ref": "#/definitions/API_Entities_RepositoryHealth_LastFullRepack"
       updated_at:
         type: string
         format: date-time
@@ -62334,87 +62259,36 @@ definitions:
       loose_count:
         type: integer
         format: int32
+        description: Number of loose references in the repository.
       packed_size:
         type: integer
         format: int32
+        description: Size in bytes of packed references in the repository.
       reference_backend:
         type: string
+        description: Type of backend used to store references. Either 'REFERENCE_BACKEND_REFTABLE'
+          or 'REFERENCE_BACKEND_FILES'.
   API_Entities_RepositoryHealth_Objects:
     type: object
     properties:
       size:
         type: integer
         format: int32
+        description: Size in bytes of all objects in the repository.
       recent_size:
         type: integer
         format: int32
+        description: Size in bytes of all recent objects in the repository. Recent
+          objects are those which are reachable.
       stale_size:
         type: integer
         format: int32
+        description: Size in bytes of all stale objects in the repository. Stale objects
+          are those which are unreachable and may be deleted during housekeeping.
       keep_size:
         type: integer
         format: int32
-      packfile_count:
-        type: integer
-        format: int32
-      reverse_index_count:
-        type: integer
-        format: int32
-      cruft_count:
-        type: integer
-        format: int32
-      keep_count:
-        type: integer
-        format: int32
-      loose_objects_count:
-        type: integer
-        format: int32
-      stale_loose_objects_count:
-        type: integer
-        format: int32
-      loose_objects_garbage_count:
-        type: integer
-        format: int32
-  API_Entities_RepositoryHealth_CommitGraph:
-    type: object
-    properties:
-      commit_graph_chain_length:
-        type: integer
-        format: int32
-      has_bloom_filters:
-        type: boolean
-      has_generation_data:
-        type: boolean
-      has_generation_data_overflow:
-        type: boolean
-  API_Entities_RepositoryHealth_Bitmap:
-    type: object
-    properties:
-      has_hash_cache:
-        type: boolean
-      has_lookup_table:
-        type: boolean
-      version:
-        type: integer
-        format: int32
-  API_Entities_RepositoryHealth_MultiPackIndex:
-    type: object
-    properties:
-      packfile_count:
-        type: integer
-        format: int32
-      version:
-        type: integer
-        format: int32
-  API_Entities_RepositoryHealth_LastFullRepack:
-    type: object
-    properties:
-      seconds:
-        type: integer
-        format: int32
-      nanos:
-        type: integer
-        format: int32
+        description: Size in bytes of all packfiles with the .keep extension.
   API_Entities_Contributor:
     type: object
     properties:
@@ -63916,8 +63790,6 @@ definitions:
         type: string
       default_enabled:
         type: string
-      intended_to_rollout_by:
-        type: string
     description: API_Entities_Feature_Definition model
   postApiV4FeaturesName:
     type: object
@@ -65249,8 +65121,6 @@ definitions:
       discord:
         type: string
       website_url:
-        type: string
-      github:
         type: string
       organization:
         type: string

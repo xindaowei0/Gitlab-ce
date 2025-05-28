@@ -661,7 +661,7 @@ job3:
 
 In this example, if `job2` fails, `job1` is canceled if it is still running and `job3` does not start.
 
-**Related topics**:
+**Related topics:**
 
 - [Auto-cancel the parent pipeline from a downstream pipeline](../pipelines/downstream_pipelines.md#auto-cancel-the-parent-pipeline-from-a-downstream-pipeline)
 
@@ -1320,13 +1320,6 @@ test_job_2:
 
 ### `artifacts`
 
-{{< history >}}
-
-- [Updated](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5543) in GitLab Runner 18.1. During the caching process,
-  `symlinks` are no longer followed, which happened in some edge cases with previous GitLab Runner versions.
-
-{{< /history >}}
-
 Use `artifacts` to specify which files to save as [job artifacts](../jobs/job_artifacts.md).
 Job artifacts are a list of files and directories that are
 attached to the job when it [succeeds, fails, or always](#artifactswhen).
@@ -1766,8 +1759,6 @@ job:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330047) in GitLab 15.0, caches are not shared between protected and unprotected branches.
-- [Updated](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5543) in GitLab Runner 18.1. During the caching process,
-  `symlinks` are no longer followed, which happened in some edge cases with previous GitLab Runner versions.
 
 {{< /history >}}
 
@@ -2184,8 +2175,8 @@ In this example:
 
 1. GitLab checks the job log for a match with the regular expression. A line
    like `Code coverage: 67.89% of lines covered` would match.
-1. GitLab then checks the matched fragment to find a match to the regular expression: `\d+(?:\.\d+)?`.
-   The sample regex can match a code coverage of `67.89`.
+1. GitLab then checks the matched fragment to find a match to `\d+(?:\.\d+)?`.
+   The sample matching line above gives a code coverage of `67.89`.
 
 **Additional details**:
 
@@ -2651,7 +2642,7 @@ rubocop:
 - You can use multiple parents for `extends`.
 - The `extends` keyword supports up to eleven levels of inheritance, but you should
   avoid using more than three levels.
-- In the previous example, `.tests` is a [hidden job](../jobs/_index.md#hide-a-job),
+- In the example above, `.tests` is a [hidden job](../jobs/_index.md#hide-a-job),
   but you can extend configuration from regular jobs as well.
 
 **Related topics**:
@@ -3620,7 +3611,7 @@ linux:rspec:
   script: echo "Running rspec on linux..."
 ```
 
-The previous example generates the following jobs:
+The above example generates the following jobs:
 
 ```plaintext
 linux:build: [aws, monitoring]
@@ -3639,7 +3630,7 @@ The `linux:rspec` job runs as soon as the `linux:build: [aws, app1]` job finishe
 
 - The order of the matrix variables in `needs:parallel:matrix` must match the order
   of the matrix variables in the needed job. For example, reversing the order of
-  the variables in the `linux:rspec` job in the previous example would be invalid:
+  the variables in the `linux:rspec` job in the earlier example above would be invalid:
 
   ```yaml
   linux:rspec:
@@ -4643,7 +4634,7 @@ any subkeys. All additional details and related topics are the same.
 
 **Supported values**:
 
-- Same as `rules:changes`.
+- Same as `rules:changes` above.
 
 **Example of `rules:changes:paths`**:
 
@@ -5633,7 +5624,7 @@ job2:
     - echo "This job runs in the test stage."
 ```
 
-**Additional details**:
+**Additional details:**
 
 - If a pipeline has jobs with [`needs: []`](#needs) and jobs in the `.pre` stage, they will
   all start as soon as the pipeline is created. Jobs with `needs: []` start immediately,
@@ -5674,7 +5665,7 @@ job2:
     - echo "This job runs in the test stage."
 ```
 
-**Additional details**:
+**Additional details:**
 
 - A [pipeline execution policy](../../user/application_security/policies/pipeline_execution_policies.md) can define a `.pipeline-policy-post` stage which runs after `.post`.
 

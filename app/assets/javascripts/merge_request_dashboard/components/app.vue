@@ -28,12 +28,9 @@ export default {
           if (!mergeRequest) return;
 
           const isAssignee = mergeRequest.assignees.nodes.some((u) => u.id === this.currentUserId);
-          const isAuthor = mergeRequest.author.id === this.currentUserId;
           const isReviewer = mergeRequest.reviewers.nodes.some((u) => u.id === this.currentUserId);
 
           if (isAssignee) eventHub.$emit('refetch.mergeRequests', 'assignedMergeRequests');
-          if (isAssignee || isAuthor)
-            eventHub.$emit('refetch.mergeRequests', 'authorOrAssigneeMergeRequests');
           if (isReviewer) eventHub.$emit('refetch.mergeRequests', 'reviewRequestedMergeRequests');
         },
       },
@@ -128,7 +125,7 @@ export default {
         @click="clickTab(tab)"
       >
         <template #title>
-          <tab-title :title="tab.title" :queries="queriesForTab(tab)" />
+          <tab-title :title="tab.title" :queries="queriesForTab(tab)" :tab-key="tab.key" />
         </template>
         <div v-for="(lists, i) in tab.lists" :key="`lists_${i}`">
           <div

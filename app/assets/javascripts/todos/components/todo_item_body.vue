@@ -64,11 +64,7 @@ export default {
       );
     },
     showAvatarOnNote() {
-      // do not show avatar on duo todo's which were authored by the user
-      return (
-        !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action) ||
-        this.todo.author.id !== this.currentUserId
-      );
+      return !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action);
     },
     author() {
       if (this.isHiddenBySaml) {

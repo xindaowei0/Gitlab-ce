@@ -64,12 +64,9 @@ import {
 import { createRouter } from '~/work_items/router';
 import {
   groupWorkItemsQueryResponse,
-  groupWorkItemsQueryResponseNoLabels,
-  groupWorkItemsQueryResponseNoAssignees,
   groupWorkItemStateCountsQueryResponse,
-  combinedQueryResultExample,
 } from '../../mock_data';
-import { mockQueryFactory, mockListQueryFactory } from '../../graphql/mock_query_factory';
+import mockQuery from '../../graphql/mock_query.query.graphql';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
@@ -306,7 +303,6 @@ describeSkipVue3(skipReason, () => {
 
     it('uses the eeEpicListQuery prop rather than the regular query', async () => {
       const handler = jest.fn();
-      const mockQuery = mockQueryFactory('eeQuery');
       const mockEEQueryHandler = [mockQuery, handler];
       mountComponent({
         provide: {
@@ -314,60 +310,13 @@ describeSkipVue3(skipReason, () => {
         },
         additionalHandlers: [mockEEQueryHandler],
         props: {
-          eeEpicListFullQuery: mockQuery,
+          eeEpicListQuery: mockQuery,
         },
       });
 
       await waitForPromises();
 
       expect(handler).toHaveBeenCalled();
-    });
-
-    it('calls the slim EE query as well as the full EE query', async () => {
-      const fullHandler = jest.fn();
-      const fullMockQuery = mockQueryFactory('eeFullQuery');
-      const fullEEQueryHandler = [fullMockQuery, fullHandler];
-      const slimHandler = jest.fn();
-      const slimMockQuery = mockQueryFactory('eeSlimQuery');
-      const slimEEQueryHandler = [slimMockQuery, slimHandler];
-      mountComponent({
-        provide: {
-          workItemType: WORK_ITEM_TYPE_NAME_EPIC,
-        },
-        additionalHandlers: [fullEEQueryHandler, slimEEQueryHandler],
-        props: {
-          eeEpicListFullQuery: fullMockQuery,
-          eeEpicListSlimQuery: slimMockQuery,
-        },
-      });
-
-      await waitForPromises();
-
-      expect(fullHandler).toHaveBeenCalled();
-      expect(slimHandler).toHaveBeenCalled();
-    });
-
-    it('combines the slim and full results correctly and passes the to the list component', async () => {
-      const fullHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponseNoLabels);
-      const fullMockQuery = mockListQueryFactory('eeFullQuery');
-      const fullEEQueryHandler = [fullMockQuery, fullHandler];
-      const slimHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponseNoAssignees);
-      const slimMockQuery = mockListQueryFactory('eeSlimQuery');
-      const slimEEQueryHandler = [slimMockQuery, slimHandler];
-      mountComponent({
-        provide: {
-          workItemType: WORK_ITEM_TYPE_NAME_EPIC,
-        },
-        additionalHandlers: [fullEEQueryHandler, slimEEQueryHandler],
-        props: {
-          eeEpicListFullQuery: fullMockQuery,
-          eeEpicListSlimQuery: slimMockQuery,
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findIssuableList().props('issuables')).toEqual(combinedQueryResultExample);
     });
   });
 
@@ -709,8 +658,8 @@ describeSkipVue3(skipReason, () => {
             checkThatDrawerPropsAreEmpty();
           });
 
-          it('refetches counts and resets when work item is deleted', async () => {
-            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(1);
+          it('refetches and resets when work item is deleted', async () => {
+            expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
 
             findDrawer().vm.$emit('workItemDeleted');
 
@@ -718,11 +667,11 @@ describeSkipVue3(skipReason, () => {
 
             checkThatDrawerPropsAreEmpty();
 
-            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(2);
+            expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
           });
 
-          it('refetches counts when the selected work item is closed', async () => {
-            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(1);
+          it('refetches when the selected work item is closed', async () => {
+            expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
 
             // component displays open work items by default
             findDrawer().vm.$emit('work-item-updated', {
@@ -731,7 +680,7 @@ describeSkipVue3(skipReason, () => {
 
             await nextTick();
 
-            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(2);
+            expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
           });
         });
       });
