@@ -19050,6 +19050,9 @@ msgstr ""
 msgid "CredentialsInventory|No credentials found"
 msgstr ""
 
+msgid "CredentialsInventory|OAuth tokens"
+msgstr ""
+
 msgid "CredentialsInventory|Personal access tokens"
 msgstr ""
 
@@ -19063,9 +19066,6 @@ msgid "CredentialsInventory|Revoked"
 msgstr ""
 
 msgid "CredentialsInventory|SSH Keys"
-msgstr ""
-
-msgid "CredentialsInventory|SSH keys"
 msgstr ""
 
 msgid "CredentialsInventory|Search or filter credentials…"
@@ -42192,6 +42192,9 @@ msgstr ""
 msgid "Observability|Last 7 days"
 msgstr ""
 
+msgid "Observability|Observability Dashboard"
+msgstr ""
+
 msgid "Observability|Related issues"
 msgstr ""
 
@@ -65202,6 +65205,9 @@ msgstr ""
 msgid "Unknown Error"
 msgstr ""
 
+msgid "Unknown application"
+msgstr ""
+
 msgid "Unknown error"
 msgstr ""
 
@@ -68421,9 +68427,6 @@ msgstr ""
 msgid "We're sorry, your GitLab Duo Enterprise trial could not be created because our system did not respond successfully."
 msgstr ""
 
-msgid "We're sorry, your GitLab Duo Pro trial could not be created because our system did not respond successfully."
-msgstr ""
-
 msgid "We're sorry, your trial could not be created because our system did not respond successfully."
 msgstr ""
 
@@ -71530,6 +71533,9 @@ msgid "Your GitLab version"
 msgstr ""
 
 msgid "Your Groups"
+msgstr ""
+
+msgid "Your OAuth token was revoked"
 msgstr ""
 
 msgid "Your Personal Access Token was revoked"

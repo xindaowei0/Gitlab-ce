@@ -85,7 +85,10 @@ export const FILTER_OPTIONS_CREDENTIALS_INVENTORY = [
         value: 'personal_access_tokens',
         title: s__('CredentialsInventory|Personal access tokens'),
       },
-      { value: 'ssh_keys', title: s__('CredentialsInventory|SSH keys') },
+      {
+        value: 'oauth_tokens',
+        title: s__('CredentialsInventory|OAuth tokens'),
+      },
       {
         value: 'resource_access_tokens',
         title: s__('CredentialsInventory|Project and group access tokens'),
