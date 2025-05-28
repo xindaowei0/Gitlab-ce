@@ -31,6 +31,10 @@ export default {
       import(
         /* webpackChunkName: 'integrationSectionJiraTrigger' */ '~/integrations/edit/components/sections/jira_trigger.vue'
       ),
+    IntegrationSectionJiraVerification: () =>
+      import(
+        /* webpackChunkName: 'integrationSectionJiraVerification' */ '~/integrations/edit/components/sections/jira_verification.vue'
+      ),
     IntegrationSectionTrigger: () =>
       import(
         /* webpackChunkName: 'integrationSectionTrigger' */ '~/integrations/edit/components/sections/trigger.vue'

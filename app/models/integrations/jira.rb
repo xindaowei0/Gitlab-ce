@@ -33,6 +33,7 @@ module Integrations
     SECTION_TYPE_JIRA_TRIGGER = 'jira_trigger'
     SECTION_TYPE_JIRA_ISSUES = 'jira_issues'
     SECTION_TYPE_JIRA_ISSUE_CREATION = 'jira_issue_creation'
+    SECTION_TYPE_JIRA_VERIFICATION = 'jira_verification'
 
     AUTH_TYPE_BASIC = 0
     AUTH_TYPE_PAT = 1
@@ -180,10 +181,51 @@ module Integrations
         'which Jira projects to view issues from in GitLab.')
       }
 
+    field :jira_check_enabled,
+      section: SECTION_TYPE_JIRA_VERIFICATION,
+      type: :checkbox,
+      title: -> { s_('JiraService|Enable Jira verification') },
+      description: -> {
+        s_('JiraIntegration|Verify Jira issues referenced in commit messages exist before allowing the push.')
+      }
+
+    field :jira_exists_check_enabled,
+      section: SECTION_TYPE_JIRA_VERIFICATION,
+      type: :checkbox,
+      title: -> { s_('JiraService|Check issue exists') },
+      description: -> { s_('JiraIntegration|Verify the Jira issues referenced in commit messages exist in Jira.') }
+
+    field :jira_assignee_check_enabled,
+      section: SECTION_TYPE_JIRA_VERIFICATION,
+      type: :checkbox,
+      title: -> { s_('JiraService|Check assignee') },
+      description: -> {
+        s_('JiraIntegration|Verify the committer is the assignee of the Jira issues referenced in commit messages.')
+      }
+
+    field :jira_status_check_enabled,
+      section: SECTION_TYPE_JIRA_VERIFICATION,
+      type: :checkbox,
+      title: -> { s_('JiraService|Check issue status') },
+      description: -> { s_('JiraIntegration|Verify the status of Jira issues referenced in commit messages.') }
+
+    field :jira_allowed_statuses_as_string,
+      section: SECTION_TYPE_JIRA_VERIFICATION,
+      type: :text,
+      title: -> { s_('JiraService|Allowed statuses') },
+      description: -> { s_('JiraIntegration|Comma-separated list of allowed Jira issue statuses.') },
+      placeholder: 'Ready, In Progress, Review'
+
     # TODO: we can probably just delegate as part of
     # https://gitlab.com/gitlab-org/gitlab/issues/29404
     # These fields are API only, so no field definition is required.
     data_field :jira_issue_transition_automatic
+    data_field :jira_check_enabled
+    data_field :jira_exists_check_enabled
+    data_field :jira_assignee_check_enabled
+    data_field :jira_status_check_enabled
+    data_field :jira_allowed_statuses
+    data_field :jira_allowed_statuses_as_string
 
     # When these are false GitLab does not create cross reference
     # comments on Jira except when an issue gets transitioned.
@@ -286,6 +328,13 @@ module Integrations
           type: SECTION_TYPE_CONFIGURATION,
           title: _('Jira issue matching'),
           description: s_('Configure custom rules for Jira issue key matching')
+        },
+        {
+          type: SECTION_TYPE_JIRA_VERIFICATION,
+          title: s_('JiraService|Jira verification'),
+          description: s_('JiraService|Verify Jira issues referenced in commit messages against ' \
+                          'specific rules before allowing the push.'),
+          plan: 'premium'
         }
       ]
 

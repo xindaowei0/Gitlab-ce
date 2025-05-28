@@ -136,6 +136,11 @@ module IntegrationsHelper
     if integration.is_a?(Integrations::Jira)
       form_data[:jira_issue_transition_automatic] = integration.jira_issue_transition_automatic
       form_data[:jira_issue_transition_id] = integration.jira_issue_transition_id
+      form_data[:jira_check_enabled] = integration.jira_check_enabled.to_s
+      form_data[:jira_exists_check_enabled] = integration.jira_exists_check_enabled.to_s
+      form_data[:jira_assignee_check_enabled] = integration.jira_assignee_check_enabled.to_s
+      form_data[:jira_status_check_enabled] = integration.jira_status_check_enabled.to_s
+      form_data[:jira_allowed_statuses_as_string] = integration.jira_allowed_statuses_as_string
     end
 
     if integration.is_a?(::Integrations::GitlabSlackApplication)
