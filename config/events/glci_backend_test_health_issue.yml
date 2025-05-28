@@ -1,0 +1,49 @@
+---
+description: Backend test had issues in the gitlab.com/gitlab-org namespace
+internal_events: true
+action: glci_backend_test_health_issue
+identifiers:
+- project
+- namespace
+additional_properties:
+  # Refer https://docs.gitlab.com/development/internal_analytics/internal_event_instrumentation/quick_start/
+  # label, value and property are fixed keys we can use to store anything needed
+  label:
+    description: test health issue type (passed after retry, failed CI job, slow, ...)
+  property:
+    description: backend test hash
+  value:
+    description: backend test description
+  feature_category:
+    description: Feature Category label
+  filename:
+    description: backend test filename
+  gitlab_project_id:
+    description: project ID in which the CI job ran
+  product_group:
+    description: backend test product group
+  id:
+    description: backend test internal ID
+  issue_url:
+    description: issue URL tracking the test health issues (if available)
+  job_id:
+    description: job ID where the test health issue was reported
+  job_web_url:
+    description: job URL where the test health issue was reported
+  pipeline_id:
+    description: pipeline ID where the test health issue was reported
+  pipeline_ref:
+    description: branch name of the pipeline where the test health issue was reported
+  pipeline_web_url:
+    description: pipeline URL where the test health issue was reported
+  stacktrace:
+    description: backend test stacktrace (max 7000 characters)
+  test_level:
+    description: backend test level
+product_group: development_analytics
+milestone: '18.1'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192765
+tiers:
+- free
+- premium
+- ultimate
