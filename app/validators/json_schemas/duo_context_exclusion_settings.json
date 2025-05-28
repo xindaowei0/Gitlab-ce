@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Duo Context Exclusion Settings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "exclusion_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "rule_type": {
+            "type": "string",
+            "enum": [
+              "exclude",
+              "include"
+            ],
+            "default": "exclude"
+          }
+        },
+        "required": [
+          "path",
+          "rule_type"
+        ]
+      }
+    }
+  }
+}
