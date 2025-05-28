@@ -25,14 +25,7 @@ class ClickHouseTestRunner
 
     clear_db
 
-    # run the schema SQL files
-    migrations_paths = ClickHouse::MigrationSupport::Migrator.migrations_paths(:main)
-    connection = ::ClickHouse::Connection.new(:main)
-    schema_migration = ClickHouse::MigrationSupport::SchemaMigration.new(connection)
-    schema_migration.ensure_table
-    migration_context = ClickHouse::MigrationSupport::MigrationContext.new(connection,
-      migrations_paths, schema_migration)
-    Gitlab::ExclusiveLease.skipping_transaction_check { migrate(migration_context, nil) }
+    load_schema_dump
 
     @ensure_schema = true
   end
@@ -42,6 +35,38 @@ class ClickHouseTestRunner
   end
 
   private
+
+  def load_schema_dump
+    schema_dump_path = Rails.root.join("db/click_house/main.sql")
+
+    raise "ClickHouse schema dump not found at #{schema_dump_path}" unless File.exist?(schema_dump_path)
+
+    schema_sql = File.read(schema_dump_path)
+
+    ClickHouse::Client.configuration.databases.each_key do |db|
+      connection = ::ClickHouse::Connection.new(db)
+
+      # CH doesn't support multiple statements by default
+      schema_sql.split(';').each do |statement|
+        next if statement.strip.empty?
+
+        connection.execute("#{statement};")
+      end
+
+      mark_all_migrations_as_run(connection)
+    end
+  end
+
+  def mark_all_migrations_as_run(connection)
+    migrations_paths = ClickHouse::MigrationSupport::Migrator.migrations_paths(:main)
+    migration_files = Dir[File.join(migrations_paths, '*.rb')]
+
+    versions = migration_files.map { |f| File.basename(f).split('_').first }
+
+    versions.each do |version|
+      connection.execute("INSERT INTO schema_migrations (version) VALUES ('#{version}');")
+    end
+  end
 
   def tables_for(db)
     @tables ||= {}
@@ -55,13 +80,8 @@ RSpec.configure do |config|
 
   config.around(:each, :click_house) do |example|
     with_net_connect_allowed do
-      if example.example.metadata[:click_house] == :without_migrations
-        click_house_test_runner.clear_db
-        click_house_test_runner.reset_schema_cache!
-      else
-        click_house_test_runner.ensure_schema
-        click_house_test_runner.truncate_tables
-      end
+      click_house_test_runner.ensure_schema
+      click_house_test_runner.truncate_tables
 
       example.run
     end

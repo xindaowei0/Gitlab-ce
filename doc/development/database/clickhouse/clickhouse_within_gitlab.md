@@ -70,6 +70,12 @@ To generate a ClickHouse database migration, execute:
 bundle exec rails generate gitlab:click_house:migration MIGRATION_CLASS_NAME
 ```
 
+To load the schema (quicker than running all migrations):
+
+```shell
+bundle exec rake gitlab:clickhouse:load_schema:main
+```
+
 To run database migrations, execute:
 
 ```shell
