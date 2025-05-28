@@ -241,26 +241,27 @@ export default {
     data-testid="board-card"
     class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
   >
-    <button
-      :id="boardItemUniqueId"
-      :class="[
-        {
-          'focus:gl-bg-subtle dark:focus:gl-bg-gray-200': showFocusBackground,
-          'gl-border-l-4 gl-pl-4 gl-border-l-solid': itemColor,
-        },
-      ]"
-      :aria-label="item.title"
-      :data-col-index="columnIndex"
-      :data-row-index="rowIndex"
-      :style="cardStyle"
-      data-testid="board-card-button"
-      class="board-card-button gl-block gl-h-full gl-w-full gl-rounded-base gl-border-0 gl-bg-transparent gl-p-4 gl-text-left gl-outline-none focus:gl-focus"
-      @click="toggleIssue"
-      @keydown.left.exact.prevent="focusLeft"
-      @keydown.right.exact.prevent="focusRight"
-      @keydown.down.exact.prevent="focusNext"
-      @keydown.up.exact.prevent="focusPrev"
-    >
+    <div @click="toggleIssue">
+      <button
+        :id="boardItemUniqueId"
+        :class="[
+          {
+            'focus:gl-bg-subtle dark:focus:gl-bg-gray-200': showFocusBackground,
+            'gl-border-l-4 gl-pl-4 gl-border-l-solid': itemColor,
+          },
+        ]"
+        :aria-label="item.title"
+        :data-col-index="columnIndex"
+        :data-row-index="rowIndex"
+        :style="cardStyle"
+        data-testid="board-card-button"
+        class="board-card-button gl-absolute gl-inset-0 gl-block gl-rounded-base gl-border-0 gl-bg-transparent gl-p-0 gl-outline-none focus:gl-focus"
+        @click.stop="toggleIssue"
+        @keydown.left.exact.prevent="focusLeft"
+        @keydown.right.exact.prevent="focusRight"
+        @keydown.down.exact.prevent="focusNext"
+        @keydown.up.exact.prevent="focusPrev"
+      ></button>
       <board-card-inner
         :list="list"
         :item="formattedItem"
@@ -271,6 +272,6 @@ export default {
       >
         <slot></slot>
       </board-card-inner>
-    </button>
+    </div>
   </li>
 </template>
