@@ -13,11 +13,14 @@ module Clusters
         urgency :low
         data_consistency :delayed
 
-        def perform(managed_resource_id, attempt = nil)
+        def perform(managed_resource_id, current_user_id, attempt = nil)
           managed_resource = Clusters::Agents::ManagedResource.find_by_id(managed_resource_id)
           return unless managed_resource.present?
 
-          Clusters::Agents::ManagedResources::DeleteService.new(managed_resource, attempt_count: attempt).execute
+          current_user = current_user_id ? User.find_by_id(current_user_id) : nil
+
+          Clusters::Agents::ManagedResources::DeleteService.new(managed_resource, current_user: current_user,
+            attempt_count: attempt).execute
         end
       end
     end

@@ -4,11 +4,12 @@ require 'spec_helper'
 
 RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_category: :deployment_management do
   let_it_be_with_reload(:managed_resource) { create(:managed_resource, status: :deleting) }
+  let(:developer) { create(:user, developer_of: managed_resource.project) }
 
   describe '#execute' do
     let(:kas_client) { instance_double(Gitlab::Kas::Client) }
 
-    subject(:execute) { described_class.new(managed_resource).execute }
+    subject(:execute) { described_class.new(managed_resource, current_user: developer).execute }
 
     before do
       allow(Gitlab::Kas::Client).to receive(:new).and_return(kas_client)
@@ -64,7 +65,7 @@ RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_catego
 
       it 'queues a worker for the next deletion attempt' do
         expect(Clusters::Agents::ManagedResources::DeleteWorker).to receive(:perform_in)
-          .with(described_class::POLLING_SCHEDULE.first, managed_resource.id, attempt_count)
+          .with(described_class::POLLING_SCHEDULE.first, managed_resource.id, developer.id, attempt_count)
           .and_call_original
 
         expect_next_instance_of(Gitlab::Kubernetes::Logger) do |logger|
@@ -95,14 +96,35 @@ RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_catego
         )
       end
 
-      it 'sets the status to deleted' do
-        expect(kas_client).to receive(:delete_environment).with(managed_resource: managed_resource)
-          .and_return(kas_response)
+      before do
+        allow(kas_client).to receive(:delete_environment).with(managed_resource: managed_resource)
+                                                         .and_return(kas_response)
+      end
 
+      it 'sets the status to deleted' do
         execute
 
         expect(managed_resource.status).to eq('deleted')
         expect(managed_resource.tracked_objects).to be_empty
+      end
+
+      it 'emits deletion events for all deleted resources' do
+        expected_gvks = ['/v1/Namespace', 'rbac.authorization.k8s.io/v1/RoleBinding']
+
+        expected_gvks.each do |gvk|
+          expect(Gitlab::InternalEvents).to receive(:track_event)
+            .with('delete_gvk_resource_for_managed_resource',
+              user: developer,
+              project: managed_resource.environment.project,
+              additional_properties: {
+                label: gvk,
+                property: managed_resource.environment.tier,
+                value: managed_resource.environment_id
+              }
+            )
+        end
+
+        execute
       end
     end
 
@@ -125,12 +147,14 @@ RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_catego
         )
       end
 
-      it 'queues a worker for the next deletion attempt' do
-        expect(kas_client).to receive(:delete_environment).with(managed_resource: managed_resource)
-          .and_return(kas_response)
+      before do
+        allow(kas_client).to receive(:delete_environment).with(managed_resource: managed_resource)
+                                                         .and_return(kas_response)
+      end
 
+      it 'queues a worker for the next deletion attempt' do
         expect(Clusters::Agents::ManagedResources::DeleteWorker).to receive(:perform_in)
-          .with(described_class::POLLING_SCHEDULE.first, managed_resource.id, attempt_count)
+          .with(described_class::POLLING_SCHEDULE.first, managed_resource.id, developer.id, attempt_count)
           .and_call_original
 
         execute
@@ -139,15 +163,29 @@ RSpec.describe Clusters::Agents::ManagedResources::DeleteService, feature_catego
         expect(managed_resource.tracked_objects).to contain_exactly(in_progress_object)
       end
 
+      it 'emits a deletion event for the deleted resource' do
+        expect { execute }
+          .to trigger_internal_events('delete_gvk_resource_for_managed_resource')
+          .with(
+            user: developer,
+            project: managed_resource.environment.project,
+            category: 'InternalEventTracking',
+            additional_properties: {
+              label: 'rbac.authorization.k8s.io/v1/RoleBinding',
+              property: managed_resource.environment.tier,
+              value: managed_resource.environment_id
+            }
+          )
+      end
+
       context 'when the attempt limit is reached' do
         let(:attempt_count) { described_class::POLLING_SCHEDULE.length }
 
-        subject(:execute) { described_class.new(managed_resource, attempt_count: attempt_count).execute }
+        subject(:execute) do
+          described_class.new(managed_resource, current_user: developer, attempt_count: attempt_count).execute
+        end
 
         it 'sets the status to delete_failed' do
-          expect(kas_client).to receive(:delete_environment).with(managed_resource: managed_resource)
-            .and_return(kas_response)
-
           expect(Clusters::Agents::ManagedResources::DeleteWorker).not_to receive(:perform_in)
 
           expect_next_instance_of(Gitlab::Kubernetes::Logger) do |logger|

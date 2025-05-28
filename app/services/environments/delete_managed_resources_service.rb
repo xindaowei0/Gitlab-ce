@@ -14,7 +14,7 @@ module Environments
 
       managed_resource.update!(status: :deleting)
 
-      Clusters::Agents::ManagedResources::DeleteWorker.perform_async(managed_resource.id)
+      Clusters::Agents::ManagedResources::DeleteWorker.perform_async(managed_resource.id, current_user&.id)
 
       emit_event
 

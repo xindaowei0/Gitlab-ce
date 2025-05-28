@@ -13,8 +13,9 @@ module Clusters
           1.hour
         ].freeze
 
-        def initialize(managed_resource, attempt_count: nil)
+        def initialize(managed_resource, current_user: nil, attempt_count: nil)
           @managed_resource = managed_resource
+          @current_user = current_user
           @attempt_count = attempt_count || 0
         end
 
@@ -33,7 +34,9 @@ module Clusters
             return
           end
 
-          managed_resource.update!(tracked_objects: response.in_progress.map(&:to_h))
+          track_event(managed_resource, response)
+
+          managed_resource.update!(tracked_objects: response.in_progress.map { |obj| obj.to_h.stringify_keys })
 
           if managed_resource.tracked_objects.any?
             requeue!
@@ -44,7 +47,7 @@ module Clusters
 
         private
 
-        attr_reader :managed_resource, :attempt_count
+        attr_reader :managed_resource, :current_user, :attempt_count
 
         def requeue!
           if attempt_count >= POLLING_SCHEDULE.length
@@ -54,7 +57,7 @@ module Clusters
             next_attempt_in = POLLING_SCHEDULE[attempt_count]
 
             Clusters::Agents::ManagedResources::DeleteWorker.perform_in(next_attempt_in, managed_resource.id,
-              attempt_count + 1)
+              current_user&.id, attempt_count + 1)
           end
         end
 
@@ -86,6 +89,25 @@ module Clusters
 
         def logger
           @logger ||= Gitlab::Kubernetes::Logger.build
+        end
+
+        def track_event(managed_resource, response)
+          tracked_objects_set = Set.new(managed_resource.tracked_objects)
+          in_progress_set = Set.new(response.in_progress.map { |obj| obj.to_h.stringify_keys })
+          deleted_objects = tracked_objects_set - in_progress_set
+
+          deleted_objects.each do |object|
+            Gitlab::InternalEvents.track_event(
+              'delete_gvk_resource_for_managed_resource',
+              user: current_user,
+              project: managed_resource.environment.project,
+              additional_properties: {
+                label: "#{object['group']}/#{object['version']}/#{object['kind']}",
+                property: managed_resource.environment.tier,
+                value: managed_resource.environment_id
+              }
+            )
+          end
         end
       end
     end
