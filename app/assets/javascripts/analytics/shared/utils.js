@@ -168,6 +168,38 @@ export const generateValueStreamsDashboardLink = (
 };
 
 /**
+ * @typedef {Object} MetricLinks
+ * @property {string} groupLink - Relative URL path to related group-level analytics page
+ * @property {string} projectLink - Relative URL path to related project-level analytics page
+ */
+
+/**
+ * Generates a URL link to the metric's report based on the namespace type.
+ * @param {MetricLinks} metric – Metric metadata with links
+ * @param {String} requestPath - Path of the specified namespace
+ * @param {Boolean} isProjectNamespace
+ * @returns {String} URL link to the metric's report
+ */
+export const generateMetricLink = ({
+  metric = {},
+  requestPath = null,
+  isProjectNamespace = false,
+} = {}) => {
+  const { groupLink, projectLink } = metric ?? {};
+  const hasLinks = groupLink || projectLink;
+
+  if (!hasLinks || !requestPath) return '';
+
+  return joinPaths(
+    '/',
+    gon.relative_url_root,
+    !isProjectNamespace ? 'groups' : '',
+    requestPath,
+    isProjectNamespace ? projectLink : groupLink,
+  );
+};
+
+/**
  * Extracts the relevant feature and license flags needed for VSA
  *
  * @param {Object} gon the global `window.gon` object populated when the page loads

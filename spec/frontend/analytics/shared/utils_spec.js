@@ -2,6 +2,7 @@ import {
   extractFilterQueryParameters,
   extractPaginationQueryParameters,
   filterBySearchTerm,
+  generateMetricLink,
   generateValueStreamsDashboardLink,
   getDataZoomOption,
   overviewMetricsRequestParams,
@@ -205,6 +206,42 @@ describe('generateValueStreamsDashboardLink', () => {
       expect(generateValueStreamsDashboardLink(namespacePath, isProjectNamespace)).toBe(result);
     });
   });
+});
+
+describe('generateMetricLink', () => {
+  const groupNamespacePath = 'test';
+  const projectNamespacePath = 'test/project';
+
+  const metric = {
+    groupLink: '-/issues_analytics',
+    projectLink: '-/analytics/issues_analytics',
+  };
+
+  it.each`
+    isProjectNamespace | relativeUrlRoot | requestPath             | result
+    ${false}           | ${undefined}    | ${groupNamespacePath}   | ${`/groups/${groupNamespacePath}/-/issues_analytics`}
+    ${true}            | ${undefined}    | ${projectNamespacePath} | ${`/${projectNamespacePath}/-/analytics/issues_analytics`}
+    ${false}           | ${'/path'}      | ${groupNamespacePath}   | ${`/path/groups/${groupNamespacePath}/-/issues_analytics`}
+    ${true}            | ${'/path'}      | ${projectNamespacePath} | ${`/path/${projectNamespacePath}/-/analytics/issues_analytics`}
+  `(
+    'generates metric link as expected',
+    ({ isProjectNamespace, relativeUrlRoot, requestPath, result }) => {
+      gon.relative_url_root = relativeUrlRoot;
+
+      expect(generateMetricLink({ metric, isProjectNamespace, requestPath })).toBe(result);
+    },
+  );
+
+  it.each`
+    metricData   | namespacePath
+    ${metric}    | ${null}
+    ${undefined} | ${groupNamespacePath}
+  `(
+    'returns an empty string when metric=$metricData and namespacePath=$namespacePath',
+    ({ metricData, namespacePath }) => {
+      expect(generateMetricLink({ metric: metricData, namespacePath })).toBe('');
+    },
+  );
 });
 
 describe('overviewMetricsRequestParams', () => {
