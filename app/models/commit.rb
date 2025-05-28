@@ -29,6 +29,7 @@ class Commit
 
   delegate :repository, to: :container
   delegate :project, to: :repository, allow_nil: true
+  delegate :organization, to: :project
 
   MIN_SHA_LENGTH = Gitlab::Git::Commit::MIN_SHA_LENGTH
   MAX_SHA_LENGTH = Gitlab::Git::Commit::MAX_SHA_LENGTH

@@ -93,6 +93,7 @@ class Note < ApplicationRecord
 
   delegate :gfm_reference, :local_reference, to: :noteable
   delegate :name, to: :project, prefix: true
+  delegate :organization, to: :project
   delegate :title, to: :noteable, allow_nil: true
 
   accepts_nested_attributes_for :note_metadata

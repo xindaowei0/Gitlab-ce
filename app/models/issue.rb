@@ -140,6 +140,8 @@ class Issue < ApplicationRecord
   validate :due_date_after_start_date, if: :validate_due_date?
   validate :parent_link_confidentiality
 
+  delegate :organization, to: :project
+
   alias_attribute :external_author, :service_desk_reply_to
 
   pg_full_text_searchable columns: [{ name: 'title', weight: 'A' }, { name: 'description', weight: 'B' }]

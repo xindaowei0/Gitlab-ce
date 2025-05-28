@@ -49,6 +49,15 @@ module Mutations
       raise_resource_not_available_error!
     end
 
+    def set_current_organization(organization: nil)
+      return if ::Current.organization_assigned
+
+      ::Current.organization = organization || Gitlab::Current::Organization.new(
+        params: {},
+        user: current_user
+      ).organization
+    end
+
     def self.authorizes_object?
       true
     end
