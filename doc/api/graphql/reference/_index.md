@@ -10847,6 +10847,34 @@ Input type: `StarProjectInput`
 | <a id="mutationstarprojectcount"></a>`count` | [`String!`](#string) | Number of stars for the project. |
 | <a id="mutationstarprojecterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
+### `Mutation.statusCreate`
+
+{{< details >}}
+**Introduced** in GitLab 18.1.
+**Status**: Experiment.
+{{< /details >}}
+
+Input type: `StatusCreateInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationstatuscreatecategory"></a>`category` | [`WorkItemStatusCategoryEnum!`](#workitemstatuscategoryenum) | Category of the status. |
+| <a id="mutationstatuscreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationstatuscreatecolor"></a>`color` | [`String!`](#string) | Color of the status. |
+| <a id="mutationstatuscreatedescription"></a>`description` | [`String`](#string) | Description of the status. |
+| <a id="mutationstatuscreatename"></a>`name` | [`String!`](#string) | Name of the status. |
+| <a id="mutationstatuscreatenamespacepath"></a>`namespacePath` | [`ID!`](#id) | Namespace path where the status is created. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationstatuscreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationstatuscreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationstatuscreatestatus"></a>`status` | [`WorkItemStatus`](#workitemstatus) | Status created. |
+
 ### `Mutation.tagCreate`
 
 Input type: `TagCreateInput`
@@ -43021,6 +43049,7 @@ AI features that can be configured through the Model Selection feature settings.
 | <a id="aimodelselectionfeaturesduo_chat_explain_vulnerability"></a>`DUO_CHAT_EXPLAIN_VULNERABILITY` | Duo chat explain vulnerability feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_fix_code"></a>`DUO_CHAT_FIX_CODE` | Duo chat fix code feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_refactor_code"></a>`DUO_CHAT_REFACTOR_CODE` | Duo chat refactor code feature setting. |
+| <a id="aimodelselectionfeaturesduo_chat_summarize_comments"></a>`DUO_CHAT_SUMMARIZE_COMMENTS` | Duo chat summarize comment feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_troubleshoot_job"></a>`DUO_CHAT_TROUBLESHOOT_JOB` | Duo chat troubleshoot job feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_write_tests"></a>`DUO_CHAT_WRITE_TESTS` | Duo chat write test feature setting. |
 | <a id="aimodelselectionfeaturesgenerate_commit_message"></a>`GENERATE_COMMIT_MESSAGE` | Generate commit message feature setting. |
@@ -46825,6 +46854,18 @@ Values for work item state events.
 | ----- | ----------- |
 | <a id="workitemstateeventclose"></a>`CLOSE` | Closes the work item. |
 | <a id="workitemstateeventreopen"></a>`REOPEN` | Reopens the work item. |
+
+### `WorkItemStatusCategoryEnum`
+
+Category of the work item status.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="workitemstatuscategoryenumcancelled"></a>`CANCELLED` | Cancelled status category. |
+| <a id="workitemstatuscategoryenumdone"></a>`DONE` | Done status category. |
+| <a id="workitemstatuscategoryenumin_progress"></a>`IN_PROGRESS` | In progress status category. |
+| <a id="workitemstatuscategoryenumto_do"></a>`TO_DO` | To do status category. |
+| <a id="workitemstatuscategoryenumtriage"></a>`TRIAGE` | Triage status category. |
 
 ### `WorkItemTodoUpdateAction`
 
