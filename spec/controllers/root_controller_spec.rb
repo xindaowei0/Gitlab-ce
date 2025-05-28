@@ -185,10 +185,24 @@ RSpec.describe RootController, feature_category: :shared do
       context 'who uses the default dashboard setting', :aggregate_failures do
         render_views
 
-        it 'renders the default dashboard' do
-          get :index
+        context 'with `personalized_homepage` feature flag disabled (default)' do
+          before do
+            stub_feature_flags(personalized_homepage: false)
+          end
 
-          expect(response).to render_template 'dashboard/projects/index'
+          it 'redirects to the projects dashboard' do
+            get :index
+
+            expect(response).to redirect_to contributed_dashboard_projects_path
+          end
+        end
+
+        context 'with `personalized_homepage` feature flag enabled' do
+          it 'renders the new homepage' do
+            get :index
+
+            expect(response).to render_template 'root/index'
+          end
         end
       end
     end

@@ -6,9 +6,13 @@
 # logged in and has customized their `dashboard` setting, they will be
 # redirected to their preferred location.
 #
-# For users who haven't customized the setting, we simply delegate to
-# `DashboardController#show`, which is the default.
-class RootController < Dashboard::ProjectsController
+# Note on WIP feature flag `personalized_homepage`:
+# - When enabled, renders root#index view where we are building the new homepage
+#   See https://gitlab.com/groups/gitlab-org/-/epics/16657
+
+# For users who haven't customized the setting, we simply redirect to
+# `Dashboard::ProjectsController#show`, which is the default.
+class RootController < ApplicationController
   skip_before_action :authenticate_user!, only: [:index]
 
   before_action :redirect_unlogged_user, if: -> { current_user.nil? }
@@ -16,9 +20,7 @@ class RootController < Dashboard::ProjectsController
 
   CACHE_CONTROL_HEADER = 'no-store'
 
-  def index # rubocop:disable Lint/UselessMethodDefinition -- we need to explicitly define this action for the `skip_before_action`
-    super
-  end
+  def index; end
 
   private
 
@@ -58,6 +60,13 @@ class RootController < Dashboard::ProjectsController
       redirect_to(issues_dashboard_path(assignee_username: current_user.username))
     when 'merge_requests'
       redirect_to(merge_requests_dashboard_path(assignee_username: current_user.username))
+    end
+
+    if Feature.enabled?(:personalized_homepage, current_user)
+      # Renders root#index view
+    else
+      flash.keep
+      redirect_to contributed_dashboard_projects_path
     end
   end
 
