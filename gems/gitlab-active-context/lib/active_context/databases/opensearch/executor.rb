@@ -17,7 +17,7 @@ module ActiveContext
             dimension: field.options[:dimensions],
             method: {
               name: 'hnsw',
-              engine: 'lucene',
+              engine: 'nmslib',
               space_type: 'cosinesimil',
               parameters: {
                 ef_construction: EF_CONSTRUCTION,
