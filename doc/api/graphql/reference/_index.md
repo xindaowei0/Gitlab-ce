@@ -416,6 +416,11 @@ four standard [pagination arguments](#pagination-arguments):
 Linted and processed contents of a CI config.
 Should not be requested more than once per request.
 
+{{< details >}}
+**Deprecated** in GitLab 18.1.
+Use CiLint mutation.
+{{< /details >}}
+
 Returns [`CiConfig`](#ciconfig).
 
 #### Arguments
@@ -3740,7 +3745,7 @@ Input type: `CiLintInput`
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="mutationcilintclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcilintconfig"></a>`config` | [`CiConfig`](#ciconfig) | Linted CI config and metadata. |
+| <a id="mutationcilintconfig"></a>`config` | [`NewCiConfig`](#newciconfig) | Linted CI config and metadata. |
 | <a id="mutationcilinterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.clusterAgentDelete`
@@ -34009,6 +34014,58 @@ Describes where code is deployed for a project organized by folder.
 | ---- | ---- | ----------- |
 | <a id="networkpolicyegressallow"></a>`allow` | [`String!`](#string) | IP range to allow traffic from. |
 | <a id="networkpolicyegressexcept"></a>`except` | [`[String!]`](#string) | List of IP ranges to exclude from the `allow` range. |
+
+### `NewCiConfig`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="newciconfigerrors"></a>`errors` | [`[String!]`](#string) | Linting errors. |
+| <a id="newciconfigincludes"></a>`includes` | [`[CiConfigInclude!]`](#ciconfiginclude) | List of included files. |
+| <a id="newciconfigmergedyaml"></a>`mergedYaml` | [`String`](#string) | Merged CI configuration YAML. |
+| <a id="newciconfigstages"></a>`stages` | [`[NewCiConfigStage!]`](#newciconfigstage) | Stages of the pipeline. |
+| <a id="newciconfigstatus"></a>`status` | [`CiConfigStatus`](#ciconfigstatus) | Status of linting, can be either valid or invalid. |
+| <a id="newciconfigwarnings"></a>`warnings` | [`[String!]`](#string) | Linting warnings. |
+
+### `NewCiConfigGroup`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="newciconfiggroupjobs"></a>`jobs` | [`[NewCiConfigJob!]`](#newciconfigjob) | Jobs in group. |
+| <a id="newciconfiggroupname"></a>`name` | [`String`](#string) | Name of the job group. |
+| <a id="newciconfiggroupsize"></a>`size` | [`Int`](#int) | Size of the job group. |
+
+### `NewCiConfigJob`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="newciconfigjobafterscript"></a>`afterScript` | [`[String!]`](#string) | Override a set of commands that are executed after the job. |
+| <a id="newciconfigjoballowfailure"></a>`allowFailure` | [`Boolean`](#boolean) | Allow job to fail. |
+| <a id="newciconfigjobbeforescript"></a>`beforeScript` | [`[String!]`](#string) | Override a set of commands that are executed before the job. |
+| <a id="newciconfigjobenvironment"></a>`environment` | [`String`](#string) | Name of an environment to which the job deploys. |
+| <a id="newciconfigjobexcept"></a>`except` | [`CiConfigJobRestriction`](#ciconfigjobrestriction) | Limit when jobs are not created. |
+| <a id="newciconfigjobgroupname"></a>`groupName` | [`String`](#string) | Name of the job group. |
+| <a id="newciconfigjobname"></a>`name` | [`String`](#string) | Name of the job. |
+| <a id="newciconfigjobneeds"></a>`needs` | [`[CiConfigNeed!]`](#ciconfigneed) | Builds that must complete before the jobs run. |
+| <a id="newciconfigjobonly"></a>`only` | [`CiConfigJobRestriction`](#ciconfigjobrestriction) | Jobs are created when these conditions do not apply. |
+| <a id="newciconfigjobscript"></a>`script` | [`[String!]`](#string) | Shell script that is executed by a runner. |
+| <a id="newciconfigjobstage"></a>`stage` | [`String`](#string) | Name of the job stage. |
+| <a id="newciconfigjobtags"></a>`tags` | [`[String!]`](#string) | List of tags that are used to select a runner. |
+| <a id="newciconfigjobwhen"></a>`when` | [`String`](#string) | When to run the job. |
+
+### `NewCiConfigStage`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="newciconfigstagegroups"></a>`groups` | [`[NewCiConfigGroup!]`](#newciconfiggroup) | Groups of jobs for the stage. |
+| <a id="newciconfigstagename"></a>`name` | [`String`](#string) | Name of the stage. |
 
 ### `Note`
 

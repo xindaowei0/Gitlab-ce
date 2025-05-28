@@ -5,7 +5,7 @@ module Types
     # rubocop: disable Graphql/AuthorizeTypes
     module Config
       class JobType < BaseObject
-        graphql_name 'CiConfigJob'
+        graphql_name 'NewCiConfigJob'
 
         field :after_script,
           [GraphQL::Types::String],
@@ -26,7 +26,7 @@ module Types
         field :name, GraphQL::Types::String, null: true,
           description: 'Name of the job.'
         field :needs,
-          Types::Ci::Config::NeedType.connection_type,
+          [Types::Ci::Config::NeedType],
           null: true,
           description: 'Builds that must complete before the jobs run.'
         field :only,

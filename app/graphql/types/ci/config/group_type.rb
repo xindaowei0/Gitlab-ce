@@ -5,9 +5,9 @@ module Types
     # rubocop: disable Graphql/AuthorizeTypes
     module Config
       class GroupType < BaseObject
-        graphql_name 'CiConfigGroup'
+        graphql_name 'NewCiConfigGroup'
 
-        field :jobs, Types::Ci::Config::JobType.connection_type, null: true,
+        field :jobs, [Types::Ci::Config::JobType], null: true,
           description: 'Jobs in group.'
         field :name, GraphQL::Types::String, null: true,
           description: 'Name of the job group.'
