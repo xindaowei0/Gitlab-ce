@@ -58,6 +58,13 @@ export default {
     showAdminMessage() {
       return !this.isCiCdOnly && !this.isConfigured;
     },
+    formActionUrl() {
+      if (!this.isCiCdOnly) return this.formPath;
+
+      const url = new URL(this.formPath, window.location.origin);
+      url.searchParams.set('ci_cd_only', 'true');
+      return url.pathname + url.search;
+    },
   },
   csrf,
   placeholders: {
@@ -67,7 +74,7 @@ export default {
 </script>
 
 <template>
-  <form method="post" :action="formPath">
+  <form method="post" :action="formActionUrl">
     <input :value="$options.csrf.token" type="hidden" name="authenticity_token" />
     <input
       id="namespace_id"

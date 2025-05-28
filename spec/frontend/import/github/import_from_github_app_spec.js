@@ -24,6 +24,7 @@ describe('Import from GitHub app', () => {
   const findMultiStepForm = () => wrapper.findComponent(MultiStepFormTemplate);
   const findGithubAuthButton = () => wrapper.findByTestId('github-auth-button');
   const findAlert = () => wrapper.findComponent(GlAlert);
+  const findForm = () => wrapper.find('form');
 
   it('renders a form', () => {
     createComponent();
@@ -53,6 +54,12 @@ describe('Import from GitHub app', () => {
 
       expect(findGithubAuthButton().exists()).toBe(false);
       expect(findAlert().exists()).toBe(false);
+    });
+
+    it('adds a ci_cd_only parameter', () => {
+      createComponent({ isCiCdOnly: true });
+
+      expect(findForm().attributes('action')).toBe('/submit?ci_cd_only=true');
     });
   });
 });
