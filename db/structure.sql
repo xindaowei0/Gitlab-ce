@@ -16740,7 +16740,9 @@ CREATE TABLE lfs_objects_projects (
     project_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    repository_type smallint
+    repository_type smallint,
+    oid text,
+    CONSTRAINT check_76ef4585ad CHECK ((char_length(oid) <= 255))
 );
 
 CREATE SEQUENCE lfs_objects_projects_id_seq
