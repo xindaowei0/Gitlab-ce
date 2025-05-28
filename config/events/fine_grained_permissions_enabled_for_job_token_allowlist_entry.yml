@@ -1,0 +1,23 @@
+---
+description: Fine grained permissions enabled for job token allowlist entry
+internal_events: true
+action: fine_grained_permissions_enabled_for_job_token_allowlist_entry
+identifiers:
+  - project
+  - namespace
+additional_properties:
+  label:
+    description: id of the scope
+  property:
+    description: type of the scope (project_scope_link or group_scope_link)
+  self_scope:
+    description: the scope is for the project itself
+product_group: authorization
+product_categories:
+  - permissions
+milestone: "18.1"
+introduced_by_url: TODO
+tiers:
+  - free
+  - premium
+  - ultimate
