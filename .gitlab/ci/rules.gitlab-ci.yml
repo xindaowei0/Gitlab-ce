@@ -3156,6 +3156,8 @@
     - !reference [".prevent-tier-2-and-above", rules]
     - <<: *if-merge-request
       changes: *code-patterns
+    - <<: *if-merge-request
+      changes: *db-patterns
     - <<: *if-merge-request # no code changes, but has doc changes
       changes:
         - "doc/**/*"
