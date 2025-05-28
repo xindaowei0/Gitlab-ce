@@ -128,12 +128,12 @@ def execute
                when :up
                  sorted.map do |file|
                    version = file.match(/^\d+/)[0].to_i
-                   "bin/rails db:migrate:up:main db:migrate:up:ci VERSION=#{version}"
+                   "bin/rails db:migrate:up:main db:migrate:up:ci db:migrate:up:sec VERSION=#{version}"
                  end
                when :down
                  sorted.reverse.map do |file|
                    version = file.match(/^\d+/)[0].to_i
-                   "bin/rails db:migrate:down:main db:migrate:down:ci VERSION=#{version}"
+                   "bin/rails db:migrate:down:main db:migrate:down:ci db:migrate:up:sec VERSION=#{version}"
                  end
                else
                  puts 'Invalid task. Use --task=[up|down]'
