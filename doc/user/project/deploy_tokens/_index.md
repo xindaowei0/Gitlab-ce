@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deploy tokens
-description: Repository cloning, token creation, and container registry.
 ---
 
 {{< details >}}
@@ -13,17 +12,15 @@ description: Repository cloning, token creation, and container registry.
 
 {{< /details >}}
 
-Deploy tokens provide secure access to GitLab resources without tying permissions to individual user accounts. Use them with Git operations, container registries, and package registries, giving your deployment
-automation access to exactly what it needs.
+You can use a deploy token to enable authentication of deployment tasks, independent of a user
+account. In most cases you use a deploy token from an external host, like a build server or CI/CD
+server.
 
-With deploy tokens, you have:
+With a deploy token, automated tasks can:
 
-- More secure deployments by removing personal credentials from automation systems
-- Fine-grained access control with specific permissions for each token
-- Simplified CI/CD pipelines with built-in authentication variables
-- Reliable deployment processes that won't break when team members change
-- Better audit trails by tracking deployments through dedicated token identities
-- Seamless integration with external build systems and deployment tools
+- Clone Git repositories.
+- Pull from and push to a GitLab container registry.
+- Pull from and push to a GitLab package registry.
 
 A deploy token is a pair of values:
 
@@ -63,8 +60,6 @@ A deploy token's scope determines the actions it can perform.
 | `read_repository`        | Read-only access to the repository using `git clone`.                                                        |
 | `read_registry`          | Read-only access to the images in the project's [container registry](../../packages/container_registry/_index.md). |
 | `write_registry`         | Write access (push) to the project's [container registry](../../packages/container_registry/_index.md). You need both read and write access to push images. |
-| `read_virtual_registry`  | If a project is private and authorization is required, grants read-only (pull) access to container images through the [dependency proxy](../../packages/dependency_proxy/_index.md). Available only when the dependency proxy is enabled. |
-| `write_virtual_registry` | If a project is private and authorization is required, grants read (pull), write (push), and delete access to container images through the [dependency proxy](../../packages/dependency_proxy/_index.md). Available only when the dependency proxy is enabled. |
 | `read_package_registry`  | Read-only access to the project's package registry.                                                          |
 | `write_package_registry` | Write access to the project's package registry.                                                              |
 
@@ -119,7 +114,7 @@ jobs.
 
 Deploy tokens can't be used with the GitLab public API. However, you can use deploy tokens with some
 endpoints, such as those from the package registry. You can tell an endpoint belongs to the package registry because the URL has the string `packages/<format>`. For example: `https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt`. For more information, see
-[Authenticate with the registry](../../packages/package_registry/supported_functionality.md#authenticate-with-the-registry).
+[Authenticate with the registry](../../packages/package_registry/_index.md#authenticate-with-the-registry).
 
 ## Create a deploy token
 
@@ -208,7 +203,7 @@ Prerequisites:
 
 - A deploy token with the `read_package_registry` scope.
 
-For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authenticate-with-the-registry), follow the authentication
+For the [package type of your choice](../../packages/_index.md), follow the authentication
 instructions for deploy tokens.
 
 Example of installing a NuGet package from a GitLab registry:
@@ -226,7 +221,7 @@ Prerequisites:
 
 - A deploy token with the `write_package_registry` scope.
 
-For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authenticate-with-the-registry), follow the authentication
+For the [package type of your choice](../../packages/_index.md), follow the authentication
 instructions for deploy tokens.
 
 Example of publishing a NuGet package to a package registry:

@@ -1,21 +1,14 @@
+import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { GlIcon, GlFormGroup, GlSprintf } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { GlIcon } from '@gitlab/ui';
 import projectSettingRow from '~/pages/projects/shared/permissions/components/project_setting_row.vue';
 
 describe('Project Setting Row', () => {
   let wrapper;
 
-  const findLabel = () => wrapper.findByTestId('project-settings-row-label');
-  const findHelpText = () => wrapper.findByTestId('project-settings-row-help-text');
-
   const createComponent = (customProps = {}) => {
-    return shallowMountExtended(projectSettingRow, {
-      propsData: {
-        ...customProps,
-      },
-      stubs: { GlFormGroup, GlSprintf },
-    });
+    const propsData = { ...customProps };
+    return shallowMount(projectSettingRow, { propsData });
   };
 
   beforeEach(() => {
@@ -26,26 +19,25 @@ describe('Project Setting Row', () => {
     wrapper = createComponent({ label: 'Test label' });
 
     await nextTick();
-    expect(findLabel().text()).toEqual('Test label');
+    expect(wrapper.find('label').text()).toEqual('Test label');
   });
 
   it('should hide the label if it is not set', () => {
-    expect(findLabel().exists()).toBe(false);
+    expect(wrapper.find('label').exists()).toBe(false);
   });
 
   it('should apply gl-text-disabled class to label when locked', async () => {
     wrapper = createComponent({ label: 'Test label', locked: true });
 
     await nextTick();
-    expect(findLabel().classes()).toContain('gl-text-disabled');
+    expect(wrapper.find('label').classes()).toContain('gl-text-disabled');
   });
 
   it('should render default slot content', () => {
-    wrapper = shallowMountExtended(projectSettingRow, {
+    wrapper = shallowMount(projectSettingRow, {
       slots: {
         'label-icon': GlIcon,
       },
-      stubs: { GlFormGroup },
     });
     expect(wrapper.findComponent(GlIcon).exists()).toBe(true);
   });
@@ -71,10 +63,10 @@ describe('Project Setting Row', () => {
     wrapper = createComponent({ helpText: 'Test text' });
 
     await nextTick();
-    expect(findHelpText().text()).toEqual('Test text');
+    expect(wrapper.find('span').text()).toEqual('Test text');
   });
 
   it('should hide the help text if it is set', () => {
-    expect(findHelpText().exists()).toBe(false);
+    expect(wrapper.find('span').exists()).toBe(false);
   });
 });

@@ -1,57 +1,44 @@
 import { getLines } from '~/rapid_diffs/expand_lines/get_lines';
-import { DiffLineRow } from '~/rapid_diffs/expand_lines/diff_line_row';
-import { createAlert } from '~/alert';
-import { s__ } from '~/locale';
 
-const getSurroundingLines = (hunkHeaderRow) => {
-  const wrapperElements = Array.from(hunkHeaderRow.parentElement.children);
-  const rowIndex = wrapperElements.indexOf(hunkHeaderRow);
-  const lineBefore = wrapperElements.slice(0, rowIndex).findLast((el) => 'hunkLines' in el.dataset);
-  const lineAfter = wrapperElements
-    .slice(rowIndex, wrapperElements.length)
-    .find((el) => 'hunkLines' in el.dataset);
-  return [lineBefore, lineAfter].map((lineRow) => (lineRow ? new DiffLineRow(lineRow) : null));
+const getLineNumber = (el) => parseInt(el.dataset.linenumber, 10);
+
+const collectLineData = (element) => {
+  const buttons = element.querySelectorAll('[data-linenumber]');
+  const lineNumbers = Array.from(buttons).map(getLineNumber);
+  const previousEl = element.previousElementSibling;
+  const prevNewLine = previousEl?.querySelector('[data-linenumber]:last-child');
+  const prevNewLineNumber = prevNewLine ? getLineNumber(prevNewLine) : 0;
+  return [...lineNumbers, prevNewLineNumber];
+};
+
+const viewersMap = {
+  text_inline: 'text',
+  text_parallel: 'parallel',
 };
 
 export const ExpandLinesAdapter = {
   clicks: {
-    async expandLines(event, button) {
-      const { expandDirection } = button.dataset;
-      const hunkHeaderRow = button.closest('tr');
+    async expandLines(event) {
+      const { target } = event;
+      const { expandPrevLine, expandNextLine } = target.dataset;
+      if (!expandPrevLine && !expandNextLine) return;
+      const parent = target.closest('tr');
+      if (parent.dataset.loading) return;
 
-      if (hunkHeaderRow.dataset.loading) return;
-      hunkHeaderRow.dataset.loading = expandDirection;
-      button.setAttribute('disabled', 'disabled');
+      parent.dataset.loading = true;
 
-      const { diffLinesPath, viewer } = this.data;
-      let lines;
-      try {
-        lines = await getLines({
-          expandDirection,
-          surroundingLines: getSurroundingLines(hunkHeaderRow),
-          diffLinesPath,
-          view: viewer === 'text_parallel' ? 'parallel' : undefined,
-        });
-      } catch (error) {
-        createAlert({
-          message: s__('RapidDiffs|Failed to expand lines, please try again.'),
-          error,
-        });
-        delete hunkHeaderRow.dataset.loading;
-        button.removeAttribute('disabled');
-        return;
-      }
+      const { blobDiffPath } = this.data;
+      const lines = await getLines({
+        expandPrevLine,
+        lineData: collectLineData(parent),
+        blobDiffPath,
+        view: viewersMap[this.viewer],
+      });
 
-      if (expandDirection === 'up') {
-        // eslint-disable-next-line no-unsanitized/method
-        hunkHeaderRow.insertAdjacentHTML('beforebegin', lines);
-        hunkHeaderRow.previousElementSibling.querySelector('[data-line-number]').focus();
-      } else {
-        // eslint-disable-next-line no-unsanitized/method
-        hunkHeaderRow.insertAdjacentHTML('afterend', lines);
-        hunkHeaderRow.nextElementSibling.querySelector('[data-line-number]').focus();
-      }
-      hunkHeaderRow.remove();
+      const method = expandPrevLine ? 'beforebegin' : 'afterend';
+      // eslint-disable-next-line no-unsanitized/method
+      parent.insertAdjacentHTML(method, lines);
+      parent.remove();
     },
   },
 };

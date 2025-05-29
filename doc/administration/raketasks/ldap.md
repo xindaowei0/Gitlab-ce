@@ -2,7 +2,6 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: no
 title: LDAP Rake tasks
 ---
 
@@ -22,25 +21,17 @@ The LDAP check Rake task tests the `bind_dn` and `password` credentials
 executed as part of the `gitlab:check` task, but can run independently
 using the command below.
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  sudo gitlab-rake gitlab:ldap:check
+  ```
 
-```shell
-sudo gitlab-rake gitlab:ldap:check
-```
+- Self-compiled installations:
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:ldap:check
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  sudo -u git -H bundle exec rake gitlab:ldap:check RAILS_ENV=production
+  ```
 
 By default, the task returns a sample of 100 LDAP users. Change this
 limit by passing a number to the check task:
@@ -70,25 +61,17 @@ instead.
 
 {{< /alert >}}
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  sudo gitlab-rake gitlab:ldap:group_sync
+  ```
 
-```shell
-sudo gitlab-rake gitlab:ldap:group_sync
-```
+- Self-compiled installations:
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:ldap:group_sync
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  bundle exec rake gitlab:ldap:group_sync
+  ```
 
 ## Rename a provider
 
@@ -107,7 +90,7 @@ main:
   host: '_your_ldap_server'
   port: 389
   uid: 'sAMAccountName'
-  # ...
+  ...
 ```
 
 `main` is the LDAP server ID. Together, the unique provider is `ldapmain`.
@@ -120,25 +103,17 @@ correct provider as the `new_provider`.
 
 {{< /alert >}}
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  sudo gitlab-rake gitlab:ldap:rename_provider[old_provider,new_provider]
+  ```
 
-```shell
-sudo gitlab-rake gitlab:ldap:rename_provider[old_provider,new_provider]
-```
+- Self-compiled installations:
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:ldap:rename_provider[old_provider,new_provider]
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  bundle exec rake gitlab:ldap:rename_provider[old_provider,new_provider] RAILS_ENV=production
+  ```
 
 ### Example
 
@@ -165,27 +140,19 @@ User identities were successfully updated
 If you do not specify an `old_provider` and `new_provider` the task prompts you
 for them:
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  sudo gitlab-rake gitlab:ldap:rename_provider
+  ```
 
-```shell
-sudo gitlab-rake gitlab:ldap:rename_provider
-```
+- Self-compiled installations:
 
-{{< /tab >}}
+  ```shell
+  bundle exec rake gitlab:ldap:rename_provider RAILS_ENV=production
+  ```
 
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:ldap:rename_provider
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-**Example output**:
+**Example output:**
 
 ```plaintext
 What is the old provider? Ex. 'ldapmain': ldapmain
@@ -208,27 +175,19 @@ The following Rake tasks are provided for updating the contents of the encrypted
 
 Show the contents of the current LDAP secrets.
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  sudo gitlab-rake gitlab:ldap:secret:show
+  ```
 
-```shell
-sudo gitlab-rake gitlab:ldap:secret:show
-```
+- Self-compiled installations:
 
-{{< /tab >}}
+  ```shell
+  bundle exec rake gitlab:ldap:secret:show RAILS_ENV=production
+  ```
 
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:ldap:secret:show
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-**Example output**:
+**Example output:**
 
 ```plaintext
 main:
@@ -240,49 +199,33 @@ main:
 
 Opens the secret contents in your editor, and writes the resulting content to the encrypted secret file when you exit.
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  sudo gitlab-rake gitlab:ldap:secret:edit EDITOR=vim
+  ```
 
-```shell
-sudo gitlab-rake gitlab:ldap:secret:edit EDITOR=vim
-```
+- Self-compiled installations:
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production EDITOR=vim -u git -H bundle exec rake gitlab:ldap:secret:edit
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  bundle exec rake gitlab:ldap:secret:edit RAILS_ENV=production EDITOR=vim
+  ```
 
 ### Write raw secret
 
 Write new secret content by providing it on STDIN.
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  echo -e "main:\n  password: '123'" | sudo gitlab-rake gitlab:ldap:secret:write
+  ```
 
-```shell
-echo -e "main:\n  password: '123'" | sudo gitlab-rake gitlab:ldap:secret:write
-```
+- Self-compiled installations:
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-echo -e "main:\n  password: '123'" | sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:ldap:secret:write
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  echo -e "main:\n  password: '123'" | bundle exec rake gitlab:ldap:secret:write RAILS_ENV=production
+  ```
 
 ### Secrets examples
 

@@ -120,7 +120,7 @@ class Notify < ApplicationMailer
     subject << @namespace.name if @namespace && !@project
     subject.concat(extra) if extra.present?
 
-    subject_with_prefix_and_suffix(subject)
+    subject_with_suffix(subject)
   end
 
   # Return a string suitable for inclusion in the 'Message-Id' mail header.

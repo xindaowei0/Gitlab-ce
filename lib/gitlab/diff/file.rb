@@ -338,7 +338,11 @@ module Gitlab
       end
 
       def content_changed?
-        return blobs_changed? if diff_refs && new_blob
+        if Feature.enabled?(:show_diff_if_head_sha_commit_is_missing, self.repository.project)
+          return blobs_changed? if diff_refs && new_blob
+        else
+          return blobs_changed? if diff_refs # rubocop:disable Style/IfInsideElse -- Disabling this for the duration of the flag for better readability
+        end
 
         return false if new_file? || deleted_file? || renamed_file?
 
@@ -447,7 +451,7 @@ module Gitlab
       end
 
       def ai_reviewable?
-        diffable? && text?
+        diffable? && !deleted_file?
       end
 
       def modified_file?
@@ -455,17 +459,7 @@ module Gitlab
       end
 
       def diffable_text?
-        !too_large? && diffable? && text? && !whitespace_only?
-      end
-
-      def whitespace_only?
-        !collapsed? && diff_lines_for_serializer.nil? && (added_lines != 0 || removed_lines != 0)
-      end
-
-      def image_diff?
-        return false if different_type? || external_storage_error?
-
-        DiffViewer::Image.can_render?(self, verify_binary: !stored_externally?)
+        !too_large? && diffable? && text?
       end
 
       private

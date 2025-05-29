@@ -6,7 +6,7 @@ module Ci
     include Ci::HasVariable
     include Ci::RawVariable
 
-    before_validation :ensure_project_id
+    before_validation :ensure_project_id, on: :create
 
     belongs_to :pipeline,
       ->(pipeline_variable) { in_partition(pipeline_variable) },
@@ -20,8 +20,10 @@ module Ci
     query_constraints :id, :partition_id
     partitionable scope: :pipeline, partitioned: true
 
+    alias_attribute :secret_value, :value
+
     validates :key, :pipeline, presence: true
-    validates :project_id, presence: true
+    validates :project_id, presence: true, on: :create
 
     def hook_attrs
       { key: key, value: value }

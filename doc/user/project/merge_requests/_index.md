@@ -4,7 +4,6 @@ group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Propose, review, and collaborate on changes to a project.
 title: Merge requests
-description: Code review, collaboration, branch merging, and commits.
 ---
 
 {{< details >}}
@@ -21,22 +20,15 @@ description: Code review, collaboration, branch merging, and commits.
 
 {{< /history >}}
 
-Merge requests provide a central location for your team to review code, have discussions,
-and track code changes.
-To help describe why a change was made, link a merge request to an issue and
-automatically close the issue when the merge request merges.
+A merge request (MR) is a proposal to incorporate changes from a source branch to a target branch.
 
-Merge requests help ensure subject matter experts review your proposed changes and
-your organization's security requirements are met.
-When you create your merge request early in the development process, your team has time to catch bugs and code quality problems.
-
-When viewing a merge request, you see:
+When you open a merge request, you can visualize and collaborate on the changes before merge.
+Merge requests include:
 
 - A description of the request.
 - Code changes and inline code reviews.
 - Information about CI/CD pipelines.
-- Mergeability reports.
-- Comments.
+- A comment section for discussion threads.
 - The list of commits.
 
 ## Create a merge request
@@ -54,7 +46,7 @@ found to your merge request:
 | :-- | :--: | :--: | :--: | :--: | :--: |
 | Standard commit message | 1 | 2 | 3 | 4 | 5 |
 | Commit message with an [issue closing pattern](../issues/managing_issues.md#closing-issues-automatically) like `Closes #1234` | 1 | 2 | 3 | 4 | 5 \* |
-| Branch name [prefixed with an issue ID](../repository/branches/_index.md#prefix-branch-names-with-a-number), like `1234-example` | 1 \* | 2 \* | 3 \* | 4 \* | 5 \* |
+| Branch name [prefixed with an issue ID](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers), like `1234-example` | 1 \* | 2 \* | 3 \* | 4 \* | 5 \* |
 
 {{< alert type="note" >}}
 
@@ -104,33 +96,15 @@ If your group contains subgroups, this view also displays merge requests from th
 
 {{< /tab >}}
 
-{{< tab title="For a file" >}}
-
-When viewing a file in your repository, GitLab shows a badge with the number of open merge requests that target the current branch and modify the file. This helps you identify files that have pending changes.
-
-The availability of this feature is controlled by a feature flag.
-For more information, see [View open merge requests for a file](../repository/files/_index.md#view-open-merge-requests-for-a-file).
-
-To view the open merge requests for a file:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Go to the file you want to view.
-1. At the top right of the screen, next to the filename, look for the green badge with the number
-   of {{< icon name="merge-request-open" >}} **Open** merge requests.
-1. Select the badge to see a list of open merge requests created in the past 30 days.
-1. Select any merge request in the list to go to that merge request.
-
-{{< /tab >}}
-
 {{< /tabs >}}
 
 ## Filter the list of merge requests
 
 {{< history >}}
 
-- Filtering by `source branch` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134555) in GitLab 16.6.
-- Filtering by `merged by` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140002) in GitLab 16.9. Available only when the feature flag `mr_merge_user_filter` is enabled.
-- Filtering by `merged by` [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142666) in GitLab 17.0. Feature flag `mr_merge_user_filter` removed.
+- Filtering by `source-branch` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134555) in GitLab 16.6.
+- Filtering by `merged-by` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140002) in GitLab 16.9. Available only when the feature flag `mr_merge_user_filter` is enabled.
+- Filtering by `merged-by` [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142666) in GitLab 17.0. Feature flag `mr_merge_user_filter` removed.
 
 {{< /history >}}
 
@@ -143,10 +117,10 @@ To filter the list of merge requests:
    - [**By environment or deployment date**](#by-environment-or-deployment-date).
    - **ID**: Enter filter `#30` to return only merge request 30.
    - User filters: Type (or select from the dropdown list) any of these filters to display a list of users:
-     - **Approved by**, for merge requests already approved by a user. Premium and Ultimate only.
+     - **Approved-By**, for merge requests already approved by a user. Premium and Ultimate only.
      - **Approver**, for merge requests that this user is eligible to approve.
        (For more information, read about [Code owners](../codeowners/_index.md)). Premium and Ultimate only.
-     - **Merged by**, for merge requests merged by this user.
+     - **Merged-By**, for merge requests merged by this user.
      - **Reviewer**, for merge requests reviewed by this user.
 1. Select or type the operator to use for filtering the attribute. The following operators are
    available:
@@ -165,8 +139,8 @@ To filter merge requests by deployment data, such as the environment or a date,
 you can type (or select from the dropdown list) the following:
 
 - Environment
-- Deployed before
-- Deployed after
+- Deployed-before
+- Deployed-after
 
 {{< alert type="note" >}}
 
@@ -178,7 +152,7 @@ do not return results, as this method does not create a merge commit.
 When filtering by an environment, a dropdown list presents all environments that
 you can choose from.
 
-When filtering by `Deployed before` or `Deployed after`:
+When filtering by `Deployed-before` or `Deployed-after`:
 
 - The date refers to when the deployment to an environment (triggered by the
   merge commit) completed successfully.
@@ -284,8 +258,8 @@ the code added or changed in another merge request. To support keeping individua
 merge requests small, GitLab can update up to four open merge requests when their
 target branch merges into `main`. For example:
 
-- Merge request 1: merge `feature-alpha` into `main`.
-- Merge request 2: merge `feature-beta` into `feature-alpha`.
+- **Merge request 1**: merge `feature-alpha` into `main`.
+- **Merge request 2**: merge `feature-beta` into `feature-alpha`.
 
 If these merge requests are open at the same time, and merge request 1 (`feature-alpha`)
 merges into `main`, GitLab updates the destination of merge request 2 from `feature-alpha`
@@ -379,7 +353,7 @@ When you want to finish a conversation in a merge request,
 [resolve a thread](../../discussions/_index.md#resolve-a-thread).
 
 GitLab shows the number of unresolved threads in the top right corner of a
-merge request, like this: `7 unresolved threads`.
+merge request, like this: **7 unresolved threads**.
 
 ### Move all unresolved threads in a merge request to an issue
 

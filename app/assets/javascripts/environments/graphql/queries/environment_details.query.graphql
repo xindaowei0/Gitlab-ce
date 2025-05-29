@@ -52,19 +52,12 @@ query getEnvironmentDetails(
             ...DeploymentJob
             deploymentPipeline: pipeline {
               id
-              path
-              ... on Pipeline {
-                jobs(whenExecuted: ["manual"], retried: false) {
-                  nodes {
-                    ...DeploymentJob
-                    scheduledAt
-                  }
+              jobs(whenExecuted: ["manual"], retried: false) {
+                nodes {
+                  ...DeploymentJob
+                  scheduledAt
                 }
               }
-            }
-            downstreamPipeline {
-              id
-              path
             }
           }
           commit {

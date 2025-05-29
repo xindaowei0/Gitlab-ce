@@ -31,7 +31,6 @@ module API
             documentation: { example: '6d056f63e50fe6f8c5f8f4aa10edb7' }
           optional :variables, type: Hash, desc: 'The list of variables to be injected into build',
             documentation: { example: { VAR1: "value1", VAR2: "value2" } }
-          optional :inputs, type: Hash, desc: 'The list of inputs to be used to create the pipeline.'
         end
         post ":id/(ref/:ref/)trigger/pipeline", requirements: { ref: /.+/ } do
           Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20758')
@@ -69,14 +68,17 @@ module API
         params do
           use :pagination
         end
+        # rubocop: disable CodeReuse/ActiveRecord
         get ':id/triggers' do
           authenticate!
           authorize! :admin_build, user_project
 
-          triggers = user_project.triggers
+          triggers = user_project.triggers.includes(:trigger_requests)
 
           present paginate(triggers), with: Entities::Trigger, current_user: current_user
         end
+        # rubocop: enable CodeReuse/ActiveRecord
+
         desc 'Get specific trigger token of a project' do
           success code: 200, model: Entities::Trigger
           failure [

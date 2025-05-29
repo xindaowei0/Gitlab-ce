@@ -38,8 +38,6 @@ RSpec.describe API::Helpers::Authentication do
         end
       end
 
-      cls.attr_writer :current_token
-
       cls.define_method(:unauthorized!) { raise '401' }
       cls.define_method(:bad_request!) { |m| raise "400 - #{m}" }
 
@@ -101,19 +99,13 @@ RSpec.describe API::Helpers::Authentication do
 
       shared_examples 'an anonymous request' do
         it 'returns nil' do
-          expect(subject).to be_nil
+          expect(subject).to be(nil)
         end
       end
 
       shared_examples 'an authenticated request' do
         it 'returns the token' do
           expect(subject).to be(token)
-        end
-
-        it 'sets the current_token' do
-          expect(object).to receive(:current_token=).with(token.password)
-
-          subject
         end
       end
 
@@ -135,10 +127,10 @@ RSpec.describe API::Helpers::Authentication do
       end
 
       context 'with one set of located credentials' do
-        let(:locators) { [double(extract: token)] }
-        let(:token) { double(password: 'secret') }
+        let(:locators) { [double(extract: true)] }
 
         context 'when the credentials contain a valid token' do
+          let(:token) { double }
           let(:resolvers) { [double(resolve: token)] }
 
           it_behaves_like 'an authenticated request'
@@ -159,7 +151,7 @@ RSpec.describe API::Helpers::Authentication do
       end
 
       context 'when a resolver raises UnauthorizedError' do
-        let(:locators) { [double(extract: double(password: nil))] }
+        let(:locators) { [double(extract: true)] }
         let(:resolvers) do
           r = double
           expect(r).to receive(:resolve).and_raise(Gitlab::Auth::UnauthorizedError)
@@ -181,7 +173,7 @@ RSpec.describe API::Helpers::Authentication do
       it 'returns nil if #token_from_namespace_inheritable is not a personal access token' do
         token = double
         expect(object).to receive(:token_from_namespace_inheritable).and_return(token)
-        expect(subject).to be_nil
+        expect(subject).to be(nil)
       end
     end
 

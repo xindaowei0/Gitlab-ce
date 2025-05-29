@@ -10,13 +10,13 @@ You can create a cluster on Amazon Elastic Kubernetes Service (EKS) through
 Kubernetes Terraform providers to create EKS clusters. You connect the clusters to GitLab
 by using the GitLab agent for Kubernetes.
 
-**Before you begin**:
+**Before you begin:**
 
 - An Amazon Web Services (AWS) account, with a set of configured
   [security credentials](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-prereqs.html).
 - [A runner](https://docs.gitlab.com/runner/install/) you can use to run the GitLab CI/CD pipeline.
 
-**Steps**:
+**Steps:**
 
 1. [Import the example project](#import-the-example-project).
 1. [Register the agent for Kubernetes](#register-the-agent).
@@ -49,11 +49,7 @@ This project provides you with:
 
 ## Register the agent
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/81054) in GitLab 14.9. A [flag](../../../../administration/feature_flags.md) named `certificate_based_clusters` changed the **Actions** menu to focus on the agent rather than certificates. Disabled by default.
-
-{{< /history >}}
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/81054) in GitLab 14.9: A [flag](../../../../administration/feature_flags.md) named `certificate_based_clusters` changed the **Actions** menu to focus on the agent rather than certificates. Disabled by default.
 
 To create a GitLab agent for Kubernetes:
 
@@ -68,58 +64,43 @@ To create a GitLab agent for Kubernetes:
 Set up your AWS credentials when you want to authenticate AWS with GitLab.
 
 1. Create an [IAM User](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users.html) or [IAM Role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html).
-1. Make sure that your IAM user or role has the appropriate permissions for your project. For this example project, you must have the permissions listed in the following JSON block. You can expand these permissions when you set up your own project.
+1. Make sure that your IAM user or role has the appropriate permissions for your project. For this example project, you must have the permissions shown below. You can expand this when you set up your own project.
 
    ```json
    // IAM custom Policy definition
    {
      "Version": "2012-10-17",
      "Statement": [
-       {
-         "Sid": "VisualEditor0",
-         "Effect": "Allow",
-         "Action": [
-           "ec2:*",
-           "eks:*",
-           "elasticloadbalancing:*",
-           "autoscaling:*",
-           "cloudwatch:*",
-           "logs:*",
-           "kms:DescribeKey",
-           "kms:TagResource",
-           "kms:UntagResource",
-           "kms:ListResourceTags",
-           "kms:CreateKey",
-           "kms:CreateAlias",
-           "kms:ListAliases",
-           "kms:DeleteAlias",
-           "iam:AddRoleToInstanceProfile",
-           "iam:AttachRolePolicy",
-           "iam:CreateInstanceProfile",
-           "iam:CreateRole",
-           "iam:CreateServiceLinkedRole",
-           "iam:GetRole",
-           "iam:ListAttachedRolePolicies",
-           "iam:ListRolePolicies",
-           "iam:ListRoles",
-           "iam:PassRole",
-           "iam:DetachRolePolicy",
-           "iam:ListInstanceProfilesForRole",
-           "iam:DeleteRole",
-           "iam:CreateOpenIDConnectProvider",
-           "iam:CreatePolicy",
-           "iam:TagOpenIDConnectProvider",
-           "iam:GetPolicy",
-           "iam:GetPolicyVersion",
-           "iam:GetOpenIDConnectProvider",
-           "iam:DeleteOpenIDConnectProvider",
-           "iam:ListPolicyVersions",
-           "iam:DeletePolicy"
-         ],
-         "Resource": "*"
-       }
+         {
+             "Sid": "VisualEditor0",
+             "Effect": "Allow",
+             "Action": [
+                 "ec2:*",
+                 "eks:*",
+                 "elasticloadbalancing:*",
+                 "autoscaling:*",
+                 "cloudwatch:*",
+                 "logs:*",
+                 "kms:DescribeKey",
+                 "iam:AddRoleToInstanceProfile",
+                 "iam:AttachRolePolicy",
+                 "iam:CreateInstanceProfile",
+                 "iam:CreateRole",
+                 "iam:CreateServiceLinkedRole",
+                 "iam:GetRole",
+                 "iam:ListAttachedRolePolicies",
+                 "iam:ListRolePolicies",
+                 "iam:ListRoles",
+                 "iam:PassRole",
+                 // required for destroy step
+                 "iam:DetachRolePolicy",
+                 "iam:ListInstanceProfilesForRole",
+                 "iam:DeleteRole"
+             ],
+             "Resource": "*"
+         }
      ]
-   } 
+   }
    ```
 
 1. [Create an access key for the user or role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html).
@@ -129,7 +110,7 @@ Set up your AWS credentials when you want to authenticate AWS with GitLab.
 
 Use CI/CD environment variables to configure your project.
 
-**Required configuration**:
+**Required configuration:**
 
 1. On the left sidebar, select **Settings > CI/CD**.
 1. Expand **Variables**.
@@ -138,7 +119,7 @@ Use CI/CD environment variables to configure your project.
 1. Set the variable `TF_VAR_agent_token` to the agent token displayed in the previous task.
 1. Set the variable `TF_VAR_kas_address` to the agent server address displayed in the previous task.
 
-**Optional configuration**:
+**Optional configuration:**
 
 The file [`variables.tf`](https://gitlab.com/gitlab-org/configure/examples/gitlab-terraform-eks/-/blob/main/variables.tf)
 contains other variables that you can override according to your needs:

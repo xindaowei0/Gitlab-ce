@@ -49,10 +49,10 @@ Projects in nested subgroups are not included in the template list.
   except for **GitLab Pages** and **Security and compliance** are set to **Everyone With Access**.
 - Private projects can be selected only by users who are members of the projects.
 
-A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/480779) exists:
+There is a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/295646):
 [Inherited members](../project/members/_index.md#membership-types) can't select project templates,
 unless the `project_templates_without_min_access` feature flag is enabled.
-This feature flag [is disabled](https://gitlab.com/gitlab-org/gitlab/-/issues/480779)
+This feature flag [is disabled](https://gitlab.com/gitlab-org/gitlab/-/issues/425452)
 on GitLab.com, and so users must be granted direct membership of the template project.
 
 ## Example structure
@@ -82,26 +82,21 @@ gitlab.com/myorganization/
 
 ## What is copied from the templates
 
-When you create a project from a template, all exportable project items are copied from the template
-to the new project. These items include:
+The entire custom project templates repository configured for your instance is copied, including:
 
-- Repository branches, commits, and tags.
-- Project uploads.
-- Project configuration.
-- Issues and merge requests with their comments and other metadata.
-- Labels, milestones, snippets, and releases.
-- CI/CD pipeline configuration.
+- Branches
+- Commits
+- Tags
 
-For a complete list of what is copied, see [Project items that are exported](../project/settings/import_export.md#project-items-that-are-exported).
+If the user:
 
-### Permissions and sensitive data
-
-The copying behavior might differ based on your permissions:
-
-- If you have the Owner role for the project that contains the custom templates for the instance or if you're a GitLab administrator:
+- Has the Owner role on the project that contains the custom templates for the instance, or is a GitLab administrator:
   all project settings, including project members, are copied over to the new project.
-- If you do not have the Owner role for the project or if you're not a GitLab administrator:
-  project deploy keys and project webhooks are not copied over because they contain sensitive data.
+- Doesn't have the Owner role, or is not a GitLab administrator:
+  project deploy keys and project webhooks aren't copied over because they contain sensitive data.
+
+To learn more about what is migrated, see
+[Items that are exported](../project/settings/import_export.md#project-items-that-are-exported).
 
 ## User assignments in templates
 

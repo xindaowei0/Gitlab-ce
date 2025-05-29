@@ -11,12 +11,10 @@ describe('Pinia plugins', () => {
   describe('syncWithVuex', () => {
     let vuexStore;
     let usePiniaStore;
-    let name;
-    let namespaced;
+    let namespace;
 
-    const getVuexName = (unprefixedName) =>
-      namespaced ? `${name}/${unprefixedName}` : unprefixedName;
-    const getVuexState = () => (name ? vuexStore.state[name] : vuexStore.state);
+    const getVuexName = (name) => (namespace ? `${namespace}/${name}` : name);
+    const getVuexState = () => (namespace ? vuexStore.state[namespace] : vuexStore.state);
 
     const createState = () => ({
       primitive: 'foo',
@@ -49,11 +47,11 @@ describe('Pinia plugins', () => {
       vuexStore = new Vuex.Store(createVuexStoreConfig());
     };
 
-    const createVuexStoreWithModule = () => {
+    const createNamespacedVuexStore = () => {
       vuexStore = new Vuex.Store({
         modules: {
-          [name]: {
-            namespaced,
+          [namespace]: {
+            namespaced: true,
             ...createVuexStoreConfig(),
           },
         },
@@ -64,8 +62,7 @@ describe('Pinia plugins', () => {
       usePiniaStore = defineStore('exampleStore', {
         syncWith: {
           store: vuexStore,
-          name,
-          namespaced,
+          namespace,
         },
         state() {
           return createState();
@@ -96,20 +93,9 @@ describe('Pinia plugins', () => {
       [
         'with a namespaced store',
         () => {
-          name = 'myStore';
-          namespaced = true;
-          createVuexStoreWithModule();
-          createPiniaStore();
-          setActivePinia(createPinia().use(syncWithVuex));
-        },
-      ],
-      [
-        'with a non namespaced named store',
-        () => {
-          name = 'myStore';
-          namespaced = false;
-          createVuexStoreWithModule();
-          createPiniaStore();
+          namespace = 'myStore';
+          createNamespacedVuexStore();
+          createPiniaStore(namespace);
           setActivePinia(createPinia().use(syncWithVuex));
         },
       ],
@@ -119,8 +105,7 @@ describe('Pinia plugins', () => {
       });
 
       afterEach(() => {
-        name = undefined;
-        namespaced = undefined;
+        namespace = undefined;
       });
 
       describe('primitives', () => {

@@ -3,7 +3,6 @@ stage: none
 group: Tutorials
 info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 title: 'Tutorial: Set up your organization'
-description: Setup, configuration, onboarding, and organization structure.
 ---
 
 {{< details >}}
@@ -12,8 +11,6 @@ description: Setup, configuration, onboarding, and organization structure.
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
-
-<!-- vale gitlab_base.FutureTense = NO -->
 
 In GitLab, you set up and manage your company's GitLab organization by:
 
@@ -393,7 +390,6 @@ add different users to that project.
      checkbox.
    - To analyze the source code in the project for known security vulnerabilities,
      select the **Enable Static Application Security Testing (SAST)** checkbox.
-   - To analyze the source code for secrets and credentials to prevent unauthorized access select the **Enable Secret Detection** checkbox.
 1. Select **Create project**.
 
 You have now created a project in the parent group.

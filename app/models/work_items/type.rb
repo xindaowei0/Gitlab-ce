@@ -7,6 +7,7 @@
 module WorkItems
   class Type < ApplicationRecord
     include Gitlab::Utils::StrongMemoize
+    include SafelyChangeColumnDefault
 
     DEFAULT_TYPES_NOT_SEEDED = Class.new(StandardError)
 
@@ -55,11 +56,11 @@ module WorkItems
 
     EE_BASE_TYPES = %w[objective epic key_result requirement].freeze
 
-    ignore_column :correct_id, remove_with: '18.1', remove_after: '2025-05-15'
+    columns_changing_default :id
 
     cache_markdown_field :description, pipeline: :single_line
 
-    enum :base_type, BASE_TYPES.transform_values { |value| value[:enum_value] }
+    enum base_type: BASE_TYPES.transform_values { |value| value[:enum_value] }
 
     has_many :widget_definitions, foreign_key: :work_item_type_id, inverse_of: :work_item_type
     has_many :enabled_widget_definitions, -> { where(disabled: false) }, foreign_key: :work_item_type_id,
@@ -75,7 +76,8 @@ module WorkItems
       through: :parent_restrictions, class_name: 'WorkItems::Type',
       foreign_key: :parent_type_id, source: :parent_type
     has_many :user_preferences,
-      class_name: 'WorkItems::UserPreference',
+      class_name: 'WorkItems::Types::UserPreference',
+      primary_key: :correct_id,
       inverse_of: :work_item_type
 
     before_validation :strip_whitespace
@@ -90,6 +92,20 @@ module WorkItems
 
     scope :order_by_name_asc, -> { order(arel_table[:name].lower.asc) }
     scope :by_type, ->(base_type) { where(base_type: base_type) }
+    scope :with_correct_id_and_fallback, ->(correct_ids) {
+      # This shouldn't work for nil ids as we expect newer instances to have NULL values in old_id
+      correct_ids = Array(correct_ids).compact
+      return none if correct_ids.blank?
+
+      where(correct_id: correct_ids).or(where(old_id: correct_ids))
+    }
+
+    def self.find_by_correct_id_with_fallback(correct_id)
+      results = with_correct_id_and_fallback(correct_id)
+      return results.first if results.to_a.size <= 1 # Using to_a to avoid an additional query. Loads the relationship.
+
+      results.find { |type| type.correct_id == correct_id }
+    end
 
     def self.default_by_type(type)
       found_type = find_by(base_type: type)
@@ -123,6 +139,12 @@ module WorkItems
         []
       end
     end
+
+    def to_global_id
+      ::Gitlab::GlobalId.build(self, id: correct_id)
+    end
+    # Alias necessary here as the Gem uses `alias` to define the `gid` method
+    alias_method :to_gid, :to_global_id
 
     # resource_parent is used in EE
     def widgets(_resource_parent)
@@ -207,7 +229,7 @@ module WorkItems
       WorkItems::Type.base_types.keys.excluding(*EE_BASE_TYPES)
     end
 
-    # overridden in EE to check for EE-specific restrictions
+    # overriden in EE to check for EE-specific restrictions
     def authorized_types(types, _resource_parent, _relation)
       types
     end

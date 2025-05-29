@@ -25,11 +25,6 @@ title: Merge requests API
 
 {{< /history >}}
 
-Use the merge requests API to automate any part of the code review process, and connect your code
-changes to external tools. Use this API to send information about merge requests to non-GitLab systems,
-including tools you've built yourself, in your preferred format. Based on data returned from those systems,
-use this API to update, approve, merge, or block those merge requests.
-
 All API calls to non-public information require authentication.
 
 ## Removals in API v5
@@ -936,7 +931,6 @@ Use `detailed_merge_status` instead of `merge_status` to account for all potenti
   - `unchecked`: Git has not yet tested if a valid merge is possible.
   - `locked_paths`: Paths locked by other users must be unlocked before merging to default branch.
   - `locked_lfs_files`: LFS files locked by other users must be unlocked before merge.
-  - `title_regex`: Checks whether the title matches the expected regex, if configured in project settings.
 
 ### Preparation steps
 
@@ -1443,59 +1437,30 @@ Returns:
 Example response:
 
 ```json
-{
-  "id": 1,
-  "blocking_merge_request": {
-    "id": 145,
-    "iid": 12,
-    "project_id": 7,
-    "title": "Interesting MR",
-    "description": "Does interesting things.",
-    "state": "opened",
-    "created_at": "2024-07-05T21:29:11.172Z",
-    "updated_at": "2024-07-05T21:29:11.172Z",
-    "merged_by": null,
-    "merge_user": null,
-    "merged_at": null,
-    "merge_after": "2018-09-07T11:16:00.000Z",
-    "closed_by": null,
-    "closed_at": null,
-    "target_branch": "master",
-    "source_branch": "v2.x",
-    "user_notes_count": 0,
-    "upvotes": 0,
-    "downvotes": 0,
-    "author": {
-      "id": 2,
-      "username": "aiguy123",
-      "name": "AI GUY",
-      "state": "active",
-      "locked": false,
-      "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-      "web_url": "https://localhost/aiguy123"
-    },
-    "assignees": [
-      {
-        "id": 2,
-        "username": "aiguy123",
-        "name": "AI GUY",
-        "state": "active",
-        "locked": false,
-        "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-        "web_url": "https://localhost/aiguy123"
-      }
-    ],
-    "assignee": {
-      "id": 2,
-      "username": "aiguy123",
-      "name": "AI GUY",
-      "state": "active",
-      "locked": false,
-      "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-      "web_url": "https://localhost/aiguy123"
-    },
-    "reviewers": [
-      {
+[
+  {
+    "id": 1,
+    "blocking_merge_request": {
+      "id": 145,
+      "iid": 12,
+      "project_id": 7,
+      "title": "Interesting MR",
+      "description": "Does interesting things.",
+      "state": "opened",
+      "created_at": "2024-07-05T21:29:11.172Z",
+      "updated_at": "2024-07-05T21:29:11.172Z",
+      "merged_by": null,
+      "merge_user": null,
+      "merged_at": null,
+      "merge_after": "2018-09-07T11:16:00.000Z",
+      "closed_by": null,
+      "closed_at": null,
+      "target_branch": "master",
+      "source_branch": "v2.x",
+      "user_notes_count": 0,
+      "upvotes": 0,
+      "downvotes": 0,
+      "author": {
         "id": 2,
         "username": "aiguy123",
         "name": "AI GUY",
@@ -1504,59 +1469,90 @@ Example response:
         "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
         "web_url": "https://localhost/aiguy123"
       },
-      {
-        "id": 1,
-        "username": "root",
-        "name": "Administrator",
+      "assignees": [
+        {
+          "id": 2,
+          "username": "aiguy123",
+          "name": "AI GUY",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/aiguy123"
+        }
+      ],
+      "assignee": {
+        "id": 2,
+        "username": "aiguy123",
+        "name": "AI GUY",
         "state": "active",
         "locked": false,
         "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-        "web_url": "https://localhost/root"
-      }
-    ],
-    "source_project_id": 7,
-    "target_project_id": 7,
-    "labels": [],
-    "draft": false,
-    "imported": false,
-    "imported_from": "none",
-    "work_in_progress": false,
-    "milestone": null,
-    "merge_when_pipeline_succeeds": false,
-    "merge_status": "unchecked",
-    "detailed_merge_status": "unchecked",
-    "sha": "ce7e4f2d0ce13cb07479bb39dc10ee3b861c08a6",
-    "merge_commit_sha": null,
-    "squash_commit_sha": null,
-    "discussion_locked": null,
-    "should_remove_source_branch": null,
-    "force_remove_source_branch": true,
-    "prepared_at": null,
-    "reference": "!12",
-    "references": {
-      "short": "!12",
-      "relative": "!12",
-      "full": "my-group/my-project!12"
+        "web_url": "https://localhost/aiguy123"
+      },
+      "reviewers": [
+        {
+          "id": 2,
+          "username": "aiguy123",
+          "name": "AI GUY",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/aiguy123"
+        },
+        {
+          "id": 1,
+          "username": "root",
+          "name": "Administrator",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/root"
+        }
+      ],
+      "source_project_id": 7,
+      "target_project_id": 7,
+      "labels": [],
+      "draft": false,
+      "imported": false,
+      "imported_from": "none",
+      "work_in_progress": false,
+      "milestone": null,
+      "merge_when_pipeline_succeeds": false,
+      "merge_status": "unchecked",
+      "detailed_merge_status": "unchecked",
+      "sha": "ce7e4f2d0ce13cb07479bb39dc10ee3b861c08a6",
+      "merge_commit_sha": null,
+      "squash_commit_sha": null,
+      "discussion_locked": null,
+      "should_remove_source_branch": null,
+      "force_remove_source_branch": true,
+      "prepared_at": null,
+      "reference": "!12",
+      "references": {
+        "short": "!12",
+        "relative": "!12",
+        "full": "my-group/my-project!12"
+      },
+      "web_url": "https://localhost/my-group/my-project/-/merge_requests/12",
+      "time_stats": {
+        "time_estimate": 0,
+        "total_time_spent": 0,
+        "human_time_estimate": null,
+        "human_total_time_spent": null
+      },
+      "squash": false,
+      "squash_on_merge": false,
+      "task_completion_status": {
+        "count": 0,
+        "completed_count": 0
+      },
+      "has_conflicts": false,
+      "blocking_discussions_resolved": true,
+      "approvals_before_merge": null
     },
-    "web_url": "https://localhost/my-group/my-project/-/merge_requests/12",
-    "time_stats": {
-      "time_estimate": 0,
-      "total_time_spent": 0,
-      "human_time_estimate": null,
-      "human_total_time_spent": null
-    },
-    "squash": false,
-    "squash_on_merge": false,
-    "task_completion_status": {
-      "count": 0,
-      "completed_count": 0
-    },
-    "has_conflicts": false,
-    "blocking_discussions_resolved": true,
-    "approvals_before_merge": null
-  },
-  "project_id": 7
-}
+    "project_id": 7
+  }
+]
 ```
 
 ## Get merge request blocked MRs
@@ -1783,7 +1779,7 @@ returned by the API or viewed through the UI. When these limits impact the resul
 field contains a value of `true`. Retrieve the diff data without these limits by
 adding the `access_raw_diffs` parameter, which accesses diffs not from the database, but from Gitaly directly.
 This approach is generally slower and more resource-intensive, but isn't subject to size limits
-placed on database-backed diffs. Limits inherent to Gitaly
+placed on database-backed diffs. [Limits inherent to Gitaly](../development/merge_request_concepts/diffs/_index.md#diff-limits)
 still apply.
 
 Example response:
@@ -2325,7 +2321,7 @@ PUT /projects/:id/merge_requests/:merge_request_iid
 | `target_branch`            | string  | No       | The target branch. |
 | `title`                    | string  | No       | Title of MR. |
 
-Must include at least one non-required attribute.
+Must include at least one non-required attribute from above.
 
 Example response:
 
@@ -2503,9 +2499,8 @@ Supported attributes:
 |--------------------------------|----------------|----------|-------------|
 | `id`                           | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `merge_request_iid`            | integer        | Yes      | The internal ID of the merge request. |
-| `auto_merge`                   | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `merge_commit_message`         | string         | No       | Custom merge commit message. |
-| `merge_when_pipeline_succeeds` | boolean        | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/521291) in GitLab 17.11. Use `auto_merge` instead. |
+| `merge_when_pipeline_succeeds` | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `sha`                          | string         | No       | If present, then this SHA must match the HEAD of the source branch, otherwise the merge fails. |
 | `should_remove_source_branch`  | boolean        | No       | If `true`, removes the source branch. |
 | `squash_commit_message`        | string         | No       | Custom squash commit message. |

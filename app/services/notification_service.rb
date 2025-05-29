@@ -437,6 +437,38 @@ class NotificationService
     send_service_desk_notification(note)
   end
 
+  def send_new_note_notifications(note)
+    notify_method = "note_#{note.noteable_ability_name}_email".to_sym
+
+    recipients = NotificationRecipients::BuildService.build_new_note_recipients(note)
+    recipients.each do |recipient|
+      mailer.send(notify_method, recipient.user.id, note.id, recipient.reason).deliver_later
+    end
+  end
+
+  def send_service_desk_notification(note)
+    return unless note.noteable_type == 'Issue'
+    return if note.confidential
+    return unless note.project && ::ServiceDesk.enabled?(note.project)
+
+    issue = note.noteable
+    recipients = issue.issue_email_participants
+
+    return unless recipients.any?
+
+    # Only populated if note is from external participant
+    note_external_author = note.note_metadata&.email_participant&.downcase
+
+    recipients.each do |recipient|
+      # Don't send Service Desk notification if the recipient is the author of the note.
+      # We store emails as-is but compare downcased versions.
+      next if recipient.email.downcase == note_external_author
+
+      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
+      Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
+    end
+  end
+
   # Notify users when a new release is created
   def send_new_release_notifications(release)
     unless release.author&.can_trigger_notifications?
@@ -471,6 +503,17 @@ class NotificationService
     mailer.user_deactivated_email(name, email).deliver_later
   end
 
+  # Members
+  def new_access_request(member)
+    return true unless member.notifiable?(:subscription)
+
+    recipients = member.source.access_request_approvers_to_be_notified
+
+    return true if recipients.empty?
+
+    recipients.each { |recipient| deliver_access_request_email(recipient, member) }
+  end
+
   def new_member(member)
     notifiable_options = case member.source
                          when Group
@@ -482,6 +525,12 @@ class NotificationService
     return true unless member.notifiable?(:mention, notifiable_options)
 
     mailer.member_access_granted_email(member.real_source_type, member.id).deliver_later
+  end
+
+  def accept_invite(member)
+    return true if member.source.is_a?(Project) && !member.notifiable?(:subscription)
+
+    mailer.member_invite_accepted_email(member.real_source_type, member.id).deliver_later
   end
 
   def updated_member_access_level(member)
@@ -548,18 +597,13 @@ class NotificationService
     mailer.project_was_not_exported_email(current_user, project, errors).deliver_later
   end
 
-  def email_template_name(status)
-    "pipeline_#{status}_email"
-  end
-
   def pipeline_finished(pipeline, ref_status: nil, recipients: nil)
     # Must always check project configuration since recipients could be a list of emails
     # from the PipelinesEmailService integration.
     return if pipeline.project.emails_disabled?
 
-    # If changing the next line don't forget to do the same in EE section
     status = pipeline_notification_status(ref_status, pipeline)
-    email_template = email_template_name(status)
+    email_template = "pipeline_#{status}_email"
 
     return unless mailer.respond_to?(email_template)
 
@@ -761,32 +805,6 @@ class NotificationService
     mailer.new_achievement_email(user, achievement)
   end
 
-  def project_scheduled_for_deletion(project)
-    return if project.emails_disabled?
-
-    recipients = owners_without_invites(project)
-
-    recipients.each do |recipient|
-      mailer.project_scheduled_for_deletion(
-        recipient.id,
-        project.id
-      ).deliver_later
-    end
-  end
-
-  def group_scheduled_for_deletion(group)
-    return if group.emails_disabled?
-
-    recipients = group.members.active_without_invites_and_requests.owners.map(&:user)
-
-    recipients.each do |recipient|
-      mailer.group_scheduled_for_deletion(
-        recipient.id,
-        group.id
-      ).deliver_later
-    end
-  end
-
   protected
 
   def new_resource_email(target, current_user, method)
@@ -867,48 +885,6 @@ class NotificationService
   end
 
   private
-
-  def send_new_note_notifications(note)
-    notify_method = "note_#{note.noteable_ability_name}_email".to_sym
-
-    recipients = NotificationRecipients::BuildService.build_new_note_recipients(note)
-    recipients.each do |recipient|
-      mailer.send(notify_method, recipient.user.id, note.id, recipient.reason).deliver_later
-    end
-  end
-
-  def send_service_desk_notification(note)
-    return unless note.noteable_type == 'Issue'
-    return if note.confidential
-    return unless note.project && ::ServiceDesk.enabled?(note.project)
-
-    issue = note.noteable
-    recipients = issue.issue_email_participants
-
-    return unless recipients.any?
-
-    # Only populated if note is from external participant
-    note_external_author = note.note_metadata&.email_participant&.downcase
-
-    recipients.each do |recipient|
-      # Don't send Service Desk notification if the recipient is the author of the note.
-      # We store emails as-is but compare downcased versions.
-      next if recipient.email.downcase == note_external_author
-
-      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
-      Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
-    end
-  end
-
-  def owners_without_invites(project)
-    recipients = project.members.active_without_invites_and_requests.owners
-
-    if recipients.empty? && project.group
-      recipients = project.group.members.active_without_invites_and_requests.owners
-    end
-
-    recipients.map(&:user)
-  end
 
   def log_info(message_text, user)
     Gitlab::AppLogger.info(
@@ -1012,9 +988,11 @@ class NotificationService
   end
 
   def send_bot_rat_expiry_to_inherited?(group_or_project)
+    root_ancestor = group_or_project.root_ancestor
     namespace = group_or_project.is_a?(Namespace) ? group_or_project : group_or_project.namespace
 
-    namespace.resource_access_token_notify_inherited?
+    Feature.enabled?(:pat_expiry_inherited_members_notification, root_ancestor) &&
+      namespace.resource_access_token_notify_inherited?
   end
 
   def notifiable?(...)
@@ -1023,6 +1001,10 @@ class NotificationService
 
   def notifiable_users(...)
     NotificationRecipients::BuildService.notifiable_users(...)
+  end
+
+  def deliver_access_request_email(recipient, member)
+    mailer.member_access_requested_email(member.real_source_type, member.id, recipient.user.id).deliver_later
   end
 
   def warn_skipping_notifications(user, object)

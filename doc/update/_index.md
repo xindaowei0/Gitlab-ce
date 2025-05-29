@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Latest version instructions.
 title: Upgrading GitLab
@@ -29,11 +29,10 @@ Make sure to read the whole page as it contains information related to every upg
 To upgrade GitLab:
 
 1. Create an [upgrade plan](plan_your_upgrade.md) to document your upgrade steps.
-1. Familiarize yourself with the [maintenance policy documentation](../policy/maintenance.md) and the [currently maintained versions](https://about.gitlab.com/releases/#currently-maintained-versions).
+1. Familiarize yourself with the [maintenance policy documentation](../policy/maintenance.md).
 1. Read the [release posts](https://about.gitlab.com/releases/categories/releases/) for versions you're passing over.
    In particular, deprecations, removals, and important notes on upgrading.
-1. Using the [upgrade path tool](upgrade_paths.md#upgrade-path-tool), determine what [upgrade path](upgrade_paths.md) you should take.
-   If your upgrade path includes required upgrade stops, you might have to perform multiple
+1. Determine what [upgrade path](upgrade_paths.md) you should take. If your upgrade path includes required upgrade stops, you might have to perform multiple
    upgrades to move from your current version to your target version. If
    relevant, check [OS compatibility with the target GitLab version](../administration/package_information/supported_os.md).
 1. Check for [background migrations](background_migrations.md). All migrations must finish running before each upgrade.
@@ -98,7 +97,7 @@ for production. However, instructions on how to upgrade such an environment are 
 {{< tab title="Docker" >}}
 
 GitLab provides official Docker images for both Community and Enterprise
-editions, and they are based on the Linux package. See how to
+editions, and they are based on the Omnibus package. See how to
 [install GitLab using Docker](../install/docker/_index.md).
 
 {{< /tab >}}
@@ -166,13 +165,13 @@ If you upgrade your GitLab instance while the GitLab Runner is processing jobs, 
 
 As for the artifacts, the GitLab Runner attempts to upload them three times, after which the job eventually fails.
 
-To address the two previous scenarios, it is advised to do the following prior to upgrading:
+To address the above two scenarios, it is advised to do the following prior to upgrading:
 
 1. Plan your maintenance.
 1. Pause your runners, or block new jobs from starting by adding the following to your `/etc/gitlab/gitlab.rb`:
 
    ```ruby
-   nginx['custom_gitlab_server_config'] = "location = /api/v4/jobs/request {\n deny all;\n return 503;\n}\n"
+   nginx['custom_gitlab_server_config'] = "location ^~ /api/v4/jobs/request {\n deny all;\n return 503;\n}\n"
    ```
 
    And reconfigure GitLab with:
@@ -210,7 +209,7 @@ Edition, follow the guides below based on the installation method:
   to a version upgrade: stop the server, get the code, update configuration files for
   the new functionality, install libraries and do migrations, update the init
   script, start the application and check its status.
-- [Linux package CE to EE](package/convert_to_ee.md) - Follow this guide to upgrade your Linux package
+- [Omnibus CE to EE](package/convert_to_ee.md) - Follow this guide to upgrade your Omnibus
   GitLab Community Edition to the Enterprise Edition.
 - [Docker CE to EE](../install/docker/upgrade.md#convert-community-edition-to-enterprise-edition) -
   Follow this guide to upgrade your GitLab Community Edition container to an Enterprise Edition container.
@@ -251,7 +250,7 @@ If you have Kubernetes clusters connected with GitLab, [upgrade your GitLab agen
 ### Elasticsearch
 
 Before updating GitLab, confirm advanced search migrations are complete by
-[checking for pending migrations](background_migrations.md#check-for-pending-migrations).
+[checking for pending advanced search migrations](background_migrations.md#check-for-pending-advanced-search-migrations).
 
 After updating GitLab, you may have to upgrade
 [Elasticsearch if the new version breaks compatibility](../integration/advanced_search/elasticsearch.md#version-requirements).

@@ -48,18 +48,16 @@ module QA
           click_element('new-project-button', Page::Project::New)
         end
 
+        # The tab names of the HAML and Vue version of the UI differ slightly.
+        # The Vue version defaults to a "Contributed" tab where-as the HAML version
+        # defaults to a "Yours" tab. Here we conditionally click the "Member" tab
+        # if it exists (only on the Vue version). This allows the tests to
+        # pass in both versions.
+        # We can remove this conditional check when code behind the
+        # your_work_projects_vue feature flag becomes the default.
         def click_member_tab
-          # Because project authorization updates are async it is possible that we get to this page before
-          # project authorizations have been updated and therefore the empty state is shown.
-          # Retry until project authorizations have been updated.
-          QA::Support::Retrier.retry_until(
-            max_duration: 60,
-            retry_on_exception: true,
-            reload_page: true,
-            sleep_interval: 2
-          ) do
-            click_link('Member')
-          end
+          text = 'Member'
+          click_link(text) if has_link?(text)
           wait_for_requests
         end
 

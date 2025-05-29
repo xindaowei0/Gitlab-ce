@@ -8,6 +8,7 @@ import {
   TRACKING_UNKNOWN_PANEL,
 } from '~/super_sidebar/constants';
 import eventHub from '../event_hub';
+import { formatAsyncCount } from '../utils';
 import NavItemLink from './nav_item_link.vue';
 import NavItemRouterLink from './nav_item_router_link.vue';
 
@@ -75,19 +76,13 @@ export default {
     return {
       isMouseIn: false,
       canClickPinButton: false,
-      localPillCount: this.item.pill_count,
     };
   },
   computed: {
     pillData() {
       if (this.item.pill_count_field) {
-        return this.asyncCount[this.item.pill_count_field];
+        return formatAsyncCount(this.asyncCount[this.item.pill_count_field]);
       }
-
-      if (this.item.pill_count_dynamic) {
-        return this.localPillCount;
-      }
-
       return this.item.pill_count;
     },
     hasPill() {
@@ -219,7 +214,11 @@ export default {
     },
     updatePillValue({ value, itemId }) {
       if (this.item.id === itemId) {
-        this.localPillCount = value;
+        // https://gitlab.com/gitlab-org/gitlab/-/issues/428246
+        // fixing this linting issue is causing the pills not to async update for learn gitlab nav item
+        //
+        // eslint-disable-next-line vue/no-mutating-props
+        this.item.pill_count = value;
       }
     },
   },

@@ -14,7 +14,7 @@ title: CI/CD steps
 {{< /details >}}
 
 Steps are reusable units of a job that when composed together replace the `script` used in a GitLab CI/CD job.
-You are not required to use steps. However, the reusability, composability, testability, and independence
+While you are not required to use steps, the reusability, composability, testability, and independence
 of steps make it easier to understand and maintain CI/CD pipeline.
 
 To get started, you can try the [Set up steps tutorial](../../tutorials/setup_steps/_index.md).
@@ -25,18 +25,10 @@ This experimental feature is still in active development and might have breaking
 changes at any time. Review the [changelog](https://gitlab.com/gitlab-org/step-runner/-/blob/main/CHANGELOG.md)
 for full details on any breaking changes.
 
-{{< alert type="note" >}}
-
-In GitLab Runner 17.11 and later, steps run on the container defined by the job's `image`.
-This replaces the legacy Docker image maintained by the step runner team, `registry.gitlab.com/gitlab-org/step-runner:v0`.
-Support for the legacy Docker image ends in GitLab 18.0.
-
-{{< /alert >}}
-
 ## Step workflow
 
-A step either runs a sequence of steps or executes a command. Each step specifies inputs and outputs, and has
-access to CI/CD job variables, environment variables, and resources such as the file
+A step either runs a sequence of steps or executes a command. Each step specifies inputs received and outputs returned, has
+access to CI/CD job variables, environment variables, and resources provided by the execution environment such as the file
 system and networking. Steps are hosted locally on the file system, in GitLab.com repositories, or in any other Git source.
 
 Additionally, steps:
@@ -91,7 +83,7 @@ Name must consist only of alphanumeric characters and underscores, and must not 
 Run a step by providing the [step location](#step-location) using the `step` keyword.
 
 Inputs and environment variables can be passed to the step, and these can contain expressions that interpolate values.
-Steps run in the directory defined by the `CI_PROJECT_DIR` [predefined variable](../variables/predefined_variables.md).
+Steps run in the directory defined by the `CI_BUILDS_DIR` [predefined variable](../variables/predefined_variables.md).
 
 For example, the echo step loaded from the Git repository `gitlab.com/components/echo`
 receives the environment variable `USER: Fred` and the input `message: hello Sally`:
@@ -112,7 +104,7 @@ job:
 ### Run a script
 
 Run a script in a shell with the `script` keyword. Environment variables passed to scripts
-using `env` are set in the shell. Script steps run in the directory defined by the `CI_PROJECT_DIR`
+using `env` are set in the shell. Script steps run in the directory defined by the `CI_BUILDS_DIR`
 [predefined variable](../variables/predefined_variables.md).
 
 For example, the following script prints the GitLab user to the job log:
@@ -124,7 +116,8 @@ my-job:
       script: echo hello ${{job.GITLAB_USER_LOGIN}}
 ```
 
-Script steps use the `bash` shell, falling back to use `sh` if bash is not found.
+Script steps always use the `bash` shell. Follow [issue 109](https://gitlab.com/gitlab-org/step-runner/-/issues/109)
+to track when shell fallback is supported.
 
 ### Run a GitHub action
 
@@ -173,7 +166,7 @@ For example:
 #### Load a step from a Git repository
 
 Load a step from a Git repository by supplying the URL and revision (commit, branch, or tag) of the repository.
-You can also specify the relative directory and filename of the step in the `steps` folder of the repository.
+You can also specify the relative directory and filename of the step within the `steps` folder of the repository.
 If the URL is specified without a directory, then `step.yml` is loaded from the `steps` folder.
 
 For example:
@@ -220,6 +213,9 @@ To specify a folder or file outside the `steps` folder, use the expanded `step` 
             dir: my-steps/sub-directory  # optional, defaults to the repository root
             file: my-step.yml            # optional, defaults to `step.yml`
   ```
+
+Steps can't reference Git repositories using annotated tags. Follow [issue 123](https://gitlab.com/gitlab-org/step-runner/-/issues/123)
+to track when annotated tags are supported.
 
 ### Expressions
 
@@ -269,7 +265,7 @@ job:
     - name: echo_random
       step: gitlab.com/components/echo
       inputs:
-        message: "The random value is: ${{steps.generate_rand.outputs.random_value}}"
+        message: "The random value is: ${{steps.generate_rand.random_value}}"
 ```
 
 ### Environment variables
@@ -372,11 +368,11 @@ To use the output when using the step:
 ```yaml
 run:
   - name: random_generator
-    step: ./random_gen
+    step: ./random-generator
   - name: echo_number
     step: ./echo
     inputs:
-      message: "Random number generated was ${{step.random_generator.outputs.value}}"
+      message: "Random number generated was ${{step.random-generator.outputs.value}}"
 ```
 
 #### Specify delegated outputs
@@ -385,7 +381,7 @@ Instead of specifying output names and types, outputs can be entirely delegated 
 The outputs returned by the sub-step are returned by your step. The `delegate` keyword
 in the step definition determines which sub-step outputs are returned by the step.
 
-For example, the following step returns outputs returned by the `random_gen` step.
+For example, the following step returns outputs returned by the `random-generator`.
 
 ```yaml
 spec:
@@ -393,8 +389,8 @@ spec:
 ---
 run:
   - name: random_generator
-    step: ./random_gen
-delegate: random_generator
+    step: ./random-generator
+delegate: random-generator
 ```
 
 #### Specify no inputs or outputs
@@ -435,7 +431,7 @@ run:
 ```
 
 Steps only have access to a subset of environment variables from the runner environment.
-Follow [epic 15073](https://gitlab.com/groups/gitlab-org/-/epics/15073) to track
+Follow [epic 15073](https://gitlab.com/groups/gitlab-org/-/epics/15073+) to track
 when steps can access all environment variables.
 
 #### Execute a command
@@ -623,27 +619,5 @@ For example, a project could use a component that adds a job to format Go code:
           fmt_packages: $[[ inputs.fmt_packages ]]             # fmt_packages set to the value of the component input fmt_packages
   ```
 
-In this example, the CI/CD component hides the complexity of the steps from the component author.
-
-## Troubleshooting
-
-### Fetching steps from a HTTPS URL
-
-An error message such as `tls: failed to verify certificate: x509: certificate signed by unknown authority` indicates
-that the operating system does not recognize or trust the server hosting the step.
-
-A common cause is when steps are run in a job with a Docker image that doesn't have any trusted root certificates installed.
-Resolve the issue by installing certificates in the container or by baking them into the job `image`.
-
-You can use a `script` step to install dependencies in the container before fetching any steps.
-For example:
-
-```yaml
-ubuntu_job:
-  image: ubuntu:24.04
-  run:
-    - name: install_certs  # Install trusted certificates first
-      script: apt update && apt install --assume-yes --no-install-recommends ca-certificates
-    - name: echo_step      # With trusted certificates, use HTTPS without errors
-      step: https://gitlab.com/user/my_steps/hello_world@main
-```
+In this example, the complexity of the steps the component author used to compose the job are hidden from the user
+in the CI/CD component.

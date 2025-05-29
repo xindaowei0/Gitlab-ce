@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Environments
-description: Environments, variables, dashboards, and review apps.
 ---
 
 {{< details >}}
@@ -13,16 +12,13 @@ description: Environments, variables, dashboards, and review apps.
 
 {{< /details >}}
 
-A GitLab environment represents a specific deployment target for your application, like development, staging, or production. Use it to manage different configurations and deploy code during various stages of your software lifecycle.
+Environments connect GitLab to your infrastructure. An environment:
 
-With environments, you:
+- Can monitor and deploy to its target infrastructure.
+- Has its own variables.
+- Can be long-lived or ephemeral, depending on its use case.
 
-- Keep your deployment process consistent and repeatable
-- Track what code is deployed where
-- Roll back to previous versions when problems occur
-- Protect sensitive environments from unauthorized changes
-- Control deployment variables per environment to maintain security boundaries
-- Monitor environment health and get alerts if something goes wrong
+In addition, access to an environment can be controlled.
 
 ## View environments and deployments
 
@@ -33,22 +29,19 @@ Prerequisites:
 There are a few ways to view a list of environments for a given project:
 
 - On the project's overview page, if at least one environment is available (that is, not stopped).
-   ![A project overview page displaying the number of available environments as an incremental counter.](img/environments_project_home_v15_9.png)
+  ![Number of Environments](img/environments_project_home_v15_9.png "Incremental counter of available Environments")
 
 - On the left sidebar, select **Operate > Environments**.
   The environments are displayed.
 
-  ![A list of available environments in a GitLab project, showing environment names, statuses, and other relevant details.](img/environments_list_v14_8.png)
+  ![Environments list](img/environments_list_v14_8.png)
 
 - To view a list of deployments for an environment, select the environment name,
   for example, `staging`.
-  ![A list of deployments for a selected environment, displaying deployment history and related details.](img/deployments_list_v13_10.png)
 
-  Deployments show up in this list only after a deployment job has created them.
+  ![Deployments list](img/deployments_list_v13_10.png)
 
-- To view a list of all manual jobs in a deployment pipeline, select the **Run** ({{< icon name="play" >}}) dropdown list.
-
-  ![Viewing a manual job in a deployment pipeline](img/view_manual_jobs_v17_10.png)
+Deployments show up in this list only after a deployment job has created them.
 
 ### Environment URL
 
@@ -63,11 +56,11 @@ The [environment URL](../yaml/_index.md#environmenturl) is displayed in a few
 places in GitLab:
 
 - In a merge request as a link:
-  ![Environment URL in merge request](img/environments_mr_review_app_v11_10.png)
+  ![Environment URL in merge request](../img/environments_mr_review_app_v11_10.png)
 - In the Environments view as a button:
   ![Open live environment from environments view](img/environments_open_live_environment_v14_8.png)
 - In the Deployments view as a button:
-  ![Environment URL in deployments](img/deployments_view_v11_10.png)
+  ![Environment URL in deployments](../img/deployments_view_v11_10.png)
 
 You can see this information in a merge request if:
 
@@ -76,7 +69,7 @@ You can see this information in a merge request if:
 
 For example:
 
-![Environment URLs in merge request](img/environments_link_url_mr_v10_1.png)
+![Environment URLs in merge request](../img/environments_link_url_mr_v10_1.png)
 
 #### Go from source files to public pages
 
@@ -283,13 +276,13 @@ are calculated.
 To indicate that a specific environment is for a specific use,
 you can use tiers:
 
-| Environment tier | Environment name examples |
-|------------------|---------------------------|
-| `production`     | Production, Live          |
-| `staging`        | Staging, Model, Demo      |
-| `testing`        | Test, QC                  |
+| Environment tier | Environment name examples                          |
+|------------------|----------------------------------------------------|
+| `production`     | Production, Live                                   |
+| `staging`        | Staging, Model, Demo                               |
+| `testing`        | Test, QC                                           |
 | `development`    | Dev, [Review apps](../review_apps/_index.md), Trunk |
-| `other`          |                           |
+| `other`          |                                                    |
 
 By default, GitLab assumes a tier based on [the environment name](../yaml/_index.md#environmentname).
 You cannot set an environment tier using the UI.
@@ -422,18 +415,6 @@ To stop an environment in the GitLab UI:
 1. Next to the environment you want to stop, select **Stop**.
 1. On the confirmation dialog, select **Stop environment**.
 
-### Default stopping behavior
-
-GitLab automatically stops environments when the associated branch is deleted or merged.
-This behavior persists even if no explicit `on_stop` CI/CD job is defined.
-
-However, [issue 428625](https://gitlab.com/gitlab-org/gitlab/-/issues/428625) proposes to change this behavior
-so that production and staging environments stop only if an explicit `on_stop` CI/CD job is defined.
-
-You can configure an environment's stopping behavior with the
-[`auto_stop_setting`](../../api/environments.md#update-an-existing-environment)
-parameter in the Environments API.
-
 ### Stop an environment when a branch is deleted
 
 You can configure environments to stop when a branch is deleted.
@@ -480,11 +461,6 @@ the `stop` trigger is automatically enabled.
 In the following example, the `deploy_review` job calls a `stop_review` job to clean up and stop
 the environment.
 
-- When the [**Pipelines must succeed**](../../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge) setting is turned on,
-  you can configure the [`allow_failure: true`](../yaml/_index.md#allow_failure)
-keyword on the `stop_review` job to prevent it from
-  blocking your pipelines and merge requests.
-
 ```yaml
 deploy_review:
   stage: deploy
@@ -507,12 +483,6 @@ stop_review:
     - if: $CI_MERGE_REQUEST_ID
       when: manual
 ```
-
-{{< alert type="note" >}}
-
-When using this functionality together with merge trains, the `stop` job triggers only if [duplicate pipelines are avoided](../jobs/job_rules.md#avoid-duplicate-pipelines).
-
-{{< /alert >}}
 
 ### Stop an environment after a certain time period
 
@@ -764,11 +734,7 @@ To delete an environment:
 
 ## Access an environment for preparation or verification purposes
 
-{{< history >}}
-
-- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
-
-{{< /history >}}
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
 
 You can define a job that accesses an environment for various purposes, such as verification or preparation. This
 effectively bypasses deployment creation, so that you can adjust your CD workflow more accurately.
@@ -912,7 +878,7 @@ If you deploy to your environments with the help of a deployment service (for ex
 the [Kubernetes integration](../../user/infrastructure/clusters/_index.md)), GitLab can open
 a terminal session to your environment. You can then debug issues without leaving your web browser.
 
-The Web terminal is a container-based deployment, which often lacks basic tools (like an editor),
+The Web terminal is a container-based deployment, which often lack basic tools (like an editor),
 and can be stopped or restarted at any time. If this happens, you lose all your
 changes. Treat the Web terminal as a debugging tool, not a comprehensive online IDE.
 
@@ -921,16 +887,19 @@ Web terminals:
 - Are available to project Maintainers and Owners only.
 - Must [be enabled](../../administration/integration/terminal.md).
 
-In the UI, to view the Web terminal, either:
+In the UI, you can view the Web terminal by selecting **Terminal** from the actions menu:
 
-- From the **Actions** menu, select **Terminal**:
+![Terminal button on environment index](img/environments_terminal_button_on_index_v14_3.png)
 
-  ![Terminal button on environment index](img/environments_terminal_button_on_index_v14_3.png)
+You can also access the terminal button from the page for a specific environment:
 
-- On the page for a specific environment, on the right, select **Terminal** ({{< icon name="terminal">}}).
+![Terminal button for an environment](img/environments_terminal_button_on_show_v13_10.png)
 
-Select the button to establish the terminal session.
-It works like any other terminal. You're in the container created
+Select the button to establish the terminal session:
+
+![Terminal page](../img/environments_terminal_page_v8_15.png)
+
+This works like any other terminal. You're in the container created
 by your deployment so you can:
 
 - Run shell commands and get responses in real time.
@@ -1035,7 +1004,7 @@ deploy:
   environment: production/$ENVIRONMENT
 ```
 
-Because the `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
+Since `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
 create an environment with a name `production/`, which is invalid in
 [the environment name constraint](../yaml/_index.md#environmentname).
 
@@ -1060,7 +1029,7 @@ review:
 When you create a new merge request with a branch name `bug-fix!`,
 the `review` job tries to create an environment with `review/bug-fix!`.
 However, the `!` is an invalid character for environments, so the
-deployment job fails because it was about to run without an environment.
+deployment job fails since it was about to run without an environment.
 
 To fix this, use one of the following solutions:
 

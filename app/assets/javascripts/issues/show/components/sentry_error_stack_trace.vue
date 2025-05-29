@@ -17,7 +17,7 @@ export default {
     },
   },
   computed: {
-    ...mapState('details', ['loadingStacktrace']),
+    ...mapState('details', ['loadingStacktrace', 'stacktraceData']),
     ...mapGetters('details', ['stacktrace']),
   },
   mounted() {

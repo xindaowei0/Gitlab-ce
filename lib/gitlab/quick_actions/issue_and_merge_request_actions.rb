@@ -103,15 +103,15 @@ module Gitlab
           _("Set the milestone to %{milestone_reference}.") % { milestone_reference: milestone.to_reference } if milestone
         end
         params '%"milestone"'
-        types Issue, MergeRequest, WorkItem
+        types Issue, MergeRequest
         condition do
           quick_action_target.supports_milestone? &&
             current_user.can?(:"set_#{quick_action_target.to_ability_name}_metadata", quick_action_target) &&
-            find_milestones(container, state: 'active').any?
+            find_milestones(project, state: 'active').any?
         end
         parse_params do |milestone_param|
           extract_references(milestone_param, :milestone).first ||
-            find_milestones(container, title: milestone_param.strip).first
+            find_milestones(project, title: milestone_param.strip).first
         end
         command :milestone do |milestone|
           @updates[:milestone_id] = milestone.id if milestone
@@ -228,7 +228,7 @@ module Gitlab
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target)
         end
         parse_params do |raw_time_date|
-          Gitlab::QuickActions::SpendTimeAndDateSeparator.new(raw_time_date, current_user.timezone).execute
+          Gitlab::QuickActions::SpendTimeAndDateSeparator.new(raw_time_date).execute
         end
         command :spend, :spent, :spend_time do |time_spent, time_spent_date, category|
           if time_spent
@@ -239,6 +239,37 @@ module Gitlab
               category: category
             }
           end
+        end
+
+        ########################################################################
+        #
+        # /remind_me
+        #
+        types Issue, MergeRequest
+        desc do
+          _('Set to-do reminder')
+        end
+        explanation do
+          _('Creates a reminder to-do item after the specified time period.')
+        end
+        params '<1w 3d 2h 14m>'
+        parse_params do |raw_delay|
+          ChronicDuration.parse(raw_delay)
+        end
+        condition do
+          Feature.enabled?(:remind_me_quick_action, quick_action_target.project)
+        end
+        command :remind_me do |parsed_delay|
+          # Schedule a CreateReminderWorker for the specified delay
+          #
+          ::Issuable::CreateReminderWorker.perform_in(
+            parsed_delay,
+            quick_action_target.id,
+            quick_action_target.class.to_s,
+            current_user.id
+          )
+
+          @execution_message[:remind_me] = _('Reminder set.')
         end
 
         ########################################################################

@@ -474,6 +474,7 @@ included_attributes:
     - :created_at
     - :updated_at
     - :project_id
+    - :attachment
     - :line_code
     - :commit_id
     - :system
@@ -619,7 +620,6 @@ included_attributes:
     - :created_at
     - :sha
     - :author_id
-    - :namespace_id
   issue_assignees:
     - :user_id
   merge_request_assignees:
@@ -953,6 +953,7 @@ excluded_attributes:
     - :group_id
   resource_label_events:
     - :reference
+    - :reference_html
     - :epic_id
     - :issue_id
     - :merge_request_id
@@ -1020,7 +1021,6 @@ excluded_attributes:
     - :pipeline_schedule_id
     - :merge_request_id
     - :external_pull_request_id
-    - :trigger_id
     - :ci_ref_id
     - :locked
   pipeline_metadata:
@@ -1048,9 +1048,6 @@ excluded_attributes:
     - :label_id
     - :milestone_id
     - :iteration_id
-    - :system_defined_status_identifier
-    - :custom_status_id
-
   epic:
     - :start_date_sourcing_milestone_id
     - :due_date_sourcing_milestone_id
@@ -1118,13 +1115,6 @@ excluded_attributes:
     - :description_html
     - :icon_name
     - :namespace_id
-    - :updated_at
-  current_status:
-    - :id
-    - :namespace_id
-    - :work_item_id
-    - :system_defined_status_id
-    - :custom_status_id
     - :updated_at
   note_diff_file:
     - :id
@@ -1222,7 +1212,6 @@ ee:
             - :iterations_cadence
       - protected_branches:
         - :unprotect_access_levels
-        - :squash_option
       - protected_environments:
         - :deploy_access_levels
       - :security_setting
@@ -1327,6 +1316,7 @@ ee:
       - :report_type
       - :findings
     findings:
+      - :project_fingerprint
       - :project_id
       - :location_fingerprint
       - :primary_identifier_fingerprint
@@ -1351,6 +1341,7 @@ ee:
     primary_identifier: *identifiers_definition
     vulnerability_finding:
       - :uuid
+      - :project_fingerprint
       - :project_id
       - :location_fingerprint
       - :name
@@ -1364,9 +1355,6 @@ ee:
     latest_finding_pipeline:
       - :iid
     vulnerability_read:
-      - :project_id
-    squash_option:
-      - :squash_option
       - :project_id
   excluded_attributes:
     project:

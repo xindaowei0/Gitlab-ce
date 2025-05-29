@@ -3,7 +3,6 @@ stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Requirements management
-description: Acceptance criteria, requirements test reports, and CSV import.
 ---
 
 {{< details >}}
@@ -23,13 +22,21 @@ If an industry standard *requires* that your application has a certain feature o
 [create a requirement](#create-a-requirement) to reflect this.
 When a feature is no longer necessary, you can [archive the related requirement](#archive-a-requirement).
 
+{{< alert type="note" >}}
+
+Requirements and [test cases](../../../ci/test_cases/_index.md) are being
+[migrated to work items](https://gitlab.com/groups/gitlab-org/-/epics/5171).
+[Issue 323790](https://gitlab.com/gitlab-org/gitlab/-/issues/323790) proposes to link requirements to test cases.
+For more information, see [Product Stage Direction - Plan](https://about.gitlab.com/direction/plan/).
+
+{{< /alert >}}
+
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Requirements Management](https://www.youtube.com/watch?v=uSS7oUNSEoU).
 <!-- Video published on 2020-04-09 -->
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For a more in-depth walkthrough see [GitLab Requirements Traceability Walkthrough](https://youtu.be/VIiuTQYFVa0).
-<!-- Video published on 2020-02-12 -->
+For a more in-depth walkthrough see [GitLab Requirements Traceability Walkthrough](https://youtu.be/VIiuTQYFVa0) (Feb 2021).
 
 ![requirements list view](img/requirements_list_v13_5.png)
 
@@ -220,7 +227,7 @@ requirements, add a rule which checks `CI_HAS_OPEN_REQUIREMENTS` CI/CD variable.
 ```yaml
 requirements_confirmation:
   rules:
-    - if: '$CI_HAS_OPEN_REQUIREMENTS == "true"'
+    - if: "$CI_HAS_OPEN_REQUIREMENTS" == "true"
       when: manual
     - when: never
   allow_failure: false
@@ -234,7 +241,7 @@ requirements_confirmation:
 
 Because requirements and [test cases](../../../ci/test_cases/_index.md) are being
 [migrated to work items](https://gitlab.com/groups/gitlab-org/-/epics/5171), if you have enabled work items
-in a project, you must replace `requirements` in the previous config with `requirements_v2`:
+in a project, you must replace `requirements` in above configs with `requirements_v2`:
 
 ```yaml
       requirements_v2: tmp/requirements.json
@@ -279,17 +286,17 @@ to you after the import is complete.
 
 When importing requirements from a CSV file, it must be formatted in a certain way:
 
-- **Header row**: CSV files must include the following headers:
-  `title` and `description`. The headers are case-insensitive.
-- **Columns**: data from columns other than `title` and `description` is not imported.
-- **Separators**: the column separator is automatically detected from the header row.
+- **Header row:** CSV files must include the following headers:
+  `title` and `description`. The headers are case insensitive.
+- **Columns:** data from columns other than `title` and `description` is not imported.
+- **Separators:** the column separator is automatically detected from the header row.
   Supported separator characters are: commas (`,`), semicolons (`;`), and tabs (`\t`).
   The row separator can be either `CRLF` or `LF`.
-- **Double-quote character**: the double-quote (`"`) character is used to quote fields,
+- **Double-quote character:** the double-quote (`"`) character is used to quote fields,
   enabling the use of the column separator in a field (see the third line in the
   sample CSV data below). To insert a double-quote (`"`) in a quoted
   field, use two double-quote characters in succession (`""`).
-- **Data rows**: below the header row, succeeding rows must follow the same column
+- **Data rows:** below the header row, succeeding rows must follow the same column
   order. The title text is required, while the description is optional and can be left empty.
 
 Sample CSV data:

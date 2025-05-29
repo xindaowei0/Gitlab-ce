@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Policies
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Policies
-description: Security policies, enforcement, compliance, approvals, and scans.
 ---
 
 {{< details >}}
@@ -24,11 +23,11 @@ Security teams can ensure:
 - Vulnerabilities that are no longer detected are resolved automatically, reducing the workload of
   triaging vulnerabilities.
 
-Compliance teams can enforce:
+Compliance teams can:
 
-- Multiple approvers on all merge requests
-- Projects settings based on organizational requirements, such as enabling or
-  locking merge request settings or repository settings.
+- Centrally enforce multiple approvers on all merge requests
+- Enforce various settings on projects in scope of organizational requirements, such as enabling or
+  locking merge request and repository settings.
 
 The following policy types are available:
 
@@ -37,7 +36,6 @@ The following policy types are available:
 - [Merge request approval policy](merge_request_approval_policies.md). Enforce project-level settings and
   approval rules based on scan results.
 - [Pipeline execution policy](pipeline_execution_policies.md). Enforce CI/CD jobs as part of project pipelines.
-  - [Scheduled pipeline execution policy (experiment)](scheduled_pipeline_execution_policies.md). Enforce custom CI/CD jobs on a scheduled cadence across projects, independent of commit activity.
 - [Vulnerability management policy](vulnerability_management_policy.md). Automatically resolve
   vulnerabilities that are no longer detected in the default branch.
 
@@ -46,9 +44,8 @@ The following policy types are available:
 A security policy project is a special type of project used only to contain policies. The
 policies are stored in the `.gitlab/security-policies/policy.yml` YAML file.
 
-To enforce the policies contained in a security policy project, link the security policy
-project to the projects, subgroups, or groups you want to enforce the policies on.
-A security policy project can contain multiple policies but they are
+To enforce the policies contained in an security policy project you link it to a project, subgroup,
+group, or multiples of each. A security policy project can contain multiple policies but they are
 enforced together. A security policy project enforced on a group or subgroup applies to everything
 below in the hierarchy, including all subgroups and their projects.
 
@@ -60,10 +57,8 @@ may require up to 10 minutes before the policy changes take effect.
 
 {{< history >}}
 
-- The deletion protection for security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/482967) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion`. Enabled by default.
-- The deletion protection for groups that contain security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512043) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion_groups`. Enabled by default.
-- The deletion protection for security policy projects is generally available in GitLab 17.10. Feature flag `reject_security_policy_project_deletion` removed.
-- The deletion protection for groups that contain security policy projects is generally available in GitLab 17.10. Feature flag `reject_security_policy_project_deletion_groups` removed.
+- The deletion protection for security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/482967) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion`. Disabled by default.
+- The deletion protection for groups that contain security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512043) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion_groups`. Disabled by default.
 
 {{< /history >}}
 
@@ -89,9 +84,9 @@ When designing your policies, your goals should be to:
 
 To enforce policies to meet your requirements, consider the following factors:
 
-- **Inheritance**: By default, a policy is enforced on the organizational units it's linked to, and
+- **Inheritance:** By default, a policy is enforced on the organizational units it's linked to, and
   all their descendent subgroups and their projects.
-- **Scope**: To customize policy enforcement, you can define a policy's scope to match your needs.
+- **Scope:** To customize policy enforcement, you can define a policy's scope to match your needs.
 
 #### Inheritance
 
@@ -255,7 +250,7 @@ Development teams:
 To enforce a security policy project on a group, subgroup, or project, you must have either:
 
 - The Owner role in that group, subgroup, or project.
-- A [custom role](../../custom_roles/_index.md) in that group, subgroup, or project with the `manage_security_policy_link` permission.
+- A [custom role](../../custom_roles.md) in that group, subgroup, or project with the `manage_security_policy_link` permission.
 
 The Owner role and custom roles with the `manage_security_policy_link` permission follow the standard hierarchy rules across groups, subgroups, and projects:
 
@@ -297,7 +292,7 @@ create subgroups. Ensuring separation of duties requires more granular permissio
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../custom_roles/_index.md) with the
+- You must have the Owner role or [custom role](../../custom_roles.md) with the
   `manage_security_policy_link` permission to link to the security policy project. For more
   information, see [separation of duties](#separation-of-duties).
 
@@ -346,7 +341,7 @@ The high-level workflow for enforcing policies globally across all subgroups and
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../custom_roles/_index.md) with the
+- You must have the Owner role or [custom role](../../custom_roles.md) with the
   `manage_security_policy_link` permission to link to the security policy project. For more
   information, see [separation of duties](#separation-of-duties).
 - To support approval groups globally across your instance, enable
@@ -399,8 +394,8 @@ granularly per policy, you can set a "policy scope" in each policy.
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../custom_roles/_index.md) with the`manage_security_policy_link` permission to link to the security policy project. For more information, see [separation of duties](#separation-of-duties).
-- You must have at least the Reporter role or [custom role](../../custom_roles/_index.md) with the `manage_security_policy_link` permission to the project you want to assign as the security policy project. For more information, see [separation of duties](#separation-of-duties).
+- You must have the Owner role or [custom role](../../custom_roles.md) with the`manage_security_policy_link` permission to link to the security policy project. For more information, see [separation of duties](#separation-of-duties).
+- You must have at least the Reporter role or [custom role](../../custom_roles.md) with the `manage_security_policy_link` permission to the project you want to assign as the security policy project. For more information, see [separation of duties](#separation-of-duties).
 
 To link a group, subgroup, or project to a security policy project:
 
@@ -414,7 +409,7 @@ To unlink a security policy project, follow the same steps but instead select th
 the dialog.
 You can link to a security policy project from a different subgroup in the same top-level group, or from an entirely different top-level group.
 However, when you enforce a
-[pipeline execution policy](pipeline_execution_policies.md#pipeline-execution-policy-schema), users must have at least read-only access to the project that contains the CI/CD configuration referenced in the policy to trigger the pipeline.
+[pipeline execution policy](../policies/pipeline_execution_policies.md#pipeline-execution-policy-schema), users must have at least read-only access to the project that contains the CI/CD configuration referenced in the policy to trigger the pipeline.
 
 ### Viewing the linked security policy project
 
@@ -447,29 +442,6 @@ occurs:
 
 In [GitLab 17.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/463064), security policy
 projects are excluded from push rules that enforce branch name validation.
-
-### Security policy projects
-
-To prevent the exposure of sensitive information that was intended to remain private in your security policy project, when you link security policy projects to other projects:
-
-- Don't include sensitive content in your security policy projects.
-- Before linking a private security policy project, review the member list of the target project to ensure all members should have access to your policy content.
-- Evaluate the visibility settings of target projects.
-- Use [security policy management](../../compliance/audit_event_types.md#security-policy-management) audit logs to monitor project linking.
-
-These recommendations prevent sensitive information exposure for the following reasons:
-
-- Shared visibility: When a private security project is linked to another project, users with access to the **Security Policies** page of the linked project can view the contents of the `.gitlab/security-policies/policy.yml` file. This includes linking a private security policy project to a public project, which can expose the policy contents to anyone who can access the public project.
-- Access control: All members of the project to which a private security project is linked can view the policy file on the **Policy** page, even if they don't have access to the original private repository.
-
-### Security and compliance controls
-
-Project maintainers can create policies for projects that interfere with the execution of policies for groups. To limit who can modify policies for groups and ensure that compliance requirements are being met, when you implement critical security or compliance controls:
-
-- Use custom roles to restrict who can create or modify pipeline execution policies at the project level.
-- Configure protected branches for the default branch in your security policy projects to prevent direct pushes.
-- Set up merge request approval rules in your security policy projects that require review from designated approvers.
-- Monitor and review all policy changes in policies for both groups and projects.
 
 ## Policy management
 
@@ -529,7 +501,7 @@ When working with security policies, consider these troubleshooting tips:
   subgroup the development project belongs to. Linking this way results in approval
   rules from the merge request approval policies not being applied to merge requests in the development project.
 - When creating a merge request approval policy, neither the array `severity_levels` nor the array
-  `vulnerability_states` in the [`scan_finding` rule](merge_request_approval_policies.md#scan_finding-rule-type)
+  `vulnerability_states` in the [`scan_finding` rule](../policies/merge_request_approval_policies.md#scan_finding-rule-type)
   can be left empty. For a working rule, at least one entry must exist for each array.
 - The owner of a project can enforce policies for that project, provided they also have permissions to create projects in the group.
   Project owners who are not group members may face limitations in adding or editing policies. If you're unable to manage policies for your project,

@@ -44,7 +44,7 @@ module API
           produces %w[application/octet-stream application/json]
         end
         get ':id/export/download' do
-          check_rate_limit! :project_download_export, scope: [current_user, user_project]
+          check_rate_limit! :project_download_export, scope: [current_user, user_project.namespace]
 
           if user_project.export_file_exists?(current_user)
             if user_project.export_archive_exists?(current_user)
@@ -89,7 +89,7 @@ module API
           export_strategy = if after_export_params[:url].present?
                               params = after_export_params.slice(:url, :http_method).symbolize_keys
 
-                              Import::AfterExportStrategies::WebUploadStrategy.new(**params)
+                              Gitlab::ImportExport::AfterExportStrategies::WebUploadStrategy.new(**params)
                             end
 
           if export_strategy&.invalid?
@@ -110,8 +110,7 @@ module API
 
       resource do
         before do
-          not_found! unless Gitlab::CurrentSettings.bulk_import_enabled? ||
-            Feature.enabled?(:override_bulk_import_disabled, current_user, type: :ops)
+          not_found! unless Gitlab::CurrentSettings.bulk_import_enabled?
 
           authorize_admin_project
         end

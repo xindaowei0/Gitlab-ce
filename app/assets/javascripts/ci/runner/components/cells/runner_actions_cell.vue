@@ -22,11 +22,6 @@ export default {
       default: null,
       required: false,
     },
-    size: {
-      type: String,
-      default: 'medium',
-      required: false,
-    },
   },
   emits: ['toggledPaused', 'deleted'],
   computed: {
@@ -38,11 +33,11 @@ export default {
     },
   },
   methods: {
-    onToggledPaused(event) {
-      this.$emit('toggledPaused', event);
+    onToggledPaused() {
+      this.$emit('toggledPaused');
     },
-    onDeleted(event) {
-      this.$emit('deleted', event);
+    onDeleted(value) {
+      this.$emit('deleted', value);
     },
   },
 };
@@ -50,21 +45,13 @@ export default {
 
 <template>
   <gl-button-group>
-    <slot><!-- space for other actions --></slot>
-    <runner-edit-button v-if="canUpdate && editUrl" :size="size" :href="editUrl" />
+    <runner-edit-button v-if="canUpdate && editUrl" :href="editUrl" />
     <runner-pause-button
       v-if="canUpdate"
       :runner="runner"
       :compact="true"
-      :size="size"
       @toggledPaused="onToggledPaused"
     />
-    <runner-delete-button
-      v-if="canDelete"
-      :runner="runner"
-      :compact="true"
-      :size="size"
-      @deleted="onDeleted"
-    />
+    <runner-delete-button v-if="canDelete" :runner="runner" :compact="true" @deleted="onDeleted" />
   </gl-button-group>
 </template>

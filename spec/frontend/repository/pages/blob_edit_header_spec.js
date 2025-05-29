@@ -7,7 +7,6 @@ import { HTTP_STATUS_OK, HTTP_STATUS_UNPROCESSABLE_ENTITY } from '~/lib/utils/ht
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import BlobEditHeader from '~/repository/pages/blob_edit_header.vue';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { stubComponent } from 'helpers/stub_component';
 
 jest.mock('~/alert');
@@ -24,10 +23,7 @@ describe('BlobEditHeader', () => {
 
   const mockEditor = {
     getFileContent: jest.fn().mockReturnValue(content),
-    filepathFormMediator: {
-      $filenameInput: { val: jest.fn().mockReturnValue('.gitignore') },
-      toggleValidationError: jest.fn(),
-    },
+    filepathFormMediator: { $filenameInput: { val: jest.fn().mockReturnValue('.gitignore') } },
   };
 
   const createWrapper = ({ action = 'update' } = {}) => {
@@ -47,7 +43,6 @@ describe('BlobEditHeader', () => {
         lastCommitSha: '782426692977b2cedb4452ee6501a404410f9b00',
       },
       stubs: {
-        PageHeading,
         CommitChangesModal: stubComponent(CommitChangesModal, {
           methods: {
             show: jest.fn(),
@@ -207,17 +202,6 @@ describe('BlobEditHeader', () => {
       const putData = JSON.parse(mock.history.post[0].data);
       expect(putData.content).toBe(content);
       expect(visitUrlSpy).toHaveBeenCalledWith('/new/file');
-    });
-  });
-
-  describe('validation', () => {
-    it('toggles validation error when filename is empty', () => {
-      mockEditor.filepathFormMediator.$filenameInput.val.mockReturnValue(null);
-      wrapper = createWrapper();
-
-      findCommitChangesButton().vm.$emit('click');
-
-      expect(mockEditor.filepathFormMediator.toggleValidationError).toHaveBeenCalledWith(true);
     });
   });
 });

@@ -7,36 +7,18 @@ title: GitLab Cells Development Guidelines
 
 For background of GitLab Cells, refer to the [design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/).
 
-## Available Cells / Organization schemas
-
-Below are available schemas related to Cells and Organizations:
-
-| Schema | Description |
-| ------ | ----------- |
-| `gitlab_main_cell`| Use for all tables in the `main:` database that are for an Organization. For example, `projects` and `groups` |
-| `gitlab_main_clusterwide_setting` | All tables in the `main:` database related to Cluster settings. For example, `application_settings`. |
-| `gitlab_main_clusterwide` | All tables in the `main:` database where all rows, or a subset of rows needs to be present across the cluster, in the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. For example, `users`. For the [Cells 1.0 architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.0/), there are no real clusterwide tables as each cell will have its own database. In effect, these tables will still be stored locally in each cell. |
-| `gitlab_main_cell_local` | For tables in the `main:` database that are related to features that is distinct for each cell. For example, `zoekt_nodes`, or `shards`. These cell-local tables should not have any foreign key references from/to organization tables. |
-| `gitlab_ci` | Use for all tables in the `ci:` database that are for an Organization. For example, `ci_pipelines` and `ci_builds` |
-| `gitlab_ci_cell_local` | For tables in the `ci:` database that are related to features that is distinct for each cell. For example, `instance_type_ci_runners`, or `ci_cost_settings`. These cell-local tables should not have any foreign key references from/to organization tables. |
-| `gitlab_main_user` | Schema for all User-related tables, ex. users, etc. Most user functionality is organizational level (e.g. commenting on an issue), but some functionality (e.g. login) is cluster-wide. |
-
 ## Choose either the `gitlab_main_cell` or `gitlab_main_clusterwide` schema
 
-Depending on the use case, your feature may be [organization-level, or clusterwide](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/#how-do-i-decide-whether-to-move-my-feature-to-the-cluster-cell-or-organization-level) and hence the tables used for the feature should also use the appropriate schema.
+Depending on the use case, your feature may be [cell-local or clusterwide](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/#how-do-i-decide-whether-to-move-my-feature-to-the-cluster-cell-or-organization-level) and hence the tables used for the feature should also use the appropriate schema.
 
-When you choose the appropriate [schema](#available-cells--organization-schemas) for tables, consider the following guidelines as part of the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture:
+When you choose the appropriate [schema](../database/multiple_databases.md#gitlab-schema) for tables, consider the following guidelines as part of the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture:
 
 - Default to `gitlab_main_cell`: We expect most tables to be assigned to the `gitlab_main_cell` schema by default. Choose this schema if the data in the table is related to `projects` or `namespaces`.
 - Consult with the Tenant Scale group: If you believe that the `gitlab_main_clusterwide` schema is more suitable for a table, seek approval from the Tenant Scale group. This is crucial because it has scaling implications and may require reconsideration of the schema choice.
 
-When proposing new tables with `gitlab_main_clusterwide` schema, be aware of the following:
-
-- Do not use cluster-wide database tables to store [static data](#static-data).
-- Must be able to be synchronized independently to other / all cells.
-- Should only have a tiny amount of rows. Larger tables with many rows are not suitable to be cluster-wide tables.
-- Must not have references to / from other tables that will cause data issues when synchronized to other cells.
-
+Tables with `gitlab_main_clusterwide` schema will need additional work to be replicated to other / all cells.
+The replication strategy will likely be different for each case, but will involve internal APIs.
+The application may also need to be modified to restrict writes to prevent conflicts.
 We may also ask teams to update tables from `gitlab_main_clusterwide` to `gitlab_main_cell` as required, which also might require adding sharding keys to these tables.
 
 To understand how existing tables are classified, you can use [this dashboard](https://manojmj.gitlab.io/tenant-scale-schema-progress/).
@@ -47,16 +29,15 @@ After a schema has been assigned, the merge request pipeline might fail due to o
 - [Cross-database transactions](../database/multiple_databases.md#fixing-cross-database-transactions)
 - [Cross-database foreign keys](../database/multiple_databases.md#foreign-keys-that-cross-databases)
 
-## Defining a sharding key for all organizational tables
+## Defining a sharding key for all cell-local tables
 
-All tables with the following `gitlab_schema` are considered organization level:
+All tables with the following `gitlab_schema` are considered "cell-local":
 
 - `gitlab_main_cell`
 - `gitlab_ci`
 - `gitlab_sec`
-- `gitlab_main_user`
 
-All newly created organization-level tables are required to have a `sharding_key`
+All newly created cell-local tables are required to have a `sharding_key`
 defined in the corresponding `db/docs/` file for that table.
 
 The purpose of the sharding key is documented in the
@@ -111,13 +92,6 @@ The following are examples of valid sharding keys:
   sharding_key:
     project_id: projects
     namespace_id: namespaces
-  ```
-
-- (Only for `gitlab_main_user`) The table entries belong to a user only:
-
-  ```yaml
-  sharding_key:
-    user_id: user
   ```
 
 ### The sharding key must be immutable
@@ -206,7 +180,7 @@ table_name: security_findings
 classes:
 - Security::Finding
 
-# ...
+...
 
 desired_sharding_key:
   project_id:
@@ -267,6 +241,7 @@ to the table's database dictionary file. This can be used for:
 
 - JiHu specific tables, since they do not have any data on the .com database. [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905)
 - tables that are marked to be dropped soon, like `operations_feature_flag_scopes`. [!147541](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147541)
+- tables that mandatorily need to be present per cell to support a cell's operations, have unique data per cell, but cannot have a sharding key defined. For example, `zoekt_nodes`.
 
 When tables are exempted from sharding key requirements, they also do not show up in our
 [progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
@@ -275,104 +250,3 @@ Exempted tables must not have foreign key, or loose foreign key references, as
 this may cause the target cell's database to have foreign key violations when data is
 moved.
 See [#471182](https://gitlab.com/gitlab-org/gitlab/-/issues/471182) for examples and possible solutions.
-
-## Ensure sharding key presence on application level
-
-When you define your sharding key you must make sure it's filled on application level.
-Every `ApplicationRecord` model includes a helper `populate_sharding_key`, which
-provides a convenient way of defining sharding key logic,
-and also a corresponding matcher to test your sharding key logic. For example:
-
-```ruby
-# in model.rb
-populate_sharding_key :project_id, source: :merge_request, field: :target_project_id
-
-# in model_spec.rb
-it { is_expected.to populate_sharding_key(:project_id).from(:merge_request, :target_project_id) }
-```
-
-See more [helper examples](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/populates_sharding_key.rb)
-and [RSpec matcher examples](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/support/matchers/populate_sharding_key_matcher.rb).
-
-## Static data
-
-Problem: A clusterwide database table is used to store static data.
-But, the primary key of the table is used as a global reference.
-This primary key is not globally consistent which creates problems.
-
-Example: The `plans` table on a given Cell has the following data:
-
-```shell
- id |             name             |              title
-----+------------------------------+----------------------------------
-  1 | default                      | Default
-  2 | bronze                       | Bronze
-  3 | silver                       | Silver
-  5 | gold                         | Gold
-  7 | ultimate_trial               | Ultimate Trial
-  8 | premium_trial                | Premium Trial
-  9 | opensource                   | Opensource
-  4 | premium                      | Premium
-  6 | ultimate                     | Ultimate
- 10 | ultimate_trial_paid_customer | Ultimate Trial for Paid Customer
-(10 rows)
-```
-
-On another cell, the `plans` table has differing ids for the same `name`:
-
-```shell
- id |             name             |            title
-----+------------------------------+------------------------------
-  1 | default                      | Default
-  2 | bronze                       | Bronze
-  3 | silver                       | Silver
-  4 | premium                      | Premium
-  5 | gold                         | Gold
-  6 | ultimate                     | Ultimate
-  7 | ultimate_trial               | Ultimate Trial
-  8 | ultimate_trial_paid_customer | Ultimate Trial Paid Customer
-  9 | premium_trial                | Premium Trial
- 10 | opensource                   | Opensource
- ```
-
-This `plans.id` column is then used as a reference in the `hosted_plan_id`
-column of `gitlab_subscriptions` table.
-
-Solution: Use globally unique references, not a database sequence.
-If possible, hard-code static data in application code, instead of using the
-database.
-
-In this case, the `plans` table can be dropped, and replaced with a fixed model:
-
-```ruby
-class Plan
-  include ActiveModel::Model
-  include ActiveModel::Attributes
-  include ActiveRecord::FixedItemsModel::Model
-
-  ITEMS = [
-    {:id=>1, :name=>"default", :title=>"Default"},
-    {:id=>2, :name=>"bronze", :title=>"Bronze"},
-    {:id=>3, :name=>"silver", :title=>"Silver"},
-    {:id=>4, :name=>"premium", :title=>"Premium"},
-    {:id=>5, :name=>"gold", :title=>"Gold"},
-    {:id=>6, :name=>"ultimate", :title=>"Ultimate"},
-    {:id=>7, :name=>"ultimate_trial", :title=>"Ultimate Trial"},
-    {:id=>8, :name=>"ultimate_trial_paid_customer", :title=>"Ultimate Trial Paid Customer"},
-    {:id=>9, :name=>"premium_trial", :title=>"Premium Trial"},
-    {:id=>10, :name=>"opensource", :title=>"Opensource"}
-  ]
-
-  attribute :id, :integer
-  attribute :name, :string
-  attribute :title, :string
-end
-```
-
-The `hosted_plan_id` column will also be updated to refer to the fixed model's
-`id` value.
-
-Examples of hard-coding static data include:
-
-- [VisibilityLevel](https://gitlab.com/gitlab-org/gitlab/-/blob/5ae43dface737373c50798ccd909174bcdd9b664/lib/gitlab/visibility_level.rb#L25-27)
-- [Static defaults for work item statuses](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178180)

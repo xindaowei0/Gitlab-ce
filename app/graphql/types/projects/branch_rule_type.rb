@@ -22,24 +22,24 @@ module Types
         null: false,
         method: :default_branch?,
         calls_gitaly: true,
-        description: "Check if the branch rule protects the project's default branch."
+        description: "Check if this branch rule protects the project's default branch."
 
       field :is_protected,
         type: GraphQL::Types::Boolean,
         null: false,
         method: :protected?,
-        description: "Check if the branch rule protects access for the branch."
+        description: "Check if this branch rule protects access for the branch."
 
       field :matching_branches_count,
         type: GraphQL::Types::Int,
         null: false,
         calls_gitaly: true,
-        description: 'Number of existing branches that match the branch rule.'
+        description: 'Number of existing branches that match this branch rule.'
 
       field :branch_protection,
         type: Types::BranchRules::BranchProtectionType,
         null: true,
-        description: 'Branch protections configured for the branch rule.'
+        description: 'Branch protections configured for this branch rule.'
 
       field :created_at,
         Types::TimeType,
@@ -49,7 +49,8 @@ module Types
       field :squash_option,
         type: ::Types::Projects::BranchRules::SquashOptionType,
         null: true,
-        description: 'Default behavior for squashing in merge requests. ',
+        description: 'The default behavior for squashing in merge requests. ' \
+          'Returns null if `branch_rule_squash_settings` feature flag is disabled.',
         experiment: { milestone: '17.9' }
       field :updated_at,
         Types::TimeType,
@@ -57,6 +58,8 @@ module Types
         description: 'Timestamp of when the branch rule was last updated.'
 
       def squash_option
+        return unless ::Feature.enabled?(:branch_rule_squash_settings, branch_rule.project)
+
         branch_rule.squash_option
       end
     end

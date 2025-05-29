@@ -25,10 +25,11 @@ class IdeController < ApplicationController
   def index
     @fork_info = fork_info(project, params[:branch])
 
-    render layout: 'fullscreen'
+    render layout: helpers.use_new_web_ide? ? 'fullscreen' : 'application'
   end
 
   def oauth_redirect
+    return render_404 unless ::WebIde::DefaultOauthApplication.feature_enabled?(current_user)
     # TODO - It's **possible** we end up here and no oauth application has been set up.
     # We need to have better handling of these edge cases. Here's a follow-up issue:
     # https://gitlab.com/gitlab-org/gitlab/-/issues/433322
@@ -52,6 +53,8 @@ class IdeController < ApplicationController
   end
 
   def ensure_web_ide_oauth_application!
+    return unless ::WebIde::DefaultOauthApplication.feature_enabled?(current_user)
+
     ::WebIde::DefaultOauthApplication.ensure_oauth_application!
   end
 

@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Durability
+stage: Systems
+group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Back up GitLab
 ---
@@ -12,55 +12,7 @@ title: Back up GitLab
 
 {{< /details >}}
 
-GitLab backups protect your data and help with disaster recovery.
-
-The optimal backup strategy depends on your GitLab deployment configuration,
-data volume, and storage locations. These factors determine which backup
-methods to use,
-where to store backups, and how to structure your backup schedule.
-
-For larger GitLab instances, alternative backup strategies include:
-
-- Incremental backups.
-- Backups of specific repositories.
-- Backups across multiple storage locations.
-
-## Data included in a backup
-
-GitLab provides a command-line interface to back up your entire instance.
-By default, the backup creates an archive in a single compressed tar file.
-This file includes:
-
-- Database data and configuration
-- Account and group settings
-- CI/CD artifacts and job logs
-- Git repositories and LFS objects
-- External merge request diffs ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154914) in GitLab 17.1)
-- Package registry data and container registry images
-- Project and [group](../../user/project/wiki/group.md) wikis.
-- Project-level attachments and uploads
-- Secure Files ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121142) in GitLab 16.1)
-- GitLab Pages content
-- Terraform states
-- Snippets
-
-## Data not included in a backup
-
-- [Mattermost data](../../integration/mattermost/_index.md#back-up-gitlab-mattermost)
-- Redis (and thus Sidekiq jobs)
-- [Object storage](#object-storage) on Linux package (Omnibus) / Docker / Self-compiled installations
-
-- [Global server hooks](../server_hooks.md#create-global-server-hooks-for-all-repositories)
-- [File hooks](../file_hooks.md)
-- GitLab configuration files (`/etc/gitlab`)
-- TLS- and SSH-related keys and certificates
-- Other system files
-
-{{< alert type="warning" >}}
-
-You are highly advised to read about [storing configuration files](#storing-configuration-files) to back up those separately.
-
-{{< /alert >}}
+The exact procedure for backing up GitLab depends on many factors. Your particular deployment's usage and configuration determine what kind of data exists, where it is located, and how much there is. These factors influence your options for how to perform a backup, how to store it, and how to restore it.
 
 ## Simple backup procedure
 
@@ -98,7 +50,7 @@ However, merge request diffs can also be configured to be offloaded to the file 
 
 Gitaly Cluster's Praefect service uses a PostgreSQL database as a single source of truth to manage its Gitaly nodes.
 
-A common PostgreSQL utility, [`pg_dump`](https://www.postgresql.org/docs/16/app-pgdump.html), produces a backup file which can be used to restore a PostgreSQL database. The [backup command](#backup-command) uses this utility under the hood.
+A common PostgreSQL utility, [`pg_dump`](https://www.postgresql.org/docs/current/app-pgdump.html), produces a backup file which can be used to restore a PostgreSQL database. The [backup command](#backup-command) uses this utility under the hood.
 
 Unfortunately, the larger the database, the longer it takes `pg_dump` to execute. Depending on your situation, the duration becomes impractical at some point (days, for example). If your database is over 100 GB, `pg_dump`, and by extension the [backup command](#backup-command), is likely not usable. For more information, see [alternative backup strategies](#alternative-backup-strategies).
 
@@ -169,7 +121,7 @@ The backup Rake task GitLab provides does _not_ store your configuration files. 
 The secrets file may change after upgrades.
 {{< /alert >}}
 
-You should back up the configuration directory. At the very minimum, you must back up:
+You should back up the configuration directory. At the very **minimum**, you must back up:
 
 {{< tabs >}}
 
@@ -211,7 +163,7 @@ You may also want to back up any TLS keys and certificates (`/etc/gitlab/ssl`, `
 to avoid man-in-the-middle attack warnings if you have to perform a full machine restore.
 
 In the unlikely event that the secrets file is lost, see
-[When the secrets file is lost](troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost).
+[When the secrets file is lost](../backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost).
 
 ### Other data
 
@@ -219,6 +171,41 @@ GitLab uses Redis both as a cache store and to hold persistent data for our back
 
 Elasticsearch is an optional database for advanced search. It can improve search
 in both source-code level, and user generated content in issues, merge requests, and discussions. The [backup command](#backup-command) does _not_ back up Elasticsearch data. Elasticsearch data can be regenerated from PostgreSQL data after a restore. It is possible to [manually back up Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/reference/current/snapshot-restore.html).
+
+## Command-line interface
+
+GitLab provides a command-line interface to back up your entire instance,
+including:
+
+- Database
+- Attachments
+- Git repositories data
+- CI/CD job output logs
+- CI/CD job artifacts
+- LFS objects
+- Terraform states
+- Container registry images
+- GitLab Pages content
+- Packages
+- Snippets
+- [Group wikis](../../user/project/wiki/group.md)
+- Project-level Secure Files ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121142) in GitLab 16.1)
+- External merge request diffs ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154914) in GitLab 17.1)
+
+Backups do not include:
+
+- [Mattermost data](../../integration/mattermost/_index.md#back-up-gitlab-mattermost)
+- Redis (and thus Sidekiq jobs)
+- [Object storage](#object-storage) on Linux package (Omnibus) / Docker / Self-compiled installations
+- [Global server hooks](../server_hooks.md#create-global-server-hooks-for-all-repositories)
+- [File hooks](../file_hooks.md)
+
+{{< alert type="warning" >}}
+
+GitLab does not back up any configuration files (`/etc/gitlab`), TLS keys and certificates, or system
+files. You are highly advised to read about [storing configuration files](#storing-configuration-files).
+
+{{< /alert >}}
 
 ### Requirements
 
@@ -259,7 +246,7 @@ you make sure that all backups are complete before starting a new one.
 
 {{< alert type="note" >}}
 
-You can only restore a backup to exactly the same version and type (CE/EE)
+You can only restore a backup to **exactly the same version and type (CE/EE)**
 of GitLab on which it was created.
 
 {{< /alert >}}
@@ -804,11 +791,10 @@ You can back up specific repositories using the `REPOSITORIES_PATHS` option.
 Similarly, you can use `SKIP_REPOSITORIES_PATHS` to skip certain repositories.
 Both options accept a comma-separated list of project or group paths. If you
 specify a group path, all repositories in all projects in the group and
-descendant groups are included or skipped, depending on which option you used.
+descendent groups are included or skipped, depending on which option you used.
 
-For example, to back up all repositories for all projects in Group A (`group-a`), the repository for
-Project C in Group B (`group-b/project-c`),
-and skip the Project D in Group A (`group-a/project-d`):
+For example, to back up all repositories for all projects in **Group A** (`group-a`), the repository for **Project C** in **Group B** (`group-b/project-c`),
+and skip the **Project D** in **Group A** (`group-a/project-d`):
 
 {{< tabs >}}
 
@@ -846,9 +832,9 @@ It is not possible to [skip the tar creation](#skipping-tar-creation) when using
 
 {{< /alert >}}
 
-You can let the backup script upload (using the [Fog library](https://fog.github.io/))
+You can let the backup script upload (using the [Fog library](https://fog.io/))
 the `.tar` file it creates. In the following example, we use Amazon S3 for
-storage, but Fog also lets you use [other storage providers](https://fog.github.io/storage/).
+storage, but Fog also lets you use [other storage providers](https://fog.io/storage/).
 GitLab also [imports cloud drivers](https://gitlab.com/gitlab-org/gitlab/-/blob/da46c9655962df7d49caef0e2b9f6bbe88462a02/Gemfile#L113)
 for AWS, Google, and Aliyun. A local driver is
 [also available](#upload-to-locally-mounted-shares).
@@ -873,7 +859,7 @@ For Linux package (Omnibus):
      'aws_secret_access_key' => 'secret123'
    }
    gitlab_rails['backup_upload_remote_directory'] = 'my.s3.bucket'
-   # Consider using multipart uploads when file size reaches 100 MB. Enter a number in bytes.
+   # Consider using multipart uploads when file size reaches 100MB. Enter a number in bytes.
    # gitlab_rails['backup_multipart_chunk_size'] = 104857600
    ```
 
@@ -1001,7 +987,7 @@ For self-compiled installations:
      backup:
        # snip
        upload:
-         # Fog storage connection settings, see https://fog.github.io/storage/ .
+         # Fog storage connection settings, see https://fog.io/storage/ .
          connection:
            provider: AWS
            region: eu-west-1
@@ -1109,7 +1095,7 @@ For self-compiled installations:
    If you are using [a managed identity](../object_storage.md#azure-workload-and-managed-identities), omit `azure_storage_access_key`:
 
    ```ruby
-   gitlab_rails['backup_upload_connection'] = {
+   gitlab_rails['object_store']['connection'] = {
      'provider' => 'AzureRM',
      'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
      'azure_storage_domain' => '<AZURE STORAGE DOMAIN>' # Optional
@@ -1244,7 +1230,7 @@ remaining after the failed upload attempt.
    ```yaml
    backup:
      upload:
-       # Fog storage connection settings, see https://fog.github.io/storage/ .
+       # Fog storage connection settings, see https://fog.io/storage/ .
        connection:
          provider: Local
          local_root: '/mnt/backups'
@@ -1480,7 +1466,7 @@ leaving the `PG*` names as is:
 sudo GITLAB_BACKUP_MAIN_PGHOST=192.168.1.10 GITLAB_BACKUP_CI_PGHOST=192.168.1.12 /opt/gitlab/bin/gitlab-backup create
 ```
 
-See the [PostgreSQL documentation](https://www.postgresql.org/docs/16/libpq-envars.html)
+See the [PostgreSQL documentation](https://www.postgresql.org/docs/12/libpq-envars.html)
 for more details on what these parameters do.
 
 #### `gitaly-backup` for repository backup and restore
@@ -1579,11 +1565,10 @@ For manually backing up the Git repository data on disk, there are multiple poss
 
 #### Prevent writes and copy the Git repository data
 
-Git repositories must be copied in a consistent way. If repositories
-are copied during concurrent write operations,
-inconsistencies or corruption issues can occur. For more details,
-[issue 270422](https://gitlab.com/gitlab-org/gitlab/-/issues/270422)
-has a longer discussion that explains the potential problems.
+Git repositories must be copied in a consistent way. They should not be copied during concurrent write
+operations, as this can lead to inconsistencies or corruption issues. For more details,
+[issue #270422](https://gitlab.com/gitlab-org/gitlab/-/issues/270422 "Provide documentation on preferred method of migrating Gitaly servers")
+has a longer discussion explaining the potential problems.
 
 To prevent writes to the Git repository data, there are two possible approaches:
 
@@ -1622,5 +1607,5 @@ There are a few possible downsides to this:
   the last project that gets backed up.
 - Fork networks should be entirely read-only while the projects inside get backed up to prevent potential changes to the pool repository.
 
-There is an experimental script that attempts to automate this process in
+There is an **experimental** script that attempts to automate this process in
 [the Geo team Runbooks project](https://gitlab.com/gitlab-org/geo-team/runbooks/-/tree/main/experimental-online-backup-through-rsync).

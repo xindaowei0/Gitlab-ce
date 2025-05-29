@@ -8,8 +8,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:project, reload: true) { create(:project, :with_export, service_desk_enabled: false) }
-  let_it_be(:group) { create(:group) }
-  let_it_be(:public_project) { create(:project, :public, namespace: group) }
+  let_it_be(:public_project) { create(:project, :public) }
   let_it_be(:user) { create(:user) }
 
   let(:jpg) { fixture_file_upload('spec/fixtures/rails_sample.jpg', 'image/jpg') }
@@ -496,54 +495,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           .not_to exceed_query_limit(2).for_query(expected_query)
       end
     end
-
-    context 'when marked for deletion' do
-      render_views
-
-      subject { get :show, params: { namespace_id: public_project.namespace.path, id: public_project.path } }
-
-      let(:ancestor_notice_regex) do
-        /The parent group of this project is pending deletion, so this project will also be deleted on .*./
-      end
-
-      context 'when the parent group has not been scheduled for deletion' do
-        it 'does not show the notice' do
-          subject
-
-          expect(response.body).not_to match(ancestor_notice_regex)
-        end
-      end
-
-      context 'when the parent group has been scheduled for deletion' do
-        before do
-          create(:group_deletion_schedule,
-            group: public_project.group,
-            marked_for_deletion_on: Date.current,
-            deleting_user: user
-          )
-        end
-
-        it 'shows the notice that the parent group has been scheduled for deletion' do
-          subject
-
-          expect(response.body).to match(ancestor_notice_regex)
-        end
-
-        context 'when the project itself has also been scheduled for deletion' do
-          it 'does not show the notice that the parent group has been scheduled for deletion' do
-            public_project.update!(marked_for_deletion_at: Date.current)
-
-            subject
-
-            expect(response.body).not_to match(ancestor_notice_regex)
-            # However, shows the notice that the project has been marked for deletion.
-            expect(response.body).to match(
-              /This project is pending deletion, and will be deleted on .*. Repository and other project resources are read-only./
-            )
-          end
-        end
-      end
-    end
   end
 
   describe 'POST create' do
@@ -585,37 +536,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
           expect(response).to have_gitlab_http_status(:redirect)
         end
-      end
-    end
-
-    context 'when security features are enabled' do
-      let(:params) do
-        {
-          name: 'New Project',
-          path: 'new-project',
-          description: 'New project description',
-          namespace_id: user.namespace.id,
-          initialize_with_sast: '1',
-          initialize_with_secret_detection: '1'
-        }
-      end
-
-      it 'calls appropriate create service methods' do
-        expect_next_instance_of(Projects::CreateService) do |service|
-          expect(service.instance_variable_get(:@initialize_with_sast)).to eq(true)
-          expect(service.instance_variable_get(:@initialize_with_secret_detection)).to eq(true)
-        end
-
-        subject
-      end
-
-      it 'creates a project with security features enabled' do
-        expect { subject }.to change { Project.count }.by(1)
-
-        project = Project.last
-        expect(project.name).to eq('New Project')
-        expect(project.path).to eq('new-project')
-        expect(response).to have_gitlab_http_status(:redirect)
       end
     end
   end
@@ -998,24 +918,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       end
     end
 
-    context 'when updating non boolean values on project setting' do
-      it 'updates project settings attributes accordingly' do
-        put :update, params: {
-          namespace_id: project.namespace,
-          id: project.path,
-          project: {
-            project_setting_attributes: {
-              merge_request_title_regex: 'aaa'
-            }
-          }
-        }
-
-        project.reload
-
-        expect(project.merge_request_title_regex).to eq('aaa')
-      end
-    end
-
     context 'when updating boolean values on project_settings' do
       using RSpec::Parameterized::TableSyntax
 
@@ -1050,6 +952,28 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           expect(project.emails_enabled?).to eq(result)
           expect(project.emails_disabled?).to eq(!result)
           expect(project.extended_prat_expiry_webhooks_execute?).to eq(result)
+        end
+
+        context 'when extended_expiry_webhook_execution_setting feature flag is false' do
+          before do
+            stub_feature_flags(extended_expiry_webhook_execution_setting: false)
+          end
+
+          it "does not update extended_expiry_webhook_execution_setting" do
+            put :update, params: {
+              namespace_id: project.namespace,
+              id: project.path,
+              project: {
+                project_setting_attributes: {
+                  extended_prat_expiry_webhooks_execute: boolean_value
+                }
+              }
+            }
+
+            project.reload
+
+            expect(project.extended_prat_expiry_webhooks_execute?).to be false
+          end
         end
       end
     end
@@ -1183,205 +1107,36 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
   describe "#destroy", :enable_admin_mode do
     let_it_be(:admin) { create(:admin) }
 
-    let_it_be(:group) { create(:group, owners: user) }
-    let_it_be_with_reload(:project) { create(:project, group: group) }
+    it "redirects to the dashboard", :sidekiq_might_not_need_inline do
+      controller.instance_variable_set(:@project, project)
+      sign_in(admin)
 
-    before do
-      sign_in(user)
-    end
-
-    shared_examples 'deletes project right away' do
-      specify :aggregate_failures do
-        delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-        expect(project.marked_for_deletion?).to be_falsey
-        expect(response).to have_gitlab_http_status(:found)
-        expect(response).to redirect_to(dashboard_projects_path)
-      end
-    end
-
-    shared_examples 'marks project for deletion' do
-      specify :aggregate_failures do
-        delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-        expect(project.reload.marked_for_deletion?).to be_truthy
-        expect(project.reload.hidden?).to be_falsey
-        expect(response).to have_gitlab_http_status(:found)
-        expect(response).to redirect_to(project_path(project))
-        expect(flash[:toast]).to be_nil
-      end
-    end
-
-    it_behaves_like 'marks project for deletion'
-
-    it 'does not mark project for deletion because of error' do
-      message = 'Error'
-
-      expect(::Projects::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
-
+      orig_id = project.id
       delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(response).to render_template(:edit)
-      expect(flash[:alert]).to include(message)
-    end
-
-    context 'when instance setting is set to 0 days' do
-      it 'deletes project right away' do
-        stub_application_setting(deletion_adjourned_period: 0)
-
-        delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-        expect(project.marked_for_deletion?).to be_falsey
-        expect(response).to have_gitlab_http_status(:found)
-        expect(response).to redirect_to(dashboard_projects_path)
-      end
-    end
-
-    context 'when project is already marked for deletion' do
-      let_it_be(:project) { create(:project, group: group, marked_for_deletion_at: Date.current) }
-
-      context 'when permanently_delete param is set' do
-        it 'deletes project right away' do
-          expect(ProjectDestroyWorker).to receive(:perform_async)
-
-          delete :destroy, params: { namespace_id: project.namespace, id: project, permanently_delete: true }
-
-          expect(project.reload.pending_delete).to eq(true)
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(dashboard_projects_path)
-        end
-      end
-
-      context 'when permanently_delete param is not set' do
-        it 'does nothing' do
-          expect(ProjectDestroyWorker).not_to receive(:perform_async)
-
-          delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-          expect(project.reload.pending_delete).to eq(false)
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(project_path(project))
-        end
-      end
-    end
-
-    context 'for projects in user namespace' do
-      let_it_be_with_reload(:project) { create(:project, namespace: user.namespace) }
-
-      before do
-        sign_in(user)
-      end
-
-      shared_examples 'deletes project right away' do
-        specify :aggregate_failures do
-          delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-          expect(project.marked_for_deletion?).to be_falsey
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(dashboard_projects_path)
-        end
-      end
-
-      shared_examples 'marks project for deletion' do
-        specify :aggregate_failures do
-          delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-          expect(project.reload.marked_for_deletion?).to be_truthy
-          expect(project.reload.hidden?).to be_falsey
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(project_path(project))
-          expect(flash[:toast]).to be_nil
-        end
-      end
-
-      it_behaves_like 'marks project for deletion'
-
-      it 'does not mark project for deletion because of error' do
-        message = 'Error'
-
-        expect(::Projects::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
-
-        delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to render_template(:edit)
-        expect(flash[:alert]).to include(message)
-      end
-
-      context 'when instance setting is set to 0 days' do
-        it 'deletes project right away' do
-          stub_application_setting(deletion_adjourned_period: 0)
-
-          delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-          expect(project.marked_for_deletion?).to be_falsey
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(dashboard_projects_path)
-        end
-      end
-
-      context 'when project is already marked for deletion' do
-        let_it_be(:project) { create(:project, group: group, marked_for_deletion_at: Date.current) }
-
-        context 'when permanently_delete param is set' do
-          it 'deletes project right away' do
-            expect(ProjectDestroyWorker).to receive(:perform_async)
-
-            delete :destroy, params: { namespace_id: project.namespace, id: project, permanently_delete: true }
-
-            expect(project.reload.pending_delete).to eq(true)
-            expect(response).to have_gitlab_http_status(:found)
-            expect(response).to redirect_to(dashboard_projects_path)
-          end
-        end
-
-        context 'when permanently_delete param is not set' do
-          it 'does nothing' do
-            expect(ProjectDestroyWorker).not_to receive(:perform_async)
-
-            delete :destroy, params: { namespace_id: project.namespace, id: project }
-
-            expect(project.reload.pending_delete).to eq(false)
-            expect(response).to have_gitlab_http_status(:found)
-            expect(response).to redirect_to(project_path(project))
-          end
-        end
-      end
-
-      context 'for projects in user namespace' do
-        let(:project) { create(:project, namespace: user.namespace) }
-
-        it_behaves_like 'marks project for deletion'
-      end
-    end
-  end
-
-  describe 'POST #restore', feature_category: :groups_and_projects do
-    let_it_be(:project) { create(:project, namespace: user.namespace) }
-
-    before do
-      sign_in(user)
-    end
-
-    it 'restores project deletion' do
-      post :restore, params: { namespace_id: project.namespace, project_id: project }
-
-      expect(project.reload.marked_for_deletion_at).to be_nil
-      expect(project.reload.archived).to be_falsey
+      expect { Project.find(orig_id) }.to raise_error(ActiveRecord::RecordNotFound)
       expect(response).to have_gitlab_http_status(:found)
-      expect(response).to redirect_to(edit_project_path(project))
+      expect(flash[:toast]).to eq(format(_("Project '%{project_name}' is being deleted."), project_name: project.full_name))
+      expect(response).to redirect_to(dashboard_projects_path)
     end
 
-    it 'does not restore project because of error' do
-      message = 'Error'
-      expect(::Projects::RestoreService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
+    context "when the project is forked" do
+      let(:project) { create(:project, :repository) }
+      let(:forked_project) { fork_project(project, nil, repository: true) }
+      let(:merge_request) do
+        create(:merge_request,
+          source_project: forked_project,
+          target_project: project)
+      end
 
-      post :restore, params: { namespace_id: project.namespace, project_id: project }
+      it "closes all related merge requests", :sidekiq_might_not_need_inline do
+        project.merge_requests << merge_request
+        sign_in(admin)
 
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(response).to render_template(:edit)
-      expect(flash[:alert]).to include(message)
+        delete :destroy, params: { namespace_id: forked_project.namespace, id: forked_project }
+
+        expect(merge_request.reload.state).to eq('closed')
+      end
     end
   end
 
@@ -1618,8 +1373,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
     end
 
     it 'renders json in a correct format' do
-      expect(Banzai::Renderer).to receive(:render).once.and_call_original
-
       post :preview_markdown, params: { namespace_id: public_project.namespace, project_id: public_project, text: '*Markdown* text' }
 
       expect(json_response.keys).to match_array(%w[body references])
@@ -1642,20 +1395,20 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
       it 'renders JSON body with state filter for issues' do
         post :preview_markdown, params: {
-          namespace_id: public_project.namespace,
-          project_id: public_project,
-          text: issue.to_reference
-        }
+                                  namespace_id: public_project.namespace,
+                                  project_id: public_project,
+                                  text: issue.to_reference
+                                }
 
         expect(json_response['body']).to match(/\##{issue.iid} \(closed\)/)
       end
 
       it 'renders JSON body with state filter for MRs' do
         post :preview_markdown, params: {
-          namespace_id: public_project.namespace,
-          project_id: public_project,
-          text: merge_request.to_reference
-        }
+                                  namespace_id: public_project.namespace,
+                                  project_id: public_project,
+                                  text: merge_request.to_reference
+                                }
 
         expect(json_response['body']).to match(/!#{merge_request.iid} \(closed\)/)
       end
@@ -1949,7 +1702,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           end
 
           it 'prevents requesting project export' do
-            get action, params: { namespace_id: project.namespace, id: project }
+            post action, params: { namespace_id: project.namespace, id: project }
 
             expect(response.body).to eq('This endpoint has been requested too many times. Try again later.')
             expect(response).to have_gitlab_http_status(:too_many_requests)
@@ -1957,12 +1710,39 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         end
 
         context 'applies correct scope when throttling', :clean_gitlab_redis_rate_limiting do
-          it 'applies throttle per project' do
+          before do
+            stub_application_setting(project_download_export_limit: 1)
+
+            travel_to Date.current.beginning_of_day
+          end
+
+          after do
+            travel_back
+          end
+
+          it 'applies throttle per namespace' do
             expect(Gitlab::ApplicationRateLimiter)
               .to receive(:throttled?)
-              .with(:project_download_export, scope: [user, project])
+              .with(:project_download_export, scope: [user, project.namespace])
+
+            post action, params: { namespace_id: project.namespace, id: project }
+          end
+
+          it 'throttles downloads within same namespaces' do
+            # simulate prior request to the same namespace, which increments the rate limit counter for that scope
+            Gitlab::ApplicationRateLimiter.throttled?(:project_download_export, scope: [user, project.namespace])
 
             get action, params: { namespace_id: project.namespace, id: project }
+            expect(response).to have_gitlab_http_status(:too_many_requests)
+          end
+
+          it 'allows downloads from different namespaces' do
+            # simulate prior request to a different namespace, which increments the rate limit counter for that scope
+            Gitlab::ApplicationRateLimiter.throttled?(:project_download_export,
+              scope: [user, create(:project, :with_export).namespace])
+
+            get action, params: { namespace_id: project.namespace, id: project }
+            expect(response).to have_gitlab_http_status(:ok)
           end
         end
       end

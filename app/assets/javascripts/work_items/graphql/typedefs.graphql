@@ -82,27 +82,6 @@ type LocalWorkItemPayload {
   errors: [String!]
 }
 
-input LocalCustomFieldSelectOptionInput {
-  id: ID!
-  value: String
-}
-
-input LocalCustomFieldInput {
-  id: ID!
-  type: String!
-  numberValue: Float
-  textValue: String
-  selectedOptions: [LocalCustomFieldSelectOptionInput]
-}
-
-input LocalStatusInput {
-  id: ID!
-  name: String!
-  iconName: String
-  color: String
-  position: Int
-}
-
 input LocalUpdateNewWorkItemInput {
   fullPath: String!
   workItemType: String!
@@ -118,8 +97,6 @@ input LocalUpdateNewWorkItemInput {
   rolledUpDates: [LocalRolledUpDatesInput]
   crmContacts: [LocalCrmContactsInput]
   weight: Int
-  customField: LocalCustomFieldInput
-  status: LocalStatusInput
 }
 
 extend type Mutation {

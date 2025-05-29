@@ -20,7 +20,6 @@ class TodosFinder
   prepend FinderWithCrossProjectAccess
   include FinderMethods
   include Gitlab::Utils::StrongMemoize
-  include SafeFormatHelper
 
   requires_cross_project_access unless: -> { project? }
 
@@ -76,7 +75,7 @@ class TodosFinder
   private
 
   def action_id?
-    action_id.present? && Todo.action_names.key?(action_id.to_i)
+    action_id.present? && Todo::ACTION_NAMES.key?(action_id.to_i)
   end
 
   def action_id
@@ -88,14 +87,14 @@ class TodosFinder
   end
 
   def map_actions_to_ids
-    params[:action].map { |item| Todo.action_names.key(item.to_sym) }
+    params[:action].map { |item| Todo::ACTION_NAMES.key(item.to_sym) }
   end
 
   def to_action_id
     if action_array_provided?
       map_actions_to_ids
     else
-      Todo.action_names.key(action.to_sym)
+      Todo::ACTION_NAMES.key(action.to_sym)
     end
   end
 
@@ -144,8 +143,9 @@ class TodosFinder
   end
 
   def invalid_type_message
-    safe_format(_("Unsupported todo type passed. Supported todo types are: %{todo_types}"),
-      todo_types: self.class.todo_types.to_a.join(', '))
+    _("Unsupported todo type passed. Supported todo types are: %{todo_types}") % {
+      todo_types: self.class.todo_types.to_a.join(', ')
+    }
   end
 
   def sort(items)
@@ -168,7 +168,7 @@ class TodosFinder
   # We only need to surface snoozed to-dos when querying pending items. The special sort order is
   # unnecessary in the `Done` and `All` tabs where we can simply sort by ID (= creation date).
   def use_snooze_custom_sort?
-    filter_pending_only?
+    Feature.enabled?(:snoozed_todos_sort_order, current_user) && filter_pending_only?
   end
 
   def by_action(items)

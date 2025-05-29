@@ -1,18 +1,7 @@
 <script>
-import { GlSprintf, GlFormGroup } from '@gitlab/ui';
-
 export default {
-  components: {
-    GlFormGroup,
-    GlSprintf,
-  },
   props: {
     label: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    labelFor: {
       type: String,
       required: false,
       default: null,
@@ -33,38 +22,24 @@ export default {
       default: false,
     },
   },
-  placeholders: {
-    em: { em: ['em_start', 'em_end'] },
-  },
 };
 </script>
 
 <template>
-  <gl-form-group :label-for="labelFor" label-class="!gl-pb-1" class="project-feature-row gl-mb-0">
-    <template #label>
-      <span
-        v-if="label"
-        :class="{ 'gl-text-disabled': locked }"
-        data-testid="project-settings-row-label"
-      >
+  <div class="project-feature-row">
+    <div class="gl-flex">
+      <label v-if="label" class="label-bold !gl-mb-0" :class="{ 'gl-text-disabled': locked }">
         {{ label }}
-      </span>
+      </label>
       <slot name="label-icon"></slot>
-    </template>
-
+    </div>
     <div>
-      <span v-if="helpText" class="gl-text-subtle" data-testid="project-settings-row-help-text">
-        <gl-sprintf :message="helpText" :placeholders="$options.placeholders.em">
-          <template #em="{ content }">
-            <em>{{ content }}</em>
-          </template>
-        </gl-sprintf>
-      </span>
+      <span v-if="helpText" class="gl-text-subtle"> {{ helpText }} </span>
       <span v-if="helpPath"
         ><a :href="helpPath" target="_blank">{{ __('Learn more') }}</a
         >.</span
       >
     </div>
     <slot></slot>
-  </gl-form-group>
+  </div>
 </template>

@@ -10,21 +10,6 @@ RSpec.shared_examples 'validate schema data' do |tables_and_views|
 end
 
 RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
-  describe 'lock_gitlab_schemas for main and related databases' do
-    it 'all gitlab_schema is locked in other database_connections', :aggregate_failures do
-      database_connections = Gitlab::Database.all_database_connections
-        .select { |_, db| db.name == :main || db.fallback_database == :main }
-        .values
-
-      database_connections.permutation(2) do |db, other_db|
-        gitlab_schemas = db.gitlab_schemas - [:gitlab_shared, :gitlab_internal]
-
-        expect(other_db.lock_gitlab_schemas).to include(*gitlab_schemas),
-          "Expected `#{other_db.name}` lock_gitlab_schemas to include `#{db.name}` gitlab_schemas:"
-      end
-    end
-  end
-
   shared_examples 'maps table name to table schema' do
     using RSpec::Parameterized::TableSyntax
 
@@ -214,31 +199,6 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
 
         expect(tables).to be_empty,
           "Cross database modifications are allowed for all gitlab_main_clusterwide and gitlab_main_cell by default"
-      end
-    end
-  end
-
-  describe '.sharding_root_tables' do
-    context 'schemas where require_sharding_key is true' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:schema_name, :result) do
-        :gitlab_main_user | %w[organizations users]
-        :gitlab_main_cell | %w[organizations projects namespaces]
-        :gitlab_ci | %w[organizations projects namespaces]
-        :gitlab_sec | %w[organizations projects namespaces]
-      end
-
-      with_them do
-        it { expect(described_class.sharding_root_tables(schema_name)).to match_array(result) }
-      end
-
-      it 'always includes organizations', :aggregate_failures do
-        Gitlab::Database.all_gitlab_schemas.each do |schema_name, schema_info|
-          next unless schema_info.require_sharding_key
-
-          expect(described_class.sharding_root_tables(schema_name)).to include('organizations')
-        end
       end
     end
   end

@@ -2,8 +2,6 @@
 
 module Emails
   module Projects
-    include NamespacesHelper
-
     def project_was_moved_email(project_id, user_id, old_path_with_namespace)
       @current_user = @user = User.find user_id
       @project = Project.find project_id
@@ -29,18 +27,6 @@ module Emails
       email_with_layout(
         to: current_user.notification_email_for(@project.group),
         subject: subject("Project export error")
-      )
-    end
-
-    def project_scheduled_for_deletion(recipient_id, project_id)
-      @project = ::Project.find(project_id)
-      @user = ::User.find(recipient_id)
-      @deletion_due_in_days = ::Gitlab::CurrentSettings.deletion_adjourned_period.days
-      @deletion_date = permanent_deletion_date_formatted(@project, format: '%B %-d, %Y')
-
-      email_with_layout(
-        to: @user.email,
-        subject: subject('Project scheduled for deletion')
       )
     end
 
@@ -96,7 +82,7 @@ module Emails
       mail_with_locale(
         from: sender(@message.author_id, send_from_user_email: @message.send_from_committer_email?),
         reply_to: @message.reply_to,
-        subject: subject_with_prefix_and_suffix([@message.subject])
+        subject: subject_with_suffix([@message.subject])
       )
     end
 

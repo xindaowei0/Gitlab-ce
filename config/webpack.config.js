@@ -89,8 +89,6 @@ if (WEBPACK_REPORT) {
   NO_HASHED_CHUNKS = true;
 }
 
-console.debug(`BABEL_ENV inside Webpack is: ${process.env.BABEL_ENV}`);
-
 const devtool = IS_PRODUCTION ? 'source-map' : 'cheap-module-eval-source-map';
 
 const incrementalCompiler = createIncrementalWebpackCompiler(
@@ -280,7 +278,6 @@ module.exports = {
     return {
       default: defaultEntries,
       sentry: './sentry/index.js',
-      coverage_persistence: './entrypoints/coverage_persistence.js',
       performance_bar: './entrypoints/performance_bar.js',
       jira_connect_app: './jira_connect/subscriptions/index.js',
       sandboxed_mermaid: './lib/mermaid.js',
@@ -392,14 +389,6 @@ module.exports = {
         test: /@radix-ui\/.*\.m?js$/,
         include: /node_modules/,
         loader: 'babel-loader',
-      },
-      {
-        test: /(@sentry|@sentry-internal)\/.*\.m?js$/,
-        include: /node_modules/,
-        loader: 'babel-loader',
-        options: {
-          plugins: ['@babel/plugin-transform-optional-chaining'],
-        },
       },
       {
         test: /swagger-ui-dist\/.*\.js?$/,

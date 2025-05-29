@@ -1,6 +1,6 @@
 ---
-stage: Data access
-group: Durability
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Sidekiq
 ---
@@ -258,7 +258,7 @@ docker run --cap-add SYS_PTRACE [...]
 ```yaml
 services:
   ruby_container_name:
-    # ...
+    ...
     cap_add:
       - SYS_PTRACE
 ```

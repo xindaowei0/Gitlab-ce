@@ -93,7 +93,7 @@ For example, to build a Docker image based on based on the
    ARG RUBY_VERSION=latest
    FROM ruby:$RUBY_VERSION
 
-   # Include your content here
+   # ... put your stuff here
    ```
 
 To pass complex values like spaces and newlines, use Base64 encoding.
@@ -204,7 +204,7 @@ To override the default values in the `values.yaml` file in the
 - Add a file with a different name or path to the repository. Set the
   `HELM_UPGRADE_VALUES_FILE` [CI/CD variable](cicd_variables.md) with the path and name of the file.
 
-Some values cannot be overridden with the previous options, but [this issue](https://gitlab.com/gitlab-org/cluster-integration/auto-deploy-image/-/issues/31) proposes to change this behavior.
+Some values cannot be overridden with the options above, but [this issue](https://gitlab.com/gitlab-org/cluster-integration/auto-deploy-image/-/issues/31) proposes to change this behavior.
 To override settings like `replicaCount`, use the `REPLICAS` [build and deployment](cicd_variables.md#build-and-deployment-variables) CI/CD variable.
 
 ### Customize `helm upgrade`

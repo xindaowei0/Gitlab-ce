@@ -56,7 +56,7 @@ To create an OAuth application on your GitLab Self-Managed instance:
 
    {{< alert type="note" >}}
 
-   You must clear these checkboxes to avoid [errors](jira_cloud_app_troubleshooting.md#error-failed-to-sign-in-to-gitlab).
+You must clear these checkboxes to avoid [errors](jira_cloud_app_troubleshooting.md#error-failed-to-sign-in-to-gitlab).
 
    {{< /alert >}}
 
@@ -130,19 +130,19 @@ Alternatively, you might want to [install the GitLab for Jira Cloud app manually
   - For instances behind a firewall:
     1. Set up an internet-facing [reverse proxy](#using-a-reverse-proxy) in front of your GitLab Self-Managed instance.
     1. Configure the reverse proxy to allow inbound connections from GitLab.com ([GitLab.com IP addresses](../../user/gitlab_com/_index.md#ip-range))
-    1. Ensure your GitLab Self-Managed instance can still make the outbound connections described previously.
+    1. Ensure your GitLab Self-Managed instance can still make the outbound connections described above.
 - The Jira user that installs and configures the app must meet certain [requirements](#jira-user-requirements).
 
-### Set up your instance for Atlassian Marketplace installation
+### Set up your instance
 
 [Prerequisites](#prerequisites)
 
-To set up your GitLab Self-Managed instance for Atlassian Marketplace installation in GitLab 15.7 and later:
+To set up your GitLab Self-Managed instance for the GitLab for Jira Cloud app in GitLab 15.7 and later:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **GitLab for Jira App**.
-1. In **Jira Connect Proxy URL**, enter `https://gitlab.com` to install the app from the Atlassian Marketplace.
+1. In **Jira Connect Proxy URL**, enter `https://gitlab.com`.
 1. Select **Save changes**.
 
 ### Link your instance
@@ -210,19 +210,19 @@ To support your GitLab Self-Managed instance with Jira Cloud, do one of the foll
   - For instances behind a firewall:
     1. Set up an internet-facing [reverse proxy](#using-a-reverse-proxy) in front of your GitLab Self-Managed instance.
     1. Configure the reverse proxy to allow inbound connections from Jira Cloud ([Atlassian IP addresses](https://support.atlassian.com/organization-administration/docs/ip-addresses-and-domains-for-atlassian-cloud-products/#Outgoing-Connections)).
-    1. Ensure your GitLab Self-Managed instance can still make the outbound connections described previously.
+    1. Ensure your GitLab Self-Managed instance can still make the outbound connections described above.
 - The Jira user that installs and configures the app must meet certain [requirements](#jira-user-requirements).
 
-### Set up your instance for manual installation
+### Set up your instance
 
 [Prerequisites](#prerequisites-1)
 
-To set up your GitLab Self-Managed instance for manual installation in GitLab 15.7 and later:
+To set up your GitLab Self-Managed instance for the GitLab for Jira Cloud app in GitLab 15.7 and later:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **GitLab for Jira App**.
-1. Leave **Jira Connect Proxy URL** blank to install the app manually.
+1. In **Jira Connect Proxy URL**, ensure this is blank.
 1. Select **Save changes**.
 
 ### Install the app in development mode
@@ -293,7 +293,7 @@ To configure your GitLab instance to serve as a proxy:
 
 Other GitLab instances that use the proxy must configure the following settings to point to the proxy instance:
 
-- [**Jira Connect Proxy URL**](#set-up-your-instance-for-atlassian-marketplace-installation)
+- [**Jira Connect Proxy URL**](#set-up-your-instance)
 - [**Redirect URI**](#set-up-oauth-authentication)
 
 ## Security considerations

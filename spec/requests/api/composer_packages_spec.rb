@@ -468,7 +468,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
 
       it 'does not create a new package' do
         expect { subject }
-          .not_to change { ::Packages::Composer::Package.for_projects(project).count }
+          .to change { ::Packages::Composer::Package.for_projects(project).count }.by(0)
 
         expect(response).to have_gitlab_http_status(:created)
       end
@@ -595,8 +595,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
         let(:branch) { project.repository.find_branch('master') }
         let(:sha) { branch.target }
 
-        it_behaves_like 'enforcing job token policies', :read_packages,
-          allow_public_access_for_enabled_project_features: :package_registry do
+        it_behaves_like 'enforcing job token policies', :read_packages do
           before_all do
             project.add_developer(user)
           end

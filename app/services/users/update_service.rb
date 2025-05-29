@@ -29,7 +29,6 @@ module Users
       @user.user_detail # prevent assignment
 
       discard_read_only_attributes
-      append_extension_marketplace_attributes
       assign_attributes
 
       if check_password && require_password_check? && !@user.valid_password?(@validation_password)
@@ -104,7 +103,6 @@ module Users
     def require_password_check?
       return false unless @user.persisted?
       return false if @user.password_automatically_set?
-      return false unless @user.allow_password_authentication_for_web?
 
       changes = @user.changed
       ATTRS_REQUIRING_PASSWORD_CHECK.any? { |param| changes.include?(param) }
@@ -143,19 +141,6 @@ module Users
       end
     end
 
-    def append_extension_marketplace_attributes
-      return unless params.has_key?(:extensions_marketplace_enabled)
-
-      value = params.delete(:extensions_marketplace_enabled)
-      marketplace_home_url = ::WebIde::ExtensionMarketplace.marketplace_home_url(user: @user)
-      update_params = ::WebIde::ExtensionMarketplaceOptIn.params(
-        enabled: value,
-        marketplace_home_url: marketplace_home_url
-      )
-
-      params.merge!(update_params)
-    end
-
     def assign_attributes
       @user.assign_attributes(params.except(*identity_attributes)) unless params.empty?
     end
@@ -183,7 +168,7 @@ module Users
       notify_success(user_exists)
       remove_followers_and_followee!
 
-      success({ user: @user })
+      success
     end
 
     def remove_followers_and_followee!

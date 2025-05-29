@@ -18,13 +18,9 @@ module Gitlab
           gitlab_shared: nil,
           gitlab_internal: nil,
 
-          # Cells specific changes
+          # Pods specific changes
           gitlab_main_clusterwide: :gitlab_main,
-          gitlab_main_cell: :gitlab_main,
-          gitlab_main_cell_local: :gitlab_main,
-          gitlab_ci_cell_local: :gitlab_ci,
-          gitlab_main_clusterwide_setting: :gitlab_main,
-          gitlab_main_user: :gitlab_main
+          gitlab_main_cell: :gitlab_main
         }.freeze
 
         class << self

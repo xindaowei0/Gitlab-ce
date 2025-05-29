@@ -10,9 +10,8 @@ const INLINE_CODE_TAG_PATTERN = '`';
 const ITALIC_TAG_PATTERN = '_';
 const LINK_TAG_PATTERN = '[{text}](url)';
 const STRIKETHROUGH_TAG_PATTERN = '~~';
-const QUOTE_TAG_PATTERN = '> ';
 
-const EMPHASIS_TAGS = [
+const ALLOWED_UNDO_TAGS = [
   BOLD_TAG_PATTERN,
   INLINE_CODE_TAG_PATTERN,
   ITALIC_TAG_PATTERN,
@@ -22,11 +21,6 @@ const EMPHASIS_TAGS = [
 const INDENT_CHAR = ' ';
 const INDENT_LENGTH = 2;
 
-// detect a horizontal rule that might be mistaken for a list item (not full pattern for an <hr>)
-const HR_PATTERN = /^((\s{0,3}-+\s*-+\s*-+\s*[\s-]*)|(\s{0,3}\*+\s*\*+\s*\*+\s*[\s*]*))$/;
-
-const INDENTED_LINE_PATTERN = /^(?<indent>\s+)(?<content>.)?/;
-
 // at the start of a line, find any amount of whitespace followed by
 // a bullet point character (*+-) and an optional checkbox ([ ] [x])
 // OR a number with a . after it and an optional checkbox ([ ] [x])
@@ -34,40 +28,15 @@ const INDENTED_LINE_PATTERN = /^(?<indent>\s+)(?<content>.)?/;
 const LIST_LINE_HEAD_PATTERN =
   /^(?<indent>\s*)(?<leader>((?<isUl>[*+-])|(?<isOl>\d+\.))( \[([xX~\s])\])?\s)(?<content>.)?/;
 
-const QUOTE_LINE_PATTERN = /^\s{0,3}>\s?/;
+const INDENTED_LINE_PATTERN = /^(?<indent>\s+)(?<content>.)?/;
+
+// detect a horizontal rule that might be mistaken for a list item (not full pattern for an <hr>)
+const HR_PATTERN = /^((\s{0,3}-+\s*-+\s*-+\s*[\s-]*)|(\s{0,3}\*+\s*\*+\s*\*+\s*[\s*]*))$/;
 
 let compositioningNoteText = false;
 
 function selectedText(text, textarea) {
   return text.substring(textarea.selectionStart, textarea.selectionEnd);
-}
-
-/**
- * Expands the textArea selection to surrounding tags so that the undo functionality works
- * also when selecting text inside emphasis tags.
- *
- * @param {HTMLTextAreaElement} textArea - The relevant text area
- * @param {String} tag - The Markdown tag we want to enter (Example: `- [ ] ` for lists)
- * @returns {String | undefined} - The new selection or undefined if no changes to selection
- */
-function selectSurroundingTags(textArea, tag) {
-  if (!textArea || !tag || !EMPHASIS_TAGS.includes(tag)) {
-    return;
-  }
-  const currentSelection = textArea.value.substring(textArea.selectionStart, textArea.selectionEnd);
-  if (currentSelection.startsWith(tag) && currentSelection.endsWith(tag)) {
-    return; // The tag is already part of the selection
-  }
-
-  const start = Math.max(textArea.selectionStart - tag.length, 0);
-  const end = Math.min(textArea.selectionEnd + tag.length, textArea.value.length);
-  const surroundingSelection = textArea.value.substring(start, end);
-  if (surroundingSelection.startsWith(tag) && surroundingSelection.endsWith(tag)) {
-    textArea.selectionStart = start;
-    textArea.selectionEnd = end;
-  }
-
-  return textArea.value.substring(textArea.selectionStart, textArea.selectionEnd);
 }
 
 function addBlockTags(blockTag, selected) {
@@ -254,6 +223,26 @@ function setNewSelectionRange(
   textArea.setSelectionRange(newStart, newEnd);
 }
 
+function isURL(text) {
+  // Extracted as part of markdown_paste_url feature. Retaining
+  // old behavior for Add a link if flag is disabled. Replace
+  // isURL call sites with isValidURL when removing the flag
+  if (gon.features?.markdownPasteUrl) {
+    return isValidURL(text);
+  }
+  if (URL) {
+    try {
+      const url = new URL(text);
+      if (url.origin !== 'null' || url.origin === null) {
+        return true;
+      }
+    } catch (e) {
+      // ignore - no valid url
+    }
+  }
+  return false;
+}
+
 function convertMonacoSelectionToAceFormat(sel) {
   return {
     start: {
@@ -365,54 +354,6 @@ function moveCursor({
 }
 
 /**
- * This function returns some strategy values that inform the rest of the legacy code
- * on how to behave
- *
- * 1. `getSelectedWithoutTags` this is a function that returns `selected` without the given `tag`.
- *     NOTE: For the most part, this is relevant in a non-multiline selection.
- * 2. `shouldUseSelectedWithoutTags` this is a function that returns whether we should use
- *     the `getSelectedWithoutTags`. NOTE: For the most part, this is relevant only in a
- *     non-multiline selection.
- * 3. `shouldRemoveTagFromLine` in a multiline selection, this is a function that returns whether
- *    we want to remove the tag from the line.
- * 4. `removeTagFromLine` in a multiline selection, this is a function that  removes
- *    the tag from the line.
- * 5. `shouldPreserveTextAreaSelection` boolean indicating if the selected text should be kept
- *    selected instead of moving the cursor at the end.
- *
- * @param {Object} options
- * @param {string} selected - the selected bit of the text area which is to be replaced
- * @param {string} tag - this is the Markdown tag we want to insert
- * @param {string} selectedSplit - this is selected that has been split by lines `.split('\n')`
- */
-function prepareInsertMarkdownText({ selected, tag, selectedSplit }) {
-  if (tag === QUOTE_TAG_PATTERN) {
-    const shouldRemoveQuote = selectedSplit.every((val) => QUOTE_LINE_PATTERN.test(val));
-
-    return {
-      getSelectedWithoutTags: () =>
-        selected.slice(selected.match(QUOTE_LINE_PATTERN)[0].length, selected.length),
-      shouldUseSelectedWithoutTags: QUOTE_LINE_PATTERN.test(selected),
-      removeTagFromLine: (line) => line.replace(QUOTE_LINE_PATTERN, ''),
-      shouldRemoveTagFromLine: () => shouldRemoveQuote,
-      shouldPreserveTextAreaSelection: EMPHASIS_TAGS.includes(tag) && selected.length > 0,
-    };
-  }
-
-  return {
-    getSelectedWithoutTags: () => selected.slice(tag.length, selected.length - tag.length),
-    shouldUseSelectedWithoutTags:
-      selected.length >= tag.length * 2 &&
-      selected.startsWith(tag) &&
-      selected.endsWith(tag) &&
-      EMPHASIS_TAGS.includes(tag),
-    removeTagFromLine: (line) => line.replace(tag, ''),
-    shouldRemoveTagFromLine: (line) => line.indexOf(tag) === 0,
-    shouldPreserveTextAreaSelection: EMPHASIS_TAGS.includes(tag) && selected.length > 0,
-  };
-}
-
-/**
  * Inserts the given MarkdownText into the given textArea or editor
  *
  * WARNING: This is a bit of legacy code that has some complicated logic.
@@ -449,14 +390,9 @@ export function insertMarkdownText({
     return;
   }
 
-  selected = selectSurroundingTags(textArea, tag) ?? selected;
-
   let removedLastNewLine = false;
   let removedFirstNewLine = false;
   let currentLineEmpty = false;
-  const selectedLength = selected.length;
-  const { selectionStart: textAreaSelectionStart, selectionEnd: textAreaSelectionEnd } =
-    textArea || {};
   let editorSelectionStart;
   let editorSelectionEnd;
   let lastNewLine;
@@ -473,7 +409,7 @@ export function insertMarkdownText({
   // check for link pattern and selected text is an URL
   // if so fill in the url part instead of the text part of the pattern.
   if (tag === LINK_TAG_PATTERN) {
-    if (isValidURL(selected)) {
+    if (isURL(selected)) {
       tag = '[text]({text})';
       select = 'text';
     }
@@ -521,15 +457,12 @@ export function insertMarkdownText({
 
   const startChar = !wrap && !currentLineEmpty && !isBeginning ? '\n' : '';
   const textPlaceholder = '{text}';
-
-  const {
-    shouldUseSelectedWithoutTags,
-    removeTagFromLine,
-    shouldRemoveTagFromLine,
-    getSelectedWithoutTags,
-    shouldPreserveTextAreaSelection,
-  } = prepareInsertMarkdownText({ selected, tag, selectedSplit });
-
+  const shouldRemoveTags =
+    selected.length >= tag.length * 2 &&
+    selected.startsWith(tag) &&
+    selected.endsWith(tag) &&
+    ALLOWED_UNDO_TAGS.includes(tag);
+  const getSelectedWithoutTags = () => selected.slice(tag.length, selected.length - tag.length);
   const getSelectedWithTags = () => `${startChar}${tag}${selected}${wrap ? tag : ''}`;
 
   if (selectedSplit.length > 1 && (!wrap || (blockTag != null && blockTag !== ''))) {
@@ -539,14 +472,14 @@ export function insertMarkdownText({
         : blockTagText(text, textArea, blockTag, selected);
     } else {
       textToUpdate = selectedSplit
-        .map((line) => {
+        .map((val) => {
           if (tag.indexOf(textPlaceholder) > -1) {
-            return tag.replace(textPlaceholder, line);
+            return tag.replace(textPlaceholder, val);
           }
-          if (shouldRemoveTagFromLine(line)) {
-            return removeTagFromLine(line);
+          if (val.indexOf(tag) === 0) {
+            return String(val.replace(tag, ''));
           }
-          return String(tag) + line;
+          return String(tag) + val;
         })
         .join('\n');
     }
@@ -554,7 +487,7 @@ export function insertMarkdownText({
     textToUpdate = tag.replace(textPlaceholder, () =>
       selected.replace(/\\n/g, '\n').replace(/%br/g, '\\n'),
     );
-  } else if (shouldUseSelectedWithoutTags) {
+  } else if (shouldRemoveTags) {
     textToUpdate = getSelectedWithoutTags();
   } else {
     textToUpdate = getSelectedWithTags();
@@ -574,38 +507,24 @@ export function insertMarkdownText({
     insertText(textArea, textToUpdate);
   }
 
-  if (shouldPreserveTextAreaSelection) {
-    const offset = textToUpdate.length - selectedLength;
-    textArea.setSelectionRange(textAreaSelectionStart, textAreaSelectionEnd + offset);
-  } else {
-    moveCursor({
-      textArea,
-      tag: tag.replace(textPlaceholder, selected),
-      cursorOffset,
-      positionBetweenTags: wrap && selected.length === 0,
-      removedLastNewLine,
-      select,
-      editor,
-      editorSelectionStart,
-      editorSelectionEnd,
-    });
-  }
+  moveCursor({
+    textArea,
+    tag: tag.replace(textPlaceholder, selected),
+    cursorOffset,
+    positionBetweenTags: wrap && selected.length === 0,
+    removedLastNewLine,
+    select,
+    editor,
+    editorSelectionStart,
+    editorSelectionEnd,
+  });
 }
 
-export function updateText({
-  textArea,
-  tag,
-  cursorOffset,
-  blockTag,
-  wrap,
-  select,
-  tagContent,
-  replaceText = false,
-}) {
+export function updateText({ textArea, tag, cursorOffset, blockTag, wrap, select, tagContent }) {
   const $textArea = $(textArea);
   textArea = $textArea.get(0);
   const text = $textArea.val();
-  const selected = replaceText ? '' : selectedText(text, textArea) || tagContent;
+  const selected = selectedText(text, textArea) || tagContent;
   textArea.focus();
   insertMarkdownText({
     textArea,
@@ -946,7 +865,7 @@ function handleMarkdownPasteUrl(e) {
   let pastedText = e.clipboardData.getData('text');
   if (!pastedText) return;
   pastedText = pastedText.trim();
-  if (isValidURL(pastedText)) {
+  if (isURL(pastedText)) {
     e.preventDefault();
     e.stopImmediatePropagation();
     const selected = selectedText(text, textArea);
@@ -958,6 +877,7 @@ function handleMarkdownPasteUrl(e) {
 }
 
 export function handlePasteModifications(e) {
+  if (!gon.features?.markdownPasteUrl) return;
   // Transparently unwrap event in case we're bound through jQuery.
   // Need the original event to access the clipboard.
   const event = e?.originalEvent ? e.originalEvent : e;
