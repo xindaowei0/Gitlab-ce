@@ -15214,6 +15214,9 @@ msgstr ""
 msgid "Company name"
 msgstr ""
 
+msgid "Company name is required."
+msgstr ""
+
 msgid "Compare"
 msgstr ""
 
@@ -18525,6 +18528,9 @@ msgstr ""
 msgid "Country or region"
 msgstr ""
 
+msgid "Country or region is required."
+msgstr ""
+
 msgid "Counts"
 msgstr ""
 
@@ -20756,6 +20762,9 @@ msgid "Date range must be shorter than %{max_range} days."
 msgstr ""
 
 msgid "Date range too large"
+msgstr ""
+
+msgid "Date updated"
 msgstr ""
 
 msgid "DateRange|%{start_date}–%{end_date}"
@@ -26850,6 +26859,9 @@ msgid "First day of the week"
 msgstr ""
 
 msgid "First name"
+msgstr ""
+
+msgid "First name is required."
 msgstr ""
 
 msgid "First seen"
@@ -35864,7 +35876,13 @@ msgstr ""
 msgid "Last name"
 msgstr ""
 
+msgid "Last name is required."
+msgstr ""
+
 msgid "Last repository check (%{last_check_timestamp}) failed. See the 'repocheck.log' file for error messages."
+msgstr ""
+
+msgid "Last scan"
 msgstr ""
 
 msgid "Last seen"
@@ -44689,6 +44707,9 @@ msgid "Pipeline durations for the last 30 commits"
 msgstr ""
 
 msgid "Pipeline editor"
+msgstr ""
+
+msgid "Pipeline job"
 msgstr ""
 
 msgid "Pipeline must succeed."
@@ -59541,6 +59562,9 @@ msgid "Starts: %{startsAt}"
 msgstr ""
 
 msgid "State"
+msgstr ""
+
+msgid "State or province is required."
 msgstr ""
 
 msgid "State your message to activate"
