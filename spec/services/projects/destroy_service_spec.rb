@@ -1047,6 +1047,23 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
             ALTER TABLE p_ci_job_artifacts DISABLE TRIGGER ALL;
           SQL
 
+          orphaned_job_artifact.connection.execute('SHOW session_replication_role;')
+
+          puts "triggers:"
+
+          orphaned_job_artifact.connection.execute(<<~SQL)
+SELECT
+    t.tgname AS trigger_name,
+    CASE WHEN t.tgenabled = 'D' THEN 'disabled'
+         WHEN t.tgenabled = 'O' THEN 'enabled (origin)'
+         WHEN t.tgenabled = 'R' THEN 'enabled (replica)'
+         WHEN t.tgenabled = 'A' THEN 'enabled (always)'
+         ELSE 'unknown' END AS status
+FROM pg_trigger t
+JOIN pg_class c ON t.tgrelid = c.oid
+JOIN pg_namespace n ON c.relnamespace = n.oid
+WHERE c.relname = 'p_ci_job_artifacts';
+          SQL
           orphaned_job_artifact.update_column(:job_id, non_existing_record_id)
 
           orphaned_job_artifact.connection.execute(<<~SQL)
