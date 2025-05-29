@@ -366,7 +366,8 @@ export default {
       return Boolean(this.workItemHierarchy);
     },
     workItemCrmContacts() {
-      return findWidget(WIDGET_TYPE_CRM_CONTACTS, this.workItem);
+      const crmContactsWidget = findWidget(WIDGET_TYPE_CRM_CONTACTS, this.workItem);
+      return crmContactsWidget && crmContactsWidget.contactsAvailable ? crmContactsWidget : null;
     },
     workItemTypesForSelect() {
       let workItemTypes = this.workItemTypes ?? [];
