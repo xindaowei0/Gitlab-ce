@@ -119,10 +119,12 @@ module Ci
 
       if error_message = pipeline.full_error_messages.presence || pipeline.failure_reason.presence
         ::Ci::PipelineCreation::Requests.failed(params[:pipeline_creation_request], error_message)
+        log_pipeline_creation(pipeline, error: error_message)
 
         ServiceResponse.error(message: error_message, payload: pipeline)
       else
         ::Ci::PipelineCreation::Requests.succeeded(params[:pipeline_creation_request], pipeline.id)
+        log_pipeline_creation(pipeline)
 
         ServiceResponse.success(payload: pipeline)
       end
@@ -150,6 +152,23 @@ module Ci
     end
 
     private
+
+    def log_pipeline_creation(pipeline, error: nil)
+      return unless Feature.enabled?(:log_pipeline_creation_result, project)
+
+      Gitlab::ApplicationContext.with_context(project: project, user: current_user) do
+        log_data = Gitlab::ApplicationContext.current.merge(
+          class: self.class.name,
+          pipeline_status: pipeline.status,
+          pipeline_id: pipeline.id,
+          source: pipeline.source,
+          error_message: error,
+          failure_reason: pipeline.failure_reason
+        ).compact
+
+        Gitlab::AppLogger.info(log_data.stringify_keys)
+      end
+    end
 
     def after_successful_creation_hook
       # overridden in EE
