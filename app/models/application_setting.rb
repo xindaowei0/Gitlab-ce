@@ -20,6 +20,8 @@ class ApplicationSetting < ApplicationRecord
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
     'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
 
+  ignore_column :duo_nano_features_enabled, remove_with: '18.1', remove_after: '2025-06-19'
+
   KROKI_URL_ERROR_MESSAGE = 'Please check your Kroki URL setting in ' \
     'Admin area > Settings > General > Kroki'
 
@@ -867,7 +869,7 @@ class ApplicationSetting < ApplicationRecord
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  migrate_to_encrypts :asset_proxy_secret_key,
+  attr_encrypted :asset_proxy_secret_key,
     mode: :per_attribute_iv,
     key: :db_key_base_truncated,
     algorithm: 'aes-256-cbc',
