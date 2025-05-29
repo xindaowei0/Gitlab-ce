@@ -40,7 +40,8 @@ module InviteMembersHelper
       root_id: source.root_ancestor&.id,
       name: source.name,
       default_access_level: Gitlab::Access::GUEST,
-      full_path: source.full_path
+      full_path: source.root_ancestor&.full_path,
+      root_name: source.root_ancestor&.name
     }
   end
 

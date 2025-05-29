@@ -30,6 +30,7 @@ export default (function initInviteMembersModal() {
           addSeatsHref: el.dataset.addSeatsHref,
           hasBsoEnabled: parseBoolean(el.dataset.hasBsoFeatureEnabled),
           searchUrl: el.dataset.searchUrl,
+          rootName: el.dataset.rootName,
         },
         render: (createElement) =>
           createElement(InviteMembersModal, {
