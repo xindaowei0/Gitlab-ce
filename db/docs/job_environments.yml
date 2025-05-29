@@ -1,0 +1,12 @@
+---
+table_name: job_environments
+classes:
+- Environments::Job
+feature_categories: []
+description:
+introduced_by_url:
+milestone: '18.1'
+table_size: small
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects

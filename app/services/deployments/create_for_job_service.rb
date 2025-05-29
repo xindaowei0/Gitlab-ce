@@ -17,6 +17,8 @@ module Deployments
       return unless deployment
 
       deployment.save!
+      job.job_environment.update!(deployment: deployment)
+
       job.association(:deployment).target = deployment
       job.association(:deployment).loaded!
 

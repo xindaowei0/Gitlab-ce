@@ -9,6 +9,13 @@ module Environments
       environment = to_resource(job)
 
       if environment.persisted?
+        job_environment = job.build_job_environment(
+          environment: environment,
+          project: job.project,
+          pipeline: job.pipeline,
+          options: environment_options(job)
+        )
+
         job.persisted_environment = environment
         job.assign_attributes(metadata_attributes: { expanded_environment_name: environment.name })
       else

@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
+  it { is_expected.to have_one(:job_environment).with_foreign_key(:ci_bridge_id).class_name('Environments::Job').inverse_of(:bridge) }
+
   let_it_be(:project, refind: true) { create(:project, :repository, :in_group) }
   let_it_be(:target_project) { create(:project, name: 'project', namespace: create(:namespace, name: 'my')) }
   let_it_be(:pipeline) { create(:ci_pipeline, project: project) }

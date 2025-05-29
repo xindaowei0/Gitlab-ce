@@ -21,6 +21,7 @@ module Ci
     belongs_to :project
 
     has_one :downstream_pipeline, through: :sourced_pipeline, source: :pipeline
+    has_one :job_environment, class_name: 'Environments::Job', foreign_key: :ci_bridge_id, inverse_of: :bridge
 
     validates :ref, presence: true
 
