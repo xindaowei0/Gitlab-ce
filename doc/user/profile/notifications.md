@@ -266,12 +266,6 @@ Learn how to [opt out of all emails from GitLab](#opt-out-of-all-gitlab-emails).
 
 ### Notification events on issues, merge requests, and epics
 
-{{< history >}}
-
-- Service account pipeline notifications [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178740) in GitLab 18.1.
-
-{{< /history >}}
-
 The following table presents the events that generate notifications for issues, merge requests, and
 epics:
 
@@ -306,13 +300,10 @@ epics:
 | Merge Request | Review requested | Participants, Watchers, Subscribers, Custom notification level with this event selected, and the old reviewer. |
 | Merge Request | Reopened | Subscribers and participants. |
 | Merge Request | Title or description changed | Any new mentions by username. |
-| Merge Request | Merge request you're [eligible to approve](../project/merge_requests/approvals/rules.md#eligible-approvers) is created | Custom notification level with this event selected. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12855) in GitLab 16.7. [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/465347) from "Added as approver" in GitLab 17.11. |
+| Merge Request | Added as approver | Custom notification level with this event selected. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12855) in GitLab 16.7. |
 | Pipeline | Failed | The author of the pipeline. |
 | Pipeline | Fixed | The author of the pipeline. Enabled by default. |
 | Pipeline | Successful | The author of the pipeline, with Custom notification level for successful pipelines. If the pipeline failed previously, a "Fixed pipeline" message is sent for the first successful pipeline after the failure, and then a "Successful pipeline" message for any further successful pipelines. |
-| Pipeline by service account | Failed | Custom notification level for failed pipelines triggered by service accounts. |
-| Pipeline by service account | Fixed | Custom notification level for fixed pipelines triggered by service accounts. |
-| Pipeline by service account | Successful | Custom notification level for successful pipelines triggered by service accounts. |
 
 By default, you don't receive notifications for issues, merge requests, or epics created by yourself.
 To always receive notifications on your own issues, merge requests, and so on, turn on

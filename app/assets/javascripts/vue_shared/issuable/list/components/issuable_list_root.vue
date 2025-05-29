@@ -227,7 +227,7 @@ export default {
       required: false,
       default: '',
     },
-    detailLoading: {
+    addPadding: {
       type: Boolean,
       required: false,
       default: false,
@@ -324,19 +324,21 @@ export default {
 
 <template>
   <div class="issuable-list-container">
-    <slot name="list-header">
-      <issuable-tabs
-        :tabs="tabs"
-        :tab-counts="tabCounts"
-        :current-tab="currentTab"
-        :truncate-counts="truncateCounts"
-        @click="$emit('click-tab', $event)"
-      >
-        <template #nav-actions>
-          <slot name="nav-actions"></slot>
-        </template>
-      </issuable-tabs>
-    </slot>
+    <issuable-tabs
+      :add-padding="addPadding"
+      :tabs="tabs"
+      :tab-counts="tabCounts"
+      :current-tab="currentTab"
+      :truncate-counts="truncateCounts"
+      @click="$emit('click-tab', $event)"
+    >
+      <template #nav-actions>
+        <slot name="nav-actions"></slot>
+      </template>
+      <template #title>
+        <slot name="title"></slot>
+      </template>
+    </issuable-tabs>
     <filtered-search-bar
       :namespace="namespace"
       :recent-searches-storage-key="recentSearchesStorageKey"
@@ -404,7 +406,6 @@ export default {
           :show-work-item-type-icon="showWorkItemTypeIcon"
           :prevent-redirect="preventRedirect"
           :is-active="isIssuableActive(issuable)"
-          :detail-loading="detailLoading"
           @checked-input="handleIssuableCheckedInput(issuable, $event)"
           @select-issuable="$emit('select-issuable', $event)"
         >
@@ -443,9 +444,6 @@ export default {
           </template>
           <template #health-status>
             <slot name="health-status" :issuable="issuable"></slot>
-          </template>
-          <template #custom-status>
-            <slot name="custom-status" :issuable="issuable"></slot>
           </template>
         </issuable-item>
       </component>

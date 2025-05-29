@@ -66,26 +66,14 @@ RSpec.describe AlertManagement::HttpIntegrationsFinder, feature_category: :incid
         it { is_expected.to contain_exactly(prometheus_integration) }
       end
 
-      context 'but is unknown' do
+      context 'but unknown' do
         let(:params) { { type_identifier: :unknown } }
 
         it { is_expected.to contain_exactly(integration, prometheus_integration) }
       end
 
-      context 'but includes unknown' do
-        let(:params) { { type_identifier: [:http, :unknown] } }
-
-        it { is_expected.to contain_exactly(integration) }
-      end
-
       context 'but blank' do
         let(:params) { { type_identifier: nil } }
-
-        it { is_expected.to contain_exactly(integration, prometheus_integration) }
-      end
-
-      context 'but empty' do
-        let(:params) { { type_identifier: [] } }
 
         it { is_expected.to contain_exactly(integration, prometheus_integration) }
       end

@@ -12,7 +12,7 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
     it 'updates time preferences' do
       result = update_user(user, timezone: 'Europe/Warsaw', time_display_relative: true)
 
-      expect(result).to include(status: :success)
+      expect(result).to eq(status: :success)
       expect(user.reload.timezone).to eq('Europe/Warsaw')
       expect(user.time_display_relative).to eq(true)
     end
@@ -57,15 +57,10 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
       expect(result[:message]).to eq("Emoji is not a valid emoji name")
     end
 
-    it 'returns the updated user' do
-      result = update_user(user, name: 'New name')
-      expect(result[:user]).to eq user.reload
-    end
-
     it 'updates user detail with provided attributes' do
       result = update_user(user, job_title: 'Backend Engineer')
 
-      expect(result).to include(status: :success)
+      expect(result).to eq(status: :success)
       expect(user.job_title).to eq('Backend Engineer')
     end
 
@@ -145,25 +140,6 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
               result = update_user(user, { job_title: 'supreme leader of the universe' })
             end.to change { user.reload.job_title }
             expect(result[:status]).to eq(:success)
-          end
-
-          context 'when password authentication is disabled for SSO users' do
-            before do
-              stub_application_setting(disable_password_authentication_for_users_with_sso_identities: true)
-            end
-
-            context 'when the user has SSO identity' do
-              let_it_be(:user) { create(:omniauth_user) }
-
-              it 'does not require password', :aggregate_failures do
-                result = {}
-
-                expect do
-                  result = update_user(user, { email: 'example@example.com' })
-                end.to change { user.reload.unconfirmed_email }
-                expect(result[:status]).to eq(:success)
-              end
-            end
           end
         end
       end

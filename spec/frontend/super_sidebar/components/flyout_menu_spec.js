@@ -1,48 +1,40 @@
-import { autoUpdate } from '@floating-ui/dom';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import FlyoutMenu, { FLYOUT_PADDING } from '~/super_sidebar/components/flyout_menu.vue';
-import { setHTMLFixture } from 'helpers/fixtures';
 
 jest.mock('@floating-ui/dom');
 
 describe('FlyoutMenu', () => {
-  const targetId = 'section-1';
   let wrapper;
-  let autoUpdateCleanup;
+  let dummySection;
 
   const createComponent = () => {
+    dummySection = document.createElement('section');
+    dummySection.addEventListener = jest.fn();
+
+    dummySection.getBoundingClientRect = jest.fn();
+    dummySection.getBoundingClientRect.mockReturnValue({ top: 0, bottom: 5, width: 10 });
+
+    document.querySelector = jest.fn();
+    document.querySelector.mockReturnValue(dummySection);
+
     wrapper = mountExtended(FlyoutMenu, {
-      attachTo: document.body,
       propsData: {
-        targetId,
+        targetId: 'section-1',
         items: [{ id: 1, title: 'item 1', link: 'https://example.com' }],
       },
     });
   };
 
   beforeEach(() => {
-    autoUpdateCleanup = autoUpdate.mockReturnValue(jest.fn());
-    setHTMLFixture(`
-      <div id="${targetId}"></div>
-      <div id="${targetId}-flyout"></div>
-      <div id="super-sidebar"></div>
-    `);
+    createComponent();
   });
 
   it('renders the component', () => {
-    createComponent();
     expect(wrapper.exists()).toBe(true);
   });
 
   it('applies the correct padding', () => {
-    createComponent();
     expect(wrapper.element.style.padding).toContain(`${FLYOUT_PADDING}px`);
     expect(wrapper.element.style.paddingLeft).toContain(`${FLYOUT_PADDING * 2}px`);
-  });
-
-  it('cleans up', () => {
-    createComponent();
-    wrapper.destroy();
-    expect(autoUpdateCleanup).toHaveBeenCalled();
   });
 });
