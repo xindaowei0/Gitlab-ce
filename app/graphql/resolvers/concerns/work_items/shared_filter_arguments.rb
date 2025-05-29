@@ -103,8 +103,22 @@ module WorkItems
         required: false,
         prepare: ->(global_ids, _ctx) { GitlabSchema.parse_gids(global_ids, expected_type: ::WorkItem).map(&:model_id) }
 
+      argument :release_tag, [GraphQL::Types::String],
+        required: false,
+        description: "Release tag associated with the issue's milestone."
+      argument :release_tag_wildcard_id, ::Types::ReleaseTagWildcardIdEnum,
+        required: false,
+        description: 'Filter issues by release tag ID wildcard.'
+      argument :crm_contact_id, GraphQL::Types::String,
+        required: false,
+        description: 'ID of a contact assigned to the issues.'
+      argument :crm_organization_id, GraphQL::Types::String,
+        required: false,
+        description: 'ID of an organization assigned to the issues.'
+
       validates mutually_exclusive: [:assignee_usernames, :assignee_wildcard_id]
       validates mutually_exclusive: [:milestone_title, :milestone_wildcard_id]
+      validates mutually_exclusive: [:release_tag, :release_tag_wildcard_id]
     end
 
     MAX_PARENT_IDS = 100
@@ -132,7 +146,7 @@ module WorkItems
       rewrite_param_name(params[:or], :label_names, :label_name)
 
       rewrite_param_name(params, :parent_ids, :work_item_parent_ids)
-
+      rewrite_param_name(params, :release_tag_wildcard_id, :release_tag)
       params
     end
 
