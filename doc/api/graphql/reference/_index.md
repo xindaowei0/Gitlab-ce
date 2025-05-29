@@ -34251,7 +34251,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="organizationworkspacesclusteragentsfilter"></a>`filter` | [`NamespaceClusterAgentFilter!`](#namespaceclusteragentfilter) | Filter the types of cluster agents to return. |
+| <a id="organizationworkspacesclusteragentsfilters"></a>`filters` | [`OrganizationClusterAgentFilterInput!`](#organizationclusteragentfilterinput) | Filter for the types of cluster agents to return. |
 
 ### `OrganizationStateCounts`
 
@@ -45407,6 +45407,15 @@ Enum defining the type of OpenTelemetry metric.
 | <a id="opentelemetrymetrictypehistogram_type"></a>`HISTOGRAM_TYPE` | Histogram Type type. |
 | <a id="opentelemetrymetrictypesum_type"></a>`SUM_TYPE` | Sum Type type. |
 
+### `OrganizationClusterAgentMappingStatus`
+
+Possible mapping statuses for remote development cluster agents in an organization.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="organizationclusteragentmappingstatusdirectly_mapped"></a>`DIRECTLY_MAPPED` | Cluster agents that are directly mapped to the given organization. |
+| <a id="organizationclusteragentmappingstatusunmapped"></a>`UNMAPPED` | Cluster agents within an organization that are not directly mapped to it. |
+
 ### `OrganizationGroupProjectDisplay`
 
 Default list view for organization groups and projects.
@@ -50432,6 +50441,17 @@ The rotation user and color palette.
 | <a id="oncalluserinputtypecolorpalette"></a>`colorPalette` | [`DataVisualizationColorEnum`](#datavisualizationcolorenum) | Value of DataVisualizationColorEnum. The color from the palette to assign to the on-call user. |
 | <a id="oncalluserinputtypecolorweight"></a>`colorWeight` | [`DataVisualizationWeightEnum`](#datavisualizationweightenum) | Color weight to assign to for the on-call user. To view on-call schedules in GitLab, do not provide a value below 500. A value between 500 and 950 ensures sufficient contrast. |
 | <a id="oncalluserinputtypeusername"></a>`username` | [`String!`](#string) | Username of the user to participate in the on-call rotation. For example, `"user_one"`. |
+
+### `OrganizationClusterAgentFilterInput`
+
+Attributes for searching for an organization cluster agent.
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="organizationclusteragentfilterinputenabledonly"></a>`enabledOnly` | [`Boolean`](#boolean) | Include only cluster agent enabled for workspaces. |
+| <a id="organizationclusteragentfilterinputmappingstatus"></a>`mappingStatus` | [`OrganizationClusterAgentMappingStatus!`](#organizationclusteragentmappingstatus) | Mapping status of the cluster agent. |
 
 ### `PipelineScheduleVariableInput`
 
