@@ -11,6 +11,7 @@ module Sidebars
           add_item(infrastructure_registry_menu_item)
           add_item(harbor_registry_menu_item)
           add_item(dependency_proxy_menu_item)
+          add_item(virtual_registry_menu_item)
           true
         end
 
@@ -54,6 +55,22 @@ module Sidebars
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::DeployMenu,
             active_routes: { controller: 'groups/registry/repositories' },
             item_id: :container_registry
+          )
+        end
+
+        def virtual_registry_menu_item
+          if ::Feature.disabled?(:ui_for_virtual_registries, context.group) ||
+              ::Feature.disabled?(:maven_virtual_registry, context.group) ||
+              !can?(current_user, :read_virtual_registry, context.group.virtual_registry_policy_subject)
+            return nil_menu_item(:virtual_registries)
+          end
+
+          ::Sidebars::MenuItem.new(
+            title: _('Virtual registry'),
+            link: group_virtual_registries_path(context.group),
+            super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::DeployMenu,
+            active_routes: { controller: 'groups/virtual_registries' },
+            item_id: :virtual_registries
           )
         end
 

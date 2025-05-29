@@ -211,6 +211,52 @@ RSpec.describe Sidebars::Groups::Menus::PackagesRegistriesMenu, feature_category
         it_behaves_like 'the menu entry is available'
       end
     end
+
+    describe 'Virtual Registry' do
+      let(:item_id) { :virtual_registries }
+
+      context 'when user can read virtual registry' do
+        context 'when both feature flags are enabled' do
+          it_behaves_like 'the menu entry is available'
+        end
+
+        context 'when ui_for_virtual_registries feature flag is disabled' do
+          before do
+            stub_feature_flags(ui_for_virtual_registries: false)
+          end
+
+          it_behaves_like 'the menu entry is not available'
+        end
+
+        context 'when maven_virtual_registry feature flag is disabled' do
+          before do
+            stub_feature_flags(maven_virtual_registry: false)
+          end
+
+          it_behaves_like 'the menu entry is not available'
+        end
+
+        context 'when both feature flags are disabled' do
+          before do
+            stub_feature_flags(ui_for_virtual_registries: false, maven_virtual_registry: false)
+          end
+
+          it_behaves_like 'the menu entry is not available'
+        end
+      end
+
+      context 'when user cannot read virtual registry' do
+        let(:user) { nil }
+
+        it_behaves_like 'the menu entry is not available'
+      end
+
+      context 'when user has limited permissions' do
+        let(:user) { create(:user) }
+
+        it_behaves_like 'the menu entry is not available'
+      end
+    end
   end
 
   private
