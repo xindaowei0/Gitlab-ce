@@ -3,13 +3,11 @@
 require 'spec_helper'
 
 RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
-  using RSpec::Parameterized::TableSyntax
-
   include AdminModeHelper
 
   describe '#execute' do
+    let_it_be(:user) { create(:user) }
     let_it_be(:group) { create(:group, :public) }
-    let_it_be(:user) { create(:user, organizations: [group.organization]) }
 
     let_it_be(:private_project) do
       create(:project, :private, name: 'A', path: 'A')
@@ -25,6 +23,12 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
 
     let_it_be(:shared_project) do
       create(:project, :private, name: 'D', path: 'D')
+    end
+
+    let_it_be(:banned_user_project) do
+      create(:project, :public, name: 'Project created by a banned user', creator: create(:user, :banned)).tap do |p|
+        create(:project_authorization, :owner, user: p.creator, project: p)
+      end
     end
 
     let(:params) { {} }
@@ -193,31 +197,6 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         end
       end
 
-      describe 'filter by aimed for deletion' do
-        let_it_be(:params) { { aimed_for_deletion: true } }
-        let_it_be(:aimed_for_deletion_project) { create(:project, :public, marked_for_deletion_at: 2.days.ago, pending_delete: false) }
-        let_it_be(:pending_deletion_project) { create(:project, :public, marked_for_deletion_at: 1.month.ago, pending_delete: true) }
-
-        it { is_expected.to contain_exactly(aimed_for_deletion_project) }
-      end
-
-      describe 'filter by not aimed for deletion' do
-        let_it_be(:params) { { not_aimed_for_deletion: true } }
-        let_it_be(:aimed_for_deletion_project) { create(:project, :public, marked_for_deletion_at: 2.days.ago, pending_delete: false) }
-        let_it_be(:pending_deletion_project) { create(:project, :public, marked_for_deletion_at: 1.month.ago, pending_delete: true) }
-
-        it { is_expected.to contain_exactly(public_project, internal_project) }
-      end
-
-      describe 'filter by marked for deletion' do
-        let_it_be(:marked_for_deletion_on) { Date.parse('2024-01-01') }
-        let_it_be(:params) { { marked_for_deletion_on: marked_for_deletion_on } }
-        let_it_be(:project1) { create(:project, :public, marked_for_deletion_at: marked_for_deletion_on) }
-        let_it_be(:project2) { create(:project, :public, marked_for_deletion_at: Date.current) }
-
-        it { is_expected.to contain_exactly(project1) }
-      end
-
       describe 'filter by tags (deprecated)' do
         before do
           public_project.reload
@@ -263,8 +242,8 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
       end
 
       describe 'filter by topic_id' do
-        let_it_be(:topic1) { create(:topic, organization_id: public_project.organization_id) }
-        let_it_be(:topic2) { create(:topic, organization_id: public_project.organization_id) }
+        let_it_be(:topic1) { create(:topic) }
+        let_it_be(:topic2) { create(:topic) }
 
         before do
           public_project.reload
@@ -365,25 +344,6 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         it { is_expected.to eq([public_project, internal_project]) }
       end
 
-      describe 'filter by active' do
-        let_it_be(:active_projects) { [public_project, internal_project] }
-        let_it_be(:archived_project) { create(:project, :archived, :public) }
-        let_it_be(:for_deletion_project) { create(:project, :public, marked_for_deletion_at: Date.current) }
-
-        where :test_params, :expected_projects do
-          {}                | [ref(:active_projects), ref(:archived_project), ref(:for_deletion_project)]
-          { active: nil  }  | [ref(:active_projects), ref(:archived_project), ref(:for_deletion_project)]
-          { active: true }  | [ref(:active_projects)]
-          { active: false } | [ref(:archived_project), ref(:for_deletion_project)]
-        end
-
-        with_them do
-          let(:params) { test_params }
-
-          it { is_expected.to match_array(expected_projects.flatten) }
-        end
-      end
-
       describe 'filter by archived' do
         let!(:archived_project) { create(:project, :public, :archived, name: 'E', path: 'E') }
 
@@ -409,12 +369,6 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
           let(:params) { { archived: false } }
 
           it { is_expected.to match_array([public_project, internal_project]) }
-        end
-
-        describe 'filter by archived is present and is nil' do
-          let(:params) { { archived: nil } }
-
-          it { is_expected.to match_array([public_project, internal_project, archived_project]) }
         end
       end
 
@@ -600,13 +554,22 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
               public_project,
               internal_project,
               private_project,
-              shared_project
+              shared_project,
+              banned_user_project
             ])
           end
         end
 
         context 'with admin mode disabled' do
           it { is_expected.to match_array([public_project, internal_project]) }
+
+          context 'when hide_projects_of_banned_users FF is disabled' do
+            before do
+              stub_feature_flags(hide_projects_of_banned_users: false)
+            end
+
+            it { is_expected.to match_array([public_project, internal_project, banned_user_project]) }
+          end
         end
       end
     end

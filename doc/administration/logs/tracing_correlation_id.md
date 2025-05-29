@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Find relevant log entries with a correlation ID
 ---
@@ -54,8 +54,8 @@ Another approach to finding the correct correlation ID is to search or watch
 your logs and find the `correlation_id` value for the log entry that you're
 watching for.
 
-For example, if you want to learn what's happening or breaking when
-you reproduce an action in GitLab, you could tail the GitLab logs, filtering
+For example, let's say that you want learn what's happening or breaking when
+you reproduce an action in GitLab. You could tail the GitLab logs, filtering
 to requests by your user, and then watch the requests until you see what you're
 interested in.
 
@@ -189,7 +189,7 @@ The response contains the data from the API endpoint, and a `correlation_id` val
 
 You can then view the database details for this request:
 
-1. Paste the `x-request-id` value into the `request details` field of the [performance bar](../monitoring/performance/performance_bar.md) and press <kbd>Enter/Return</kbd>. This example uses the `x-request-id` value `01FGN8P881GF2E5J91JYA338Y3`, returned by the previous response:
+1. Paste the `x-request-id` value into the `request details` field of the [performance bar](../monitoring/performance/performance_bar.md) and press <kbd>Enter/Return</kbd>. This example uses the `x-request-id` value `01FGN8P881GF2E5J91JYA338Y3`, returned by the above response:
 
    ![The request details field of the performance bar containing an example value](img/paste-request-id-into-progress-bar_v14_3.png)
 
@@ -197,9 +197,11 @@ You can then view the database details for this request:
 
    ![A highlighted example request in an open Request Selector dropdown list](img/select-request-id-from-request-selector-drop-down-menu_v14_3.png)
 
+   <!-- vale gitlab_base.Substitutions = NO -->
 1. Select the `pg` link in the Progress Bar to view the database queries executed by the API request:
 
    ![GitLab API database details: 29ms / 34 queries](img/view-pg-details_v14_3.png)
+   <!-- vale gitlab_base.Substitutions = YES -->
 
    The database query dialog is displayed:
 

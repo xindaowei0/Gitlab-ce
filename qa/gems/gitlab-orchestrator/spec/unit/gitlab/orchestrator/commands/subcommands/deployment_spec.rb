@@ -59,8 +59,7 @@ RSpec.describe Gitlab::Orchestrator::Commands::Subcommands::Deployment do
         admin_token: "ypCa3Dzb23o5nvsixwPA",
         host_http_port: 80,
         host_ssh_port: 22,
-        host_registry_port: 5000,
-        resource_preset: "default"
+        host_registry_port: 5000
       )
       expect(installation_instance).to have_received(:create)
     end
@@ -97,7 +96,6 @@ RSpec.describe Gitlab::Orchestrator::Commands::Subcommands::Deployment do
       extra_opt = "opt=val"
       args = [
         *ci_components.map { |c, v| "--set #{c}=#{v}" }.join(' '),
-        "--resource-preset", "default",
         "--set", extra_opt,
         "--chart-sha", chart_sha
       ]

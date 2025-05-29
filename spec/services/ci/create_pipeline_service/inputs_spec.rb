@@ -117,20 +117,25 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
           expect(my_job_deploy.options[:script]).to eq(['echo "Deploying to staging using blue-green strategy"'])
         end
 
-        it 'tracks the usage of inputs' do
-          expect { execute }.to trigger_internal_events('create_pipeline_with_inputs').with(
-            category: 'Gitlab::Ci::Pipeline::Chain::Metrics',
-            additional_properties: { value: 5, label: 'push', property: config_source },
-            project: project,
-            user: user
-          )
+        context 'when the FF ci_inputs_for_pipelines is disabled' do
+          before do
+            stub_feature_flags(ci_inputs_for_pipelines: false)
+          end
+
+          let(:expected_errors) do
+            [
+              '`deploy_strategy` input: required value has not been provided',
+              '`job_stage` input: required value has not been provided',
+              '`test_script` input: required value has not been provided'
+            ]
+          end
+
+          it_behaves_like 'returning errors'
         end
       end
     end
 
     context 'when the project CI config is in the current repository file' do
-      let(:config_source) { 'repository_source' }
-
       let(:project_files) do
         { '.gitlab-ci.yml' => complex_inputs_example_yaml }
       end
@@ -145,8 +150,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
     end
 
     context 'when the project CI config is in another project repository file' do
-      let(:config_source) { 'external_project_source' }
-
       let_it_be(:project_2) do
         create(:project, :custom_repo, files: { 'a_config_file.yml' => complex_inputs_example_yaml })
       end
@@ -161,8 +164,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
     end
 
     context 'when the project CI config is a remote file' do
-      let(:config_source) { 'remote_source' }
-
       let(:project_ci_config_path) { 'https://gitlab.example.com/something/.gitlab-ci.yml' }
 
       before do
@@ -174,8 +175,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
     end
 
     context 'when the CI config is passed as content' do
-      let(:config_source) { 'parameter_source' }
-
       let(:content) { complex_inputs_example_yaml }
 
       it_behaves_like 'testing invalid and valid cases'
@@ -199,6 +198,22 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
         end
 
         it_behaves_like 'returning errors'
+
+        context 'when the FF ci_inputs_for_pipelines is disabled' do
+          before do
+            stub_feature_flags(ci_inputs_for_pipelines: false)
+          end
+
+          it 'creates a pipeline' do
+            response = execute
+            pipeline = response.payload
+
+            expect(response).to be_success
+            expect(pipeline).to be_created_successfully
+
+            expect(pipeline.builds.map(&:name)).to contain_exactly('job')
+          end
+        end
       end
     end
   end

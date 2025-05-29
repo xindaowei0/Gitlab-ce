@@ -10,7 +10,6 @@ import {
 } from '~/vue_shared/components/pagination/constants';
 
 applyGitLabUIConfig({
-  firstDayOfWeek: gon.first_day_of_week,
   translations: {
     'CloseButton.title': __('Close'),
     'DuoChatContextItemPopover.DisabledReason': __('This item is disabled'),
@@ -18,18 +17,11 @@ applyGitLabUIConfig({
     'GlBanner.closeButtonTitle': __('Dismiss'),
     'GlBreadcrumb.showMoreLabel': __('Show more breadcrumbs'),
     'GlBroadcastMessage.closeButtonTitle': __('Dismiss'),
-    'GlChartLegend.average': __('Avg'),
-    'GlChartLegend.current': __('Current'),
-    'GlChartLegend.max': __('Max'),
-    'GlChartLegend.min': __('Min'),
-    'GlCollapsibleListbox.loadingAnnouncementText.loadingItems': __('Loading items'),
-    'GlCollapsibleListbox.loadingAnnouncementText.loadingMoreItems': __('Loading more items'),
-    'GlCollapsibleListbox.loadingAnnouncementText.searching': __('Searching'),
     'GlDatepicker.monthLabel': __('Month'),
     'GlDatepicker.yearLabel': __('Year'),
     'GlDuoChatContextItemMenu.emptyStateMessage': s__('DuoChat|No results found'),
-    'GlDuoChatContextItemMenu.loadingMessage': __('Loading…'),
-    'GlDuoChatContextItemMenu.searchInputPlaceholder': s__('DuoChat|Search %{categoryLabel}…'),
+    'GlDuoChatContextItemMenu.loadingMessage': __('Loading...'),
+    'GlDuoChatContextItemMenu.searchInputPlaceholder': s__('DuoChat|Search %{categoryLabel}...'),
     'GlDuoChatContextItemMenu.selectedContextItemsTitle': s__('DuoChat|Included references'),
     'GlDuoWorkflowPanel.collapseButtonTitle': s__('GitLabDuo|Collapse'),
     'GlDuoWorkflowPanel.expandButtonTitle': s__('GitLabDuo|Expand'),
@@ -65,7 +57,6 @@ applyGitLabUIConfig({
     'GlPagination.labelNextPage': LABEL_NEXT_PAGE,
     'GlPagination.labelPage': s__('Pagination|Go to page %{page}'),
     'GlPagination.labelPrevPage': LABEL_PREV_PAGE,
-    'GlPagination.nav': s__('Pagination|Pagination'),
     'GlPagination.nextText': NEXT,
     'GlPagination.prevText': PREV,
     'GlCollapsibleListbox.srOnlyResultsLabel': (count) => n__('%d result', '%d results', count),

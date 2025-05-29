@@ -56,6 +56,10 @@ export default {
   },
   data() {
     return {
+      expanded: false,
+      lines: [],
+      showLines: false,
+      loadingDiff: false,
       isLoadingDescriptionVersion: false,
       descriptionVersions: {},
     };
@@ -75,6 +79,9 @@ export default {
     },
     isTargetNote() {
       return this.targetNoteHash === this.noteAnchorId;
+    },
+    toggleIcon() {
+      return this.expanded ? 'chevron-up' : 'chevron-down';
     },
     actionTextHtml() {
       return $(this.note.bodyHtml).unwrap().html();
@@ -141,7 +148,6 @@ export default {
           :created-at="note.createdAt"
           :note-id="noteId"
           :is-system-note="true"
-          :is-imported="note.imported"
         >
           <span ref="gfm-content" v-safe-html="actionTextHtml" class="gl-break-anywhere"></span>
           <template v-if="canSeeDescriptionVersion" #extra-controls>

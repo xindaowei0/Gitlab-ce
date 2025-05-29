@@ -23,7 +23,7 @@ setup-test-env:
       function setup_test_env() {
         echo $CI_MERGE_REQUEST_APPROVED
         source scripts/gitlab_component_helpers.sh
-        download_and_extract_gitlab_workhorse_package || true
+        run_timed_command "download_and_extract_gitlab_workhorse_package" || true
         section_start "setup-test-env" "Setting up testing environment"; scripts/setup-test-env; section_end "setup-test-env";
         select_gitlab_workhorse_essentials
         section_start "gitaly-test-build" "Compiling Gitaly binaries"; scripts/gitaly-test-build; section_end "gitaly-test-build";  # Do not use 'bundle exec' here
@@ -44,7 +44,6 @@ setup-test-env:
       - ${TMP_TEST_FOLDER}/gitaly/praefect.config.toml
       - ${TMP_TEST_FOLDER}/gitaly/praefect-db.config.toml
       - ${TMP_TEST_FOLDER}/gitlab-elasticsearch-indexer/bin/gitlab-elasticsearch-indexer
-      - ${TMP_TEST_FOLDER}/gitlab-zoekt/bin/gitlab-zoekt
       - ${TMP_TEST_FOLDER}/gitlab-shell/
       - ${TMP_TEST_FOLDER}/gitlab-test-fork/
       - ${TMP_TEST_FOLDER}/gitlab-test-fork.bundle
@@ -111,7 +110,7 @@ update-ruby-gems-coverage-cache-push:
   extends:
     - .default-retry
     - .ruby-gems-coverage-cache
-  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}-rust-${RUST_VERSION}
   variables:
     BUNDLE_WITHOUT: ""  # This is to override the variable defined in .gitlab-ci.yml
     BUNDLE_ONLY: "coverage"
@@ -393,39 +392,17 @@ rspec ci-config-validation mr-pipelines:
     - !reference [.base-script, script]
     - rspec_section rspec_simple_job "--tag ci_config_validation -- spec/dot_gitlab_ci/ci_configuration_validation/merge_request_pipeline_spec.rb"
 
-gitlab:clickhouse-23:rollback:main:
+gitlab:clickhouse:rollback:main:
   extends:
     - .rspec-base
-    - .production
+    - .production  # Disable webmock from test environment
     - .use-pg16-clickhouse23
     - .rails:rules:clickhouse-changes
   script:
-    - !reference [.clickhouse-setup, script]
+    - cp config/click_house.yml.example config/click_house.yml
+    - 'sed -i "s|url:.*$|url: http://clickhouse:8123|g" config/click_house.yml'
     - 'sed -i "s|test:$|production:|g" config/click_house.yml'
-    - bundle exec rake gitlab:clickhouse:migrate &&
-      bundle exec rake gitlab:clickhouse:rollback:main VERSION=0
-
-gitlab:clickhouse-24:rollback:main:
-  extends:
-    - .rspec-base
-    - .production
-    - .use-pg16-clickhouse24
-    - .rails:rules:clickhouse-changes
-  script:
-    - !reference [.clickhouse-setup, script]
-    - 'sed -i "s|test:$|production:|g" config/click_house.yml'
-    - bundle exec rake gitlab:clickhouse:migrate &&
-      bundle exec rake gitlab:clickhouse:rollback:main VERSION=0
-
-gitlab:clickhouse-25:rollback:main:
-  extends:
-    - .rspec-base
-    - .production
-    - .use-pg16-clickhouse25
-    - .rails:rules:clickhouse-changes
-  script:
-    - !reference [.clickhouse-setup, script]
-    - 'sed -i "s|test:$|production:|g" config/click_house.yml'
+    - !reference [.base-script, script]
     - bundle exec rake gitlab:clickhouse:migrate &&
       bundle exec rake gitlab:clickhouse:rollback:main VERSION=0
 
@@ -455,7 +432,7 @@ gitlab:setup:
   stage: post-test
   variables:
     GIT_STRATEGY: none
-  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}alpine:3.17
+  image: alpine:3.17
   script:
     - ls -R
 
@@ -594,7 +571,7 @@ rspec:coverage:
     - job: rspec:artifact-collector ee remainder
       optional: true
   script:
-    - run_with_custom_exit_code bundle exec scripts/merge-simplecov
+    - run_with_custom_exit_code run_timed_command "bundle exec scripts/merge-simplecov"
   coverage: '/LOC \((\d+\.\d+%)\) covered.$/'
   artifacts:
     name: coverage
@@ -630,7 +607,7 @@ rspec:undercoverage:
     - git diff ${UNDERCOVERAGE_COMPARE} --stat
     - echo "Undercoverage comparing with ${UNDERCOVERAGE_COMPARE}."
     - if [ -f scripts/undercoverage ]; then
-        bundle exec scripts/undercoverage ${UNDERCOVERAGE_COMPARE};
+        run_timed_command "bundle exec scripts/undercoverage ${UNDERCOVERAGE_COMPARE}";
       fi;
 
 rspec:feature-flags:
@@ -640,13 +617,15 @@ rspec:feature-flags:
   needs:
     - job: "feature-flags-usage"
     - job: "haml-lint"
+    - job: "haml-lint ee"
+      optional: true
   before_script:
     - source scripts/utils.sh
   script:
     - if [ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]; then
-        scripts/feature_flags/used-feature-flags || (scripts/slack master-broken "☠️ \`${CI_JOB_NAME}\` failed! ☠️ See ${CI_JOB_URL}" ci_failing "GitLab Bot" && exit 1);
+        run_timed_command "scripts/feature_flags/used-feature-flags" || (scripts/slack master-broken "☠️ \`${CI_JOB_NAME}\` failed! ☠️ See ${CI_JOB_URL}" ci_failing "GitLab Bot" && exit 1);
       else
-        scripts/feature_flags/used-feature-flags;
+        run_timed_command "scripts/feature_flags/used-feature-flags";
       fi
 
 rspec:flaky-tests-report:
@@ -672,17 +651,6 @@ rspec:merge-auto-explain-logs:
   needs: !reference ["rspec:coverage", "needs"]
   script:
     - scripts/merge-auto-explain-logs
-    - |
-      if [[ -f "$RSPEC_AUTO_EXPLAIN_LOG_PATH" ]] && [[ "$CI_PROJECT_PATH" == "gitlab-org/gitlab" ]]; then
-        if [[ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]]; then
-          # For the default branch (e.g., master), extract and upload fingerprints
-          source scripts/gitlab_component_helpers.sh
-          extract_and_upload_fingerprints
-        else
-          # For MRs, compare against master fingerprints and generate a report
-          scripts/merge_request_query_differ.rb "$RSPEC_AUTO_EXPLAIN_LOG_PATH"
-        fi
-      fi
   artifacts:
     name: auto-explain-logs
     expire_in: 31d
@@ -927,6 +895,21 @@ rspec-ee integration pg16 single-db-sec-connection:
     - .rspec-ee-integration-parallel
     - .rails:rules:single-db-sec-connection-ee
 
+.custom-models-variables:
+  variables:
+    AIGW_CUSTOM_MODELS__ENABLED: true
+    AI_GATEWAY_URL: http://ai-gateway:5052
+    LITELLM_PROXY_URL: http://litellm-proxy:4000
+
+rspec-ee system custom-models pg16:
+  extends:
+    - .rspec-ee-base-pg16
+    - .rails:rules:ee-only-system
+    - .custom-models-variables
+  script:
+    - !reference [.base-script, script]
+    - rspec_parallelized_job "--tag requires_custom_models_setup"
+
 rspec-ee system pg16:
   extends:
     - .rspec-ee-base-pg16
@@ -960,31 +943,6 @@ rspec-ee system pg16 single-db-sec-connection:
     - .single-db-sec-connection-rspec
     - .rspec-ee-system-parallel
     - .rails:rules:single-db-sec-connection-ee
-
-# Integration tests with Elasticsearch and PG production versions
-# These run on merge requests which meet certain conditions and the nightly pipeline
-rspec-ee unit pg16 es8:
-  extends:
-    - .rspec-ee-base-pg16-es8
-    - .rspec-ee-unit-parallel
-  rules:
-    - !reference [".rails:rules:run-search-tests", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
-rspec-ee integration pg16 es8:
-  extends:
-    - .rspec-ee-base-pg16-es8
-    - .rspec-ee-integration-parallel
-  rules:
-    - !reference [".rails:rules:run-search-tests", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
-
-rspec-ee system pg16 es8:
-  extends:
-    - .rspec-ee-base-pg16-es8
-    - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:run-search-tests", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
 
 # EE: default refs (MRs, default branch, schedules) jobs #
 ##################################################
@@ -1083,7 +1041,7 @@ rspec unit pg17:
 
 rspec integration pg17:
   extends:
-    - .rspec-base-pg17
+    - .rspec-base-pg16
     - .rails:rules:default-branch-schedule-nightly--code-backstage
     - .rspec-integration-parallel
 
@@ -1165,8 +1123,8 @@ rspec-ee system pg15:
     - .rspec-ee-system-parallel
 
 # PG16
-# Integration tests with supported Elasticsearch and OpenSearch versions
-# and the actual PG production version (PG16)
+# Integration tests with Elastic Search and the actual PG production version (PG16)
+# https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/534
 rspec-ee unit pg16 opensearch1:
   extends:
     - .rspec-ee-base-pg16-opensearch1
@@ -1203,7 +1161,23 @@ rspec-ee system pg16 opensearch2:
     - .rspec-ee-system-parallel
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
-# Production version tests for ES and PG in nightly pipeline are defined in the previous section
+rspec-ee unit pg16 es8:
+  extends:
+    - .rspec-ee-base-pg16-es8
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-unit-parallel
+
+rspec-ee integration pg16 es8:
+  extends:
+    - .rspec-ee-base-pg16-es8
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-integration-parallel
+
+rspec-ee system pg16 es8:
+  extends:
+    - .rspec-ee-base-pg16-es8
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-system-parallel
 
 # PG17
 # Note: PG17 brought us close to the limit of nightly jobs, with 1946 out of 2000.
@@ -1243,35 +1217,6 @@ rspec-ee system pg17:
 #####################################
 
 ##################################################
-# EE: default branch weekly scheduled jobs #
-# Integration tests with latest OpenSearch versions
-# and the actual PG production version (PG16)
-
-rspec-ee unit pg16 opensearch-latest:
-  extends:
-    - .rspec-base-pg16
-    - .rspec-ee-base-pg16-opensearch-latest
-    - .rspec-ee-unit-parallel
-    - .rails:rules:default-branch-schedule-weekly--code-backstage-ee-only
-
-rspec-ee integration pg16 opensearch-latest:
-  extends:
-    - .rspec-base-pg16
-    - .rspec-ee-base-pg16-opensearch-latest
-    - .rspec-ee-integration-parallel
-    - .rails:rules:default-branch-schedule-weekly--code-backstage-ee-only
-
-rspec-ee system pg16 opensearch-latest:
-  extends:
-    - .rspec-base-pg16
-    - .rspec-ee-base-pg16-opensearch-latest
-    - .rspec-ee-system-parallel
-    - .rails:rules:default-branch-schedule-weekly--code-backstage-ee-only
-
-# EE: default branch weekly scheduled jobs #
-##################################################
-
-##################################################
 # EE: Canonical MR pipelines
 .rspec-fail-fast:
   extends:
@@ -1279,7 +1224,7 @@ rspec-ee system pg16 opensearch-latest:
   stage: test
   script:
     - !reference [.base-script, script]
-    - rspec_section rspec_fail_fast "${MATCHING_TESTS_PATH}" "--fail-fast=${RSPEC_FAIL_FAST_THRESHOLD} --tag ~quarantine --tag ~zoekt --tag ~click_house"
+    - rspec_section rspec_fail_fast "${MATCHING_TESTS_PATH}" "--fail-fast=${RSPEC_FAIL_FAST_THRESHOLD} --tag ~quarantine --tag ~zoekt --tag ~click_house --tag ~real_ai_request"
 
 rspec fail-fast:
   extends:

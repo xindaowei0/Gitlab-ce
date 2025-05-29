@@ -60,8 +60,7 @@ module Gitlab
             :start_and_due_date,
             :time_tracking,
             :vulnerabilities,
-            [:weight, { editable: true, rollup: false }],
-            :status
+            [:weight, { editable: true, rollup: false }]
           ],
           incident: [
             :assignees,
@@ -212,7 +211,7 @@ module Gitlab
           base_types = ::WorkItems::Type::BASE_TYPES.map do |type, attributes|
             attributes
               .slice(:name, :icon_name, :id)
-              .merge(created_at: current_time, updated_at: current_time, base_type: type)
+              .merge(created_at: current_time, updated_at: current_time, base_type: type, correct_id: attributes[:id])
           end
 
           ::WorkItems::Type.upsert_all(

@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Build
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Packages and images from the Linux package
 ---
@@ -32,7 +32,7 @@ application is more complex and has multiple components. If these components are
 not present or are incorrectly configured, GitLab does not work or it works
 unpredictably.
 
-The GitLab Architecture Overview in the GitLab development documentation shows some of these components and how they
+The [GitLab Architecture Overview](../../development/architecture.md) shows some of these components and how they
 interact. Each of these components needs to be configured and kept up to date.
 
 Most of the components also have external dependencies. For example, the Rails
@@ -43,7 +43,7 @@ System in order for them to function correctly.
 Furthermore, GitLab has a monthly release cycle requiring frequent maintenance
 to stay up to date.
 
-All the things listed previously present a challenge for the user maintaining the GitLab
+All the things listed above present a challenge for the user maintaining the GitLab
 installation.
 
 ## External Software Dependencies
@@ -88,7 +88,7 @@ Multiple packages require correct configuration in multiple locations.
 Keeping configuration in sync can be error prone.
 
 If you have the skill set to maintain all current dependencies and enough time
-to handle any future dependencies that might get introduced, the previous
+to handle any future dependencies that might get introduced, the above listed
 reasons might not be good enough for you to not use a package from the Linux package.
 
 There are two things to keep in mind before going down this route:
@@ -112,7 +112,7 @@ Considering that container spawned from this image contains multiple processes,
 these types of containers are also referred to as 'fat containers'.
 
 There are reasons for and against an image like this, but they are similar to
-what was noted previously:
+what was noted above:
 
 1. Very simple to get started.
 1. Upgrading to the latest version is extremely simple.

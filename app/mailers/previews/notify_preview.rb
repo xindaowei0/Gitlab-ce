@@ -17,27 +17,6 @@ class NotifyPreview < ActionMailer::Preview
     end
   end
 
-  def note_wiki_page_email_for_individual_note
-    note_email(:note_wiki_page_email) do
-      note = <<-MD.strip_heredoc
-        This is an individual note on a merge request :smiley:
-
-        In this notification email, we expect to see:
-
-        - The note contents (that's what you're looking at)
-        - A link to view this note on GitLab
-        - An explanation for why the user is receiving this notification
-      MD
-
-      create_note(
-        noteable_type: 'WikiPage::Meta',
-        noteable_id: wiki_page_meta.id,
-        note: note,
-        project: wiki_page_meta.project
-      )
-    end
-  end
-
   def new_user_email
     Notify.new_user_email(user.id).message
   end
@@ -166,10 +145,6 @@ class NotifyPreview < ActionMailer::Preview
     cleanup do
       Notify.new_ssh_key_email(key.id).message
     end
-  end
-
-  def new_gpg_key_email
-    Notify.new_gpg_key_email(gpg_key.id).message
   end
 
   def closed_merge_request_email
@@ -452,37 +427,12 @@ class NotifyPreview < ActionMailer::Preview
     Notify.import_source_user_rejected(source_user.id)
   end
 
-  def import_source_user_complete
-    source_user = Import::SourceUser.last
-
-    Notify.import_source_user_complete(source_user.id)
-  end
-
   def repository_rewrite_history_success_email
     Notify.repository_rewrite_history_success_email(project, user)
   end
 
   def repository_rewrite_history_failure_email
     Notify.repository_rewrite_history_failure_email(project, user, 'Error message')
-  end
-
-  def project_scheduled_for_deletion
-    cleanup do
-      project.update!(marked_for_deletion_at: Time.current)
-
-      ::Notify.project_scheduled_for_deletion(user.id, project.id).message
-    end
-  end
-
-  def group_scheduled_for_deletion
-    cleanup do
-      group.create_deletion_schedule!(
-        marked_for_deletion_on: Time.current,
-        deleting_user: user
-      )
-
-      ::Notify.group_scheduled_for_deletion(user.id, group.id).message
-    end
   end
 
   private
@@ -548,10 +498,6 @@ class NotifyPreview < ActionMailer::Preview
     @merge_request ||= project.merge_requests.first
   end
 
-  def wiki_page_meta
-    @wiki_page_meta ||= WikiPage::Meta.last
-  end
-
   def milestone
     @milestone ||= issue.milestone
   end
@@ -582,14 +528,6 @@ class NotifyPreview < ActionMailer::Preview
 
   def find_or_create_key
     Key.last || Keys::CreateService.new(user).execute
-  end
-
-  def gpg_key
-    @gpg_key ||= find_or_create_gpg_key
-  end
-
-  def find_or_create_gpg_key
-    GpgKey.last || GpgKeys::CreateService.new(user, key: GpgHelpers::User1.public_key).execute
   end
 
   def create_note(params)

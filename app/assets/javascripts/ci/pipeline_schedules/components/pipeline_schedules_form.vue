@@ -14,7 +14,7 @@ import { REF_TYPE_BRANCHES, REF_TYPE_TAGS } from '~/ref/constants';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import TimezoneDropdown from '~/vue_shared/components/timezone_dropdown/timezone_dropdown.vue';
 import IntervalPatternInput from '~/pages/projects/pipeline_schedules/shared/components/interval_pattern_input.vue';
-import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
+import PipelineVariablesPermissionsMixin from '~/ci/mixins/pipeline_variables_permissions_mixin';
 import createPipelineScheduleMutation from '../graphql/mutations/create_pipeline_schedule.mutation.graphql';
 import updatePipelineScheduleMutation from '../graphql/mutations/update_pipeline_schedule.mutation.graphql';
 import getPipelineSchedulesQuery from '../graphql/queries/get_pipeline_schedules.query.graphql';
@@ -30,12 +30,12 @@ export default {
     GlFormGroup,
     GlFormInput,
     GlLoadingIcon,
-    IntervalPatternInput,
-    PipelineInputsForm,
-    PipelineVariablesFormGroup,
     RefSelector,
     TimezoneDropdown,
+    IntervalPatternInput,
+    PipelineVariablesFormGroup,
   },
+  mixins: [PipelineVariablesPermissionsMixin],
   inject: [
     'projectPath',
     'projectId',
@@ -43,6 +43,7 @@ export default {
     'dailyLimit',
     'settingsLink',
     'schedulesPath',
+    'userRole',
   ],
   props: {
     timezoneData: {
@@ -55,10 +56,6 @@ export default {
       default: '',
     },
     editing: {
-      type: Boolean,
-      required: true,
-    },
-    canSetPipelineVariables: {
       type: Boolean,
       required: true,
     },
@@ -89,7 +86,6 @@ export default {
           this.description = schedule.description;
           this.cron = schedule.cron;
           this.cronTimezone = schedule.cronTimezone;
-          this.savedInputs = schedule.inputs?.nodes || [];
           this.scheduleRef = schedule.ref || this.defaultBranch;
           this.variables = variables.map((variable) => {
             return {
@@ -113,16 +109,14 @@ export default {
   },
   data() {
     return {
-      activated: true,
       cron: '',
-      cronTimezone: '',
       description: '',
-      pipelineInputs: [],
-      savedInputs: [],
-      schedule: {},
       scheduleRef: this.defaultBranch,
-      updatedVariables: [],
+      activated: true,
+      cronTimezone: '',
       variables: [],
+      schedule: {},
+      updatedVariables: [],
     };
   },
   i18n: {
@@ -209,7 +203,6 @@ export default {
               variables: this.preparedVariablesCreate,
               active: this.activated,
               projectPath: this.projectPath,
-              inputs: this.pipelineInputs,
             },
           },
         });
@@ -240,7 +233,6 @@ export default {
               ref: this.scheduleRef,
               variables: this.preparedVariablesUpdate,
               active: this.activated,
-              inputs: this.pipelineInputs,
             },
           },
         });
@@ -274,7 +266,7 @@ export default {
 <template>
   <div class="col-lg-8 gl-pl-0">
     <gl-loading-icon v-if="loading && editing" size="lg" />
-    <gl-form v-else @submit.prevent="scheduleHandler">
+    <gl-form v-else>
       <!--Description-->
       <gl-form-group :label="$options.i18n.description" label-for="schedule-description">
         <gl-form-input
@@ -293,7 +285,6 @@ export default {
           :value="cronTimezone"
           :timezone-data="timezoneData"
           name="schedule-timezone"
-          required
           @input="setTimezone"
         />
       </gl-form-group>
@@ -320,16 +311,9 @@ export default {
           class="gl-w-full"
         />
       </gl-form-group>
-      <!--Pipeline inputs-->
-      <pipeline-inputs-form
-        :saved-inputs="savedInputs"
-        :query-ref="scheduleRef"
-        class="gl-mb-6"
-        @update-inputs="pipelineInputs = $event"
-      />
       <!--Variable List-->
       <pipeline-variables-form-group
-        v-if="canSetPipelineVariables"
+        v-if="canViewPipelineVariables"
         :initial-variables="variables"
         :editing="editing"
         @update-variables="updatedVariables = $event"
@@ -341,10 +325,10 @@ export default {
       </gl-form-checkbox>
       <div class="gl-flex gl-flex-wrap gl-gap-3">
         <gl-button
-          type="submit"
           variant="confirm"
           data-testid="schedule-submit-button"
           class="gl-w-full sm:gl-w-auto"
+          @click="scheduleHandler"
         >
           {{ buttonText }}
         </gl-button>

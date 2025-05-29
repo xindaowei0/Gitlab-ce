@@ -125,7 +125,7 @@ module.exports = nextConfig
 An example `.gitlab-ci.yml` can be as minimal as:
 
 ```yaml
-create-pages:
+deploy-pages:
   before_script:
     - npm install
   script:

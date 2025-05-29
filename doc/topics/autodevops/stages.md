@@ -161,7 +161,7 @@ The supported buildpacks are:
 - buildpack-nginx
 ```
 
-If your application needs a buildpack that is not in the previous list, you
+If your application needs a buildpack that is not in the above list, you
 might want to use a [custom buildpack](customize.md#custom-buildpacks).
 
 ## Auto Code Quality
@@ -190,7 +190,7 @@ out. The merge request widget also displays any
 
 Static Application Security Testing (SAST) runs static
 analysis on the current code, and checks for potential security issues. The
-Auto SAST stage requires [GitLab Runner](https://docs.gitlab.com/runner/) 11.5 or later.
+Auto SAST stage requires [GitLab Runner](https://docs.gitlab.com/runner/) 11.5 or above.
 
 After creating the report, it's uploaded as an artifact which you can later
 download and check out. The merge request widget also displays any security
@@ -243,7 +243,7 @@ For more information, see
 
 ## Auto Review Apps
 
-This is an optional step because many projects don't have a Kubernetes cluster
+This is an optional step, since many projects don't have a Kubernetes cluster
 available. If the [requirements](requirements.md) are not met, the job is
 silently skipped.
 
@@ -574,4 +574,4 @@ for updates.
 
 This stage is enabled by default. You can disable it by adding the
 `CODE_INTELLIGENCE_DISABLED` CI/CD variable. Read more about
-[disabling Auto DevOps jobs](cicd_variables.md#job-skipping-variables).
+[disabling Auto DevOps jobs](../autodevops/cicd_variables.md#job-skipping-variables).

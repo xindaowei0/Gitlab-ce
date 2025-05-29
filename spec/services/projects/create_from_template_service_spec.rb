@@ -7,10 +7,10 @@ RSpec.describe Projects::CreateFromTemplateService, feature_category: :groups_an
   let(:template_name) { 'rails' }
   let(:project_params) do
     {
-      path: user.to_param,
-      template_name: template_name,
-      description: 'project description',
-      visibility_level: Gitlab::VisibilityLevel::PUBLIC
+        path: user.to_param,
+        template_name: template_name,
+        description: 'project description',
+        visibility_level: Gitlab::VisibilityLevel::PUBLIC
     }
   end
 
@@ -58,22 +58,20 @@ RSpec.describe Projects::CreateFromTemplateService, feature_category: :groups_an
   end
 
   context 'the result project' do
-    let(:project) { subject.execute }
-
     before do
       perform_enqueued_jobs do
-        project
+        @project = subject.execute
       end
 
-      project.reload
+      @project.reload
     end
 
     it 'overrides template description' do
-      expect(project.description).to match('project description')
+      expect(@project.description).to match('project description')
     end
 
     it 'overrides template visibility_level' do
-      expect(project.visibility_level).to eq(Gitlab::VisibilityLevel::PUBLIC)
+      expect(@project.visibility_level).to eq(Gitlab::VisibilityLevel::PUBLIC)
     end
   end
 end

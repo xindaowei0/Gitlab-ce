@@ -77,7 +77,7 @@ RSpec.describe Gitlab::Database::Reindexing::IndexSelection, feature_category: :
     end
   end
 
-  context 'with restricted tables for saas', :saas do
+  context 'with restricted tables' do
     let!(:ci_builds) do
       create(
         :postgres_index_bloat_estimate,
@@ -100,25 +100,6 @@ RSpec.describe Gitlab::Database::Reindexing::IndexSelection, feature_category: :
 
     context 'when executed on Mondays', time_travel_to: '2022-12-19T09:44:07Z' do
       it { expect(subject).not_to include(ci_builds.index) }
-    end
-  end
-
-  context 'with partitioned parent table' do
-    before do
-      swapout_view_for_table(:postgres_partitioned_tables, connection: connection)
-      create(:postgres_partitioned_table, name: '_test_partitioned_parent')
-    end
-
-    let!(:parent_index) do
-      create(
-        :postgres_index_bloat_estimate,
-        index: create(:postgres_index, tablename: '_test_partitioned_parent', ondisk_size_bytes: 100.gigabytes),
-        bloat_size_bytes: 40.gigabytes
-      )
-    end
-
-    it 'excludes indexes from parent partitioned tables' do
-      expect(subject).not_to include(parent_index)
     end
   end
 end
