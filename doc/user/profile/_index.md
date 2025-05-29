@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: User account
-description: Profile settings, preferences, authentication, and notifications.
 ---
 
 {{< details >}}
@@ -85,7 +84,8 @@ Prerequisites:
 
 - Your namespace must not:
   - Contain a project with [Container Registry](../packages/container_registry/_index.md) tags.
-  - Have a project that hosts [GitLab Pages](../project/pages/_index.md).
+  - Have a project that hosts [GitLab Pages](../project/pages/_index.md). For more information,
+    see [changing your username in the GitLab Team Handbook](https://handbook.gitlab.com/handbook/tools-and-tips/#change-your-username-at-gitlabcom).
 - Your username:
   - Must be between 2 and 255 characters in length.
   - Must only include non-accented letters, digits, `_`, `-`, and `.`.
@@ -254,7 +254,6 @@ To add links to other accounts:
    - Mastodon handle. In GitLab 17.4 and later, you can use your [GitLab profile](#access-your-user-profile) to verify your Mastodon account.
    - Skype username.
    - X (formerly Twitter) @username.
-   - [ORCID](https://orcid.org/).
 
    Your user ID or username must be 500 characters or less.
 1. Select **Update profile settings**.

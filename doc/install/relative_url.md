@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Install GitLab under a relative URL
 ---
@@ -122,7 +122,7 @@ Make sure to follow all steps below:
 
    {{< alert type="note" >}}
 
-   If you are using a custom init script, make sure to edit the previous
+   If you are using a custom init script, make sure to edit the above
    GitLab Workhorse setting as needed.
 
    {{< /alert >}}
@@ -135,5 +135,5 @@ To disable the relative URL:
 
 1. Remove `/home/git/gitlab/config/initializers/relative_url.rb`
 
-1. Follow the previous steps starting from 2. and set up the
+1. Follow the same as above starting from 2. and set up the
    GitLab URL to one that doesn't contain a relative path.

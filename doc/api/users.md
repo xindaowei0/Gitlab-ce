@@ -210,7 +210,6 @@ Example response:
     "linkedin": "",
     "twitter": "",
     "discord": "",
-    "github": "",
     "website_url": "",
     "organization": "",
     "job_title": "",
@@ -255,7 +254,6 @@ Example response:
     "linkedin": "",
     "twitter": "",
     "discord": "",
-    "github": "",
     "website_url": "",
     "organization": "",
     "job_title": "",
@@ -410,7 +408,6 @@ Example response:
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "Operations Specialist",
@@ -472,7 +469,6 @@ Example response:
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "Operations Specialist",
@@ -611,7 +607,6 @@ Example response:
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "",
@@ -691,7 +686,6 @@ Supported attributes:
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "",
@@ -810,7 +804,6 @@ Supported attributes:
 | `theme_id`                           | No       | GitLab theme for the user (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-color-theme) for more information) |
 | `twitter`                            | No       | X (formerly Twitter) account |
 | `discord`                            | No       | Discord account |
-| `github`                             | No       | GitHub username |
 | `username`                           | Yes      | Username    |
 | `view_diffs_file_by_file`            | No       | Flag indicating the user sees only one file diff per page |
 | `website_url`                        | No       | Website URL |
@@ -877,7 +870,6 @@ Supported attributes:
 | `theme_id`                           | No       | GitLab theme for the user (for more information, see the [user preference documentation](../user/profile/preferences.md#change-the-color-theme) for more information) |
 | `twitter`                            | No       | X (formerly Twitter) account |
 | `discord`                            | No       | Discord account |
-| `github`                             | No       | GitHub username |
 | `username`                           | No       | Username    |
 | `view_diffs_file_by_file`            | No       | Flag indicating the user sees only one file diff per page |
 | `website_url`                        | No       | Website URL |
@@ -934,8 +926,7 @@ GET /user/status
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/status"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/status"
 ```
 
 Example response:
@@ -967,7 +958,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --url "https://gitlab.example.com/users/<username>/status"
+curl "https://gitlab.example.com/users/<username>/status"
 ```
 
 Example response:
@@ -1012,12 +1003,8 @@ Difference between `PUT` and `PATCH`:
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data "clear_status_after=1_day" \
-  --data "emoji=coffee" \
-  --data "message=I crave coffee" --data "availability=busy" \
-  --url "https://gitlab.example.com/api/v4/user/status"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --data "clear_status_after=1_day" --data "emoji=coffee" \
+     --data "message=I crave coffee" --data "availability=busy" "https://gitlab.example.com/api/v4/user/status"
 ```
 
 Example response:
@@ -1118,10 +1105,9 @@ preceded by `@`. For example:
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "avatar=@avatar.png" \
-  --url "https://gitlab.example.com/api/v4/user/avatar"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "avatar=@avatar.png" \
+     --url "https://gitlab.example.com/api/v4/user/avatar"
 ```
 
 Example response:
@@ -1162,8 +1148,7 @@ GET /user_counts
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user_counts"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user_counts"
 ```
 
 Example response:
@@ -1249,8 +1234,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/activities"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/activities"
 ```
 
 Example response:
@@ -1310,8 +1294,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/:user_id/memberships"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/:user_id/memberships"
 ```
 
 Example response:
@@ -1377,8 +1360,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/1/disable_two_factor"
+curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/1/disable_two_factor"
 ```
 
 Returns:
@@ -1431,10 +1413,8 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data "runner_type=instance_type" \
-  --url "https://gitlab.example.com/api/v4/user/runners"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" --data "runner_type=instance_type" \
+     "https://gitlab.example.com/api/v4/user/runners"
 ```
 
 Example response:
@@ -1547,8 +1527,7 @@ GET /user/support_pin
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/support_pin"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/support_pin"
 ```
 
 Example response:
@@ -1590,8 +1569,7 @@ GET /users/:id/support_pin
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/1234/support_pin"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/1234/support_pin"
 ```
 
 Example response:

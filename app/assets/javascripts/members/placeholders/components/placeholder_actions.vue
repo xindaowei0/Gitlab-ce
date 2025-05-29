@@ -1,7 +1,7 @@
 <script>
 import produce from 'immer';
 import { debounce, isEmpty, isNull } from 'lodash';
-import { GlAvatarLabeled, GlButton, GlCollapsibleListbox, GlModal, GlSprintf } from '@gitlab/ui';
+import { GlAvatarLabeled, GlButton, GlCollapsibleListbox, GlAlert } from '@gitlab/ui';
 import {
   getFirstPropertyValue,
   normalizeHeaders,
@@ -36,8 +36,7 @@ export default {
     GlAvatarLabeled,
     GlButton,
     GlCollapsibleListbox,
-    GlModal,
-    GlSprintf,
+    GlAlert,
   },
   inject: {
     group: {
@@ -47,9 +46,6 @@ export default {
       default: false,
     },
     allowInactivePlaceholderReassignment: {
-      default: false,
-    },
-    allowBypassPlaceholderConfirmation: {
       default: false,
     },
   },
@@ -357,171 +353,139 @@ export default {
           this.isCancelLoading = false;
         });
     },
-    confirmUser() {
-      const hasSelectedUserToReassign = Boolean(this.selectedUserToReassign.id);
-      this.isConfirmLoading = true;
-      this.$apollo
-        .mutate({
-          mutation: hasSelectedUserToReassign
-            ? importSourceUserReassignMutation
-            : importSourceUserKeepAsPlaceholderMutation,
-          variables: {
-            id: this.sourceUser.id,
-            ...(hasSelectedUserToReassign ? { userId: this.selectedUserToReassign.id } : {}),
-          },
-          refetchQueries: [hasSelectedUserToReassign ? {} : importSourceUsersQuery],
-        })
-        .then(({ data }) => {
-          const { errors } = getFirstPropertyValue(data);
-          if (errors?.length) {
-            createAlert({ message: errors.join() });
-          } else if (!hasSelectedUserToReassign) {
-            this.$emit('confirm');
-          }
-        })
-        .catch(() => {
-          createAlert({
-            message: s__('UserMapping|Placeholder user could not be reassigned.'),
-          });
-        })
-        .finally(() => {
-          this.isConfirmLoading = false;
-        });
-    },
     onConfirm() {
       this.isValidated = true;
-
-      if (this.userSelectInvalid) {
-        return;
+      if (!this.userSelectInvalid) {
+        const hasSelectedUserToReassign = Boolean(this.selectedUserToReassign.id);
+        this.isConfirmLoading = true;
+        this.$apollo
+          .mutate({
+            mutation: hasSelectedUserToReassign
+              ? importSourceUserReassignMutation
+              : importSourceUserKeepAsPlaceholderMutation,
+            variables: {
+              id: this.sourceUser.id,
+              ...(hasSelectedUserToReassign ? { userId: this.selectedUserToReassign.id } : {}),
+            },
+            refetchQueries: [hasSelectedUserToReassign ? {} : importSourceUsersQuery],
+          })
+          .then(({ data }) => {
+            const { errors } = getFirstPropertyValue(data);
+            if (errors?.length) {
+              createAlert({ message: errors.join() });
+            } else if (!hasSelectedUserToReassign) {
+              this.$emit('confirm');
+            }
+          })
+          .catch(() => {
+            createAlert({
+              message: s__('UserMapping|Placeholder user could not be reassigned.'),
+            });
+          })
+          .finally(() => {
+            this.isConfirmLoading = false;
+          });
       }
-
-      if (
-        this.allowBypassPlaceholderConfirmation &&
-        !this.dontReassignSelected &&
-        this.$refs.confirmModal
-      ) {
-        this.$refs.confirmModal.show();
-      } else {
-        this.confirmUser();
-      }
-    },
-  },
-
-  confirmModal: {
-    actionPrimary: {
-      text: s__('UserMapping|Confirm reassignment'),
-    },
-    actionSecondary: {
-      text: __('Cancel'),
     },
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-items-start gl-gap-3">
-    <div class="gl-w-28">
-      <gl-collapsible-listbox
-        ref="userSelect"
-        block
-        is-check-centered
-        toggle-class="!gl-w-28"
-        :class="{ 'is-invalid': userSelectInvalid || sourceUser.reassignmentError }"
-        :header-text="s__('UserMapping|Reassign to')"
-        :toggle-text="toggleText"
-        :disabled="statusIsAwaitingApproval || statusIsReassigning"
-        :loading="isLoadingInitial"
-        :items="userItems"
-        :selected="selectedUserValue"
-        searchable
-        :searching="isLoading"
-        infinite-scroll
-        :infinite-scroll-loading="isLoadingMore"
-        @shown="loadInitialEnterpriseUsers"
-        @search="debouncedSetSearch"
-        @select="onSelect"
-        @bottom-reached="loadMoreUsers"
-      >
-        <template #list-item="{ item }">
-          <gl-avatar-labeled
-            shape="circle"
-            :size="32"
-            :src="item.avatarUrl"
-            :label="item.text"
-            :sub-label="`@${item.username}`"
-          />
-        </template>
+  <div>
+    <gl-alert
+      v-if="restrictReassignmentToEnterprise"
+      variant="info"
+      class="gl-mb-5"
+      :dismissible="false"
+    >
+      {{
+        s__(
+          'GroupImport|User contribution mapping is restricted to enterprise users of the root namespace.',
+        )
+      }}
+    </gl-alert>
+    <div class="gl-flex gl-items-start gl-gap-3">
+      <div class="gl-w-28">
+        <gl-collapsible-listbox
+          ref="userSelect"
+          block
+          is-check-centered
+          toggle-class="!gl-w-28"
+          :class="{ 'is-invalid': userSelectInvalid || sourceUser.reassignmentError }"
+          :header-text="s__('UserMapping|Reassign to')"
+          :toggle-text="toggleText"
+          :disabled="statusIsAwaitingApproval || statusIsReassigning"
+          :loading="isLoadingInitial"
+          :items="userItems"
+          :selected="selectedUserValue"
+          searchable
+          :searching="isLoading"
+          infinite-scroll
+          :infinite-scroll-loading="isLoadingMore"
+          @shown="loadInitialEnterpriseUsers"
+          @search="debouncedSetSearch"
+          @select="onSelect"
+          @bottom-reached="loadMoreUsers"
+        >
+          <template #list-item="{ item }">
+            <gl-avatar-labeled
+              shape="circle"
+              :size="32"
+              :src="item.avatarUrl"
+              :label="item.text"
+              :sub-label="`@${item.username}`"
+            />
+          </template>
 
-        <template #footer>
-          <div
-            class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
-          >
-            <gl-button
-              category="tertiary"
-              class="gl-mt-2 !gl-justify-start"
-              data-testid="dont-reassign-button"
-              @click="onSelect('')"
+          <template #footer>
+            <div
+              class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
             >
-              {{ s__('UserMapping|Do not reassign') }}
-            </gl-button>
-          </div>
-        </template>
-      </gl-collapsible-listbox>
+              <gl-button
+                category="tertiary"
+                class="gl-mt-2 !gl-justify-start"
+                data-testid="dont-reassign-button"
+                @click="onSelect('')"
+              >
+                {{ s__('UserMapping|Do not reassign') }}
+              </gl-button>
+            </div>
+          </template>
+        </gl-collapsible-listbox>
 
-      <span v-if="userSelectInvalid" class="invalid-feedback">
-        {{ __('This field is required.') }}
-      </span>
-      <span v-if="sourceUser.reassignmentError" class="invalid-feedback">
-        {{ sourceUser.reassignmentError }}
-      </span>
-    </div>
+        <span v-if="userSelectInvalid" class="invalid-feedback">
+          {{ __('This field is required.') }}
+        </span>
+        <span v-if="sourceUser.reassignmentError" class="invalid-feedback">
+          {{ sourceUser.reassignmentError }}
+        </span>
+      </div>
 
-    <template v-if="statusIsAwaitingApproval || statusIsReassigning">
+      <template v-if="statusIsAwaitingApproval || statusIsReassigning">
+        <gl-button
+          :disabled="statusIsReassigning"
+          :loading="isNotifyLoading"
+          data-testid="notify-button"
+          @click="onNotify"
+          >{{ s__('UserMapping|Notify again') }}</gl-button
+        >
+        <gl-button
+          :disabled="statusIsReassigning"
+          :loading="isCancelLoading"
+          data-testid="cancel-button"
+          @click="onCancel"
+          >{{ __('Cancel') }}</gl-button
+        >
+      </template>
       <gl-button
-        :disabled="statusIsReassigning"
-        :loading="isNotifyLoading"
-        data-testid="notify-button"
-        @click="onNotify"
-        >{{ s__('UserMapping|Notify again') }}</gl-button
-      >
-      <gl-button
-        :disabled="statusIsReassigning"
-        :loading="isCancelLoading"
-        data-testid="cancel-button"
-        @click="onCancel"
-        >{{ __('Cancel') }}</gl-button
-      >
-    </template>
-    <template v-else>
-      <gl-button
+        v-else
         variant="confirm"
         :loading="isConfirmLoading"
         data-testid="confirm-button"
         @click="onConfirm"
         >{{ confirmText }}</gl-button
       >
-      <gl-modal
-        v-if="allowBypassPlaceholderConfirmation"
-        ref="confirmModal"
-        modal-id="placeholder-reassignment-confirm-modal"
-        data-testid="confirm-modal"
-        :title="s__('UserMapping|Confirm reassignment')"
-        :action-primary="$options.confirmModal.actionPrimary"
-        :action-secondary="$options.confirmModal.actionSecondary"
-        @primary="confirmUser"
-      >
-        <gl-sprintf
-          :message="
-            s__(
-              'UserMapping|The %{strongStart}Skip confirmation when administrators reassign placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately.',
-            )
-          "
-        >
-          <template #strong="{ content }">
-            <strong>{{ content }}</strong>
-          </template>
-        </gl-sprintf>
-      </gl-modal>
-    </template>
+    </div>
   </div>
 </template>

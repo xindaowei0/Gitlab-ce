@@ -25,15 +25,14 @@ RSpec.describe 'Database schema',
     }.with_indifferent_access.freeze
   end
 
-  # List of columns, ending with `_id` but missing a FK
+  # List of columns historically missing a FK, don't add more columns
   # See: https://docs.gitlab.com/ee/development/database/foreign_keys.html#naming-foreign-keys
-  # TODO: Automate this to reduce the list of exceptions: https://gitlab.com/gitlab-org/gitlab/-/issues/544795
   let(:ignored_fk_columns_map) do
     {
       abuse_reports: %w[reporter_id user_id],
       abuse_report_notes: %w[discussion_id],
       ai_code_suggestion_events: %w[user_id],
-      ai_duo_chat_events: %w[user_id],
+      ai_duo_chat_events: %w[user_id organization_id],
       ai_troubleshoot_job_events: %w[user_id job_id],
       application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id
         eks_access_key_id],
@@ -57,7 +56,6 @@ RSpec.describe 'Database schema',
       group_audit_events: %w[author_id group_id target_id],
       project_audit_events: %w[author_id project_id target_id],
       instance_audit_events: %w[author_id target_id],
-      project_compliance_violations: %w[audit_event_id], # audit_events table doesn't have id as the primary key instead the primary key is btree (id, created_at)
       award_emoji: %w[awardable_id user_id],
       aws_roles: %w[role_external_id],
       boards: %w[milestone_id iteration_id],
@@ -67,6 +65,7 @@ RSpec.describe 'Database schema',
       chat_teams: %w[team_id],
       ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id
         auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
+      ci_builds_metadata: %w[partition_id project_id build_id],
       ci_build_needs: %w[project_id],
       ci_build_pending_states: %w[project_id],
       ci_build_trace_chunks: %w[project_id],
@@ -74,6 +73,7 @@ RSpec.describe 'Database schema',
       ci_daily_build_group_report_results: %w[partition_id],
       ci_deleted_objects: %w[project_id],
       ci_gitlab_hosted_runner_monthly_usages: %w[root_namespace_id project_id runner_id],
+      ci_job_artifacts: %w[partition_id project_id job_id],
       ci_namespace_monthly_usages: %w[namespace_id],
       ci_pipeline_artifacts: %w[partition_id],
       ci_pipeline_chat_data: %w[partition_id project_id],
@@ -88,9 +88,7 @@ RSpec.describe 'Database schema',
       p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id trigger_id],
       p_ci_runner_machine_builds: %w[project_id],
       ci_runner_taggings: %w[runner_id sharding_key_id], # The sharding_key_id value is meant to populate the partitioned table, no other usage. The runner_id FK exists at the partition level
-      ci_runner_taggings_instance_type: %w[tag_id sharding_key_id], # sharding_key_id is always NULL in this partition, tag_id is handled on ci_runner_taggings
-      ci_runner_taggings_group_type: %w[tag_id], # tag_id is handled on ci_runner_taggings
-      ci_runner_taggings_project_type: %w[tag_id], # tag_id is handled on ci_runner_taggings
+      ci_runner_taggings_instance_type: %w[sharding_key_id], # This field is always NULL in this partition
       ci_runners: %w[sharding_key_id], # This value is meant to populate the partitioned table, no other usage
       instance_type_ci_runners: %w[creator_id sharding_key_id], # No need for LFKs on partition, already handled on ci_runners routing table.
       group_type_ci_runners: %w[creator_id sharding_key_id], # No need for LFKs on partition, already handled on ci_runners routing table.
@@ -102,6 +100,7 @@ RSpec.describe 'Database schema',
       ci_runner_projects: %w[runner_id],
       ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
       ci_sources_projects: %w[partition_id],
+      ci_stages: %w[partition_id project_id pipeline_id],
       ci_trigger_requests: %w[commit_id project_id],
       ci_job_artifact_states: %w[partition_id project_id],
       cluster_providers_aws: %w[security_group_id vpc_id access_key_id],
@@ -117,6 +116,7 @@ RSpec.describe 'Database schema',
       deploy_keys_projects: %w[deploy_key_id],
       deployments: %w[deployable_id user_id],
       deployment_merge_requests: %w[project_id],
+      description_versions: %w[namespace_id], # namespace_id will be added as an FK after backfill
       draft_notes: %w[discussion_id commit_id],
       epics: %w[updated_by_id last_edited_by_id state_id],
       events: %w[target_id],
@@ -255,16 +255,14 @@ RSpec.describe 'Database schema',
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
       # system_defined_status_id reference to fixed items model which is stored in code
-      work_item_current_statuses: %w[system_defined_status_id],
-      # we can't use a foreign key reference because we want to preserve namespace_id  for asynchronous deletion
-      p_knowledge_graph_replicas: %w[namespace_id]
+      work_item_current_statuses: %w[system_defined_status_id]
     }.with_indifferent_access.freeze
   end
 
   let(:ignored_tables_with_too_many_indexes) do
     {
       approval_merge_request_rules: 17,
-      ci_builds: 26,
+      ci_builds: 27,
       ci_pipelines: 24,
       ci_runners: 16,
       deployments: 18,
@@ -272,12 +270,12 @@ RSpec.describe 'Database schema',
       events: 16,
       group_type_ci_runners: 17,
       instance_type_ci_runners: 17,
-      issues: 34,
+      issues: 35,
       members: 21,
       merge_requests: 33,
       namespaces: 26,
       notes: 16,
-      p_ci_builds: 26,
+      p_ci_builds: 27,
       p_ci_pipelines: 24,
       packages_package_files: 16,
       packages_packages: 27,
@@ -437,7 +435,7 @@ RSpec.describe 'Database schema',
         'Project' => %w[auto_cancel_pending_pipelines],
         'ProjectAutoDevops' => %w[deploy_strategy],
         'ResourceLabelEvent' => %w[action],
-        'User' => %w[layout dashboard project_view role],
+        'User' => %w[layout dashboard project_view],
         'Users::Callout' => %w[feature_name],
         'Vulnerability' => %w[confidence] # this enum is in the process of being deprecated
       }.freeze
@@ -509,8 +507,7 @@ RSpec.describe 'Database schema',
       FAILURE_MESSAGE
     end
 
-    it 'uses json schema validator', :eager_load, :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500903' do
+    it 'uses json schema validator', :eager_load, :aggregate_failures, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500903' do
       columns_name_with_jsonb.each do |jsonb_column|
         column_name = jsonb_column["column_name"]
         models = models_by_table_name[jsonb_column["table_name"]] || []

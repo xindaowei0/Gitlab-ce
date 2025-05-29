@@ -502,28 +502,6 @@ class MergeRequest < ApplicationRecord
     )
   end
 
-  scope :with_valid_or_no_reviewers, ->(states, user) do
-    reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
-
-    valid_states_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .where(reviewers[:state].in(states))
-      .exists
-
-    no_reviewers_expr = reviewers_subquery.exists.not
-
-    only_user_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .exists
-      .not
-
-    where(
-      valid_states_expr
-        .or(no_reviewers_expr)
-        .or(only_user_expr.and(valid_states_expr.not))
-    )
-  end
-
   scope :review_requested_to, ->(user, states = nil) do
     scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
     scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states)) if states
@@ -984,7 +962,7 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def latest_diffs(diff_options = {})
+  def latest_diffs
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
     diff.diffs(diff_options)
@@ -1347,7 +1325,6 @@ class MergeRequest < ApplicationRecord
 
     clear_memoization(:source_branch_head)
     clear_memoization(:target_branch_head)
-    clear_memoization(:diff_stats)
   end
 
   def reload_diff_if_branch_changed
@@ -1980,7 +1957,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_test_reports?
-    diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
+    diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:test))
   end
 
   # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.
@@ -2027,7 +2004,7 @@ class MergeRequest < ApplicationRecord
 
   def has_terraform_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+      diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:terraform))&.any?
     else
       diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:terraform))
     end

@@ -15,7 +15,7 @@
 
   .top-bar {
     @include job-log-top-bar;
-    @include translucent-glass-background(var(--gl-background-color-section));
+    @include translucent-glass-background;
 
     &.has-archived-block {
       top: calc(#{$calc-application-header-height} + 28px);
@@ -269,13 +269,6 @@
   @media (max-width: map-get($grid-breakpoints, lg)) {
     padding-left: 1rem;
   }
-}
-
-.rca-bar-component.rca-bar-component-fullscreen {
-  left: 0;
-  width: 100%;
-  padding-left: .5rem;
-  transition: left 0.3s ease, width 0.3s ease, padding 0.3s ease;
 }
 
 .loader-animation {

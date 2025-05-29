@@ -243,21 +243,39 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
     end
   end
 
-  shared_examples 'Allowed endpoints' do
-    let(:allowed_endpoints) do
+  shared_examples 'Allowed URIs' do |empty: false|
+    let(:allowed_uris) do
       ['http://127.0.0.1:9000']
     end
 
     before do
-      allow(ObjectStoreSettings).to receive(:enabled_endpoint_uris).and_return(allowed_endpoints)
+      allow(ObjectStoreSettings).to receive(:enabled_endpoint_uris).and_return(allowed_uris)
     end
 
-    it 'sets AllowedEndpoints' do
+    it 'sets AllowedURIs' do
       subject
 
       _, send_data = workhorse_send_data
 
-      expect(send_data['AllowedEndpoints']).to eq(allowed_endpoints)
+      expect(send_data['AllowedURIs']).to eq(allowed_uris)
+    end
+
+    context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+      before do
+        stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+      end
+
+      it 'does not include or sets to an empty array AllowedURIs in the Workhorse send-dependency instructions' do
+        subject
+
+        _, send_data = workhorse_send_data
+
+        if empty
+          expect(send_data['AllowedURIs']).to eq([])
+        else
+          expect(send_data).not_to include('AllowedURIs')
+        end
+      end
     end
   end
 
@@ -276,6 +294,20 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
         expect(send_data['AllowLocalhost']).to be(false)
       else
         expect(send_data).not_to include('AllowLocalhost')
+      end
+    end
+
+    context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+      before do
+        stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+      end
+
+      it 'sets AllowLocalhost to true' do
+        subject
+
+        _, send_data = workhorse_send_data
+
+        expect(send_data['AllowLocalhost']).to be(true)
       end
     end
   end
@@ -374,22 +406,30 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             expect(response).to have_gitlab_http_status(:ok)
 
             send_data_type, send_data = workhorse_send_data
-            url, ssrf_filter, allow_localhost, allowed_endpoints = send_data
-              .values_at('URL', 'SSRFFilter', 'AllowLocalhost', 'AllowedEndpoints')
+            url, ssrf_filter, allow_localhost, allowed_uris = send_data
+              .values_at('URL', 'SSRFFilter', 'AllowLocalhost', 'AllowedURIs')
 
             expect(send_data_type).to eq('send-url')
             expect(url).to eq(manifest.file.url)
             expect(ssrf_filter).to be(true)
             expect(allow_localhost).to be(true)
-            expect(allowed_endpoints).to eq([])
+            expect(allowed_uris).to eq([])
+          end
+
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter', disabled: true
           end
 
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost', disabled: true
           end
 
-          context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+          context 'with allowed URIs' do
+            it_behaves_like 'Allowed URIs', empty: true
           end
         end
 
@@ -402,8 +442,8 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             subject
 
             send_data_type, send_data = workhorse_send_data
-            header, url, ssrf_filter, allow_localhost, allowed_endpoints = send_data
-              .values_at('Headers', 'Url', 'SSRFFilter', 'AllowLocalhost', 'AllowedEndpoints')
+            header, url, ssrf_filter, allow_localhost, allowed_uris = send_data
+              .values_at('Headers', 'Url', 'SSRFFilter', 'AllowLocalhost', 'AllowedURIs')
 
             expect(send_data_type).to eq('send-dependency')
             expect(header).to eq(
@@ -413,19 +453,27 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             expect(url).to eq(DependencyProxy::Registry.manifest_url(image, tag))
             expect(ssrf_filter).to be(true)
             expect(allow_localhost).to be(true)
-            expect(allowed_endpoints).to be_nil
+            expect(allowed_uris).to be_nil
             expect(response.headers['Content-Type']).to eq('application/gzip')
             expect(response.headers['Content-Disposition']).to eq(
               ActionDispatch::Http::ContentDisposition.format(disposition: 'attachment', filename: manifest.file_name)
             )
           end
 
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter'
+          end
+
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost'
           end
 
-          context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+          context 'with allowed URIs' do
+            it_behaves_like 'Allowed URIs'
           end
         end
       end
@@ -503,22 +551,30 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             expect(response).to have_gitlab_http_status(:ok)
 
             send_data_type, send_data = workhorse_send_data
-            url, ssrf_filter, allow_localhost, allowed_endpoints = send_data
-              .values_at('URL', 'SSRFFilter', 'AllowLocalhost', 'AllowedEndpoints')
+            url, ssrf_filter, allow_localhost, allowed_uris = send_data
+              .values_at('URL', 'SSRFFilter', 'AllowLocalhost', 'AllowedURIs')
 
             expect(send_data_type).to eq('send-url')
             expect(url).to eq(blob.file.url)
             expect(ssrf_filter).to be(true)
             expect(allow_localhost).to be(true)
-            expect(allowed_endpoints).to eq([])
+            expect(allowed_uris).to eq([])
+          end
+
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter', disabled: true
           end
 
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost', disabled: true
           end
 
-          context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+          context 'with allowed URIs' do
+            it_behaves_like 'Allowed URIs', empty: true
           end
         end
 
@@ -541,12 +597,20 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             )
           end
 
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter'
+          end
+
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost'
           end
 
-          context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+          context 'with allowed URIs' do
+            it_behaves_like 'Allowed URIs'
           end
         end
       end

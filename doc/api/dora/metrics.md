@@ -2,7 +2,6 @@
 stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Retrieve project and group DORA metrics with the REST API.
 title: DevOps Research and Assessment (DORA) metrics API
 ---
 
@@ -99,7 +98,7 @@ Example response:
 
 ## The `value` field
 
-For both the project and group-level endpoints described previously, the `value` field in the
+For both the project and group-level endpoints above, the `value` field in the
 API response has a different meaning depending on the provided `metric` query
 parameter:
 

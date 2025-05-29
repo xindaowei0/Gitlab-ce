@@ -3,7 +3,6 @@ stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Flavored Markdown (GLFM)
-description: Formatting, inline HTML, GitLab-specific references, diagrams, and flowcharts.
 ---
 
 {{< details >}}
@@ -227,7 +226,7 @@ GitLab Flavored Markdown adheres to the Markdown specification for handling
 [paragraphs and line breaks](https://spec.commonmark.org/current/).
 
 A paragraph is one or more consecutive lines of text, separated by one or
-more blank lines (two newlines at the end of the first paragraph), as explained in  [line breaks](#line-breaks).
+more blank lines (two newlines at the end of the first paragraph), as [explained above](#line-breaks).
 
 Need more control over line breaks or soft returns? Add a single line break
 by ending a line with a backslash, or two or more spaces. Two newlines in a row create a new
@@ -401,8 +400,8 @@ Examples:
 ```
 
 <!--
-The "2." and "4." in the previous example are changed to "1." in the following example,
-to match the style standards on docs.gitlab.com.
+The "2." and "4." in the example above are changed to "1." below, to match the style
+standards on docs.gitlab.com.
 See https://docs.gitlab.com/ee/development/documentation/styleguide/#lists
 -->
 
@@ -437,8 +436,8 @@ They can even:
 ```
 
 <!--
-The "*" and "+" in the previous example are changed to "-" in the following example,
-to match the style standards on docs.gitlab.com.
+The "*" and "+" in the example above are changed to "-" below, to match the style
+standards on docs.gitlab.com.
 See https://docs.gitlab.com/ee/development/documentation/styleguide/#lists
 -->
 
@@ -793,7 +792,7 @@ update the Epic entry to use only the `#` symbol. -->
 | [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
 | [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
 
-**Footnotes**:
+**Footnotes:**
 
 1. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384885) in GitLab 16.9.
    Iteration cadence references are always rendered following the format `[cadence:<ID>]`.
@@ -860,7 +859,10 @@ URL references like `https://gitlab.com/gitlab-org/gitlab/-/issues/1234+s` are a
 
 To update the rendered references if the assignee, milestone, or health status changed:
 
-- Refresh the page.
+- Edit the comment or description and save it.
+
+Issue [420807](https://gitlab.com/gitlab-org/gitlab/-/issues/420807) tracks improving how these
+references refresh.
 
 ### Comment preview on hover
 
@@ -961,7 +963,7 @@ When rendered, the example looks similar to:
 
 To add [task lists](#task-lists) with checkboxes, use HTML formatting. Using either:
 
-- **An HTML table with Markdown in the cells**. Tables formatted this way result in fully functioning
+- **An HTML table with Markdown in the cells.** Tables formatted this way result in fully functioning
   task lists.
 
   ```html
@@ -987,7 +989,7 @@ To add [task lists](#task-lists) with checkboxes, use HTML formatting. Using eit
   </table>
   ```
 
-- **A Markdown table with HTML list tags**. These tasks don't save their state when selected.
+- **A Markdown table with HTML list tags.** These tasks don't save their state when selected.
   Tables formatted this way do not render properly on `docs.gitlab.com`.
 
   ```markdown
@@ -1379,7 +1381,7 @@ For example:
   ~~~
   ```
 
-The three previous examples render as:
+The three examples above render as:
 
 - > ```python
   > def function():

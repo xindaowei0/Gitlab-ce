@@ -386,8 +386,6 @@ export const setNewWorkItemCache = async (
       if (widgetName === WIDGET_TYPE_LINKED_ITEMS) {
         widgets.push({
           type: WIDGET_TYPE_LINKED_ITEMS,
-          blockingCount: 0,
-          blockedByCount: 0,
           linkedItems: {
             nodes: [],
           },
@@ -495,12 +493,9 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_STATUS) {
-        const { defaultOpenStatus } = widgetDefinitions.find(
-          (widget) => widget.type === WIDGET_TYPE_STATUS,
-        );
         widgets.push({
           type: 'STATUS',
-          status: defaultOpenStatus,
+          status: null,
           __typename: 'WorkItemWidgetStatus',
         });
       }

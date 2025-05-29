@@ -136,9 +136,9 @@ JWTs are credentials, which can grant access to resources. Be careful where you 
 
 {{< /alert >}}
 
-Consider a scenario where you store passwords for your staging and production databases in a Vault server.
-
-You can retrieve the passwords with the `vault kv get` command.
+Let's say you have the passwords for your staging and production databases stored in a Vault server
+that is running on `http://vault.example.com:8200`. Your staging password is `pa$$w0rd`
+and your production password is `real-pa$$w0rd`.
 
 ```shell
 $ vault kv get -field=password secret/myproject/staging/db
@@ -147,9 +147,6 @@ pa$$w0rd
 $ vault kv get -field=password secret/myproject/production/db
 real-pa$$w0rd
 ```
-
-Your staging password is `pa$$w0rd`,
-and your production password is `real-pa$$w0rd`.
 
 To configure your Vault server, start by enabling the [JWT Auth](https://developer.hashicorp.com/vault/docs/auth/jwt) method:
 
@@ -265,7 +262,7 @@ specifies the name for the Identity alias created by Vault upon a successful log
 configures the interpretation of the `bound_claims` values. If set to `glob`, the values are interpreted as globs,
 with `*` matching any number of characters.
 
-The claim fields listed in [the previous table](#hashicorp-vault-secrets-integration) can also be accessed for
+The claim fields listed in [the table above](#hashicorp-vault-secrets-integration) can also be accessed for
 [Vault's policy path templating](https://developer.hashicorp.com/vault/tutorials/policies/policy-templating?in=vault%2Fpolicies)
 purposes by using the accessor name of the JWT auth in Vault.
 The [mount accessor name](https://developer.hashicorp.com/vault/tutorials/auth-methods/identity#step-1-create-an-entity-with-alias)
@@ -279,7 +276,7 @@ path "secret/data/{{identity.entity.aliases.ACCESSOR_NAME.metadata.project_path}
 }
 ```
 
-Role example to support the previous templated policy mapping the claim field, `project_path`,
+Role example to support the templated policy above, mapping the claim field `project_path`
 as a metadata field through use of [`claim_mappings`](https://developer.hashicorp.com/vault/api-docs/auth/jwt#claim_mappings)
 configuration:
 

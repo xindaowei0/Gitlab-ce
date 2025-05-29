@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Maintenance Rake tasks
 ---
@@ -548,10 +548,10 @@ database to help you troubleshoot issues. Where you run this command depends on 
 
 Modify the command as needed:
 
-- **Default path** - To run the command with the default file path (`/var/opt/gitlab/gitlab-rails/tmp/sos.zip`), run `gitlab-rake gitlab:db:sos`.
-- **Custom path** - To change the file path, run `gitlab-rake gitlab:db:sos["custom/path/to/file.zip"]`.
+- **Default path** - To run the command with the default folder path (`tmp/sos.zip`), run `gitlab-rake gitlab:db:sos`.
+- **Custom path** - To change the folder path, run `gitlab-rake gitlab:db:sos["custom/path/to/folder"]`.
 - **Zsh users** - If you have not modified your Zsh configuration, you must add quotation marks
-  around the entire command, like this: `gitlab-rake "gitlab:db:sos[custom/path/to/file.zip]"`
+  around the entire command, like this: `gitlab-rake "gitlab:db:sos[custom/path/to/folder]"`
 
 The Rake task runs for five minutes. It creates a compressed folder in the path you specify.
 The compressed folder contains a large number of files.
@@ -559,9 +559,9 @@ The compressed folder contains a large number of files.
 ### Enable optional query statistics data
 
 The `gitlab:db:sos` Rake task can also gather data for troubleshooting slow queries using the
-[`pg_stat_statements` extension](https://www.postgresql.org/docs/16/pgstatstatements.html).
+[`pg_stat_statements` extension](https://www.postgresql.org/docs/current/pgstatstatements.html).
 
-Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is
+Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is 
 likely required for troubleshooting GitLab performance issues caused by slow database queries.
 
 Prerequisites:
@@ -648,7 +648,7 @@ Prerequisites:
    SELECT * FROM pg_stat_statements LIMIT 10;
    ```
 
-## Check the database for duplicate CI/CD tags
+## Check the database for deduplicate CI/CD tags
 
 {{< history >}}
 

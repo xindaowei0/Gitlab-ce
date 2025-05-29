@@ -244,7 +244,7 @@ export default {
     placement="bottom-end"
     class="submit-review-dropdown"
     :class="{ 'submit-review-dropdown-animated': shouldAnimateReviewButton }"
-    data-testid="review-drawer-toggle"
+    data-testid="submit-review-dropdown"
     fluid-width
     @beforeClose="onBeforeClose"
     @shown="setDropdownVisible(true)"

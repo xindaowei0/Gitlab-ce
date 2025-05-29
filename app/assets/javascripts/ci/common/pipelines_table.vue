@@ -228,7 +228,12 @@ export default {
             />
           </gl-skeleton-loader>
         </div>
-        <pipeline-url v-else :pipeline="item" :pipeline-id-type="pipelineIdType" />
+        <pipeline-url
+          v-else
+          :pipeline="item"
+          :pipeline-id-type="pipelineIdType"
+          ref-color="gl-text-default"
+        />
       </template>
 
       <template #cell(triggerer)="{ item }">

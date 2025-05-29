@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Prerequisites for installation.
 title: GitLab installation requirements
@@ -66,7 +66,7 @@ For the following versions of GitLab, use these PostgreSQL versions:
 
 | GitLab version | Minimum PostgreSQL version | Maximum PostgreSQL version |
 | -------------- | -------------------------- | -------------------------- |
-| 18.x           | 16.x                       | To be determined           |
+| 18.x           | 16.x                       | To be determined |
 | 17.x           | 14.x                       | 16.x ([tested against GitLab 16.10 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145298)) |
 | 16.x           | 13.6                       | 15.x ([tested against GitLab 16.1 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119344)) |
 | 15.x           | 12.10                      | 14.x ([tested against GitLab 15.11 only](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114624)), 13.x |

@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Build
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: PostgreSQL versions shipped with the Linux package
 ---
@@ -21,7 +21,7 @@ package regarding PostgreSQL versions, not all.
 
 Usually, PostgreSQL versions change with major or minor GitLab releases. However, patch versions
 of the Linux package sometimes update the patch level of PostgreSQL. We've established a
-yearly cadence for PostgreSQL upgrades
+[yearly cadence for PostgreSQL upgrades](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/data-access/database-framework/postgresql-upgrade-cadence/)
 and trigger automatic database upgrades in the release before the new version is required.
 
 For example:

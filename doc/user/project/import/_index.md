@@ -3,7 +3,6 @@ stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Import and migrate groups and projects
-description: Repository migration, third-party repositories, and user contribution mapping.
 ---
 
 {{< details >}}
@@ -160,11 +159,6 @@ When the user accepts the reassignment:
 - In subsequent imports from the same source instance to the same top-level group or subgroup
   on the destination instance, contributions are mapped automatically to the user.
 
-[In GitLab 18.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/510673), if your top-level group
-has at least one [enterprise user](../../enterprise_user/_index.md), you can reassign contributions
-only to enterprise users in your organization in the UI or by using a CSV file.
-This feature is meant to prevent accidental reassignment to users outside your organization.
-
 {{< alert type="note" >}}
 
 User contribution mapping is not supported when you import projects to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
@@ -288,8 +282,6 @@ Placeholder users are associated only with the top-level group.
 When you delete a subgroup or project, their placeholder users
 no longer reference any contributions in the top-level group.
 For testing, you should use a designated top-level group.
-Deleting placeholder users is proposed in [issue 519391](https://gitlab.com/gitlab-org/gitlab/-/issues/519391)
-and [issue 537340](https://gitlab.com/gitlab-org/gitlab/-/issues/537340).
 
 {{< /alert >}}
 
@@ -299,12 +291,6 @@ subgroup on the destination instance do not create placeholder users.
 Instead, contributions are mapped automatically to the user.
 
 #### Placeholder user deletion
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/473256) in GitLab 18.0.
-
-{{< /history >}}
 
 When you delete a top-level group that contains placeholder users, those placeholder users are
 automatically removed. However, placeholder users remain in the system if they are also associated
@@ -381,10 +367,6 @@ On the destination instance, users with the Owner role for a top-level group can
   [accepts the reassignment request](#accept-contribution-reassignment).
 - Choose not to reassign contributions and memberships and [keep them assigned to placeholder users](#keep-as-placeholder).
 
-On GitLab Self-Managed and GitLab Dedicated, administrators can reassign
-contributions and memberships immediately without user confirmation.
-For more information, see [skip confirmation when administrators reassign placeholder users](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users).
-
 #### Reassigning contributions from multiple placeholder users
 
 All the contributions initially assigned to a single placeholder user can only be reassigned to a single active regular
@@ -395,7 +377,7 @@ You can reassign contributions from multiple placeholder users to the same user
 on the destination instance if the placeholder users are from:
 
 - Different source instances
-- The same source instance and are imported to different top-level groups on the destination instance
+- The same source instance and are imported to different top-level groups on the destination instance 
 
 If an assigned user becomes inactive before accepting the reassignment request,
 the pending reassignment remains linked to the user until they accept it.
@@ -625,17 +607,7 @@ In the **Reassigned** tab, possible statuses are:
 By default, the table is sorted alphabetically by placeholder user name.
 You can also sort the table by reassignment status.
 
-### Confirm contribution reassignment
-
-When [**Skip confirmation when administrators reassign placeholder users**](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users) is enabled:
-
-- Administrators can reassign contributions immediately without user confirmation.
-- You receive an email informing you that you've been reassigned contributions.
-
-If this setting is not enabled, you can [accept](#accept-contribution-reassignment)
-or [reject](#reject-contribution-reassignment) the reassignment.
-
-#### Accept contribution reassignment
+### Accept contribution reassignment
 
 You might receive an email informing you that an import process took place and asking you to confirm reassignment of
 contributions to yourself.

@@ -104,9 +104,9 @@ your application. The default installation method changed in GitLab 13.0, and
 upgrading existing databases requires user involvement. The two installation
 methods are:
 
-- **channel 1 (deprecated)**: Pulls in the database as a dependency of the associated
+- **channel 1 (deprecated):** Pulls in the database as a dependency of the associated
   Helm chart. Only supports Kubernetes versions up to version 1.15.
-- **channel 2 (current)**: Installs the database as an independent Helm chart. Required
+- **channel 2 (current):** Installs the database as an independent Helm chart. Required
   for using the in-cluster database feature with Kubernetes versions 1.16 and greater.
 
 If you receive this error, you can do one of the following actions:
@@ -183,7 +183,7 @@ that works for this problem. Follow these steps to use the tool in Auto DevOps:
      - remote: https://gitlab.com/shinya.maeda/ci-templates/-/raw/master/map-deprecated-api.gitlab-ci.yml
 
    variables:
-     HELM_VERSION_FOR_MAPKUBEAPIS: "v2" # If you're using auto-depoy-image v2 or later, please specify "v3".
+     HELM_VERSION_FOR_MAPKUBEAPIS: "v2" # If you're using auto-depoy-image v2 or above, please specify "v3".
    ```
 
 1. Run the job `<environment-name>:map-deprecated-api`. Ensure that this job succeeds before moving

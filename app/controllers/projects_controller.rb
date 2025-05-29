@@ -207,7 +207,8 @@ class ProjectsController < Projects::ApplicationController
         flash[:toast] = format(
           _("Deleting project '%{project_name}'. All data will be removed on %{date}."),
           project_name: @project.full_name,
-          date: helpers.permanent_deletion_date_formatted(@project)
+          # FIXME: Replace `project.marked_for_deletion_at` with `project` after https://gitlab.com/gitlab-org/gitlab/-/work_items/527085
+          date: helpers.permanent_deletion_date_formatted(@project.marked_for_deletion_at)
         )
         redirect_to dashboard_projects_path, status: :found
       end
@@ -549,7 +550,6 @@ class ProjectsController < Projects::ApplicationController
       :template_project_id,
       :merge_method,
       :initialize_with_sast,
-      :initialize_with_secret_detection,
       :initialize_with_readme,
       :ci_separated_caches,
       :suggestion_commit_message,
