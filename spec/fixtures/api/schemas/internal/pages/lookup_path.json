@@ -69,6 +69,11 @@
         "string",
         "null"
       ]
+    },
+    "project_path": {
+      "type": [
+        "string"
+      ]
     }
   },
   "additionalProperties": false

@@ -71,6 +71,11 @@ module Pages
     end
     strong_memoize_attr :primary_domain
 
+    def project_path
+      project.full_path
+    end
+    strong_memoize_attr :project_path
+
     private
 
     attr_reader :project, :deployment, :trim_prefix, :domain

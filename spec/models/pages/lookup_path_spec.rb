@@ -6,11 +6,11 @@ RSpec.describe Pages::LookupPath, feature_category: :pages do
   let(:trim_prefix) { nil }
   let(:path_prefix) { nil }
   let(:file_store) { ::ObjectStorage::Store::REMOTE }
-  let(:group) { build(:group, path: 'mygroup') }
+  let(:group) { create(:group, path: 'mygroup') }
   let(:access_control) { false }
 
   let(:deployment) do
-    build(
+    create(
       :pages_deployment,
       id: 1,
       project: project,
@@ -19,7 +19,7 @@ RSpec.describe Pages::LookupPath, feature_category: :pages do
   end
 
   let(:project) do
-    build(
+    create(
       :project,
       :pages_private,
       group: group,
@@ -48,6 +48,12 @@ RSpec.describe Pages::LookupPath, feature_category: :pages do
   describe '#project_id' do
     it 'delegates to Project#id' do
       expect(lookup_path.project_id).to eq(project.id)
+    end
+  end
+
+  describe '#project_path' do
+    it 'delegates to Project#full_path' do
+      expect(lookup_path.project_path).to eq(project.full_path)
     end
   end
 
