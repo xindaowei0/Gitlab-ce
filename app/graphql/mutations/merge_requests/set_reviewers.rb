@@ -17,6 +17,8 @@ module Mutations
         description: 'Operation to perform. Defaults to REPLACE.'
 
       def resolve(project_path:, iid:, reviewer_usernames:, operation_mode:)
+        debugger
+        # tgao 101
         resource = authorized_find!(project_path: project_path, iid: iid)
 
         ::MergeRequests::UpdateReviewersService.new(

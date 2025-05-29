@@ -3,6 +3,8 @@
 module MergeRequests
   class UpdateReviewersService < UpdateService
     def execute(merge_request)
+      # tgao UpdateReviewersService
+      debugger
       return merge_request unless current_user&.can?(:set_merge_request_metadata, merge_request)
 
       old_reviewers = merge_request.reviewers.to_a

@@ -10,6 +10,39 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
+CREATE FUNCTION alter_new_sequences_range() RETURNS event_trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+  command_record RECORD;
+  sequence_name text;
+  current_minval BIGINT;
+  current_maxval BIGINT;
+BEGIN
+  FOR command_record IN SELECT * FROM pg_event_trigger_ddl_commands () LOOP
+    -- CREATE TABLE, ALTER TABLE will fire ALTER SEQUENCE event when SERIAL, BIGSERIAL IDs are used.
+    IF command_record.command_tag IN ('CREATE SEQUENCE', 'ALTER SEQUENCE') THEN
+      sequence_name := substring(command_record.object_identity FROM '([^.]+)$');
+
+      SELECT min_value, max_value INTO current_minval, current_maxval FROM pg_sequences
+      WHERE sequencename = sequence_name;
+
+      IF current_minval != 1 OR current_maxval != 1000000000 THEN
+        RAISE NOTICE 'Altering sequence "%" with range [%, %]', sequence_name, 1, 1000000000;
+
+        EXECUTE FORMAT('ALTER SEQUENCE %I START %s RESTART %s MINVALUE %s MAXVALUE %s',
+          sequence_name,
+          1,
+          1,
+          1,
+          1000000000
+        );
+      END IF;
+    END IF;
+  END LOOP;
+END;
+$_$;
+
 CREATE FUNCTION assign_ci_runner_machines_id_value() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -4739,7 +4772,7 @@ CREATE SEQUENCE shared_audit_event_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 CREATE TABLE group_audit_events (
@@ -4815,7 +4848,7 @@ PARTITION BY RANGE (created_at);
 
 CREATE TABLE loose_foreign_keys_deleted_records (
     id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 2 NOT NULL,
     primary_key_value bigint NOT NULL,
     status smallint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
@@ -4851,6 +4884,16 @@ CREATE TABLE p_batched_git_ref_updates_deletions (
 )
 PARTITION BY LIST (partition_id);
 
+CREATE TABLE p_catalog_resource_component_usages (
+    id bigint NOT NULL,
+    component_id bigint NOT NULL,
+    catalog_resource_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    used_by_project_id bigint NOT NULL,
+    used_date date NOT NULL
+)
+PARTITION BY RANGE (used_date);
+
 CREATE TABLE p_catalog_resource_sync_events (
     id bigint NOT NULL,
     catalog_resource_id bigint NOT NULL,
@@ -4864,7 +4907,7 @@ PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_ci_finished_build_ch_sync_events (
     build_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 2 NOT NULL,
     build_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL,
     project_id bigint NOT NULL
@@ -4874,7 +4917,7 @@ PARTITION BY LIST (partition);
 CREATE TABLE p_ci_finished_pipeline_ch_sync_events (
     pipeline_id bigint NOT NULL,
     project_namespace_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 3 NOT NULL,
     pipeline_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL
 )
@@ -7319,7 +7362,7 @@ CREATE SEQUENCE abuse_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_events_id_seq OWNED BY abuse_events.id;
@@ -7336,7 +7379,7 @@ CREATE SEQUENCE abuse_report_assignees_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_report_assignees_id_seq OWNED BY abuse_report_assignees.id;
@@ -7356,7 +7399,7 @@ CREATE SEQUENCE abuse_report_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_report_events_id_seq OWNED BY abuse_report_events.id;
@@ -7373,7 +7416,7 @@ CREATE SEQUENCE abuse_report_label_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_report_label_links_id_seq OWNED BY abuse_report_label_links.id;
@@ -7397,7 +7440,7 @@ CREATE SEQUENCE abuse_report_labels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_report_labels_id_seq OWNED BY abuse_report_labels.id;
@@ -7427,7 +7470,7 @@ CREATE SEQUENCE abuse_report_notes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_report_notes_id_seq OWNED BY abuse_report_notes.id;
@@ -7488,7 +7531,7 @@ CREATE SEQUENCE abuse_report_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_report_user_mentions_id_seq OWNED BY abuse_report_user_mentions.id;
@@ -7527,7 +7570,7 @@ CREATE SEQUENCE abuse_reports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_reports_id_seq OWNED BY abuse_reports.id;
@@ -7547,7 +7590,7 @@ CREATE SEQUENCE abuse_trust_scores_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE abuse_trust_scores_id_seq OWNED BY abuse_trust_scores.id;
@@ -7590,7 +7633,7 @@ CREATE SEQUENCE achievements_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE achievements_id_seq OWNED BY achievements.id;
@@ -7614,7 +7657,7 @@ CREATE SEQUENCE activity_pub_releases_subscriptions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE activity_pub_releases_subscriptions_id_seq OWNED BY activity_pub_releases_subscriptions.id;
@@ -7634,7 +7677,7 @@ CREATE SEQUENCE admin_roles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE admin_roles_id_seq OWNED BY admin_roles.id;
@@ -7660,7 +7703,7 @@ CREATE SEQUENCE agent_activity_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE agent_activity_events_id_seq OWNED BY agent_activity_events.id;
@@ -7676,7 +7719,7 @@ CREATE SEQUENCE agent_group_authorizations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE agent_group_authorizations_id_seq OWNED BY agent_group_authorizations.id;
@@ -7692,7 +7735,7 @@ CREATE SEQUENCE agent_organization_authorizations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE agent_organization_authorizations_id_seq OWNED BY agent_organization_authorizations.id;
@@ -7708,7 +7751,7 @@ CREATE SEQUENCE agent_project_authorizations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE agent_project_authorizations_id_seq OWNED BY agent_project_authorizations.id;
@@ -7724,7 +7767,7 @@ CREATE SEQUENCE agent_user_access_group_authorizations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE agent_user_access_group_authorizations_id_seq OWNED BY agent_user_access_group_authorizations.id;
@@ -7740,7 +7783,7 @@ CREATE SEQUENCE agent_user_access_project_authorizations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE agent_user_access_project_authorizations_id_seq OWNED BY agent_user_access_project_authorizations.id;
@@ -7760,7 +7803,7 @@ CREATE SEQUENCE ai_active_context_collections_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_active_context_collections_id_seq OWNED BY ai_active_context_collections.id;
@@ -7783,7 +7826,7 @@ CREATE SEQUENCE ai_active_context_connections_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_active_context_connections_id_seq OWNED BY ai_active_context_connections.id;
@@ -7810,7 +7853,7 @@ CREATE SEQUENCE ai_active_context_migrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_active_context_migrations_id_seq OWNED BY ai_active_context_migrations.id;
@@ -7828,7 +7871,7 @@ CREATE SEQUENCE ai_agent_version_attachments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_agent_version_attachments_id_seq OWNED BY ai_agent_version_attachments.id;
@@ -7849,7 +7892,7 @@ CREATE SEQUENCE ai_agent_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_agent_versions_id_seq OWNED BY ai_agent_versions.id;
@@ -7867,7 +7910,7 @@ CREATE SEQUENCE ai_agents_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_agents_id_seq OWNED BY ai_agents.id;
@@ -7876,7 +7919,7 @@ CREATE SEQUENCE ai_code_suggestion_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_code_suggestion_events_id_seq OWNED BY ai_code_suggestion_events.id;
@@ -7906,7 +7949,7 @@ CREATE SEQUENCE ai_conversation_messages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_conversation_messages_id_seq OWNED BY ai_conversation_messages.id;
@@ -7925,7 +7968,7 @@ CREATE SEQUENCE ai_conversation_threads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_conversation_threads_id_seq OWNED BY ai_conversation_threads.id;
@@ -7934,7 +7977,7 @@ CREATE SEQUENCE ai_duo_chat_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_duo_chat_events_id_seq OWNED BY ai_duo_chat_events.id;
@@ -7952,7 +7995,7 @@ CREATE SEQUENCE ai_feature_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_feature_settings_id_seq OWNED BY ai_feature_settings.id;
@@ -7973,7 +8016,7 @@ CREATE SEQUENCE ai_namespace_feature_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_namespace_feature_settings_id_seq OWNED BY ai_namespace_feature_settings.id;
@@ -7997,7 +8040,7 @@ CREATE SEQUENCE ai_self_hosted_models_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_self_hosted_models_id_seq OWNED BY ai_self_hosted_models.id;
@@ -8027,7 +8070,7 @@ CREATE SEQUENCE ai_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_settings_id_seq OWNED BY ai_settings.id;
@@ -8043,7 +8086,7 @@ CREATE SEQUENCE ai_troubleshoot_job_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_troubleshoot_job_events_id_seq OWNED BY ai_troubleshoot_job_events.id;
@@ -8089,7 +8132,7 @@ CREATE SEQUENCE ai_vectorizable_files_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ai_vectorizable_files_id_seq OWNED BY ai_vectorizable_files.id;
@@ -8106,7 +8149,7 @@ CREATE SEQUENCE alert_management_alert_assignees_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE alert_management_alert_assignees_id_seq OWNED BY alert_management_alert_assignees.id;
@@ -8152,7 +8195,7 @@ CREATE SEQUENCE alert_management_alert_metric_images_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE alert_management_alert_metric_images_id_seq OWNED BY alert_management_alert_metric_images.id;
@@ -8172,7 +8215,7 @@ CREATE SEQUENCE alert_management_alert_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE alert_management_alert_user_mentions_id_seq OWNED BY alert_management_alert_user_mentions.id;
@@ -8209,7 +8252,7 @@ CREATE SEQUENCE alert_management_alerts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE alert_management_alerts_id_seq OWNED BY alert_management_alerts.id;
@@ -8237,7 +8280,7 @@ CREATE SEQUENCE alert_management_http_integrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE alert_management_http_integrations_id_seq OWNED BY alert_management_http_integrations.id;
@@ -8254,7 +8297,7 @@ CREATE SEQUENCE allowed_email_domains_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE allowed_email_domains_id_seq OWNED BY allowed_email_domains.id;
@@ -8313,7 +8356,7 @@ CREATE SEQUENCE analytics_cycle_analytics_group_stages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analytics_cycle_analytics_group_stages_id_seq OWNED BY analytics_cycle_analytics_group_stages.id;
@@ -8331,7 +8374,7 @@ CREATE SEQUENCE analytics_cycle_analytics_group_value_streams_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analytics_cycle_analytics_group_value_streams_id_seq OWNED BY analytics_cycle_analytics_group_value_streams.id;
@@ -8362,7 +8405,7 @@ CREATE SEQUENCE analytics_cycle_analytics_stage_event_hashes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analytics_cycle_analytics_stage_event_hashes_id_seq OWNED BY analytics_cycle_analytics_stage_event_hashes.id;
@@ -8386,7 +8429,7 @@ CREATE SEQUENCE analytics_dashboards_pointers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analytics_dashboards_pointers_id_seq OWNED BY analytics_dashboards_pointers.id;
@@ -8404,7 +8447,7 @@ CREATE SEQUENCE analytics_devops_adoption_segments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analytics_devops_adoption_segments_id_seq OWNED BY analytics_devops_adoption_segments.id;
@@ -8434,7 +8477,7 @@ CREATE SEQUENCE analytics_devops_adoption_snapshots_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analytics_devops_adoption_snapshots_id_seq OWNED BY analytics_devops_adoption_snapshots.id;
@@ -8460,7 +8503,7 @@ CREATE SEQUENCE analytics_usage_trends_measurements_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analytics_usage_trends_measurements_id_seq OWNED BY analytics_usage_trends_measurements.id;
@@ -8480,7 +8523,7 @@ CREATE SEQUENCE analyzer_namespace_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analyzer_namespace_statuses_id_seq OWNED BY analyzer_namespace_statuses.id;
@@ -8502,7 +8545,7 @@ CREATE SEQUENCE analyzer_project_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE analyzer_project_statuses_id_seq OWNED BY analyzer_project_statuses.id;
@@ -8569,7 +8612,7 @@ CREATE SEQUENCE appearances_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE appearances_id_seq OWNED BY appearances.id;
@@ -8585,7 +8628,7 @@ CREATE SEQUENCE application_setting_terms_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE application_setting_terms_id_seq OWNED BY application_setting_terms.id;
@@ -9121,10 +9164,9 @@ CREATE TABLE application_settings (
     group_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     model_prompt_cache_enabled boolean DEFAULT true NOT NULL,
     lock_model_prompt_cache_enabled boolean DEFAULT false NOT NULL,
-    response_limits jsonb DEFAULT '{}'::jsonb NOT NULL,
     web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
     lock_web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
-    tmp_asset_proxy_secret_key jsonb,
+    response_limits jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -9254,7 +9296,7 @@ CREATE SEQUENCE application_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE application_settings_id_seq OWNED BY application_settings.id;
@@ -9285,7 +9327,7 @@ CREATE SEQUENCE approval_group_rules_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_group_rules_groups_id_seq OWNED BY approval_group_rules_groups.id;
@@ -9294,7 +9336,7 @@ CREATE SEQUENCE approval_group_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_group_rules_id_seq OWNED BY approval_group_rules.id;
@@ -9311,7 +9353,7 @@ CREATE SEQUENCE approval_group_rules_protected_branches_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_group_rules_protected_branches_id_seq OWNED BY approval_group_rules_protected_branches.id;
@@ -9328,7 +9370,7 @@ CREATE SEQUENCE approval_group_rules_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_group_rules_users_id_seq OWNED BY approval_group_rules_users.id;
@@ -9345,7 +9387,7 @@ CREATE SEQUENCE approval_merge_request_rule_sources_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_merge_request_rule_sources_id_seq OWNED BY approval_merge_request_rule_sources.id;
@@ -9389,7 +9431,7 @@ CREATE SEQUENCE approval_merge_request_rules_approved_approvers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_merge_request_rules_approved_approvers_id_seq OWNED BY approval_merge_request_rules_approved_approvers.id;
@@ -9404,7 +9446,7 @@ CREATE SEQUENCE approval_merge_request_rules_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_merge_request_rules_groups_id_seq OWNED BY approval_merge_request_rules_groups.id;
@@ -9413,7 +9455,7 @@ CREATE SEQUENCE approval_merge_request_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_merge_request_rules_id_seq OWNED BY approval_merge_request_rules.id;
@@ -9429,7 +9471,7 @@ CREATE SEQUENCE approval_merge_request_rules_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_merge_request_rules_users_id_seq OWNED BY approval_merge_request_rules_users.id;
@@ -9444,7 +9486,7 @@ CREATE SEQUENCE approval_policy_rule_project_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_policy_rule_project_links_id_seq OWNED BY approval_policy_rule_project_links.id;
@@ -9464,7 +9506,7 @@ CREATE SEQUENCE approval_policy_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_policy_rules_id_seq OWNED BY approval_policy_rules.id;
@@ -9500,7 +9542,7 @@ CREATE SEQUENCE approval_project_rules_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_project_rules_groups_id_seq OWNED BY approval_project_rules_groups.id;
@@ -9509,7 +9551,7 @@ CREATE SEQUENCE approval_project_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_project_rules_id_seq OWNED BY approval_project_rules.id;
@@ -9533,7 +9575,7 @@ CREATE SEQUENCE approval_project_rules_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approval_project_rules_users_id_seq OWNED BY approval_project_rules_users.id;
@@ -9553,7 +9595,7 @@ CREATE SEQUENCE approvals_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approvals_id_seq OWNED BY approvals.id;
@@ -9571,7 +9613,7 @@ CREATE SEQUENCE approver_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approver_groups_id_seq OWNED BY approver_groups.id;
@@ -9589,7 +9631,7 @@ CREATE SEQUENCE approvers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE approvers_id_seq OWNED BY approvers.id;
@@ -9622,7 +9664,7 @@ CREATE SEQUENCE atlassian_identities_user_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE atlassian_identities_user_id_seq OWNED BY atlassian_identities.user_id;
@@ -9650,7 +9692,7 @@ CREATE SEQUENCE audit_events_amazon_s3_configurations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_amazon_s3_configurations_id_seq OWNED BY audit_events_amazon_s3_configurations.id;
@@ -9674,7 +9716,7 @@ CREATE SEQUENCE audit_events_external_audit_event_destinations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_external_audit_event_destinations_id_seq OWNED BY audit_events_external_audit_event_destinations.id;
@@ -9702,7 +9744,7 @@ CREATE SEQUENCE audit_events_google_cloud_logging_configurations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_google_cloud_logging_configurations_id_seq OWNED BY audit_events_google_cloud_logging_configurations.id;
@@ -9726,7 +9768,7 @@ CREATE SEQUENCE audit_events_group_external_streaming_destinations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_group_external_streaming_destinations_id_seq OWNED BY audit_events_group_external_streaming_destinations.id;
@@ -9745,7 +9787,7 @@ CREATE SEQUENCE audit_events_group_streaming_event_type_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_group_streaming_event_type_filters_id_seq OWNED BY audit_events_group_streaming_event_type_filters.id;
@@ -9754,7 +9796,7 @@ CREATE SEQUENCE audit_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_id_seq OWNED BY audit_events.id;
@@ -9781,7 +9823,7 @@ CREATE SEQUENCE audit_events_instance_amazon_s3_configurations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_instance_amazon_s3_configurations_id_seq OWNED BY audit_events_instance_amazon_s3_configurations.id;
@@ -9804,7 +9846,7 @@ CREATE SEQUENCE audit_events_instance_external_audit_event_destinations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_instance_external_audit_event_destinations_id_seq OWNED BY audit_events_instance_external_audit_event_destinations.id;
@@ -9827,7 +9869,7 @@ CREATE SEQUENCE audit_events_instance_external_streaming_destinations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_instance_external_streaming_destinations_id_seq OWNED BY audit_events_instance_external_streaming_destinations.id;
@@ -9854,7 +9896,7 @@ CREATE SEQUENCE audit_events_instance_google_cloud_logging_configuration_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_instance_google_cloud_logging_configuration_id_seq OWNED BY audit_events_instance_google_cloud_logging_configurations.id;
@@ -9872,7 +9914,7 @@ CREATE SEQUENCE audit_events_instance_streaming_event_type_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_instance_streaming_event_type_filters_id_seq OWNED BY audit_events_instance_streaming_event_type_filters.id;
@@ -9892,7 +9934,7 @@ CREATE SEQUENCE audit_events_streaming_event_type_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_streaming_event_type_filters_id_seq OWNED BY audit_events_streaming_event_type_filters.id;
@@ -9909,7 +9951,7 @@ CREATE SEQUENCE audit_events_streaming_group_namespace_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_streaming_group_namespace_filters_id_seq OWNED BY audit_events_streaming_group_namespace_filters.id;
@@ -9932,7 +9974,7 @@ CREATE SEQUENCE audit_events_streaming_headers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_streaming_headers_id_seq OWNED BY audit_events_streaming_headers.id;
@@ -9949,7 +9991,7 @@ CREATE SEQUENCE audit_events_streaming_http_group_namespace_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_streaming_http_group_namespace_filters_id_seq OWNED BY audit_events_streaming_http_group_namespace_filters.id;
@@ -9966,7 +10008,7 @@ CREATE SEQUENCE audit_events_streaming_http_instance_namespace_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_streaming_http_instance_namespace_filters_id_seq OWNED BY audit_events_streaming_http_instance_namespace_filters.id;
@@ -9984,7 +10026,7 @@ CREATE SEQUENCE audit_events_streaming_instance_event_type_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_streaming_instance_event_type_filters_id_seq OWNED BY audit_events_streaming_instance_event_type_filters.id;
@@ -10001,7 +10043,7 @@ CREATE SEQUENCE audit_events_streaming_instance_namespace_filters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE audit_events_streaming_instance_namespace_filters_id_seq OWNED BY audit_events_streaming_instance_namespace_filters.id;
@@ -10022,7 +10064,7 @@ CREATE SEQUENCE authentication_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE authentication_events_id_seq OWNED BY authentication_events.id;
@@ -10045,7 +10087,7 @@ CREATE SEQUENCE automation_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE automation_rules_id_seq OWNED BY automation_rules.id;
@@ -10064,7 +10106,7 @@ CREATE SEQUENCE award_emoji_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE award_emoji_id_seq OWNED BY award_emoji.id;
@@ -10093,7 +10135,7 @@ CREATE SEQUENCE background_migration_jobs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE background_migration_jobs_id_seq OWNED BY background_migration_jobs.id;
@@ -10114,7 +10156,7 @@ CREATE SEQUENCE badges_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE badges_id_seq OWNED BY badges.id;
@@ -10130,7 +10172,7 @@ CREATE SEQUENCE batched_background_migration_job_transition_logs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE batched_background_migration_job_transition_logs_id_seq OWNED BY batched_background_migration_job_transition_logs.id;
@@ -10161,7 +10203,7 @@ CREATE SEQUENCE batched_background_migration_jobs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE batched_background_migration_jobs_id_seq OWNED BY batched_background_migration_jobs.id;
@@ -10212,7 +10254,7 @@ CREATE SEQUENCE batched_background_migrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE batched_background_migrations_id_seq OWNED BY batched_background_migrations.id;
@@ -10230,7 +10272,7 @@ CREATE SEQUENCE board_assignees_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE board_assignees_id_seq OWNED BY board_assignees.id;
@@ -10251,7 +10293,7 @@ CREATE SEQUENCE board_group_recent_visits_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE board_group_recent_visits_id_seq OWNED BY board_group_recent_visits.id;
@@ -10269,7 +10311,7 @@ CREATE SEQUENCE board_labels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE board_labels_id_seq OWNED BY board_labels.id;
@@ -10290,7 +10332,7 @@ CREATE SEQUENCE board_project_recent_visits_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE board_project_recent_visits_id_seq OWNED BY board_project_recent_visits.id;
@@ -10308,7 +10350,7 @@ CREATE SEQUENCE board_user_preferences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE board_user_preferences_id_seq OWNED BY board_user_preferences.id;
@@ -10341,7 +10383,7 @@ CREATE SEQUENCE boards_epic_board_labels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_epic_board_labels_id_seq OWNED BY boards_epic_board_labels.id;
@@ -10361,7 +10403,7 @@ CREATE SEQUENCE boards_epic_board_positions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_epic_board_positions_id_seq OWNED BY boards_epic_board_positions.id;
@@ -10379,7 +10421,7 @@ CREATE SEQUENCE boards_epic_board_recent_visits_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_epic_board_recent_visits_id_seq OWNED BY boards_epic_board_recent_visits.id;
@@ -10400,7 +10442,7 @@ CREATE SEQUENCE boards_epic_boards_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_epic_boards_id_seq OWNED BY boards_epic_boards.id;
@@ -10419,7 +10461,7 @@ CREATE SEQUENCE boards_epic_list_user_preferences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_epic_list_user_preferences_id_seq OWNED BY boards_epic_list_user_preferences.id;
@@ -10441,7 +10483,7 @@ CREATE SEQUENCE boards_epic_lists_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_epic_lists_id_seq OWNED BY boards_epic_lists.id;
@@ -10460,7 +10502,7 @@ CREATE SEQUENCE boards_epic_user_preferences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_epic_user_preferences_id_seq OWNED BY boards_epic_user_preferences.id;
@@ -10469,7 +10511,7 @@ CREATE SEQUENCE boards_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE boards_id_seq OWNED BY boards.id;
@@ -10497,7 +10539,7 @@ CREATE SEQUENCE broadcast_messages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE broadcast_messages_id_seq OWNED BY broadcast_messages.id;
@@ -10519,7 +10561,7 @@ CREATE SEQUENCE bulk_import_batch_trackers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_batch_trackers_id_seq OWNED BY bulk_import_batch_trackers.id;
@@ -10540,7 +10582,7 @@ CREATE SEQUENCE bulk_import_configurations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_configurations_id_seq OWNED BY bulk_import_configurations.id;
@@ -10575,7 +10617,7 @@ CREATE SEQUENCE bulk_import_entities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_entities_id_seq OWNED BY bulk_import_entities.id;
@@ -10598,7 +10640,7 @@ CREATE SEQUENCE bulk_import_export_batches_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_export_batches_id_seq OWNED BY bulk_import_export_batches.id;
@@ -10639,7 +10681,7 @@ CREATE SEQUENCE bulk_import_export_uploads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_export_uploads_id_seq OWNED BY bulk_import_export_uploads.id;
@@ -10668,7 +10710,7 @@ CREATE SEQUENCE bulk_import_exports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_exports_id_seq OWNED BY bulk_import_exports.id;
@@ -10702,7 +10744,7 @@ CREATE SEQUENCE bulk_import_failures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_failures_id_seq OWNED BY bulk_import_failures.id;
@@ -10735,7 +10777,7 @@ CREATE SEQUENCE bulk_import_trackers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_import_trackers_id_seq OWNED BY bulk_import_trackers.id;
@@ -10758,7 +10800,7 @@ CREATE SEQUENCE bulk_imports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE bulk_imports_id_seq OWNED BY bulk_imports.id;
@@ -10776,7 +10818,7 @@ CREATE SEQUENCE catalog_resource_component_last_usages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE catalog_resource_component_last_usages_id_seq OWNED BY catalog_resource_component_last_usages.id;
@@ -10800,7 +10842,7 @@ CREATE SEQUENCE catalog_resource_components_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE catalog_resource_components_id_seq OWNED BY catalog_resource_components.id;
@@ -10828,7 +10870,7 @@ CREATE SEQUENCE catalog_resource_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE catalog_resource_versions_id_seq OWNED BY catalog_resource_versions.id;
@@ -10852,7 +10894,7 @@ CREATE SEQUENCE catalog_resources_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE catalog_resources_id_seq OWNED BY catalog_resources.id;
@@ -10868,7 +10910,7 @@ CREATE SEQUENCE catalog_verified_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE catalog_verified_namespaces_id_seq OWNED BY catalog_verified_namespaces.id;
@@ -10891,7 +10933,7 @@ CREATE SEQUENCE chat_names_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE chat_names_id_seq OWNED BY chat_names.id;
@@ -10909,7 +10951,7 @@ CREATE SEQUENCE chat_teams_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE chat_teams_id_seq OWNED BY chat_teams.id;
@@ -10929,7 +10971,7 @@ CREATE SEQUENCE ci_build_needs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_build_needs_id_seq OWNED BY ci_build_needs.id;
@@ -10952,7 +10994,7 @@ CREATE SEQUENCE ci_build_pending_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_build_pending_states_id_seq OWNED BY ci_build_pending_states.id;
@@ -10981,7 +11023,7 @@ CREATE SEQUENCE ci_build_trace_chunks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_build_trace_chunks_id_seq OWNED BY ci_build_trace_chunks.id;
@@ -11040,7 +11082,7 @@ CREATE SEQUENCE ci_builds_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_builds_id_seq OWNED BY p_ci_builds.id;
@@ -11049,7 +11091,7 @@ CREATE SEQUENCE ci_builds_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_builds_metadata_id_seq OWNED BY p_ci_builds_metadata.id;
@@ -11069,7 +11111,7 @@ CREATE SEQUENCE ci_builds_runner_session_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_builds_runner_session_id_seq OWNED BY ci_builds_runner_session.id;
@@ -11100,7 +11142,7 @@ CREATE SEQUENCE ci_daily_build_group_report_results_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_daily_build_group_report_results_id_seq OWNED BY ci_daily_build_group_report_results.id;
@@ -11121,7 +11163,7 @@ CREATE SEQUENCE ci_deleted_objects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_deleted_objects_id_seq OWNED BY ci_deleted_objects.id;
@@ -11140,7 +11182,7 @@ CREATE SEQUENCE ci_freeze_periods_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_freeze_periods_id_seq OWNED BY ci_freeze_periods.id;
@@ -11163,7 +11205,7 @@ CREATE SEQUENCE ci_gitlab_hosted_runner_monthly_usages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_gitlab_hosted_runner_monthly_usages_id_seq OWNED BY ci_gitlab_hosted_runner_monthly_usages.id;
@@ -11193,7 +11235,7 @@ CREATE SEQUENCE ci_group_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_group_variables_id_seq OWNED BY ci_group_variables.id;
@@ -11222,7 +11264,7 @@ CREATE SEQUENCE ci_instance_runner_monthly_usages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_instance_runner_monthly_usages_id_seq OWNED BY ci_instance_runner_monthly_usages.id;
@@ -11247,7 +11289,7 @@ CREATE SEQUENCE ci_instance_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_instance_variables_id_seq OWNED BY ci_instance_variables.id;
@@ -11270,7 +11312,7 @@ CREATE SEQUENCE ci_job_artifacts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_job_artifacts_id_seq OWNED BY p_ci_job_artifacts.id;
@@ -11287,7 +11329,7 @@ CREATE SEQUENCE ci_job_token_authorizations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_job_token_authorizations_id_seq OWNED BY ci_job_token_authorizations.id;
@@ -11307,7 +11349,7 @@ CREATE SEQUENCE ci_job_token_group_scope_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_job_token_group_scope_links_id_seq OWNED BY ci_job_token_group_scope_links.id;
@@ -11328,7 +11370,7 @@ CREATE SEQUENCE ci_job_token_project_scope_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_job_token_project_scope_links_id_seq OWNED BY ci_job_token_project_scope_links.id;
@@ -11351,7 +11393,7 @@ CREATE SEQUENCE ci_job_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_job_variables_id_seq OWNED BY ci_job_variables.id;
@@ -11371,7 +11413,7 @@ CREATE SEQUENCE ci_minutes_additional_packs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_minutes_additional_packs_id_seq OWNED BY ci_minutes_additional_packs.id;
@@ -11386,7 +11428,7 @@ CREATE SEQUENCE ci_namespace_mirrors_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_namespace_mirrors_id_seq OWNED BY ci_namespace_mirrors.id;
@@ -11406,7 +11448,7 @@ CREATE SEQUENCE ci_namespace_monthly_usages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_namespace_monthly_usages_id_seq OWNED BY ci_namespace_monthly_usages.id;
@@ -11437,7 +11479,7 @@ CREATE SEQUENCE ci_pending_builds_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pending_builds_id_seq OWNED BY ci_pending_builds.id;
@@ -11472,7 +11514,7 @@ CREATE SEQUENCE ci_pipeline_artifacts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipeline_artifacts_id_seq OWNED BY ci_pipeline_artifacts.id;
@@ -11491,7 +11533,7 @@ CREATE SEQUENCE ci_pipeline_chat_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipeline_chat_data_id_seq OWNED BY ci_pipeline_chat_data.id;
@@ -11511,7 +11553,7 @@ CREATE SEQUENCE ci_pipeline_messages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipeline_messages_id_seq OWNED BY ci_pipeline_messages.id;
@@ -11539,7 +11581,7 @@ CREATE SEQUENCE ci_pipeline_schedule_inputs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipeline_schedule_inputs_id_seq OWNED BY ci_pipeline_schedule_inputs.id;
@@ -11564,7 +11606,7 @@ CREATE SEQUENCE ci_pipeline_schedule_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipeline_schedule_variables_id_seq OWNED BY ci_pipeline_schedule_variables.id;
@@ -11587,7 +11629,7 @@ CREATE SEQUENCE ci_pipeline_schedules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipeline_schedules_id_seq OWNED BY ci_pipeline_schedules.id;
@@ -11596,7 +11638,7 @@ CREATE SEQUENCE ci_pipeline_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipeline_variables_id_seq OWNED BY p_ci_pipeline_variables.id;
@@ -11680,7 +11722,7 @@ CREATE SEQUENCE ci_pipelines_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_pipelines_id_seq OWNED BY p_ci_pipelines.id;
@@ -11695,7 +11737,7 @@ CREATE SEQUENCE ci_project_mirrors_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_project_mirrors_id_seq OWNED BY ci_project_mirrors.id;
@@ -11714,7 +11756,7 @@ CREATE SEQUENCE ci_project_monthly_usages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_project_monthly_usages_id_seq OWNED BY ci_project_monthly_usages.id;
@@ -11731,7 +11773,7 @@ CREATE SEQUENCE ci_refs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_refs_id_seq OWNED BY ci_refs.id;
@@ -11749,7 +11791,7 @@ CREATE SEQUENCE ci_resource_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_resource_groups_id_seq OWNED BY ci_resource_groups.id;
@@ -11769,7 +11811,7 @@ CREATE SEQUENCE ci_resources_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_resources_id_seq OWNED BY ci_resources.id;
@@ -11805,7 +11847,7 @@ CREATE SEQUENCE ci_runner_machines_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_runner_machines_id_seq OWNED BY ci_runner_machines.id;
@@ -11821,7 +11863,7 @@ CREATE SEQUENCE ci_runner_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_runner_namespaces_id_seq OWNED BY ci_runner_namespaces.id;
@@ -11839,7 +11881,7 @@ CREATE SEQUENCE ci_runner_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_runner_projects_id_seq OWNED BY ci_runner_projects.id;
@@ -11866,7 +11908,7 @@ CREATE SEQUENCE ci_runner_taggings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_runner_taggings_id_seq OWNED BY ci_runner_taggings.id;
@@ -11932,7 +11974,7 @@ CREATE SEQUENCE ci_runners_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_runners_id_seq OWNED BY ci_runners.id;
@@ -11952,7 +11994,7 @@ CREATE SEQUENCE ci_running_builds_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_running_builds_id_seq OWNED BY ci_running_builds.id;
@@ -11974,7 +12016,7 @@ CREATE SEQUENCE ci_secure_file_states_ci_secure_file_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_secure_file_states_ci_secure_file_id_seq OWNED BY ci_secure_file_states.ci_secure_file_id;
@@ -12000,7 +12042,7 @@ CREATE SEQUENCE ci_secure_files_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_secure_files_id_seq OWNED BY ci_secure_files.id;
@@ -12020,7 +12062,7 @@ CREATE SEQUENCE ci_sources_pipelines_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_sources_pipelines_id_seq OWNED BY ci_sources_pipelines.id;
@@ -12036,7 +12078,7 @@ CREATE SEQUENCE ci_sources_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_sources_projects_id_seq OWNED BY ci_sources_projects.id;
@@ -12045,7 +12087,7 @@ CREATE SEQUENCE ci_stages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_stages_id_seq OWNED BY p_ci_stages.id;
@@ -12061,7 +12103,7 @@ CREATE SEQUENCE ci_subscriptions_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_subscriptions_projects_id_seq OWNED BY ci_subscriptions_projects.id;
@@ -12081,7 +12123,7 @@ CREATE SEQUENCE ci_trigger_requests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_trigger_requests_id_seq OWNED BY ci_trigger_requests.id;
@@ -12103,7 +12145,7 @@ CREATE SEQUENCE ci_triggers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_triggers_id_seq OWNED BY ci_triggers.id;
@@ -12122,7 +12164,7 @@ CREATE SEQUENCE ci_unit_test_failures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_unit_test_failures_id_seq OWNED BY ci_unit_test_failures.id;
@@ -12142,7 +12184,7 @@ CREATE SEQUENCE ci_unit_tests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_unit_tests_id_seq OWNED BY ci_unit_tests.id;
@@ -12169,7 +12211,7 @@ CREATE SEQUENCE ci_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ci_variables_id_seq OWNED BY ci_variables.id;
@@ -12186,7 +12228,7 @@ CREATE SEQUENCE cloud_connector_access_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cloud_connector_access_id_seq OWNED BY cloud_connector_access.id;
@@ -12202,7 +12244,7 @@ CREATE SEQUENCE cloud_connector_keys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cloud_connector_keys_id_seq OWNED BY cloud_connector_keys.id;
@@ -12224,7 +12266,7 @@ CREATE SEQUENCE cluster_agent_migrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_agent_migrations_id_seq OWNED BY cluster_agent_migrations.id;
@@ -12252,7 +12294,7 @@ CREATE SEQUENCE cluster_agent_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_agent_tokens_id_seq OWNED BY cluster_agent_tokens.id;
@@ -12284,7 +12326,7 @@ CREATE SEQUENCE cluster_agent_url_configurations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_agent_url_configurations_id_seq OWNED BY cluster_agent_url_configurations.id;
@@ -12306,7 +12348,7 @@ CREATE SEQUENCE cluster_agents_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_agents_id_seq OWNED BY cluster_agents.id;
@@ -12321,7 +12363,7 @@ CREATE SEQUENCE cluster_enabled_grants_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_enabled_grants_id_seq OWNED BY cluster_enabled_grants.id;
@@ -12336,7 +12378,7 @@ CREATE SEQUENCE cluster_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_groups_id_seq OWNED BY cluster_groups.id;
@@ -12361,7 +12403,7 @@ CREATE SEQUENCE cluster_platforms_kubernetes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_platforms_kubernetes_id_seq OWNED BY cluster_platforms_kubernetes.id;
@@ -12378,7 +12420,7 @@ CREATE SEQUENCE cluster_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_projects_id_seq OWNED BY cluster_projects.id;
@@ -12410,7 +12452,7 @@ CREATE SEQUENCE cluster_providers_aws_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_providers_aws_id_seq OWNED BY cluster_providers_aws.id;
@@ -12438,7 +12480,7 @@ CREATE SEQUENCE cluster_providers_gcp_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE cluster_providers_gcp_id_seq OWNED BY cluster_providers_gcp.id;
@@ -12467,7 +12509,7 @@ CREATE SEQUENCE clusters_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE clusters_id_seq OWNED BY clusters.id;
@@ -12500,7 +12542,7 @@ CREATE SEQUENCE clusters_kubernetes_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE clusters_kubernetes_namespaces_id_seq OWNED BY clusters_kubernetes_namespaces.id;
@@ -12524,7 +12566,7 @@ CREATE SEQUENCE clusters_managed_resources_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE clusters_managed_resources_id_seq OWNED BY clusters_managed_resources.id;
@@ -12542,7 +12584,7 @@ CREATE SEQUENCE commit_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE commit_user_mentions_id_seq OWNED BY commit_user_mentions.id;
@@ -12564,7 +12606,7 @@ CREATE SEQUENCE compliance_framework_security_policies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE compliance_framework_security_policies_id_seq OWNED BY compliance_framework_security_policies.id;
@@ -12588,7 +12630,7 @@ CREATE SEQUENCE compliance_management_frameworks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE compliance_management_frameworks_id_seq OWNED BY compliance_management_frameworks.id;
@@ -12627,7 +12669,7 @@ CREATE SEQUENCE compliance_requirements_controls_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE compliance_requirements_controls_id_seq OWNED BY compliance_requirements_controls.id;
@@ -12636,7 +12678,7 @@ CREATE SEQUENCE compliance_requirements_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE compliance_requirements_id_seq OWNED BY compliance_requirements.id;
@@ -12653,7 +12695,7 @@ CREATE SEQUENCE compromised_password_detections_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE compromised_password_detections_id_seq OWNED BY compromised_password_detections.id;
@@ -12697,7 +12739,7 @@ CREATE SEQUENCE container_registry_protection_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE container_registry_protection_rules_id_seq OWNED BY container_registry_protection_rules.id;
@@ -12718,7 +12760,7 @@ CREATE SEQUENCE container_registry_protection_tag_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE container_registry_protection_tag_rules_id_seq OWNED BY container_registry_protection_tag_rules.id;
@@ -12745,7 +12787,7 @@ CREATE SEQUENCE container_repositories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE container_repositories_id_seq OWNED BY container_repositories.id;
@@ -12782,7 +12824,7 @@ CREATE SEQUENCE content_blocked_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE content_blocked_states_id_seq OWNED BY content_blocked_states.id;
@@ -12827,7 +12869,7 @@ CREATE SEQUENCE conversational_development_index_metrics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE conversational_development_index_metrics_id_seq OWNED BY conversational_development_index_metrics.id;
@@ -12848,7 +12890,7 @@ CREATE SEQUENCE country_access_logs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE country_access_logs_id_seq OWNED BY country_access_logs.id;
@@ -12867,7 +12909,7 @@ CREATE SEQUENCE coverage_fuzzing_corpuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE coverage_fuzzing_corpuses_id_seq OWNED BY coverage_fuzzing_corpuses.id;
@@ -12884,7 +12926,7 @@ CREATE SEQUENCE csv_issue_imports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE csv_issue_imports_id_seq OWNED BY csv_issue_imports.id;
@@ -12906,7 +12948,7 @@ CREATE SEQUENCE custom_emoji_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE custom_emoji_id_seq OWNED BY custom_emoji.id;
@@ -12926,7 +12968,7 @@ CREATE SEQUENCE custom_field_select_options_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE custom_field_select_options_id_seq OWNED BY custom_field_select_options.id;
@@ -12948,7 +12990,7 @@ CREATE SEQUENCE custom_fields_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE custom_fields_id_seq OWNED BY custom_fields.id;
@@ -12964,7 +13006,7 @@ CREATE SEQUENCE custom_software_licenses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE custom_software_licenses_id_seq OWNED BY custom_software_licenses.id;
@@ -12992,7 +13034,7 @@ CREATE SEQUENCE customer_relations_contacts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE customer_relations_contacts_id_seq OWNED BY customer_relations_contacts.id;
@@ -13014,7 +13056,7 @@ CREATE SEQUENCE customer_relations_organizations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE customer_relations_organizations_id_seq OWNED BY customer_relations_organizations.id;
@@ -13035,7 +13077,7 @@ CREATE SEQUENCE dast_pre_scan_verification_steps_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_pre_scan_verification_steps_id_seq OWNED BY dast_pre_scan_verification_steps.id;
@@ -13055,7 +13097,7 @@ CREATE SEQUENCE dast_pre_scan_verifications_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_pre_scan_verifications_id_seq OWNED BY dast_pre_scan_verifications.id;
@@ -13083,7 +13125,7 @@ CREATE SEQUENCE dast_profile_schedules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_profile_schedules_id_seq OWNED BY dast_profile_schedules.id;
@@ -13109,7 +13151,7 @@ CREATE SEQUENCE dast_profiles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_profiles_id_seq OWNED BY dast_profiles.id;
@@ -13135,7 +13177,7 @@ CREATE SEQUENCE dast_profiles_tags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_profiles_tags_id_seq OWNED BY dast_profiles_tags.id;
@@ -13167,7 +13209,7 @@ CREATE SEQUENCE dast_scanner_profiles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_scanner_profiles_id_seq OWNED BY dast_scanner_profiles.id;
@@ -13194,7 +13236,7 @@ CREATE SEQUENCE dast_site_profile_secret_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_site_profile_secret_variables_id_seq OWNED BY dast_site_profile_secret_variables.id;
@@ -13239,7 +13281,7 @@ CREATE SEQUENCE dast_site_profiles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_site_profiles_id_seq OWNED BY dast_site_profiles.id;
@@ -13260,7 +13302,7 @@ CREATE SEQUENCE dast_site_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_site_tokens_id_seq OWNED BY dast_site_tokens.id;
@@ -13289,7 +13331,7 @@ CREATE SEQUENCE dast_site_validations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_site_validations_id_seq OWNED BY dast_site_validations.id;
@@ -13308,7 +13350,7 @@ CREATE SEQUENCE dast_sites_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dast_sites_id_seq OWNED BY dast_sites.id;
@@ -13351,7 +13393,7 @@ CREATE SEQUENCE dependency_list_export_parts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dependency_list_export_parts_id_seq OWNED BY dependency_list_export_parts.id;
@@ -13400,7 +13442,7 @@ CREATE SEQUENCE dependency_list_exports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dependency_list_exports_id_seq OWNED BY dependency_list_exports.id;
@@ -13437,7 +13479,7 @@ CREATE SEQUENCE dependency_proxy_blobs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dependency_proxy_blobs_id_seq OWNED BY dependency_proxy_blobs.id;
@@ -13457,7 +13499,7 @@ CREATE SEQUENCE dependency_proxy_group_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dependency_proxy_group_settings_id_seq OWNED BY dependency_proxy_group_settings.id;
@@ -13506,7 +13548,7 @@ CREATE SEQUENCE dependency_proxy_manifests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dependency_proxy_manifests_id_seq OWNED BY dependency_proxy_manifests.id;
@@ -13553,7 +13595,7 @@ CREATE SEQUENCE deploy_keys_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE deploy_keys_projects_id_seq OWNED BY deploy_keys_projects.id;
@@ -13583,7 +13625,7 @@ CREATE SEQUENCE deploy_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE deploy_tokens_id_seq OWNED BY deploy_tokens.id;
@@ -13607,7 +13649,7 @@ CREATE SEQUENCE deployment_approvals_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE deployment_approvals_id_seq OWNED BY deployment_approvals.id;
@@ -13648,7 +13690,7 @@ CREATE SEQUENCE deployments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE deployments_id_seq OWNED BY deployments.id;
@@ -13670,7 +13712,7 @@ CREATE SEQUENCE description_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE description_versions_id_seq OWNED BY description_versions.id;
@@ -13718,7 +13760,7 @@ CREATE SEQUENCE design_management_designs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE design_management_designs_id_seq OWNED BY design_management_designs.id;
@@ -13736,7 +13778,7 @@ CREATE SEQUENCE design_management_designs_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE design_management_designs_versions_id_seq OWNED BY design_management_designs_versions.id;
@@ -13754,7 +13796,7 @@ CREATE SEQUENCE design_management_repositories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE design_management_repositories_id_seq OWNED BY design_management_repositories.id;
@@ -13786,7 +13828,7 @@ CREATE SEQUENCE design_management_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE design_management_versions_id_seq OWNED BY design_management_versions.id;
@@ -13805,7 +13847,7 @@ CREATE SEQUENCE design_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE design_user_mentions_id_seq OWNED BY design_user_mentions.id;
@@ -13823,7 +13865,7 @@ CREATE SEQUENCE detached_partitions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE detached_partitions_id_seq OWNED BY detached_partitions.id;
@@ -13847,7 +13889,7 @@ CREATE SEQUENCE diff_note_positions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE diff_note_positions_id_seq OWNED BY diff_note_positions.id;
@@ -13871,7 +13913,7 @@ CREATE SEQUENCE dingtalk_tracker_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dingtalk_tracker_data_id_seq OWNED BY dingtalk_tracker_data.id;
@@ -13886,7 +13928,7 @@ CREATE SEQUENCE dora_configurations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dora_configurations_id_seq OWNED BY dora_configurations.id;
@@ -13909,7 +13951,7 @@ CREATE SEQUENCE dora_daily_metrics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dora_daily_metrics_id_seq OWNED BY dora_daily_metrics.id;
@@ -13928,7 +13970,7 @@ CREATE SEQUENCE dora_performance_scores_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE dora_performance_scores_id_seq OWNED BY dora_performance_scores.id;
@@ -13956,7 +13998,7 @@ CREATE SEQUENCE draft_notes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE draft_notes_id_seq OWNED BY draft_notes.id;
@@ -13982,7 +14024,7 @@ CREATE SEQUENCE duo_workflows_checkpoint_writes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE duo_workflows_checkpoint_writes_id_seq OWNED BY duo_workflows_checkpoint_writes.id;
@@ -14005,7 +14047,7 @@ CREATE SEQUENCE duo_workflows_checkpoints_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE duo_workflows_checkpoints_id_seq OWNED BY duo_workflows_checkpoints.id;
@@ -14020,15 +14062,15 @@ CREATE TABLE duo_workflows_events (
     event_status smallint NOT NULL,
     message text,
     correlation_id_value text,
-    CONSTRAINT check_125840165c CHECK ((char_length(message) <= 16384)),
-    CONSTRAINT check_5e35596b00 CHECK ((char_length(correlation_id_value) <= 128))
+    CONSTRAINT check_5e35596b00 CHECK ((char_length(correlation_id_value) <= 128)),
+    CONSTRAINT check_9422e6deb0 CHECK ((char_length(message) <= 4096))
 );
 
 CREATE SEQUENCE duo_workflows_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE duo_workflows_events_id_seq OWNED BY duo_workflows_events.id;
@@ -14045,7 +14087,7 @@ CREATE TABLE duo_workflows_workflows (
     workflow_definition text DEFAULT 'software_development'::text NOT NULL,
     allow_agent_to_request_user boolean DEFAULT true NOT NULL,
     pre_approved_agent_privileges smallint[] DEFAULT '{1,2}'::smallint[] NOT NULL,
-    CONSTRAINT check_30ca07a4ef CHECK ((char_length(goal) <= 16384)),
+    CONSTRAINT check_5aedde451d CHECK ((char_length(goal) <= 4096)),
     CONSTRAINT check_ec723e2a1a CHECK ((char_length(workflow_definition) <= 255))
 );
 
@@ -14053,7 +14095,7 @@ CREATE SEQUENCE duo_workflows_workflows_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE duo_workflows_workflows_id_seq OWNED BY duo_workflows_workflows.id;
@@ -14069,7 +14111,7 @@ CREATE SEQUENCE duo_workflows_workloads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE duo_workflows_workloads_id_seq OWNED BY duo_workflows_workloads.id;
@@ -14091,7 +14133,7 @@ CREATE SEQUENCE early_access_program_tracking_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE early_access_program_tracking_events_id_seq OWNED BY early_access_program_tracking_events.id;
@@ -14118,7 +14160,7 @@ CREATE SEQUENCE elastic_index_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE elastic_index_settings_id_seq OWNED BY elastic_index_settings.id;
@@ -14139,7 +14181,7 @@ CREATE SEQUENCE elastic_reindexing_slices_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE elastic_reindexing_slices_id_seq OWNED BY elastic_reindexing_slices.id;
@@ -14165,7 +14207,7 @@ CREATE SEQUENCE elastic_reindexing_subtasks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE elastic_reindexing_subtasks_id_seq OWNED BY elastic_reindexing_subtasks.id;
@@ -14189,7 +14231,7 @@ CREATE SEQUENCE elastic_reindexing_tasks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE elastic_reindexing_tasks_id_seq OWNED BY elastic_reindexing_tasks.id;
@@ -14223,7 +14265,7 @@ CREATE SEQUENCE emails_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE emails_id_seq OWNED BY emails.id;
@@ -14259,7 +14301,7 @@ CREATE SEQUENCE environments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE environments_id_seq OWNED BY environments.id;
@@ -14278,7 +14320,7 @@ CREATE SEQUENCE epic_issues_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE epic_issues_id_seq OWNED BY epic_issues.id;
@@ -14298,7 +14340,7 @@ CREATE SEQUENCE epic_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE epic_user_mentions_id_seq OWNED BY epic_user_mentions.id;
@@ -14355,7 +14397,7 @@ CREATE SEQUENCE epics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE epics_id_seq OWNED BY epics.id;
@@ -14374,7 +14416,7 @@ CREATE SEQUENCE error_tracking_client_keys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE error_tracking_client_keys_id_seq OWNED BY error_tracking_client_keys.id;
@@ -14400,7 +14442,7 @@ CREATE SEQUENCE error_tracking_error_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE error_tracking_error_events_id_seq OWNED BY error_tracking_error_events.id;
@@ -14428,7 +14470,7 @@ CREATE SEQUENCE error_tracking_errors_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE error_tracking_errors_id_seq OWNED BY error_tracking_errors.id;
@@ -14454,7 +14496,7 @@ CREATE SEQUENCE events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE events_id_seq OWNED BY events.id;
@@ -14474,7 +14516,7 @@ CREATE SEQUENCE evidences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE evidences_id_seq OWNED BY evidences.id;
@@ -14488,7 +14530,7 @@ CREATE SEQUENCE excluded_merge_requests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE excluded_merge_requests_id_seq OWNED BY excluded_merge_requests.id;
@@ -14508,7 +14550,7 @@ CREATE SEQUENCE external_approval_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE external_approval_rules_id_seq OWNED BY external_approval_rules.id;
@@ -14532,7 +14574,7 @@ CREATE SEQUENCE external_pull_requests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE external_pull_requests_id_seq OWNED BY external_pull_requests.id;
@@ -14554,7 +14596,7 @@ CREATE SEQUENCE external_status_checks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE external_status_checks_id_seq OWNED BY external_status_checks.id;
@@ -14571,7 +14613,7 @@ CREATE SEQUENCE external_status_checks_protected_branches_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE external_status_checks_protected_branches_id_seq OWNED BY external_status_checks_protected_branches.id;
@@ -14589,7 +14631,7 @@ CREATE SEQUENCE feature_gates_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE feature_gates_id_seq OWNED BY feature_gates.id;
@@ -14605,7 +14647,7 @@ CREATE SEQUENCE features_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE features_id_seq OWNED BY features.id;
@@ -14621,7 +14663,7 @@ CREATE SEQUENCE fork_network_members_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE fork_network_members_id_seq OWNED BY fork_network_members.id;
@@ -14637,7 +14679,7 @@ CREATE SEQUENCE fork_networks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE fork_networks_id_seq OWNED BY fork_networks.id;
@@ -14651,7 +14693,7 @@ CREATE SEQUENCE geo_cache_invalidation_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE geo_cache_invalidation_events_id_seq OWNED BY geo_cache_invalidation_events.id;
@@ -14667,7 +14709,7 @@ CREATE SEQUENCE geo_event_log_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE geo_event_log_id_seq OWNED BY geo_event_log.id;
@@ -14684,7 +14726,7 @@ CREATE SEQUENCE geo_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE geo_events_id_seq OWNED BY geo_events.id;
@@ -14701,7 +14743,7 @@ CREATE SEQUENCE geo_node_namespace_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE geo_node_namespace_links_id_seq OWNED BY geo_node_namespace_links.id;
@@ -14732,7 +14774,7 @@ CREATE SEQUENCE geo_node_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE geo_node_statuses_id_seq OWNED BY geo_node_statuses.id;
@@ -14765,7 +14807,7 @@ CREATE SEQUENCE geo_nodes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE geo_nodes_id_seq OWNED BY geo_nodes.id;
@@ -14784,7 +14826,7 @@ CREATE SEQUENCE ghost_user_migrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ghost_user_migrations_id_seq OWNED BY ghost_user_migrations.id;
@@ -14815,7 +14857,7 @@ CREATE SEQUENCE gitlab_subscription_histories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE gitlab_subscription_histories_id_seq OWNED BY gitlab_subscription_histories.id;
@@ -14846,7 +14888,7 @@ CREATE SEQUENCE gitlab_subscriptions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE gitlab_subscriptions_id_seq OWNED BY gitlab_subscriptions.id;
@@ -14862,7 +14904,7 @@ CREATE SEQUENCE gpg_key_subkeys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE gpg_key_subkeys_id_seq OWNED BY gpg_key_subkeys.id;
@@ -14883,7 +14925,7 @@ CREATE SEQUENCE gpg_keys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE gpg_keys_id_seq OWNED BY gpg_keys.id;
@@ -14908,7 +14950,7 @@ CREATE SEQUENCE gpg_signatures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE gpg_signatures_id_seq OWNED BY gpg_signatures.id;
@@ -14928,7 +14970,7 @@ CREATE SEQUENCE grafana_integrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE grafana_integrations_id_seq OWNED BY grafana_integrations.id;
@@ -14945,7 +14987,7 @@ CREATE SEQUENCE group_crm_settings_group_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_crm_settings_group_id_seq OWNED BY group_crm_settings.group_id;
@@ -14963,7 +15005,7 @@ CREATE SEQUENCE group_custom_attributes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_custom_attributes_id_seq OWNED BY group_custom_attributes.id;
@@ -15003,7 +15045,7 @@ CREATE SEQUENCE group_deploy_keys_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_deploy_keys_groups_id_seq OWNED BY group_deploy_keys_groups.id;
@@ -15012,7 +15054,7 @@ CREATE SEQUENCE group_deploy_keys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_deploy_keys_id_seq OWNED BY group_deploy_keys.id;
@@ -15029,7 +15071,7 @@ CREATE SEQUENCE group_deploy_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_deploy_tokens_id_seq OWNED BY group_deploy_tokens.id;
@@ -15056,7 +15098,7 @@ CREATE SEQUENCE group_group_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_group_links_id_seq OWNED BY group_group_links.id;
@@ -15077,7 +15119,7 @@ CREATE SEQUENCE group_import_states_group_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_import_states_group_id_seq OWNED BY group_import_states.group_id;
@@ -15124,7 +15166,7 @@ CREATE SEQUENCE group_push_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_push_rules_id_seq OWNED BY group_push_rules.id;
@@ -15147,7 +15189,7 @@ CREATE SEQUENCE group_repository_storage_moves_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_repository_storage_moves_id_seq OWNED BY group_repository_storage_moves.id;
@@ -15167,7 +15209,7 @@ CREATE SEQUENCE group_saved_replies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_saved_replies_id_seq OWNED BY group_saved_replies.id;
@@ -15187,7 +15229,7 @@ CREATE SEQUENCE group_scim_auth_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_scim_auth_access_tokens_id_seq OWNED BY group_scim_auth_access_tokens.id;
@@ -15210,7 +15252,7 @@ CREATE SEQUENCE group_scim_identities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_scim_identities_id_seq OWNED BY group_scim_identities.id;
@@ -15233,7 +15275,7 @@ CREATE SEQUENCE group_security_exclusions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_security_exclusions_id_seq OWNED BY group_security_exclusions.id;
@@ -15253,7 +15295,7 @@ CREATE SEQUENCE group_ssh_certificates_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_ssh_certificates_id_seq OWNED BY group_ssh_certificates.id;
@@ -15343,7 +15385,7 @@ CREATE SEQUENCE group_wiki_repository_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE group_wiki_repository_states_id_seq OWNED BY group_wiki_repository_states.id;
@@ -15379,7 +15421,7 @@ CREATE SEQUENCE groups_visits_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE groups_visits_id_seq OWNED BY groups_visits.id;
@@ -15398,7 +15440,7 @@ CREATE SEQUENCE historical_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE historical_data_id_seq OWNED BY historical_data.id;
@@ -15419,7 +15461,7 @@ CREATE SEQUENCE identities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE identities_id_seq OWNED BY identities.id;
@@ -15462,7 +15504,7 @@ CREATE SEQUENCE import_export_uploads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE import_export_uploads_id_seq OWNED BY import_export_uploads.id;
@@ -15489,7 +15531,7 @@ CREATE SEQUENCE import_failures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE import_failures_id_seq OWNED BY import_failures.id;
@@ -15509,7 +15551,7 @@ CREATE SEQUENCE import_placeholder_memberships_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE import_placeholder_memberships_id_seq OWNED BY import_placeholder_memberships.id;
@@ -15529,7 +15571,7 @@ CREATE SEQUENCE import_placeholder_user_details_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE import_placeholder_user_details_id_seq OWNED BY import_placeholder_user_details.id;
@@ -15552,7 +15594,7 @@ CREATE SEQUENCE import_source_user_placeholder_references_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE import_source_user_placeholder_references_id_seq OWNED BY import_source_user_placeholder_references.id;
@@ -15586,7 +15628,7 @@ CREATE SEQUENCE import_source_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE import_source_users_id_seq OWNED BY import_source_users.id;
@@ -15604,7 +15646,7 @@ CREATE SEQUENCE incident_management_escalation_policies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_escalation_policies_id_seq OWNED BY incident_management_escalation_policies.id;
@@ -15626,7 +15668,7 @@ CREATE SEQUENCE incident_management_escalation_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_escalation_rules_id_seq OWNED BY incident_management_escalation_rules.id;
@@ -15648,7 +15690,7 @@ CREATE SEQUENCE incident_management_issuable_escalation_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_issuable_escalation_statuses_id_seq OWNED BY incident_management_issuable_escalation_statuses.id;
@@ -15667,7 +15709,7 @@ CREATE SEQUENCE incident_management_oncall_participants_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_oncall_participants_id_seq OWNED BY incident_management_oncall_participants.id;
@@ -15693,7 +15735,7 @@ CREATE SEQUENCE incident_management_oncall_rotations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_oncall_rotations_id_seq OWNED BY incident_management_oncall_rotations.id;
@@ -15716,7 +15758,7 @@ CREATE SEQUENCE incident_management_oncall_schedules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_oncall_schedules_id_seq OWNED BY incident_management_oncall_schedules.id;
@@ -15734,7 +15776,7 @@ CREATE SEQUENCE incident_management_oncall_shifts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_oncall_shifts_id_seq OWNED BY incident_management_oncall_shifts.id;
@@ -15743,7 +15785,7 @@ CREATE SEQUENCE incident_management_pending_alert_escalations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_pending_alert_escalations_id_seq OWNED BY incident_management_pending_alert_escalations.id;
@@ -15752,7 +15794,7 @@ CREATE SEQUENCE incident_management_pending_issue_escalations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_pending_issue_escalations_id_seq OWNED BY incident_management_pending_issue_escalations.id;
@@ -15770,7 +15812,7 @@ CREATE SEQUENCE incident_management_timeline_event_tag_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_timeline_event_tag_links_id_seq OWNED BY incident_management_timeline_event_tag_links.id;
@@ -15788,7 +15830,7 @@ CREATE SEQUENCE incident_management_timeline_event_tags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_timeline_event_tags_id_seq OWNED BY incident_management_timeline_event_tags.id;
@@ -15817,7 +15859,7 @@ CREATE SEQUENCE incident_management_timeline_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE incident_management_timeline_events_id_seq OWNED BY incident_management_timeline_events.id;
@@ -15838,7 +15880,7 @@ CREATE SEQUENCE index_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE index_statuses_id_seq OWNED BY index_statuses.id;
@@ -15853,7 +15895,7 @@ CREATE SEQUENCE insights_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE insights_id_seq OWNED BY insights.id;
@@ -15874,7 +15916,7 @@ CREATE SEQUENCE instance_audit_events_streaming_headers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE instance_audit_events_streaming_headers_id_seq OWNED BY instance_audit_events_streaming_headers.id;
@@ -15924,7 +15966,7 @@ CREATE SEQUENCE instance_integrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE instance_integrations_id_seq OWNED BY instance_integrations.id;
@@ -16030,7 +16072,7 @@ CREATE SEQUENCE integrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE integrations_id_seq OWNED BY integrations.id;
@@ -16047,7 +16089,7 @@ CREATE SEQUENCE internal_ids_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE internal_ids_id_seq OWNED BY internal_ids.id;
@@ -16062,7 +16104,7 @@ CREATE SEQUENCE ip_restrictions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ip_restrictions_id_seq OWNED BY ip_restrictions.id;
@@ -16108,7 +16150,7 @@ CREATE SEQUENCE issuable_metric_images_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issuable_metric_images_id_seq OWNED BY issuable_metric_images.id;
@@ -16131,7 +16173,7 @@ CREATE SEQUENCE issuable_resource_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issuable_resource_links_id_seq OWNED BY issuable_resource_links.id;
@@ -16148,7 +16190,7 @@ CREATE SEQUENCE issuable_severities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issuable_severities_id_seq OWNED BY issuable_severities.id;
@@ -16166,7 +16208,7 @@ CREATE SEQUENCE issuable_slas_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issuable_slas_id_seq OWNED BY issuable_slas.id;
@@ -16191,7 +16233,7 @@ CREATE SEQUENCE issue_assignment_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_assignment_events_id_seq OWNED BY issue_assignment_events.id;
@@ -16209,7 +16251,7 @@ CREATE SEQUENCE issue_customer_relations_contacts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_customer_relations_contacts_id_seq OWNED BY issue_customer_relations_contacts.id;
@@ -16229,7 +16271,7 @@ CREATE SEQUENCE issue_email_participants_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_email_participants_id_seq OWNED BY issue_email_participants.id;
@@ -16247,7 +16289,7 @@ CREATE SEQUENCE issue_emails_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_emails_id_seq OWNED BY issue_emails.id;
@@ -16267,7 +16309,7 @@ CREATE SEQUENCE issue_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_links_id_seq OWNED BY issue_links.id;
@@ -16287,7 +16329,7 @@ CREATE SEQUENCE issue_metrics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_metrics_id_seq OWNED BY issue_metrics.id;
@@ -16314,7 +16356,7 @@ CREATE SEQUENCE issue_tracker_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_tracker_data_id_seq OWNED BY issue_tracker_data.id;
@@ -16334,7 +16376,7 @@ CREATE SEQUENCE issue_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issue_user_mentions_id_seq OWNED BY issue_user_mentions.id;
@@ -16397,7 +16439,7 @@ CREATE SEQUENCE issues_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE issues_id_seq OWNED BY issues.id;
@@ -16424,7 +16466,7 @@ CREATE SEQUENCE iterations_cadences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE iterations_cadences_id_seq OWNED BY iterations_cadences.id;
@@ -16443,7 +16485,7 @@ CREATE SEQUENCE jira_connect_installations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE jira_connect_installations_id_seq OWNED BY jira_connect_installations.id;
@@ -16460,7 +16502,7 @@ CREATE SEQUENCE jira_connect_subscriptions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE jira_connect_subscriptions_id_seq OWNED BY jira_connect_subscriptions.id;
@@ -16490,7 +16532,7 @@ CREATE SEQUENCE jira_imports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE jira_imports_id_seq OWNED BY jira_imports.id;
@@ -16535,7 +16577,7 @@ CREATE SEQUENCE jira_tracker_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE jira_tracker_data_id_seq OWNED BY jira_tracker_data.id;
@@ -16562,7 +16604,7 @@ CREATE SEQUENCE keys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE keys_id_seq OWNED BY keys.id;
@@ -16580,7 +16622,7 @@ CREATE SEQUENCE label_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE label_links_id_seq OWNED BY label_links.id;
@@ -16598,7 +16640,7 @@ CREATE SEQUENCE label_priorities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE label_priorities_id_seq OWNED BY label_priorities.id;
@@ -16623,7 +16665,7 @@ CREATE SEQUENCE labels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE labels_id_seq OWNED BY labels.id;
@@ -16651,7 +16693,7 @@ CREATE SEQUENCE ldap_admin_role_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ldap_admin_role_links_id_seq OWNED BY ldap_admin_role_links.id;
@@ -16672,7 +16714,7 @@ CREATE SEQUENCE ldap_group_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ldap_group_links_id_seq OWNED BY ldap_group_links.id;
@@ -16689,7 +16731,7 @@ CREATE SEQUENCE lfs_file_locks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE lfs_file_locks_id_seq OWNED BY lfs_file_locks.id;
@@ -16710,7 +16752,7 @@ CREATE SEQUENCE lfs_object_states_lfs_object_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE lfs_object_states_lfs_object_id_seq OWNED BY lfs_object_states.lfs_object_id;
@@ -16730,7 +16772,7 @@ CREATE SEQUENCE lfs_objects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE lfs_objects_id_seq OWNED BY lfs_objects.id;
@@ -16748,7 +16790,7 @@ CREATE SEQUENCE lfs_objects_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE lfs_objects_projects_id_seq OWNED BY lfs_objects_projects.id;
@@ -16766,7 +16808,7 @@ CREATE SEQUENCE licenses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE licenses_id_seq OWNED BY licenses.id;
@@ -16784,7 +16826,7 @@ CREATE SEQUENCE list_user_preferences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE list_user_preferences_id_seq OWNED BY list_user_preferences.id;
@@ -16815,7 +16857,7 @@ CREATE SEQUENCE lists_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE lists_id_seq OWNED BY lists.id;
@@ -16824,7 +16866,7 @@ CREATE SEQUENCE loose_foreign_keys_deleted_records_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE loose_foreign_keys_deleted_records_id_seq OWNED BY loose_foreign_keys_deleted_records.id;
@@ -16850,7 +16892,7 @@ CREATE SEQUENCE member_approvals_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE member_approvals_id_seq OWNED BY member_approvals.id;
@@ -16873,7 +16915,7 @@ CREATE SEQUENCE member_roles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE member_roles_id_seq OWNED BY member_roles.id;
@@ -16918,7 +16960,7 @@ CREATE SEQUENCE members_deletion_schedules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE members_deletion_schedules_id_seq OWNED BY members_deletion_schedules.id;
@@ -16927,7 +16969,7 @@ CREATE SEQUENCE members_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE members_id_seq OWNED BY members.id;
@@ -16951,7 +16993,7 @@ CREATE SEQUENCE merge_request_assignees_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_assignees_id_seq OWNED BY merge_request_assignees.id;
@@ -16969,7 +17011,7 @@ CREATE SEQUENCE merge_request_assignment_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_assignment_events_id_seq OWNED BY merge_request_assignment_events.id;
@@ -16988,7 +17030,7 @@ CREATE SEQUENCE merge_request_blocks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_blocks_id_seq OWNED BY merge_request_blocks.id;
@@ -17008,7 +17050,7 @@ CREATE SEQUENCE merge_request_cleanup_schedules_merge_request_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_cleanup_schedules_merge_request_id_seq OWNED BY merge_request_cleanup_schedules.merge_request_id;
@@ -17017,7 +17059,7 @@ CREATE SEQUENCE merge_request_commits_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_commits_metadata_id_seq OWNED BY merge_request_commits_metadata.id;
@@ -17063,7 +17105,7 @@ CREATE SEQUENCE merge_request_context_commits_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_context_commits_id_seq OWNED BY merge_request_context_commits.id;
@@ -17082,7 +17124,7 @@ CREATE SEQUENCE merge_request_diff_commit_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_diff_commit_users_id_seq OWNED BY merge_request_diff_commit_users.id;
@@ -17117,7 +17159,7 @@ CREATE SEQUENCE merge_request_diff_details_merge_request_diff_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_diff_details_merge_request_diff_id_seq OWNED BY merge_request_diff_details.merge_request_diff_id;
@@ -17169,7 +17211,7 @@ CREATE SEQUENCE merge_request_diffs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_diffs_id_seq OWNED BY merge_request_diffs.id;
@@ -17185,7 +17227,7 @@ CREATE SEQUENCE merge_request_merge_schedules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_merge_schedules_id_seq OWNED BY merge_request_merge_schedules.id;
@@ -17223,7 +17265,7 @@ CREATE SEQUENCE merge_request_metrics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_metrics_id_seq OWNED BY merge_request_metrics.id;
@@ -17241,7 +17283,7 @@ CREATE SEQUENCE merge_request_predictions_merge_request_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_predictions_merge_request_id_seq OWNED BY merge_request_predictions.merge_request_id;
@@ -17259,7 +17301,7 @@ CREATE SEQUENCE merge_request_requested_changes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_requested_changes_id_seq OWNED BY merge_request_requested_changes.id;
@@ -17278,7 +17320,7 @@ CREATE SEQUENCE merge_request_reviewers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_reviewers_id_seq OWNED BY merge_request_reviewers.id;
@@ -17298,7 +17340,7 @@ CREATE SEQUENCE merge_request_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_request_user_mentions_id_seq OWNED BY merge_request_user_mentions.id;
@@ -17381,7 +17423,7 @@ CREATE SEQUENCE merge_requests_approval_rules_approver_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_approval_rules_approver_groups_id_seq OWNED BY merge_requests_approval_rules_approver_groups.id;
@@ -17401,7 +17443,7 @@ CREATE SEQUENCE merge_requests_approval_rules_approver_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_approval_rules_approver_users_id_seq OWNED BY merge_requests_approval_rules_approver_users.id;
@@ -17418,7 +17460,7 @@ CREATE SEQUENCE merge_requests_approval_rules_groups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_approval_rules_groups_id_seq OWNED BY merge_requests_approval_rules_groups.id;
@@ -17427,7 +17469,7 @@ CREATE SEQUENCE merge_requests_approval_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_approval_rules_id_seq OWNED BY merge_requests_approval_rules.id;
@@ -17445,7 +17487,7 @@ CREATE SEQUENCE merge_requests_approval_rules_merge_requests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_approval_rules_merge_requests_id_seq OWNED BY merge_requests_approval_rules_merge_requests.id;
@@ -17462,7 +17504,7 @@ CREATE SEQUENCE merge_requests_approval_rules_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_approval_rules_projects_id_seq OWNED BY merge_requests_approval_rules_projects.id;
@@ -17482,7 +17524,7 @@ CREATE SEQUENCE merge_requests_closing_issues_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_closing_issues_id_seq OWNED BY merge_requests_closing_issues.id;
@@ -17504,7 +17546,7 @@ CREATE SEQUENCE merge_requests_compliance_violations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_compliance_violations_id_seq OWNED BY merge_requests_compliance_violations.id;
@@ -17513,7 +17555,7 @@ CREATE SEQUENCE merge_requests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_requests_id_seq OWNED BY merge_requests.id;
@@ -17536,7 +17578,7 @@ CREATE SEQUENCE merge_trains_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE merge_trains_id_seq OWNED BY merge_trains.id;
@@ -17556,7 +17598,7 @@ CREATE SEQUENCE metrics_dashboard_annotations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE metrics_dashboard_annotations_id_seq OWNED BY metrics_dashboard_annotations.id;
@@ -17575,7 +17617,7 @@ CREATE SEQUENCE metrics_users_starred_dashboards_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE metrics_users_starred_dashboards_id_seq OWNED BY metrics_users_starred_dashboards.id;
@@ -17610,7 +17652,7 @@ CREATE SEQUENCE milestones_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE milestones_id_seq OWNED BY milestones.id;
@@ -17632,7 +17674,7 @@ CREATE SEQUENCE ml_candidate_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_candidate_metadata_id_seq OWNED BY ml_candidate_metadata.id;
@@ -17657,7 +17699,7 @@ CREATE SEQUENCE ml_candidate_metrics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_candidate_metrics_id_seq OWNED BY ml_candidate_metrics.id;
@@ -17680,7 +17722,7 @@ CREATE SEQUENCE ml_candidate_params_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_candidate_params_id_seq OWNED BY ml_candidate_params.id;
@@ -17710,7 +17752,7 @@ CREATE SEQUENCE ml_candidates_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_candidates_id_seq OWNED BY ml_candidates.id;
@@ -17732,7 +17774,7 @@ CREATE SEQUENCE ml_experiment_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_experiment_metadata_id_seq OWNED BY ml_experiment_metadata.id;
@@ -17754,7 +17796,7 @@ CREATE SEQUENCE ml_experiments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_experiments_id_seq OWNED BY ml_experiments.id;
@@ -17776,7 +17818,7 @@ CREATE SEQUENCE ml_model_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_model_metadata_id_seq OWNED BY ml_model_metadata.id;
@@ -17797,7 +17839,7 @@ CREATE SEQUENCE ml_model_version_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_model_version_metadata_id_seq OWNED BY ml_model_version_metadata.id;
@@ -17827,7 +17869,7 @@ CREATE SEQUENCE ml_model_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_model_versions_id_seq OWNED BY ml_model_versions.id;
@@ -17851,7 +17893,7 @@ CREATE SEQUENCE ml_models_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ml_models_id_seq OWNED BY ml_models.id;
@@ -17869,7 +17911,7 @@ CREATE SEQUENCE namespace_admin_notes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespace_admin_notes_id_seq OWNED BY namespace_admin_notes.id;
@@ -17890,7 +17932,7 @@ CREATE SEQUENCE namespace_bans_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespace_bans_id_seq OWNED BY namespace_bans.id;
@@ -17913,7 +17955,7 @@ CREATE SEQUENCE namespace_cluster_agent_mappings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespace_cluster_agent_mappings_id_seq OWNED BY namespace_cluster_agent_mappings.id;
@@ -17931,7 +17973,7 @@ CREATE SEQUENCE namespace_commit_emails_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespace_commit_emails_id_seq OWNED BY namespace_commit_emails.id;
@@ -17957,7 +17999,7 @@ CREATE SEQUENCE namespace_import_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespace_import_users_id_seq OWNED BY namespace_import_users.id;
@@ -18119,7 +18161,7 @@ CREATE SEQUENCE namespace_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespace_statistics_id_seq OWNED BY namespace_statistics.id;
@@ -18149,7 +18191,7 @@ CREATE SEQUENCE namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespaces_id_seq OWNED BY namespaces.id;
@@ -18167,7 +18209,7 @@ CREATE SEQUENCE namespaces_storage_limit_exclusions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespaces_storage_limit_exclusions_id_seq OWNED BY namespaces_storage_limit_exclusions.id;
@@ -18181,7 +18223,7 @@ CREATE SEQUENCE namespaces_sync_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE namespaces_sync_events_id_seq OWNED BY namespaces_sync_events.id;
@@ -18200,7 +18242,7 @@ CREATE SEQUENCE non_sql_service_pings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE non_sql_service_pings_id_seq OWNED BY non_sql_service_pings.id;
@@ -18222,7 +18264,7 @@ CREATE SEQUENCE note_diff_files_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE note_diff_files_id_seq OWNED BY note_diff_files.id;
@@ -18239,7 +18281,7 @@ CREATE SEQUENCE note_metadata_note_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE note_metadata_note_id_seq OWNED BY note_metadata.note_id;
@@ -18302,7 +18344,7 @@ CREATE SEQUENCE notes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE notes_id_seq OWNED BY notes.id;
@@ -18346,7 +18388,7 @@ CREATE SEQUENCE notification_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE notification_settings_id_seq OWNED BY notification_settings.id;
@@ -18372,7 +18414,7 @@ CREATE SEQUENCE oauth_access_grants_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE oauth_access_grants_id_seq OWNED BY oauth_access_grants.id;
@@ -18395,7 +18437,7 @@ CREATE SEQUENCE oauth_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE oauth_access_tokens_id_seq OWNED BY oauth_access_tokens.id;
@@ -18421,7 +18463,7 @@ CREATE SEQUENCE oauth_applications_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE oauth_applications_id_seq OWNED BY oauth_applications.id;
@@ -18446,7 +18488,7 @@ CREATE SEQUENCE oauth_device_grants_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE oauth_device_grants_id_seq OWNED BY oauth_device_grants.id;
@@ -18462,7 +18504,7 @@ CREATE SEQUENCE oauth_openid_requests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE oauth_openid_requests_id_seq OWNED BY oauth_openid_requests.id;
@@ -18487,7 +18529,7 @@ CREATE SEQUENCE observability_logs_issues_connections_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE observability_logs_issues_connections_id_seq OWNED BY observability_logs_issues_connections.id;
@@ -18508,7 +18550,7 @@ CREATE SEQUENCE observability_metrics_issues_connections_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE observability_metrics_issues_connections_id_seq OWNED BY observability_metrics_issues_connections.id;
@@ -18527,7 +18569,7 @@ CREATE SEQUENCE observability_traces_issues_connections_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE observability_traces_issues_connections_id_seq OWNED BY observability_traces_issues_connections.id;
@@ -18556,7 +18598,7 @@ CREATE SEQUENCE onboarding_progresses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE onboarding_progresses_id_seq OWNED BY onboarding_progresses.id;
@@ -18575,7 +18617,7 @@ CREATE SEQUENCE operations_feature_flag_scopes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_feature_flag_scopes_id_seq OWNED BY operations_feature_flag_scopes.id;
@@ -18603,7 +18645,7 @@ CREATE SEQUENCE operations_feature_flags_clients_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_feature_flags_clients_id_seq OWNED BY operations_feature_flags_clients.id;
@@ -18612,7 +18654,7 @@ CREATE SEQUENCE operations_feature_flags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_feature_flags_id_seq OWNED BY operations_feature_flags.id;
@@ -18629,7 +18671,7 @@ CREATE SEQUENCE operations_feature_flags_issues_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_feature_flags_issues_id_seq OWNED BY operations_feature_flags_issues.id;
@@ -18645,7 +18687,7 @@ CREATE SEQUENCE operations_scopes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_scopes_id_seq OWNED BY operations_scopes.id;
@@ -18663,7 +18705,7 @@ CREATE SEQUENCE operations_strategies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_strategies_id_seq OWNED BY operations_strategies.id;
@@ -18680,7 +18722,7 @@ CREATE SEQUENCE operations_strategies_user_lists_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_strategies_user_lists_id_seq OWNED BY operations_strategies_user_lists.id;
@@ -18699,7 +18741,7 @@ CREATE SEQUENCE operations_user_lists_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE operations_user_lists_id_seq OWNED BY operations_user_lists.id;
@@ -18717,7 +18759,7 @@ CREATE SEQUENCE organization_cluster_agent_mappings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE organization_cluster_agent_mappings_id_seq OWNED BY organization_cluster_agent_mappings.id;
@@ -18784,7 +18826,7 @@ CREATE SEQUENCE organization_push_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE organization_push_rules_id_seq OWNED BY organization_push_rules.id;
@@ -18810,7 +18852,7 @@ CREATE SEQUENCE organization_user_aliases_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE organization_user_aliases_id_seq OWNED BY organization_user_aliases.id;
@@ -18828,7 +18870,7 @@ CREATE SEQUENCE organization_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE organization_users_id_seq OWNED BY organization_users.id;
@@ -18845,10 +18887,10 @@ CREATE TABLE organizations (
 );
 
 CREATE SEQUENCE organizations_id_seq
-    START WITH 1000
+    START WITH 1
     INCREMENT BY 1
-    MINVALUE 1000
-    NO MAXVALUE
+    NO MINVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE organizations_id_seq OWNED BY organizations.id;
@@ -18857,26 +18899,16 @@ CREATE SEQUENCE p_batched_git_ref_updates_deletions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_batched_git_ref_updates_deletions_id_seq OWNED BY p_batched_git_ref_updates_deletions.id;
-
-CREATE TABLE p_catalog_resource_component_usages (
-    id bigint NOT NULL,
-    component_id bigint NOT NULL,
-    catalog_resource_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    used_by_project_id bigint NOT NULL,
-    used_date date NOT NULL
-)
-PARTITION BY RANGE (used_date);
 
 CREATE SEQUENCE p_catalog_resource_component_usages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_catalog_resource_component_usages_id_seq OWNED BY p_catalog_resource_component_usages.id;
@@ -18885,7 +18917,7 @@ CREATE SEQUENCE p_catalog_resource_sync_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_catalog_resource_sync_events_id_seq OWNED BY p_catalog_resource_sync_events.id;
@@ -18894,7 +18926,7 @@ CREATE SEQUENCE p_ci_build_tags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_ci_build_tags_id_seq OWNED BY p_ci_build_tags.id;
@@ -18903,7 +18935,7 @@ CREATE SEQUENCE p_ci_builds_execution_configs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_ci_builds_execution_configs_id_seq OWNED BY p_ci_builds_execution_configs.id;
@@ -18912,7 +18944,7 @@ CREATE SEQUENCE p_ci_job_annotations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_ci_job_annotations_id_seq OWNED BY p_ci_job_annotations.id;
@@ -18921,7 +18953,7 @@ CREATE SEQUENCE p_ci_workloads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_ci_workloads_id_seq OWNED BY p_ci_workloads.id;
@@ -18930,7 +18962,7 @@ CREATE SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq OWNED BY p_knowledge_graph_enabled_namespaces.id;
@@ -18939,7 +18971,7 @@ CREATE SEQUENCE p_knowledge_graph_replicas_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE p_knowledge_graph_replicas_id_seq OWNED BY p_knowledge_graph_replicas.id;
@@ -18956,7 +18988,7 @@ CREATE SEQUENCE packages_build_infos_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_build_infos_id_seq OWNED BY packages_build_infos.id;
@@ -18995,7 +19027,7 @@ CREATE SEQUENCE packages_conan_file_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_conan_file_metadata_id_seq OWNED BY packages_conan_file_metadata.id;
@@ -19015,7 +19047,7 @@ CREATE SEQUENCE packages_conan_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_conan_metadata_id_seq OWNED BY packages_conan_metadata.id;
@@ -19036,7 +19068,7 @@ CREATE SEQUENCE packages_conan_package_references_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_conan_package_references_id_seq OWNED BY packages_conan_package_references.id;
@@ -19055,7 +19087,7 @@ CREATE SEQUENCE packages_conan_package_revisions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_conan_package_revisions_id_seq OWNED BY packages_conan_package_revisions.id;
@@ -19073,7 +19105,7 @@ CREATE SEQUENCE packages_conan_recipe_revisions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_conan_recipe_revisions_id_seq OWNED BY packages_conan_recipe_revisions.id;
@@ -19106,7 +19138,7 @@ CREATE SEQUENCE packages_debian_group_architectures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_group_architectures_id_seq OWNED BY packages_debian_group_architectures.id;
@@ -19131,7 +19163,7 @@ CREATE SEQUENCE packages_debian_group_component_files_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_group_component_files_id_seq OWNED BY packages_debian_group_component_files.id;
@@ -19151,7 +19183,7 @@ CREATE SEQUENCE packages_debian_group_components_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_group_components_id_seq OWNED BY packages_debian_group_components.id;
@@ -19177,7 +19209,7 @@ CREATE SEQUENCE packages_debian_group_distribution_keys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_group_distribution_keys_id_seq OWNED BY packages_debian_group_distribution_keys.id;
@@ -19217,7 +19249,7 @@ CREATE SEQUENCE packages_debian_group_distributions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_group_distributions_id_seq OWNED BY packages_debian_group_distributions.id;
@@ -19237,7 +19269,7 @@ CREATE SEQUENCE packages_debian_project_architectures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_project_architectures_id_seq OWNED BY packages_debian_project_architectures.id;
@@ -19262,7 +19294,7 @@ CREATE SEQUENCE packages_debian_project_component_files_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_project_component_files_id_seq OWNED BY packages_debian_project_component_files.id;
@@ -19282,7 +19314,7 @@ CREATE SEQUENCE packages_debian_project_components_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_project_components_id_seq OWNED BY packages_debian_project_components.id;
@@ -19308,7 +19340,7 @@ CREATE SEQUENCE packages_debian_project_distribution_keys_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_project_distribution_keys_id_seq OWNED BY packages_debian_project_distribution_keys.id;
@@ -19348,7 +19380,7 @@ CREATE SEQUENCE packages_debian_project_distributions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_project_distributions_id_seq OWNED BY packages_debian_project_distributions.id;
@@ -19365,7 +19397,7 @@ CREATE SEQUENCE packages_debian_publications_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_debian_publications_id_seq OWNED BY packages_debian_publications.id;
@@ -19382,7 +19414,7 @@ CREATE SEQUENCE packages_dependencies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_dependencies_id_seq OWNED BY packages_dependencies.id;
@@ -19400,7 +19432,7 @@ CREATE SEQUENCE packages_dependency_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_dependency_links_id_seq OWNED BY packages_dependency_links.id;
@@ -19432,7 +19464,7 @@ CREATE SEQUENCE packages_maven_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_maven_metadata_id_seq OWNED BY packages_maven_metadata.id;
@@ -19466,7 +19498,7 @@ CREATE SEQUENCE packages_npm_metadata_caches_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_npm_metadata_caches_id_seq OWNED BY packages_npm_metadata_caches.id;
@@ -19521,7 +19553,7 @@ CREATE SEQUENCE packages_nuget_symbols_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_nuget_symbols_id_seq OWNED BY packages_nuget_symbols.id;
@@ -19537,7 +19569,7 @@ CREATE SEQUENCE packages_package_file_build_infos_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_package_file_build_infos_id_seq OWNED BY packages_package_file_build_infos.id;
@@ -19573,7 +19605,7 @@ CREATE SEQUENCE packages_package_files_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_package_files_id_seq OWNED BY packages_package_files.id;
@@ -19596,7 +19628,7 @@ CREATE SEQUENCE packages_packages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_packages_id_seq OWNED BY packages_packages.id;
@@ -19618,7 +19650,7 @@ CREATE SEQUENCE packages_protection_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_protection_rules_id_seq OWNED BY packages_protection_rules.id;
@@ -19684,7 +19716,7 @@ CREATE SEQUENCE packages_rpm_repository_files_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_rpm_repository_files_id_seq OWNED BY packages_rpm_repository_files.id;
@@ -19757,7 +19789,7 @@ CREATE SEQUENCE packages_tags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE packages_tags_id_seq OWNED BY packages_tags.id;
@@ -19793,7 +19825,7 @@ CREATE SEQUENCE pages_deployment_states_pages_deployment_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pages_deployment_states_pages_deployment_id_seq OWNED BY pages_deployment_states.pages_deployment_id;
@@ -19826,7 +19858,7 @@ CREATE SEQUENCE pages_deployments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pages_deployments_id_seq OWNED BY pages_deployments.id;
@@ -19850,7 +19882,7 @@ CREATE SEQUENCE pages_domain_acme_orders_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pages_domain_acme_orders_id_seq OWNED BY pages_domain_acme_orders.id;
@@ -19882,7 +19914,7 @@ CREATE SEQUENCE pages_domains_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pages_domains_id_seq OWNED BY pages_domains.id;
@@ -19901,7 +19933,7 @@ CREATE SEQUENCE path_locks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE path_locks_id_seq OWNED BY path_locks.id;
@@ -19919,7 +19951,7 @@ CREATE SEQUENCE personal_access_token_last_used_ips_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE personal_access_token_last_used_ips_id_seq OWNED BY personal_access_token_last_used_ips.id;
@@ -19952,7 +19984,7 @@ CREATE SEQUENCE personal_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE personal_access_tokens_id_seq OWNED BY personal_access_tokens.id;
@@ -20120,7 +20152,7 @@ CREATE SEQUENCE plan_limits_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE plan_limits_id_seq OWNED BY plan_limits.id;
@@ -20137,7 +20169,7 @@ CREATE SEQUENCE plans_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE plans_id_seq OWNED BY plans.id;
@@ -20169,7 +20201,7 @@ CREATE SEQUENCE pm_advisories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_advisories_id_seq OWNED BY pm_advisories.id;
@@ -20198,7 +20230,7 @@ CREATE SEQUENCE pm_affected_packages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_affected_packages_id_seq OWNED BY pm_affected_packages.id;
@@ -20218,7 +20250,7 @@ CREATE SEQUENCE pm_checkpoints_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_checkpoints_id_seq OWNED BY pm_checkpoints.id;
@@ -20237,7 +20269,7 @@ CREATE SEQUENCE pm_cve_enrichment_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_cve_enrichment_id_seq OWNED BY pm_cve_enrichment.id;
@@ -20254,7 +20286,7 @@ CREATE SEQUENCE pm_licenses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_licenses_id_seq OWNED BY pm_licenses.id;
@@ -20271,7 +20303,7 @@ CREATE SEQUENCE pm_package_version_licenses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_package_version_licenses_id_seq OWNED BY pm_package_version_licenses.id;
@@ -20289,7 +20321,7 @@ CREATE SEQUENCE pm_package_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_package_versions_id_seq OWNED BY pm_package_versions.id;
@@ -20308,7 +20340,7 @@ CREATE SEQUENCE pm_packages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pm_packages_id_seq OWNED BY pm_packages.id;
@@ -20325,7 +20357,7 @@ CREATE SEQUENCE pool_repositories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE pool_repositories_id_seq OWNED BY pool_repositories.id;
@@ -20348,7 +20380,7 @@ CREATE SEQUENCE postgres_async_foreign_key_validations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE postgres_async_foreign_key_validations_id_seq OWNED BY postgres_async_foreign_key_validations.id;
@@ -20372,7 +20404,7 @@ CREATE SEQUENCE postgres_async_indexes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE postgres_async_indexes_id_seq OWNED BY postgres_async_indexes.id;
@@ -20638,7 +20670,7 @@ CREATE SEQUENCE postgres_reindex_actions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE postgres_reindex_actions_id_seq OWNED BY postgres_reindex_actions.id;
@@ -20656,7 +20688,7 @@ CREATE SEQUENCE postgres_reindex_queued_actions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE postgres_reindex_queued_actions_id_seq OWNED BY postgres_reindex_queued_actions.id;
@@ -20699,7 +20731,7 @@ CREATE SEQUENCE programming_languages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE programming_languages_id_seq OWNED BY programming_languages.id;
@@ -20727,7 +20759,7 @@ CREATE SEQUENCE project_aliases_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_aliases_id_seq OWNED BY project_aliases.id;
@@ -20758,7 +20790,7 @@ CREATE SEQUENCE project_auto_devops_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_auto_devops_id_seq OWNED BY project_auto_devops.id;
@@ -20778,7 +20810,7 @@ CREATE SEQUENCE project_build_artifacts_size_refreshes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_build_artifacts_size_refreshes_id_seq OWNED BY project_build_artifacts_size_refreshes.id;
@@ -20813,7 +20845,7 @@ CREATE SEQUENCE project_ci_cd_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_ci_cd_settings_id_seq OWNED BY project_ci_cd_settings.id;
@@ -20829,7 +20861,7 @@ CREATE SEQUENCE project_ci_feature_usages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_ci_feature_usages_id_seq OWNED BY project_ci_feature_usages.id;
@@ -20846,7 +20878,7 @@ CREATE SEQUENCE project_compliance_framework_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_compliance_framework_settings_id_seq OWNED BY project_compliance_framework_settings.id;
@@ -20866,7 +20898,7 @@ CREATE SEQUENCE project_compliance_standards_adherence_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_compliance_standards_adherence_id_seq OWNED BY project_compliance_standards_adherence.id;
@@ -20886,7 +20918,7 @@ CREATE SEQUENCE project_compliance_violations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_compliance_violations_id_seq OWNED BY project_compliance_violations.id;
@@ -20902,7 +20934,7 @@ CREATE SEQUENCE project_compliance_violations_issues_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_compliance_violations_issues_id_seq OWNED BY project_compliance_violations_issues.id;
@@ -20923,7 +20955,7 @@ CREATE SEQUENCE project_control_compliance_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_control_compliance_statuses_id_seq OWNED BY project_control_compliance_statuses.id;
@@ -20941,7 +20973,7 @@ CREATE SEQUENCE project_custom_attributes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_custom_attributes_id_seq OWNED BY project_custom_attributes.id;
@@ -20957,7 +20989,7 @@ CREATE SEQUENCE project_daily_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_daily_statistics_id_seq OWNED BY project_daily_statistics.id;
@@ -20979,7 +21011,7 @@ CREATE SEQUENCE project_data_transfers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_data_transfers_id_seq OWNED BY project_data_transfers.id;
@@ -21001,7 +21033,7 @@ CREATE SEQUENCE project_deploy_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_deploy_tokens_id_seq OWNED BY project_deploy_tokens.id;
@@ -21042,7 +21074,7 @@ CREATE SEQUENCE project_export_jobs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_export_jobs_id_seq OWNED BY project_export_jobs.id;
@@ -21086,7 +21118,7 @@ CREATE SEQUENCE project_features_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_features_id_seq OWNED BY project_features.id;
@@ -21106,7 +21138,7 @@ CREATE SEQUENCE project_group_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_group_links_id_seq OWNED BY project_group_links.id;
@@ -21124,7 +21156,7 @@ CREATE SEQUENCE project_import_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_import_data_id_seq OWNED BY project_import_data.id;
@@ -21169,7 +21201,7 @@ CREATE SEQUENCE project_incident_management_settings_project_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_incident_management_settings_project_id_seq OWNED BY project_incident_management_settings.project_id;
@@ -21200,7 +21232,7 @@ CREATE SEQUENCE project_mirror_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_mirror_data_id_seq OWNED BY project_mirror_data.id;
@@ -21224,7 +21256,7 @@ CREATE SEQUENCE project_relation_export_uploads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_relation_export_uploads_id_seq OWNED BY project_relation_export_uploads.id;
@@ -21249,7 +21281,7 @@ CREATE SEQUENCE project_relation_exports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_relation_exports_id_seq OWNED BY project_relation_exports.id;
@@ -21266,7 +21298,7 @@ CREATE SEQUENCE project_repositories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_repositories_id_seq OWNED BY project_repositories.id;
@@ -21289,7 +21321,7 @@ CREATE SEQUENCE project_repository_storage_moves_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_repository_storage_moves_id_seq OWNED BY project_repository_storage_moves.id;
@@ -21311,7 +21343,7 @@ CREATE SEQUENCE project_requirement_compliance_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_requirement_compliance_statuses_id_seq OWNED BY project_requirement_compliance_statuses.id;
@@ -21339,7 +21371,7 @@ CREATE SEQUENCE project_saved_replies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_saved_replies_id_seq OWNED BY project_saved_replies.id;
@@ -21356,7 +21388,7 @@ CREATE SEQUENCE project_secrets_managers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_secrets_managers_id_seq OWNED BY project_secrets_managers.id;
@@ -21379,7 +21411,7 @@ CREATE SEQUENCE project_security_exclusions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_security_exclusions_id_seq OWNED BY project_security_exclusions.id;
@@ -21404,7 +21436,7 @@ CREATE SEQUENCE project_security_settings_project_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_security_settings_project_id_seq OWNED BY project_security_settings.project_id;
@@ -21509,7 +21541,7 @@ CREATE SEQUENCE project_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_states_id_seq OWNED BY project_states.id;
@@ -21540,7 +21572,7 @@ CREATE SEQUENCE project_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_statistics_id_seq OWNED BY project_statistics.id;
@@ -21578,7 +21610,7 @@ CREATE SEQUENCE project_topics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_topics_id_seq OWNED BY project_topics.id;
@@ -21675,7 +21707,7 @@ CREATE SEQUENCE project_wiki_repositories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE project_wiki_repositories_id_seq OWNED BY project_wiki_repositories.id;
@@ -21697,7 +21729,7 @@ CREATE SEQUENCE projects_branch_rules_merge_request_approval_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE projects_branch_rules_merge_request_approval_settings_id_seq OWNED BY projects_branch_rules_merge_request_approval_settings.id;
@@ -21715,7 +21747,7 @@ CREATE SEQUENCE projects_branch_rules_squash_options_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE projects_branch_rules_squash_options_id_seq OWNED BY projects_branch_rules_squash_options.id;
@@ -21724,7 +21756,7 @@ CREATE SEQUENCE projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE projects_id_seq OWNED BY projects.id;
@@ -21738,7 +21770,7 @@ CREATE SEQUENCE projects_sync_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE projects_sync_events_id_seq OWNED BY projects_sync_events.id;
@@ -21747,7 +21779,7 @@ CREATE SEQUENCE projects_visits_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE projects_visits_id_seq OWNED BY projects_visits.id;
@@ -21773,7 +21805,7 @@ CREATE SEQUENCE protected_branch_merge_access_levels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_branch_merge_access_levels_id_seq OWNED BY protected_branch_merge_access_levels.id;
@@ -21795,7 +21827,7 @@ CREATE SEQUENCE protected_branch_push_access_levels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_branch_push_access_levels_id_seq OWNED BY protected_branch_push_access_levels.id;
@@ -21814,7 +21846,7 @@ CREATE SEQUENCE protected_branch_unprotect_access_levels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_branch_unprotect_access_levels_id_seq OWNED BY protected_branch_unprotect_access_levels.id;
@@ -21835,7 +21867,7 @@ CREATE SEQUENCE protected_branches_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_branches_id_seq OWNED BY protected_branches.id;
@@ -21861,7 +21893,7 @@ CREATE SEQUENCE protected_environment_approval_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_environment_approval_rules_id_seq OWNED BY protected_environment_approval_rules.id;
@@ -21885,7 +21917,7 @@ CREATE SEQUENCE protected_environment_deploy_access_levels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_environment_deploy_access_levels_id_seq OWNED BY protected_environment_deploy_access_levels.id;
@@ -21906,7 +21938,7 @@ CREATE SEQUENCE protected_environments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_environments_id_seq OWNED BY protected_environments.id;
@@ -21928,7 +21960,7 @@ CREATE SEQUENCE protected_tag_create_access_levels_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_tag_create_access_levels_id_seq OWNED BY protected_tag_create_access_levels.id;
@@ -21945,7 +21977,7 @@ CREATE SEQUENCE protected_tags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE protected_tags_id_seq OWNED BY protected_tags.id;
@@ -21995,7 +22027,7 @@ CREATE SEQUENCE push_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE push_rules_id_seq OWNED BY push_rules.id;
@@ -22013,7 +22045,7 @@ CREATE SEQUENCE queries_service_pings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE queries_service_pings_id_seq OWNED BY queries_service_pings.id;
@@ -22033,7 +22065,7 @@ CREATE SEQUENCE raw_usage_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE raw_usage_data_id_seq OWNED BY raw_usage_data.id;
@@ -22052,7 +22084,7 @@ CREATE SEQUENCE redirect_routes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE redirect_routes_id_seq OWNED BY redirect_routes.id;
@@ -22073,7 +22105,7 @@ CREATE SEQUENCE related_epic_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE related_epic_links_id_seq OWNED BY related_epic_links.id;
@@ -22091,7 +22123,7 @@ CREATE SEQUENCE relation_import_trackers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE relation_import_trackers_id_seq OWNED BY relation_import_trackers.id;
@@ -22113,7 +22145,7 @@ CREATE SEQUENCE release_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE release_links_id_seq OWNED BY release_links.id;
@@ -22139,7 +22171,7 @@ CREATE SEQUENCE releases_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE releases_id_seq OWNED BY releases.id;
@@ -22172,7 +22204,7 @@ CREATE SEQUENCE remote_mirrors_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE remote_mirrors_id_seq OWNED BY remote_mirrors.id;
@@ -22196,7 +22228,7 @@ CREATE SEQUENCE required_code_owners_sections_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE required_code_owners_sections_id_seq OWNED BY required_code_owners_sections.id;
@@ -22213,7 +22245,7 @@ CREATE SEQUENCE requirements_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE requirements_id_seq OWNED BY requirements.id;
@@ -22233,7 +22265,7 @@ CREATE SEQUENCE requirements_management_test_reports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE requirements_management_test_reports_id_seq OWNED BY requirements_management_test_reports.id;
@@ -22256,7 +22288,7 @@ CREATE SEQUENCE resource_iteration_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE resource_iteration_events_id_seq OWNED BY resource_iteration_events.id;
@@ -22278,7 +22310,7 @@ CREATE SEQUENCE resource_label_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE resource_label_events_id_seq OWNED BY resource_label_events.id;
@@ -22299,7 +22331,7 @@ CREATE SEQUENCE resource_link_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE resource_link_events_id_seq OWNED BY resource_link_events.id;
@@ -22322,7 +22354,7 @@ CREATE SEQUENCE resource_milestone_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE resource_milestone_events_id_seq OWNED BY resource_milestone_events.id;
@@ -22348,7 +22380,7 @@ CREATE SEQUENCE resource_state_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE resource_state_events_id_seq OWNED BY resource_state_events.id;
@@ -22367,7 +22399,7 @@ CREATE SEQUENCE resource_weight_events_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE resource_weight_events_id_seq OWNED BY resource_weight_events.id;
@@ -22384,7 +22416,7 @@ CREATE SEQUENCE reviews_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE reviews_id_seq OWNED BY reviews.id;
@@ -22393,7 +22425,7 @@ CREATE SEQUENCE routes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE routes_id_seq OWNED BY routes.id;
@@ -22417,7 +22449,7 @@ CREATE SEQUENCE saml_group_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE saml_group_links_id_seq OWNED BY saml_group_links.id;
@@ -22441,7 +22473,7 @@ CREATE SEQUENCE saml_providers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE saml_providers_id_seq OWNED BY saml_providers.id;
@@ -22461,7 +22493,7 @@ CREATE SEQUENCE saved_replies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE saved_replies_id_seq OWNED BY saved_replies.id;
@@ -22482,7 +22514,7 @@ CREATE SEQUENCE sbom_component_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sbom_component_versions_id_seq OWNED BY sbom_component_versions.id;
@@ -22502,7 +22534,7 @@ CREATE SEQUENCE sbom_components_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sbom_components_id_seq OWNED BY sbom_components.id;
@@ -22521,7 +22553,7 @@ CREATE SEQUENCE sbom_graph_paths_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sbom_graph_paths_id_seq OWNED BY sbom_graph_paths.id;
@@ -22557,7 +22589,7 @@ CREATE SEQUENCE sbom_occurrences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sbom_occurrences_id_seq OWNED BY sbom_occurrences.id;
@@ -22576,7 +22608,7 @@ CREATE SEQUENCE sbom_occurrences_vulnerabilities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sbom_occurrences_vulnerabilities_id_seq OWNED BY sbom_occurrences_vulnerabilities.id;
@@ -22595,7 +22627,7 @@ CREATE SEQUENCE sbom_source_packages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sbom_source_packages_id_seq OWNED BY sbom_source_packages.id;
@@ -22613,7 +22645,7 @@ CREATE SEQUENCE sbom_sources_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sbom_sources_id_seq OWNED BY sbom_sources.id;
@@ -22633,7 +22665,7 @@ CREATE SEQUENCE scan_execution_policy_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE scan_execution_policy_rules_id_seq OWNED BY scan_execution_policy_rules.id;
@@ -22672,7 +22704,7 @@ CREATE SEQUENCE scan_result_policies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE scan_result_policies_id_seq OWNED BY scan_result_policies.id;
@@ -22694,7 +22726,7 @@ CREATE SEQUENCE scan_result_policy_violations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE scan_result_policy_violations_id_seq OWNED BY scan_result_policy_violations.id;
@@ -22718,7 +22750,7 @@ CREATE SEQUENCE scim_identities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE scim_identities_id_seq OWNED BY scim_identities.id;
@@ -22735,7 +22767,7 @@ CREATE SEQUENCE scim_oauth_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE scim_oauth_access_tokens_id_seq OWNED BY scim_oauth_access_tokens.id;
@@ -22752,7 +22784,7 @@ CREATE SEQUENCE security_findings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_findings_id_seq OWNED BY security_findings.id;
@@ -22775,7 +22807,7 @@ CREATE SEQUENCE security_orchestration_policy_configurations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_orchestration_policy_configurations_id_seq OWNED BY security_orchestration_policy_configurations.id;
@@ -22803,7 +22835,7 @@ CREATE SEQUENCE security_orchestration_policy_rule_schedules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_orchestration_policy_rule_schedules_id_seq OWNED BY security_orchestration_policy_rule_schedules.id;
@@ -22818,7 +22850,7 @@ CREATE SEQUENCE security_pipeline_execution_policy_config_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_pipeline_execution_policy_config_links_id_seq OWNED BY security_pipeline_execution_policy_config_links.id;
@@ -22843,7 +22875,7 @@ CREATE SEQUENCE security_pipeline_execution_project_schedules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_pipeline_execution_project_schedules_id_seq OWNED BY security_pipeline_execution_project_schedules.id;
@@ -22871,7 +22903,7 @@ CREATE SEQUENCE security_policies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_policies_id_seq OWNED BY security_policies.id;
@@ -22886,7 +22918,7 @@ CREATE SEQUENCE security_policy_project_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_policy_project_links_id_seq OWNED BY security_policy_project_links.id;
@@ -22902,7 +22934,7 @@ CREATE SEQUENCE security_policy_requirements_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_policy_requirements_id_seq OWNED BY security_policy_requirements.id;
@@ -22920,7 +22952,7 @@ CREATE SEQUENCE security_policy_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_policy_settings_id_seq OWNED BY security_policy_settings.id;
@@ -22943,7 +22975,7 @@ CREATE SEQUENCE security_scans_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_scans_id_seq OWNED BY security_scans.id;
@@ -22966,7 +22998,7 @@ CREATE SEQUENCE security_training_providers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_training_providers_id_seq OWNED BY security_training_providers.id;
@@ -22984,7 +23016,7 @@ CREATE SEQUENCE security_trainings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE security_trainings_id_seq OWNED BY security_trainings.id;
@@ -23007,7 +23039,7 @@ CREATE SEQUENCE sent_notifications_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sent_notifications_id_seq OWNED BY sent_notifications.id;
@@ -23023,7 +23055,7 @@ CREATE SEQUENCE sentry_issues_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sentry_issues_id_seq OWNED BY sentry_issues.id;
@@ -23041,7 +23073,7 @@ CREATE SEQUENCE service_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE service_access_tokens_id_seq OWNED BY service_access_tokens.id;
@@ -23091,7 +23123,7 @@ CREATE SEQUENCE shards_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE shards_id_seq OWNED BY shards.id;
@@ -23106,7 +23138,7 @@ CREATE SEQUENCE slack_api_scopes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE slack_api_scopes_id_seq OWNED BY slack_api_scopes.id;
@@ -23131,7 +23163,7 @@ CREATE SEQUENCE slack_integrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE slack_integrations_id_seq OWNED BY slack_integrations.id;
@@ -23146,7 +23178,7 @@ CREATE SEQUENCE slack_integrations_scopes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE slack_integrations_scopes_id_seq OWNED BY slack_integrations_scopes.id;
@@ -23162,7 +23194,7 @@ CREATE SEQUENCE smartcard_identities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE smartcard_identities_id_seq OWNED BY smartcard_identities.id;
@@ -23184,7 +23216,7 @@ CREATE SEQUENCE snippet_repository_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE snippet_repository_states_id_seq OWNED BY snippet_repository_states.id;
@@ -23209,7 +23241,7 @@ CREATE SEQUENCE snippet_repository_storage_moves_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE snippet_repository_storage_moves_id_seq OWNED BY snippet_repository_storage_moves.id;
@@ -23259,7 +23291,7 @@ CREATE SEQUENCE snippet_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE snippet_user_mentions_id_seq OWNED BY snippet_user_mentions.id;
@@ -23268,7 +23300,7 @@ CREATE SEQUENCE snippets_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE snippets_id_seq OWNED BY snippets.id;
@@ -23292,7 +23324,7 @@ CREATE SEQUENCE software_license_policies_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE software_license_policies_id_seq OWNED BY software_license_policies.id;
@@ -23307,7 +23339,7 @@ CREATE SEQUENCE software_licenses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE software_licenses_id_seq OWNED BY software_licenses.id;
@@ -23331,7 +23363,7 @@ CREATE SEQUENCE spam_logs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE spam_logs_id_seq OWNED BY spam_logs.id;
@@ -23360,7 +23392,7 @@ CREATE SEQUENCE sprints_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE sprints_id_seq OWNED BY sprints.id;
@@ -23383,7 +23415,7 @@ CREATE SEQUENCE ssh_signatures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE ssh_signatures_id_seq OWNED BY ssh_signatures.id;
@@ -23405,7 +23437,7 @@ CREATE SEQUENCE status_check_responses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE status_check_responses_id_seq OWNED BY status_check_responses.id;
@@ -23423,7 +23455,7 @@ CREATE SEQUENCE status_page_published_incidents_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE status_page_published_incidents_id_seq OWNED BY status_page_published_incidents.id;
@@ -23446,7 +23478,7 @@ CREATE SEQUENCE status_page_settings_project_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE status_page_settings_project_id_seq OWNED BY status_page_settings.project_id;
@@ -23472,7 +23504,7 @@ CREATE SEQUENCE subscription_add_on_purchases_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE subscription_add_on_purchases_id_seq OWNED BY subscription_add_on_purchases.id;
@@ -23490,7 +23522,7 @@ CREATE SEQUENCE subscription_add_ons_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE subscription_add_ons_id_seq OWNED BY subscription_add_ons.id;
@@ -23510,7 +23542,7 @@ CREATE SEQUENCE subscription_seat_assignments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE subscription_seat_assignments_id_seq OWNED BY subscription_seat_assignments.id;
@@ -23539,7 +23571,7 @@ CREATE SEQUENCE subscription_user_add_on_assignment_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE subscription_user_add_on_assignment_versions_id_seq OWNED BY subscription_user_add_on_assignment_versions.id;
@@ -23558,7 +23590,7 @@ CREATE SEQUENCE subscription_user_add_on_assignments_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE subscription_user_add_on_assignments_id_seq OWNED BY subscription_user_add_on_assignments.id;
@@ -23578,7 +23610,7 @@ CREATE SEQUENCE subscriptions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE subscriptions_id_seq OWNED BY subscriptions.id;
@@ -23600,7 +23632,7 @@ CREATE SEQUENCE suggestions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE suggestions_id_seq OWNED BY suggestions.id;
@@ -23630,7 +23662,7 @@ CREATE SEQUENCE system_access_group_microsoft_applications_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE system_access_group_microsoft_applications_id_seq OWNED BY system_access_group_microsoft_applications.id;
@@ -23653,7 +23685,7 @@ CREATE SEQUENCE system_access_group_microsoft_graph_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE system_access_group_microsoft_graph_access_tokens_id_seq OWNED BY system_access_group_microsoft_graph_access_tokens.id;
@@ -23679,7 +23711,7 @@ CREATE SEQUENCE system_access_instance_microsoft_applications_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE system_access_instance_microsoft_applications_id_seq OWNED BY system_access_instance_microsoft_applications.id;
@@ -23698,7 +23730,7 @@ CREATE SEQUENCE system_access_instance_microsoft_graph_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE system_access_instance_microsoft_graph_access_tokens_id_seq OWNED BY system_access_instance_microsoft_graph_access_tokens.id;
@@ -23725,7 +23757,7 @@ CREATE SEQUENCE system_access_microsoft_applications_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE system_access_microsoft_applications_id_seq OWNED BY system_access_microsoft_applications.id;
@@ -23744,7 +23776,7 @@ CREATE SEQUENCE system_access_microsoft_graph_access_tokens_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE system_access_microsoft_graph_access_tokens_id_seq OWNED BY system_access_microsoft_graph_access_tokens.id;
@@ -23763,7 +23795,7 @@ CREATE SEQUENCE system_note_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE system_note_metadata_id_seq OWNED BY system_note_metadata.id;
@@ -23778,7 +23810,7 @@ CREATE SEQUENCE tags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE tags_id_seq OWNED BY tags.id;
@@ -23797,7 +23829,7 @@ CREATE SEQUENCE target_branch_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE target_branch_rules_id_seq OWNED BY target_branch_rules.id;
@@ -23815,7 +23847,7 @@ CREATE SEQUENCE targeted_message_dismissals_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE targeted_message_dismissals_id_seq OWNED BY targeted_message_dismissals.id;
@@ -23832,7 +23864,7 @@ CREATE SEQUENCE targeted_message_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE targeted_message_namespaces_id_seq OWNED BY targeted_message_namespaces.id;
@@ -23848,7 +23880,7 @@ CREATE SEQUENCE targeted_messages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE targeted_messages_id_seq OWNED BY targeted_messages.id;
@@ -23866,7 +23898,7 @@ CREATE SEQUENCE term_agreements_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE term_agreements_id_seq OWNED BY term_agreements.id;
@@ -23889,7 +23921,7 @@ CREATE SEQUENCE terraform_state_version_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE terraform_state_version_states_id_seq OWNED BY terraform_state_version_states.id;
@@ -23921,7 +23953,7 @@ CREATE SEQUENCE terraform_state_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE terraform_state_versions_id_seq OWNED BY terraform_state_versions.id;
@@ -23947,7 +23979,7 @@ CREATE SEQUENCE terraform_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE terraform_states_id_seq OWNED BY terraform_states.id;
@@ -23971,7 +24003,7 @@ CREATE SEQUENCE timelog_categories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE timelog_categories_id_seq OWNED BY timelog_categories.id;
@@ -23996,7 +24028,7 @@ CREATE SEQUENCE timelogs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE timelogs_id_seq OWNED BY timelogs.id;
@@ -24023,7 +24055,7 @@ CREATE SEQUENCE todos_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE todos_id_seq OWNED BY todos.id;
@@ -24054,7 +24086,7 @@ CREATE SEQUENCE topics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE topics_id_seq OWNED BY topics.id;
@@ -24068,7 +24100,7 @@ CREATE SEQUENCE trending_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE trending_projects_id_seq OWNED BY trending_projects.id;
@@ -24087,7 +24119,7 @@ CREATE SEQUENCE upcoming_reconciliations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE upcoming_reconciliations_id_seq OWNED BY upcoming_reconciliations.id;
@@ -24108,7 +24140,7 @@ CREATE SEQUENCE upload_states_upload_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE upload_states_upload_id_seq OWNED BY upload_states.upload_id;
@@ -24137,7 +24169,7 @@ CREATE SEQUENCE uploads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE uploads_id_seq OWNED BY uploads.id;
@@ -24161,7 +24193,7 @@ CREATE SEQUENCE user_achievements_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_achievements_id_seq OWNED BY user_achievements.id;
@@ -24189,7 +24221,7 @@ CREATE SEQUENCE user_agent_details_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_agent_details_id_seq OWNED BY user_agent_details.id;
@@ -24207,7 +24239,7 @@ CREATE SEQUENCE user_broadcast_message_dismissals_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_broadcast_message_dismissals_id_seq OWNED BY user_broadcast_message_dismissals.id;
@@ -24223,7 +24255,7 @@ CREATE SEQUENCE user_callouts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_callouts_id_seq OWNED BY user_callouts.id;
@@ -24262,7 +24294,7 @@ CREATE SEQUENCE user_custom_attributes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_custom_attributes_id_seq OWNED BY user_custom_attributes.id;
@@ -24320,7 +24352,7 @@ CREATE SEQUENCE user_details_user_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_details_user_id_seq OWNED BY user_details.user_id;
@@ -24342,7 +24374,7 @@ CREATE SEQUENCE user_group_callouts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_group_callouts_id_seq OWNED BY user_group_callouts.id;
@@ -24361,7 +24393,7 @@ CREATE SEQUENCE user_group_member_roles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_group_member_roles_id_seq OWNED BY user_group_member_roles.id;
@@ -24385,7 +24417,7 @@ CREATE SEQUENCE user_member_roles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_member_roles_id_seq OWNED BY user_member_roles.id;
@@ -24402,7 +24434,7 @@ CREATE SEQUENCE user_namespace_callouts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_namespace_callouts_id_seq OWNED BY user_namespace_callouts.id;
@@ -24443,7 +24475,7 @@ CREATE SEQUENCE user_permission_export_uploads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_permission_export_uploads_id_seq OWNED BY user_permission_export_uploads.id;
@@ -24528,7 +24560,7 @@ CREATE SEQUENCE user_preferences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_preferences_id_seq OWNED BY user_preferences.id;
@@ -24545,7 +24577,7 @@ CREATE SEQUENCE user_project_callouts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_project_callouts_id_seq OWNED BY user_project_callouts.id;
@@ -24564,7 +24596,7 @@ CREATE SEQUENCE user_statuses_user_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_statuses_user_id_seq OWNED BY user_statuses.user_id;
@@ -24584,7 +24616,7 @@ CREATE SEQUENCE user_synced_attributes_metadata_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE user_synced_attributes_metadata_id_seq OWNED BY user_synced_attributes_metadata.id;
@@ -24614,7 +24646,7 @@ CREATE SEQUENCE users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE users_id_seq OWNED BY users.id;
@@ -24631,7 +24663,7 @@ CREATE SEQUENCE users_ops_dashboard_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE users_ops_dashboard_projects_id_seq OWNED BY users_ops_dashboard_projects.id;
@@ -24653,7 +24685,7 @@ CREATE SEQUENCE users_star_projects_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE users_star_projects_id_seq OWNED BY users_star_projects.id;
@@ -24679,7 +24711,7 @@ CREATE SEQUENCE users_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE users_statistics_id_seq OWNED BY users_statistics.id;
@@ -24694,7 +24726,7 @@ CREATE SEQUENCE value_stream_dashboard_counts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE value_stream_dashboard_counts_id_seq OWNED BY value_stream_dashboard_counts.id;
@@ -24714,7 +24746,7 @@ CREATE SEQUENCE virtual_registries_packages_maven_registries_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE virtual_registries_packages_maven_registries_id_seq OWNED BY virtual_registries_packages_maven_registries.id;
@@ -24734,7 +24766,7 @@ CREATE SEQUENCE virtual_registries_packages_maven_registry_upstreams_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE virtual_registries_packages_maven_registry_upstreams_id_seq OWNED BY virtual_registries_packages_maven_registry_upstreams.id;
@@ -24761,7 +24793,7 @@ CREATE SEQUENCE virtual_registries_packages_maven_upstreams_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE virtual_registries_packages_maven_upstreams_id_seq OWNED BY virtual_registries_packages_maven_upstreams.id;
@@ -24788,7 +24820,7 @@ CREATE SEQUENCE vs_code_settings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vs_code_settings_id_seq OWNED BY vs_code_settings.id;
@@ -24827,7 +24859,7 @@ CREATE SEQUENCE vulnerabilities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerabilities_id_seq OWNED BY vulnerabilities.id;
@@ -24857,7 +24889,7 @@ CREATE SEQUENCE vulnerability_archive_exports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_archive_exports_id_seq OWNED BY vulnerability_archive_exports.id;
@@ -24866,7 +24898,7 @@ CREATE SEQUENCE vulnerability_archived_records_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_archived_records_id_seq OWNED BY vulnerability_archived_records.id;
@@ -24875,7 +24907,7 @@ CREATE SEQUENCE vulnerability_archives_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_archives_id_seq OWNED BY vulnerability_archives.id;
@@ -24918,7 +24950,7 @@ CREATE SEQUENCE vulnerability_export_parts_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_export_parts_id_seq OWNED BY vulnerability_export_parts.id;
@@ -24966,7 +24998,7 @@ CREATE SEQUENCE vulnerability_exports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_exports_id_seq OWNED BY vulnerability_exports.id;
@@ -24991,7 +25023,7 @@ CREATE SEQUENCE vulnerability_external_issue_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_external_issue_links_id_seq OWNED BY vulnerability_external_issue_links.id;
@@ -25020,7 +25052,7 @@ CREATE SEQUENCE vulnerability_feedback_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_feedback_id_seq OWNED BY vulnerability_feedback.id;
@@ -25039,7 +25071,7 @@ CREATE SEQUENCE vulnerability_finding_evidences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_finding_evidences_id_seq OWNED BY vulnerability_finding_evidences.id;
@@ -25061,7 +25093,7 @@ CREATE SEQUENCE vulnerability_finding_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_finding_links_id_seq OWNED BY vulnerability_finding_links.id;
@@ -25081,7 +25113,7 @@ CREATE SEQUENCE vulnerability_finding_signatures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_finding_signatures_id_seq OWNED BY vulnerability_finding_signatures.id;
@@ -25100,7 +25132,7 @@ CREATE SEQUENCE vulnerability_findings_remediations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_findings_remediations_id_seq OWNED BY vulnerability_findings_remediations.id;
@@ -25123,7 +25155,7 @@ CREATE SEQUENCE vulnerability_flags_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_flags_id_seq OWNED BY vulnerability_flags.id;
@@ -25148,7 +25180,7 @@ CREATE SEQUENCE vulnerability_historical_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_historical_statistics_id_seq OWNED BY vulnerability_historical_statistics.id;
@@ -25169,7 +25201,7 @@ CREATE SEQUENCE vulnerability_identifiers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_identifiers_id_seq OWNED BY vulnerability_identifiers.id;
@@ -25189,7 +25221,7 @@ CREATE SEQUENCE vulnerability_issue_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_issue_links_id_seq OWNED BY vulnerability_issue_links.id;
@@ -25209,7 +25241,7 @@ CREATE SEQUENCE vulnerability_management_policy_rules_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_management_policy_rules_id_seq OWNED BY vulnerability_management_policy_rules.id;
@@ -25228,7 +25260,7 @@ CREATE SEQUENCE vulnerability_merge_request_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_merge_request_links_id_seq OWNED BY vulnerability_merge_request_links.id;
@@ -25255,7 +25287,7 @@ CREATE SEQUENCE vulnerability_namespace_historical_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_namespace_historical_statistics_id_seq OWNED BY vulnerability_namespace_historical_statistics.id;
@@ -25279,7 +25311,7 @@ CREATE SEQUENCE vulnerability_namespace_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_namespace_statistics_id_seq OWNED BY vulnerability_namespace_statistics.id;
@@ -25298,7 +25330,7 @@ CREATE SEQUENCE vulnerability_occurrence_identifiers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_occurrence_identifiers_id_seq OWNED BY vulnerability_occurrence_identifiers.id;
@@ -25335,7 +25367,7 @@ CREATE SEQUENCE vulnerability_occurrences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_occurrences_id_seq OWNED BY vulnerability_occurrences.id;
@@ -25373,7 +25405,7 @@ CREATE SEQUENCE vulnerability_reads_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_reads_id_seq OWNED BY vulnerability_reads.id;
@@ -25418,7 +25450,7 @@ CREATE SEQUENCE vulnerability_remediations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_remediations_id_seq OWNED BY vulnerability_remediations.id;
@@ -25445,7 +25477,7 @@ CREATE SEQUENCE vulnerability_scanners_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_scanners_id_seq OWNED BY vulnerability_scanners.id;
@@ -25465,7 +25497,7 @@ CREATE SEQUENCE vulnerability_severity_overrides_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_severity_overrides_id_seq OWNED BY vulnerability_severity_overrides.id;
@@ -25489,7 +25521,7 @@ CREATE SEQUENCE vulnerability_state_transitions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_state_transitions_id_seq OWNED BY vulnerability_state_transitions.id;
@@ -25516,7 +25548,7 @@ CREATE SEQUENCE vulnerability_statistics_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_statistics_id_seq OWNED BY vulnerability_statistics.id;
@@ -25536,7 +25568,7 @@ CREATE SEQUENCE vulnerability_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_user_mentions_id_seq OWNED BY vulnerability_user_mentions.id;
@@ -25545,7 +25577,7 @@ CREATE SEQUENCE web_hook_logs_daily_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE web_hook_logs_daily_id_seq OWNED BY web_hook_logs_daily.id;
@@ -25605,7 +25637,7 @@ CREATE SEQUENCE web_hooks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE web_hooks_id_seq OWNED BY web_hooks.id;
@@ -25627,7 +25659,7 @@ CREATE SEQUENCE webauthn_registrations_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE webauthn_registrations_id_seq OWNED BY webauthn_registrations.id;
@@ -25646,7 +25678,7 @@ CREATE SEQUENCE wiki_page_meta_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE wiki_page_meta_id_seq OWNED BY wiki_page_meta.id;
@@ -25665,7 +25697,7 @@ CREATE SEQUENCE wiki_page_meta_user_mentions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE wiki_page_meta_user_mentions_id_seq OWNED BY wiki_page_meta_user_mentions.id;
@@ -25685,7 +25717,7 @@ CREATE SEQUENCE wiki_page_slugs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE wiki_page_slugs_id_seq OWNED BY wiki_page_slugs.id;
@@ -25709,7 +25741,7 @@ CREATE SEQUENCE wiki_repository_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE wiki_repository_states_id_seq OWNED BY wiki_repository_states.id;
@@ -25737,7 +25769,7 @@ CREATE SEQUENCE work_item_current_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_current_statuses_id_seq OWNED BY work_item_current_statuses.id;
@@ -25757,7 +25789,7 @@ CREATE SEQUENCE work_item_custom_lifecycle_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_custom_lifecycle_statuses_id_seq OWNED BY work_item_custom_lifecycle_statuses.id;
@@ -25778,7 +25810,7 @@ CREATE SEQUENCE work_item_custom_lifecycles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_custom_lifecycles_id_seq OWNED BY work_item_custom_lifecycles.id;
@@ -25802,7 +25834,7 @@ CREATE SEQUENCE work_item_custom_statuses_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_custom_statuses_id_seq OWNED BY work_item_custom_statuses.id;
@@ -25836,7 +25868,7 @@ CREATE SEQUENCE work_item_hierarchy_restrictions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_hierarchy_restrictions_id_seq OWNED BY work_item_hierarchy_restrictions.id;
@@ -25855,7 +25887,7 @@ CREATE SEQUENCE work_item_number_field_values_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_number_field_values_id_seq OWNED BY work_item_number_field_values.id;
@@ -25875,7 +25907,7 @@ CREATE SEQUENCE work_item_parent_links_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_parent_links_id_seq OWNED BY work_item_parent_links.id;
@@ -25905,7 +25937,7 @@ CREATE SEQUENCE work_item_related_link_restrictions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_related_link_restrictions_id_seq OWNED BY work_item_related_link_restrictions.id;
@@ -25924,7 +25956,7 @@ CREATE SEQUENCE work_item_select_field_values_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_select_field_values_id_seq OWNED BY work_item_select_field_values.id;
@@ -25944,7 +25976,7 @@ CREATE SEQUENCE work_item_text_field_values_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_text_field_values_id_seq OWNED BY work_item_text_field_values.id;
@@ -25962,7 +25994,7 @@ CREATE SEQUENCE work_item_type_custom_fields_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_type_custom_fields_id_seq OWNED BY work_item_type_custom_fields.id;
@@ -25980,7 +26012,7 @@ CREATE SEQUENCE work_item_type_custom_lifecycles_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_type_custom_lifecycles_id_seq OWNED BY work_item_type_custom_lifecycles.id;
@@ -26002,7 +26034,7 @@ CREATE SEQUENCE work_item_type_user_preferences_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_type_user_preferences_id_seq OWNED BY work_item_type_user_preferences.id;
@@ -26046,7 +26078,7 @@ CREATE SEQUENCE work_item_widget_definitions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE work_item_widget_definitions_id_seq OWNED BY work_item_widget_definitions.id;
@@ -26064,7 +26096,7 @@ CREATE SEQUENCE workspace_agentk_states_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE workspace_agentk_states_id_seq OWNED BY workspace_agentk_states.id;
@@ -26088,7 +26120,7 @@ CREATE SEQUENCE workspace_variables_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE workspace_variables_id_seq OWNED BY workspace_variables.id;
@@ -26154,7 +26186,7 @@ CREATE SEQUENCE workspaces_agent_config_versions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE workspaces_agent_config_versions_id_seq OWNED BY workspaces_agent_config_versions.id;
@@ -26196,7 +26228,7 @@ CREATE SEQUENCE workspaces_agent_configs_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE workspaces_agent_configs_id_seq OWNED BY workspaces_agent_configs.id;
@@ -26205,7 +26237,7 @@ CREATE SEQUENCE workspaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE workspaces_id_seq OWNED BY workspaces.id;
@@ -26227,7 +26259,7 @@ CREATE SEQUENCE x509_certificates_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE x509_certificates_id_seq OWNED BY x509_certificates.id;
@@ -26246,7 +26278,7 @@ CREATE SEQUENCE x509_commit_signatures_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE x509_commit_signatures_id_seq OWNED BY x509_commit_signatures.id;
@@ -26264,7 +26296,7 @@ CREATE SEQUENCE x509_issuers_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE x509_issuers_id_seq OWNED BY x509_issuers.id;
@@ -26283,7 +26315,7 @@ CREATE SEQUENCE xray_reports_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE xray_reports_id_seq OWNED BY xray_reports.id;
@@ -26312,7 +26344,7 @@ CREATE SEQUENCE zentao_tracker_data_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zentao_tracker_data_id_seq OWNED BY zentao_tracker_data.id;
@@ -26331,7 +26363,7 @@ CREATE SEQUENCE zoekt_enabled_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zoekt_enabled_namespaces_id_seq OWNED BY zoekt_enabled_namespaces.id;
@@ -26357,7 +26389,7 @@ CREATE SEQUENCE zoekt_indices_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zoekt_indices_id_seq OWNED BY zoekt_indices.id;
@@ -26385,7 +26417,7 @@ CREATE SEQUENCE zoekt_nodes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zoekt_nodes_id_seq OWNED BY zoekt_nodes.id;
@@ -26403,7 +26435,7 @@ CREATE SEQUENCE zoekt_replicas_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zoekt_replicas_id_seq OWNED BY zoekt_replicas.id;
@@ -26429,7 +26461,7 @@ CREATE SEQUENCE zoekt_repositories_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zoekt_repositories_id_seq OWNED BY zoekt_repositories.id;
@@ -26438,7 +26470,7 @@ CREATE SEQUENCE zoekt_tasks_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zoekt_tasks_id_seq OWNED BY zoekt_tasks.id;
@@ -26457,7 +26489,7 @@ CREATE SEQUENCE zoom_meetings_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
-    NO MAXVALUE
+    MAXVALUE 1000000000
     CACHE 1;
 
 ALTER SEQUENCE zoom_meetings_id_seq OWNED BY zoom_meetings.id;
@@ -33125,15 +33157,15 @@ CREATE INDEX index_ci_runner_machines_on_version ON ONLY ci_runner_machines USIN
 
 CREATE INDEX group_type_ci_runner_machines_687967fa8a_version_idx ON group_type_ci_runner_machines USING btree (version);
 
-CREATE INDEX index_ci_runner_machines_on_major_version ON ONLY ci_runner_machines USING btree ("substring"(version, '^\d+\.'::text), version, runner_id);
+CREATE INDEX index_ci_runner_machines_on_major_version_trigram ON ONLY ci_runner_machines USING btree ("substring"(version, '^\d+\.'::text), version, runner_id);
 
 CREATE INDEX group_type_ci_runner_machines_6_substring_version_runner_id_idx ON group_type_ci_runner_machines USING btree ("substring"(version, '^\d+\.'::text), version, runner_id);
 
-CREATE INDEX index_ci_runner_machines_on_minor_version ON ONLY ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.'::text), version, runner_id);
+CREATE INDEX index_ci_runner_machines_on_minor_version_trigram ON ONLY ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.'::text), version, runner_id);
 
 CREATE INDEX group_type_ci_runner_machines__substring_version_runner_id_idx1 ON group_type_ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.'::text), version, runner_id);
 
-CREATE INDEX index_ci_runner_machines_on_patch_version ON ONLY ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.\d+'::text), version, runner_id);
+CREATE INDEX index_ci_runner_machines_on_patch_version_trigram ON ONLY ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.\d+'::text), version, runner_id);
 
 CREATE INDEX group_type_ci_runner_machines__substring_version_runner_id_idx2 ON group_type_ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.\d+'::text), version, runner_id);
 
@@ -34749,8 +34781,6 @@ CREATE INDEX index_cicd_settings_on_namespace_id_where_stale_pruning_enabled ON 
 
 CREATE INDEX index_cis_vulnerability_reads_on_cluster_agent_id ON vulnerability_reads USING btree (casted_cluster_agent_id) WHERE (report_type = 7);
 
-CREATE INDEX index_closed_incidents_on_namespace_id_closed_at ON issues USING btree (namespace_id, closed_at) WHERE ((state_id = 2) AND (work_item_type_id = 2));
-
 CREATE INDEX index_cluster_agent_migrations_on_agent_id ON cluster_agent_migrations USING btree (agent_id);
 
 CREATE UNIQUE INDEX index_cluster_agent_migrations_on_cluster_id ON cluster_agent_migrations USING btree (cluster_id);
@@ -35749,11 +35779,7 @@ CREATE INDEX index_issues_on_milestone_id_and_id ON issues USING btree (mileston
 
 CREATE INDEX index_issues_on_moved_to_id ON issues USING btree (moved_to_id) WHERE (moved_to_id IS NOT NULL);
 
-CREATE INDEX index_issues_on_namespace_id_created_at_id_state_id ON issues USING btree (namespace_id, created_at, id, state_id);
-
 CREATE UNIQUE INDEX index_issues_on_namespace_id_iid_unique ON issues USING btree (namespace_id, iid);
-
-CREATE INDEX index_issues_on_namespace_id_relative_position_id_state_id ON issues USING btree (namespace_id, relative_position, id, state_id);
 
 CREATE INDEX index_issues_on_project_health_status_asc_work_item_type ON issues USING btree (project_id, health_status, id DESC, state_id, work_item_type_id);
 
@@ -35774,8 +35800,6 @@ CREATE INDEX index_issues_on_title_trigram_non_latin ON issues USING gin (title 
 CREATE INDEX index_issues_on_updated_at ON issues USING btree (updated_at);
 
 CREATE INDEX index_issues_on_updated_by_id ON issues USING btree (updated_by_id) WHERE (updated_by_id IS NOT NULL);
-
-CREATE INDEX index_issues_on_work_item_type_id_namespace_id_created_at_state ON issues USING btree (work_item_type_id, namespace_id, created_at, state_id);
 
 CREATE INDEX index_issues_on_work_item_type_id_project_id_created_at_state ON issues USING btree (work_item_type_id, project_id, created_at, state_id);
 
@@ -36486,8 +36510,6 @@ CREATE INDEX index_on_value_stream_dashboard_aggregations_last_run_at_and_id ON 
 CREATE UNIQUE INDEX index_onboarding_progresses_on_namespace_id ON onboarding_progresses USING btree (namespace_id);
 
 CREATE INDEX index_oncall_shifts_on_rotation_id_and_starts_at_and_ends_at ON incident_management_oncall_shifts USING btree (rotation_id, starts_at, ends_at);
-
-CREATE INDEX index_open_issues_on_namespace_id_confidential_author_id_id ON issues USING btree (namespace_id, confidential, author_id, id) WHERE (state_id = 1);
 
 CREATE INDEX index_operations_feature_flags_issues_on_issue_id ON operations_feature_flags_issues USING btree (issue_id);
 
@@ -40865,11 +40887,11 @@ ALTER INDEX index_ci_runner_machines_on_sharding_key_id_when_not_null ATTACH PAR
 
 ALTER INDEX index_ci_runner_machines_on_version ATTACH PARTITION group_type_ci_runner_machines_687967fa8a_version_idx;
 
-ALTER INDEX index_ci_runner_machines_on_major_version ATTACH PARTITION group_type_ci_runner_machines_6_substring_version_runner_id_idx;
+ALTER INDEX index_ci_runner_machines_on_major_version_trigram ATTACH PARTITION group_type_ci_runner_machines_6_substring_version_runner_id_idx;
 
-ALTER INDEX index_ci_runner_machines_on_minor_version ATTACH PARTITION group_type_ci_runner_machines__substring_version_runner_id_idx1;
+ALTER INDEX index_ci_runner_machines_on_minor_version_trigram ATTACH PARTITION group_type_ci_runner_machines__substring_version_runner_id_idx1;
 
-ALTER INDEX index_ci_runner_machines_on_patch_version ATTACH PARTITION group_type_ci_runner_machines__substring_version_runner_id_idx2;
+ALTER INDEX index_ci_runner_machines_on_patch_version_trigram ATTACH PARTITION group_type_ci_runner_machines__substring_version_runner_id_idx2;
 
 ALTER INDEX ci_runner_machines_pkey ATTACH PARTITION group_type_ci_runner_machines_pkey;
 
@@ -41029,11 +41051,11 @@ ALTER INDEX p_ci_builds_name_id_idx ATTACH PARTITION index_security_ci_builds_on
 
 ALTER INDEX index_ci_runner_machines_on_runner_id_and_type_and_system_xid ATTACH PARTITION instance_type_ci_runner_machi_runner_id_runner_type_system__idx;
 
-ALTER INDEX index_ci_runner_machines_on_minor_version ATTACH PARTITION instance_type_ci_runner_machin_substring_version_runner_id_idx1;
+ALTER INDEX index_ci_runner_machines_on_minor_version_trigram ATTACH PARTITION instance_type_ci_runner_machin_substring_version_runner_id_idx1;
 
-ALTER INDEX index_ci_runner_machines_on_patch_version ATTACH PARTITION instance_type_ci_runner_machin_substring_version_runner_id_idx2;
+ALTER INDEX index_ci_runner_machines_on_patch_version_trigram ATTACH PARTITION instance_type_ci_runner_machin_substring_version_runner_id_idx2;
 
-ALTER INDEX index_ci_runner_machines_on_major_version ATTACH PARTITION instance_type_ci_runner_machine_substring_version_runner_id_idx;
+ALTER INDEX index_ci_runner_machines_on_major_version_trigram ATTACH PARTITION instance_type_ci_runner_machine_substring_version_runner_id_idx;
 
 ALTER INDEX index_ci_runner_machines_on_contacted_at_desc_and_id_desc ATTACH PARTITION instance_type_ci_runner_machines_687967fa8a_contacted_at_id_idx;
 
@@ -41189,9 +41211,9 @@ ALTER INDEX index_uploads_9ba88c4165_on_uploader_and_path ATTACH PARTITION proje
 
 ALTER INDEX index_ci_runner_machines_on_runner_id_and_type_and_system_xid ATTACH PARTITION project_type_ci_runner_machin_runner_id_runner_type_system__idx;
 
-ALTER INDEX index_ci_runner_machines_on_minor_version ATTACH PARTITION project_type_ci_runner_machine_substring_version_runner_id_idx1;
+ALTER INDEX index_ci_runner_machines_on_minor_version_trigram ATTACH PARTITION project_type_ci_runner_machine_substring_version_runner_id_idx1;
 
-ALTER INDEX index_ci_runner_machines_on_patch_version ATTACH PARTITION project_type_ci_runner_machine_substring_version_runner_id_idx2;
+ALTER INDEX index_ci_runner_machines_on_patch_version_trigram ATTACH PARTITION project_type_ci_runner_machine_substring_version_runner_id_idx2;
 
 ALTER INDEX index_ci_runner_machines_on_contacted_at_desc_and_id_desc ATTACH PARTITION project_type_ci_runner_machines_687967fa8a_contacted_at_id_idx;
 
@@ -41203,7 +41225,7 @@ ALTER INDEX index_ci_runner_machines_on_version ATTACH PARTITION project_type_ci
 
 ALTER INDEX ci_runner_machines_pkey ATTACH PARTITION project_type_ci_runner_machines_pkey;
 
-ALTER INDEX index_ci_runner_machines_on_major_version ATTACH PARTITION project_type_ci_runner_machines_substring_version_runner_id_idx;
+ALTER INDEX index_ci_runner_machines_on_major_version_trigram ATTACH PARTITION project_type_ci_runner_machines_substring_version_runner_id_idx;
 
 ALTER INDEX index_ci_runners_on_active_and_id ATTACH PARTITION project_type_ci_runners_e59bb2812d_active_id_idx;
 
@@ -41382,6 +41404,358 @@ ALTER INDEX index_uploads_9ba88c4165_on_store ATTACH PARTITION vulnerability_rem
 ALTER INDEX index_uploads_9ba88c4165_on_uploaded_by_user_id ATTACH PARTITION vulnerability_remediation_uploads_uploaded_by_user_id_idx;
 
 ALTER INDEX index_uploads_9ba88c4165_on_uploader_and_path ATTACH PARTITION vulnerability_remediation_uploads_uploader_path_idx;
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_00 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_01 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_02 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_03 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_04 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_05 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_06 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_07 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_08 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_09 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_10 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_11 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_12 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_13 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_14 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_15 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_16 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_17 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_18 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_19 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_20 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_21 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_22 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_23 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_24 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_25 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_26 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_27 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_28 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_29 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_30 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_issue BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_31 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_00 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_01 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_02 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_03 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_04 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_05 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_06 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_07 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_08 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_09 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_10 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_11 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_12 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_13 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_14 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_15 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_16 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_17 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_18 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_19 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_20 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_21 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_22 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_23 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_24 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_25 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_26 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_27 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_28 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_29 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_30 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_analytics_cycle_analytics_merge BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_31 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_00 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_00 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_01 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_01 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_02 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_02 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_03 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_03 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_04 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_04 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_05 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_05 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_06 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_06 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_07 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_07 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_08 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_08 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_09 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_09 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_10 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_10 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_11 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_11 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_12 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_12 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_13 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_13 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_14 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_14 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_15 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_15 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_16 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_16 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_17 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_17 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_18 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_18 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_19 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_19 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_20 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_20 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_21 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_21 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_22 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_22 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_23 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_23 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_24 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_24 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_25 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_25 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_26 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_26 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_27 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_27 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_28 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_28 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_29 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_29 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_30 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_30 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_31 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_31 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_32 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_32 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_33 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_33 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_34 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_34 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_35 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_35 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_36 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_36 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_37 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_37 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_38 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_38 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_39 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_39 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_40 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_40 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_41 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_41 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_42 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_42 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_43 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_43 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_44 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_44 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_45 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_45 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_46 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_46 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_47 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_47 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_48 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_48 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_49 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_49 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_50 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_50 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_51 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_51 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_52 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_52 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_53 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_53 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_54 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_54 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_55 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_55 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_56 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_56 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_57 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_57 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_58 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_58 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_59 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_59 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_60 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_60 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_61 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_61 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_62 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_62 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_issue_search_data_63 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.issue_search_data_63 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_00 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_00 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_01 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_01 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_02 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_02 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_03 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_03 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_04 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_04 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_05 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_05 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_06 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_06 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_07 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_07 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_08 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_08 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_09 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_09 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_10 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_10 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_11 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_11 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_12 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_12 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_13 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_13 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_14 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_14 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_15 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_15 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_16 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_16 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_17 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_17 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_18 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_18 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_19 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_19 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_20 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_20 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_21 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_21 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_22 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_22 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_23 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_23 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_24 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_24 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_25 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_25 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_26 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_26 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_27 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_27 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_28 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_28 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_29 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_29 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_30 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_30 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_namespace_descendants_31 BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.namespace_descendants_31 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_00 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_01 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_02 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_03 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_04 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_05 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_06 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_07 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_08 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_09 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_10 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_11 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_12 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_13 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_14 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
+
+CREATE TRIGGER gitlab_schema_write_trigger_for_virtual_registries_packages_mav BEFORE INSERT OR DELETE OR UPDATE OR TRUNCATE ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_15 FOR EACH STATEMENT EXECUTE FUNCTION gitlab_schema_prevent_write();
 
 CREATE TRIGGER ai_conversation_threads_loose_fk_trigger AFTER DELETE ON ai_conversation_threads REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
@@ -46323,3 +46697,7 @@ ALTER TABLE ONLY user_follow_users
 
 ALTER TABLE ONLY user_follow_users
     ADD CONSTRAINT user_follow_users_follower_id_fkey FOREIGN KEY (follower_id) REFERENCES users(id) ON DELETE CASCADE;
+
+CREATE EVENT TRIGGER alter_new_sequences_range ON ddl_command_end
+         WHEN TAG IN ('CREATE TABLE', 'ALTER TABLE', 'CREATE SEQUENCE', 'ALTER SEQUENCE')
+   EXECUTE FUNCTION alter_new_sequences_range();

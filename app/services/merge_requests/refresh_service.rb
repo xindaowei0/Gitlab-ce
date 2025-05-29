@@ -16,6 +16,7 @@ module MergeRequests
     private
 
     def refresh_merge_requests!
+
       # n + 1: https://gitlab.com/gitlab-org/gitlab-foss/issues/60289
       Gitlab::GitalyClient.allow_n_plus_1_calls { find_new_commits }
 
@@ -24,6 +25,8 @@ module MergeRequests
       close_upon_missing_source_branch_ref
       post_merge_manually_merged
       link_forks_lfs_objects
+      # tgao
+      debugger
       reload_merge_requests
 
       merge_requests_for_source_branch.each do |mr|
@@ -136,6 +139,8 @@ module MergeRequests
     # Refresh merge request diff if we push to source or target branch of merge request
     # Note: we should update merge requests from forks too
     def reload_merge_requests
+      # tgao
+      debugger
       merge_requests = @project.merge_requests.opened
         .by_source_or_target_branch(@push.branch_name)
         .preload_project_and_latest_diff
@@ -149,6 +154,8 @@ module MergeRequests
 
         if branch_and_project_match?(merge_request) || @push.force_push?
           merge_request.reload_diff(current_user)
+          # tgao
+          debugger
           schedule_duo_code_review(merge_request)
           # Clear existing merge error if the push were directed at the
           # source branch. Clearing the error when the target branch
