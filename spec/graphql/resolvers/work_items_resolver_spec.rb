@@ -190,6 +190,50 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
           end
         end
       end
+
+      describe 'filter by release' do
+        let_it_be(:milestone1) { create(:milestone, project: project, start_date: 1.day.from_now, title: 'Version 1') }
+        let_it_be(:milestone2) { create(:milestone, project: project, start_date: 1.day.from_now, title: 'Version 2') }
+        let_it_be(:milestone3) { create(:milestone, project: project, start_date: 1.day.from_now, title: 'Version 3') }
+        let_it_be(:release1) { create(:release, tag: 'v1.0', milestones: [milestone1], project: project) }
+        let_it_be(:release2) { create(:release, tag: 'v2.0', milestones: [milestone2], project: project) }
+        let_it_be(:release3) { create(:release, tag: 'v3.0', milestones: [milestone3], project: project) }
+        let_it_be(:release_issue1) { create(:work_item, :issue, project: project, milestone: milestone1) }
+        let_it_be(:release_issue2) { create(:work_item, :issue, project: project, milestone: milestone2) }
+        let_it_be(:release_issue3) { create(:work_item, :issue, project: project, milestone: milestone3) }
+
+        context 'with release_tag filter' do
+          it 'returns all issues associated with the specified tags' do
+            expect(resolve_items(release_tag: [release1.tag,
+              release3.tag])).to contain_exactly(release_issue1, release_issue3)
+          end
+
+          context 'when release_tag_wildcard_id is also provided' do
+            it 'generates a mutually eclusive argument error' do
+              expect_graphql_error_to_be_created(GraphQL::Schema::Validator::ValidationFailedError,
+                'Only one of [releaseTag, releaseTagWildcardId] arguments is allowed at the same time.') do
+                resolve_items(release_tag: [release1.tag], release_tag_wildcard_id: 'ANY')
+              end
+            end
+          end
+        end
+
+        context 'with release_tag_wildcard_id filter' do
+          subject { resolve_items(release_tag_wildcard_id: wildcard_id) }
+
+          context 'when filtering by ANY' do
+            let(:wildcard_id) { 'ANY' }
+
+            it { is_expected.to contain_exactly(release_issue1, release_issue2, release_issue3) }
+          end
+
+          context 'when filtering by NONE' do
+            let(:wildcard_id) { 'NONE' }
+
+            it { is_expected.to contain_exactly(item1, item2) }
+          end
+        end
+      end
     end
   end
 
