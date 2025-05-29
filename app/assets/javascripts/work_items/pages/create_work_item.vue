@@ -2,15 +2,17 @@
 import { visitUrl, getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import { TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CreateWorkItem from '../components/create_work_item.vue';
 import CreateWorkItemCancelConfirmationModal from '../components/create_work_item_cancel_confirmation_modal.vue';
 import {
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
   BASE_ALLOWED_CREATE_TYPES,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_NAME_KEY_RESULT,
+  WORK_ITEM_TYPE_NAME_OBJECTIVE,
 } from '../constants';
 import workItemRelatedItemQuery from '../graphql/work_item_related_item.query.graphql';
 import { convertTypeEnumToName } from '../utils';
@@ -21,7 +23,8 @@ export default {
     CreateWorkItem,
     CreateWorkItemCancelConfirmationModal,
   },
-  inject: ['isGroup'],
+  mixins: [glFeatureFlagMixin()],
+  inject: ['hasOkrsFeature', 'isGroup'],
   props: {
     workItemTypeEnum: {
       type: String,
@@ -70,21 +73,24 @@ export default {
     },
   },
   computed: {
+    isEpic() {
+      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
+    },
     isIncident() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_INCIDENT;
     },
+    // TODO: delete once https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185081 is merged
     allowedWorkItemTypes() {
-      if (
-        [
-          WORK_ITEM_TYPE_NAME_ISSUE,
-          WORK_ITEM_TYPE_NAME_INCIDENT,
-          WORK_ITEM_TYPE_NAME_TASK,
-        ].includes(this.workItemType)
-      ) {
-        return BASE_ALLOWED_CREATE_TYPES;
+      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
+        return BASE_ALLOWED_CREATE_TYPES.concat(
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        );
       }
-
-      return [];
+      return BASE_ALLOWED_CREATE_TYPES;
+    },
+    isGroupWorkItemNew() {
+      return !this.isEpic && this.isGroup;
     },
   },
   methods: {
@@ -92,7 +98,7 @@ export default {
       this.workItemType = type;
     },
     workItemCreated({ workItem, numberOfDiscussionsResolved }) {
-      if (this.$router && !this.isIncident) {
+      if (this.$router && !this.isIncident && !this.isGroupWorkItemNew) {
         const routerPushObject = {
           name: ROUTES.workItem,
           params: { iid: workItem.iid },
@@ -154,7 +160,8 @@ export default {
       :is-group="isGroup"
       :related-item="relatedItem"
       :should-discard-draft="shouldDiscardDraft"
-      :always-show-work-item-type-select="!isGroup"
+      :always-show-work-item-type-select="!isEpic"
+      :show-project-selector="isGroupWorkItemNew"
       :allowed-work-item-types="allowedWorkItemTypes"
       @updateType="updateWorkItemType($event)"
       @confirmCancel="handleConfirmCancellation"

@@ -6,6 +6,7 @@ module Groups
 
     before_action do
       push_frontend_feature_flag(:notifications_todos_buttons)
+      push_force_frontend_feature_flag(:okrs_mvc, !!group&.okrs_mvc_feature_flag_enabled?)
       push_force_frontend_feature_flag(:work_items, !!group&.work_items_feature_flag_enabled?)
       push_force_frontend_feature_flag(:work_items_beta, !!group&.work_items_beta_feature_flag_enabled?)
       push_force_frontend_feature_flag(:work_items_alpha, !!group&.work_items_alpha_feature_flag_enabled?)
@@ -42,11 +43,9 @@ module Groups
     def handle_new_work_item_path
       return unless show_params[:iid] == 'new'
 
-      if namespace_work_items_enabled?
-        render :show
-      else
-        not_found
-      end
+      return render_404 unless can?(current_user, :create_work_item, group)
+
+      render :show
     end
 
     def show_params

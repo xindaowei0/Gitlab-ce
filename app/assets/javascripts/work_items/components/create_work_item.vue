@@ -199,6 +199,7 @@ export default {
   },
   data() {
     return {
+      isProjectValid: true,
       isTitleValid: true,
       isConfidential: parseBoolean(getParameterByName('issue[confidential]')),
       isRelatedToItem: true,
@@ -255,7 +256,7 @@ export default {
       },
       async result() {
         this.initialLoadingWorkItemTypes = false;
-        if (!this.workItemTypes?.length) {
+        if (!this.workItemTypes?.length || !this.selectedProjectFullPath) {
           return;
         }
 
@@ -280,14 +281,16 @@ export default {
           );
         }
 
-        const selectedWorkItemType = this.workItemTypes?.find(
-          (workItemType) => workItemType.name === this.preselectedWorkItemType,
-        );
+        const selectedWorkItemType = this.findWorkItemType(this.preselectedWorkItemType);
 
         if (selectedWorkItemType) {
           this.selectedWorkItemTypeId = selectedWorkItemType?.id;
         } else {
           this.showWorkItemTypeSelect = true;
+          const defaultSelectedWorkItemType =
+            this.findWorkItemType(WORK_ITEM_TYPE_NAME_ISSUE) || this.workItemTypes?.at(0);
+          this.selectedWorkItemTypeId = defaultSelectedWorkItemType?.id;
+          this.$emit('changeType', defaultSelectedWorkItemType);
         }
       },
       error() {
@@ -587,6 +590,9 @@ export default {
     document.removeEventListener('keydown', this.handleKeydown);
   },
   methods: {
+    findWorkItemType(workItemTypeName) {
+      return this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName);
+    },
     initialSelectedProject() {
       if (this.relatedItem) {
         return this.relatedItem.reference.substring(0, this.relatedItem.reference.lastIndexOf('#'));
@@ -612,6 +618,7 @@ export default {
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
     validate() {
+      this.isProjectValid = Boolean(this.selectedProjectFullPath);
       this.isTitleValid = Boolean(String(this.workItemTitle).trim());
     },
     setNumberOfDiscussionsResolved() {
@@ -644,7 +651,7 @@ export default {
     async createWorkItem() {
       this.validate();
 
-      if (!this.isTitleValid) {
+      if (!this.isTitleValid || !this.isProjectValid) {
         return;
       }
 
@@ -877,17 +884,21 @@ export default {
         {{ error }}
       </gl-alert>
       <page-heading v-if="!hideFormTitle" :heading="titleText" />
-      <div class="gl-flex gl-items-center gl-gap-4">
+      <div class="gl-flex gl-flex-wrap gl-gap-4">
         <gl-form-group
           v-if="showProjectSelector"
           class="gl-max-w-26 gl-flex-grow"
+          :invalid-feedback="__('A project is required')"
           :label="__('Project')"
+          label-for="create-work-item-project"
+          :state="isProjectValid"
         >
           <work-item-projects-listbox
             v-model="selectedProjectFullPath"
             :full-path="fullPath"
             :is-group="isGroup"
             :current-project-name="namespaceFullName"
+            toggle-id="create-work-item-project"
           />
         </gl-form-group>
 
