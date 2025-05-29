@@ -248,10 +248,9 @@ class Issue < ApplicationRecord
 
   scope :service_desk, -> {
     where(
-      "(author_id = ? AND work_item_type_id = ?) OR work_item_type_id = ?",
+      "author_id = ? AND work_item_type_id = ?",
       Users::Internal.support_bot.id,
-      WorkItems::Type.default_issue_type.id,
-      WorkItems::Type.default_by_type(:ticket).id
+      WorkItems::Type.default_issue_type.id
     )
   }
   scope :inc_relations_for_view, -> do

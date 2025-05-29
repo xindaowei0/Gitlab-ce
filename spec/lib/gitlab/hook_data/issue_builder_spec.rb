@@ -95,12 +95,6 @@ RSpec.describe Gitlab::HookData::IssueBuilder, feature_category: :webhooks do
         it_behaves_like 'valid issue hook data'
       end
 
-      context 'when type is ticket' do
-        let_it_be(:work_item) { create(:work_item, :ticket) }
-
-        it_behaves_like 'valid issue hook data'
-      end
-
       context 'when type is incident' do
         # Factory already sets correct work item type
         let_it_be(:work_item) { create(:incident, :with_escalation_status) }
