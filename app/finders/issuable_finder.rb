@@ -18,9 +18,9 @@
 #     milestone_title: string (cannot be simultaneously used with milestone_wildcard_id)
 #     milestone_wildcard_id: 'none', 'any', 'upcoming', 'started' (cannot be simultaneously used with milestone_title)
 #     release_tag: string
-#     author_id: integer
+#     author_id: integer or a group handle (e.g., '@gitlab-org/gitlab')
 #     author_username: string
-#     assignee_id: integer or 'None' or 'Any'
+#     assignee_id: integer or 'None' or 'Any' or a group handle (e.g., '@gitlab-org/gitlab')
 #     closed_by_id: integer
 #     assignee_username: string
 #     search: string
@@ -59,7 +59,7 @@ class IssuableFinder
   delegate(*%i[milestones], to: :params)
 
   class << self
-    def scalar_params
+    def scalar_params # What scalar means here? asignee_id accepts a list of integers
       @scalar_params ||= %i[
         assignee_id
         closed_by_id
