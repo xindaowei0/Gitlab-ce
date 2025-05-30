@@ -44,6 +44,8 @@ module Projects
         p.assign_attributes(params.merge(creator: current_user))
       end
 
+      @project.web_based_commit_signing_enabled = validate_web_based_commit_signing_enabled if params.key?(:web_based_commit_signing_enabled)
+
       if @import_export_upload
         @import_export_upload.project = project
       end
@@ -314,6 +316,14 @@ module Projects
     end
 
     private
+
+    # rubocop:disable Gitlab/NoCodeCoverageComment -- This is fully overriden in EE, Lint/MissingCopEnableDirective
+    # :nocov:
+    def validate_web_based_commit_signing_enabled
+      false
+    end
+    # :nocov:
+    # rubocop:enable Gitlab/NoCodeCoverageComment
 
     def default_branch
       @default_branch.presence || @project.default_branch_or_main
