@@ -114,6 +114,75 @@ RSpec.describe Gitlab::ContentSecurityPolicy::ConfigLoader, feature_category: :s
       end
     end
 
+    describe 'Vite dev server' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:https) do
+        [true, false]
+      end
+
+      with_them do
+        let(:host) { "gdk.test" }
+        let(:port) { 3443 }
+
+        def protocol
+          https ? 'https' : 'http'
+        end
+
+        def ws_protocol
+          https ? 'wss' : 'ws'
+        end
+
+        def origin
+          "#{protocol}://#{ViteRuby.config.host_with_port}"
+        end
+
+        def dev_server_path
+          "#{origin}/vite-dev"
+        end
+
+        def dev_server_socket_path
+          "#{ws_protocol}://#{ViteRuby.config.host_with_port}/vite-dev"
+        end
+
+        before do
+          ViteRuby.configure(
+            host: host,
+            port: port,
+            https: https
+          )
+        end
+
+        context 'when in production' do
+          before do
+            stub_rails_env('production')
+          end
+
+          it 'does not add directives' do
+            expect(connect_src).not_to include(dev_server_path)
+            expect(connect_src).not_to include(dev_server_socket_path)
+            expect(worker_src).not_to include(dev_server_path)
+            expect(style_src).not_to include(dev_server_path)
+            expect(font_src).not_to include(dev_server_path)
+          end
+        end
+
+        context 'when in development' do
+          before do
+            stub_rails_env('development')
+          end
+
+          it 'adds directives' do
+            expect(connect_src).to include(dev_server_path)
+            expect(connect_src).to include(dev_server_socket_path)
+            expect(worker_src).to include(dev_server_path)
+            expect(style_src).to include(dev_server_path)
+            expect(font_src).to include(dev_server_path)
+          end
+        end
+      end
+    end
+
     describe 'Webpack dev server websocket connections' do
       let(:webpack_dev_server_host) { 'webpack-dev-server.com' }
       let(:webpack_dev_server_port) { '9999' }
