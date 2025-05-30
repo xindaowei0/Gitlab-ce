@@ -1,7 +1,7 @@
 ---
 stage: Tenant Scale
 group: Cells Infrastructure
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Multiple Databases
 ---
 
@@ -839,11 +839,10 @@ space by truncating tables. This results in a smaller data set: For example,
 the data in `users` table on CI database is no longer read and also no
 longer updated. So this data can be removed by truncating the tables.
 
-For this purpose, GitLab provides separate Rake tasks, one for each database:
+For this purpose, GitLab provides two Rake tasks, one for each database:
 
-- `gitlab:db:truncate_legacy_tables:main` will truncate the legacy tables in Main database.
-- `gitlab:db:truncate_legacy_tables:ci` will truncate the legacy tables in CI database.
-- `gitlab:db:truncate_legacy_tables:sec` will truncate the legacy tables in Sec database.
+- `gitlab:db:truncate_legacy_tables:main` will truncate the CI tables in Main database.
+- `gitlab:db:truncate_legacy_tables:ci` will truncate the Main tables in CI database.
 
 {{< alert type="note" >}}
 

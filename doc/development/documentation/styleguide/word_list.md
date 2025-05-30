@@ -891,15 +891,17 @@ use three periods with no space (`...`) instead of the `&hellip;` HTML entity or
 
 For more information, see [code blocks](_index.md#code-blocks).
 
-Do not include any ellipses when documenting UI text. For example, use:
+Do not include any ellipses when documenting UI text.
 
-- **Search or go to**
+For more information, see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/punctuation/ellipses).
+
+Use:
+
+- **Create new**
 
 Instead of:
 
-- **Search or go to...**
-
-For more information, see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/punctuation/ellipses).
+- **Create new...**
 
 ## email
 

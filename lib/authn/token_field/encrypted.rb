@@ -50,6 +50,10 @@ module Authn
         get_encrypted_token(token_owner_record)
       end
 
+      def encode(token)
+        Authn::TokenField::EncryptionHelper.encrypt_token(token)
+      end
+
       def set_token(token_owner_record, token)
         raise ArgumentError unless token.present?
 

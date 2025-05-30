@@ -12,7 +12,7 @@ title: Pipeline schedules API
 
 {{< /details >}}
 
-Use this API to interact with [pipeline schedules](../ci/pipelines/schedules.md).
+You can read more about [pipeline schedules](../ci/pipelines/schedules.md).
 
 ## Get all pipeline schedules
 

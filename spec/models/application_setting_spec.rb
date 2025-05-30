@@ -216,7 +216,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         repository_storages_weighted: { 'default' => 100 },
         require_admin_approval_after_user_signup: true,
         require_admin_two_factor_authentication: false,
-        require_email_verification_on_account_locked: false,
         require_personal_access_token_expiry: true,
         require_two_factor_authentication: false,
         resource_access_token_notify_inherited: false,
@@ -1352,15 +1351,11 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           expect(setting).to be_valid
         end
 
-        context 'with asset_proxy_url set' do
-          before do
-            setting.asset_proxy_url = 'https://example.com'
-          end
+        it 'is encrypted' do
+          setting.asset_proxy_secret_key = 'shared secret'
 
-          it_behaves_like 'encrypted attribute being migrated to the new encryption framework',
-            :asset_proxy_secret_key do
-            let(:record) { setting }
-          end
+          expect(setting.encrypted_asset_proxy_secret_key).to be_present
+          expect(setting.encrypted_asset_proxy_secret_key).not_to eq(setting.asset_proxy_secret_key)
         end
       end
 

@@ -354,17 +354,12 @@ export default {
       this.isEditing = true;
       this.wasEdited = true;
 
-      if (this.createFlow) {
-        this.descriptionText = this.workItemDescription?.description;
+      const draftDescription = getDraft(this.autosaveKey) || '';
+      if (draftDescription.trim() !== '') {
+        this.descriptionText = draftDescription;
       } else {
-        const draftDescription = getDraft(this.autosaveKey) || '';
-        if (draftDescription.trim() !== '') {
-          this.descriptionText = draftDescription;
-        } else {
-          this.descriptionText = this.workItemDescription?.description;
-        }
+        this.descriptionText = this.workItemDescription?.description;
       }
-
       this.initialDescriptionText = this.descriptionText;
 
       await this.$nextTick();
@@ -476,11 +471,7 @@ export default {
           .querySelector('textarea')
           ?.classList.contains('at-who-active')
       ) {
-        if (this.isCreateFlow) {
-          this.$emit('cancelCreate');
-        } else {
-          this.cancelEditing();
-        }
+        this.cancelEditing();
       }
     },
   },

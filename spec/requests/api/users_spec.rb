@@ -1080,20 +1080,26 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:path) { "/users/#{user.username}/status" }
       let(:request) { get api(path, current_user) }
 
-      context 'when user is authenticated' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_status do
-          def request
-            get api(path, current_user)
+      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
+        before do
+          stub_feature_flags(rate_limiting_user_endpoints: true)
+        end
+
+        context 'when user is authenticated' do
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_status do
+            def request
+              get api(path, current_user)
+            end
           end
         end
-      end
 
-      context 'when user is unauthenticated' do
-        let(:current_user) { nil }
+        context 'when user is unauthenticated' do
+          let(:current_user) { nil }
 
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_status do
-          def request
-            get api(path, current_user)
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_status do
+            def request
+              get api(path, current_user)
+            end
           end
         end
       end
@@ -1226,21 +1232,27 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:current_user) { create(:user) }
       let(:request) { get api(path, current_user) }
 
-      context 'when user is authenticated' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_followers do
-          def request
-            get api(path, current_user)
+      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
+        before do
+          stub_feature_flags(rate_limiting_user_endpoints: true)
+        end
+
+        context 'when user is authenticated' do
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_followers do
+            def request
+              get api(path, current_user)
+            end
           end
         end
-      end
 
-      context 'when user is unauthenticated' do
-        let(:current_user) { nil }
+        context 'when user is unauthenticated' do
+          let(:current_user) { nil }
 
-        it 'returns 403' do
-          request
+          it 'returns 403' do
+            request
 
-          expect(response).to have_gitlab_http_status(:forbidden)
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
         end
       end
     end
@@ -1293,21 +1305,27 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:current_user) { create(:user) }
       let(:request) { get api(path, current_user) }
 
-      context 'when user is authenticated' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_following do
-          def request
-            get api(path, current_user)
+      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
+        before do
+          stub_feature_flags(rate_limiting_user_endpoints: true)
+        end
+
+        context 'when user is authenticated' do
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_following do
+            def request
+              get api(path, current_user)
+            end
           end
         end
-      end
 
-      context 'when user is unauthenticated' do
-        let(:current_user) { nil }
+        context 'when user is unauthenticated' do
+          let(:current_user) { nil }
 
-        it 'returns 403' do
-          request
+          it 'returns 403' do
+            request
 
-          expect(response).to have_gitlab_http_status(:forbidden)
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
         end
       end
     end
@@ -1549,7 +1567,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
               password: User.random_password,
               username: 'foo'
             }
-        end.not_to change { User.count }
+        end.to change { User.count }.by(0)
         expect(response).to have_gitlab_http_status(:conflict)
         expect(json_response['message']).to eq('Email has already been taken')
       end
@@ -1563,7 +1581,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
               password: User.random_password,
               username: 'test'
             }
-        end.not_to change { User.count }
+        end.to change { User.count }.by(0)
         expect(response).to have_gitlab_http_status(:conflict)
         expect(json_response['message']).to eq('Username has already been taken')
       end
@@ -1577,7 +1595,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
               password: User.random_password,
               username: 'TEST'
             }
-        end.not_to change { User.count }
+        end.to change { User.count }.by(0)
         expect(response).to have_gitlab_http_status(:conflict)
         expect(json_response['message']).to eq('Username has already been taken')
       end
@@ -1613,7 +1631,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
               password: User.random_password,
               username: 'unique-domain'
             }
-        end.not_to change { User.count }
+        end.to change { User.count }.by(0)
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['message']).to eq({ "username" => ["has already been taken"] })
       end
@@ -1632,7 +1650,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
                 password: 'password',
                 username: 'TEST'
               }
-          end.not_to change { User.count }
+          end.to change { User.count }.by(0)
           expect(response).to have_gitlab_http_status(:conflict)
           expect(json_response['message']).to eq('Email has already been taken')
         end
@@ -1650,7 +1668,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
                 password: 'password',
                 username: 'TEST'
               }
-          end.not_to change { User.count }
+          end.to change { User.count }.by(0)
           expect(response).to have_gitlab_http_status(:conflict)
           expect(json_response['message']).to eq('Email has already been taken')
         end
@@ -1670,7 +1688,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
                 password: 'password',
                 username: 'TEST'
               }
-          end.not_to change { User.count }
+          end.to change { User.count }.by(0)
           expect(response).to have_gitlab_http_status(:conflict)
           expect(json_response['message']).to eq('Email has already been taken')
         end
@@ -1688,7 +1706,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
                 password: 'password',
                 username: 'TEST'
               }
-          end.not_to change { User.count }
+          end.to change { User.count }.by(0)
           expect(response).to have_gitlab_http_status(:bad_request)
         end
       end
@@ -2571,20 +2589,26 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:current_user) { create(:user) }
       let(:request) { get api(path, current_user) }
 
-      context 'when user is authenticated' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_keys do
-          def request
-            get api(path, current_user)
+      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
+        before do
+          stub_feature_flags(rate_limiting_user_endpoints: true)
+        end
+
+        context 'when user is authenticated' do
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_keys do
+            def request
+              get api(path, current_user)
+            end
           end
         end
-      end
 
-      context 'when user is unauthenticated' do
-        let(:current_user) { nil }
+        context 'when user is unauthenticated' do
+          let(:current_user) { nil }
 
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_keys do
-          def request
-            get api(path, current_user)
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_keys do
+            def request
+              get api(path, current_user)
+            end
           end
         end
       end
@@ -2660,20 +2684,26 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:current_user) { create(:user) }
       let(:request) { get api(path, current_user) }
 
-      context 'when user is authenticated' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_key do
-          def request
-            get api(path, current_user)
+      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
+        before do
+          stub_feature_flags(rate_limiting_user_endpoints: true)
+        end
+
+        context 'when user is authenticated' do
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_key do
+            def request
+              get api(path, current_user)
+            end
           end
         end
-      end
 
-      context 'when user is unauthenticated' do
-        let(:current_user) { nil }
+        context 'when user is unauthenticated' do
+          let(:current_user) { nil }
 
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_key do
-          def request
-            get api(path, current_user)
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_key do
+            def request
+              get api(path, current_user)
+            end
           end
         end
       end
@@ -2779,20 +2809,26 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:current_user) { create(:user) }
       let(:request) { get api(path, current_user) }
 
-      context 'when user is authenticated' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_keys do
-          def request
-            get api(path, current_user)
+      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
+        before do
+          stub_feature_flags(rate_limiting_user_endpoints: true)
+        end
+
+        context 'when user is authenticated' do
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_keys do
+            def request
+              get api(path, current_user)
+            end
           end
         end
-      end
 
-      context 'when user is unauthenticated' do
-        let(:current_user) { nil }
+        context 'when user is unauthenticated' do
+          let(:current_user) { nil }
 
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_keys do
-          def request
-            get api(path, current_user)
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_keys do
+            def request
+              get api(path, current_user)
+            end
           end
         end
       end
@@ -2829,20 +2865,26 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:current_user) { create(:user) }
       let(:request) { get api(path, current_user) }
 
-      context 'when user is authenticated' do
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_key do
-          def request
-            get api(path, current_user)
+      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
+        before do
+          stub_feature_flags(rate_limiting_user_endpoints: true)
+        end
+
+        context 'when user is authenticated' do
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_key do
+            def request
+              get api(path, current_user)
+            end
           end
         end
-      end
 
-      context 'when user is unauthenticated' do
-        let(:current_user) { nil }
+        context 'when user is unauthenticated' do
+          let(:current_user) { nil }
 
-        it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_key do
-          def request
-            get api(path, current_user)
+          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_key do
+            def request
+              get api(path, current_user)
+            end
           end
         end
       end

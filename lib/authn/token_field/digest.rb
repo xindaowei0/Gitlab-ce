@@ -17,6 +17,10 @@ module Authn
         token_owner_record.cleartext_tokens&.[](token_field)
       end
 
+      def encode(token)
+        Gitlab::CryptoHelper.sha256(token)
+      end
+
       def set_token(token_owner_record, token)
         return unless token
 
