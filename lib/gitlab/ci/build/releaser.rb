@@ -14,7 +14,7 @@ module Gitlab
         # If these versions or error messages are updated, the documentation should be updated as well.
 
         TROUBLESHOOTING_URL = Rails.application.routes.url_helpers.help_page_url('user/project/releases/_index.md', anchor: 'gitlab-cli-version-requirement')
-        GLAB_REQUIRED_VERSION = '1.53.0'
+        GLAB_REQUIRED_VERSION = '1.58.0'
         GLAB_WARNING_MESSAGE = "Warning: release-cli will not be supported after 18.0. Please use glab version >= #{GLAB_REQUIRED_VERSION}. Troubleshooting: #{TROUBLESHOOTING_URL}".freeze
 
         GLAB_ENV_SET_UNIX = 'export GITLAB_HOST=$CI_SERVER_URL'
@@ -26,6 +26,24 @@ module Gitlab
         GLAB_PUBLISH_TO_CATALOG_FLAG = '--publish-to-catalog' # enables publishing to the catalog after creating the release
         GLAB_NO_UPDATE_FLAG = '--no-update' # disables updating the release if it already exists
         GLAB_NO_CLOSE_MILESTONE_FLAG = '--no-close-milestone' # disables closing the milestone after creating the release
+
+        GLAB_CA_CERT_FILENAME = 'ca_cert_for_releasing_with_glab.pem'
+        GLAB_CA_CERT_CONFIG_UNIX = <<~BASH.chomp.freeze
+          if [ -n "$ADDITIONAL_CA_CERT_BUNDLE" ]; then
+            echo "Setting CA certificate for $CI_SERVER_FQDN"
+
+            echo "$ADDITIONAL_CA_CERT_BUNDLE" > #{GLAB_CA_CERT_FILENAME}
+            glab config set ca_cert #{GLAB_CA_CERT_FILENAME} --host $CI_SERVER_FQDN
+          fi
+        BASH
+        GLAB_CA_CERT_CONFIG_WINDOWS = <<~POWERSHELL.chomp.freeze
+          if ($env:ADDITIONAL_CA_CERT_BUNDLE) {
+            Write-Output "Setting CA certificate for $env:CI_SERVER_FQDN"
+
+            $env:ADDITIONAL_CA_CERT_BUNDLE > #{GLAB_CA_CERT_FILENAME}
+            glab config set ca_cert #{GLAB_CA_CERT_FILENAME} --host $env:CI_SERVER_FQDN
+          }
+        POWERSHELL
 
         attr_reader :job, :config, :runner_manager
 
@@ -68,6 +86,7 @@ module Gitlab
 
             if ([version]"#{GLAB_REQUIRED_VERSION}" -le [version]$glabVersion) {
               #{GLAB_ENV_SET_WINDOWS}
+              #{GLAB_CA_CERT_CONFIG_WINDOWS}
               #{GLAB_LOGIN_WINDOWS}
               #{glab_create_command('windows')}
             }
@@ -88,6 +107,7 @@ module Gitlab
           if command -v glab &> /dev/null; then
             if [ "$(printf "%s\n%s" "#{GLAB_REQUIRED_VERSION}" "$(glab --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')" | sort -V | head -n1)" = "#{GLAB_REQUIRED_VERSION}" ]; then
               #{GLAB_ENV_SET_UNIX}
+              #{GLAB_CA_CERT_CONFIG_UNIX}
               #{GLAB_LOGIN_UNIX}
               #{glab_create_command('unix')}
             else

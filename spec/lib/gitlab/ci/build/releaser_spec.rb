@@ -43,12 +43,13 @@ RSpec.describe Gitlab::Ci::Build::Releaser, feature_category: :continuous_integr
       glab_create_windows = 'glab -R $env:CI_PROJECT_PATH release create'
       glab_command = "\"release-$CI_COMMIT_SHA\" #{glab_assets_links} --milestone \"m1,m2,m3\" --name \"Release $CI_COMMIT_SHA\" --experimental-notes-text-or-file \"Created using the release-cli $EXTRA_DESCRIPTION\" --ref \"$CI_COMMIT_SHA\" --tag-message \"Annotated tag message\" --released-at \"2020-07-15T08:00:00Z\" --no-update --no-close-milestone"
 
-      warning_message = "Warning: release-cli will not be supported after 18.0. Please use glab version >= 1.53.0. Troubleshooting: http://localhost/help/user/project/releases/_index.md#gitlab-cli-version-requirement"
+      warning_message = "Warning: release-cli will not be supported after 18.0. Please use glab version >= 1.58.0. Troubleshooting: http://localhost/help/user/project/releases/_index.md#gitlab-cli-version-requirement"
 
       unix_result_for_glab_or_release_cli_without_catalog_publish = <<~BASH
       if command -v glab &> /dev/null; then
-        if [ "$(printf "%s\n%s" "1.53.0" "$(glab --version | grep -oE '[0-9]+.[0-9]+.[0-9]+')" | sort -V | head -n1)" = "1.53.0" ]; then
+        if [ "$(printf "%s\n%s" "1.58.0" "$(glab --version | grep -oE '[0-9]+.[0-9]+.[0-9]+')" | sort -V | head -n1)" = "1.58.0" ]; then
           #{described_class::GLAB_ENV_SET_UNIX}
+          #{described_class::GLAB_CA_CERT_CONFIG_UNIX}
           #{described_class::GLAB_LOGIN_UNIX}
           #{glab_create_unix} #{glab_command}
         else
@@ -66,8 +67,9 @@ RSpec.describe Gitlab::Ci::Build::Releaser, feature_category: :continuous_integr
       if (Get-Command glab -ErrorAction SilentlyContinue) {
         $glabVersion = (glab --version | Select-String -Pattern '\d+\.\d+\.\d+').Matches[0].Value
 
-        if ([version]"1.53.0" -le [version]$glabVersion) {
+        if ([version]"1.58.0" -le [version]$glabVersion) {
           #{described_class::GLAB_ENV_SET_WINDOWS}
+          #{described_class::GLAB_CA_CERT_CONFIG_WINDOWS}
           #{described_class::GLAB_LOGIN_WINDOWS}
           #{glab_create_windows} #{glab_command}
         }
@@ -116,8 +118,9 @@ RSpec.describe Gitlab::Ci::Build::Releaser, feature_category: :continuous_integr
         result_for_release_cli_with_catalog_publish = "#{result_for_release_cli_without_catalog_publish} --catalog-publish"
         unix_result_for_glab_or_release_cli_with_catalog_publish = <<~BASH
         if command -v glab &> /dev/null; then
-          if [ "$(printf "%s\n%s" "1.53.0" "$(glab --version | grep -oE '[0-9]+.[0-9]+.[0-9]+')" | sort -V | head -n1)" = "1.53.0" ]; then
+          if [ "$(printf "%s\n%s" "1.58.0" "$(glab --version | grep -oE '[0-9]+.[0-9]+.[0-9]+')" | sort -V | head -n1)" = "1.58.0" ]; then
             #{described_class::GLAB_ENV_SET_UNIX}
+            #{described_class::GLAB_CA_CERT_CONFIG_UNIX}
             #{described_class::GLAB_LOGIN_UNIX}
             #{glab_create_unix} #{glab_command} --publish-to-catalog
           else
@@ -135,8 +138,9 @@ RSpec.describe Gitlab::Ci::Build::Releaser, feature_category: :continuous_integr
         if (Get-Command glab -ErrorAction SilentlyContinue) {
           $glabVersion = (glab --version | Select-String -Pattern '\d+\.\d+\.\d+').Matches[0].Value
 
-          if ([version]"1.53.0" -le [version]$glabVersion) {
+          if ([version]"1.58.0" -le [version]$glabVersion) {
             #{described_class::GLAB_ENV_SET_WINDOWS}
+            #{described_class::GLAB_CA_CERT_CONFIG_WINDOWS}
             #{described_class::GLAB_LOGIN_WINDOWS}
             #{glab_create_windows} #{glab_command} --publish-to-catalog
           }
