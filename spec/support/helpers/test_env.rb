@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'parallel'
+require 'timeout'
 require_relative 'gitaly_setup'
 require_relative '../../../lib/gitlab/setup_helper'
 
@@ -150,9 +151,11 @@ module TestEnv
   # The Go build cache is not safe for concurrent builds:
   # https://github.com/golang/go/issues/43645
   def setup_go_projects
-    setup_gitaly
-    setup_gitlab_shell
-    setup_workhorse
+    [:setup_gitaly, :setup_gitlab_shell, :setup_workhorse].each do |method|
+      start = Time.now
+      public_send(method)
+      @component_durations[method] = Time.now - start
+    end
   end
 
   # Test environment
@@ -165,32 +168,56 @@ module TestEnv
       exit 1
     end
 
+    @component_durations = Concurrent::Hash.new
+
     start = Time.now
     # Disable mailer for spinach tests
     clean_test_path
 
     # Install components in parallel as most of the setup is I/O.
-    Parallel.each(setup_methods) do |method|
-      public_send(method)
+    threads = setup_methods.map do |method|
+      Thread.new do
+        public_send(method)
+      end
     end
+
+    threads.each(&:join)
+
     post_init
-    duration = Time.now - start
+    duration = (Time.now - start).round(3)
 
     puts "\nTest environment set up in #{duration} seconds"
-
-    send_rspec_setup_duration_telemetry(duration)
+    send_rspec_setup_duration_telemetry(duration, @component_durations)
   end
 
-  def send_rspec_setup_duration_telemetry(duration)
+  def send_rspec_setup_duration_telemetry(duration, component_durations)
     gdk_path = Gitlab::Utils.which('gdk')
-    return if gdk_path.empty?
+    return unless gdk_path
+
+    extra_args = ["--extra=gitlab_sha:#{gitlab_sha}"]
+    component_durations.each do |name, time|
+      extra_args << "--extra=#{name}:#{time.round(3)}"
+    end
 
     Bundler.with_unbundled_env do
-      success = system(gdk_path, 'send-telemetry', 'rspec_setup_duration', duration.to_s)
-      warn "Failed to send RSpec setup time via telemetry command." unless success
+      # Add timeout in case GDK command hangs unexpectedly
+      Timeout.timeout(2) do
+        success = system(gdk_path, 'send-telemetry', 'rspec_setup_duration', duration.to_s, *extra_args)
+        warn "Failed to send RSpec setup time via telemetry command." unless success
+      end
     end
+  rescue Timeout::Error
+    warn "Sending telemetry timed out."
   rescue StandardError => e
     warn "Failed to send telemetry: #{e.message}"
+  end
+
+  def gitlab_sha
+    result = IO.popen(%w[git rev-parse HEAD], chdir: Rails.root) { |p| p.read.strip }
+    result.empty? ? 'unknown' : result
+  rescue StandardError => e
+    warn "Failed to get GitLab SHA: #{e.message}"
+    'unknown'
   end
 
   # Can be overriden
