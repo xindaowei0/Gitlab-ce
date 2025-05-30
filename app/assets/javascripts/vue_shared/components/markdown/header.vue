@@ -671,6 +671,8 @@ export default {
             :button-title="__('Add a quick action')"
             icon="quick-actions"
             tracking-property="quickAction"
+            :is-combobox="true"
+            combobox-dropdown-id="at-view-commands"
           />
           <comment-templates-modal
             v-if="!previewMarkdown && commentTemplatePaths.length"

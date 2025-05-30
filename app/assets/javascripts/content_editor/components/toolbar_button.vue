@@ -54,6 +54,16 @@ export default {
       required: false,
       default: true,
     },
+    isCombobox: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    comboboxDropdownId: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   data() {
     return {
@@ -88,6 +98,10 @@ export default {
       :title="label"
       :icon="iconName"
       class="gl-mr-2"
+      :role="isCombobox ? 'combobox' : undefined"
+      :aria-haspopup="isCombobox ? 'listbox' : undefined"
+      :aria-controls="isCombobox && comboboxDropdownId ? comboboxDropdownId : undefined"
+      :aria-autocomplete="isCombobox ? 'list' : undefined"
       @click="execute"
     />
   </editor-state-observer>

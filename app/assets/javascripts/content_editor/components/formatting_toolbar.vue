@@ -64,6 +64,7 @@ export default {
         numberedList: __('Add a numbered list'),
         taskList: __('Add a checklist'),
         editorToolbar: __('Editor toolbar'),
+        quickAction: __('Add a quick action'),
       },
     };
   },
@@ -219,7 +220,7 @@ export default {
         data-testid="attachment"
         @execute="trackToolbarControlExecution"
       />
-      <!-- TODO Add icon and trigger functionality from here -->
+      <!-- Quick action button with proper ARIA roles for accessibility -->
       <toolbar-button
         v-if="supportsQuickActions"
         data-testid="quick-actions"
@@ -227,7 +228,9 @@ export default {
         icon-name="quick-actions"
         class="gl-hidden sm:gl-inline"
         editor-command="insertQuickAction"
-        :label="__('Add a quick action')"
+        :label="i18n.quickAction"
+        :is-combobox="true"
+        combobox-dropdown-id="content-editor-suggestions-dropdown-commands"
         @execute="trackToolbarControlExecution"
       />
       <header-divider v-if="commentTemplatePaths.length" />

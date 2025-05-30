@@ -312,6 +312,26 @@ describe('Markdown field header component', () => {
     });
   });
 
+  describe('quick actions dropdown', () => {
+    const findQuickActionsButton = () => findToolbarButtonByProp('icon', 'quick-actions');
+
+    beforeEach(() => {
+      createWrapper({
+        props: {
+          supportsQuickActions: true,
+        },
+      });
+    });
+
+    it('renders quick actions button with correct ARIA attributes', () => {
+      const button = findQuickActionsButton();
+
+      expect(button.exists()).toBe(true);
+      expect(button.props('isCombobox')).toBe(true);
+      expect(button.props('comboboxDropdownId')).toBe('at-view-commands');
+    });
+  });
+
   describe('when selecting a saved reply from the comment templates dropdown', () => {
     beforeEach(() => {
       setHTMLFixture('<div class="md-area"><textarea></textarea><div id="root"></div></div>');

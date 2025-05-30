@@ -72,6 +72,23 @@ export default {
       required: false,
       default: null,
     },
+    /**
+     * Whether the button functions as a combobox
+     * (shows a dropdown like the quick actions button)
+     */
+    isCombobox: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    /**
+     * ID of the dropdown element that this combobox controls
+     */
+    comboboxDropdownId: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   computed: {
     shortcutsString() {
@@ -113,6 +130,10 @@ export default {
     size="small"
     class="js-md gl-mr-2"
     data-container="body"
+    :role="isCombobox ? 'combobox' : undefined"
+    :aria-haspopup="isCombobox ? 'listbox' : undefined"
+    :aria-controls="isCombobox && comboboxDropdownId ? comboboxDropdownId : undefined"
+    :aria-autocomplete="isCombobox ? 'list' : undefined"
     @click="$emit('click', $event)"
   />
 </template>

@@ -278,7 +278,10 @@ export default {
 </script>
 
 <template>
-  <div class="gl-new-dropdown content-editor-suggestions-dropdown">
+  <div
+    :id="isCommand ? 'content-editor-suggestions-dropdown-commands' : undefined"
+    class="gl-new-dropdown content-editor-suggestions-dropdown"
+  >
     <div v-if="!loading && items.length > 0" class="gl-new-dropdown-panel gl-absolute !gl-block">
       <div class="gl-new-dropdown-inner">
         <ul class="gl-new-dropdown-contents" data-testid="content-editor-suggestions-dropdown">

@@ -142,4 +142,31 @@ describe('content_editor/components/formatting_toolbar', () => {
 
     expect(wrapper.findByTestId('code-suggestion').exists()).toBe(false);
   });
+
+  describe('when quick actions are supported', () => {
+    it('shows the quick action button with proper ARIA attributes', () => {
+      buildWrapper({
+        props: { supportsQuickActions: true },
+      });
+
+      const quickActionButton = wrapper.findByTestId('quick-actions');
+      expect(quickActionButton.exists()).toBe(true);
+      expect(quickActionButton.props()).toMatchObject({
+        contentType: 'quickAction',
+        iconName: 'quick-actions',
+        editorCommand: 'insertQuickAction',
+        label: 'Add a quick action',
+        isCombobox: true,
+        comboboxDropdownId: 'quick-action-dropdown',
+      });
+    });
+
+    it('does not show the quick action button when supportsQuickActions is false', () => {
+      buildWrapper({
+        props: { supportsQuickActions: false },
+      });
+
+      expect(wrapper.findByTestId('quick-actions').exists()).toBe(false);
+    });
+  });
 });

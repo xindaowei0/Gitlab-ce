@@ -63,4 +63,35 @@ describe('toolbar_button', () => {
       expect(findToolbarButton().attributes(dataAttribute)).toBeUndefined();
     });
   });
+
+  describe('combobox functionality', () => {
+    it('does not add combobox ARIA attributes when isCombobox is false', () => {
+      createComponent();
+
+      expect(findToolbarButton().attributes('role')).toBeUndefined();
+      expect(findToolbarButton().attributes('aria-haspopup')).toBeUndefined();
+      expect(findToolbarButton().attributes('aria-controls')).toBeUndefined();
+      expect(findToolbarButton().attributes('aria-autocomplete')).toBeUndefined();
+    });
+
+    it('adds combobox ARIA attributes when isCombobox is true', () => {
+      createComponent({
+        isCombobox: true,
+        comboboxDropdownId: 'test-dropdown',
+      });
+
+      expect(findToolbarButton().attributes('role')).toBe('combobox');
+      expect(findToolbarButton().attributes('aria-haspopup')).toBe('listbox');
+      expect(findToolbarButton().attributes('aria-controls')).toBe('test-dropdown');
+      expect(findToolbarButton().attributes('aria-autocomplete')).toBe('list');
+    });
+
+    it('does not add aria-controls when comboboxDropdownId is not provided', () => {
+      createComponent({
+        isCombobox: true,
+      });
+
+      expect(findToolbarButton().attributes('aria-controls')).toBeUndefined();
+    });
+  });
 });

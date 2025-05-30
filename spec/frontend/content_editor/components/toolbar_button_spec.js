@@ -66,6 +66,36 @@ describe('content_editor/components/toolbar_button', () => {
     });
   });
 
+  it('adds ARIA attributes when isCombobox is true', () => {
+    const isCombobox = true;
+    const comboboxDropdownId = 'test-dropdown';
+
+    buildWrapper({
+      isCombobox,
+      comboboxDropdownId,
+    });
+
+    expect(findButton().props()).toMatchObject({
+      role: 'combobox',
+      ariaHaspopup: 'listbox',
+      ariaControls: comboboxDropdownId,
+      ariaAutocomplete: 'list',
+    });
+  });
+
+  it('does not add ARIA attributes when isCombobox is false', () => {
+    buildWrapper({
+      isCombobox: false,
+    });
+
+    expect(findButton().props()).toMatchObject({
+      role: undefined,
+      ariaHaspopup: undefined,
+      ariaControls: undefined,
+      ariaAutocomplete: undefined,
+    });
+  });
+
   it.each`
     editorState                             | outcomeDescription         | outcome
     ${{ isActive: true, isFocused: true }}  | ${'button is active'}      | ${true}
