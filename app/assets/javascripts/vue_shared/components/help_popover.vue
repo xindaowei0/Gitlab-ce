@@ -5,7 +5,8 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 
 /**
  * Render a button with a question mark icon
- * On hover shows a popover. The popover will be dismissed on mouseleave
+ * On hover or focus shows a popover.
+ * The popover will be dismissed on mouseleave or blur.
  */
 export default {
   name: 'HelpPopover',
@@ -54,7 +55,7 @@ export default {
       :icon="icon"
       :aria-label="ariaLabel"
     />
-    <gl-popover :target="targetFn" v-bind="options">
+    <gl-popover :target="targetFn" v-bind="options" triggers="hover focus">
       <template v-if="options.title" #title>
         <span v-safe-html="options.title"></span>
       </template>
