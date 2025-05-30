@@ -50,7 +50,7 @@ We provide [example diagrams and statements](#examples) to demonstrate correct u
 
 ## Replicator terms
 
-Geo uses replicators to replicate data of individual GitLab components
+Geo uses *replicators* to replicate data of individual GitLab components
 between primary and secondary sites. They define how the individual [data types](replication/datatypes.md#data-types)
 of these components have to be processed and verified. For example, data of the
 GitLab container registry has to be handled differently than CI job artifacts.
@@ -63,14 +63,14 @@ or when using Geo-related console commands.
 
 | Geo replicator name            | GitLab component name                  |
 |--------------------------------|----------------------------------------|
-| CI Secure Files                | CI Secure Files                        |
+| Ci Secure Files                | CI Secure Files                        |
 | Container Repositories         | Container registry                     |
 | Dependency Proxy Blobs         | Dependency Proxy Images                |
 | Dependency Proxy Manifests     | Dependency Proxy Images                |
 | Design Management Repositories | Project designs repository             |
 | Group Wiki Repositories        | Group wiki repository                  |
-| CI Job Artifacts               | CI job artifacts                       |
-| LFS Objects                    | LFS objects                            |
+| Job Artifacts                  | CI job artifacts                       |
+| Lfs Objects                    | LFS objects                            |
 | Merge Request Diffs            | External merge request diffs           |
 | Package Files                  | Package registry                       |
 | Pages Deployments              | Pages                                  |

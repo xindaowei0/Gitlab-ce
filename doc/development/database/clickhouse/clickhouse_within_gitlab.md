@@ -70,6 +70,12 @@ To generate a ClickHouse database migration, execute:
 bundle exec rails generate gitlab:click_house:migration MIGRATION_CLASS_NAME
 ```
 
+To load the schema (quicker than running all migrations):
+
+```shell
+bundle exec rake gitlab:clickhouse:load_schema:main
+```
+
 To run database migrations, execute:
 
 ```shell
@@ -319,10 +325,6 @@ module ClickHouse
   end
 end
 ```
-
-## Best practices
-
-When building features that require data from ClickHouse, you should first replicate raw data from PostgreSQL tables (such as events or issues) using [Sidekiq workers](#implementing-sidekiq-workers) or another strategy. Then, build separate aggregations on top of that data. By avoiding direct aggregation from PostgreSQL, you can improve maintainability and enable data reprocessing.
 
 ## Testing
 

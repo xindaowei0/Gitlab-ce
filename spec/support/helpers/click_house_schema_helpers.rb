@@ -41,8 +41,6 @@ module ClickHouseSchemaHelpers
       lookup_tables(db, configuration).each do |table|
         connection.execute("DROP TABLE IF EXISTS #{table}")
       end
-
-      ClickHouse::MigrationSupport::SchemaMigration.new(connection).ensure_table
     end
   end
 

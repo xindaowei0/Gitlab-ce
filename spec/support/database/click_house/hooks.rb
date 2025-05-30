@@ -25,14 +25,8 @@ class ClickHouseTestRunner
 
     clear_db
 
-    # run the schema SQL files
-    migrations_paths = ClickHouse::MigrationSupport::Migrator.migrations_paths(:main)
-    connection = ::ClickHouse::Connection.new(:main)
-    schema_migration = ClickHouse::MigrationSupport::SchemaMigration.new(connection)
-    schema_migration.ensure_table
-    migration_context = ClickHouse::MigrationSupport::MigrationContext.new(connection,
-      migrations_paths, schema_migration)
-    Gitlab::ExclusiveLease.skipping_transaction_check { migrate(migration_context, nil) }
+    Rails.application.load_tasks
+    Rake::Task['gitlab:clickhouse:schema:load:main'].invoke
 
     @ensure_schema = true
   end
@@ -55,13 +49,8 @@ RSpec.configure do |config|
 
   config.around(:each, :click_house) do |example|
     with_net_connect_allowed do
-      if example.example.metadata[:click_house] == :without_migrations
-        click_house_test_runner.clear_db
-        click_house_test_runner.reset_schema_cache!
-      else
-        click_house_test_runner.ensure_schema
-        click_house_test_runner.truncate_tables
-      end
+      click_house_test_runner.ensure_schema
+      click_house_test_runner.truncate_tables
 
       example.run
     end

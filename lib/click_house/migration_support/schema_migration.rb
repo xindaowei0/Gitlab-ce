@@ -40,7 +40,21 @@ module ClickHouse
           INSERT INTO #{table_name} (#{args.keys.join(',')}) VALUES (#{args.values.join(',')})
         SQL
 
+        ensure_schema_migration_files!
+
         connection.execute(insert_sql)
+      end
+
+      def ensure_schema_migration_files!
+        schema_directory = Rails.root.join("db/click_house/schema_migrations/*")
+        FileUtils.rm(Dir.glob(schema_directory))
+
+        all_versions.each do |version|
+          file_name = Rails.root.join('db', 'click_house', 'schema_migrations', version.to_s)
+          File.open(file_name, 'w') do |file|
+            file << Digest::SHA256.hexdigest(version)
+          end
+        end
       end
 
       private
