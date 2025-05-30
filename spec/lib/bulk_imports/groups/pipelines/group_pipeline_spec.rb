@@ -7,13 +7,14 @@ RSpec.describe BulkImports::Groups::Pipelines::GroupPipeline, feature_category: 
     let_it_be(:user) { create(:user) }
     let_it_be(:parent) { create(:group) }
     let_it_be(:bulk_import) { create(:bulk_import, user: user) }
+    let_it_be(:destination_slug) { 'my-destination-group' }
 
     let_it_be(:entity) do
       create(
         :bulk_import_entity,
         bulk_import: bulk_import,
         source_full_path: 'source/full/path',
-        destination_slug: 'my-destination-group',
+        destination_slug: destination_slug,
         destination_namespace: parent.full_path
       )
     end
@@ -48,11 +49,9 @@ RSpec.describe BulkImports::Groups::Pipelines::GroupPipeline, feature_category: 
     end
 
     it 'imports new group into destination group' do
-      group_path = 'my-destination-group'
-
       subject.run
 
-      imported_group = Group.find_by_path(group_path)
+      imported_group = Group.find_by_path(destination_slug)
 
       expect(imported_group).not_to be_nil
       expect(imported_group.parent).to eq(parent)
@@ -69,6 +68,19 @@ RSpec.describe BulkImports::Groups::Pipelines::GroupPipeline, feature_category: 
     it 'skips duplicates on pipeline rerun', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/509519' do
       expect { subject.run }.to change { Group.count }.by(1)
       expect { subject.run }.not_to change { Group.count }
+    end
+
+    it 'does not send an email to owner on group creation' do
+      group_data['emails_disabled'] = false
+      allow(Notify).to receive(:member_access_granted_email).and_call_original
+
+      subject.run
+
+      imported_group_owner = Group.find_by_path(destination_slug).all_owner_members.first
+
+      expect(Notify)
+        .not_to have_received(:member_access_granted_email)
+        .with(imported_group_owner.real_source_type, imported_group_owner.id)
     end
   end
 
