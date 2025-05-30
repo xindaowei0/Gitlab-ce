@@ -191,7 +191,7 @@ describe('tags list row', () => {
         },
       });
 
-      expect(findProtectedBadge().text()).toBe('protected');
+      expect(findProtectedBadge().exists()).toBe(true);
     });
 
     it('has the correct text for the popover', () => {

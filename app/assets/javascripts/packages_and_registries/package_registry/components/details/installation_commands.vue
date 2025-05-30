@@ -40,7 +40,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-mb-5">
+  <div v-if="installationComponent">
     <component :is="installationComponent" :package-entity="packageEntity" />
   </div>
 </template>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class EmailRejectionMailer < ApplicationMailer
-  layout 'mailer'
+  layout 'empty_mailer'
 
   helper EmailsHelper
 

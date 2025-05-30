@@ -58,6 +58,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:slack_integration) }
     it { is_expected.to have_one(:catalog_resource) }
     it { is_expected.to have_many(:ci_components).class_name('Ci::Catalog::Resources::Component') }
+    it { is_expected.to have_many(:ci_component_usages).class_name('Ci::Catalog::Resources::Components::Usage') }
     it { is_expected.to have_many(:ci_component_last_usages).class_name('Ci::Catalog::Resources::Components::LastUsage').inverse_of(:component_project) }
     it { is_expected.to have_many(:catalog_resource_versions).class_name('Ci::Catalog::Resources::Version') }
     it { is_expected.to have_many(:catalog_resource_sync_events).class_name('Ci::Catalog::Resources::SyncEvent') }
@@ -1301,8 +1302,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         warn_about_potentially_unwanted_characters?
         enforce_auth_checks_on_uploads
         enforce_auth_checks_on_uploads?
-        merge_request_title_regex
-        web_based_commit_signing_enabled
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).allow_nil }
       end
@@ -1313,8 +1312,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         show_default_award_emojis=
         warn_about_potentially_unwanted_characters=
         enforce_auth_checks_on_uploads=
-        merge_request_title_regex=
-        web_based_commit_signing_enabled=
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).with_arguments(:args).allow_nil }
       end
@@ -1379,14 +1376,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
 
     describe '#ci_inbound_job_token_scope_enabled?' do
-      context 'when instance_level_token_scope_enabled is false' do
-        before do
-          allow(::Gitlab::CurrentSettings).to receive(:enforce_ci_inbound_job_token_scope_enabled?).and_return(false)
-        end
-
-        it_behaves_like 'a ci_cd_settings predicate method', prefix: 'ci_', default: true do
-          let(:delegated_method) { :inbound_job_token_scope_enabled? }
-        end
+      it_behaves_like 'a ci_cd_settings predicate method', prefix: 'ci_', default: true do
+        let(:delegated_method) { :inbound_job_token_scope_enabled? }
       end
 
       where(:ci_cd_settings_attrs, :instance_enabled, :expectation) do
@@ -2362,18 +2353,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       projects = described_class.sort_by_attribute(:path_desc)
 
       expect(projects).to eq([project1, project2, project3].sort_by(&:path).reverse)
-    end
-
-    it 'reorders the input relation by full path asc' do
-      projects = described_class.sort_by_attribute(:full_path_asc)
-
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path))
-    end
-
-    it 'reorders the input relation by full path desc' do
-      projects = described_class.sort_by_attribute(:full_path_desc)
-
-      expect(projects).to eq([project1, project2, project3].sort_by(&:full_path).reverse)
     end
 
     context 'with project_statistics' do
@@ -3798,22 +3777,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         subject { project.latest_pipeline(project.default_branch, project.commit.parent.id) }
 
         it { is_expected.to eq(other_pipeline_for_default_branch) }
-      end
-
-      context 'with provided source' do
-        before do
-          stub_feature_flags(source_filter_pipelines: true)
-        end
-
-        subject { project.latest_pipeline(project.default_branch, project.commit.parent.id, :push) }
-
-        it { is_expected.to eq(other_pipeline_for_default_branch) }
-      end
-
-      context 'with provided source that does not contain any pipelines' do
-        subject { project.latest_pipeline(project.default_branch, project.commit.parent.id, :schedule) }
-
-        it { is_expected.to be_nil }
       end
     end
 
@@ -9097,7 +9060,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  it_behaves_like 'it has loose foreign keys', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/526190' do
+  it_behaves_like 'it has loose foreign keys' do
     let(:factory_name) { :project }
   end
 
@@ -9182,7 +9145,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#self_deletion_in_progress_or_hidden?' do
+  describe '#pending_delete_or_hidden?' do
     let_it_be(:project) { create(:project, name: 'test-project') }
 
     where(:pending_delete, :hidden, :expected_result) do
@@ -9198,7 +9161,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project.hidden = hidden
         project.save!
 
-        expect(project.self_deletion_in_progress_or_hidden?).to eq(expected_result)
+        expect(project.pending_delete_or_hidden?).to eq(expected_result)
       end
     end
   end
@@ -9268,24 +9231,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it "return false" do
       expect(group_project.work_item_status_feature_available?).to be false
-    end
-  end
-
-  describe '#work_item_status_transitions_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    subject { group_project.work_item_status_transitions_enabled? }
-
-    context "when FF is enabled" do
-      it { is_expected.to eq(true) }
-    end
-
-    context "when the FF is diabled" do
-      before do
-        stub_feature_flags(work_item_status_transitions: false)
-      end
-
-      it { is_expected.to eq(false) }
     end
   end
 
@@ -9539,18 +9484,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'cascading settings', :only_allow_merge_if_all_discussions_are_resolved
   end
 
-  describe '#archived & #archived?' do
+  describe '#archived' do
     it { expect(subject.archived).to be_falsey }
-    it { expect(subject.archived?).to be_falsey }
     it { expect(described_class.new(archived: true).archived).to be_truthy }
-    it { expect(described_class.new(archived: true).archived?).to be_truthy }
-
-    context 'when project is marked for deletion' do
-      subject(:project) { described_class.new(archived: true, marked_for_deletion_at: Time.current) }
-
-      it { expect(project.archived).to be_falsey }
-      it { expect(project.archived?).to be_falsey }
-    end
   end
 
   describe '#resolve_outdated_diff_discussions' do
@@ -9962,9 +9898,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#has_container_registry_protected_tag_rules?' do
     let_it_be_with_refind(:project) { create(:project) }
-    let(:include_immutable) { true }
 
-    subject { project.has_container_registry_protected_tag_rules?(action: 'delete', access_level: Gitlab::Access::OWNER, include_immutable: include_immutable) }
+    subject { project.has_container_registry_protected_tag_rules?(action: 'delete', access_level: Gitlab::Access::OWNER) }
 
     it 'returns false when there is no matching tag protection rule' do
       create(:container_registry_protection_tag_rule,
@@ -9976,100 +9911,25 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(subject).to eq(false)
     end
 
-    it 'returns true when there is a matching tag protection rule' do
+    it 'returns true when there exists a matching tag protection rule' do
       create(
         :container_registry_protection_tag_rule,
         project: project,
-        minimum_access_level_for_push: Gitlab::Access::MAINTAINER,
-        minimum_access_level_for_delete: Gitlab::Access::ADMIN
+        minimum_access_level_for_push: :maintainer,
+        minimum_access_level_for_delete: :admin
       )
 
       expect(subject).to eq(true)
     end
 
-    context 'with immutable tag rules only' do
-      before_all do
-        create(:container_registry_protection_tag_rule, :immutable, project: project)
-      end
-
-      context 'when include_immutable is true' do
-        let(:include_immutable) { true }
-
-        it { is_expected.to be true }
-      end
-
-      context 'when include_immutable is false' do
-        let(:include_immutable) { false }
-
-        it { is_expected.to be false }
-      end
-    end
-
-    context 'with both mutable and immutable tag rules' do
-      before_all do
-        create(:container_registry_protection_tag_rule, :immutable, project: project)
-        create(
-          :container_registry_protection_tag_rule,
-          project: project,
-          tag_name_pattern: 'mutable',
-          minimum_access_level_for_push: Gitlab::Access::MAINTAINER,
-          minimum_access_level_for_delete: Gitlab::Access::ADMIN
-        )
-      end
-
-      context 'when include_immutable is true' do
-        let(:include_immutable) { true }
-
-        it { is_expected.to be true }
-      end
-
-      context 'when include_immutable is false' do
-        let(:include_immutable) { false }
-
-        it { is_expected.to be true }
-      end
-    end
-
-    it 'memoizes calls with the same parameters' do
+    it 'memoizes the call' do
       allow(project.container_registry_protection_tag_rules).to receive(:for_actions_and_access).and_call_original
 
       2.times do
-        project.has_container_registry_protected_tag_rules?(action: 'push', access_level: :maintainer, include_immutable: true)
+        project.has_container_registry_protected_tag_rules?(action: 'push', access_level: :maintainer)
       end
 
-      expect(project.container_registry_protection_tag_rules).to have_received(:for_actions_and_access).with(%w[push], :maintainer, include_immutable: true).once
-    end
-  end
-
-  describe '#has_container_registry_immutable_tag_rules?' do
-    let_it_be_with_refind(:project) { create(:project) }
-
-    subject { project.has_container_registry_immutable_tag_rules? }
-
-    before_all do
-      create(:container_registry_protection_tag_rule, project: project)
-    end
-
-    context 'when there is no immutable tag rule' do
-      it { is_expected.to be false }
-    end
-
-    context 'when there is an immutable tag rule' do
-      before_all do
-        create(:container_registry_protection_tag_rule, :immutable, tag_name_pattern: 'immutable', project: project)
-      end
-
-      it { is_expected.to be true }
-    end
-
-    it 'memoizes calls with the same parameters' do
-      allow(project.container_registry_protection_tag_rules).to receive(:immutable).and_call_original
-
-      2.times do
-        project.has_container_registry_immutable_tag_rules?
-      end
-
-      expect(project.container_registry_protection_tag_rules).to have_received(:immutable).once
+      expect(project.container_registry_protection_tag_rules).to have_received(:for_actions_and_access).with(%w[push], :maintainer).once
     end
   end
 
