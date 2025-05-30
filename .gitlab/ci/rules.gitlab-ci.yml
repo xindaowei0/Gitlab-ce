@@ -1312,6 +1312,18 @@
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
 
+#########################
+# DAST Variables rules  #
+#########################
+.dast_variables:rules:dast-variables-check-docs:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
+    - <<: *if-default-refs
+      changes: *code-backstage-qa-patterns
+
 ##################
 # OpenAPI rules  #
 ##################
