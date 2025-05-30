@@ -24,6 +24,34 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
   end
 
   shared_examples 'group destruction' do |async|
+    context 'when sent_notifications associated with the group exist', :sidekiq_inline do
+      let!(:group_issue) { create(:issue, :group_level, namespace: group) }
+      let!(:project_issue) { create(:issue, project: project) }
+      let!(:group_notifications) { create_list(:sent_notification, 4, noteable: group_issue, project: nil) }
+      let!(:project_notifications) { create_list(:sent_notification, 4, noteable: project_issue, project: project) }
+
+      before do
+        stub_const('Groups::DestroyService::SENT_NOTIFICATION_BATCH_SIZE', 2)
+        stub_const('Projects::DestroyService::SENT_NOTIFICATION_BATCH_SIZE', 2)
+      end
+
+      it 'destroys group and project sent notifications in batches' do
+        expect do
+          destroy_group(group, user, async)
+        end.to make_queries_matching(
+          /DELETE FROM "sent_notifications" WHERE "sent_notifications"\."namespace_id" = #{group.id}/, 2
+        ).and(
+          make_queries_matching(
+            %r{
+              DELETE\sFROM\s"sent_notifications"\sWHERE\s
+              "sent_notifications"\."namespace_id"\s= \s#{project.project_namespace_id}
+            }x,
+            2
+          )
+        )
+      end
+    end
+
     context 'database records', :sidekiq_might_not_need_inline do
       before do
         destroy_group(group, user, async)

@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :sent_notification do
     project
-    recipient { project.creator }
+    recipient { project&.creator || association(:user) }
     noteable { association(:issue, project: project) }
     reply_key { SentNotification.reply_key }
   end

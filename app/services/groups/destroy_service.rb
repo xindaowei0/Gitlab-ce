@@ -4,6 +4,8 @@ module Groups
   class DestroyService < Groups::BaseService
     DestroyError = Class.new(StandardError)
 
+    SENT_NOTIFICATION_BATCH_SIZE = 500
+
     def async_execute
       mark_deleted
 
@@ -18,7 +20,7 @@ module Groups
 
       mark_deleted
 
-      group.projects.includes(:project_feature).find_each do |project|
+      group.projects.includes(:project_feature, :project_namespace).find_each do |project|
         # Execute the destruction of the models immediately to ensure atomic cleanup.
         success = ::Projects::DestroyService.new(project, current_user).execute
 
@@ -38,6 +40,7 @@ module Groups
       user_ids_for_project_authorizations_refresh = obtain_user_ids_for_project_authorizations_refresh
 
       destroy_associated_users
+      destroy_associated_sent_notifications
 
       group.destroy
 
@@ -57,6 +60,12 @@ module Groups
     # rubocop: enable CodeReuse/ActiveRecord
 
     private
+
+    def destroy_associated_sent_notifications
+      group.sent_notifications.each_batch(of: SENT_NOTIFICATION_BATCH_SIZE) do |batch|
+        batch.delete_all
+      end
+    end
 
     def mark_deleted
       group.update_attribute(:deleted_at, Time.current)

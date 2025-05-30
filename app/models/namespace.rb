@@ -59,6 +59,7 @@ class Namespace < ApplicationRecord
 
   cache_markdown_field :description, pipeline: :description
 
+  has_many :sent_notifications, inverse_of: :namespace
   has_many :projects, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :non_archived_projects, -> { where.not(archived: true) }, class_name: 'Project'
   has_many :project_statistics

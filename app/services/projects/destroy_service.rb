@@ -7,6 +7,7 @@ module Projects
 
     DestroyError = Class.new(StandardError)
     BATCH_SIZE = 100
+    SENT_NOTIFICATION_BATCH_SIZE = 500
 
     def async_execute
       project.update_attribute(:pending_delete, true)
@@ -68,6 +69,12 @@ module Projects
     end
 
     private
+
+    def destroy_associated_sent_notifications!
+      project.project_namespace.sent_notifications.each_batch(of: SENT_NOTIFICATION_BATCH_SIZE) do |batch|
+        batch.delete_all
+      end
+    end
 
     def all_pipelines
       # We don't use `Project#all_pipelines` to skip the `build_enabled?` setting in order to get all pipelines.
@@ -180,6 +187,7 @@ module Projects
       destroy_ci_records!
       destroy_deployments!
       destroy_mr_diff_relations!
+      destroy_associated_sent_notifications!
 
       destroy_merge_request_diffs!
       delete_environments

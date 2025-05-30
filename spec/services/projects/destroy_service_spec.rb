@@ -44,6 +44,27 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
       expect { destroy_project(project, user, {}) }.to publish_event(Projects::ProjectDeletedEvent).with(expected_data)
     end
+
+    context 'when sent_notifications associated with the project exist' do
+      let!(:project_issue) { create(:issue, project: project) }
+      let!(:project_notifications) { create_list(:sent_notification, 4, noteable: project_issue, project: project) }
+
+      before do
+        stub_const('Projects::DestroyService::SENT_NOTIFICATION_BATCH_SIZE', 2)
+      end
+
+      it 'destroys project sent notifications in batches' do
+        expect do
+          destroy_project(project, user, {})
+        end.to make_queries_matching(
+          %r{
+            DELETE\sFROM\s"sent_notifications"\sWHERE\s
+            "sent_notifications"\."namespace_id"\s= \s#{project.project_namespace_id}
+          }x,
+          2
+        )
+      end
+    end
   end
 
   shared_examples 'deleting the project with pipeline and build' do
@@ -102,7 +123,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         context 'with different pipeline sources' do
           before do
             # We're creating many pipelines
-            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(479)
+            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(485)
 
             external_pull_request = create(:external_pull_request, project: project)
             create(:ci_pipeline, project: project, source: :external_pull_request_event, external_pull_request: external_pull_request)
@@ -1037,7 +1058,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       end
     end
 
-    context 'when there are orphaned job artifacts' do
+    context 'when there are orphaned job artifacts', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/546155' do
       let(:job) { create(:ci_build, project: project) }
       let(:orphaned_job_artifact) { create(:ci_job_artifact, job: job, project: project) }
 

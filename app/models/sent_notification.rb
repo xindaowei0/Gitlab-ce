@@ -9,7 +9,7 @@ class SentNotification < ApplicationRecord
   belongs_to :noteable, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :recipient, class_name: "User"
   belongs_to :issue_email_participant
-  belongs_to :namespace
+  belongs_to :namespace, inverse_of: :sent_notifications
 
   validates :recipient, :namespace_id, presence: true
   validates :reply_key, presence: true, uniqueness: true
