@@ -543,7 +543,7 @@ export default [
               name: '~/locale',
               importNames: ['__', 's__'],
               message:
-                'Do not externalize strings in specs: https://docs.gitlab.com/ee/development/i18n/externalization.html#test-files-jest',
+                'Do not externalize strings in specs: https://docs.gitlab.com/development/i18n/externalization/#test-files-jest',
             },
           ],
         },

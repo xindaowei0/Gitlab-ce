@@ -129,7 +129,7 @@ export const saveRelease = ({ commit, dispatch, state }) => {
 
 /**
  * Tests a GraphQL mutation response for the existence of any errors-as-data
- * (See https://docs.gitlab.com/ee/development/fe_guide/graphql.html#errors-as-data).
+ * (See https://docs.gitlab.com/development/fe_guide/graphql/#errors-as-data).
  * If any errors occurred, throw a JavaScript `Error` object, so that this can be
  * handled by the global error handler.
  *

@@ -27,7 +27,7 @@ export default {
        * Giving false as third argument to prevent unescaping of ampersand in
        * epic reference. Eg. &42 will remain &42 instead of &amp;42
        *
-       * https://docs.gitlab.com/ee/development/i18n/externalization.html#interpolation
+       * https://docs.gitlab.com/development/i18n/externalization/#interpolation
        */
       return sprintf(__('Remove %{displayReference}'), { displayReference }, false);
     },

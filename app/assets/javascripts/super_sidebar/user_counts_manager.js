@@ -4,7 +4,7 @@ import { getUserCounts } from '~/api/user_api';
 export const userCounts = Vue.observable({
   last_update: 0,
   // The following fields are part of
-  // https://docs.gitlab.com/ee/api/users.html#user-counts
+  // https://docs.gitlab.com/api/users/#get-a-count-of-your-assigned-issues-merge-requests-and-reviews
   todos: 0,
   assigned_issues: 0,
   assigned_merge_requests: 0,

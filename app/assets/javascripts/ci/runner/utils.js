@@ -40,7 +40,7 @@ export const tableField = ({ key, label = '', thClasses = [], ...options }) => {
  * Returns variables for a GraphQL query that uses keyset
  * pagination.
  *
- * https://docs.gitlab.com/ee/development/graphql_guide/pagination.html#keyset-pagination
+ * https://docs.gitlab.com/development/graphql_guide/pagination/#keyset-pagination
  *
  * @param {Object} pagination - Contains before, after, page
  * @param {Number} pageSize

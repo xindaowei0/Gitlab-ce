@@ -3,7 +3,7 @@
 # Renders a Pajamas compliant checkbox element
 # An instance of `ActionView::Helpers::FormBuilder` must be passed as the `form` argument.
 # The easiest way to use this component is by using the `gitlab_ui_checkbox_component` helper.
-# See https://docs.gitlab.com/ee/development/fe_guide/haml.html#gitlab_ui_checkbox_component
+# See https://docs.gitlab.com/development/fe_guide/haml/#gitlab_ui_checkbox_component
 # To use a checkbox without an instance of `ActionView::Helpers::FormBuilder` use `CheckboxTagComponent`.
 module Pajamas
   class CheckboxComponent < Pajamas::Component

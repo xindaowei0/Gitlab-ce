@@ -186,7 +186,7 @@ export const TOGGLE_MARKDOWN_PREVIEW = {
   description: __('Toggle Markdown preview'),
   // Note: Ideally, keyboard shortcuts should be made cross-platform by using the special `mod` key
   // instead of binding both `ctrl` and `command` versions of the shortcut.
-  // See https://docs.gitlab.com/ee/development/fe_guide/keyboard_shortcuts.html#make-cross-platform-shortcuts.
+  // See https://docs.gitlab.com/development/fe_guide/keyboard_shortcuts/#make-cross-platform-shortcuts.
   // However, this particular shortcut has been in place since before the `mod` key was available.
   // We've chosen to leave this implemented as-is for the time being to avoid breaking people's workflows.
   // See discussion in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/45308#note_527490548.

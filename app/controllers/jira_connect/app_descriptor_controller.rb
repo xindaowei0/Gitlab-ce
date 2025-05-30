@@ -6,7 +6,7 @@
 
 class JiraConnect::AppDescriptorController < JiraConnect::ApplicationController
   HOME_URL = 'https://gitlab.com'
-  DOC_URL = 'https://docs.gitlab.com/ee/integration/jira/'
+  DOC_URL = 'https://docs.gitlab.com/integration/jira/'
 
   skip_before_action :verify_atlassian_jwt!
 

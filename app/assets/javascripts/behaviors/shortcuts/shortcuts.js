@@ -139,7 +139,7 @@ export default class Shortcuts {
    * Instantiate a legacy shortcut extension class.
    *
    * NOTE: The preferred approach for adding shortcuts is described in
-   * https://docs.gitlab.com/ee/development/fe_guide/keyboard_shortcuts.html.
+   * https://docs.gitlab.com/development/fe_guide/keyboard_shortcuts/.
    * This method is only for existing legacy shortcut classes.
    *
    * A shortcut extension class packages up several shortcuts and behaviors for

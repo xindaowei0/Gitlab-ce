@@ -9,7 +9,7 @@ class ApplicationExperiment < Gitlab::Experiment
   # However, if the experiment is successful, we may commit the final code to ce/foss
   # if the feature we are experimenting on is not a licensed or SaaS feature.
   #
-  # This follows the https://docs.gitlab.com/ee/development/ee_features.html
+  # This follows the https://docs.gitlab.com/development/ee_features/
   # guidelines and therefore we have hardcoded `false` here.
   def self.available?
     false

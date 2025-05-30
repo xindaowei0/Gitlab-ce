@@ -97,7 +97,7 @@ export default {
         </template>
         <template #link="{ content }">
           <gl-link
-            href="https://docs.gitlab.com/ee/user/infrastructure/iac/terraform_state.html"
+            href="https://docs.gitlab.com/user/infrastructure/iac/terraform_state/"
             target="_blank"
             >{{ content }}</gl-link
           >

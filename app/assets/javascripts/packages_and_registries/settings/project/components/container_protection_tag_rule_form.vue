@@ -208,7 +208,7 @@ export default {
         <gl-sprintf :message="tagNamePatternDescription">
           <template #link="{ content }">
             <gl-link
-              href="https://docs.gitlab.com/ee/user/packages/container_registry/protected_container_tags.html#regex-pattern-examples"
+              href="https://docs.gitlab.com/user/packages/container_registry/protected_container_tags/#regex-pattern-examples"
               target="_blank"
               >{{ content }}</gl-link
             >

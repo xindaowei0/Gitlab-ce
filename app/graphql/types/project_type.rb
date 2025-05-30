@@ -1052,7 +1052,7 @@ module Types
 
     def marked_for_deletion_on
       ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
-      ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
+      ## https://docs.gitlab.com/api/projects/#deprecated-attributes
       return unless project.adjourned_deletion?
 
       project.marked_for_deletion_at

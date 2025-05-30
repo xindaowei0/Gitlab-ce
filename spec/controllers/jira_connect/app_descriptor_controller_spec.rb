@@ -14,7 +14,7 @@ RSpec.describe JiraConnect::AppDescriptorController, feature_category: :integrat
       {
         homeUrl: 'https://gitlab.com',
         logoUrl: logo_url,
-        documentationUrl: 'https://docs.gitlab.com/ee/integration/jira/'
+        documentationUrl: 'https://docs.gitlab.com/integration/jira/'
       }
     end
 
