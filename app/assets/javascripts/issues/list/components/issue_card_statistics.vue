@@ -33,8 +33,8 @@ export default {
 </script>
 
 <template>
-  <ul class="gl-contents">
-    <li
+  <div class="gl-contents">
+    <span
       v-if="upvotes"
       v-gl-tooltip
       class="gl-hidden sm:gl-block"
@@ -43,8 +43,8 @@ export default {
     >
       <gl-icon name="thumb-up" />
       {{ upvotes }}
-    </li>
-    <li
+    </span>
+    <span
       v-if="downvotes"
       v-gl-tooltip
       class="gl-hidden sm:gl-block"
@@ -53,8 +53,8 @@ export default {
     >
       <gl-icon name="thumb-down" />
       {{ downvotes }}
-    </li>
-    <li
+    </span>
+    <span
       v-if="closingMergeRequestsCount"
       v-gl-tooltip
       class="gl-hidden sm:gl-block"
@@ -63,7 +63,7 @@ export default {
     >
       <gl-icon name="merge-request" />
       {{ closingMergeRequestsCount }}
-    </li>
+    </span>
     <slot></slot>
-  </ul>
+  </div>
 </template>
