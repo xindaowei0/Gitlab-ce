@@ -29197,6 +29197,9 @@ msgstr ""
 msgid "Go to definition"
 msgstr ""
 
+msgid "Go to docs"
+msgstr ""
+
 msgid "Go to environments"
 msgstr ""
 
@@ -73602,6 +73605,9 @@ msgstr ""
 msgid "must be a boolean value"
 msgstr ""
 
+msgid "must be a group or user namespace"
+msgstr ""
+
 msgid "must be a hash"
 msgstr ""
 
@@ -73612,6 +73618,9 @@ msgid "must be a hash containing 'limits' attribute of type hash"
 msgstr ""
 
 msgid "must be a hash containing 'requests' attribute of type hash"
+msgstr ""
+
+msgid "must be a root group namespace"
 msgstr ""
 
 msgid "must be a root group."
@@ -73633,6 +73642,9 @@ msgid "must be a valid syntax highlighting theme ID"
 msgstr ""
 
 msgid "must be a value between 0 and 1"
+msgstr ""
+
+msgid "must be active"
 msgstr ""
 
 msgid "must be after start"
