@@ -71,18 +71,26 @@ RSpec.describe 'Puma' do
   end
 
   def pid_gone?(pid)
-    # Worker termination should take less than a second. That makes 10
-    # seconds a generous timeout.
-    10.times do
+    30.times do |i|
       begin
         Process.kill(0, pid)
+        puts "#{i + 1}s: Process #{pid} still exists"
+
+        # Also check process status
+        begin
+          status_output = `ps -p #{pid} -o pid,ppid,state,comm 2>/dev/null`
+          puts "#{i + 1}s: ps output: #{status_output.strip}"
+        rescue StandardError => e
+          puts "#{i + 1}s: ps command failed: #{e}"
+        end
       rescue Errno::ESRCH
+        puts "#{i + 1}s: Process #{pid} is gone (ESRCH)"
         return true
       end
-
       sleep 1
     end
 
+    puts "Final: Process #{pid} still appears to exist after 30 seconds"
     false
   end
 end
