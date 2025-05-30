@@ -1,10 +1,11 @@
 <script>
-import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlButton, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { NAME_TO_ICON_MAP, NAME_TO_TEXT_MAP } from '../constants';
 import { convertTypeEnumToName } from '../utils';
 
 export default {
   components: {
+    GlButton,
     GlIcon,
   },
   directives: {
@@ -59,16 +60,16 @@ export default {
 </script>
 
 <template>
-  <span>
-    <gl-icon
-      v-gl-tooltip.hover="showTooltipOnHover"
-      :name="iconName"
-      :title="workItemTooltipTitle"
-      :variant="iconVariant"
-      :class="iconClass"
-    />
+  <gl-button
+    v-gl-tooltip="showTooltipOnHover"
+    :title="workItemTooltipTitle"
+    category="tertiary"
+    size="small"
+    class="-gl-mt-1 !gl-min-h-0 !gl-min-w-0 !gl-bg-transparent !gl-p-0"
+  >
+    <gl-icon class="!gl-mr-0" :name="iconName" :variant="iconVariant" :class="iconClass" />
     <span v-if="workItemTypeText" :class="{ 'gl-sr-only !gl-absolute': !showText }">{{
       workItemTypeText
     }}</span>
-  </span>
+  </gl-button>
 </template>
