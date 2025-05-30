@@ -122,16 +122,6 @@ RSpec.describe Namespaces::Traversal::Cached, feature_category: :database do
         end
       end
 
-      context 'when the group_hierarchy_optimization feature flag is disabled' do
-        before do
-          stub_feature_flags(group_hierarchy_optimization: false)
-        end
-
-        it 'returns the values from the uncached self_and_descendant_ids query' do
-          expect(ids.sort).to eq([group.id, subgroup.id, subsubgroup.id])
-        end
-      end
-
       context 'when the scope is specified' do
         it 'returns uncached values that match the scope' do
           ids = group.self_and_descendant_ids(skope: Namespace).pluck(:id)
@@ -154,16 +144,6 @@ RSpec.describe Namespaces::Traversal::Cached, feature_category: :database do
         it 'returns the values from the uncached all_project_ids query' do
           namespace_descendants.update!(outdated_at: Time.current)
 
-          expect(ids.sort).to eq([project1.id, project2.id])
-        end
-      end
-
-      context 'when the group_hierarchy_optimization feature flag is disabled' do
-        before do
-          stub_feature_flags(group_hierarchy_optimization: false)
-        end
-
-        it 'returns the values from the uncached all_project_ids query' do
           expect(ids.sort).to eq([project1.id, project2.id])
         end
       end
