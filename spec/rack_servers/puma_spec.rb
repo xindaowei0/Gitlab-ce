@@ -70,10 +70,11 @@ RSpec.describe 'Puma' do
     raise "puma boot timed out after #{timeout} seconds"
   end
 
+  # We wait for the process to be terminated.
+  #
+  # See https://gitlab.com/gitlab-org/gitlab/-/issues/514763
   def pid_gone?(pid)
-    # Worker termination should take less than a second. That makes 10
-    # seconds a generous timeout.
-    10.times do
+    30.times do
       begin
         Process.kill(0, pid)
       rescue Errno::ESRCH
