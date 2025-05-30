@@ -181,13 +181,15 @@ export default {
           <span>
             {{ s__('FeatureFlags|Feature flags') }}
           </span>
-          <gl-badge
+          <button
             v-if="count"
             v-gl-tooltip="{ disabled: !isFeatureFlagsLimitSet }"
+            class="gl-ml-3 gl-border-0 gl-bg-transparent gl-p-0 gl-align-middle gl-leading-0"
             :title="countBadgeTooltipMessage"
-            class="gl-ml-3 gl-align-middle"
-            >{{ countBadgeContents }}</gl-badge
+            :aria-label="countBadgeContents + '. ' + countBadgeTooltipMessage"
           >
+            <gl-badge>{{ countBadgeContents }} </gl-badge>
+          </button>
         </template>
         <template #actions>
           <gl-button
