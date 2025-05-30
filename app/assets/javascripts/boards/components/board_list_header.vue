@@ -455,26 +455,38 @@ export default {
         }"
       >
         <span class="gl-inline-flex" :class="{ 'gl-rotate-90': list.collapsed }">
-          <gl-tooltip :target="() => $refs.itemCount" :title="itemsTooltipLabel" />
-          <span ref="itemCount" class="gl-inline-flex gl-items-center" data-testid="item-count">
+          <button
+            ref="itemCount"
+            v-gl-tooltip
+            :title="itemsTooltipLabel"
+            :aria-label="itemsTooltipLabel"
+            class="gl-inline-flex gl-items-center gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0"
+            data-testid="item-count"
+          >
             <gl-icon class="gl-mr-2" :name="countIcon" :size="14" />
             <item-count
               v-if="!isLoading"
               :current-count="itemsCount"
               :max-count="list.maxIssueCount"
             />
-          </span>
+          </button>
           <!-- EE start -->
           <template v-if="canShowTotalWeight">
-            <gl-tooltip :target="() => $refs.weightTooltip" :title="weightCountToolTip" />
-            <span ref="weightTooltip" class="gl-ml-3 gl-inline-flex" data-testid="weight">
+            <button
+              ref="weightTooltip"
+              v-gl-tooltip
+              :title="weightCountToolTip"
+              :aria-label="weightCountToolTip"
+              class="gl-ml-3 gl-inline-flex gl-items-center gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0"
+              data-testid="weight"
+            >
               <gl-icon class="gl-mr-2" name="weight" :size="14" />
               <item-count
                 v-if="!isLoading"
                 :current-count="totalIssueWeight"
                 :max-count="list.maxIssueWeight"
               />
-            </span>
+            </button>
           </template>
           <!-- EE end -->
         </span>
