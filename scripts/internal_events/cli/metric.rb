@@ -58,7 +58,19 @@ module InternalEventsCli
     end
 
     def time_frame
-      self[:time_frame] || 'all'
+      Array(self[:time_frame] || 'all')
+    end
+
+    # Enables comparison with new metrics
+    def unique_ids
+      prefix = [
+        (actions || []).sort.join('+'),
+        identifier,
+        'filter-',
+        filtered?
+      ].join('_')
+
+      time_frame.map { |t| prefix + t }
     end
   end
 
@@ -99,7 +111,7 @@ module InternalEventsCli
     end
 
     def time_frame
-      Metric::TimeFrame.new(self[:time_frame])
+      Metric::TimeFrames.new(self[:time_frame])
     end
 
     def identifier
@@ -112,6 +124,18 @@ module InternalEventsCli
 
     def filters
       Metric::Filters.new(self[:filters])
+    end
+
+    # Enables comparison with existing metrics
+    def unique_ids
+      prefix = [
+        actions.sort.join('+'),
+        identifier.value,
+        'filter-',
+        filtered?
+      ].join('_')
+
+      time_frame.value.map { |t| prefix + t }
     end
 
     # Returns value for the `events` key in the metric definition.
@@ -138,7 +162,7 @@ module InternalEventsCli
       self[:actions] || []
     end
 
-    # How to interpretting different values for filters:
+    # How to interpret different values for filters:
     # nil --> not expected, assigned or filtered
     #        (metric not initialized with filters)
     # [] --> both expected and filtered
@@ -160,13 +184,10 @@ module InternalEventsCli
     # ex) Weekly/Monthly count of unique
     # ex) Count of
     def description_prefix
-      description_components = [
-        time_frame.description,
+      [
         identifier.prefix,
         *(identifier.plural if identifier.default?)
-      ].compact
-
-      description_components.join(' ').capitalize
+      ].compact.join(' ').capitalize
     end
 
     # Provides simplified but technically accurate description
@@ -175,7 +196,6 @@ module InternalEventsCli
       event_name = actions.first if events.length == 1 && !filtered?
       event_name ||= 'the selected events'
       [
-        time_frame.description,
         (identifier.description % event_name).to_s
       ].compact.join(' ').capitalize
     end
@@ -186,21 +206,13 @@ module InternalEventsCli
   end
 
   class Metric
-    TimeFrame = Struct.new(:value) do
+    TimeFrames = Struct.new(:value) do
       def description
-        return if value.is_a? Array # array time_frame metrics have no description prefix
-
-        TimeFramedKeyPath::METRIC_TIME_FRAME_DESC[value]
+        (%w[all 28d 7d] & value).map { |time_trame| TimeFramedKeyPath::METRIC_TIME_FRAME_DESC[time_trame] }.join('/')
       end
 
       def directory_name
-        return "counts_all" if value.is_a? Array
-
-        "counts_#{value}"
-      end
-
-      def key_path
-        description&.downcase if %w[7d 28d].include?(value)
+        'counts_all'
       end
     end
 
@@ -257,8 +269,7 @@ module InternalEventsCli
         [
           'count',
           identifier&.key_path,
-          name_to_display || name_for_events,
-          time_frame&.key_path
+          name_to_display || name_for_events
         ].compact.join('_')
       end
 
