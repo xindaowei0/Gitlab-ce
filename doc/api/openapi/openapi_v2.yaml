@@ -36601,6 +36601,84 @@ paths:
       tags:
       - wikis
       operationId: postApiV4ProjectsIdWikisAttachments
+  "/api/v4/projects/{id}/vulnerability_scanning/sbom_scan/authorize":
+    post:
+      summary: Authorize uploading SBOM scan file
+      description: This feature was introduced in GitLab 17.0
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID of a project
+        type: string
+        required: true
+      - name: postApiV4ProjectsIdVulnerabilityScanningSbomScanAuthorize
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdVulnerabilityScanningSbomScanAuthorize"
+      responses:
+        '201':
+          description: Authorize uploading SBOM scan file
+          schema:
+            "$ref": "#/definitions/API_Entities_Project"
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdVulnerabilityScanningSbomScanAuthorize
+  "/api/v4/projects/{id}/vulnerability_scanning/sbom_scan":
+    post:
+      summary: Upload a SBOM scan file
+      description: This feature was introduced in GitLab 17.0
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID of a project
+        type: string
+        required: true
+      - name: postApiV4ProjectsIdVulnerabilityScanningSbomScan
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdVulnerabilityScanningSbomScan"
+      responses:
+        '201':
+          description: Upload a SBOM scan file
+          schema:
+            "$ref": "#/definitions/API_Entities_Project"
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdVulnerabilityScanningSbomScan
+    get:
+      summary: Download the SBOM scan file
+      description: This feature was introduced in GitLab 17.0
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID of a project
+        type: string
+        required: true
+      - in: query
+        name: direct_download
+        description: Perform direct download from remote storage instead of proxying
+          artifacts
+        type: boolean
+        default: false
+        required: false
+      responses:
+        '200':
+          description: Download the SBOM scan file
+      tags:
+      - projects
+      operationId: getApiV4ProjectsIdVulnerabilityScanningSbomScan
   "/api/v4/admin/batched_background_migrations/{id}":
     get:
       description: Retrieve a batched background migration
@@ -62728,6 +62806,41 @@ definitions:
     required:
     - file
     description: Upload an attachment to the wiki repository
+  postApiV4ProjectsIdVulnerabilityScanningSbomScanAuthorize:
+    type: object
+    properties:
+      filesize:
+        type: integer
+        format: int32
+        description: Size of artifact file
+      file_format:
+        type: string
+        description: The format of artifact
+        enum:
+        - raw
+        default: raw
+    description: Authorize uploading SBOM scan file
+  postApiV4ProjectsIdVulnerabilityScanningSbomScan:
+    type: object
+    properties:
+      file:
+        type: file
+        description: The SBOM scan file to store
+      expire_in:
+        type: string
+        description: When to expire the SBOM scan
+      file_format:
+        type: string
+        description: The format of artifact
+        enum:
+        - raw
+        default: raw
+      accessibility:
+        type: string
+        description: 'Specify accessibility level of scan: private/public'
+    required:
+    - file
+    description: Upload a SBOM scan file
   API_Entities_BatchedBackgroundMigration:
     type: object
     properties:
