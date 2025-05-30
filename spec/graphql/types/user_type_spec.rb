@@ -39,7 +39,6 @@ RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
       reviewRequestedMergeRequests
       groupMemberships
       groupCount
-      projectCount
       projectMemberships
       starredProjects
       contributedProjects
