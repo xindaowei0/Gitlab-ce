@@ -29197,6 +29197,9 @@ msgstr ""
 msgid "Go to definition"
 msgstr ""
 
+msgid "Go to docs"
+msgstr ""
+
 msgid "Go to environments"
 msgstr ""
 
@@ -63286,6 +63289,9 @@ msgid "TimeTracking|Add an %{estimateStart}estimate%{estimateEnd} or %{timeSpent
 msgstr ""
 
 msgid "TimeTracking|Add estimate"
+msgstr ""
+
+msgid "TimeTracking|Add time entry"
 msgstr ""
 
 msgid "TimeTracking|An error occurred while removing the timelog."
