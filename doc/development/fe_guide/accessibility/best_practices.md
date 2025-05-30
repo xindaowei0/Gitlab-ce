@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Accessibility best practices
 ---
 
@@ -252,7 +252,7 @@ As the majority of icons within GitLab are decorative, `GlIcon` automatically hi
 Therefore, you do not need to add `aria-hidden="true"` to `GlIcon`, as this is redundant.
 
 ```html
-<!-- unnecessary: gl-icon hides icons from screen readers by default -->
+<!-- unnecessary — gl-icon hides icons from screen readers by default -->
 <gl-icon name="rocket" aria-hidden="true" />
 
 <!-- good -->

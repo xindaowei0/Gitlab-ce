@@ -37,10 +37,11 @@ export default {
         discussion.truncated_diff_lines = utils.prepareDiffLines(discussion.truncated_diff_lines);
       }
 
-      const notes = [{ ...note }];
-      delete notes[0].base_discussion;
+      // note.base_discussion = undefined; // No point keeping a reference to this
+      delete note.base_discussion;
+      discussion.notes = [note];
 
-      this.discussions.push({ ...discussion, notes });
+      this.discussions.push(discussion);
     }
   },
 

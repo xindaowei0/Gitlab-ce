@@ -120,6 +120,29 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
     end
   end
 
+  describe '#user_merge_requests_counts' do
+    let(:user) do
+      double(
+        assigned_open_merge_requests_count: 1,
+        review_requested_open_merge_requests_count: 2
+      )
+    end
+
+    subject { helper.user_merge_requests_counts }
+
+    before do
+      allow(helper).to receive(:current_user).and_return(user)
+    end
+
+    it "returns assigned, review requested and total merge request counts" do
+      expect(subject).to eq(
+        assigned: user.assigned_open_merge_requests_count,
+        review_requested: user.review_requested_open_merge_requests_count,
+        total: user.assigned_open_merge_requests_count + user.review_requested_open_merge_requests_count
+      )
+    end
+  end
+
   describe '#reviewers_label' do
     let(:merge_request) { build_stubbed(:merge_request) }
     let(:reviewer1) { build_stubbed(:user, name: 'Jane Doe') }
@@ -332,6 +355,33 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
     end
   end
 
+  describe '#project_merge_requests_list_more_actions_data' do
+    let(:project) { create(:project) }
+
+    subject { helper.project_merge_requests_list_more_actions_data(project, current_user) }
+
+    before do
+      allow(helper).to receive(:project).and_return(project)
+      allow(helper).to receive(:current_user).and_return(current_user)
+      allow(helper).to receive(:issuables_count_for_state).and_return(5)
+      allow(helper).to receive(:url_for).and_return("/rss-url")
+      allow(helper).to receive(:export_csv_project_merge_requests_path).and_return('/csv-url')
+    end
+
+    it 'returns the correct data' do
+      expected_data = {
+        is_signed_in: 'true',
+        issuable_type: :merge_request,
+        issuable_count: 5,
+        email: current_user.notification_email_or_default,
+        export_csv_path: '/csv-url',
+        rss_url: '/rss-url'
+      }
+
+      expect(subject).to eq(expected_data)
+    end
+  end
+
   describe '#identity_verification_alert_data' do
     let_it_be(:current_user) { build_stubbed(:user) }
     let(:merge_request) { build_stubbed(:merge_request, author: current_user) }
@@ -443,25 +493,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       end
 
       it { is_expected.to eq(expected) }
-    end
-  end
-
-  describe '#merge_request_dashboard_role_based_data' do
-    subject(:data) { merge_request_dashboard_role_based_data }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(current_user)
-    end
-
-    it do
-      expect(data.dig(:tabs, 0, :lists, 0, 2, :variables)).to include(
-        or: {
-          reviewerWildcard: "NONE",
-          onlyReviewerUsername: "GitLabDuo",
-          reviewStates: %w[REVIEWED REQUESTED_CHANGES]
-        },
-        perPage: 10
-      )
     end
   end
 end

@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure Gitaly
@@ -95,7 +95,7 @@ The following list depicts the network architecture of Gitaly:
 - A `(Gitaly address, Gitaly token)` corresponds to a Gitaly server.
 - A Gitaly server hosts one or more storages.
 - A Gitaly client can use one or more Gitaly servers.
-- Gitaly addresses must be specified in such a way that they resolve correctly for all Gitaly
+- Gitaly addresses must be specified in such a way that they resolve correctly for **all** Gitaly
   clients.
 - Gitaly clients are:
   - Puma.
@@ -104,7 +104,7 @@ The following list depicts the network architecture of Gitaly:
   - GitLab Shell.
   - Elasticsearch indexer.
   - Gitaly itself.
-- A Gitaly server must be able to make RPC calls to itself by using its own
+- A Gitaly server must be able to make RPC calls **to itself** by using its own
   `(Gitaly address, Gitaly token)` pair as specified in `/config/gitlab.yml`.
 - Authentication is done through a static token which is shared among the Gitaly and GitLab Rails
   nodes.
@@ -141,7 +141,7 @@ You can use as few as one server with one repository storage if desired.
 Install Gitaly on each Gitaly server using either:
 
 - A Linux package installation. [Download and install](https://about.gitlab.com/install/) the Linux package you want
-  but do not provide the `EXTERNAL_URL=` value.
+  but **do not** provide the `EXTERNAL_URL=` value.
 - A self-compiled installation. Follow the steps at [Install Gitaly](../../install/installation.md#install-gitaly).
 
 ### Configure Gitaly servers
@@ -195,7 +195,7 @@ Gitaly and GitLab use two shared secrets for authentication:
      gitlab_shell['secret_token'] = 'shellsecret'
      ```
 
-     On all nodes running Gitaly, edit `/etc/gitlab/gitlab.rb`:
+    On all nodes running Gitaly, edit `/etc/gitlab/gitlab.rb`:
 
      ```ruby
      gitaly['gitlab_secret'] = 'shellsecret'
@@ -635,17 +635,17 @@ This secret can be generated with `openssl rand -base64 24` to generate a random
 For example, to change the Gitaly listening interface to `0.0.0.0:8075`:
 
 ```ruby
-# /etc/gitlab/gitlab.rb
-# Add a shared token for Gitaly authentication
-gitlab_shell['secret_token'] = 'your_secure_token_here'
-gitlab_rails['gitaly_token'] = 'your_secure_token_here'
+# in /etc/gitlab/gitlab.rb
+gitlab_rails['gitaly_token'] = 'enter-secret-token-here'
 
-# Gitaly configuration
-gitaly['gitlab_secret'] = 'your_secure_token_here'
+gitlab_rails['repositories_storages'] = {
+  'default'  => { 'gitaly_address' => 'tcp://gitlab.example.com:8075' },
+}
+
 gitaly['configuration'] = {
   listen_addr: '0.0.0.0:8075',
   auth: {
-    token: 'your_secure_token_here',
+    token: 'enter-secret-token-here',
   },
   storage: [
     {
@@ -654,14 +654,6 @@ gitaly['configuration'] = {
     },
   ]
 }
-
-# Tell Rails where to find Gitaly
-gitlab_rails['repositories_storages'] = {
-  'default' => { 'gitaly_address' => 'tcp://ip_address_here:8075' },
-}
-
-# Internal API URL (important for multi-server setups)
-gitlab_rails['internal_api_url'] = 'http://ip_address_here'
 ```
 
 ## Control groups
@@ -772,7 +764,7 @@ Because `enforced="false"`, it is safe to start rolling out the new token.
 
 ### Update Gitaly authentication token
 
-To update to a new Gitaly authentication token, on each Gitaly client and Gitaly server:
+To update to a new Gitaly authentication token, on each Gitaly client **and** Gitaly server:
 
 1. Update the configuration:
 
@@ -805,7 +797,7 @@ After the new token is set, and all services involved have been restarted, you w
 - `status="denied"`.
 
 After the new token is picked up by all Gitaly clients and Gitaly servers, the
-only non-zero rate should be `enforced="false",status="would be ok"`.
+**only non-zero rate** should be `enforced="false",status="would be ok"`.
 
 ### Disable auth transitioning mode
 
@@ -825,7 +817,7 @@ gitaly['configuration'] = {
 
 {{< alert type="warning" >}}
 
-Without completing this step, you have no Gitaly authentication.
+Without completing this step, you have **no Gitaly authentication**.
 
 {{< /alert >}}
 
@@ -1154,7 +1146,7 @@ Configure Gitaly to sign commits made with the GitLab UI in one of two ways:
    ssh-keygen -t ed25519 -f signing_key.ssh
    ```
 
-1. On the Gitaly nodes, copy the key into `/etc/gitlab/gitaly/` and ensure the `git` user has permissions to read the file.
+1. On the Gitaly nodes, copy the key into `/etc/gitlab/gitaly/`.
 1. Edit `/etc/gitlab/gitlab.rb` and configure `gitaly['git']['signing_key']`:
 
    ```ruby

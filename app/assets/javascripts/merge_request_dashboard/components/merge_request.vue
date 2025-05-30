@@ -3,7 +3,6 @@ import { GlLink, GlSprintf, GlIcon, GlTooltipDirective, GlLabel } from '@gitlab/
 import ApprovalCount from 'ee_else_ce/merge_requests/components/approval_count.vue';
 import { __, n__, sprintf } from '~/locale';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -50,11 +49,6 @@ export default {
       type: Boolean,
       required: false,
     },
-    newMergeRequestIds: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -89,12 +83,6 @@ export default {
           this.mergeRequest.conflicts)
       );
     },
-    isNewlyAdded() {
-      return this.newMergeRequestIds.includes(this.mergeRequest.id);
-    },
-    authorId() {
-      return getIdFromGraphQLId(this.mergeRequest.author.id);
-    },
   },
   methods: {
     isScopedLabel,
@@ -103,7 +91,7 @@ export default {
 </script>
 
 <template>
-  <tr :class="{ 'gl-border-b': !isLast, 'gl-bg-green-50': isNewlyAdded }">
+  <tr :class="{ 'gl-border-b': !isLast }">
     <td class="gl-py-4 gl-pl-5 gl-pr-3 gl-align-top">
       <status-badge :merge-request="mergeRequest" :list-id="listId" />
     </td>
@@ -120,10 +108,7 @@ export default {
           <template #author>
             <gl-link
               :href="mergeRequest.author.webUrl"
-              :data-name="mergeRequest.author.name"
-              :data-user-id="authorId"
-              :data-username="mergeRequest.author.username"
-              class="js-user-link gl-mx-2 gl-inline-flex gl-align-bottom gl-text-subtle"
+              class="gl-mx-2 gl-inline-flex gl-align-bottom gl-text-subtle"
             >
               <user-avatar-image
                 :img-src="mergeRequest.author.avatarUrl"

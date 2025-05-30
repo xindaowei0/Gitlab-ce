@@ -31,7 +31,7 @@ class DraftNote < ApplicationRecord
   validates :position, :original_position, :change_position,
     'notes/position_serialized_size': { max_bytesize: 100.kilobytes }
 
-  enum :note_type, {
+  enum note_type: {
     Note: 0,
     DiffNote: 1,
     DiscussionNote: 2

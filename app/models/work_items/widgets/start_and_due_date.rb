@@ -17,11 +17,11 @@ module WorkItems
         def sorting_keys
           {
             start_date_asc: {
-              description: 'Start date by ascending order.',
+              description: 'start date by ascending order.',
               experiment: { milestone: '17.9' }
             },
             start_date_desc: {
-              description: 'Start date by descending order.',
+              description: 'start date by descending order.',
               experiment: { milestone: '17.9' }
             },
             due_date_asc: {
@@ -34,13 +34,6 @@ module WorkItems
             }
           }
         end
-      end
-
-      def self.process_quick_action_param(param_name, value)
-        return super unless param_name.in?(quick_action_params) && value.present?
-
-        # Since we're explicitly setting a due_date, ensure the corresponding dates_source record is using fixed dates
-        { due_date: value, is_fixed: true }
       end
 
       # rubocop:disable Gitlab/NoCodeCoverageComment -- overridden and tested in EE

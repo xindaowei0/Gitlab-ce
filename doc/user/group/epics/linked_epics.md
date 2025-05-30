@@ -130,6 +130,8 @@ To link one epic to another:
    - Enter `&`, followed by a word from the epic's title. For example, `&Deliver`.
    - Paste in the epic's full URL.
 
+   ![Adding a related epic](img/related_epics_add_v14_9.png)
+
    Epics of the same group can be specified just by the reference number.
    Epics from a different group require additional information like the
    group name. For example:
@@ -142,6 +144,8 @@ To link one epic to another:
 1. Select **Add**.
 
 The linked epics are then displayed on the epic grouped by relationship.
+
+![Related epic block](img/related_epic_block_v14_9.png)
 
 ## Remove a linked epic
 
@@ -161,6 +165,8 @@ To remove a linked epic:
 
 The relationship is removed from both epics.
 
+![Removing a related epic](img/related_epics_remove_v14_9.png)
+
 ## Blocking epics
 
 When you [add a linked epic](#add-a-linked-epic), you can show that it **blocks** or
@@ -172,11 +178,11 @@ If you try to close a blocked epic using the "Close epic" button, a confirmation
 
 {{< history >}}
 
-- Linking epics to issues, tasks, and OKRs [introduced](https://gitlab.com/groups/gitlab-org/-/epics/9290) in GitLab 17.5. [The new look for epics](epic_work_items.md) must be enabled.
+- Linking epics to issues, tasks, and OKRs [introduced](https://gitlab.com/groups/gitlab-org/-/epics/9290) in GitLab 17.5. Your administrator must have [enabled the new look for epics](epic_work_items.md).
 
 {{< /history >}}
 
-<!-- When epics as work items are GA, integrate this and the following sections with the previous ones. -->
+<!-- When epics as work items are GA, integrate this and below sections with the ones above. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), you can also link epics
 and the following items:
@@ -193,13 +199,13 @@ The relationship only shows up in the UI if the user can see both items.
 When you try to close an epic linked to an open blocker, a warning is displayed.
 
 To manage linked epics through our API, see the
-Work Items API.
+[Work Items API](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/).
 
 ### Add a linked item
 
 Prerequisites:
 
-- [The new look for epics](epic_work_items.md) must be enabled.
+- Your administrator must have [enabled the new look for epics](epic_work_items.md).
 - You must have at least the Guest role for both groups or group and project.
 - For GitLab SaaS: the epic that you're editing must be in a group on GitLab Ultimate.
   The item you're linking can be in a group on a lower tier.
@@ -236,7 +242,7 @@ The linked items are then displayed on the epic grouped by relationship.
 
 Prerequisites:
 
-- [The new look for epics](epic_work_items.md) must be enabled.
+- Your administrator must have [enabled the new look for epics](epic_work_items.md).
 - You must have at least the Guest role for the epic's group.
 
 To remove a linked item:

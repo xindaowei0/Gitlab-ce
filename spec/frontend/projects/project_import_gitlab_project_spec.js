@@ -2,6 +2,9 @@ import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import projectImportGitlab from '~/projects/project_import_gitlab_project';
 
 describe('Import Gitlab project', () => {
+  const pathName = 'my-project';
+  const projectName = 'My Project';
+
   const setTestFixtures = (url) => {
     window.history.pushState({}, null, url);
 
@@ -13,63 +16,45 @@ describe('Import Gitlab project', () => {
     projectImportGitlab();
   };
 
-  describe('with preset data in window history', () => {
-    const pathName = 'my-project';
-    const projectName = 'My Project';
+  beforeEach(() => {
+    setTestFixtures(`?name=${projectName}&path=${pathName}`);
+  });
 
-    beforeEach(() => {
-      setTestFixtures(`?name=${projectName}&path=${pathName}`);
+  afterEach(() => {
+    window.history.pushState({}, null, '');
+    resetHTMLFixture();
+  });
+
+  describe('project name', () => {
+    it('should fill in the project name derived from the previously filled project name', () => {
+      expect(document.querySelector('.js-project-name').value).toEqual(projectName);
     });
 
-    afterEach(() => {
-      window.history.pushState({}, null, '');
-      resetHTMLFixture();
-    });
+    describe('empty path name', () => {
+      it('derives the path name from the previously filled project name', () => {
+        const alternateProjectName = 'My Alt Project';
+        const alternatePathName = 'my-alt-project';
 
-    describe('project name', () => {
-      it('should fill in the project name derived from the previously filled project name', () => {
-        expect(document.querySelector('.js-project-name').value).toEqual(projectName);
-      });
+        setTestFixtures(`?name=${alternateProjectName}`);
 
-      describe('empty path name', () => {
-        it('derives the path name from the previously filled project name', () => {
-          const alternateProjectName = 'My Alt Project';
-          const alternatePathName = 'my-alt-project';
-
-          setTestFixtures(`?name=${alternateProjectName}`);
-
-          expect(document.querySelector('.js-path-name').value).toEqual(alternatePathName);
-        });
-      });
-    });
-
-    describe('path name', () => {
-      it('should fill in the path name derived from the previously filled path name', () => {
-        expect(document.querySelector('.js-path-name').value).toEqual(pathName);
-      });
-
-      describe('empty project name', () => {
-        it('derives the project name from the previously filled path name', () => {
-          const alternateProjectName = 'My Alt Project';
-          const alternatePathName = 'my-alt-project';
-
-          setTestFixtures(`?path=${alternatePathName}`);
-
-          expect(document.querySelector('.js-project-name').value).toEqual(alternateProjectName);
-        });
+        expect(document.querySelector('.js-path-name').value).toEqual(alternatePathName);
       });
     });
   });
 
-  describe('without preset data in window history', () => {
-    beforeEach(() => {
-      setTestFixtures('');
+  describe('path name', () => {
+    it('should fill in the path name derived from the previously filled path name', () => {
+      expect(document.querySelector('.js-path-name').value).toEqual(pathName);
     });
 
-    describe('empty path name with no previous history', () => {
-      it('has no initial value for path or name', () => {
-        expect(document.querySelector('.js-project-name').value).toBe('');
-        expect(document.querySelector('.js-path-name').value).toBe('');
+    describe('empty project name', () => {
+      it('derives the project name from the previously filled path name', () => {
+        const alternateProjectName = 'My Alt Project';
+        const alternatePathName = 'my-alt-project';
+
+        setTestFixtures(`?path=${alternatePathName}`);
+
+        expect(document.querySelector('.js-project-name').value).toEqual(alternateProjectName);
       });
     });
   });

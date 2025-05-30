@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: GitLab scalability
 ---
 
@@ -196,7 +196,7 @@ separate Redis clusters helps for two reasons:
 - Each has different persistence requirements.
 - Load isolation.
 
-For example, the cache instance can behave like a least-recently used
+For example, the cache instance can behave like an least-recently used
 (LRU) cache by setting the `maxmemory` configuration option. That option
 should not be set for the queues or persistent clusters because data
 would be evicted from memory at random times. This would cause jobs to

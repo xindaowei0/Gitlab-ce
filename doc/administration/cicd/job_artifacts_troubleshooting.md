@@ -28,7 +28,7 @@ reasons are:
   removes these.
 - Artifact files might be left on disk and not deleted by housekeeping. Run the
   [Rake task for _orphaned_ artifact files](../raketasks/cleanup.md#remove-orphan-artifact-files)
-  to remove these. This script should always find work to do because it also removes empty directories (see the previous reason).
+  to remove these. This script should always find work to do, as it also removes empty directories (see above).
 - [Artifact housekeeping was changed significantly](#housekeeping-disabled-in-gitlab-150-to-152), and you might need to enable a feature flag to use the updated system.
 - The [keep latest artifacts from most recent success jobs](../../ci/jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs)
   feature is enabled.
@@ -149,7 +149,7 @@ for more details.
 #### Clean up `unknown` artifacts
 
 The Sidekiq worker that processes all `unknown` artifacts is enabled by default in
-GitLab 15.3 and later. It analyzes the artifacts returned by the previous database query and
+GitLab 15.3 and later. It analyzes the artifacts returned by the above database query and
 determines which should be `locked` or `unlocked`. Artifacts are then deleted
 by that worker if needed.
 
@@ -172,12 +172,14 @@ The worker can be enabled on GitLab Self-Managed:
 The worker processes 10,000 `unknown` artifacts every seven minutes, or roughly two million
 in 24 hours.
 
+There is a related `ci_job_artifacts_backlog_large_loop_limit` feature flag
+which causes the worker to process `unknown` artifacts
+[in batches that are five times larger](https://gitlab.com/gitlab-org/gitlab/-/issues/356319).
+This flag is not recommended for use.
+
 #### `@final` artifacts not deleted from object store
 
-In GitLab 16.1 and later, artifacts are uploaded directly to their final storage location in the `@final` directory, rather than using a temporary location first.
-
-An issue in GitLab 16.1 and 16.2 causes [artifacts to not be deleted from object storage](https://gitlab.com/gitlab-org/gitlab/-/issues/419920) when they expire.
-The cleanup process for expired artifacts does not remove artifacts from the `@final` directory. This issue is fixed in GitLab 16.3 and later.
+An issue in GitLab 16.1 and 16.2 caused [`@final` artifacts to not be deleted from object storage](https://gitlab.com/gitlab-org/gitlab/-/issues/419920).
 
 Administrators of GitLab instances that ran GitLab 16.1 or 16.2 for some time could see an increase
 in object storage used by artifacts. Follow this procedure to check for and remove these artifacts.
@@ -556,8 +558,8 @@ Ci::DeletedObject.where("pick_up_at < ?", Time.current)
 
 # Delete the artifacts from disk
 while Ci::DeletedObject.where("pick_up_at < ?", Time.current).count > 0
-  Ci::DeleteObjectsService.new.execute
-  sleep(10)
+  Ci::DeleteObjectsService.new.execute 
+  sleep(10) 
 end
 
 # Get the count of artifacts marked for deletion (should now be zero)
@@ -592,7 +594,7 @@ user = User.find(1)
 project.ci_pipelines.where("finished_at < ?", 1.year.ago).each_batch do |batch|
   batch.each do |pipeline|
     puts "Erasing pipeline #{pipeline.id}"
-    Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
+    ::Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
   end
 end
 ```
@@ -604,7 +606,7 @@ user = User.find(1)
 Ci::Pipeline.where("finished_at < ?", 1.year.ago).each_batch do |batch|
   batch.each do |pipeline|
     puts "Erasing pipeline #{pipeline.id} for project #{pipeline.project_id}"
-    Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
+    ::Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
   end
 end
 ```
@@ -638,7 +640,7 @@ WARNING: Uploading artifacts as "archive" to coordinator... POST https://gitlab.
 FATAL: invalid argument
 ```
 
-If a job artifact fails to upload due to the previous error when using consolidated object storage, make sure you are [using separate buckets](../object_storage.md#use-separate-buckets) for each data type.
+If a job artifact fails to upload with the above error when using consolidated object storage, make sure you are [using separate buckets](../object_storage.md#use-separate-buckets) for each data type.
 
 ## Job artifacts fail to upload with `FATAL: invalid argument` when using Windows mount
 
@@ -811,6 +813,6 @@ Uploading artifacts as "archive" to coordinator... too large archive <job-id> re
 
 You might need to:
 
-- Increase the [maximum artifacts size](../settings/continuous_integration.md#set-maximum-artifacts-size).
+- Increase the [maximum artifacts size](../settings/continuous_integration.md#maximum-artifacts-size).
 - If you are using NGINX as a proxy server, increase the file upload size limit which is limited to 1 MB by default.
   Set a higher value for `client-max-body-size` in the NGINX configuration file.

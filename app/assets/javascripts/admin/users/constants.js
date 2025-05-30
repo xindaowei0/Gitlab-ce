@@ -65,26 +65,6 @@ export const TOKENS = [
       { value: 'two_factor_disabled', title: __('Off') },
     ],
   },
-  {
-    title: __('Type'),
-    type: 'type',
-    token: GlFilteredSearchToken,
-    operators: OPERATORS_IS,
-    unique: true,
-    options: [
-      { value: 'without_bots', title: s__('AdminUsers|Humans') },
-      { value: 'bots', title: s__('AdminUsers|Bots') },
-      { value: 'placeholder', title: s__('UserMapping|Placeholder') },
-    ],
-  },
-  {
-    title: s__('AdminUsers|LDAP sync'),
-    type: 'ldap_sync',
-    token: GlFilteredSearchToken,
-    operators: OPERATORS_IS,
-    unique: true,
-    options: [{ value: 'ldap_sync', title: __('True') }],
-  },
 ];
 
 export const SOLO_OWNED_ORGANIZATIONS_REQUESTED_COUNT = 10;

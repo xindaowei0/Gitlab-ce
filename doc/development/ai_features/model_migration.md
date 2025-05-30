@@ -1,7 +1,7 @@
 ---
 stage: AI-powered
 group: AI Framework
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Model Migration Process
 ---
 
@@ -29,8 +29,6 @@ query: label = "AI Model Migration" AND opened = true
 
 LLM models are constantly evolving, and GitLab needs to regularly update our AI features to support newer models. This guide provides a structured approach for migrating AI features to new models while maintaining stability and reliability.
 
-*Note: GitLab strives to leverage the latest AI model capabilities to help provide optimal performance and features, which means model updates from existing GitLab subprocessors might occur without specific customer notifications beyond documentation updates.*
-
 ## Model Migration Timelines
 
 Model migrations typically follow these general timelines:
@@ -42,7 +40,7 @@ Model migrations typically follow these general timelines:
 
 - **Complex Migrations:** 1-2 months (full milestone or longer)
   - Example: Adding support for a new provider like AWS Bedrock
-  - Example: Major version upgrades with breaking changes (for example, Claude 2 to 3)
+  - Example: Major version upgrades with breaking changes (e.g., Claude 2 to 3)
   - Requires significant API integration work
   - May need infrastructure changes
 
@@ -403,7 +401,7 @@ The AI Framework team should create a main migration issue following this templa
 
 ## Technical Details
 - [Any technical specifics about this migration]
-- [Impact on GitLab.com and GitLab Self-Managed instances]
+- [Impact on GitLab.com and self-managed instances]
 
 ## Implementation Steps
 - [ ] Update model configurations in each feature
@@ -425,7 +423,7 @@ Priority: [Priority level]
 
 ## Implementation Details
 
-Follow the issues below with the associated rollout plans:
+Please follow the issues below with the associated rollout plans:
 
 | Feature | DRI | ETA | Issue Link |
 |---------|-----|-----|------------|

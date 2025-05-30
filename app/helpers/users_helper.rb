@@ -140,8 +140,6 @@ module UsersHelper
       badges << { text: s_('AdminUsers|External'), variant: 'secondary' } if user.external?
       badges << { text: s_("AdminUsers|It's you!"), variant: 'muted' } if current_user == user
       badges << { text: s_("AdminUsers|Locked"), variant: 'warning' } if user.access_locked?
-      badges << { text: s_("UserMapping|Placeholder"), variant: 'muted' } if user.placeholder?
-      badges << { text: s_('AdminUsers|LDAP'), variant: 'info' } if user.ldap_user?
     end
   end
 
@@ -212,7 +210,7 @@ module UsersHelper
   end
 
   def has_contact_info?(user)
-    contact_fields = %i[bluesky discord linkedin mastodon orcid skype twitter website_url github]
+    contact_fields = %i[bluesky discord linkedin mastodon skype twitter website_url]
     has_contact = contact_fields.any? { |field| user.public_send(field).present? }  # rubocop:disable GitlabSecurity/PublicSend -- fields are controlled, it is safe.
     has_contact || display_public_email?(user)
   end

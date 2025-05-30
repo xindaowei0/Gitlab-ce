@@ -6,7 +6,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { mockTracking, triggerEvent } from 'helpers/tracking_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import ReviewerDropdown from '~/merge_requests/components/reviewers/reviewer_dropdown.vue';
 import UpdateReviewers from '~/merge_requests/components/reviewers/update_reviewers.vue';
 import userPermissionsQuery from '~/merge_requests/components/reviewers/queries/user_permissions.query.graphql';
@@ -235,7 +234,6 @@ describe('Reviewer dropdown component', () => {
           'user_selects_reviewer_from_mr_sidebar',
           {
             value: 1,
-            suggested_position: 0,
             selectable_reviewers_count: 2,
           },
           undefined,
@@ -257,7 +255,6 @@ describe('Reviewer dropdown component', () => {
           'user_selects_reviewer_from_mr_sidebar',
           {
             value: 1,
-            suggested_position: 0,
             selectable_reviewers_count: 1,
           },
           undefined,
@@ -273,131 +270,10 @@ describe('Reviewer dropdown component', () => {
           'user_selects_reviewer_from_mr_sidebar_after_search',
           {
             value: 2,
-            suggested_position: 0,
             selectable_reviewers_count: 2,
           },
           undefined,
         );
-      });
-
-      it('does not send the "simple sidebar" tracking event when used "normally" (in complex mode)', () => {
-        findDropdown().vm.$emit('select', ['bob']);
-        findDropdown().vm.$emit('hidden');
-
-        expect(trackEventSpy).not.toHaveBeenCalledWith(
-          'user_requests_review_from_mr_simple_sidebar',
-          {},
-          undefined,
-        );
-      });
-
-      describe('simple sidebar usage (without using the reviewers panel)', () => {
-        it('sends the "simple sidebar" tracking event', async () => {
-          createComponent(true, {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            usage: 'simple',
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', ['bob']);
-          findDropdown().vm.$emit('hidden');
-
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'user_requests_review_from_mr_simple_sidebar',
-            {},
-            undefined,
-          );
-        });
-      });
-
-      describe('"suggested" historical position', () => {
-        it('reports the correct prior suggested position', async () => {
-          createComponent(true, {
-            selectedReviewers: [],
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('shown');
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', ['root']);
-          findDropdown().vm.$emit('hidden');
-
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'user_selects_reviewer_from_mr_sidebar',
-            {
-              value: 1,
-              suggested_position: 1,
-              selectable_reviewers_count: 2,
-            },
-            undefined,
-          );
-        });
-
-        it('reports the correct prior suggested position - discounting already selected reviewers', async () => {
-          createComponent(true, {
-            selectedReviewers: [createMockUser()],
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('shown');
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', ['bob']);
-          findDropdown().vm.$emit('hidden');
-
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'user_selects_reviewer_from_mr_sidebar',
-            {
-              value: 1,
-              suggested_position: 1,
-              selectable_reviewers_count: 1,
-            },
-            undefined,
-          );
-        });
-
-        it("reports 0 as the prior suggested position of the reviewer if they weren't in the initial suggested list", async () => {
-          createComponent(true, {
-            selectedReviewers: [],
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('shown');
-          await waitForPromises();
-
-          autocompleteUsersMock.mockReset();
-          autocompleteUsersMock.mockResolvedValue({
-            data: {
-              workspace: {
-                id: 1,
-                users: [createMockUser({ id: 3, name: 'Friend', username: 'coolguy' })],
-              },
-            },
-          });
-          findDropdown().vm.$emit('search', 'coolguy');
-          jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', ['coolguy']);
-          findDropdown().vm.$emit('hidden');
-
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'user_selects_reviewer_from_mr_sidebar_after_search',
-            {
-              value: 1,
-              suggested_position: 0,
-              selectable_reviewers_count: 1,
-            },
-            undefined,
-          );
-        });
       });
     });
   });

@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Using review apps in the development of GitLab
 ---
 
@@ -241,7 +241,7 @@ find a way to limit it to only us.**
 ### Helpful command-line tools
 
 - [K9s](https://github.com/derailed/k9s) - enables CLI dashboard across pods and enabling filtering by labels
-- [Stern](https://github.com/stern/stern) - enables cross pod log tailing based on label/field selectors
+- [Stern](https://github.com/wercker/stern) - enables cross pod log tailing based on label/field selectors
 
 ---
 

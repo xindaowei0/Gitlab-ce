@@ -3,7 +3,6 @@ stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Import and migrate groups and projects
-description: Repository migration, third-party repositories, and user contribution mapping.
 ---
 
 {{< details >}}
@@ -34,7 +33,7 @@ You can also copy GitLab projects by using a GitLab file export, which is a supp
 
 {{< history >}}
 
-- All importers default to disabled for GitLab Self-Managed instances. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
+- All importers default to disabled for GitLab Self-Managed installations. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
 
 {{< /history >}}
 
@@ -131,18 +130,15 @@ GitLab.com and GitLab Self-Managed.
 For information on the other method available for GitLab Self-Managed with disabled feature flags,
 see the documentation for each importer.
 
+User contribution mapping is not supported when you import projects to a personal namespace.
+
 Any memberships and contributions you import are first mapped to [placeholder users](#placeholder-users).
 These placeholders are created on the destination instance even if
 users with the same email addresses exist on the source instance.
 Until you reassign contributions on the destination instance,
 all contributions display as associated with placeholders.
-
-{{< alert type="note" >}}
-
-Contributions from a deleted user on the source instance are
-mapped automatically to that user on the destination instance.
-
-{{< /alert >}}
+For the behavior associated with subsequent imports to the same top-level group,
+see [placeholder user limits](#placeholder-user-limits).
 
 After the import has completed, you can:
 
@@ -152,35 +148,17 @@ After the import has completed, you can:
   on source and destination instances.
 - Create new users on the destination instance to reassign memberships and contributions to.
 
-When you reassign contributions to a user on the destination instance, the user can
+When you reassign a contribution to a user on the destination instance, the user can
 [accept](#accept-contribution-reassignment) or [reject](#reject-contribution-reassignment) the reassignment.
-When the user accepts the reassignment:
-
-- Contributions are reassigned. This process might take a few minutes.
-- In subsequent imports from the same source instance to the same top-level group or subgroup
-  on the destination instance, contributions are mapped automatically to the user.
-
-[In GitLab 18.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/510673), if your top-level group
-has at least one [enterprise user](../../enterprise_user/_index.md), you can reassign contributions
-only to enterprise users in your organization in the UI or by using a CSV file.
-This feature is meant to prevent accidental reassignment to users outside your organization.
-
-{{< alert type="note" >}}
-
-User contribution mapping is not supported when you import projects to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
-When you import to a personal namespace, all contributions are assigned to
-a single non-functional user called `Import User` and they cannot be reassigned.
-[Issue 525342](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) proposes to map all contributions to the importing user instead.
-
-{{< /alert >}}
 
 ### Requirements
 
 - You must be able to create enough users, subject to [user limits](#placeholder-user-limits).
 - If you import to GitLab.com, you must set up your paid namespace before the import.
 - If you import to GitLab.com and use [SAML SSO for GitLab.com groups](../../group/saml_sso/_index.md),
-  all users must link their SAML identity to their GitLab.com account before you can
+  all users must link their SAML identity to their GitLab.com account before you start to
   [reassign contributions and memberships](#reassign-contributions-and-memberships).
+  Otherwise, memberships cannot be validated and relations are not created correctly on GitLab.com.
 
 ### Placeholder users
 
@@ -202,13 +180,10 @@ Placeholder users do not count towards license limits.
 
 A placeholder user is created for each user on the source instance, except in the following scenarios:
 
-- You're importing a project from [Gitea](gitea.md), and the user was deleted on Gitea before the import.
-  Contributions from these users are mapped to the user who imported the project, not to a placeholder user.
+- You are importing a project from [Gitea](gitea.md) and the user has been deleted on Gitea before the import.
+  Contributions from these "ghost users" are mapped to the user who imported the project and not to a placeholder user.
 - You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users after exceeding your limit are
-  mapped to a single non-functional user called `Import User`.
-- You are importing to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
-  Contributions are assigned to a single non-functional user called `Import User`.
-  [Issue 525342](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) proposes to map all contributions to the importing user instead.
+  mapped to a single import user.
 
 #### Placeholder user attributes
 
@@ -248,32 +223,7 @@ To view placeholder users created during imports to a top-level group and its su
 1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 
-#### Filter for placeholder users
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/521974) in GitLab 17.11.
-
-{{< /history >}}
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-Placeholder users are created on the destination instance while a group or project is imported.
-To filter for placeholder users created during imports for an entire instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview > Users**.
-1. In the search box, filter users by **type**.
-
-#### Creating placeholder users
+#### Placeholder user limits
 
 Placeholder users are created per [import source](#supported-import-sources) and per top-level group:
 
@@ -281,44 +231,6 @@ Placeholder users are created per [import source](#supported-import-sources) and
   the same placeholder users as the first import.
 - If you import the same project twice, but to a different top-level group on the destination instance, the second import
   creates new placeholder users under that top-level group.
-
-{{< alert type="note" >}}
-
-Placeholder users are associated only with the top-level group.
-When you delete a subgroup or project, their placeholder users
-no longer reference any contributions in the top-level group.
-For testing, you should use a designated top-level group.
-Deleting placeholder users is proposed in [issue 519391](https://gitlab.com/gitlab-org/gitlab/-/issues/519391)
-and [issue 537340](https://gitlab.com/gitlab-org/gitlab/-/issues/537340).
-
-{{< /alert >}}
-
-When a user [accepts the reassignment](#accept-contribution-reassignment),
-subsequent imports from the same source instance to the same top-level group or
-subgroup on the destination instance do not create placeholder users.
-Instead, contributions are mapped automatically to the user.
-
-#### Placeholder user deletion
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/473256) in GitLab 18.0.
-
-{{< /history >}}
-
-When you delete a top-level group that contains placeholder users, those placeholder users are
-automatically removed. However, placeholder users remain in the system if they are also associated
-with projects or groups outside the deleted top-level group.
-
-{{< alert type="note" >}}
-
-There is no other way to delete placeholder users, but support for improvements is proposed in
-[issue 519391](https://gitlab.com/gitlab-org/gitlab/-/issues/519391) and
-[issue 537340](https://gitlab.com/gitlab-org/gitlab/-/issues/537340).
-
-{{< /alert >}}
-
-#### Placeholder user limits
 
 If importing to GitLab.com, placeholder users are limited per top-level group on the destination instance. The limits differ depending on your plan and seat count. Placeholder users do not count towards license limits.
 
@@ -341,29 +253,22 @@ If these limits are not sufficient for your import, [contact GitLab Support](htt
 For GitLab Self-Managed and GitLab Dedicated, no placeholder limits apply by default.
 A GitLab administrator can [set a placeholder limit](../../../administration/instance_limits.md#import-placeholder-user-limits) on their instance.
 
-To view your current placeholder user usage and limits:
+For imports to GitLab.com, some contributions might not be created
+because these contributions are mapped to the same user.
+For example, if multiple merge request approvers are mapped to the same user,
+only the first approval is added and the others are ignored.
+These contributions include:
 
-1. On the left sidebar, select **Search or go to** and
-   find your group. This group must be at the top level.
-1. Select **Settings > Usage Quotas**.
-1. Select the **Import** tab.
-
-You cannot determine the number of placeholder users you need in advance.
-
-When the placeholder user limit is reached, all contributions
-are assigned to a single non-functional user called `Import User`.
-Contributions assigned to `Import User` might be deduplicated,
-and some contributions might not be created during the import.
-For example, if multiple approvals from a merge request approver are assigned
-to `Import User`, only the first approval is created and the others are ignored.
-The contributions that might be deduplicated are:
-
-- Approval rules
-- Emoji reactions
-- Issue assignees
 - Memberships
 - Merge request approvals, assignees, and reviewers
+- Issue assignees
+- Emoji
 - Push, merge request, and deploy access levels
+- Approval rules
+
+You cannot determine the number of placeholder users you need in advance.
+When the placeholder user limit is reached, the import does not fail.
+Instead, all contributions are assigned to a bot user called `Import User`.
 
 Every change creates a system note, which is not affected by the placeholder user limit.
 
@@ -381,24 +286,9 @@ On the destination instance, users with the Owner role for a top-level group can
   [accepts the reassignment request](#accept-contribution-reassignment).
 - Choose not to reassign contributions and memberships and [keep them assigned to placeholder users](#keep-as-placeholder).
 
-On GitLab Self-Managed and GitLab Dedicated, administrators can reassign
-contributions and memberships immediately without user confirmation.
-For more information, see [skip confirmation when administrators reassign placeholder users](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users).
-
-#### Reassigning contributions from multiple placeholder users
-
 All the contributions initially assigned to a single placeholder user can only be reassigned to a single active regular
 user on the destination instance. The contributions assigned to a single placeholder user cannot be split among multiple
 active regular users.
-
-You can reassign contributions from multiple placeholder users to the same user
-on the destination instance if the placeholder users are from:
-
-- Different source instances
-- The same source instance and are imported to different top-level groups on the destination instance
-
-If an assigned user becomes inactive before accepting the reassignment request,
-the pending reassignment remains linked to the user until they accept it.
 
 Bot user contributions and memberships on the source instance cannot be reassigned to bot users on the destination instance.
 You might choose to keep source bot user contributions [assigned to a placeholder user](#keep-as-placeholder).
@@ -412,8 +302,6 @@ Users that receive a reassignment request can:
 
 In subsequent imports to the same top-level group, contributions and memberships that belong to the same source user
 are mapped automatically to the user who previously accepted reassignments for that source user.
-
-#### Completing the reassignment
 
 The reassignment process must be fully completed before you:
 
@@ -476,10 +364,17 @@ Before a user accepts the reassignment, you can [cancel the request](#cancel-rea
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455901) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `importer_user_mapping_reassignment_csv`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/478022) in GitLab 18.0. Feature flag `importer_user_mapping_reassignment_csv` removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455901) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `importer_user_mapping_reassignment_csv`. [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/478022).
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -530,9 +425,6 @@ After you reassign contributions, GitLab sends you an email with the number of:
 
 If any rows have not been successfully processed, the email has a CSV file with more detailed results.
 
-To reassign placeholder users in bulk without using the UI,
-see [Group placeholder reassignments API](../../../api/group_placeholder_reassignments.md).
-
 #### Keep as placeholder
 
 You might not want to reassign contributions and memberships to users on the destination instance. For example, you
@@ -550,11 +442,6 @@ actual users later. Ensure all required reassignments are completed before keepi
 placeholders.
 
 You can keep contributions assigned to placeholder users either one at a time or in bulk.
-When you reassign contributions in bulk, the entire namespace and users with the following
-[reassignment statuses](#view-and-filter-by-reassignment-status) are affected:
-
-- `Not started`
-- `Rejected`
 
 To keep placeholder users one at a time:
 
@@ -598,9 +485,9 @@ If a user is not acting on a reassignment request, you can prompt them again by 
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Select **Notify** in the correct row.
 
-#### View and filter by reassignment status
+#### View and filter and sort by reassignment status
 
-To view the reassignment status of all placeholder users:
+You can review statuses of all placeholder users for which the reassignment process haven't been completed yet:
 
 1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
@@ -609,7 +496,12 @@ To view the reassignment status of all placeholder users:
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. See the status of each placeholder user in **Reassignment status** column.
 
-In the **Awaiting reassignment** tab, possible statuses are:
+You can filter by reassignment status:
+
+1. In filter dropdown list, select **Status**.
+1. Choose one of available statuses.
+
+In the **Awaiting reassignment** tab possible statuses are:
 
 - `Not started` - Reassignment has not started.
 - `Pending approval` - Reassignment is waiting on user approval.
@@ -617,25 +509,18 @@ In the **Awaiting reassignment** tab, possible statuses are:
 - `Rejected` - Reassignment was rejected by user.
 - `Failed` - Reassignment failed.
 
-In the **Reassigned** tab, possible statuses are:
+In the **Reassigned** tab possible statuses are:
 
 - `Success` - Reassignment succeeded.
 - `Kept as placeholder` - Placeholder user was made permanent.
 
-By default, the table is sorted alphabetically by placeholder user name.
-You can also sort the table by reassignment status.
+By default, the table is sorted alphabetically by placeholder user name. You can also sort the table by reassignment
+status:
 
-### Confirm contribution reassignment
+1. Select on the sort dropdown list.
+1. Select **Reassignment status**.
 
-When [**Skip confirmation when administrators reassign placeholder users**](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users) is enabled:
-
-- Administrators can reassign contributions immediately without user confirmation.
-- You receive an email informing you that you've been reassigned contributions.
-
-If this setting is not enabled, you can [accept](#accept-contribution-reassignment)
-or [reject](#reject-contribution-reassignment) the reassignment.
-
-#### Accept contribution reassignment
+### Accept contribution reassignment
 
 You might receive an email informing you that an import process took place and asking you to confirm reassignment of
 contributions to yourself.
@@ -812,7 +697,7 @@ Check the import status:
 
 Search logs for relevant information:
 
-For GitLab Self-Managed instances:
+For self-managed instances:
 
 1. Check the [Sidekiq logs](../../../administration/logs/_index.md#sidekiqlog) and [`exceptions_json` logs](../../../administration/logs/_index.md#exceptions_jsonlog).
 1. Search for entries related to `RepositoryImportWorker` and the correlation ID from [Check import status](#check-import-status).
@@ -834,7 +719,7 @@ For GitLab.com (GitLab team members only):
    json.class: "RepositoryImportWorker" AND json.meta.project: "<project.full_path>"
    ```
 
-1. Look for the same fields as mentioned for GitLab Self-Managed instances.
+1. Look for the same fields as mentioned for self-managed instances.
 
 #### Identify common issues
 

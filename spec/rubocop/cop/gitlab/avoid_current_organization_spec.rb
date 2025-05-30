@@ -4,7 +4,7 @@ require 'rubocop_spec_helper'
 require 'rspec-parameterized'
 require_relative '../../../../rubocop/cop/gitlab/avoid_current_organization'
 
-RSpec.describe RuboCop::Cop::Gitlab::AvoidCurrentOrganization, feature_category: :organization do
+RSpec.describe RuboCop::Cop::Gitlab::AvoidCurrentOrganization, feature_category: :cell do
   describe 'bad examples' do
     shared_examples 'reference offense' do
       it 'registers an offense' do
@@ -17,6 +17,12 @@ RSpec.describe RuboCop::Cop::Gitlab::AvoidCurrentOrganization, feature_category:
 
     context 'when referencing Current.organization' do
       let(:node_value) { 'Current.organization' }
+
+      include_examples 'reference offense'
+    end
+
+    context 'when referencing Current.organization_id' do
+      let(:node_value) { 'Current.organization_id' }
 
       include_examples 'reference offense'
     end

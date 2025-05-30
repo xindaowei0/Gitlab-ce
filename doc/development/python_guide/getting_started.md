@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Getting Started with Python in GitLab
 ---
 
@@ -17,7 +17,7 @@ This guide helps non-Python developers get started with Python quickly and effic
        mise use python@3.14
        ```
 
-   - While macOS comes with Python pre-installed, it's strongly advised to install and use a separate version of Python
+   - Please note that while macOS comes with Python pre-installed, it's strongly advised to install and use a separate version of Python
 
 1. **Install Poetry** for package management:
    - Poetry is a modern, Python-specific dependency manager that simplifies packaging and dependency handling. To install it, run:
@@ -26,13 +26,7 @@ This guide helps non-Python developers get started with Python quickly and effic
       curl --silent --show-error --location "https://install.python-poetry.org" | python3 -
      ```
 
-   - Poetry can also be installed with Mise:
-
-      ```shell
-       mise install poetry
-      ```
-
-   - Make sure to read the Poetry installation [guide](https://python-poetry.org/docs/) for full installation details
+   - Make sure to ready the Poetry installation [guide](https://python-poetry.org/docs/) for full installation details
 
    - Once installed, create a new Python project with Poetry:
 
@@ -93,7 +87,7 @@ We use pytest for testing Python code. To learn more about writing and running t
 1. **[Python Testing with pytest (Book)](https://pragprog.com/titles/bopytest2/python-testing-with-pytest-second-edition/)**
    This book is a comprehensive guide to testing Python code with pytest. It covers everything from the basics of writing tests to advanced topics like fixtures, plugins, and test organization.
 
-1. **[Python Function to flowchart](https://gitlab.com/srayner/funcgraph/)**
+1. **[Python Function to flowchart)](https://gitlab.com/srayner/funcgraph/)**
    This project takes any Python function and automatically creates a visual flowchart showing how the code works.
 
 ---
@@ -118,7 +112,7 @@ Refer to [Track and Propose Sessions for Python Learning Group](https://gitlab.c
 
 ### Communication
 
-- Stay updated by following the [learning group issue](https://gitlab.com/gitlab-org/gitlab/-/issues/517449)
+- Stay updated by following the [learning group issue](<https://gitlab.com/gitlab-org/gitlab/-/issues/517449>)
 - Join the discussion on Slack: **#python_getting_started**
 
 ---
@@ -127,7 +121,7 @@ Refer to [Track and Propose Sessions for Python Learning Group](https://gitlab.c
 
 - **Bi-weekly sessions** for code review and discussion, led by experienced Python developers.
 - These sessions are designed to help you improve your Python skills through practical feedback.
-- Feel free to add the office hours to your calendar.
+- Please feel free to add the office hours to your calendar.
 
 ---
 
@@ -141,7 +135,7 @@ Add any uploaded videos to the [Python Resources](https://www.youtube.com/playli
 
 ### Mentorship Process
 
-1:1 mentorship for Python is possible and encouraged. For more information on how to get started with a mentor, see the [GitLab Mentoring Handbook](https://handbook.gitlab.com/handbook/engineering/careers/mentoring/#mentoring).
+1:1 mentorship for Python is possible and encouraged. For more information on how to get started with a mentor, please refer to the [GitLab Mentoring Handbook](https://handbook.gitlab.com/handbook/engineering/careers/mentoring/#mentoring).
 
 ---
 

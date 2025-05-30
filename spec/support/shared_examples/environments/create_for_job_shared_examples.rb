@@ -196,6 +196,22 @@ RSpec.shared_examples 'create environment for job' do
           expect(subject.cluster_agent).to eq(agent)
         end
 
+        context 'when the gitlab_managed_cluster_resources feature flag is disabled' do
+          before do
+            stub_feature_flags(gitlab_managed_cluster_resources: false)
+          end
+
+          it 'creates an environment without the specified cluster agent' do
+            expect(Clusters::Agents::Authorizations::CiAccess::Finder).not_to receive(:new)
+
+            expect { subject }.to change { Environment.count }.by(1)
+
+            expect(subject).to be_a(Environment)
+            expect(subject).to be_persisted
+            expect(subject.cluster_agent).to be_nil
+          end
+        end
+
         context 'when the agent is not configured for resource_management' do
           let(:ci_access_authorization) do
             create(:agent_ci_access_project_authorization,
@@ -223,27 +239,6 @@ RSpec.shared_examples 'create environment for job' do
             expect(subject).to be_a(Environment)
             expect(subject).to be_persisted
             expect(subject.cluster_agent).to be_nil
-          end
-        end
-
-        context 'when the environment already exists' do
-          context 'when the environment does not have a cluster agent' do
-            let(:environment) { create(:environment, project: project, name: environment_name) }
-
-            it 'updates the environment with the specified cluster agent' do
-              expect { subject }.to change { environment.reload.cluster_agent }.from(nil).to(agent)
-            end
-          end
-
-          context 'when the environment has a associated cluster agent' do
-            let_it_be(:another_agent) { create(:cluster_agent, project: project) }
-            let(:environment) do
-              create(:environment, project: project, name: environment_name, cluster_agent: another_agent)
-            end
-
-            it 'does not update the environment' do
-              expect { subject }.not_to change { environment.reload.cluster_agent }
-            end
           end
         end
       end

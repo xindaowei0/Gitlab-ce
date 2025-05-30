@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Deprecating GitLab features
 ---
 
@@ -67,25 +67,18 @@ Our APIs have special rules regarding deprecations and breaking changes.
 
 ### REST API v4
 
-REST API v4 [cannot have breaking changes made to it](../api_styleguide.md#breaking-changes)
+REST API v4 [cannot have breaking changes made to it](../../development/api_styleguide.md#breaking-changes)
 unless the API feature was previously
-[marked as experimental or beta](../api_styleguide.md#experimental-beta-and-generally-available-features).
+[marked as experimental or beta](../../development/api_styleguide.md#experimental-beta-and-generally-available-features).
 
-See [What to do instead of a breaking change?](../api_styleguide.md#what-to-do-instead-of-a-breaking-change)
+See [What to do instead of a breaking change?](../../development/api_styleguide.md#what-to-do-instead-of-a-breaking-change)
 
 ### GraphQL API
 
 The GraphQL API has a requirement for a [longer deprecation cycle](../../api/graphql/_index.md#deprecation-and-removal-process)
 than the [standard cycle](#when-can-a-feature-be-removedchanged) before a breaking change can be made.
 
-See the [GraphQL deprecation process](../api_graphql_styleguide.md#deprecating-schema-items).
-
-## Webhook breaking changes
-
-We cannot make breaking changes to webhook payloads.
-
-For a list of what constitutes a breaking webhook payload change and what to do instead, see the
-[Webhook breaking changes guide](../../development/webhooks.md#breaking-changes).
+See the [GraphQL deprecation process](../../development/api_graphql_styleguide.md#deprecating-schema-items).
 
 ## How are Community Contributions to a deprecated feature handled?
 
@@ -180,12 +173,6 @@ edited, or removed:
 
    ```shell
    bin/rake gitlab:docs:compile_windows
-   ```
-
-1. Update the deprecations documentation:
-
-   ```shell
-   bin/rake gitlab:docs:compile_deprecations
    ```
 
 1. If needed, you can verify the documentation is up to date with:

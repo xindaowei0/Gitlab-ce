@@ -12,10 +12,8 @@ module Clusters
 
           def execute
             # closest, most-specific authorization for a given agent wins
-            authorizations = project_authorizations + implicit_authorizations + group_authorizations
-            authorizations += organization_authorizations if organization_agents_enabled?
-
-            authorizations.uniq(&:agent_id)
+            (project_authorizations + implicit_authorizations + group_authorizations)
+              .uniq(&:agent_id)
           end
 
           private
@@ -38,11 +36,8 @@ module Clusters
               .where(project_id: project.id)
               .joins(agent: :project)
               .preload(agent: :project)
+              .where(cluster_agents: { projects: { namespace_id: namespace_ids } })
               .with_available_ci_access_fields(project)
-
-            unless organization_agents_enabled?
-              query = query.where(cluster_agents: { projects: { namespace_id: namespace_ids } })
-            end
 
             query = query.where(agent_id: agent.id) if agent
             query.to_a
@@ -67,6 +62,7 @@ module Clusters
               .joins(cte_join_sources)
               .joins(agent: :project)
               .with_available_ci_access_fields(project)
+              .where(projects: { namespace_id: all_namespace_ids })
               .order(
                 Arel.sql(
                   'agent_id, array_position(ARRAY(SELECT id FROM ordered_ancestors)::bigint[], ' \
@@ -76,18 +72,6 @@ module Clusters
               .select('DISTINCT ON (agent_id) agent_group_authorizations.*')
               .preload(agent: :project)
 
-            query = query.where(projects: { namespace_id: all_namespace_ids }) unless organization_agents_enabled?
-            query = query.where(agent_id: agent.id) if agent
-            query.to_a
-          end
-
-          def organization_authorizations
-            query = Clusters::Agents::Authorizations::CiAccess::OrganizationAuthorization
-              .joins(agent: :project)
-              .preload(agent: :project)
-              .where(cluster_agents: { projects: { organization_id: project.organization_id } })
-              .with_available_ci_access_fields(project)
-
             query = query.where(agent_id: agent.id) if agent
             query.to_a
           end
@@ -95,10 +79,6 @@ module Clusters
 
           def all_namespace_ids
             project.root_ancestor.self_and_descendants.select(:id)
-          end
-
-          def organization_agents_enabled?
-            ::Gitlab::CurrentSettings.organization_cluster_agent_authorization_enabled
           end
         end
       end

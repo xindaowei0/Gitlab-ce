@@ -116,6 +116,9 @@ export default {
       reimportRequests: [],
       importTargets: {},
       unavailableFeaturesAlertVisible: true,
+      helpUrl: helpPagePath('user/group/import/_index', {
+        anchor: 'visibility-rules',
+      }),
       shouldMigrateMemberships: true,
     };
   },
@@ -277,13 +280,10 @@ export default {
     },
 
     unavailableFeaturesAlertTitle() {
-      return sprintf(
-        s__('BulkImport|%{host} is running an outdated GitLab version (v%{version})'),
-        {
-          host: this.sourceUrl,
-          version: this.bulkImportSourceGroups.versionValidation.features.sourceInstanceVersion,
-        },
-      );
+      return sprintf(s__('BulkImport| %{host} is running outdated GitLab version (v%{version})'), {
+        host: this.sourceUrl,
+        version: this.bulkImportSourceGroups.versionValidation.features.sourceInstanceVersion,
+      });
     },
 
     pageInfo() {
@@ -652,12 +652,6 @@ export default {
   betaFeatureHelpPath: helpPagePath('policy/development_stages_support', {
     anchor: 'beta-features',
   }),
-  placeholderUserLimitsHelpPath: helpPagePath('user/project/import/_index', {
-    anchor: 'placeholder-user-limits',
-  }),
-  visibilityRulesHelpPath: helpPagePath('user/group/import/_index', {
-    anchor: 'visibility-rules',
-  }),
   popoverOptions: { title: __('What is listed here?') },
   learnMoreOptions: { title: s__('BulkImport|Import user memberships') },
   i18n,
@@ -704,7 +698,7 @@ export default {
       <gl-sprintf
         :message="
           s__(
-            'BulkImport|The following items are not migrated: %{bullets} To include these items, ask the administrator of %{host} to upgrade GitLab.',
+            'BulkImport|Following data will not be migrated: %{bullets} Contact system administrator of %{host} to upgrade GitLab if you need this data in your migration',
           )
         "
       >
@@ -731,17 +725,12 @@ export default {
       <gl-sprintf
         :message="
           s__(
-            'BulkImport|Be aware of %{visibilityLinkStart}visibility rules%{visibilityLinkEnd} and %{placeholdersLinkStart}placeholder user limits%{placeholdersLinkEnd} when importing groups.',
+            'BulkImport|Be aware of %{linkStart}visibility rules%{linkEnd} when importing groups.',
           )
         "
       >
-        <template #visibilityLink="{ content }">
-          <gl-link :href="$options.visibilityRulesHelpPath" target="_blank">{{ content }}</gl-link>
-        </template>
-        <template #placeholdersLink="{ content }">
-          <gl-link :href="$options.placeholderUserLimitsHelpPath" target="_blank">{{
-            content
-          }}</gl-link>
+        <template #link="{ content }">
+          <gl-link :href="helpUrl" target="_blank">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
     </gl-alert>
@@ -767,7 +756,9 @@ export default {
         <help-popover :options="$options.popoverOptions">
           <gl-sprintf
             :message="
-              s__('BulkImport|Only groups you have the %{role} role for are listed for import.')
+              s__(
+                'BulkImport|Only groups that you have the %{role} role for are listed as groups you can import.',
+              )
             "
           >
             <template #role>
@@ -813,7 +804,7 @@ export default {
           class="import-table-bar gl-sticky gl-z-3 gl-flex-col gl-bg-subtle gl-px-5 md:gl-flex md:gl-flex-row md:gl-items-center md:gl-justify-between"
         >
           <div class="gl-flex gl-w-full gl-items-center gl-gap-4 gl-pb-4">
-            <span data-testid="selection-count">
+            <span data-test-id="selection-count">
               <gl-sprintf :message="__('%{count} selected')">
                 <template #count>
                   {{ selectedGroupsIds.length }}
@@ -836,7 +827,7 @@ export default {
             <span v-if="showImportProjectsWarning" class="gl-shrink-0">
               <gl-icon
                 v-gl-tooltip
-                :title="s__('BulkImport|Some groups are imported without projects.')"
+                :title="s__('BulkImport|Some groups will be imported without projects.')"
                 name="warning"
                 variant="warning"
                 data-testid="import-projects-warning"
@@ -886,10 +877,10 @@ export default {
             />
           </template>
           <template #head(importTarget)="data">
-            <span data-testid="new-path-col">
+            <span data-test-id="new-path-col">
               <span class="gl-mr-2">{{ data.label }}</span
               ><gl-icon
-                v-gl-tooltip="s__('BulkImport|Path of the new group')"
+                v-gl-tooltip="s__('BulkImport|Path of the new group.')"
                 name="information"
                 :size="12"
               />

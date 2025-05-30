@@ -9,13 +9,6 @@ export default {
   components: {
     GlBreadcrumb,
   },
-  props: {
-    staticBreadcrumbs: {
-      type: Object,
-      default: () => ({ items: [] }),
-      required: false,
-    },
-  },
   computed: {
     rootRoute() {
       return this.$router.options.routes.find((r) => r.meta.root);
@@ -42,9 +35,7 @@ export default {
         });
       }
 
-      const staticCrumbs = this.staticBreadcrumbs.items;
-
-      return [...staticCrumbs, ...routeInfoList];
+      return routeInfoList;
     },
     isLoaded() {
       return this.isRootRoute || last(this.currentRoute).text;
@@ -59,9 +50,7 @@ export default {
       if (!this.isRootRoute) {
         crumbs = crumbs.concat(this.currentRoute);
       }
-      const staticCrumbs = this.staticBreadcrumbs.items;
-
-      return [...staticCrumbs, ...crumbs];
+      return crumbs;
     },
   },
 };

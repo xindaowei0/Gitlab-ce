@@ -39,6 +39,6 @@ export default () => ({
   defaultSuggestionCommitMessage: '',
   mrReviews: {},
   latestDiff: true,
-  virtualScrollerDisabled: false,
+  disableVirtualScroller: false,
   linkedFileHash: null,
 });

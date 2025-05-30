@@ -46,18 +46,16 @@ module WebHooks
     # Perform this operation within an `Gitlab::ExclusiveLease` lock to make it
     # safe to be called concurrently from different workers.
     def update_hook_failure_state
-      return unless hook.auto_disabling_enabled?
-
       in_lock(lock_name, ttl: LOCK_TTL, sleep_sec: LOCK_SLEEP, retries: LOCK_RETRY) do |_retried|
         hook.reset # Reload within the lock so properties are guaranteed to be current.
 
         case response_category
         when :ok
           hook.enable!
-        # TODO remove handling of `:failed` as part of
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/525446
-        when :error, :failed
+        when :error
           hook.backoff!
+        when :failed
+          hook.failed!
         end
 
         hook.parent.update_last_webhook_failure(hook) if hook.parent

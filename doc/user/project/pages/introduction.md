@@ -69,19 +69,13 @@ If the case of `404.html`, there are different scenarios. For example:
 You can configure redirects for your site using a `_redirects` file. For more information, see
 [Create redirects for GitLab Pages](redirects.md).
 
-## Delete a Pages site
+## Remove your pages
 
-Permanently delete all Pages deployments for a project.
-This is permanent and cannot be undone.
-
-To delete your pages:
+To remove your pages:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Deploy > Pages**.
-1. Select **Delete pages**.
-
-Your Pages site is no longer deployed.
-To deploy this Pages site again, run a new pipeline.
+1. Select **Remove pages**.
 
 ## Subdomains of subdomains
 
@@ -98,10 +92,10 @@ You must host your GitLab Pages website in a project. This project can be
 [private, internal, or public](../../public_access.md) and belong
 to a [group](../../group/_index.md) or [subgroup](../../group/subgroups/_index.md).
 
-For [group websites](getting_started_part_one.md#user-and-group-website-examples),
+For [group websites](../pages/getting_started_part_one.md#user-and-group-website-examples),
 the group must be at the top level and not a subgroup.
 
-For [project websites](getting_started_part_one.md#project-website-examples),
+For [project websites](../pages/getting_started_part_one.md#project-website-examples),
 you can create your project first and access it under `http(s)://namespace.example.io/project-path`.
 
 ## Specific configuration options for Pages
@@ -125,7 +119,7 @@ directory of the project to the `public/` directory. The `.public` workaround
 is so `cp` doesn't also copy `public/` to itself in an infinite loop:
 
 ```yaml
-create-pages:
+deploy-pages:
   script:
     - mkdir .public
     - cp -r * .public
@@ -166,7 +160,7 @@ Below is a copy of `.gitlab-ci.yml` where the most significant line is the last
 one, specifying to execute everything in the `pages` branch:
 
 ```yaml
-create-pages:
+deploy-pages:
   image: ruby:2.6
   script:
     - gem install jekyll
@@ -215,7 +209,7 @@ This can be achieved by including a `script:` command like this in your
 `.gitlab-ci.yml` pages job:
 
 ```yaml
-create-pages:
+deploy-pages:
   # Other directives
   script:
     # Build the public/ directory first
@@ -252,7 +246,7 @@ Pages supports reaching each of these files through several different URLs. In
 particular, it always looks for an `index.html` file if the URL only
 specifies the directory. If the URL references a file that doesn't exist, but
 adding `.html` to the URL leads to a file that *does* exist, it's served
-instead. Here are some examples of what happens given the previous Pages site:
+instead. Here are some examples of what happens given the above Pages site:
 
 | URL path             | HTTP response |
 | -------------------- | ------------- |
@@ -280,49 +274,37 @@ for both the `/data` and `/data/` URL paths.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
-- [Appended](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `pages.publish` path automatically to `artifacts:paths` in GitLab 17.10.
 
 {{< /history >}}
 
-By default, Pages looks for a folder named `public` in your build files to publish it.
+By default, the [artifact](../../../ci/jobs/job_artifacts.md) folder
+that contains the static files of your site needs to have the name `public`.
 
 To change that folder name to any other value, add a `pages.publish` property to your
-`deploy-pages` job configuration in `.gitlab-ci.yml`.
+`deploy-pages` job configuration in `.gitlab-ci.yml`. The top-level `publish` keyword
+is deprecated as of GitLab 17.9 and must now be nested under the `pages` keyword.
 
 The following example publishes a folder named `dist` instead:
 
 ```yaml
-create-pages:
+deploy-pages:
   script:
     - npm run build
   pages:  # specifies that this is a Pages job
-    publish: dist
-```
-
-The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
-
-To use variables in the `pages.publish` field, see [`pages.publish`](../../../ci/yaml/_index.md#pagespublish).
-
-Pages uses artifacts to store the files of your site, so the value from
-`pages.publish` is automatically appended to [`artifacts:paths`](../../../ci/yaml/_index.md#artifactspaths).
-The previous example is equivalent to:
-
-```yaml
-create-pages:
-  script:
-    - npm run build
-  pages:
     publish: dist
   artifacts:
     paths:
       - dist
 ```
 
-{{< alert type="warning" >}}
+If you're using a folder name other than `public`, you must specify
+the directory to be deployed with Pages both as an artifact, and under the
+`pages.publish` property. The reason you need both is that you can define multiple paths
+as artifacts, and GitLab doesn't know which one you want to deploy.
 
-The top-level `publish` keyword was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/519499) in GitLab 17.9 and must now be nested under the `pages` keyword.
+The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
 
-{{< /alert >}}
+To use variables in the `pages.publish` field, see [`pages:pages.publish`](../../../ci/yaml/_index.md#pagespagespublish).
 
 ## Regenerate unique domain for GitLab Pages
 
@@ -385,7 +367,7 @@ Safari requires the web server to support the [Range request header](https://dev
 HTTP Range requests, you should use the following two variables in your `.gitlab-ci.yml` file:
 
 ```yaml
-create-pages:
+deploy-pages:
   stage: deploy
   variables:
     FF_USE_FASTZIP: "true"
@@ -408,11 +390,3 @@ However, in the Pages session, only the most recent `state` value is stored for 
 As a result, after submitting credentials, one of the tabs returns a `401 Unauthorized` error.
 
 To resolve the `401` error, refresh the page.
-
-### Failing `pages:deploy` job
-
-To deploy with GitLab Pages, the root content directory must contain a non-empty `index.html` file,
-or the `pages:deploy` job fails.
-
-The content directory is `public/` by default, or a directory specified with the
-`pages.publish` keyword in your `.gitlab-ci.yml` file.

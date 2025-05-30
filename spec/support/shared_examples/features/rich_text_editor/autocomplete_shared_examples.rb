@@ -190,10 +190,9 @@ RSpec.shared_examples 'rich text editor - autocomplete' do |params = {
 
       expect(find(suggestions_dropdown)).to have_text('abc123')
 
-      send_keys :backspace, :backspace, :backspace
-      send_keys '@abfoo'
-      send_keys :enter
-      send_keys 'bar'
+      type_in_content_editor 'foo'
+      type_in_content_editor :enter
+      type_in_content_editor 'bar'
 
       # ensure that the texts are in separate paragraphs
       expect(page).to have_selector('p', text: '@abfoo')
@@ -212,9 +211,9 @@ RSpec.shared_examples 'rich text editor - autocomplete' do |params = {
         expect(find(suggestions_dropdown)).to have_text('abc123')
         expect(find(suggestions_dropdown)).not_to have_text('All Group Members')
 
-        send_keys :backspace, :backspace
-        send_keys '@abc'
-        send_keys :enter
+        type_in_content_editor 'bc'
+
+        send_keys [:arrow_down, :enter]
 
         expect(page).not_to have_css(suggestions_dropdown)
         expect(page).to have_text('@abc123')
@@ -272,9 +271,6 @@ RSpec.shared_examples 'rich text editor - autocomplete' do |params = {
 
       expect(find(suggestions_dropdown)).to have_text('My Cool Wiki Page')
 
-      send_keys :backspace, :backspace, :backspace, :backspace
-      send_keys '[[My'
-      wait_for_requests
       send_keys :enter
 
       expect(page).not_to have_css(suggestions_dropdown)

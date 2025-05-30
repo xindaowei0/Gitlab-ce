@@ -1,7 +1,7 @@
 ---
 stage: Package
 group: Package Registry
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Package and container registry development guidelines
 ---
 
@@ -17,8 +17,7 @@ Development and architectural documentation for the package registry:
 - [Structure / Schema](structure.md)
 - API documentation
   - [Composer](../../api/packages/composer.md)
-  - [Conan v1](../../api/packages/conan_v1.md)
-  - [Conan v2](../../api/packages/conan_v2.md)
+  - [Conan](../../api/packages/conan.md)
   - [Debian](../../api/packages/debian.md)
   - [Generic](../../user/packages/generic_packages/_index.md)
   - [Go Proxy](../../api/packages/go_proxy.md)

@@ -11,7 +11,7 @@ module Types
       authorize :admin_operations
 
       def type
-        object.type_identifier.to_sym
+        :http
       end
 
       def api_url

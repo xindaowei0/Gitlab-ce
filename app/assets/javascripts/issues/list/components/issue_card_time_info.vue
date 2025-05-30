@@ -1,14 +1,10 @@
 <script>
-import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
+import { GlIcon } from '@gitlab/ui';
 import { STATUS_CLOSED } from '~/issues/constants';
 import { humanTimeframe, isInPast, localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
 import { __ } from '~/locale';
 import { STATE_CLOSED } from '~/work_items/constants';
-import {
-  findMilestoneWidget,
-  findStartAndDueDateWidget,
-  findTimeTrackingWidget,
-} from '~/work_items/utils';
+import { isMilestoneWidget, isStartAndDueDateWidget } from '~/work_items/utils';
 import IssuableMilestone from '~/vue_shared/issuable/list/components/issuable_milestone.vue';
 import WorkItemAttribute from '~/vue_shared/components/work_item_attribute.vue';
 
@@ -17,25 +13,19 @@ export default {
     IssuableMilestone,
     WorkItemAttribute,
     GlIcon,
-    GlSkeletonLoader,
   },
   props: {
     issue: {
       type: Object,
       required: true,
     },
-    detailLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     milestone() {
-      return this.issue.milestone || findMilestoneWidget(this.issue)?.milestone;
+      return this.issue.milestone || this.issue.widgets?.find(isMilestoneWidget)?.milestone;
     },
     dueDate() {
-      return this.issue.dueDate || findStartAndDueDateWidget(this.issue)?.dueDate;
+      return this.issue.dueDate || this.issue.widgets?.find(isStartAndDueDateWidget)?.dueDate;
     },
     dueDateText() {
       if (this.startDate) {
@@ -62,33 +52,23 @@ export default {
       return this.isOverdue ? 'calendar-overdue' : 'calendar';
     },
     startDate() {
-      return findStartAndDueDateWidget(this.issue)?.startDate;
+      return this.issue.widgets?.find(isStartAndDueDateWidget)?.startDate;
     },
     timeEstimate() {
-      return (
-        this.issue.humanTimeEstimate ||
-        this.issue.timeStats?.humanTimeEstimate ||
-        findTimeTrackingWidget(this.issue)?.humanReadableAttributes?.timeEstimate
-      );
+      return this.issue.humanTimeEstimate || this.issue.timeStats?.humanTimeEstimate;
     },
   },
 };
 </script>
 
 <template>
-  <span class="gl-inline-flex gl-w-min gl-gap-3 gl-whitespace-nowrap">
-    <slot name="weight"></slot>
+  <span>
     <issuable-milestone v-if="milestone" :milestone="milestone" />
-    <span v-else-if="detailLoading">
-      <gl-skeleton-loader :width="55" :lines="1" equal-width-lines />
-    </span>
-    <slot name="iteration"></slot>
     <work-item-attribute
       v-if="dueDateText"
       anchor-id="issuable-due-date"
-      wrapper-component-class="issuable-due-date"
       :title="dueDateText"
-      title-component-class="gl-mr-3"
+      title-component-class="issuable-due-date gl-mr-3"
       :tooltip-text="dueDateTitle"
       tooltip-placement="top"
     >
@@ -96,9 +76,6 @@ export default {
         <gl-icon :variant="isOverdue ? 'danger' : 'current'" :name="dateIcon" :size="12" />
       </template>
     </work-item-attribute>
-    <span v-else-if="detailLoading">
-      <gl-skeleton-loader :width="30" :lines="1" equal-width-lines />
-    </span>
     <work-item-attribute
       v-if="timeEstimate"
       anchor-id="time-estimate"
@@ -111,9 +88,6 @@ export default {
         <gl-icon name="timer" :size="12" />
       </template>
     </work-item-attribute>
-    <span v-else-if="detailLoading">
-      <gl-skeleton-loader :width="25" :lines="1" equal-width-lines />
-    </span>
     <slot></slot>
   </span>
 </template>

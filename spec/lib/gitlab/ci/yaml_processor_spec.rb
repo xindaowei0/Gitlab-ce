@@ -1322,7 +1322,7 @@ module Gitlab
           it { is_expected.to be_valid }
 
           it "returns with image" do
-            expect(processor.builds).to contain_exactly(
+            expect(processor.builds).to contain_exactly({
               stage: "test",
               stage_idx: 2,
               name: "test",
@@ -1336,7 +1336,7 @@ module Gitlab
               job_variables: [],
               root_variables_inheritance: true,
               scheduling_type: :stage
-            )
+            })
           end
         end
 
@@ -1355,7 +1355,7 @@ module Gitlab
           it { is_expected.to be_valid }
 
           it "returns with service" do
-            expect(processor.builds).to contain_exactly(
+            expect(processor.builds).to contain_exactly({
               stage: "test",
               stage_idx: 2,
               name: "test",
@@ -1369,7 +1369,7 @@ module Gitlab
               job_variables: [],
               root_variables_inheritance: true,
               scheduling_type: :stage
-            )
+            })
           end
         end
 
@@ -1394,7 +1394,7 @@ module Gitlab
           it { is_expected.to be_valid }
 
           it "returns with image" do
-            expect(processor.builds).to contain_exactly(
+            expect(processor.builds).to contain_exactly({
               stage: "test",
               stage_idx: 2,
               name: "test",
@@ -1411,47 +1411,7 @@ module Gitlab
               job_variables: [],
               root_variables_inheritance: true,
               scheduling_type: :stage
-            )
-          end
-        end
-
-        context 'when image and service have kubernetes options' do
-          let(:config) do
-            <<~YAML
-            test:
-              script: exit 0
-              image:
-                name: ruby:2.7
-                kubernetes:
-                  user: "1001"
-              services:
-                - name: postgres:11.9
-                  kubernetes:
-                    user: "1001:1001"
-            YAML
-          end
-
-          it { is_expected.to be_valid }
-
-          it "returns with image" do
-            expect(processor.builds).to contain_exactly(
-              stage: "test",
-              stage_idx: 2,
-              name: "test",
-              only: { refs: %w[branches tags] },
-              options: {
-                script: ["exit 0"],
-                image: { name: "ruby:2.7",
-                         executor_opts: { kubernetes: { user: '1001' } } },
-                services: [{ name: "postgres:11.9",
-                             executor_opts: { kubernetes: { user: '1001:1001' } } }]
-              },
-              allow_failure: false,
-              when: "on_success",
-              job_variables: [],
-              root_variables_inheritance: true,
-              scheduling_type: :stage
-            )
+            })
           end
         end
       end
@@ -1995,11 +1955,11 @@ module Gitlab
 
         it "returns cache when defined globally" do
           config = YAML.dump({
-            cache: { paths: ["logs/", "binaries/"], untracked: true, key: 'key' },
-            rspec: {
-              script: "rspec"
-            }
-          })
+                              cache: { paths: ["logs/", "binaries/"], untracked: true, key: 'key' },
+                              rspec: {
+                                script: "rspec"
+                              }
+                            })
 
           config_processor = described_class.new(config).execute
           rspec_build = config_processor.builds.find { |build| build[:name] == 'rspec' }
@@ -2085,10 +2045,10 @@ module Gitlab
           config = YAML.dump(
             rspec: {
               cache: {
-                paths: ['binaries/'],
-                untracked: true,
-                key: { files: ['file'] }
-              },
+                  paths: ['binaries/'],
+                  untracked: true,
+                  key: { files: ['file'] }
+                },
               script: 'rspec'
             }
           )
@@ -2257,11 +2217,11 @@ module Gitlab
 
         it "returns artifacts with expire_in never keyword" do
           config = YAML.dump({
-            rspec: {
-              script: "rspec",
-              artifacts: { paths: ["releases/"], expire_in: "never" }
-            }
-          })
+                                rspec: {
+                                  script: "rspec",
+                                  artifacts: { paths: ["releases/"], expire_in: "never" }
+                                }
+                              })
 
           config_processor = described_class.new(config).execute
           builds = config_processor.builds
@@ -2273,11 +2233,11 @@ module Gitlab
         %w[on_success on_failure always].each do |when_state|
           it "returns artifacts for when #{when_state}  defined" do
             config = YAML.dump({
-              rspec: {
-                script: "rspec",
-                artifacts: { paths: ["logs/", "binaries/"], when: when_state }
-              }
-            })
+                                 rspec: {
+                                   script: "rspec",
+                                   artifacts: { paths: ["logs/", "binaries/"], when: when_state }
+                                 }
+                               })
 
             config_processor = Gitlab::Ci::YamlProcessor.new(config).execute
             builds = config_processor.builds
@@ -3102,9 +3062,9 @@ module Gitlab
         context 'when hidden job have a script definition' do
           let(:config) do
             YAML.dump({
-              '.hidden_job' => { image: 'image:1.0', script: 'test' },
-              'normal_job' => { script: 'test' }
-            })
+                        '.hidden_job' => { image: 'image:1.0', script: 'test' },
+                        'normal_job' => { script: 'test' }
+                      })
           end
 
           it_behaves_like 'hidden_job_handling'
@@ -3113,9 +3073,9 @@ module Gitlab
         context "when hidden job doesn't have a script definition" do
           let(:config) do
             YAML.dump({
-              '.hidden_job' => { image: 'image:1.0' },
-              'normal_job' => { script: 'test' }
-            })
+                        '.hidden_job' => { image: 'image:1.0' },
+                        'normal_job' => { script: 'test' }
+                      })
           end
 
           it_behaves_like 'hidden_job_handling'
@@ -3873,45 +3833,6 @@ module Gitlab
 
             it 'sets the pages configuration' do
               expect(subject.builds.first[:options][:pages]).to eq(path_prefix: 'foo')
-            end
-          end
-        end
-
-        context 'with valid and invalid publish configurations' do
-          where(:config, :expected_errors) do
-            [
-              [
-                YAML.dump(
-                  { pages: { stage: 'deploy', script: 'test', pages: { publish: 'custom' }, publish: 'public' } }),
-                ['pages job: use either pages:publish or pages:pages:publish']
-              ],
-              [
-                YAML.dump({ pages: { stage: 'deploy', script: 'test', publish: 'public' } }),
-                []
-              ],
-              [
-                YAML.dump(
-                  { pages: { stage: 'deploy', script: 'test', publish: 'public', pages: { path_prefix: 'foo' } } }),
-                []
-              ],
-              [
-                YAML.dump({ pages: { stage: 'deploy', script: 'test', pages: { publish: 'custom' } } }),
-                []
-              ],
-              [
-                YAML.dump({ pages: { stage: 'deploy', script: 'test', pages: true } }),
-                []
-              ],
-              [
-                YAML.dump({ pages: { stage: 'deploy', script: 'test', pages: true, publish: 'public' } }),
-                []
-              ]
-            ]
-          end
-
-          with_them do
-            it 'validates publish configurations and returns errors if there are any' do
-              expect(subject.errors).to match_array(expected_errors)
             end
           end
         end

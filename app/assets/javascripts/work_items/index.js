@@ -15,7 +15,7 @@ import { createRouter } from './router';
 
 Vue.use(VueApollo);
 
-export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
+export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}) => {
   const el = document.querySelector('#js-work-items');
 
   if (!el) {
@@ -26,7 +26,6 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
 
   const {
     canAdminLabel,
-    canBulkUpdate,
     fullPath,
     groupPath,
     groupId,
@@ -36,7 +35,6 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
     labelsManagePath,
     registerPath,
     signInPath,
-    hasGroupBulkEditFeature,
     hasIterationsFeature,
     hasOkrsFeature,
     hasSubepicsFeature,
@@ -46,9 +44,9 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
     defaultBranch,
     initialSort,
     isSignedIn,
-    workItemType,
+    workItemType: listWorkItemType,
     hasEpicsFeature,
-    showNewWorkItem,
+    showNewIssueLink,
     canCreateEpic,
     autocompleteAwardEmojisPath,
     hasScopedLabelsFeature,
@@ -60,14 +58,13 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
     canCreateProjects,
     newProjectPath,
     hasIssueDateFilterFeature,
-    timeTrackingLimitToHours,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
-  const router = createRouter({ fullPath, workspaceType, defaultBranch, isGroup });
+  const router = createRouter({ fullPath, workItemType, workspaceType, defaultBranch, isGroup });
   let listPath = issuesListPath;
 
-  const breadcrumbParams = { workItemType, isGroup };
+  const breadcrumbParams = { workItemType: listWorkItemType, isGroup };
 
   if (isGroup) {
     listPath = epicsListPath;
@@ -76,10 +73,7 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
     breadcrumbParams.listPath = issuesListPath;
   }
 
-  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams, {
-    // Cf. https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186906
-    singleNavOptIn: true,
-  });
+  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: activeDiscussionQuery,
@@ -92,18 +86,24 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
     },
   });
 
+  if (workItemType === 'issue' && gon.features.workItemsViewPreference && !isGroup) {
+    import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
+      .then(({ initWorkItemsFeedback }) => {
+        initWorkItemsFeedback();
+      })
+      .catch({});
+  }
+
   return new Vue({
     el,
     name: 'WorkItemsRoot',
     router,
     apolloProvider,
     provide: {
-      canAdminLabel: parseBoolean(canAdminLabel),
-      canBulkUpdate: parseBoolean(canBulkUpdate),
+      canAdminLabel,
       fullPath,
       isGroup,
       isProject: !isGroup,
-      hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
@@ -119,9 +119,9 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
       groupId,
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
-      workItemType,
+      workItemType: listWorkItemType,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
-      showNewWorkItem: parseBoolean(showNewWorkItem),
+      showNewIssueLink: parseBoolean(showNewIssueLink),
       canCreateEpic: parseBoolean(canCreateEpic),
       autocompleteAwardEmojisPath,
       hasQualityManagementFeature: parseBoolean(hasQualityManagementFeature),
@@ -133,7 +133,6 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
       newIssuePath: '',
       newProjectPath,
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
-      timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
     },
     mounted() {
       performanceMarkAndMeasure({

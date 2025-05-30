@@ -21,8 +21,8 @@ export const NAV_LINK_DEFAULT_CLASSES = [...LABEL_DEFAULT_CLASSES, 'gl-justify-b
 export const NAV_LINK_COUNT_DEFAULT_CLASSES = ['gl-text-sm', 'gl-font-normal'];
 
 export const TRACKING_ACTION_CLICK = 'search:filters:click';
-export const TRACKING_LABEL_APPLY = 'ApplyFilters';
-export const TRACKING_LABEL_RESET = 'ResetFilters';
+export const TRACKING_LABEL_APPLY = 'Apply Filters';
+export const TRACKING_LABEL_RESET = 'Reset Filters';
 
 export const ARCHIVED_TRACKING_NAMESPACE = 'search:archived:select';
 export const ARCHIVED_TRACKING_LABEL_CHECKBOX = 'checkbox';
@@ -70,7 +70,7 @@ export const LANGUAGE_MAX_ITEM_LENGTH = 100;
 export const INCLUDE_ARCHIVED_FILTER_PARAM = 'include_archived';
 export const CONFIDENTAL_FILTER_PARAM = 'confidential';
 export const LABEL_FILTER_PARAM = 'label_name';
-export const EXCLUDE_FORKS_FILTER_PARAM = 'exclude_forks';
+export const INCLUDE_FORKED_FILTER_PARAM = 'include_forked';
 export const LANGUAGE_FILTER_PARAM = 'language';
 export const SOURCE_BRANCH_PARAM = 'source_branch';
 export const NOT_SOURCE_BRANCH_PARAM = 'not[source_branch]';
