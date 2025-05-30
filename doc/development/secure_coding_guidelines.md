@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Secure coding development guidelines
 ---
 
@@ -2000,7 +2000,7 @@ helper method to redirect the user to a warning page first. For example:
 ```ruby
 # Bad :(
 # This URL comes from User-Land and may not be safe...
-# We need the user to see where they are going.
+# We need the user to *see* where they are going.
 link_to foo_social_url(@user), title: "Foo Social" do
   sprite_icon('question-o')
 end
