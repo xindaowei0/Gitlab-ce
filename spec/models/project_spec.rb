@@ -669,6 +669,234 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe 'scopes' do
+    shared_examples 'scope that returns projects in an hierarchy chain aimed for deletion' do
+      context 'when ancestor is not aimed for deletion' do
+        let_it_be(:group) { create(:group) }
+        let_it_be(:project_not_aimed_for_deletion) { create(:project, group: group) }
+        let_it_be(:project_aimed_for_deletion) { create(:project, group: group, marked_for_deletion_at: Date.current) }
+
+        it 'returns project aimed for deletion', :aggregate_failures do
+          is_expected.to include(project_aimed_for_deletion)
+          is_expected.not_to include(project_not_aimed_for_deletion)
+        end
+      end
+
+      context 'when ancestor is aimed for deletion' do
+        let_it_be(:group) { create(:group_with_deletion_schedule) }
+        let_it_be(:project_not_aimed_for_deletion) { create(:project, group: group) }
+        let_it_be(:project_aimed_for_deletion) { create(:project, group: group, marked_for_deletion_at: Date.current) }
+
+        it 'returns all projects', :aggregate_failures do
+          is_expected.to include(project_aimed_for_deletion, project_not_aimed_for_deletion)
+        end
+      end
+    end
+
+    shared_examples 'scope that returns projects not in an hierarchy chain aimed for deletion' do
+      context 'when ancestor is not aimed for deletion' do
+        let_it_be(:group) { create(:group) }
+        let_it_be(:project_not_aimed_for_deletion) { create(:project, group: group) }
+        let_it_be(:project_aimed_for_deletion) { create(:project, group: group, marked_for_deletion_at: Date.current) }
+
+        it 'returns project not aimed for deletion', :aggregate_failures do
+          is_expected.to include(project_not_aimed_for_deletion)
+          is_expected.not_to include(project_aimed_for_deletion)
+        end
+      end
+
+      context 'when ancestor is aimed for deletion' do
+        let_it_be(:group) { create(:group_with_deletion_schedule) }
+        let_it_be(:project_not_aimed_for_deletion) { create(:project, group: group) }
+        let_it_be(:project_aimed_for_deletion) { create(:project, group: group, marked_for_deletion_at: Date.current) }
+
+        it 'does not return any of the group projects', :aggregate_failures do
+          is_expected.not_to include(project_aimed_for_deletion, project_not_aimed_for_deletion)
+        end
+      end
+    end
+
+    shared_examples 'scope that returns projects in an archived hierarchy chain' do
+      context 'when ancestor is not archived' do
+        let_it_be(:group) { create(:group) }
+        let_it_be(:project_not_archived) { create(:project, group: group) }
+        let_it_be(:project_archived) { create(:project, group: group, archived: true) }
+
+        it 'returns archived project', :aggregate_failures do
+          is_expected.to include(project_archived)
+          is_expected.not_to include(project_not_archived)
+        end
+      end
+
+      context 'when ancestor is archived' do
+        let_it_be(:group) { create(:group, :archived) }
+        let_it_be(:project_not_archived) { create(:project, group: group) }
+        let_it_be(:project_archived) { create(:project, group: group, archived: true) }
+
+        it 'returns all projects', :aggregate_failures do
+          is_expected.to include(project_archived, project_not_archived)
+        end
+      end
+    end
+
+    shared_examples 'scope that returns projects not in an archived hierarchy chain' do
+      context 'when ancestor is not archived' do
+        let_it_be(:group) { create(:group) }
+        let_it_be(:project_not_archived) { create(:project, group: group) }
+        let_it_be(:project_archived) { create(:project, group: group, archived: true) }
+
+        it 'returns non-archived project', :aggregate_failures do
+          is_expected.to include(project_not_archived)
+          is_expected.not_to include(project_archived)
+        end
+      end
+
+      context 'when ancestor is archived' do
+        let_it_be(:group) { create(:group, :archived) }
+        let_it_be(:project_not_archived) { create(:project, group: group) }
+        let_it_be(:project_archived) { create(:project, group: group, archived: true) }
+
+        it 'does not return any of the group projects', :aggregate_failures do
+          is_expected.not_to include(project_archived, project_not_archived)
+        end
+      end
+    end
+
+    describe '.aimed_for_deletion' do
+      let_it_be(:project_not_aimed_for_deletion) { create(:project) }
+      let_it_be(:project_aimed_for_deletion) { create(:project, marked_for_deletion_at: Date.current) }
+
+      subject { described_class.aimed_for_deletion }
+
+      it 'returns project aimed for deletion', :aggregate_failures do
+        is_expected.to include(project_aimed_for_deletion)
+        is_expected.not_to include(project_not_aimed_for_deletion)
+      end
+    end
+
+    describe '.self_or_ancestors_aimed_for_deletion' do
+      subject { described_class.self_or_ancestors_aimed_for_deletion }
+
+      it_behaves_like 'scope that returns projects in an hierarchy chain aimed for deletion'
+    end
+
+    describe '.not_aimed_for_deletion' do
+      let_it_be(:project_not_aimed_for_deletion) { create(:project) }
+      let_it_be(:project_aimed_for_deletion) { create(:project, marked_for_deletion_at: Date.current) }
+
+      subject { described_class.not_aimed_for_deletion }
+
+      it 'returns project not aimed for deletion', :aggregate_failures do
+        is_expected.to include(project_not_aimed_for_deletion)
+        is_expected.not_to include(project_aimed_for_deletion)
+      end
+    end
+
+    describe '.self_and_ancestors_not_aimed_for_deletion' do
+      subject { described_class.self_and_ancestors_not_aimed_for_deletion }
+
+      it_behaves_like 'scope that returns projects not in an hierarchy chain aimed for deletion'
+    end
+
+    describe '.marked_for_deletion_on' do
+      let_it_be(:project) { create(:project) }
+      let_it_be(:marked_for_deletion_project) { create(:project, marked_for_deletion_at: Date.parse('2024-01-01')) }
+
+      context 'when marked_for_deletion_on is present' do
+        it 'return projects marked for deletion' do
+          expect(described_class.marked_for_deletion_on(Date.parse('2024-01-01')))
+            .to contain_exactly(marked_for_deletion_project)
+        end
+      end
+
+      context 'when marked_for_deletion_on is not present' do
+        it 'return projects not marked for deletion' do
+          expect(described_class.marked_for_deletion_on(nil)).to contain_exactly(project)
+        end
+      end
+    end
+
+    describe '.marked_for_deletion_before' do
+      let_it_be(:date) { 10.days.ago }
+
+      let_it_be(:project_not_marked_for_deletion) { create(:project) }
+      let_it_be(:project_marked_for_deletion_after_specified_date) do
+        create(:project, marked_for_deletion_at: date + 2.days)
+      end
+
+      let_it_be(:project_marked_for_deletion_before_specified_date) do
+        create(:project, marked_for_deletion_at: date - 2.days)
+      end
+
+      let_it_be(:project_marked_for_deletion_on_specified_date) do
+        create(:project, marked_for_deletion_at: date)
+      end
+
+      subject(:relation) { described_class.marked_for_deletion_before(date) }
+
+      it 'only includes projects that are marked for deletion on or before the specified date' do
+        expect(relation).to include(
+          project_marked_for_deletion_before_specified_date,
+          project_marked_for_deletion_on_specified_date
+        )
+        expect(relation).not_to include(
+          project_marked_for_deletion_after_specified_date,
+          project_not_marked_for_deletion
+        )
+      end
+    end
+
+    describe '.archived' do
+      let_it_be(:project_non_archived) { create(:project, archived: false) }
+      let_it_be(:project_archived) { create(:project, archived: true) }
+
+      subject { described_class.archived }
+
+      it 'returns project archived', :aggregate_failures do
+        is_expected.to include(project_archived)
+        is_expected.not_to include(project_non_archived)
+      end
+    end
+
+    describe '.self_or_ancestors_archived' do
+      subject { described_class.self_or_ancestors_archived }
+
+      it_behaves_like 'scope that returns projects in an archived hierarchy chain'
+    end
+
+    describe '.non_archived' do
+      let_it_be(:project_non_archived) { create(:project, archived: false) }
+      let_it_be(:project_archived) { create(:project, archived: true) }
+
+      subject { described_class.non_archived }
+
+      it 'returns project non archived', :aggregate_failures do
+        is_expected.to include(project_non_archived)
+        is_expected.not_to include(project_archived)
+      end
+    end
+
+    describe '.self_and_ancestors_non_archived' do
+      subject { described_class.self_and_ancestors_non_archived }
+
+      it_behaves_like 'scope that returns projects not in an archived hierarchy chain'
+    end
+
+    describe '.self_and_ancestors_active' do
+      subject { described_class.self_and_ancestors_active }
+
+      it_behaves_like 'scope that returns projects not in an archived hierarchy chain'
+      it_behaves_like 'scope that returns projects not in an hierarchy chain aimed for deletion'
+    end
+
+    describe '.self_or_ancestors_inactive' do
+      subject { described_class.self_or_ancestors_inactive }
+
+      it_behaves_like 'scope that returns projects in an archived hierarchy chain'
+      it_behaves_like 'scope that returns projects in an hierarchy chain aimed for deletion'
+    end
+  end
+
   describe 'modules' do
     subject { described_class }
 
@@ -2451,32 +2679,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'descending' do
       it { expect(described_class.sorted_by_storage_size_desc).to eq([project_2, project_3, project_1]) }
-    end
-  end
-
-  describe '.not_aimed_for_deletion' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:delayed_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
-
-    it do
-      expect(described_class.not_aimed_for_deletion).to contain_exactly(project)
-    end
-  end
-
-  describe '.by_marked_for_deletion_on' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:marked_for_deletion_project) { create(:project, marked_for_deletion_at: Date.parse('2024-01-01')) }
-
-    context 'when marked_for_deletion_on is present' do
-      it 'return projects marked for deletion' do
-        expect(described_class.by_marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(marked_for_deletion_project)
-      end
-    end
-
-    context 'when marked_for_deletion_on is not present' do
-      it 'return projects not marked for deletion' do
-        expect(described_class.by_marked_for_deletion_on(nil)).to contain_exactly(project)
-      end
     end
   end
 
