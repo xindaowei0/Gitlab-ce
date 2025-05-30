@@ -15,6 +15,7 @@ export default {
     browseCatalog: __('CI/CD Catalog'),
     help: __('Help'),
     jobAssistant: s__('JobAssistant|Job assistant'),
+    editorA11y: s__('PipelineEditor|Editor accessibility guide'),
   },
   components: {
     GlButton,
@@ -89,6 +90,16 @@ export default {
       @click="toggleJobAssistantDrawer"
     >
       {{ $options.i18n.jobAssistant }}
+    </gl-button>
+    <gl-button
+      variant="link"
+      size="small"
+      class="gl-ml-2"
+      target="_blank"
+      href="https://github.com/microsoft/monaco-editor/wiki/Monaco-Editor-Accessibility-Guide"
+      data-testid="editor-accessibility-link"
+    >
+      {{ $options.i18n.editorA11y }}
     </gl-button>
   </div>
 </template>
