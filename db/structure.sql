@@ -3369,6 +3369,22 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_9f76a26aafe8() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+IF NEW."project_id" IS NULL THEN
+  SELECT "project_id"
+  INTO NEW."project_id"
+  FROM "project_compliance_violations"
+  WHERE "project_compliance_violations"."id" = NEW."project_compliance_violation_id";
+END IF;
+
+RETURN NEW;
+
+END
+$$;
+
 CREATE FUNCTION trigger_a1bc7c70cbdf() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -12643,6 +12659,25 @@ CREATE SEQUENCE compliance_requirements_id_seq
     CACHE 1;
 
 ALTER SEQUENCE compliance_requirements_id_seq OWNED BY compliance_requirements.id;
+
+CREATE TABLE compliance_violation_user_mentions (
+    id bigint NOT NULL,
+    project_compliance_violation_id bigint NOT NULL,
+    note_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[]
+);
+
+CREATE SEQUENCE compliance_violation_user_mentions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE compliance_violation_user_mentions_id_seq OWNED BY compliance_violation_user_mentions.id;
 
 CREATE TABLE compromised_password_detections (
     id bigint NOT NULL,
@@ -27302,6 +27337,8 @@ ALTER TABLE ONLY compliance_requirements ALTER COLUMN id SET DEFAULT nextval('co
 
 ALTER TABLE ONLY compliance_requirements_controls ALTER COLUMN id SET DEFAULT nextval('compliance_requirements_controls_id_seq'::regclass);
 
+ALTER TABLE ONLY compliance_violation_user_mentions ALTER COLUMN id SET DEFAULT nextval('compliance_violation_user_mentions_id_seq'::regclass);
+
 ALTER TABLE ONLY compromised_password_detections ALTER COLUMN id SET DEFAULT nextval('compromised_password_detections_id_seq'::regclass);
 
 ALTER TABLE ONLY container_registry_protection_rules ALTER COLUMN id SET DEFAULT nextval('container_registry_protection_rules_id_seq'::regclass);
@@ -29622,6 +29659,9 @@ ALTER TABLE ONLY compliance_requirements_controls
 
 ALTER TABLE ONLY compliance_requirements
     ADD CONSTRAINT compliance_requirements_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY compliance_violation_user_mentions
+    ADD CONSTRAINT compliance_violation_user_mentions_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY compromised_password_detections
     ADD CONSTRAINT compromised_password_detections_pkey PRIMARY KEY (id);
@@ -33393,6 +33433,10 @@ CREATE INDEX idx_compliance_security_policies_on_policy_configuration_id ON comp
 
 CREATE INDEX idx_compliance_security_policies_on_security_policy_and_id ON compliance_framework_security_policies USING btree (security_policy_id, id);
 
+CREATE INDEX idx_compliance_violation_user_mentions_on_note_id ON compliance_violation_user_mentions USING btree (note_id);
+
+CREATE INDEX idx_compliance_violation_user_mentions_on_project_id ON compliance_violation_user_mentions USING btree (project_id);
+
 CREATE INDEX idx_component_usages_on_catalog_resource_used_by_proj_used_date ON ONLY p_catalog_resource_component_usages USING btree (catalog_resource_id, used_by_project_id, used_date);
 
 CREATE UNIQUE INDEX idx_component_usages_on_component_used_by_project_and_used_date ON ONLY p_catalog_resource_component_usages USING btree (component_id, used_by_project_id, used_date);
@@ -34880,6 +34924,8 @@ CREATE INDEX index_compliance_frameworks_id_where_frameworks_not_null ON complia
 CREATE INDEX index_compliance_management_frameworks_on_name_trigram ON compliance_management_frameworks USING gin (name gin_trgm_ops);
 
 CREATE INDEX index_compliance_requirements_on_namespace_id ON compliance_requirements USING btree (namespace_id);
+
+CREATE UNIQUE INDEX index_compliance_violation_user_mentions_on_violation_and_note ON compliance_violation_user_mentions USING btree (project_compliance_violation_id, note_id);
 
 CREATE INDEX index_compromised_password_detections_on_user_id ON compromised_password_detections USING btree (user_id);
 
@@ -41829,6 +41875,8 @@ CREATE TRIGGER trigger_9f3745f8fe32 BEFORE INSERT OR UPDATE ON merge_requests_cl
 
 CREATE TRIGGER trigger_9f3de326ea61 BEFORE INSERT OR UPDATE ON ci_pipeline_schedule_variables FOR EACH ROW EXECUTE FUNCTION trigger_9f3de326ea61();
 
+CREATE TRIGGER trigger_9f76a26aafe8 BEFORE INSERT OR UPDATE ON compliance_violation_user_mentions FOR EACH ROW EXECUTE FUNCTION trigger_9f76a26aafe8();
+
 CREATE TRIGGER trigger_a1bc7c70cbdf BEFORE INSERT OR UPDATE ON vulnerability_user_mentions FOR EACH ROW EXECUTE FUNCTION trigger_a1bc7c70cbdf();
 
 CREATE TRIGGER trigger_a22be47501db BEFORE INSERT OR UPDATE ON group_wiki_repository_states FOR EACH ROW EXECUTE FUNCTION trigger_a22be47501db();
@@ -42602,6 +42650,9 @@ ALTER TABLE ONLY bulk_import_exports
 ALTER TABLE ONLY ml_model_versions
     ADD CONSTRAINT fk_39f8aa0b8a FOREIGN KEY (package_id) REFERENCES packages_packages(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY compliance_violation_user_mentions
+    ADD CONSTRAINT fk_39fb77840d FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE;
+
 ALTER TABLE p_ci_builds
     ADD CONSTRAINT fk_3a9eaa254d_p FOREIGN KEY (partition_id, stage_id) REFERENCES p_ci_stages(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
 
@@ -42805,6 +42856,9 @@ ALTER TABLE ONLY merge_request_metrics
 
 ALTER TABLE ONLY protected_branch_unprotect_access_levels
     ADD CONSTRAINT fk_5632201009 FOREIGN KEY (protected_branch_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY compliance_violation_user_mentions
+    ADD CONSTRAINT fk_5639dc4884 FOREIGN KEY (project_compliance_violation_id) REFERENCES project_compliance_violations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY merge_request_diffs
     ADD CONSTRAINT fk_56ac6fc9c0 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -43405,6 +43459,9 @@ ALTER TABLE ONLY issues
 
 ALTER TABLE ONLY clusters_managed_resources
     ADD CONSTRAINT fk_9c7b561962 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY compliance_violation_user_mentions
+    ADD CONSTRAINT fk_9c8b74fc29 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY packages_conan_recipe_revisions
     ADD CONSTRAINT fk_9cdec8a86b FOREIGN KEY (package_id) REFERENCES packages_packages(id) ON DELETE CASCADE;
