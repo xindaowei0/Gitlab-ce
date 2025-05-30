@@ -3,6 +3,7 @@
 module PersonalAccessTokens
   class LastUsedService
     include ExclusiveLeaseGuard
+    include Gitlab::Utils::StrongMemoize
 
     LEASE_TIMEOUT = 60.seconds.to_i
     LAST_USED_IP_TIMEOUT = 1.minute
@@ -19,7 +20,7 @@ module PersonalAccessTokens
 
       # We _only_ want to update last_used_at and not also updated_at (which
       # would be updated when using #touch).
-      return if ::Gitlab::Database.read_only?
+      return unless update?
 
       lb = @personal_access_token.load_balancer
       try_obtain_lease do
@@ -38,6 +39,12 @@ module PersonalAccessTokens
 
     def lease_key
       @lease_key ||= "pat:last_used_update_lock:#{@personal_access_token.id}"
+    end
+
+    def update?
+      return false if ::Gitlab::Database.read_only?
+
+      last_used_ip_needs_update? || last_used_at_needs_update?
     end
 
     def update_timestamp
@@ -73,6 +80,7 @@ module PersonalAccessTokens
 
       @personal_access_token.last_used_at <= LAST_USED_IP_TIMEOUT.ago
     end
+    strong_memoize_attr :last_used_ip_needs_update?
     # rubocop:enable CodeReuse/ActiveRecord
 
     def last_used_at_needs_update?
@@ -82,5 +90,6 @@ module PersonalAccessTokens
 
       last_used <= LAST_USED_AT_TIMEOUT.ago
     end
+    strong_memoize_attr :last_used_at_needs_update?
   end
 end
