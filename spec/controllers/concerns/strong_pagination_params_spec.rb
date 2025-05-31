@@ -14,11 +14,10 @@ RSpec.describe StrongPaginationParams, feature_category: :tooling do
   subject(:controller) { controller_class.new }
 
   it 'returns an empty hash if params are not present' do
-    allow(controller).to receive(:params) do
-      ActionController::Parameters.new({})
-    end
+    params = ActionController::Parameters.new({})
+    allow(controller).to receive(:params) { params }
 
-    expect(controller.pagination_params).to eq({})
+    expect(controller.pagination_params).to eq(params)
   end
 
   it 'cleans up any params that are not allowed / relevant' do
