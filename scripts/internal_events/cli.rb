@@ -8,12 +8,14 @@ require 'net/http'
 require 'yaml'
 require 'json_schemer'
 require 'delegate'
+require 'fileutils'
 
 require_relative './cli/helpers'
 require_relative './cli/flows/event_definer'
 require_relative './cli/flows/flow_advisor'
 require_relative './cli/flows/metric_definer'
 require_relative './cli/flows/usage_viewer'
+require_relative './cli/flows/ai_suggestor'
 require_relative './cli/global_state'
 require_relative './cli/time_framed_key_path'
 require_relative './cli/metric'
@@ -39,6 +41,8 @@ class Cli
         "ex) a user applies a label to an issue", :new_event
       menu.choice "New Metric -- track the count of existing events over time\n     " \
         "ex) count unique users who assign labels to issues per month", :new_metric
+      menu.choice "AI Suggestions -- analyze merge requests to suggest instrumentation\n     " \
+        "ex) analyze a merge request for tracking opportunities", :ai_suggestions
       menu.choice 'View Usage -- look at code and testing examples for existing events & metrics', :view_usage
       menu.choice '...am I in the right place?', :help_decide
     end
@@ -48,6 +52,8 @@ class Cli
       InternalEventsCli::Flows::EventDefiner.new(cli).run
     when :new_metric
       InternalEventsCli::Flows::MetricDefiner.new(cli).run
+    when :ai_suggestions
+      InternalEventsCli::Flows::AiSuggestor.new(cli).run
     when :view_usage
       InternalEventsCli::Flows::UsageViewer.new(cli).run
     when :help_decide
@@ -66,6 +72,7 @@ class Cli
         4) View data in Tableau (after merge & deploy)
 
       This CLI will help you create the correct definition files, then provide code examples for instrumentation and testing.
+      You can also use AI to analyze merge requests and suggest instrumentation opportunities.
 
       Learn more: https://docs.gitlab.com/ee/development/internal_analytics/#fundamental-concepts
 
