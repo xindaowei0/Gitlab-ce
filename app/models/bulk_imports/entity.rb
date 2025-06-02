@@ -46,6 +46,8 @@ class BulkImports::Entity < ApplicationRecord
   validates :destination_name, presence: true, if: -> { group || project }
   validates :destination_namespace, exclusion: [nil], if: :group
   validates :destination_namespace, presence: true, if: :project?
+  validates :max_download_file_size_override,
+    numericality: { only_integer: true, greater_than_or_equal_to: 0, allow_nil: true }
 
   validate :validate_only_one_sharding_key_present
   validate :validate_parent_is_a_group, if: :parent

@@ -21,6 +21,7 @@ RSpec.describe BulkImports::Entity, type: :model, feature_category: :importers d
     it { is_expected.to validate_presence_of(:source_type) }
     it { is_expected.to validate_presence_of(:source_full_path) }
     it { is_expected.to validate_presence_of(:destination_name) }
+    it { is_expected.to validate_numericality_of(:max_download_file_size_override).only_integer.is_greater_than_or_equal_to(0).allow_nil }
 
     it { is_expected.to define_enum_for(:source_type).with_values(%i[group_entity project_entity]) }
 
