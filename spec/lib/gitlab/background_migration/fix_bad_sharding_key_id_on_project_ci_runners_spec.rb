@@ -46,7 +46,7 @@ RSpec.describe Gitlab::BackgroundMigration::FixBadShardingKeyIdOnProjectCiRunner
     def create_project_runner(project_ids:)
       project_ids = Array.wrap(project_ids)
 
-      runners.create!(runner_type: 3, sharding_key_id: project_ids.first).tap do |runner|
+      runners.create!(runner_type: 3, sharding_key_id: project_ids.first, organization_id: 1).tap do |runner|
         project_ids.excluding(non_existing_record_id).each do |project_id|
           runner_projects.create!(runner_id: runner.id, project_id: project_id)
         end
