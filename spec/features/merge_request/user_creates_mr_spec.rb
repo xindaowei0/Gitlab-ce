@@ -97,6 +97,25 @@ RSpec.describe 'Merge request > User creates MR', feature_category: :code_review
     it_behaves_like 'a creatable merge request with visible selected labels'
   end
 
+  context 'with pipelines' do
+    let!(:commit) do
+      target_project.repository.create_file(user, 'bbb.txt', 'zzzz', message: 'Commit on src', branch_name: 'fix')
+    end
+
+    let!(:pipeline) do
+      create(:ci_pipeline,
+        project: target_project,
+        sha: commit,
+        ref: 'fix')
+    end
+
+    include_context 'merge request create context'
+
+    it 'contains a pipeline tab', :js do
+      expect(page).to have_link("Pipelines")
+    end
+  end
+
   context 'from a forked project' do
     let(:canonical_project) { create(:project, :public, :repository) }
 
