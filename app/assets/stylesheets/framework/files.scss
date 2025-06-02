@@ -454,6 +454,15 @@ span.idiff {
   }
 }
 
+// TODO: fix this in GitLab UI
+.gl-drawer-body {
+  min-height: 0;
+}
+
+.diffs-tree-drawer .mr-tree-list {
+  max-height: none;
+}
+
 .mr-tree-list:not(.tree-list-blobs) .tree-list-parent::before, .repository-tree-list .tree-list-parent::before {
   content: '';
   position: absolute;
