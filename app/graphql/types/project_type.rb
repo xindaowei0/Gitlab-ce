@@ -149,9 +149,7 @@ module Types
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
-      description: "For projects pending deletion, returns the project's scheduled deletion date. " \
-        'For projects not pending deletion, returns a theoretical date based on current settings ' \
-        'if marked for deletion today.',
+      description: 'Date when project will be deleted if delayed project deletion is enabled.',
       experiment: { milestone: '16.11' }
 
     field :visibility, GraphQL::Types::String,
@@ -411,7 +409,6 @@ module Types
 
     field :pipelines,
       null: true,
-      calls_gitaly: true,
       description: 'Pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
@@ -574,6 +571,7 @@ module Types
 
     field :container_protection_tag_rules,
       Types::ContainerRegistry::Protection::TagRuleType.connection_type,
+      method: :container_registry_protection_tag_rules,
       null: true,
       experiment: { milestone: '17.8' },
       description: 'Container repository tag protection rules for the project.'
@@ -675,10 +673,6 @@ module Types
     field :squash_commit_template, GraphQL::Types::String,
       null: true,
       description: 'Template used to create squash commit message in merge requests.'
-
-    field :merge_request_title_regex, GraphQL::Types::String,
-      null: true,
-      description: 'Regex used to validate the title of merge requests.'
 
     field :labels, Types::LabelType.connection_type,
       null: true,
@@ -875,15 +869,6 @@ module Types
       end
     end
 
-    def container_protection_tag_rules
-      rules = object.container_registry_protection_tag_rules
-
-      return rules.mutable unless Feature.enabled?(:container_registry_immutable_tags, object)
-
-      # mutable tag rules come first before immutable
-      rules.mutable + rules.immutable
-    end
-
     {
       issues: "Issues are",
       merge_requests: "Merge requests are",
@@ -1061,7 +1046,7 @@ module Types
     def permanent_deletion_date
       return unless project.adjourned_deletion_configured?
 
-      permanent_deletion_date_formatted(project.marked_for_deletion_on || Date.current)
+      permanent_deletion_date_formatted(Date.current)
     end
 
     private

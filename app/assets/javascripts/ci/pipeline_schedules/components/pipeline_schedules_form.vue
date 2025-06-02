@@ -9,25 +9,20 @@ import {
 } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { InternalEvents } from '~/tracking';
 import { visitUrl, queryToObject } from '~/lib/utils/url_utility';
 import { REF_TYPE_BRANCHES, REF_TYPE_TAGS } from '~/ref/constants';
 import RefSelector from '~/ref/components/ref_selector.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import TimezoneDropdown from '~/vue_shared/components/timezone_dropdown/timezone_dropdown.vue';
 import IntervalPatternInput from '~/pages/projects/pipeline_schedules/shared/components/interval_pattern_input.vue';
 import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
+import PipelineVariablesPermissionsMixin from '~/ci/mixins/pipeline_variables_permissions_mixin';
 import createPipelineScheduleMutation from '../graphql/mutations/create_pipeline_schedule.mutation.graphql';
 import updatePipelineScheduleMutation from '../graphql/mutations/update_pipeline_schedule.mutation.graphql';
 import getPipelineSchedulesQuery from '../graphql/queries/get_pipeline_schedules.query.graphql';
 import PipelineVariablesFormGroup from './pipeline_variables_form_group.vue';
 
 const scheduleId = queryToObject(window.location.search).id;
-
-const trackingMixin = InternalEvents.mixin();
-const EVENT_NAME = 'modify_inputs_on_pipeline_schedule_page';
-const EDIT_EVENT_LABEL = 'edit_pipeline_schedule';
-const NEW_EVENT_LABEL = 'new_pipeline_schedule';
-const EVENT_PROPERTY = 'form_submission';
 
 export default {
   components: {
@@ -43,7 +38,7 @@ export default {
     RefSelector,
     TimezoneDropdown,
   },
-  mixins: [trackingMixin],
+  mixins: [glFeatureFlagsMixin(), PipelineVariablesPermissionsMixin],
   inject: [
     'projectPath',
     'projectId',
@@ -51,6 +46,7 @@ export default {
     'dailyLimit',
     'settingsLink',
     'schedulesPath',
+    'userRole',
   ],
   props: {
     timezoneData: {
@@ -63,10 +59,6 @@ export default {
       default: '',
     },
     editing: {
-      type: Boolean,
-      required: true,
-    },
-    canSetPipelineVariables: {
       type: Boolean,
       required: true,
     },
@@ -131,11 +123,6 @@ export default {
       scheduleRef: this.defaultBranch,
       updatedVariables: [],
       variables: [],
-      inputsMetadata: {
-        totalAvailable: 0,
-        totalModified: 0,
-        newlyModified: 0,
-      },
     };
   },
   i18n: {
@@ -172,6 +159,9 @@ export default {
     },
     filledVariables() {
       return this.updatedVariables.filter((variable) => variable.key !== '' && !variable.empty);
+    },
+    isPipelineInputsFeatureAvailable() {
+      return this.glFeatures.ciInputsForPipelines;
     },
     preparedVariablesUpdate() {
       return this.filledVariables.map((variable) => {
@@ -222,7 +212,7 @@ export default {
               variables: this.preparedVariablesCreate,
               active: this.activated,
               projectPath: this.projectPath,
-              inputs: this.pipelineInputs,
+              ...(this.isPipelineInputsFeatureAvailable && { inputs: this.pipelineInputs }),
             },
           },
         });
@@ -230,7 +220,6 @@ export default {
         if (errors.length > 0) {
           createAlert({ message: errors[0] });
         } else {
-          this.trackPipelineInputsModification();
           visitUrl(this.schedulesPath);
         }
       } catch {
@@ -254,7 +243,7 @@ export default {
               ref: this.scheduleRef,
               variables: this.preparedVariablesUpdate,
               active: this.activated,
-              inputs: this.pipelineInputs,
+              ...(this.isPipelineInputsFeatureAvailable && { inputs: this.pipelineInputs }),
             },
           },
         });
@@ -262,7 +251,6 @@ export default {
         if (errors.length > 0) {
           createAlert({ message: errors[0] });
         } else {
-          this.trackPipelineInputsModification();
           visitUrl(this.schedulesPath);
         }
       } catch {
@@ -281,22 +269,6 @@ export default {
     },
     setTimezone(timezone) {
       this.cronTimezone = timezone.identifier || '';
-    },
-    trackPipelineInputsModification() {
-      this.trackEvent(EVENT_NAME, {
-        label: this.editing ? EDIT_EVENT_LABEL : NEW_EVENT_LABEL,
-        property: EVENT_PROPERTY,
-        value: this.inputsMetadata.newlyModified,
-        total_modified: this.inputsMetadata.totalModified,
-        total_inputs: this.inputsMetadata.totalAvailable,
-      });
-    },
-    handleInputsMetadataUpdate(data) {
-      if (!data) return;
-      this.inputsMetadata = {
-        ...this.inputsMetadata,
-        ...data,
-      };
     },
   },
 };
@@ -324,7 +296,6 @@ export default {
           :value="cronTimezone"
           :timezone-data="timezoneData"
           name="schedule-timezone"
-          required
           @input="setTimezone"
         />
       </gl-form-group>
@@ -353,15 +324,15 @@ export default {
       </gl-form-group>
       <!--Pipeline inputs-->
       <pipeline-inputs-form
+        v-if="isPipelineInputsFeatureAvailable"
         :saved-inputs="savedInputs"
         :query-ref="scheduleRef"
         class="gl-mb-6"
         @update-inputs="pipelineInputs = $event"
-        @update-inputs-metadata="handleInputsMetadataUpdate"
       />
       <!--Variable List-->
       <pipeline-variables-form-group
-        v-if="canSetPipelineVariables"
+        v-if="canViewPipelineVariables"
         :initial-variables="variables"
         :editing="editing"
         @update-variables="updatedVariables = $event"

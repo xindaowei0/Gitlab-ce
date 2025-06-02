@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Cgroups
@@ -32,7 +32,7 @@ Additional features and improvements may be available when Gitaly runs with cgro
 ## Before you begin
 
 Enabling limits on your environment should be done with caution and only in select circumstances, such as to protect
-against unexpected traffic. When reached, limits do result in disconnects that negatively impact users. For consistent
+against unexpected traffic. When reached, limits _do_ result in disconnects that negatively impact users. For consistent
 and stable performance, you should first explore other options such as adjusting node specifications, and
 [reviewing large repositories](../../user/project/repository/monorepos/_index.md) or workloads.
 
@@ -96,7 +96,7 @@ thousands of repositories. A good starting point for the repository count is twi
 the storage.
 
 Because repository cgroups enforce additional limits on top of the parent cgroup, if we configured them by dividing the
-parent limits by the number of groups, we'd end up with overly restrictive limits. For example:
+parent limits by the number of groups, we'd end up with overly restrictive limits. For example, let's say:
 
 - Our parent memory limit is 32GiB.
 - We have roughly 100 active repositories.

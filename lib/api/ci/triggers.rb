@@ -69,14 +69,17 @@ module API
         params do
           use :pagination
         end
+        # rubocop: disable CodeReuse/ActiveRecord
         get ':id/triggers' do
           authenticate!
           authorize! :admin_build, user_project
 
-          triggers = user_project.triggers
+          triggers = user_project.triggers.includes(:trigger_requests, :pipelines)
 
           present paginate(triggers), with: Entities::Trigger, current_user: current_user
         end
+        # rubocop: enable CodeReuse/ActiveRecord
+
         desc 'Get specific trigger token of a project' do
           success code: 200, model: Entities::Trigger
           failure [
