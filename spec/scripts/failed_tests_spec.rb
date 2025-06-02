@@ -103,6 +103,58 @@ RSpec.describe FailedTests do
     end
   end
 
+  describe '#output_all_failed_rspec_tests' do
+    context 'with a valid report file' do
+      before do
+        allow(subject).to receive(:file_contents_as_json).and_return(file_contents_as_json)
+      end
+
+      it 'writes a single file with all failed tests' do
+        expect(File).to receive(:open)
+          .with(File.join(described_class::DEFAULT_OPTIONS[:output_directory], "rspec_all_failed_tests.txt"), 'w').once
+
+        subject.output_all_failed_rspec_tests
+      end
+    end
+  end
+
+  describe 'command line flag behavior' do
+    let(:test_report_path) { 'tmp/spec/fixtures/scripts/test_report.json' }
+    let(:output_dir) { 'tmp/test_output' }
+
+    before do
+      # Create test fixture file
+      FileUtils.mkdir_p(File.dirname(test_report_path))
+      File.write(test_report_path, file_contents_as_json.to_json)
+      FileUtils.mkdir_p(output_dir)
+    end
+
+    after do
+      FileUtils.rm_rf('tmp/test_output')
+      FileUtils.rm_f(test_report_path)
+    end
+
+    it 'creates single output file when --single-output flag is used' do
+      system("ruby scripts/failed_tests.rb " \
+        "--previous-tests-report-path " \
+        "#{test_report_path} " \
+        "--output-directory #{output_dir} " \
+        "--single-output")
+      expect(File.exist?(File.join(output_dir, 'rspec_all_failed_tests.txt'))).to be true
+      expect(Dir.glob(File.join(output_dir, '*_failed_tests.txt')).count).to eq(1)
+    end
+
+    it 'creates categorized output files when --single-output flag is not used' do
+      system("ruby scripts/failed_tests.rb " \
+        "--previous-tests-report-path #{test_report_path} " \
+        "--output-directory #{output_dir}")
+
+      expect(File.exist?(File.join(output_dir, 'rspec_failed_tests.txt'))).to be true
+      expect(File.exist?(File.join(output_dir, 'rspec_ee_failed_tests.txt'))).to be true
+      expect(File.exist?(File.join(output_dir, 'rspec_all_failed_tests.txt'))).to be false
+    end
+  end
+
   describe 'missing report file' do
     subject { described_class.new(options.merge(previous_tests_report_path: 'unknownfile.json')) }
 

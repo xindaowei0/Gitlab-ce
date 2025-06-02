@@ -12,7 +12,9 @@ class FailedTests
     output_directory: 'tmp/previous_failed_tests/',
     format: :oneline,
     rspec_pg_regex: /rspec .+ pg16( .+)?/,
-    rspec_ee_pg_regex: /rspec-ee .+ pg16( .+)?/
+    rspec_ee_pg_regex: /rspec-ee .+ pg16( .+)?/,
+    rspec_regex: /rspec/,
+    single_output: false
   }.freeze
 
   def initialize(options)
@@ -23,24 +25,56 @@ class FailedTests
     @rspec_ee_pg_regex = options.delete(:rspec_ee_pg_regex)
   end
 
+  def output_all_failed_rspec_tests
+    create_output_dir
+
+    all_failed_tests = []
+
+    rspec_failed_suites = failed_suites.select do |suite|
+      suite['name'].match?(FailedTests::DEFAULT_OPTIONS[:rspec_regex])
+    end
+
+    rspec_failed_suites.each do |suite|
+      failed_cases(suite).each do |test_case|
+        all_failed_tests << test_case
+      end
+    end
+
+    puts "[FailedTests] Detected #{all_failed_tests.size} total RSpec failed tests..."
+
+    if all_failed_tests.empty?
+      puts "[FailedTests] No RSpec failed tests found."
+      return
+    end
+
+    write_failed_tests_to_file("rspec_all_failed_tests", all_failed_tests)
+    puts "[FailedTests] All RSpec failed tests written to #{File.join(output_directory,
+      "rspec_all_failed_tests.#{output_file_format}")}"
+  end
+
   def output_failed_tests
     create_output_dir
 
     failed_cases_for_suite_collection.each do |suite_name, suite_tests|
       puts "[FailedTests] Detected #{suite_tests.size} failed tests in suite #{suite_name}..."
-      suite_tests =
-        case format
-        when :oneline
-          suite_tests.map { |test| test['file'] }.join(' ') # rubocop:disable Rails/Pluck
-        when :json
-          JSON.pretty_generate(suite_tests.to_a)
-        end
 
-      output_file = File.join(output_directory, "#{suite_name}_failed_tests.#{output_file_format}")
+      write_failed_tests_to_file("#{suite_name}_failed_tests", suite_tests)
+    end
+  end
 
-      File.open(output_file, 'w') do |file|
-        file.write(suite_tests)
+  def write_failed_tests_to_file(filename_prefix, failed_tests)
+    formatted_tests =
+      case format
+      when :oneline
+        failed_tests.map { |test| test['file'] }.join(' ') # rubocop:disable Rails/Pluck -- not an ActiveRecord model
+      when :json
+        JSON.pretty_generate(failed_tests.to_a)
       end
+
+    output_file = File.join(output_directory, "#{filename_prefix}.#{output_file_format}")
+
+    File.open(output_file, 'w') do |file|
+      file.write(formatted_tests)
     end
   end
 
@@ -62,7 +96,7 @@ class FailedTests
 
   private
 
-  attr_reader :filename, :output_directory, :format, :rspec_pg_regex, :rspec_ee_pg_regex
+  attr_reader :filename, :output_directory, :format, :rspec_pg_regex, :rspec_ee_pg_regex, :single_output
 
   def file_contents
     @file_contents ||= begin
@@ -152,11 +186,22 @@ if $PROGRAM_NAME == __FILE__
       options[:rspec_ee_pg_regex] = value
     end
 
+    opts.on("--single-output", "Output all rspec failed tests to a single file instead of categorizing by suite") do
+      options[:single_output] = true
+    end
+
     opts.on("-h", "--help", "Prints this help") do
       puts opts
       exit
     end
   end.parse!
 
-  FailedTests.new(options).output_failed_tests
+  failed_tests = FailedTests.new(options)
+
+  if options[:single_output]
+    failed_tests.output_all_failed_rspec_tests
+  else
+    failed_tests.output_failed_tests
+  end
+
 end
