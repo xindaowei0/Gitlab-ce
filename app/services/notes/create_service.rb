@@ -23,7 +23,7 @@ module Notes
       # **before** we save the note because if the note consists of commands
       # only, there is no need be create a note!
 
-      execute_quick_actions(note) do |only_commands|
+      execute_quick_actions(note) do |only_commands, skip_work_item_trigger|
         note.check_for_spam(action: :create, user: current_user) if check_for_spam?(only_commands)
 
         after_commit(note) unless importing
@@ -43,6 +43,8 @@ module Notes
             skip_merge_status_trigger: skip_merge_status_trigger
           )
         end
+
+        GraphqlTriggers.work_item_updated(note.noteable) if !skip_work_item_trigger && note.for_work_item?
       end
 
       note
@@ -69,13 +71,16 @@ module Notes
     end
 
     def execute_quick_actions(note)
-      return yield(false) unless quick_actions_supported?(note)
+      return yield(false, true) unless quick_actions_supported?(note)
 
       content, update_params, message, command_names = quick_actions_service.execute(note, quick_action_options)
+
       only_commands = content.empty?
       note.note = content
 
-      yield(only_commands)
+      skip_work_item_trigger = !update_params[:subscription_event]
+
+      yield(only_commands, skip_work_item_trigger)
 
       do_commands(note, update_params, message, command_names, only_commands)
     end
