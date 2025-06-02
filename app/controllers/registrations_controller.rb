@@ -37,11 +37,19 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def create
+    @start_time = current_monotonic_time
+    @duration_statistics = {}
+
     set_resource_fields
+    reset_timer_and_store_duration(:set_resource_fields)
 
     super do |new_user|
       if new_user.persisted?
+        reset_timer_and_store_duration(:devise_create_user)
         after_successful_create_hook(new_user)
+        reset_timer_and_store_duration(:after_successful_create_hook)
+
+        log_registration_metrics(new_user)
       else
         track_error(new_user)
       end
@@ -100,11 +108,11 @@ class RegistrationsController < Devise::RegistrationsController
 
   # overridden by EE module
   def after_successful_create_hook(user)
-    accept_pending_invitations
-    persist_accepted_terms_if_required(user)
-    execute_system_hooks(user)
-    notify_new_instance_access_request(user)
-    track_successful_user_creation(user)
+    accept_pending_invitations_with_timing
+    persist_accepted_terms_if_required_with_timing(user)
+    execute_system_hooks_with_timing(user)
+    notify_new_instance_access_request_with_timing(user)
+    track_successful_user_creation_with_timing(user)
   end
 
   def execute_system_hooks(user)
@@ -147,6 +155,59 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   private
+
+  # Timing wrapper methods
+  def accept_pending_invitations_with_timing
+    accept_pending_invitations
+    reset_timer_and_store_duration(:accept_pending_invitations)
+  end
+
+  def persist_accepted_terms_if_required_with_timing(user)
+    persist_accepted_terms_if_required(user)
+    reset_timer_and_store_duration(:persist_accepted_terms)
+  end
+
+  def execute_system_hooks_with_timing(user)
+    execute_system_hooks(user)
+    reset_timer_and_store_duration(:execute_system_hooks)
+  end
+
+  def notify_new_instance_access_request_with_timing(user)
+    notify_new_instance_access_request(user)
+    reset_timer_and_store_duration(:notify_new_instance_access_request)
+  end
+
+  def track_successful_user_creation_with_timing(user)
+    track_successful_user_creation(user)
+    reset_timer_and_store_duration(:track_successful_user_creation)
+  end
+
+  def current_monotonic_time
+    ::Gitlab::Metrics::System.monotonic_time
+  end
+
+  def reset_timer_and_store_duration(operation_name)
+    return unless @start_time && @duration_statistics
+
+    duration_key = :"#{operation_name}_duration_s"
+    duration_value = (current_monotonic_time - @start_time).round(3)
+
+    @duration_statistics[duration_key] = duration_value
+
+    @start_time = current_monotonic_time
+  end
+
+  def log_registration_metrics(user)
+    total_duration = @duration_statistics.values.sum
+
+    Gitlab::AppJsonLogger.info(
+      event: 'user_registration',
+      user_id: user.id,
+      username: user.username,
+      total_duration_s: total_duration.round(3),
+      **@duration_statistics
+    )
+  end
 
   def onboarding_status_presenter
     Onboarding::StatusPresenter.new(onboarding_status_params, session['user_return_to'], resource)
