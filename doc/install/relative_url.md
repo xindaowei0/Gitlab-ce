@@ -61,12 +61,13 @@ relative URL. The relative URL support is implemented by GitLab Workhorse.
 
 ---
 
-This process assumes:
+Before following the steps below to enable relative URL in GitLab, some
+assumptions are made:
 
 - GitLab is served under `/gitlab`
 - The directory under which GitLab is installed is `/home/git/`
 
-To enable relative URLs in GitLab:
+Make sure to follow all steps below:
 
 1. Optional. If you run short on resources, you can temporarily free up some
    memory by shutting down the GitLab service with the following command:

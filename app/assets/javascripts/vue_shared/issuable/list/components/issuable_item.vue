@@ -183,7 +183,7 @@ export default {
       return (
         this.issuable.assignees?.nodes ||
         this.issuable.assignees ||
-        this.issuable.widgets?.find(isAssigneesWidget)?.assignees?.nodes ||
+        this.issuable.widgets?.find(isAssigneesWidget)?.assignees.nodes ||
         []
       );
     },
@@ -412,26 +412,22 @@ export default {
           :work-item-type="type"
           show-tooltip-on-hover
         />
-        <span
+        <gl-icon
           v-if="issuable.confidential"
           v-gl-tooltip
+          name="eye-slash"
           :title="__('Confidential')"
-          class="gl-mr-2 gl-inline-block gl-w-5"
-          data-testid="confidential-icon-container"
           :aria-label="__('Confidential')"
-        >
-          <gl-icon name="eye-slash" />
-        </span>
-        <span
+          class="gl-mr-2"
+        />
+        <gl-icon
           v-if="issuable.hidden"
           v-gl-tooltip
+          class="gl-mr-2"
+          name="spam"
           :title="hiddenIssuableTitle"
-          class="gl-mr-2 gl-inline-block gl-w-5"
-          data-testid="hidden-icon-container"
           :aria-label="__('Hidden')"
-        >
-          <gl-icon name="spam" />
-        </span>
+        />
         <work-item-prefetch
           v-if="preventRedirect"
           :work-item-iid="issuableIid"
@@ -585,14 +581,14 @@ export default {
             class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
             data-testid="issuable-comments"
           >
-            <span
-              v-gl-tooltip
+            <div
+              v-gl-tooltip.top
               :title="__('Comments')"
               class="gl-flex gl-items-center !gl-text-inherit"
             >
               <gl-icon name="comments" class="gl-mr-2" />
               {{ notesCount }}
-            </span>
+            </div>
           </li>
           <div v-else-if="detailLoading">
             <gl-skeleton-loader :width="30" :lines="1" equal-width-lines />
@@ -617,7 +613,7 @@ export default {
         class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
       >
         <slot name="health-status"></slot>
-        <span
+        <div
           v-if="timestamp"
           v-gl-tooltip.bottom
           class="gl-text-subtle sm:gl-inline-block"
@@ -625,7 +621,7 @@ export default {
           data-testid="issuable-timestamp"
         >
           {{ formattedTimestamp }}
-        </span>
+        </div>
       </div>
     </div>
   </li>
