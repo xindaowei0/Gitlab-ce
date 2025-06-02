@@ -748,10 +748,8 @@ and [using the OverlayFS storage driver](https://docs.docker.com/storage/storage
 
 ## Docker alternatives
 
-You can build container images without enabling privileged mode on your runner:
-
-- [BuildKit](using_buildkit.md): Includes rootless BuildKit options that eliminate Docker daemon dependency.
-- [Buildah](#buildah-example): Build OCI-compliant images without requiring a Docker daemon.
+To build Docker images without enabling privileged mode on the runner,
+use [`buildah`](#buildah-example).
 
 ### Buildah example
 
