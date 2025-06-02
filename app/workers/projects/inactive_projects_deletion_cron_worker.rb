@@ -39,15 +39,17 @@ module Projects
             raise TimeoutError
           end
 
-          with_context(project: project, user: admin_bot) do
+          organization_admin_bot = ::Users::Internal.for_organization(project.organization).admin_bot
+
+          with_context(project: project, user: organization_admin_bot) do
             deletion_warning_email_sent_on = notified_inactive_projects["project:#{project.id}"]
 
             if deletion_warning_email_sent_on.blank?
               send_notification(project)
-              log_audit_event(project, admin_bot)
+              log_audit_event(project, organization_admin_bot)
             elsif grace_period_is_over?(deletion_warning_email_sent_on)
               Gitlab::InactiveProjectsDeletionWarningTracker.new(project.id).reset
-              delete_project(project, admin_bot)
+              delete_project(project, organization_admin_bot)
             end
           end
         end

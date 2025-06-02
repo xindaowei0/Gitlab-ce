@@ -49,7 +49,10 @@ module Banzai
               link_to_all(link_content: link_content)
             else
               cached_call(:banzai_url_for_object, match, path: [User, username.downcase]) do
-                if namespace = namespaces[username.downcase]
+                # order is important: per-organization usernames should be checked before global namespace
+                if org_user_detail = org_user_details[username.downcase]
+                  link_to_org_user_detail(org_user_detail)
+                elsif namespace = namespaces[username.downcase]
                   link_to_namespace(namespace, link_content: link_content) || match
                 else
                   match
@@ -69,6 +72,19 @@ module Banzai
                           .where_full_path_in(usernames)
                           .index_by(&:full_path)
                           .transform_keys(&:downcase)
+        end
+
+        # check for users that have an aliased name within an organization,
+        # for example the bot users created by Users::Internal
+        def org_user_details
+          return @org_user_details if @org_user_details
+          return @org_user_details = {} unless Feature.enabled?(:organization_users_internal, organization)
+
+          @org_user_details = Organizations::OrganizationUserDetail.for_references
+                                                                   .for_organization(organization)
+                                                                   .with_usernames(usernames)
+                                                                   .index_by(&:username)
+                                                                   .transform_keys(&:downcase)
         end
 
         # Returns all usernames referenced in the current document.
@@ -126,8 +142,21 @@ module Banzai
           link_tag(url, data, content, namespace.owner_name)
         end
 
+        def link_to_org_user_detail(org_user_detail, link_content: nil)
+          user = org_user_detail.user
+          url = urls.user_url(user, only_path: context[:only_path])
+          data = data_attribute(user: user.id)
+          content = link_content || org_user_detail.to_reference
+
+          link_tag(url, data, content, org_user_detail.username)
+        end
+
         def link_tag(url, data, link_content, title)
           %(<a href="#{url}" #{data} class="#{link_class}" title="#{escape_once(title)}">#{link_content}</a>)
+        end
+
+        def organization
+          @organization ||= parent&.organization || Organizations::Organization.first
         end
 
         def parent

@@ -7,6 +7,8 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
     let_it_be(:user) { create(:user) }
     let_it_be(:project) { create(:project, :public) }
     let_it_be(:noteable) { create(:issue, project: project) }
+    let_it_be(:org_user_detail) { create(:organization_user_detail, organization: project.organization) }
+    let_it_be(:other_org_user_detail) { create(:organization_user_detail) }
 
     let(:params) { {} }
 
@@ -26,7 +28,7 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
       group = create(:group, owners: user)
 
       expect(run_service.pluck(:username)).to eq([
-        noteable.author.username, 'all', user.username, group.full_path
+        noteable.author.username, 'all', org_user_detail.username, user.username, group.full_path
       ])
     end
 
@@ -84,6 +86,43 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
 
         expect(participant_usernames).not_to include(placeholder_user.username, import_user.username)
         expect(participant_usernames).to include(user.username)
+      end
+    end
+
+    describe 'organization_user_detail items' do
+      subject(:org_user_detail_items) { run_service.select { |hash| hash[:original_username].present? } }
+
+      it 'includes items for per-organization user details within the noteable organization' do
+        expect(org_user_detail_items).to include(a_hash_including(
+          type: User.name,
+          username: org_user_detail.username,
+          name: org_user_detail.display_name,
+          avatar_url: org_user_detail.user.avatar_url,
+          original_username: org_user_detail.user.username,
+          original_displayname: org_user_detail.user.name
+        ))
+      end
+
+      it 'does not include items from other organizations' do
+        expect(org_user_detail_items).not_to include(a_hash_including(
+          username: other_org_user_detail.username
+        ))
+      end
+
+      context 'when organization_users_internal FF is disabled' do
+        before do
+          stub_feature_flags(organization_users_internal: false)
+        end
+
+        it { is_expected.to be_empty }
+
+        it 'returns results in correct order' do
+          group = create(:group, owners: user)
+
+          expect(run_service.pluck(:username)).to eq([
+            noteable.author.username, 'all', user.username, group.full_path
+          ])
+        end
       end
     end
 
@@ -179,6 +218,20 @@ RSpec.describe Projects::ParticipantsService, feature_category: :groups_and_proj
         expect(run_service).not_to include(a_hash_including({ username: "all", name: "All Project and Group Members" }))
       end
     end
+  end
+
+  describe '#organization_user_details' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:project) { create(:project, :public) }
+    let_it_be(:org_user_detail) { create(:organization_user_detail, organization: project.organization) }
+    let_it_be(:other_org_user_detail) { create(:organization_user_detail) }
+
+    let(:service) { described_class.new(project, user) }
+
+    subject(:org_user_details) { service.organization_user_details }
+
+    it { is_expected.to include(org_user_detail) }
+    it { is_expected.not_to include(other_org_user_detail) }
   end
 
   describe '#project_members' do

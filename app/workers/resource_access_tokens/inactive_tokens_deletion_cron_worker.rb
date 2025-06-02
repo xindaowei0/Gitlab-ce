@@ -53,6 +53,7 @@ module ResourceAccessTokens
       DeleteUserWorker.bulk_perform_async_with_contexts(
         users,
         arguments_proc: ->(user) {
+                          admin_bot_id = Users::Internal.for_organization(user.organizations.first).admin_bot.id
                           [
                             admin_bot_id, user.id,
                             { skip_authorization: true, reason_for_deletion: "No active token assigned" }
@@ -65,10 +66,5 @@ module ResourceAccessTokens
     def cut_off
       ApplicationSetting::INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS.days.ago
     end
-
-    def admin_bot_id
-      Users::Internal.admin_bot.id
-    end
-    strong_memoize_attr :admin_bot_id
   end
 end

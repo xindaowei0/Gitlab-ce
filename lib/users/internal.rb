@@ -28,6 +28,8 @@ module Users
       strong_memoize_attr :support_bot_id
     end
 
+    include Gitlab::Utils::StrongMemoize
+
     # rubocop:disable CodeReuse/ActiveRecord -- Need to instantiate a record here
     def initialize(organization: nil)
       @organization = organization
@@ -40,7 +42,7 @@ module Users
       unique_internal(User.where(user_type: :ghost), 'ghost', email) do |u|
         u.bio = _('This is a "Ghost User", created to hold all issues authored by users that have ' \
                   'since been deleted. This user cannot be removed.')
-        u.name = 'Ghost User'
+        u.name = display_name_with_organization_suffix('Ghost')
       end
     end
 
@@ -49,7 +51,7 @@ module Users
 
       unique_internal(User.where(user_type: :alert_bot), 'alert-bot', email_pattern) do |u|
         u.bio = 'The GitLab alert bot'
-        u.name = 'GitLab Alert Bot'
+        u.name = display_name_with_organization_suffix('GitLab Alert Bot')
         u.avatar = bot_avatar(image: 'alert-bot.png')
         u.confirmed_at = Time.zone.now
         u.private_profile = true
@@ -61,7 +63,7 @@ module Users
 
       unique_internal(User.where(user_type: :migration_bot), 'migration-bot', email_pattern) do |u|
         u.bio = 'The GitLab migration bot'
-        u.name = 'GitLab Migration Bot'
+        u.name = display_name_with_organization_suffix('GitLab Migration Bot')
         u.confirmed_at = Time.zone.now
         u.private_profile = true
       end
@@ -73,7 +75,7 @@ module Users
       unique_internal(User.where(user_type: :security_bot), 'GitLab-Security-Bot', email_pattern) do |u|
         u.bio = 'System bot that monitors detected vulnerabilities for solutions ' \
                 'and creates merge requests with the fixes.'
-        u.name = 'GitLab Security Bot'
+        u.name = display_name_with_organization_suffix('GitLab Security Bot')
         u.avatar = bot_avatar(image: 'security-bot.png')
         u.confirmed_at = Time.zone.now
         u.private_profile = true
@@ -85,7 +87,7 @@ module Users
 
       unique_internal(User.where(user_type: :support_bot), 'support-bot', email_pattern) do |u|
         u.bio = 'The GitLab support bot used for Service Desk'
-        u.name = 'GitLab Support Bot'
+        u.name = display_name_with_organization_suffix('GitLab Support Bot')
         u.avatar = bot_avatar(image: 'support-bot.png')
         u.confirmed_at = Time.zone.now
         u.private_profile = true
@@ -101,7 +103,7 @@ module Users
 
       unique_internal(User.where(user_type: :automation_bot), 'automation-bot', email_pattern) do |u|
         u.bio = 'The GitLab automation bot used for automated workflows and tasks'
-        u.name = 'GitLab Automation Bot'
+        u.name = display_name_with_organization_suffix('GitLab Automation Bot')
         u.avatar = bot_avatar(image: 'support-bot.png') # todo: add an avatar for automation-bot
         u.confirmed_at = Time.zone.now
         u.private_profile = true
@@ -113,7 +115,7 @@ module Users
 
       unique_internal(User.where(user_type: :llm_bot), 'GitLab-Llm-Bot', email_pattern) do |u|
         u.bio = 'The Gitlab LLM bot used for fetching LLM-generated content'
-        u.name = 'GitLab LLM Bot'
+        u.name = display_name_with_organization_suffix('GitLab LLM Bot')
         u.avatar = bot_avatar(image: 'support-bot.png') # todo: add an avatar for llm-bot
         u.confirmed_at = Time.zone.now
         u.private_profile = true
@@ -125,7 +127,7 @@ module Users
 
       unique_internal(User.where(user_type: :duo_code_review_bot), 'GitLabDuo', email_pattern) do |u|
         u.bio = 'GitLab Duo bot for handling AI tasks'
-        u.name = 'GitLab Duo'
+        u.name = display_name_with_organization_suffix('GitLab Duo')
         u.avatar = bot_avatar(image: 'duo-bot.png')
         u.confirmed_at = Time.zone.now
         u.private_profile = true
@@ -137,7 +139,7 @@ module Users
 
       unique_internal(User.where(user_type: :admin_bot), 'GitLab-Admin-Bot', email_pattern) do |u|
         u.bio = 'Admin bot used for tasks that require admin privileges'
-        u.name = 'GitLab Admin Bot'
+        u.name = display_name_with_organization_suffix('GitLab Admin Bot')
         u.avatar = bot_avatar(image: 'admin-bot.png')
         u.admin = true
         u.confirmed_at = Time.zone.now
@@ -154,12 +156,31 @@ module Users
     # NOTE: This method is patched in spec/spec_helper.rb to allow use of exclusive lease in RSpec's
     # :before_all scope to keep the specs DRY.
     def unique_internal(scope, username, email_pattern, &block)
-      if @organization
+      if @organization && organization_users_internal_enabled?
         scope = scope.joins(:organization_users).where(organization_users: { organization: @organization })
       end
 
       scope.first || create_unique_internal(scope, username, email_pattern, &block)
     end
+
+    def username_with_organization_suffix(username)
+      return username if @organization.nil? || @organization.path == 'default'
+      return username unless organization_users_internal_enabled?
+
+      [username, @organization.path].join('_')
+    end
+
+    def display_name_with_organization_suffix(display_name)
+      return display_name if @organization.nil? || @organization.path == 'default'
+      return display_name unless organization_users_internal_enabled?
+
+      "#{display_name} (#{@organization.name})"
+    end
+
+    def organization_users_internal_enabled?
+      Feature.enabled?(:organization_users_internal, @organization)
+    end
+    strong_memoize_attr :organization_users_internal_enabled?
 
     def create_unique_internal(scope, username, email_pattern, &creation_block)
       # Since we only want a single one of these in an instance, we use an
@@ -188,6 +209,8 @@ module Users
 
       uniquify = Gitlab::Utils::Uniquify.new
 
+      username = username_with_organization_suffix(username)
+
       username = uniquify.string(username) { |s| Namespace.by_path(s) }
 
       email = uniquify.string(->(n) { Kernel.sprintf(email_pattern, n) }) do |s|
@@ -200,7 +223,12 @@ module Users
         &creation_block
       )
 
-      user_organization = @organization || Organizations::Organization.first
+      user_organization = if @organization && organization_users_internal_enabled?
+                            @organization
+                          else
+                            Organizations::Organization.first
+                          end
+
       user.assign_personal_namespace(user_organization)
       user.organizations << user_organization
 

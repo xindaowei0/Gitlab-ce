@@ -12,6 +12,7 @@ module Projects
         noteable_owner +
         participants_in_noteable +
         all_members +
+        organization_user_details +
         project_members
 
       participants += groups unless relation_at_search_limit?(project_members)
@@ -28,6 +29,12 @@ module Projects
       return [] if Feature.enabled?(:disable_all_mention)
 
       [{ username: "all", name: "All Project and Group Members", count: project_members_relation.count }]
+    end
+
+    def organization_user_details
+      return [] unless Feature.enabled?(:organization_users_internal, project.organization)
+
+      project.organization.organization_user_details
     end
 
     def project_members_relation
