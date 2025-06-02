@@ -368,13 +368,13 @@ export default {
       :path="newDirectoryPath"
     />
   </nav>
-  <div v-else class="repo-breadcrumb gl-flex gl-w-full gl-justify-between sm:gl-w-auto">
+  <div v-else class="repo-breadcrumb gl-flex gl-justify-between">
     <gl-breadcrumb
       :items="crumbs"
       :data-current-path="currentDirectoryPath"
       :aria-label="__('Files breadcrumb')"
       size="md"
-      class="breadcrumb-item"
+      class="gl-grow"
     />
     <clipboard-button
       v-if="doesCurrentPathExist"

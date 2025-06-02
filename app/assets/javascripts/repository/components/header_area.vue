@@ -229,7 +229,7 @@ export default {
       />
       <breadcrumbs
         v-if="!isReadmeView"
-        class="js-repo-breadcrumbs"
+        class="js-repo-breadcrumbs gl-grow"
         :current-path="currentPath"
         :ref-type="getRefType"
         :can-collaborate="canCollaborate"
