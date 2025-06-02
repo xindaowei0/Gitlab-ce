@@ -238,7 +238,7 @@ module Atlassian
               'type' => 'string',
               'pattern' => '(issueKeys|issueIdOrKeys|serviceIdOrKeys)'
             },
-            'values' => issue_keys_type
+            'values' => association_issue_keys_type
           }
         }
       end
@@ -260,6 +260,15 @@ module Atlassian
           'items' => { 'type' => 'string' },
           'minItems' => 1,
           'maxItems' => 100
+        }
+      end
+
+      def association_issue_keys_type
+        {
+          'type' => 'array',
+          'items' => { 'type' => 'string' },
+          'minItems' => 1,
+          'maxItems' => 500
         }
       end
 

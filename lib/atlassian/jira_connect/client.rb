@@ -42,6 +42,39 @@ module Atlassian
 
       private
 
+      def batched_deployments_json(deployments)
+        max_assoc_values = 500
+
+        deployments_json = deployments.map(&:as_json)
+
+        # batching on the number of values of the associations
+        deployments_json.flat_map do |deployment|
+          big_associations = deployment[:associations].select { |association| association[:values].size > max_assoc_values }
+
+          new_deployments = big_associations.flat_map do |big_assoc|
+            value_batches = big_assoc[:values].each_slice(max_assoc_values)
+
+            # we pack just one value batch into the associations of the new deployments, in order not to repeat assoc types per deployment, which is not allowed by the API
+            value_batches.map do |value_batch|
+              new_assoc = big_assoc.deep_dup
+              new_assoc[:values] = value_batch
+              new_deployment = deployment.deep_dup
+              new_deployment[:associations] = [new_assoc]
+              new_deployment
+            end
+          end
+
+          deployment_without_big_assocs = deployment.deep_dup
+          deployment_without_big_assocs[:associations] = deployment_without_big_assocs[:associations]
+                                                            .select { |association| association[:values].size <= max_assoc_values }
+          if deployment_without_big_assocs[:associations].any?
+            new_deployments.push(deployment_without_big_assocs)
+          else
+            new_deployments
+          end
+        end
+      end
+
       def get(path, query_params)
         uri = URI.join(@base_uri, path)
         uri.query = URI.encode_www_form(query_params)
@@ -77,7 +110,9 @@ module Atlassian
 
         return if items.empty?
 
-        r = post('/rest/deployments/0.1/bulk', { deployments: items })
+        batched_deployments = batched_deployments_json(items)
+
+        r = post('/rest/deployments/0.1/bulk', { deployments: batched_deployments })
         handle_response(r, 'deployments') { |data| errors(data, 'rejectedDeployments', r) }
       end
 

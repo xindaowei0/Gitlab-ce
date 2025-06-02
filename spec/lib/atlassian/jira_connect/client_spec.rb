@@ -283,6 +283,27 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
       expect(subject).not_to receive(:post)
     end
 
+    context 'with over 500 jira issue keys' do
+      it 'matches the schema' do
+        allow_next_instance_of(Atlassian::JiraConnect::Serializers::DeploymentEntity) do |entity|
+          allow(entity).to receive(:issue_keys).and_return((1...1000).map { |i| "ISSUEKEY-#{i}" })
+        end
+        subject.send(:store_deploy_info, project: project, deployments: deployments)
+      end
+
+      it 'sends all keys' do
+        issue_keys = (1...1000).map { |i| "ISSUEKEY-#{i}" }
+        allow_next_instance_of(Atlassian::JiraConnect::Serializers::DeploymentEntity) do |entity|
+          allow(entity).to receive(:issue_keys).and_return(issue_keys)
+        end
+        response = subject.send(:store_deploy_info, project: project, deployments: deployments)
+        sent_keys = response['requestBody']['deployments']
+                        .flat_map { |d| d['associations'] }
+                        .flat_map { |a| a['values'] }
+        expect(sent_keys).to eq(issue_keys.to_a)
+      end
+    end
+
     context 'when there are errors' do
       let(:rejections) do
         [{ errors: [{ message: 'X' }, { message: 'Y' }] }, { errors: [{ message: 'Z' }] }]
