@@ -1,0 +1,10 @@
+---
+table_name: ai_code_enabled_namespaces
+classes:
+- Ai::Code::EnabledNamespace
+feature_categories:
+- global_search
+description: Namespaces where Code embeddings are enabled
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193015
+milestone: '18.1'
+gitlab_schema: gitlab_main_cell_local

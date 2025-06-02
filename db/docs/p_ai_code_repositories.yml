@@ -1,0 +1,12 @@
+---
+table_name: p_ai_code_repositories
+classes:
+- Ai::Code::Repository
+feature_categories:
+- global_search
+description: Projects where Code embeddings are enabled
+introduced_by_url: TODO
+milestone: '18.1'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  namespace_id: namespaces
