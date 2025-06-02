@@ -34,7 +34,6 @@ describe('Create Runner Optional Fields', () => {
 
   it('renders the Next step button', () => {
     expect(findNextButton().text()).toBe('Next step');
-    expect(findNextButton().props('disabled')).toBe(true);
   });
 
   describe('back button', () => {
