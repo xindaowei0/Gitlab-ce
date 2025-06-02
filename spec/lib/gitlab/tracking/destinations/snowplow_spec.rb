@@ -284,7 +284,7 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
         let(:enable_stg_events) { false }
 
         it 'returns product usage event collection hostname' do
-          expect(subject.hostname).to eq('events.gitlab.net')
+          expect(subject.hostname).to eq('events.gitlab.net:443')
         end
       end
 
@@ -292,7 +292,7 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
         let(:enable_stg_events) { true }
 
         it 'returns product usage event collection hostname' do
-          expect(subject.hostname).to eq('events-stg.gitlab.net')
+          expect(subject.hostname).to eq('events-stg.gitlab.net:443')
         end
       end
     end
