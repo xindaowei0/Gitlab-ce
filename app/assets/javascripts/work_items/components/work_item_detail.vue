@@ -139,7 +139,7 @@ export default {
       import('ee_component/work_items/components/work_item_vulnerabilities.vue'),
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
-  inject: ['groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
+  inject: ['fullPath', 'groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
   props: {
     isModal: {
       type: Boolean,
@@ -156,7 +156,7 @@ export default {
       required: false,
       default: null,
     },
-    workItemFullPath: {
+    modalWorkItemFullPath: {
       type: String,
       required: false,
       default: '',
@@ -301,6 +301,9 @@ export default {
     },
   },
   computed: {
+    workItemFullPath() {
+      return this.modalWorkItemFullPath || this.fullPath;
+    },
     workItemProjectId() {
       return this.workItem?.project?.id;
     },
