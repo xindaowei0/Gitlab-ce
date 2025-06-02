@@ -10277,6 +10277,9 @@ msgstr ""
 msgid "Billing|Your group recently changed to use the Free plan. %{over_limit_message} You can free up space for new members by removing those who no longer need access or toggling them to over-limit. To get an unlimited number of members, you can %{link_start}upgrade%{link_end} to a paid tier."
 msgstr ""
 
+msgid "Binary files cannot be edited in the Web IDE"
+msgstr ""
+
 msgid "Bitbucket Server Import"
 msgstr ""
 
@@ -62704,6 +62707,9 @@ msgstr ""
 msgid "This field is required."
 msgstr ""
 
+msgid "This file is stored in LFS and cannot be edited in the Web IDE"
+msgstr ""
+
 msgid "This file was linked in the page URL and will appear as the first one in the list"
 msgstr ""
 
@@ -63115,6 +63121,9 @@ msgid "This repository has never been checked."
 msgstr ""
 
 msgid "This repository is currently empty. A new Auto DevOps pipeline will be created after a new file has been pushed to a branch."
+msgstr ""
+
+msgid "This repository is in a read-only state"
 msgstr ""
 
 msgid "This repository was last checked %{last_check_timestamp}. The check %{strong_start}failed.%{strong_end} See the 'repocheck.log' file for error messages."
@@ -71062,6 +71071,9 @@ msgstr ""
 msgid "You cannot create projects in your personal namespace. Contact your GitLab administrator."
 msgstr ""
 
+msgid "You cannot edit files in an archived project"
+msgstr ""
+
 msgid "You cannot impersonate a blocked user"
 msgstr ""
 
@@ -71129,6 +71141,9 @@ msgid "You do not have permission to access dora metrics."
 msgstr ""
 
 msgid "You do not have permission to approve a member"
+msgstr ""
+
+msgid "You do not have permission to edit this file"
 msgstr ""
 
 msgid "You do not have permission to leave this %{namespaceType}."
@@ -71342,6 +71357,9 @@ msgid "You may close the milestone now."
 msgstr ""
 
 msgid "You must be authenticated to access this path."
+msgstr ""
+
+msgid "You must be viewing the latest commit to edit this file"
 msgstr ""
 
 msgid "You must confirm your email within %{cut_off_days} days of signing up. If you do not confirm your email in this timeframe, your account will be deleted and you will need to sign up for GitLab again."

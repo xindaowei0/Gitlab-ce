@@ -46,6 +46,12 @@ export default {
     permalink: __('Permalink'),
     permalinkTooltip: __('Go to permalink'),
     errorMessage: __('An error occurred while loading the blob controls.'),
+    archivedProjectTooltip: __('You cannot edit files in an archived project'),
+    lfsFileTooltip: __('This file is stored in LFS and cannot be edited in the Web IDE'),
+    noPermissionTooltip: __('You do not have permission to edit this file'),
+    notLatestCommitTooltip: __('You must be viewing the latest commit to edit this file'),
+    readOnlyTooltip: __('This repository is in a read-only state'),
+    binaryFileTooltip: __('Binary files cannot be edited in the Web IDE'),
   },
   buttonClassList: 'sm:gl-w-auto gl-w-full sm:gl-mt-0 gl-mt-3',
   components: {
@@ -106,7 +112,7 @@ export default {
       },
     },
   },
-  inject: ['currentRef'],
+  inject: ['currentRef', 'rootRef'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? DEFAULT_BLOB_INFO.repository.blobs.nodes[0]),
@@ -213,6 +219,44 @@ export default {
         this.isUsingLfs,
         this.blobInfo.canModifyBlobWithWebIde,
       );
+    },
+    isWebIdeDisabled() {
+      return Object.values(this.webIdeDisabledReasons).some(({ condition }) => condition());
+    },
+    webIdeDisabledTooltip() {
+      const disabledReason = Object.values(this.webIdeDisabledReasons).find(({ condition }) =>
+        condition(),
+      );
+
+      return disabledReason ? disabledReason.message : '';
+    },
+    webIdeDisabledReasons() {
+      return {
+        archived: {
+          condition: () => this.blobInfo.archived,
+          message: this.$options.i18n.webIdeDisabledArchivedProject,
+        },
+        lfs: {
+          condition: () => this.isUsingLfs,
+          message: this.$options.i18n.webIdeDisabledLfsFile,
+        },
+        noPermission: {
+          condition: () => !this.blobInfo.canModifyBlob && !this.userPermissions.pushCode,
+          message: this.$options.i18n.webIdeDisabledNoPermission,
+        },
+        notLatestCommit: {
+          condition: () => this.currentRef === this.rootRef,
+          message: this.$options.i18n.webIdeDisabledNotLatestCommit,
+        },
+        readOnly: {
+          condition: () => this.blobInfo.repository && this.blobInfo.repository.readOnly,
+          message: this.$options.i18n.webIdeDisabledReadOnly,
+        },
+        binaryFile: {
+          condition: () => this.isBinaryFileType,
+          message: this.$options.i18n.webIdeDisabledBinaryFile,
+        },
+      };
     },
   },
   watch: {
@@ -323,7 +367,7 @@ export default {
 
     <web-ide-link
       v-if="glFeatures.blobOverflowMenu && showWebIdeLink"
-      :show-edit-button="!isBinaryFileType"
+      v-gl-tooltip="webIdeDisabledTooltip"
       class="!gl-m-0"
       :edit-url="blobInfo.editBlobPath"
       :web-ide-url="blobInfo.ideEditPath"
@@ -340,7 +384,7 @@ export default {
       :user-profile-enable-gitpod-path="currentUser && currentUser.profileEnableGitpodPath"
       is-blob
       disable-fork-modal
-      :disabled="isUsingLfs"
+      :disabled="isWebIdeDisabled"
       @edit="onEdit"
     />
     <fork-suggestion-modal
