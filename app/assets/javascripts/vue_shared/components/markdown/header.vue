@@ -716,6 +716,10 @@ export default {
         @keydown="findAndReplace_handleKeyDown"
         @keyup="findAndReplace_handleKeyUp"
       />
+      <div class="gl-ml-2 gl-flex gl-items-center">
+        <gl-button category="tertiary" icon="arrow-up" size="small" />
+        <gl-button category="tertiary" icon="arrow-down" size="small" />
+      </div>
     </div>
   </div>
 </template>
