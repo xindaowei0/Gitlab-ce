@@ -31,16 +31,6 @@ export default {
     successMessage: s__('Organization|Organization was successfully updated.'),
   },
   fieldsToRender: [FORM_FIELD_NAME, FORM_FIELD_ID, FORM_FIELD_DESCRIPTION, FORM_FIELD_AVATAR],
-  props: {
-    id: {
-      type: String,
-      required: true,
-    },
-    expanded: {
-      type: Boolean,
-      required: true,
-    },
-  },
   data() {
     return {
       loading: false,
@@ -111,10 +101,9 @@ export default {
 
 <template>
   <settings-block
-    :id="id"
-    :expanded="expanded"
+    id="organization-settings"
     :title="$options.i18n.settingsBlock.title"
-    @toggle-expand="$emit('toggle-expand', $event)"
+    default-expanded
   >
     <template #description>{{ $options.i18n.settingsBlock.description }}</template>
     <template #default>

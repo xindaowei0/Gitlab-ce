@@ -6624,9 +6624,6 @@ msgstr ""
 msgid "Allow top-level group owners to create Service accounts."
 msgstr ""
 
-msgid "Allow unauthenticated users to use search"
-msgstr ""
-
 msgid "Allow use of licensed EE features"
 msgstr ""
 
@@ -7883,6 +7880,9 @@ msgid "AppleAppStore|Upload a new Apple App Store Connect Private Key (replace %
 msgstr ""
 
 msgid "AppleAppStore|Use GitLab to build and release an app in the Apple App Store."
+msgstr ""
+
+msgid "Application"
 msgstr ""
 
 msgid "Application ID"
@@ -9417,9 +9417,6 @@ msgid "Avatar will be removed. Are you sure?"
 msgstr ""
 
 msgid "Average per day: %{average}"
-msgstr ""
-
-msgid "Avg"
 msgstr ""
 
 msgid "Awaiting user signup"
@@ -16092,6 +16089,9 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Configure pipeline settings to restrict public access to CI/CD pipelines."
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|Configure project settings to allow only maintainers to create CI/CD variables."
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Configure push permissions"
 msgstr ""
 
@@ -16102,9 +16102,6 @@ msgid "ComplianceStandardsAdherence|Configure push rules to reject unsigned comm
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Configure push rules to require that all commits are signed."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Configure settings to ensures that only users with the maintainer role or higher can pass user-defined variables when triggering pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Configure settings to prevent editing of merge request approval rules."
@@ -16584,6 +16581,9 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Restricts access to build artifacts and pipeline outputs."
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|Restricts creation of project variables to maintainers only."
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Restricts who can push to or merge into protected branches."
 msgstr ""
 
@@ -16723,9 +16723,6 @@ msgid "ComplianceStandardsAdherence|Upgrade to Ultimate license"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Upgrade your GitLab license to Ultimate to access all security and compliance features."
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|User-defined CI/CD variables restricted to maintainers."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|View details"
@@ -18960,6 +18957,9 @@ msgstr ""
 msgid "Created %{timestamp}"
 msgstr ""
 
+msgid "Created At"
+msgstr ""
+
 msgid "Created Date"
 msgstr ""
 
@@ -19874,7 +19874,7 @@ msgstr ""
 msgid "DastProfiles|A URL that is compared to the URL in the browser to determine if authentication has succeeded after the login form is submitted."
 msgstr ""
 
-msgid "DastProfiles|A comma-separated list of actions to take after login but before login verification. Supports `click` and `select` actions. See [Taking additional actions after submitting the login form](authentication.md#taking-additional-actions-after-submitting-the-login-form)."
+msgid "DastProfiles|A comma-separated list of actions to be run after login but before login verification. Currently supports `click` actions."
 msgstr ""
 
 msgid "DastProfiles|A comma-separated list of selectors representing elements to click on prior to entering the DAST_AUTH_USERNAME and DAST_AUTH_PASSWORD into the login form."
@@ -20756,9 +20756,6 @@ msgid "Date range must be shorter than %{max_range} days."
 msgstr ""
 
 msgid "Date range too large"
-msgstr ""
-
-msgid "Date updated"
 msgstr ""
 
 msgid "DateRange|%{start_date}–%{end_date}"
@@ -27377,6 +27374,9 @@ msgid_plural "Geo|%d shards selected"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Geo|%{action} %{replicableType}"
+msgstr ""
+
 msgid "Geo|%{boldStart}Not applicable%{boldEnd}: Geo does not verify this component yet. See the %{linkStart}data types we plan to support%{linkEnd}."
 msgstr ""
 
@@ -27812,16 +27812,10 @@ msgstr ""
 msgid "Geo|Resync all"
 msgstr ""
 
-msgid "Geo|Resync all %{type}"
-msgstr ""
-
 msgid "Geo|Reverify"
 msgstr ""
 
 msgid "Geo|Reverify all"
-msgstr ""
-
-msgid "Geo|Reverify all %{type}"
 msgstr ""
 
 msgid "Geo|Review replication status, and resynchronize and reverify items with the primary site."
@@ -27956,10 +27950,7 @@ msgstr ""
 msgid "Geo|This GitLab instance is subscribed to the %{insufficient_license} tier. Geo is only available for users who have at least a Premium subscription."
 msgstr ""
 
-msgid "Geo|This will resync all %{type}. It may take some time to complete. Are you sure you want to continue?"
-msgstr ""
-
-msgid "Geo|This will reverify all %{type}. It may take some time to complete. Are you sure you want to continue?"
+msgid "Geo|This will %{action} %{replicableType}. It may take some time to complete. Are you sure you want to continue?"
 msgstr ""
 
 msgid "Geo|Time in seconds"
@@ -29042,6 +29033,12 @@ msgstr ""
 msgid "GlobalSearch|Search labels"
 msgstr ""
 
+msgid "GlobalSearch|Search or go to… %{kbdStart}/%{kbdEnd}"
+msgstr ""
+
+msgid "GlobalSearch|Search or go to… (or use the / keyboard shortcut)"
+msgstr ""
+
 msgid "GlobalSearch|Search results are loading"
 msgstr ""
 
@@ -29195,9 +29192,6 @@ msgid "Go to commits"
 msgstr ""
 
 msgid "Go to definition"
-msgstr ""
-
-msgid "Go to docs"
 msgstr ""
 
 msgid "Go to environments"
@@ -35873,9 +35867,6 @@ msgstr ""
 msgid "Last repository check (%{last_check_timestamp}) failed. See the 'repocheck.log' file for error messages."
 msgstr ""
 
-msgid "Last scan"
-msgstr ""
-
 msgid "Last seen"
 msgstr ""
 
@@ -36642,22 +36633,13 @@ msgstr ""
 msgid "Loading %{name}"
 msgstr ""
 
-msgid "Loading file actions"
-msgstr ""
-
 msgid "Loading files, directories, and submodules in the path %{path} for commit reference %{ref}"
 msgstr ""
 
 msgid "Loading full blame…"
 msgstr ""
 
-msgid "Loading items"
-msgstr ""
-
 msgid "Loading more"
-msgstr ""
-
-msgid "Loading more items"
 msgstr ""
 
 msgid "Loading pipeline status"
@@ -37198,9 +37180,6 @@ msgid "MattermostService|Suggestions:"
 msgstr ""
 
 msgid "MattermostService|Use this service to perform common tasks in your project by entering slash commands in Mattermost."
-msgstr ""
-
-msgid "Max"
 msgstr ""
 
 msgid "Max 100,000 events"
@@ -38942,9 +38921,6 @@ msgstr ""
 msgid "Milestone|Milestone actions"
 msgstr ""
 
-msgid "Min"
-msgstr ""
-
 msgid "Min Value"
 msgstr ""
 
@@ -40386,6 +40362,9 @@ msgstr ""
 msgid "New %{type} in %{project}"
 msgstr ""
 
+msgid "New Application"
+msgstr ""
+
 msgid "New File"
 msgstr ""
 
@@ -40411,6 +40390,9 @@ msgid "New Protected Branch"
 msgstr ""
 
 msgid "New Security findings"
+msgstr ""
+
+msgid "New application"
 msgstr ""
 
 msgid "New branch"
@@ -41391,15 +41373,6 @@ msgstr ""
 msgid "NotificationEvent|New release"
 msgstr ""
 
-msgid "NotificationEvent|Pipeline by Service Account fails"
-msgstr ""
-
-msgid "NotificationEvent|Pipeline by Service Account is fixed"
-msgstr ""
-
-msgid "NotificationEvent|Pipeline by Service Account is successful"
-msgstr ""
-
 msgid "NotificationEvent|Pipeline fails"
 msgstr ""
 
@@ -42190,9 +42163,6 @@ msgid "Observability|Last 5 minutes"
 msgstr ""
 
 msgid "Observability|Last 7 days"
-msgstr ""
-
-msgid "Observability|Observability Dashboard"
 msgstr ""
 
 msgid "Observability|Related issues"
@@ -44613,6 +44583,9 @@ msgstr ""
 msgid "Personal access token is required."
 msgstr ""
 
+msgid "Personal homepage (WIP)"
+msgstr ""
+
 msgid "Personal namespaces"
 msgstr ""
 
@@ -44701,9 +44674,6 @@ msgid "Pipeline durations for the last 30 commits"
 msgstr ""
 
 msgid "Pipeline editor"
-msgstr ""
-
-msgid "Pipeline job"
 msgstr ""
 
 msgid "Pipeline must succeed."
@@ -54400,9 +54370,6 @@ msgstr ""
 msgid "SearchToken|Reviewer"
 msgstr ""
 
-msgid "Searching"
-msgstr ""
-
 msgid "Searching by both author and message is currently not supported."
 msgstr ""
 
@@ -60024,6 +59991,12 @@ msgid "SubscriptionGroupsNew|Your group will be created at:"
 msgstr ""
 
 msgid "SubscriptionGroupsNew|Your group will only be displayed in the list above if:"
+msgstr ""
+
+msgid "SubscriptionMangement|If you'd like to add more seats, upgrade your plan, or purchase additional products, contact your GitLab sales representative."
+msgstr ""
+
+msgid "SubscriptionMangement|This is a custom subscription managed by the GitLab Sales team"
 msgstr ""
 
 msgid "SubscriptionMangement|To make changes to a read-only subscription or purchase additional products, contact your GitLab Partner."
@@ -66386,12 +66359,6 @@ msgstr ""
 msgid "UserMapping|Drop your file here or %{linkStart}click to upload%{linkEnd}."
 msgstr ""
 
-msgid "UserMapping|For more information, contact %{reassigned_by_name} or another administrator."
-msgstr ""
-
-msgid "UserMapping|For more information, contact %{reassigned_by_name} or another group owner."
-msgstr ""
-
 msgid "UserMapping|For more information, see %{link_start}accept contribution reassignment%{link_end}. %{strong_open}If you do not recognize this request, %{report_link_start}report abuse%{report_link_end}.%{strong_close}"
 msgstr ""
 
@@ -66506,9 +66473,6 @@ msgstr ""
 msgid "UserMapping|Reassigned by: %{reassigned_by_name} (%{reassigned_by_username})"
 msgstr ""
 
-msgid "UserMapping|Reassigned from: %{source_name} (%{source_username})"
-msgstr ""
-
 msgid "UserMapping|Reassigned to"
 msgstr ""
 
@@ -66555,9 +66519,6 @@ msgid "UserMapping|Reassignment waiting on user approval."
 msgstr ""
 
 msgid "UserMapping|Reassignments cannot be undone, so check all data carefully before you continue."
-msgstr ""
-
-msgid "UserMapping|Reassignments in %{group} completed"
 msgstr ""
 
 msgid "UserMapping|Reassignments in %{group} rejected"
@@ -66654,9 +66615,6 @@ msgid "UserMapping|You might have already accepted or rejected the reassignment,
 msgstr ""
 
 msgid "UserMapping|You must upload a CSV file with a .csv file extension."
-msgstr ""
-
-msgid "UserMapping|You've been reassigned contributions and memberships in %{destination_group} on %{source_hostname}."
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -67494,9 +67452,6 @@ msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%{size} KB"
-msgstr ""
-
 msgid "VirtualRegistry|%{size} storage used"
 msgstr ""
 
@@ -67533,9 +67488,6 @@ msgstr ""
 msgid "VirtualRegistry|Delete Maven upstream"
 msgstr ""
 
-msgid "VirtualRegistry|Delete Maven upstream cache entry?"
-msgstr ""
-
 msgid "VirtualRegistry|Delete registry"
 msgstr ""
 
@@ -67552,12 +67504,6 @@ msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Enter password"
-msgstr ""
-
-msgid "VirtualRegistry|Failed to delete cache entry."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
@@ -67642,9 +67588,6 @@ msgid "VirtualRegistry|Username (optional)"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registry"
-msgstr ""
-
-msgid "VirtualRegistry|last checked %{date}"
 msgstr ""
 
 msgid "Visibility"
@@ -68449,6 +68392,9 @@ msgid "We're experiencing difficulties and this tab content is currently unavail
 msgstr ""
 
 msgid "We're sorry, your GitLab Duo Enterprise trial could not be created because our system did not respond successfully."
+msgstr ""
+
+msgid "We're sorry, your GitLab Duo Pro trial could not be created because our system did not respond successfully."
 msgstr ""
 
 msgid "We're sorry, your trial could not be created because our system did not respond successfully."
@@ -71631,6 +71577,9 @@ msgstr ""
 msgid "Your applications"
 msgstr ""
 
+msgid "Your authorized applications"
+msgstr ""
+
 msgid "Your browser doesn't support WebAuthn. Please use a supported browser, e.g. Chrome (67+) or Firefox (60+)."
 msgstr ""
 
@@ -73315,7 +73264,7 @@ msgstr ""
 msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} denied licenses must be removed."
 msgstr ""
 
-msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} to see new changes and rerun this merge check, refresh this page."
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} new changes were just added."
 msgstr ""
 
 msgid "mrWidget|%{boldStart}Merge unavailable:%{boldEnd} merge requests are read-only in a secondary Geo node."
