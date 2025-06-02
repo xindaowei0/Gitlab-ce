@@ -2,6 +2,12 @@
 import GridstackWrapper from './gridstack_wrapper.vue';
 import { dashboardConfigValidator } from './utils';
 
+/**
+ * The `DashboardLayout` component provides an easy way to render dashboards using a configuration, aligning with our [Pajamas guidelines](https://design.gitlab.com/patterns/dashboards).
+ *
+ * Please refer to the [documentation](https://docs.gitlab.com/development/fe_guide/dashboard_layout_framework.md) for more information.
+ *
+ */
 export default {
   name: 'DashboardLayout',
   components: {
@@ -11,7 +17,6 @@ export default {
     /**
      * The dashboard configuration object.
      *
-     * @typedef {Object} Dashboard
      * @property {string} title - The dashboard title to render. Expected if no #title slot is provided.
      * @property {string} description - Optional: The dashboard description to render.
      * @property {Array<Object>} panels - Optional: The dashboard panels. The entire object is passed to the #panel slot.
