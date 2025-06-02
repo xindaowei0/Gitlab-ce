@@ -41,8 +41,7 @@ RSpec.describe GitlabSchema.types['CurrentUser'], feature_category: :user_profil
         subscribed
         types
         updatedAfter
-        updatedBefore
-        parentIds]
+        updatedBefore]
 
       is_expected.to have_graphql_arguments(expected_fields)
       is_expected.to have_graphql_type(Types::WorkItemType.connection_type)

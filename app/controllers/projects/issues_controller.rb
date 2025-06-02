@@ -17,9 +17,6 @@ class Projects::IssuesController < Projects::ApplicationController
   prepend_before_action :store_uri, only: [:new, :show, :designs]
 
   before_action :disable_query_limiting, only: [:create_merge_request, :move, :bulk_update]
-  before_action :disable_show_query_limit!, only: :show
-  before_action :disable_create_query_limit!, only: :create
-
   before_action :check_issues_available!
   before_action :issue, unless: ->(c) { ISSUES_EXCEPT_ACTIONS.include?(c.action_name.to_sym) }
   before_action :require_incident_for_incident_routes, only: :show
@@ -408,16 +405,6 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   private
-
-  def disable_show_query_limit!
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 120)
-  end
-
-  def disable_create_query_limit!
-    # TODO: Investigate threshold after epic-work item sync
-    # issue: https://gitlab.com/gitlab-org/gitlab/-/issues/438295
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/546668', new_threshold: 150)
-  end
 
   def show_work_item?
     # Service Desk issues and incidents should not use the work item view

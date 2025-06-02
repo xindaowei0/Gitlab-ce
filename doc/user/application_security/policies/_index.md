@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Policies
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Policies
-description: Security policies, enforcement, compliance, approvals, and scans.
 ---
 
 {{< details >}}
@@ -24,11 +23,11 @@ Security teams can ensure:
 - Vulnerabilities that are no longer detected are resolved automatically, reducing the workload of
   triaging vulnerabilities.
 
-Compliance teams can enforce:
+Compliance teams can:
 
-- Multiple approvers on all merge requests
-- Projects settings based on organizational requirements, such as enabling or
-  locking merge request settings or repository settings.
+- Centrally enforce multiple approvers on all merge requests
+- Enforce various settings on projects in scope of organizational requirements, such as enabling or
+  locking merge request and repository settings.
 
 The following policy types are available:
 
@@ -89,9 +88,9 @@ When designing your policies, your goals should be to:
 
 To enforce policies to meet your requirements, consider the following factors:
 
-- **Inheritance**: By default, a policy is enforced on the organizational units it's linked to, and
+- **Inheritance:** By default, a policy is enforced on the organizational units it's linked to, and
   all their descendent subgroups and their projects.
-- **Scope**: To customize policy enforcement, you can define a policy's scope to match your needs.
+- **Scope:** To customize policy enforcement, you can define a policy's scope to match your needs.
 
 #### Inheritance
 

@@ -108,7 +108,6 @@ except those captured by `runit`.
 | [LogRotate logs](#logrotate-logs)               | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Mailroom](#mail_room_jsonlog-default)          | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 | [NGINX](#nginx-logs)                            | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
-| [Patroni logs](#patroni-logs)                   | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [PgBouncer logs](#pgbouncer-logs)               | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [PostgreSQL logs](#postgresql-logs)             | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Praefect logs](#praefect-logs)                 | {{< icon name="dotted-circle" >}} Yes | {{< icon name="check-circle" >}} Yes  |
@@ -116,7 +115,6 @@ except those captured by `runit`.
 | [Puma](#puma-logs)                              | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 | [Redis logs](#redis-logs)                       | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Registry logs](#registry-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
-| [Sentinel logs](#sentinel-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Workhorse logs](#workhorse-logs)               | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 
 ## `production_json.log`
@@ -619,7 +617,7 @@ processing them, such as before being enqueued.
 
 This log file follows the same structure as
 [`sidekiq.log`](#sidekiqlog), so it is structured as JSON if
-you've configured this for Sidekiq as mentioned previously.
+you've configured this for Sidekiq as mentioned above.
 
 ## `gitlab-shell.log`
 
@@ -863,8 +861,7 @@ This file is located at:
 - `/home/git/gitlab/log/mail_room_json.log` on self-compiled installations.
 
 This structured log file records internal activity in the `mail_room` gem.
-Its name and path are configurable, so the name and path may not match this one
-documented previously.
+Its name and path are configurable, so the name and path may not match the above.
 
 ## `web_hooks.log`
 
@@ -1287,10 +1284,6 @@ For Linux package installations, Mattermost logs are in these locations:
 
 For Linux package installations, Workhorse logs are in `/var/log/gitlab/gitlab-workhorse/current`.
 
-## Patroni logs
-
-For Linux package installations, Patroni logs are in `/var/log/gitlab/patroni/current`.
-
 ## PgBouncer logs
 
 For Linux package installations, PgBouncer logs are in `/var/log/gitlab/pgbouncer/current`.
@@ -1299,8 +1292,6 @@ For Linux package installations, PgBouncer logs are in `/var/log/gitlab/pgbounce
 
 For Linux package installations, PostgreSQL logs are in `/var/log/gitlab/postgresql/current`.
 
-If Patroni is being used, the PostgreSQL logs are stored in the [Patroni logs](#patroni-logs) instead.
-
 ## Prometheus logs
 
 For Linux package installations, Prometheus logs are in `/var/log/gitlab/prometheus/current`.
@@ -1308,10 +1299,6 @@ For Linux package installations, Prometheus logs are in `/var/log/gitlab/prometh
 ## Redis logs
 
 For Linux package installations, Redis logs are in `/var/log/gitlab/redis/current`.
-
-## Sentinel logs
-
-For Linux package installations, Sentinel logs are in `/var/log/gitlab/sentinel/current`.
 
 ## Alertmanager logs
 
@@ -1400,10 +1387,12 @@ sudo gitlab-ctl tail | tee /tmp/<case-ID-and-keywords>.log
 
 Conclude the log gathering with <kbd>Control</kbd> + <kbd>C</kbd>.
 
-### Gathering SOS logs
+### GitLabSOS
 
 If performance degradations or cascading errors occur that can't readily be attributed to one
-of the previously listed GitLab components, [use our SOS scripts](../troubleshooting/diagnostics_tools.md#sos-scripts).
+of the previously listed GitLab components, [GitLabSOS](https://gitlab.com/gitlab-com/support/toolbox/gitlabsos/)
+can provide a broader perspective of the GitLab instance. For more details and instructions
+to run it, read [the GitLabSOS documentation](https://gitlab.com/gitlab-com/support/toolbox/gitlabsos/#gitlabsos).
 
 ### Fast-stats
 

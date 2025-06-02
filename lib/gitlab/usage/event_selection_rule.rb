@@ -51,11 +51,7 @@ module Gitlab
       end
 
       def sum?
-        operator == 'sum(value)'
-      end
-
-      def unique_total?
-        unique_identifier_name && operator == 'total'
+        operator.present?
       end
 
       def matches?(additional_properties)
@@ -118,7 +114,7 @@ module Gitlab
       def path_part_of_redis_key
         path = name
 
-        if operator.present?
+        if sum?
           # operator should be serialized and used in the path here
           path = "#{path}-operator:#{operator}"
         end

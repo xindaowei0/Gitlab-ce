@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlTooltipDirective, GlLoadingIcon } from '@gitlab/ui';
+import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { computed } from 'vue';
 import { __ } from '~/locale';
 import { logError } from '~/lib/logger';
@@ -23,6 +23,7 @@ import {
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK, BLAME_BUTTON_CLICK } from '~/tracking/constants';
+import { updateElementsVisibility } from '~/repository/utils/dom';
 import {
   showSingleFileEditorForkSuggestion,
   showWebIdeForkSuggestion,
@@ -51,7 +52,6 @@ export default {
   components: {
     OpenMrBadge,
     GlButton,
-    GlLoadingIcon,
     BlobOverflowMenu,
     ForkSuggestionModal,
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
@@ -148,6 +148,9 @@ export default {
     filePath() {
       return this.$route.params.path;
     },
+    showBlobControls() {
+      return this.filePath && this.$route.name === 'blobPathDecoded';
+    },
     blobInfo() {
       return this.project?.repository?.blobs?.nodes[0] || {};
     },
@@ -216,6 +219,9 @@ export default {
     },
   },
   watch: {
+    showBlobControls(shouldShow) {
+      updateElementsVisibility('.tree-controls', !shouldShow);
+    },
     blobInfo() {
       initSourcegraph();
       this.$nextTick(() => {
@@ -275,6 +281,7 @@ export default {
 </script>
 <template>
   <div
+    v-if="showBlobControls"
     class="gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-self-end"
     data-testid="blob-controls"
   >
@@ -350,15 +357,6 @@ export default {
       @hide="isForkSuggestionModalVisible = false"
     />
 
-    <gl-loading-icon
-      v-if="isLoadingRepositoryBlob"
-      :label="__('Loading file actions')"
-      class="gl-p-3"
-      size="sm"
-      color="dark"
-      variant="spinner"
-      :inline="false"
-    />
     <blob-overflow-menu
       v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
       :project-path="projectPath"

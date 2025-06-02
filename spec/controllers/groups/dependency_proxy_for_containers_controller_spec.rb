@@ -243,7 +243,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
     end
   end
 
-  shared_examples 'Allowed endpoints' do
+  shared_examples 'Allowed Endpoints' do |empty: false|
     let(:allowed_endpoints) do
       ['http://127.0.0.1:9000']
     end
@@ -258,6 +258,24 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
       _, send_data = workhorse_send_data
 
       expect(send_data['AllowedEndpoints']).to eq(allowed_endpoints)
+    end
+
+    context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+      before do
+        stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+      end
+
+      it 'does not include or sets to an empty array AllowedEndpoints in the Workhorse send-dependency instructions' do
+        subject
+
+        _, send_data = workhorse_send_data
+
+        if empty
+          expect(send_data['AllowedEndpoints']).to eq([])
+        else
+          expect(send_data).not_to include('AllowedEndpoints')
+        end
+      end
     end
   end
 
@@ -276,6 +294,20 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
         expect(send_data['AllowLocalhost']).to be(false)
       else
         expect(send_data).not_to include('AllowLocalhost')
+      end
+    end
+
+    context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+      before do
+        stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+      end
+
+      it 'sets AllowLocalhost to true' do
+        subject
+
+        _, send_data = workhorse_send_data
+
+        expect(send_data['AllowLocalhost']).to be(true)
       end
     end
   end
@@ -384,12 +416,20 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             expect(allowed_endpoints).to eq([])
           end
 
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter', disabled: true
+          end
+
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost', disabled: true
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+            it_behaves_like 'Allowed Endpoints', empty: true
           end
         end
 
@@ -420,12 +460,20 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             )
           end
 
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter'
+          end
+
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost'
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+            it_behaves_like 'Allowed Endpoints'
           end
         end
       end
@@ -513,12 +561,20 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             expect(allowed_endpoints).to eq([])
           end
 
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter', disabled: true
+          end
+
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost', disabled: true
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+            it_behaves_like 'Allowed Endpoints', empty: true
           end
         end
 
@@ -541,12 +597,20 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
             )
           end
 
+          context 'when dependency_proxy_for_containers_ssrf_protection is disabled' do
+            before do
+              stub_feature_flags(dependency_proxy_for_containers_ssrf_protection: false)
+            end
+
+            it_behaves_like 'SSRFFilter'
+          end
+
           context 'when local requests are not allowed' do
             it_behaves_like 'AllowLocalhost'
           end
 
           context 'with allowed endpoints' do
-            it_behaves_like 'Allowed endpoints'
+            it_behaves_like 'Allowed Endpoints'
           end
         end
       end

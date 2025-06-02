@@ -38,19 +38,18 @@ For a click-through demo, see [Compliance frameworks](https://gitlab.navattic.co
 
 ## Create, edit, or delete a compliance framework
 
-You can create, edit, or delete a compliance framework by using either a compliance frameworks report or a compliance projects report.
-
-For more information on using a compliance frameworks report, see:
+You can create, edit, or delete a compliance framework from a compliance framework report. For more information, see:
 
 - [Create a new compliance framework](compliance_center/compliance_frameworks_report.md#create-a-new-compliance-framework).
 - [Edit a compliance framework](compliance_center/compliance_frameworks_report.md#edit-a-compliance-framework).
 - [Delete a compliance framework](compliance_center/compliance_frameworks_report.md#delete-a-compliance-framework).
 
-For more information on using a compliance projects report, see:
+You can create, edit, or delete a compliance framework from a compliance projects report. For more information, see:
 
 - [Create a new compliance framework](compliance_center/compliance_projects_report.md#create-a-new-compliance-framework).
 - [Edit a compliance framework](compliance_center/compliance_projects_report.md#edit-a-compliance-framework).
 - [Delete a compliance framework](compliance_center/compliance_projects_report.md#delete-a-compliance-framework).
+
 Subgroups and projects have access to all compliance frameworks created on their top-level group. However, compliance frameworks cannot be created, edited,
 or deleted by using subgroups or projects. Project owners can choose a framework to apply to their projects.
 
@@ -182,13 +181,15 @@ If the import is successful, the new compliance framework appears in the list. A
 
 {{< /history >}}
 
-In GitLab Ultimate, you can define specific **requirements** for a compliance framework. Requirements are made up of one
-or more **controls**, which are checks against the configuration or behavior of projects that are assigned the framework. There is maximum of 5 controls per requirement.
+In GitLab Ultimate, you can define specific **requirements** for a compliance framework. Requirements are made up of one or more **controls**, which are checks against the configuration or behavior of projects that are assigned the framework. There is maximum of 5 controls per requirement.
 
-Each control includes logic that GitLab uses during scheduled or triggered scans to evaluate a project's adherence. For
-more details on how adherence is tracked, see [Compliance status report](compliance_center/compliance_status_report.md).
+### Controls
 
-You can use GitLab compliance controls or external controls for framework requirements.
+Each control includes logic that GitLab uses during scheduled or triggered scans to evaluate a project's adherence. For more details on how adherence is tracked, see [Compliance status report](compliance_center/compliance_status_report.md).
+
+#### GitLab controls
+
+The following controls are available to use in framework requirements:
 
 ### GitLab compliance controls
 
@@ -235,6 +236,7 @@ behavior of projects that are assigned to a compliance framework.
 | Project not marked for deletion                          | `project_marked_for_deletion`                              | Checks whether the [project is marked for deletion](../project/settings/_index.md). `false` is compliant. |
 | Project pipelines not public                             | `project_pipelines_not_public`                             | Ensures that [project pipelines are not publicly visible](../../ci/pipelines/settings.md). |
 | Project repository exists                                | `project_repo_exists`                                      | Ensures that a [Git repository](../../topics/git/_index.md) exists for the project. |
+| Project user defined variables restricted to maintainers | `project_user_defined_variables_restricted_to_maintainers` | Ensures that only maintainers can create [project variables](../../ci/variables/_index.md). |
 | Project visibility not public                            | `project_visibility_not_public`                            | Ensures that projects are not set to [public visibility](../public_access.md). |
 | Protected branches exist                                 | `protected_branches_set`                                   | Ensures that project contains [protected branches](../project/repository/branches/protected.md). |
 | Push protection enabled                                  | `push_protection_enabled`                                  | Ensures that [push protection](../project/repository/push_rules.md) is enabled for sensitive files. |
@@ -257,10 +259,9 @@ behavior of projects that are assigned to a compliance framework.
 | Status page configured                                   | `status_page_configured`                                   | Ensures that a [status page](../../operations/incident_management/status_page.md) is configured for the project. |
 | Strict Permission for Repository                         | `strict_permissions_for_repo`                              | Ensures that [strict permissions](../permissions.md) are set for repository access. |
 | Terraform enabled                                        | `terraform_enabled`                                        | Ensures that the [Terraform integration](../../administration/terraform_state.md) is enabled for the project. |
-| User-defined CI/CD variables restricted to maintainers   | `project_user_defined_variables_restricted_to_maintainers` | Ensures that only users with the maintainer role or higher can pass [user-defined variables when triggering pipelines](../../ci/variables/_index.md). |
 | Vulnerabilities SLO days over threshold                  | `vulnerabilities_slo_days_over_threshold`                  | Ensures that [vulnerabilities are addressed](../application_security/vulnerabilities/_index.md) inside SLO thresholds (180 days). |
 
-### External controls
+#### External controls
 
 External controls are API calls to external systems that request the status of an external control or requirement.
 

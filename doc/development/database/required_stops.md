@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Database required stops
 ---
 
@@ -20,11 +20,7 @@ background migration may cause these issues with particularly large customers, w
 introduce stops when the impact is widespread.
 
 - **Cause:** When an upgrade takes more than an hour, omnibus times out.
-- **Mitigation:** Schedule finalization for the first minor version after the next required stop. By waiting for the
-  next required stop, we ensure the customers jumping between required stops will have an opportunity to run the
-  migrations in the background ensuring their services remain operational. Otherwise, finalizing migrations in the
-  required stop would force synchronous execution during upgrade from previous required stop, causing downtime if the
-  migration runtime exceed the maintenance window.
+- **Mitigation:** Schedule finalization for the first minor version after the next required stop.
 
 ### Improperly finalized background migrations
 
@@ -52,7 +48,7 @@ If a migration timestamp is very old (> 3 weeks, or after a before the last stop
 these scenarios may cause issues:
 
 - If the migration depends on another migration with a newer timestamp but introduced in a
-  previous release after a required stop, then the new migration may run sequentially sooner
+  previous release _after_ a required stop, then the new migration may run sequentially sooner
   than the prerequisite migration, and thus fail.
 - If the migration timestamp ID is before the last, it may be inadvertently squashed when the
   team squashes other migrations from the required stop.

@@ -1,15 +1,10 @@
 <script>
-import { GlLink, GlTab, GlBadge, GlLoadingIcon } from '@gitlab/ui';
-import { captureException } from '~/ci/runner/sentry_utils';
-import { fetchPolicies } from '~/lib/graphql';
-
-import { I18N_FETCH_ERROR } from '~/ci/runner/constants';
-import projectRunnersQuery from '~/ci/runner/graphql/list/project_runners.query.graphql';
+import { GlLink, GlTab, GlBadge } from '@gitlab/ui';
 import RunnerList from '~/ci/runner/components/runner_list.vue';
 import RunnerName from '~/ci/runner/components/runner_name.vue';
-import RunnerActionsCell from '~/ci/runner/components/cells/runner_actions_cell.vue';
 import RunnerPagination from '~/ci/runner/components/runner_pagination.vue';
-
+import { fetchPolicies } from '~/lib/graphql';
+import projectRunnersQuery from '~/ci/runner/graphql/list/project_runners.query.graphql';
 import { getPaginationVariables } from '../../utils';
 
 export default {
@@ -18,10 +13,8 @@ export default {
     GlLink,
     GlTab,
     GlBadge,
-    GlLoadingIcon,
     RunnerList,
     RunnerName,
-    RunnerActionsCell,
     RunnerPagination,
   },
   props: {
@@ -60,7 +53,7 @@ export default {
       },
       update(data) {
         const { edges = [], pageInfo = {}, count } = data?.project?.runners || {};
-        const items = edges.map(({ node, webUrl, editUrl }) => ({ ...node, webUrl, editUrl }));
+        const items = edges.map(({ node, webUrl }) => ({ ...node, webUrl }));
 
         return {
           count,
@@ -69,9 +62,7 @@ export default {
         };
       },
       error(error) {
-        captureException({ error, component: this.$options.name });
-
-        this.$emit('error', { error, message: I18N_FETCH_ERROR });
+        this.$emit('error', error);
       },
     },
   },
@@ -87,18 +78,12 @@ export default {
       return Boolean(this.loading);
     },
     isEmpty() {
-      return !this.runners.items?.length && !this.isLoading;
+      return !this.runners.items?.length && !this.loading;
     },
   },
   methods: {
     onPaginationInput(value) {
       this.pagination = value;
-    },
-
-    // Component API
-    // eslint-disable-next-line vue/no-unused-properties
-    refresh() {
-      this.$apollo.queries.runners.refresh();
     },
   },
 };
@@ -108,8 +93,7 @@ export default {
     <template #title>
       <div class="gl-flex gl-gap-2">
         {{ title }}
-        <gl-loading-icon v-if="isLoading" size="sm" />
-        <gl-badge v-else-if="runners.count !== null">{{ runners.count }}</gl-badge>
+        <gl-badge v-if="runners.count !== null">{{ runners.count }}</gl-badge>
       </div>
     </template>
 
@@ -118,15 +102,9 @@ export default {
     </p>
     <runner-list v-else :runners="runners.items" :loading="isLoading">
       <template #runner-name="{ runner }">
-        <gl-link v-if="runner.webUrl" data-testid="runner-link" :href="runner.webUrl">
+        <gl-link data-testid="runner-link" :href="runner.webUrl">
           <runner-name :runner="runner" />
         </gl-link>
-        <runner-name v-else :runner="runner" />
-      </template>
-      <template #runner-actions-cell="{ runner }">
-        <runner-actions-cell :runner="runner" size="small" :edit-url="runner.editUrl">
-          <slot name="other-runner-actions" :runner="runner"></slot>
-        </runner-actions-cell>
       </template>
     </runner-list>
 

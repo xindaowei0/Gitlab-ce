@@ -468,7 +468,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
 
       it 'does not create a new package' do
         expect { subject }
-          .not_to change { ::Packages::Composer::Package.for_projects(project).count }
+          .to change { ::Packages::Composer::Package.for_projects(project).count }.by(0)
 
         expect(response).to have_gitlab_http_status(:created)
       end
