@@ -1212,6 +1212,49 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         end
       end
     end
+
+    describe 'when updating #marked_for_deletion_at' do
+      let_it_be_with_reload(:project) { create(:project, :aimed_for_deletion) }
+      let_it_be(:params) { { marked_for_deletion_at: nil } }
+
+      subject(:service_action) { update_project(project, admin, **params) }
+
+      it 'destroys deletion schedule' do
+        service_action
+
+        expect(project.project_namespace.reload.deletion_schedule).to be_nil
+      end
+
+      context 'when deletion schedule destroy failed' do
+        before do
+          allow(project.project_namespace.deletion_schedule)
+            .to receive(:destroy!).and_raise(ActiveRecord::RecordNotDestroyed, 'destroy failed')
+        end
+
+        it 'returns error message', :aggregate_failures do
+          result = service_action
+
+          expect(result[:status]).to eq(:error)
+          expect(result[:message]).to eq('Project could not be updated!')
+        end
+
+        it 'does not destroy deletion schedule' do
+          service_action
+
+          expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
+        end
+
+        context 'when updating other columns' do
+          let_it_be(:params) { { marked_for_deletion_at: nil, description: 'new' } }
+
+          it 'does not cause partial updates' do
+            service_action
+
+            expect(project.reload.description).not_to eq('new')
+          end
+        end
+      end
+    end
   end
 
   describe '#run_auto_devops_pipeline?' do

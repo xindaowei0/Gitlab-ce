@@ -34,19 +34,22 @@ module Projects
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
 
-      if project.update(params.except(*non_assignable_project_params))
-        after_update
-
-        if Feature.enabled?(:destroy_fork_network_on_archive, project) &&
-            project.previous_changes[:archived] == [false, true]
-
-          UnlinkForkService.new(project, current_user).execute
-        end
-
-        success
-      else
-        update_failed!
+      project.transaction do
+        project.project_namespace.deletion_schedule&.destroy! if restore?
+        project.update!(params.except(*non_assignable_project_params))
       end
+
+      after_update
+
+      if Feature.enabled?(:destroy_fork_network_on_archive, project) &&
+          project.previous_changes[:archived] == [false, true]
+
+        UnlinkForkService.new(project, current_user).execute
+      end
+
+      success
+    rescue ActiveRecord::ActiveRecordError
+      update_failed!
     rescue ApiError => e
       error(e.message, status: :api_error)
     rescue ValidationError, Gitlab::Pages::UniqueDomainGenerationFailure => e
@@ -306,6 +309,10 @@ module Projects
       ::Ci::UpdatePendingBuildService
         .new(project, update_params)
         .execute
+    end
+
+    def restore?
+      params.key?(:marked_for_deletion_at) && params[:marked_for_deletion_at].nil?
     end
 
     def shared_runners_settings_toggled?
