@@ -14,6 +14,21 @@ namespace :gitlab do
           end
 
           migrate(:up, database)
+          dump(database)
+        end
+      end
+    end
+
+    namespace :dump do
+      click_house_database_names.each do |database|
+        desc "GitLab | ClickHouse | Dump the #{database} ClickHouse database schema"
+        task database, [:skip_unless_configured] => :environment do |_t, args|
+          if args[:skip_unless_configured] && !::ClickHouse::Client.database_configured?(database)
+            puts "The '#{database}' ClickHouse database is not configured, skipping load"
+            next
+          end
+
+          dump(database)
         end
       end
     end
@@ -24,6 +39,7 @@ namespace :gitlab do
              "(specify steps w/ STEP=n)"
         task database => :environment do
           migrate(:down, database)
+          dump(database)
         end
       end
     end
@@ -50,6 +66,40 @@ namespace :gitlab do
 
     def target_version
       ENV['VERSION'].to_i if ENV['VERSION'] && !ENV['VERSION'].empty?
+    end
+
+    def dump(database)
+      connection = ClickHouse::Connection.new(database)
+      database_name = connection.database_name
+
+      tables_query = <<~SQL
+      SELECT
+	      groupConcat (formatted_statement, ';\n\n') AS all_statements
+      FROM
+        (
+          SELECT
+            replaceRegexpAll (formatQuery (create_table_query), '#{database_name}\\.', '') AS formatted_statement
+          FROM
+            system.tables
+          WHERE
+            database = {database:String}
+          ORDER BY
+            CASE
+              WHEN engine LIKE '%View%' THEN 1
+              ELSE 0
+            END,
+            name
+        );
+      SQL
+
+      query = ClickHouse::Client::Query.new(
+        raw_query: tables_query,
+        placeholders: { database: database_name }
+      )
+
+      result = connection.select(query).dig(0, 'all_statements')
+
+      File.write(Rails.root.join('db', 'click_house', "#{database}.sql"), result)
     end
 
     def migrate(direction, database)
