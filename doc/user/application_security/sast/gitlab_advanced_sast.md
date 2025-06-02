@@ -20,7 +20,6 @@ title: GitLab Advanced SAST
 - Support for JavaScript, TypeScript, and C# added in 17.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/474094) in GitLab 17.3.
 - Support for Java Server Pages (JSP) added in GitLab 17.4.
-- Support for PHP [added](https://gitlab.com/groups/gitlab-org/-/epics/14273) in GitLab 18.1.
 
 {{< /history >}}
 
@@ -113,31 +112,14 @@ GitLab Advanced SAST supports the following languages with cross-function and cr
 - Go
 - Java, including Java Server Pages (JSP)
 - JavaScript, TypeScript
-- PHP
 - Python
 - Ruby
-
-### PHP known issues
-
-When analyzing PHP code, GitLab Advanced SAST has the following limitations:
-
-- **Dynamic file inclusion**: Dynamic file inclusion statements (`include`, `include_once`, `require`, `require_once`) using variables for file paths are not supported in this release. Only static file inclusion paths are supported for cross-file analysis. See [issue 527341](https://gitlab.com/gitlab-org/gitlab/-/issues/527341).
-- **Case sensitivity**: PHP's case-insensitive nature for function names, class names, and method names is not fully supported in cross-file analysis. See [issue 526528](https://gitlab.com/gitlab-org/gitlab/-/issues/526528).
 
 ## Configuration
 
 Enable the GitLab Advanced SAST analyzer to discover vulnerabilities in your application by performing
 cross-function and cross-file taint analysis. You can then adjust its behavior by using CI/CD
 variables.
-
-### Available CI/CD variables
-
-GitLab Advanced SAST can be configured using the following CI/CD variables.
-
-| **CI/CD variable**             | **Description**                                                                                 |
-|--------------------------------|-------------------------------------------------------------------------------------------------|
-| `GITLAB_ADVANCED_SAST_ENABLED` | Set to `true` to enable GitLab Advanced SAST scanning, or `false` to disable. Default: `false`. |
-| `FF_GLAS_ENABLE_PHP_SUPPORT`   | Set to `true` to analyze PHP files, or false to disable. Default: `true`.                       |
 
 ### Requirements
 
@@ -148,7 +130,7 @@ On GitLab Self-Managed, you must also use a GitLab version that supports GitLab 
 - You should use GitLab 17.4 or later if possible. GitLab 17.4 includes a new code-flow view, vulnerability deduplication, and further updates to the SAST CI/CD template.
 - The [SAST CI/CD templates](_index.md#stable-vs-latest-sast-templates) were updated to include GitLab Advanced SAST in the following releases:
   - The stable template includes GitLab Advanced SAST in GitLab 17.3 or later.
-  - The latest template includes GitLab Advanced SAST in GitLab 17.2 or later. Don't mix [latest and stable templates](../detect/security_configuration.md#template-editions) in a single project.
+  - The latest template includes GitLab Advanced SAST in GitLab 17.2 or later. [Don't mix latest and stable templates](../detect/roll_out_security_scanning.md#template-editions) in a single project.
 - At a minimum, GitLab Advanced SAST requires version 17.1 or later.
 
 ### Enable GitLab Advanced SAST scanning
@@ -159,8 +141,7 @@ You can set this variable in different ways depending on how you manage your CI/
 
 #### Edit the CI/CD pipeline definition manually
 
-If you've already enabled GitLab SAST scanning in your project, add a CI/CD variable to enable
-GitLab Advanced SAST.
+If you've already enabled GitLab SAST scanning in your project, add a new CI/CD variable to enable GitLab SAST.
 
 This minimal YAML file includes the [stable SAST template](_index.md#stable-vs-latest-sast-templates) and enables GitLab Advanced SAST:
 
@@ -190,11 +171,11 @@ To enable GitLab Advanced SAST by using the pipeline editor:
 1. Update the CI/CD configuration to:
    - Include one of the GitLab-managed [SAST CI/CD templates](_index.md#stable-vs-latest-sast-templates) if it is not [already included](_index.md#configure-sast-in-your-cicd-yaml).
        - In GitLab 17.3 or later, you should use the stable template, `Jobs/SAST.gitlab-ci.yml`.
-       - In GitLab 17.2, GitLab Advanced SAST is only available in the latest template, `Jobs/SAST.latest.gitlab-ci.yml`. Don't mix [latest and stable templates](../detect/security_configuration.md#template-editions) in a single project.
+       - In GitLab 17.2, GitLab Advanced SAST is only available in the latest template, `Jobs/SAST.latest.gitlab-ci.yml`.[Don't mix latest and stable templates](../detect/roll_out_security_scanning.md#template-editions) in a single project.
        - In GitLab 17.1, you must manually copy the contents of the GitLab Advanced SAST job into your CI/CD pipeline definition.
    - Set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
 
-   See the [minimal YAML example](#edit-the-cicd-pipeline-definition-manually).
+   See the [minimal YAML example above](#edit-the-cicd-pipeline-definition-manually).
 1. Select the **Validate** tab, then select **Validate pipeline**.
 
    The message **Simulation completed successfully** confirms the file is valid.

@@ -147,51 +147,6 @@ On GitLab Self-Managed, the new tier takes effect on the next subscription sync.
 You can also [synchronize your subscription manually](#subscription-data-synchronization)
 to upgrade right away.
 
-## Expired subscription
-
-Subscriptions expire at the start of the expiration date, 00:00 server time.
-
-For example, if a subscription is valid from January 1, 2024 until January 1, 2025:
-
-- It expires at 11:59:59 PM UTC December 31, 2024.
-- It is considered expired from 12:00:00 AM UTC January 1, 2025.
-- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
-
-### For GitLab.com
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-When your subscription expires, you can continue to use paid features of GitLab for 14 days.
-After 14 days, paid features are no longer available, but you can continue to use free features.
-To resume paid feature functionality, purchase a new subscription.
-
-### For GitLab Self-Managed
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-When your license expires, after a 14 day grace period:
-
-- Your instance becomes read-only.
-- GitLab locks features, such as Git pushes and issue creation.
-- An expiration message is displayed to all instance administrators.
-
-After your license has expired:
-
-- To resume functionality,
-  [activate a new subscription](../administration/license_file.md#activate-subscription-during-installation).
-- To keep using Free tier features only,
-  [remove the expired license](../administration/license_file.md#remove-a-license).
-
 ## Subscription data synchronization
 
 {{< details >}}
@@ -238,12 +193,6 @@ details are updated.
 
 ### Subscription data
 
-{{< history >}}
-
-- Unique instance ID [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189399) in GitLab 18.1.
-
-{{< /history >}}
-
 The daily synchronization job sends the following information to the
 Customers Portal:
 
@@ -258,7 +207,6 @@ Customers Portal:
 - GitLab version
 - Hostname
 - Instance ID
-- Unique instance ID
 
 Additionally, we also send add-on metrics such as:
 
@@ -278,7 +226,6 @@ Example of a license sync request:
   "billable_users_count": 75,
   "hostname": "gitlab.example.com",
   "instance_id": "9367590b-82ad-48cb-9da7-938134c29088",
-  "unique_instance_id": "a98bab6e-73e3-5689-a487-1e7b89a56901",
   "add_on_metrics": [
     {
       "add_on_type": "duo_enterprise",

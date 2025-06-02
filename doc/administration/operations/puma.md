@@ -284,7 +284,7 @@ consumption. Most Rails application requests usually include a proportion of I/O
 During I/O wait time, MRI Ruby releases the GVL to other threads.
 Multi-threaded Puma can therefore still serve more requests than a single process.
 
-When switching to Puma, any Unicorn server configuration will not carry over
+When switching to Puma, any Unicorn server configuration will _not_ carry over
 automatically, due to differences between the two application servers.
 
 To switch from Unicorn to Puma:
@@ -429,7 +429,7 @@ something in the check fails. There are many reasons why this may happen:
 
 To diagnose this problem, try to reproduce the problem and then see if there
 is a Puma worker that is spinning via `top`. Try to use the `gdb`
-techniques documented previously. In addition, using `strace` may help isolate issues:
+techniques above. In addition, using `strace` may help isolate issues:
 
 ```shell
 strace -ttTfyyy -s 1024 -p <PID of puma worker> -o /tmp/puma.txt

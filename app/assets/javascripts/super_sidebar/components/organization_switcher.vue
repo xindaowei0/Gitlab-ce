@@ -5,6 +5,9 @@ import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { s__, __ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import { DROPDOWN_Y_OFFSET } from '../constants';
+
+const DROPDOWN_X_OFFSET_BASE = 0;
 
 export default {
   AVATAR_SHAPE_OPTION_RECT,
@@ -59,6 +62,12 @@ export default {
     },
   },
   computed: {
+    dropdownOffset() {
+      return {
+        mainAxis: DROPDOWN_Y_OFFSET,
+        crossAxis: DROPDOWN_X_OFFSET_BASE,
+      };
+    },
     organizationSwitchingEnabled() {
       return gon?.features?.organizationSwitching;
     },
@@ -129,10 +138,16 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown :items="items" class="gl-block" placement="bottom" @shown="onShown">
+  <gl-disclosure-dropdown
+    :items="items"
+    :dropdown-offset="dropdownOffset"
+    class="super-sidebar-org-switcher-dropdown gl-block"
+    placement="bottom"
+    @shown="onShown"
+  >
     <template #toggle>
       <button
-        class="user-bar-button organization-switcher-button gl-flex gl-w-full gl-items-center gl-gap-3 gl-rounded-base gl-border-none gl-p-2 gl-text-left gl-leading-1"
+        class="user-bar-button organization-switcher-button gl-flex gl-w-full gl-items-center gl-gap-4 gl-rounded-base gl-border-none gl-p-2 gl-text-left gl-font-semibold gl-leading-1"
         data-testid="toggle-button"
       >
         <gl-avatar
