@@ -59,6 +59,23 @@ class WorkItem < Issue
       .where(work_item_parent_links: { work_item_parent_id: parent_ids })
   }
 
+  scope :without_work_item_parent_ids, ->(parent_ids) {
+    return all if parent_ids.blank?
+
+    where.not(
+      id: WorkItems::ParentLink
+        .where(work_item_parent_id: parent_ids)
+        .select(:work_item_id)
+    )
+  }
+
+  scope :with_any_work_item_parent, -> { joins(:parent_link) }
+
+  scope :with_no_work_item_parent, -> {
+    left_joins(:parent_link)
+      .where(work_item_parent_links: { work_item_id: nil })
+  }
+
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
       find_by!(namespace: namespace, iid: iid)

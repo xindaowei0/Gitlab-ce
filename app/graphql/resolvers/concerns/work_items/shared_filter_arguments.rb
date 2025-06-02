@@ -103,8 +103,13 @@ module WorkItems
         required: false,
         prepare: ->(global_ids, _ctx) { GitlabSchema.parse_gids(global_ids, expected_type: ::WorkItem).map(&:model_id) }
 
+      argument :parent_wildcard_id, ::Types::ParentWildcardIdEnum,
+        description: 'Filter work items by wildcard ID.',
+        required: false
+
       validates mutually_exclusive: [:assignee_usernames, :assignee_wildcard_id]
       validates mutually_exclusive: [:milestone_title, :milestone_wildcard_id]
+      validates mutually_exclusive: [:parent_ids, :parent_wildcard_id]
     end
 
     MAX_PARENT_IDS = 100
@@ -130,14 +135,27 @@ module WorkItems
 
       rewrite_param_name(params[:or], :author_usernames, :author_username)
       rewrite_param_name(params[:or], :label_names, :label_name)
-
       rewrite_param_name(params, :parent_ids, :work_item_parent_ids)
+      rewrite_param_name(params, :parent_wildcard_id, :work_item_parent_wildcard_id)
+
+      if params[:not] && params[:not][:parent_ids]
+        params[:not][:parent_ids] =
+          parse_parent_ids(params[:not][:parent_ids])
+      end
+
+      rewrite_param_name(params[:not], :parent_ids, :work_item_parent_ids)
 
       params
     end
 
     def rewrite_param_name(params, old_name, new_name)
       params[new_name] = params.delete(old_name) if params && params[old_name].present?
+    end
+
+    def parse_parent_ids(parent_ids)
+      return parent_ids unless parent_ids.present?
+
+      GitlabSchema.parse_gids(parent_ids, expected_type: ::WorkItem).map(&:model_id)
     end
   end
 end

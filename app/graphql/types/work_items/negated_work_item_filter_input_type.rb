@@ -23,6 +23,9 @@ module Types
       argument :my_reaction_emoji, GraphQL::Types::String,
         required: false,
         description: 'Filter by reaction emoji not applied by the current user.'
+      argument :parent_ids, [::Types::GlobalIDType[::WorkItem]],
+        required: false,
+        description: 'Filter work items by global IDs of their parent items (maximum is 100 items).'
       argument :types, [::Types::IssueTypeEnum], as: :issue_types,
         description: 'Filter out work items by the given types.',
         required: false
@@ -31,3 +34,5 @@ module Types
     end
   end
 end
+
+Types::WorkItems::NegatedWorkItemFilterInputType.prepend_mod_with('Types::WorkItems::NegatedWorkItemFilterInputType')

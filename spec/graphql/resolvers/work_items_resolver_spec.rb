@@ -190,6 +190,81 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
           end
         end
       end
+
+      context 'with parent wildcard filters' do
+        let_it_be(:parent_work_item) { create(:work_item, :epic, project: project) }
+        let_it_be(:another_parent) { create(:work_item, :epic, project: project) }
+
+        let_it_be(:child_item1) { create(:work_item, project: project) }
+        let_it_be(:child_item2) { create(:work_item, project: project) }
+        let_it_be(:orphan_item) { create(:work_item, project: project) }
+
+        before do
+          create(:parent_link, work_item_parent: parent_work_item, work_item: child_item1)
+          create(:parent_link, work_item_parent: another_parent, work_item: child_item2)
+        end
+
+        context 'when filtering by parent_wildcard_id ANY' do
+          it 'returns only work items with parents' do
+            result = resolve_items(parent_wildcard_id: 'ANY')
+
+            expect(result).to include(child_item1, child_item2)
+            expect(result).not_to include(orphan_item)
+          end
+        end
+
+        context 'when filtering by parent_wildcard_id NONE' do
+          it 'returns only work items without parents' do
+            result = resolve_items(parent_wildcard_id: 'NONE')
+
+            expect(result).to include(orphan_item, item1, item2)
+            expect(result).not_to include(child_item1, child_item2)
+          end
+        end
+
+        context 'when parent_wildcard_id and parent_ids are both provided' do
+          it 'generates a mutually exclusive filter error' do
+            expect_graphql_error_to_be_created(
+              GraphQL::Schema::Validator::ValidationFailedError,
+              'Only one of [parentIds, parentWildcardId] arguments is allowed at the same time.'
+            ) do
+              resolve_items(
+                parent_wildcard_id: 'ANY',
+                parent_ids: [parent_work_item.to_global_id.to_s]
+              )
+            end
+          end
+        end
+      end
+
+      context 'with negated parent_ids filter' do
+        let_it_be(:parent1) { create(:work_item, :epic, project: project) }
+        let_it_be(:parent2) { create(:work_item, :epic, project: project) }
+        let_it_be(:parent3) { create(:work_item, :epic, project: project) }
+
+        let_it_be(:child_of_parent1) { create(:work_item, project: project) }
+        let_it_be(:child_of_parent2) { create(:work_item, project: project) }
+        let_it_be(:child_of_parent3) { create(:work_item, project: project) }
+        let_it_be(:orphan_item) { create(:work_item, project: project) }
+
+        before do
+          create(:parent_link, work_item_parent: parent1, work_item: child_of_parent1)
+          create(:parent_link, work_item_parent: parent2, work_item: child_of_parent2)
+          create(:parent_link, work_item_parent: parent3, work_item: child_of_parent3)
+        end
+
+        context 'when excluding specific parents' do
+          it 'returns work items not belonging to excluded parents' do
+            parent_ids = [parent1.to_global_id.to_s, parent2.to_global_id.to_s]
+            result = resolve_items(not: { parent_ids: parent_ids })
+
+            work_items = result.to_a
+
+            expect(work_items).to include(child_of_parent3, item1, item2, orphan_item)
+            expect(work_items).not_to include(child_of_parent1, child_of_parent2)
+          end
+        end
+      end
     end
   end
 

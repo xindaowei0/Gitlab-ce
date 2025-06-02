@@ -169,5 +169,109 @@ RSpec.describe WorkItems::WorkItemsFinder, feature_category: :team_planning do
         end
       end
     end
+
+    context 'when using parent wildcard filters' do
+      include_context '{Issues|WorkItems}Finder#execute context', :work_item
+
+      let(:scope) { 'all' }
+      let(:params) { { start_date: '2020-08-12', end_date: '2020-08-14', group_id: group.id } }
+
+      let_it_be(:parent_item) { create(:work_item, :epic, project: project1) }
+      let_it_be(:another_parent) { create(:work_item, :epic, project: project1) }
+
+      let_it_be(:child_with_parent) { create(:work_item, project: project1) }
+      let_it_be(:another_child_with_parent) { create(:work_item, project: project1) }
+      let_it_be(:orphan_work_item) { create(:work_item, project: project1) }
+
+      before do
+        create(:parent_link, work_item_parent: parent_item, work_item: child_with_parent)
+        create(:parent_link, work_item_parent: another_parent, work_item: another_child_with_parent)
+      end
+
+      context 'with parent_wildcard_id ANY' do
+        let(:params) { { work_item_parent_wildcard_id: 'any', include_descendants: true } }
+
+        it 'returns only work items with parents' do
+          expect(items).to contain_exactly(child_with_parent, another_child_with_parent)
+          expect(items).not_to include(orphan_work_item)
+        end
+      end
+
+      context 'with parent_wildcard_id NONE' do
+        let(:params) { { work_item_parent_wildcard_id: 'none', project_id: project1.id } }
+
+        it 'returns only work items without parents in the project' do
+          # This should now only include work items from project1
+          orphan_items_in_project = items.select { |item| item.project_id == project1.id }
+
+          expect(orphan_items_in_project).to include(orphan_work_item)
+          expect(orphan_items_in_project).not_to include(child_with_parent, another_child_with_parent)
+        end
+      end
+
+      context 'when combining with other filters' do
+        let_it_be(:confidential_orphan) { create(:work_item, confidential: true, project: project1) }
+        let_it_be(:confidential_child) { create(:work_item, confidential: true, project: project1) }
+
+        before do
+          create(:parent_link, work_item_parent: parent_item, work_item: confidential_child)
+        end
+
+        context 'with NONE and confidential filter' do
+          let(:params) { { work_item_parent_wildcard_id: 'none', confidential: true } }
+
+          it 'returns only confidential work items without parents' do
+            expect(items).to contain_exactly(confidential_orphan)
+          end
+        end
+      end
+    end
+
+    context 'when using negated parent filters' do
+      let(:scope) { 'all' }
+
+      let_it_be(:parent1) { create(:work_item, :epic, project: project1) }
+      let_it_be(:parent2) { create(:work_item, :epic, project: project1) }
+      let_it_be(:parent3) { create(:work_item, :epic, project: project1) }
+
+      let_it_be(:child_of_parent1) { create(:work_item, project: project1) }
+      let_it_be(:child_of_parent2) { create(:work_item, project: project1) }
+      let_it_be(:child_of_parent3) { create(:work_item, project: project1) }
+      let_it_be(:orphan_item) { create(:work_item, project: project1) }
+
+      before do
+        create(:parent_link, work_item_parent: parent1, work_item: child_of_parent1)
+        create(:parent_link, work_item_parent: parent2, work_item: child_of_parent2)
+        create(:parent_link, work_item_parent: parent3, work_item: child_of_parent3)
+      end
+
+      context 'with negated parent_ids' do
+        let(:params) { { not: { work_item_parent_ids: [parent1.id, parent2.id] } } }
+
+        it 'returns work items not children of specified parents' do
+          expect(items).to include(child_of_parent3, orphan_item)
+          expect(items).not_to include(child_of_parent1, child_of_parent2)
+        end
+      end
+
+      context 'with negated parent_ids including all parents' do
+        let(:params) { { not: { work_item_parent_ids: [parent1.id, parent2.id, parent3.id] } } }
+
+        it 'returns only orphan work items' do
+          expect(items).to include(orphan_item)
+          expect(items).not_to include(child_of_parent1, child_of_parent2, child_of_parent3)
+        end
+      end
+
+      context 'with empty negated parent_ids' do
+        let(:params) { { not: { work_item_parent_ids: [] } } }
+
+        it 'returns all work items' do
+          expect(items).to include(
+            child_of_parent1, child_of_parent2, child_of_parent3, orphan_item
+          )
+        end
+      end
+    end
   end
 end

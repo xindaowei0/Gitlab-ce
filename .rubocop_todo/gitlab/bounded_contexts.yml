@@ -516,6 +516,7 @@ Gitlab/BoundedContexts:
     - 'app/graphql/types/milestone_wildcard_id_enum.rb'
     - 'app/graphql/types/mutation_operation_mode_enum.rb'
     - 'app/graphql/types/mutation_type.rb'
+    - 'app/graphql/types/parent_wildcard_id_enum.rb'
     - 'app/graphql/types/namespace/package_settings_type.rb'
     - 'app/graphql/types/namespace/shared_runners_setting_enum.rb'
     - 'app/graphql/types/namespace_type.rb'

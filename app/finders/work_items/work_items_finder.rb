@@ -31,6 +31,7 @@ module WorkItems
       # We require namespace_level_work_items to be true here, since we need the namespace_ids CTE provided by the
       # by_parent method for performance reasons see: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181904
       items = by_timeframe(items) if include_namespace_level_work_items?
+      items = filter_negated_items(items) if should_filter_negated_args?
       items = by_widgets(items)
       by_work_item_parent_ids(items)
     end
@@ -47,6 +48,11 @@ module WorkItems
       items
     end
 
+    def filter_negated_items(items)
+      items = super(items)
+      by_negated_work_item_parent_ids(items)
+    end
+
     def widget_filter_for(widget_class)
       "WorkItems::Widgets::Filters::#{widget_class.name.demodulize.camelize}".constantize
     rescue NameError
@@ -55,10 +61,23 @@ module WorkItems
 
     def by_work_item_parent_ids(items)
       work_item_parent_ids = params[:work_item_parent_ids]
+      work_item_parent_wildcard_id = params[:work_item_parent_wildcard_id]&.to_s&.downcase
 
-      return items unless work_item_parent_ids.present?
+      return items unless work_item_parent_ids || work_item_parent_wildcard_id
 
-      items.with_work_item_parent_ids(work_item_parent_ids)
+      if work_item_parent_wildcard_id == IssuableFinder::Params::FILTER_ANY
+        items.with_any_work_item_parent
+      elsif work_item_parent_wildcard_id == IssuableFinder::Params::FILTER_NONE
+        items.with_no_work_item_parent
+      elsif work_item_parent_ids.present?
+        items.with_work_item_parent_ids(work_item_parent_ids)
+      end
+    end
+
+    def by_negated_work_item_parent_ids(items)
+      return items unless not_params[:work_item_parent_ids].present?
+
+      items.without_work_item_parent_ids(not_params[:work_item_parent_ids])
     end
 
     override :use_full_text_search?

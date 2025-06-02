@@ -104,16 +104,24 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
 
   describe '.with_parent_ids' do
     let_it_be(:parent_item) { create(:work_item, :epic, project: reusable_project) }
+    let_it_be(:parent_item2) { create(:work_item, :epic, project: reusable_project) }
 
     context 'when given valid parent IDs' do
       let_it_be(:child_item) { create(:work_item, project: reusable_project) }
+      let_it_be(:child_item2) { create(:work_item, project: reusable_project) }
 
       before do
         create(:parent_link, work_item_parent: parent_item, work_item: child_item)
+        create(:parent_link, work_item_parent: parent_item2, work_item: child_item2)
       end
 
       it 'returns the work items with the specified parent IDs' do
         expect(described_class.with_work_item_parent_ids([parent_item.id])).to contain_exactly(child_item)
+      end
+
+      it 'returns work items with multiple parent IDs' do
+        expect(described_class.with_work_item_parent_ids([parent_item.id, parent_item2.id]))
+          .to contain_exactly(child_item, child_item2)
       end
     end
 
@@ -122,6 +130,55 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
 
       it 'does not return the work item' do
         expect(described_class.with_work_item_parent_ids([parent_item.id])).to be_empty
+      end
+    end
+
+    describe '.without_work_item_parent_ids' do
+      let_it_be(:child_item) { create(:work_item, project: reusable_project) }
+      let_it_be(:orphan_item) { create(:work_item, project: reusable_project) }
+
+      before do
+        create(:parent_link, work_item_parent: parent_item, work_item: child_item)
+      end
+
+      it 'excludes work items with specified parent IDs' do
+        result = described_class.without_work_item_parent_ids([parent_item.id])
+
+        expect(result).to include(orphan_item)
+        expect(result).not_to include(child_item)
+      end
+
+      it 'returns all work items when given empty array' do
+        result = described_class.without_work_item_parent_ids([])
+
+        expect(result).to include(child_item, orphan_item)
+      end
+    end
+
+    describe '.with_any_work_item_parent' do
+      let_it_be(:child_item) { create(:work_item, project: reusable_project) }
+      let_it_be(:orphan_item) { create(:work_item, project: reusable_project) }
+
+      before do
+        create(:parent_link, work_item_parent: parent_item, work_item: child_item)
+      end
+
+      it 'returns only work items with parents' do
+        expect(described_class.with_any_work_item_parent).to contain_exactly(child_item)
+      end
+    end
+
+    describe '.with_no_work_item_parent' do
+      let_it_be(:child_item) { create(:work_item, project: reusable_project) }
+      let_it_be(:orphan_item) { create(:work_item, project: reusable_project) }
+
+      before do
+        create(:parent_link, work_item_parent: parent_item, work_item: child_item)
+      end
+
+      it 'returns only work items without parents' do
+        expect(described_class.with_no_work_item_parent).to include(orphan_item)
+        expect(described_class.with_no_work_item_parent).not_to include(child_item)
       end
     end
   end
