@@ -521,6 +521,63 @@ Use the policy editor to create, edit, and delete policies:
    If you are a project owner and a security policy project is not associated with this project,
    a security policy project is created and linked to this project when the merge request is created.
 
+### Experimental features
+
+GitLab may introduce features as experiments. These features are available for testing but are not ready for production use and may change in future releases.
+
+#### Annotate IDs in `policy.yml` (Experiment)
+
+{{< history >}}
+
+- [Introduced][https://gitlab.com/gitlab-org/gitlab/-/issues/497774] as an experiment in GitLab 18.1 with an `annotate_ids` option defined in the `policy.yml` file.
+
+{{< /history >}}
+
+{{< alert type="flag" >}}
+The availability of this feature is controlled by an experiment flag.
+This feature is available for testing, but not ready for production use.
+{{< /alert >}}
+
+To improve the readability and maintainability of your `policy.yml` file, GitLab can automatically add comments next to various IDs such as project IDs, group IDs, user IDs, or compliance framework IDs. This annotation helps users more easily identify the meaning or origin of each ID, making the `policy.yml` file easier to understand and maintain.
+
+To enable this experimental feature, add the following to the `experiments` section in your `.gitlab/security-policies/policy.yml` file, located in your Security Policy Project:
+
+```yaml
+experiments:
+  annotate_ids:
+    enabled: true
+```
+
+After the option is enabled, any changes to the security policies through GitLab [policy editor](#policy-editor) will introduce annotation comments next to the IDs in the `policy.yml` file.
+
+Note: Annotations are not applied if you edit the `policy.yml` file manually (for example, directly via Git instead of using the policy editor).
+
+For example:
+
+```yaml
+# Example policy.yml with annotated IDs
+approval_policy:
+- name: Your policy name
+  # ... other policy fields ...
+  policy_scope:
+    projects:
+      including:
+      - id: 361 # my-group/my-project
+  actions:
+  - type: require_approval
+    approvals_required: 1
+    user_approvers_ids:
+    - 75 # jane.doe
+    group_approvers_ids:
+    - 203 # security-approvers
+```
+
+{{< alert type="note" >}}
+
+When annotations are applied for the first time, they will be added next to all the IDs in the `policy.yml` file, even for policies you aren't currently changing.
+
+{{< /alert >}}
+
 ## Troubleshooting
 
 When working with security policies, consider these troubleshooting tips:
