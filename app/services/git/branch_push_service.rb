@@ -39,6 +39,8 @@ module Git
     def enqueue_update_mrs
       return if params[:merge_request_branches]&.exclude?(branch_name)
 
+      # tgao
+      debugger
       UpdateMergeRequestsWorker.perform_async(
         project.id,
         current_user.id,

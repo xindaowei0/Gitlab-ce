@@ -24,6 +24,8 @@ class UpdateMergeRequestsWorker # rubocop:disable Scalability/IdempotentWorker
 
     push_options = params.with_indifferent_access[:push_options]
 
+    # tgao
+    debugger
     MergeRequests::RefreshService
       .new(project: project, current_user: user, params: { push_options: push_options })
       .execute(oldrev, newrev, ref)
