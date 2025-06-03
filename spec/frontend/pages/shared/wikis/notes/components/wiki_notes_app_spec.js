@@ -15,7 +15,7 @@ import eventHub, {
   EVENT_EDIT_WIKI_START,
 } from '~/pages/shared/wikis/event_hub';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { noteableId, queryVariables } from '../mock_data';
+import { note, noteableId, queryVariables } from '../mock_data';
 
 Vue.use(VueApollo);
 
@@ -37,24 +37,20 @@ const mockDiscussion = (...children) => {
         bodyHtml: c,
         createdAt: '2023-05-18T14:24:07.000+00:00',
         lastEditedAt: null,
-        lastEditedBy: null,
         url: 'https://path/to/2/',
         awardEmoji: null,
         userPermissions: {
           adminNote: true,
           awardEmoji: true,
+          readNote: true,
           createNote: true,
           resolveNote: true,
+          repositionNote: true,
         },
         discussion: null,
       })),
     },
   };
-};
-
-const apolloCache = {
-  writeQuery: jest.fn(),
-  readQuery: jest.fn(),
 };
 
 describe('WikiNotesApp', () => {
@@ -83,28 +79,8 @@ describe('WikiNotesApp', () => {
       ],
     ]);
 
-    fakeApollo.clients.defaultClient.cache = apolloCache;
-    fakeApollo.queries = {
-      wikiPage: {
-        loading: false,
-        refetch: jest.fn().mockResolvedValue({}),
-      },
-    };
-
     wrapper = shallowMountExtended(WikiNotesApp, {
       apolloProvider: fakeApollo,
-      data() {
-        return {
-          wikiPage: {
-            id: 'gid://gitlab/WikiPage/1',
-            title: 'home',
-            discussions: {
-              nodes: [mockDiscussion('Discussion 1')],
-            },
-          },
-          ...mockQueryResponse,
-        };
-      },
       provide: {
         containerId: noteableId,
         noteCount: 5,
@@ -115,24 +91,8 @@ describe('WikiNotesApp', () => {
     await nextTick();
   };
 
-  let wikiPage = {};
   beforeEach(async () => {
     await createWrapper();
-
-    wikiPage = {
-      id: noteableId,
-      discussions: {
-        nodes: [],
-      },
-    };
-
-    // stub apollo's cache read, and add some default data with the wikiPage result method
-    apolloCache.readQuery.mockReturnValue({
-      noteableId,
-      wikiPage,
-    });
-
-    wrapper.vm.$options.apollo.wikiPage.result.call(wrapper.vm, { data: {} });
   });
 
   describe('when editing a wiki page', () => {
@@ -266,49 +226,8 @@ describe('WikiNotesApp', () => {
       const errorAlert = wrapper.findComponent(GlAlert);
       expect(errorAlert.exists()).toBe(false);
     });
-  });
 
-  describe('when "note-deleted" is fired', () => {
-    let discussions;
-    beforeEach(async () => {
-      discussions = {
-        nodes: [
-          mockDiscussion('Discussion 1'),
-          mockDiscussion('Discussion 2'),
-          mockDiscussion('Discussion 3 Note 1', 'Discussion 3 Note 2', 'Discussion 3 Note 3'),
-        ],
-      };
-
-      await createWrapper({
-        mockQueryResponse: {
-          wikiPage: {
-            id: 'gid://gitlab/WikiPage/1',
-            title: 'home',
-            discussions,
-          },
-        },
-      });
-    });
-
-    it('should call write query with the correct data', async () => {
-      wrapper.findComponent(WikiDiscussion).vm.$emit('note-deleted');
-      await nextTick();
-
-      expect(apolloCache.writeQuery).toHaveBeenCalledWith({
-        query: wikiPageQuery,
-        variables: queryVariables,
-        data: { noteableId: '7', wikiPage },
-      });
-    });
-
-    it('should delete note correctly when there are no replies', async () => {
-      wrapper.findComponent(WikiDiscussion).vm.$emit('note-deleted');
-      await nextTick();
-
-      expect(wrapper.findAllComponents(WikiDiscussion)).toHaveLength(2);
-    });
-
-    it('should delete note correctly when there are replies', async () => {
+    it('should delete the note correctly when the WikiDiscussions emits "note-deleted" when there are replies', async () => {
       const wikiDiscussions = wrapper.findAllComponents(WikiDiscussion);
 
       // delete first note
@@ -385,31 +304,26 @@ describe('WikiNotesApp', () => {
       expect(wrapper.vm.placeholderNote).toMatchObject({});
     });
 
-    it('should call writeQuery with the correct data when "creating-note:success" is called', async () => {
+    it('shouldupdateDiscussions when "creating-note:success" is called', async () => {
       const newDiscussion = {
         id: '2',
+        notes: {
+          nodes: [
+            {
+              ...note,
+              id: 2,
+              body: 'New Comment',
+            },
+          ],
+        },
       };
       const commentForm = wrapper.findComponent(WikiCommentForm);
       commentForm.vm.$emit('creating-note:success', newDiscussion);
       await nextTick();
 
-      wikiPage.discussions.nodes.push({
-        ...newDiscussion,
-        replyId: null,
-        resolvable: false,
-        resolved: false,
-        resolvedAt: null,
-        resolvedBy: null,
-      });
-
-      expect(apolloCache.writeQuery).toHaveBeenCalledWith({
-        query: wikiPageQuery,
-        variables: queryVariables,
-        data: {
-          noteableId: '7',
-          wikiPage,
-        },
-      });
+      const discussions = wrapper.findAllComponents(WikiDiscussion);
+      expect(discussions.length).toBe(2);
+      expect(discussions.at(1).props('discussion')).toMatchObject(newDiscussion.notes.nodes);
     });
   });
 });

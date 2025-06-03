@@ -1,25 +1,22 @@
 # frozen_string_literal: true
 
+# This model is being migrated to the NoStiSystemHook model temporarily.
+# Please ensure all changes here are reflected in the new model.
+# More info here: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175729
 class SystemHook < WebHook
   extend ::Gitlab::Utils::Override
   include TriggerableHooks
-
-  AVAILABLE_HOOKS = [
-    :repository_update_hooks,
-    :push_hooks,
-    :tag_push_hooks,
-    :merge_request_hooks
-  ].freeze
 
   self.allow_legacy_sti_class = true
 
   has_many :web_hook_logs, foreign_key: 'web_hook_id', inverse_of: :web_hook
 
-  def self.available_hooks
-    AVAILABLE_HOOKS
-  end
-
-  triggerable_hooks available_hooks
+  triggerable_hooks [
+    :repository_update_hooks,
+    :push_hooks,
+    :tag_push_hooks,
+    :merge_request_hooks
+  ]
 
   attribute :push_events, default: false
   attribute :repository_update_events, default: true
@@ -37,7 +34,7 @@ class SystemHook < WebHook
   end
 
   def help_path
-    Gitlab::Routing.url_helpers.help_page_path('administration/system_hooks.md')
+    'administration/system_hooks'
   end
 
   override :validate_public_url?
@@ -45,5 +42,3 @@ class SystemHook < WebHook
     false
   end
 end
-
-SystemHook.prepend_mod_with('SystemHook')

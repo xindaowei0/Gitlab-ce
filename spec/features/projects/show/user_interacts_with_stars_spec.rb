@@ -2,13 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Projects > Show > User interacts with project stars', :js, feature_category: :groups_and_projects do
+RSpec.describe 'Projects > Show > User interacts with project stars', feature_category: :groups_and_projects do
   let(:project) { create(:project, :public, :repository) }
 
   context 'when user is signed in', :js do
     let(:user) { create(:user) }
 
     before do
+      stub_feature_flags(vscode_web_ide: false)
       sign_in(user)
       visit(project_path(project))
     end
@@ -31,32 +32,62 @@ RSpec.describe 'Projects > Show > User interacts with project stars', :js, featu
       expect(page).to have_css('.star-count', text: 0)
     end
 
-    it 'validates starring a project' do
-      project.add_owner(user)
+    context 'when feature flag your_work_projects_vue is enabled', :js do
+      it 'validates starring a project' do
+        project.add_owner(user)
 
-      star_project
+        star_project
 
-      visit(member_dashboard_projects_path)
-      wait_for_requests
+        visit(member_dashboard_projects_path)
+        wait_for_requests
 
-      expect(find_by_testid('stars-btn')).to have_content('1')
+        expect(find_link('Stars')).to have_content('1')
+      end
+
+      it 'validates un-starring a project' do
+        project.add_owner(user)
+
+        star_project
+
+        unstar_project
+
+        visit(member_dashboard_projects_path)
+        wait_for_requests
+
+        expect(find_link('Stars')).to have_content('0')
+      end
     end
 
-    it 'validates un-starring a project' do
-      project.add_owner(user)
+    context 'when feature flag your_work_projects_vue is disabled' do
+      before do
+        stub_feature_flags(your_work_projects_vue: false)
+      end
 
-      star_project
+      it 'validates starring a project' do
+        project.add_owner(user)
 
-      unstar_project
+        star_project
 
-      visit(member_dashboard_projects_path)
-      wait_for_requests
+        visit(dashboard_projects_path)
 
-      expect(find_by_testid('stars-btn')).to have_content('0')
+        expect(page).to have_css('.stars', text: 1)
+      end
+
+      it 'validates un-starring a project' do
+        project.add_owner(user)
+
+        star_project
+
+        unstar_project
+
+        visit(dashboard_projects_path)
+
+        expect(page).to have_css('.stars', text: 0)
+      end
     end
   end
 
-  context 'when user is not signed in' do
+  context 'when user is not signed in', :js do
     before do
       visit(project_path(project))
     end

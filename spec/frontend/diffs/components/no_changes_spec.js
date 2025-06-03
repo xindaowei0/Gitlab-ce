@@ -1,45 +1,45 @@
-import Vue from 'vue';
 import { GlEmptyState } from '@gitlab/ui';
 import { shallowMount, mount } from '@vue/test-utils';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
 import NoChanges from '~/diffs/components/no_changes.vue';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { createMrVersionsMock } from '../mock_data/merge_request_diffs';
+import store from '~/mr_notes/stores';
+import diffsMockData from '../mock_data/merge_request_diffs';
 
 jest.mock('~/mr_notes/stores', () => jest.requireActual('helpers/mocks/mr_notes/stores'));
 
 const TEST_TARGET_BRANCH = 'foo';
 const TEST_SOURCE_BRANCH = 'dev/update';
-
-Vue.use(PiniaVuePlugin);
+const latestVersionNumber = Math.max(...diffsMockData.map((version) => version.version_index));
 
 describe('Diff no changes empty state', () => {
-  let pinia;
-
   const createComponent = (mountFn = shallowMount) =>
     mountFn(NoChanges, {
+      mocks: {
+        $store: store,
+      },
       propsData: {
         changesEmptyStateIllustration: '',
       },
-      pinia,
     });
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs().mergeRequestDiffs = createMrVersionsMock();
-    useNotes().noteableData.target_branch = TEST_TARGET_BRANCH;
-    useNotes().noteableData.source_branch = TEST_SOURCE_BRANCH;
+    store.reset();
+
+    store.getters.getNoteableData = {
+      target_branch: TEST_TARGET_BRANCH,
+      source_branch: TEST_SOURCE_BRANCH,
+    };
+    store.getters['diffs/diffCompareDropdownSourceVersions'] = [];
+    store.getters['diffs/diffCompareDropdownTargetVersions'] = [];
   });
 
   const findEmptyState = (wrapper) => wrapper.findComponent(GlEmptyState);
   const findMessage = (wrapper) => wrapper.find('[data-testid="no-changes-message"]');
 
   it('prevents XSS', () => {
-    useNotes().noteableData.source_branch = '<script>alert("test");</script>';
-    useNotes().noteableData.target_branch = '<script>alert("test");</script>';
+    store.getters.getNoteableData = {
+      source_branch: '<script>alert("test");</script>',
+      target_branch: '<script>alert("test");</script>',
+    };
 
     const wrapper = createComponent();
 
@@ -54,19 +54,32 @@ describe('Diff no changes empty state', () => {
     });
 
     it.each`
-      expectedText                                                            | sourceIndex | targetIndex
-      ${`No changes between ${TEST_SOURCE_BRANCH} and ${TEST_TARGET_BRANCH}`} | ${null}     | ${null}
-      ${`No changes between ${TEST_SOURCE_BRANCH} and version 1`}             | ${0}        | ${3}
-      ${`No changes between version 3 and version 2`}                         | ${1}        | ${2}
-      ${`No changes between version 3 and ${TEST_TARGET_BRANCH}`}             | ${1}        | ${-1}
+      expectedText                                                            | sourceIndex                       | targetIndex
+      ${`No changes between ${TEST_SOURCE_BRANCH} and ${TEST_TARGET_BRANCH}`} | ${null}                           | ${null}
+      ${`No changes between ${TEST_SOURCE_BRANCH} and version 1`}             | ${diffsMockData[0].version_index} | ${1}
+      ${`No changes between version 3 and version 2`}                         | ${3}                              | ${2}
+      ${`No changes between version 3 and ${TEST_TARGET_BRANCH}`}             | ${3}                              | ${-1}
     `(
       'renders text "$expectedText" (sourceIndex=$sourceIndex and targetIndex=$targetIndex)',
       ({ expectedText, targetIndex, sourceIndex }) => {
         if (targetIndex !== null) {
-          useLegacyDiffs().startVersion = useLegacyDiffs().mergeRequestDiffs[targetIndex];
+          store.getters['diffs/diffCompareDropdownTargetVersions'] = [
+            {
+              selected: true,
+              version_index: targetIndex,
+              versionName: `version ${targetIndex}`,
+            },
+          ];
         }
         if (sourceIndex !== null) {
-          useLegacyDiffs().mergeRequestDiff = useLegacyDiffs().mergeRequestDiffs[sourceIndex];
+          store.getters['diffs/diffCompareDropdownSourceVersions'] = [
+            {
+              isLatestVersion: sourceIndex === latestVersionNumber,
+              selected: true,
+              version_index: targetIndex,
+              versionName: `version ${sourceIndex}`,
+            },
+          ];
         }
 
         const wrapper = createComponent(mount);

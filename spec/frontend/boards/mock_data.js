@@ -296,22 +296,9 @@ export const rawIssue = {
   weight: null,
   blocked: false,
   blockedByCount: 0,
-  blockingCount: 0,
   iteration: null,
   healthStatus: null,
-  status: null,
   type: 'ISSUE',
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [
-      {
-        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/103',
-        linkType: 'blocks',
-        workItemState: 'OPEN',
-        __typename: 'LinkedWorkItemType',
-      },
-    ],
-  },
   __typename: 'Issue',
 };
 
@@ -350,24 +337,11 @@ export const mockIssue = {
   milestone: null,
   weight: null,
   blocked: false,
-  blockedByCount: 1,
-  blockingCount: 0,
+  blockedByCount: 0,
   iteration: null,
   healthStatus: null,
-  status: null,
   type: 'ISSUE',
   __typename: 'Issue',
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [
-      {
-        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/103',
-        linkType: 'blocks',
-        workItemState: 'OPEN',
-        __typename: 'LinkedWorkItemType',
-      },
-    ],
-  },
 };
 
 export const mockEpic = {
@@ -409,10 +383,6 @@ export const mockEpic = {
     openedIssues: 0,
     __typename: 'EpicDescendantWeights',
   },
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [],
-  },
 };
 
 export const mockIssue2 = {
@@ -429,10 +399,6 @@ export const mockIssue2 = {
   epic: {
     id: 'gid://gitlab/Epic/40',
   },
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [],
-  },
 };
 
 export const mockIssue3 = {
@@ -446,10 +412,6 @@ export const mockIssue3 = {
   confidential: false,
   path: '/gitlab-org/gitlab-test/-/issues/28',
   epic: null,
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [],
-  },
 };
 
 export const mockIssue4 = {
@@ -463,10 +425,6 @@ export const mockIssue4 = {
   confidential: false,
   path: '/gitlab-org/gitlab-test/-/issues/28',
   epic: null,
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [],
-  },
 };
 
 export const mockIssue5 = {
@@ -480,10 +438,6 @@ export const mockIssue5 = {
   confidential: false,
   path: '/gitlab-org/gitlab-test/-/issues/40',
   epic: null,
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [],
-  },
 };
 
 export const mockIssue6 = {
@@ -497,10 +451,6 @@ export const mockIssue6 = {
   confidential: false,
   path: '/gitlab-org/gitlab-test/-/issues/41',
   epic: null,
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [],
-  },
 };
 
 export const mockIssue7 = {
@@ -514,10 +464,6 @@ export const mockIssue7 = {
   confidential: false,
   path: '/gitlab-org/gitlab-test/-/issues/42',
   epic: null,
-  linkedWorkItems: {
-    __typename: 'LinkedWorkItemTypeConnection',
-    nodes: [],
-  },
 };
 
 export const mockIssues = [mockIssue, mockIssue2];
@@ -544,8 +490,6 @@ export const mockList = {
   loading: false,
   issuesCount: 1,
   maxIssueCount: 0,
-  maxIssueWeight: 0,
-  limitMetric: 'issue_count',
   metadata: {
     epicsCount: 1,
   },
@@ -593,8 +537,6 @@ export const mockLabelList = {
   loading: false,
   issuesCount: 0,
   maxIssueCount: 0,
-  maxIssueWeight: 0,
-  limitMetric: 'issue_count',
   __typename: 'BoardList',
 };
 
@@ -709,15 +651,6 @@ export const mockBlockingIssue4 = {
   __typename: 'Issue',
 };
 
-export const mockBlockingIssue5 = {
-  id: 'gid://gitlab/Issue/521',
-  iid: '7',
-  title: 'blocking issue title 7',
-  reference: 'gitlab-org/test-subgroup/my-project-1#7',
-  webUrl: 'http://gdk.test:3000/gitlab-org/test-subgroup/my-project-1/-/issues/7',
-  __typename: 'Issue',
-};
-
 export const mockBlockingIssuablesResponse1 = {
   data: {
     issuable: {
@@ -769,19 +702,6 @@ export const mockBlockingIssuablesResponse3 = {
       blockingIssuables: {
         __typename: 'IssueConnection',
         nodes: [mockBlockingIssue1, mockBlockingIssue2, mockBlockingIssue3, mockBlockingIssue4],
-      },
-    },
-  },
-};
-
-export const mockBlockingIssuablesResponse4 = {
-  data: {
-    issuable: {
-      __typename: 'Issue',
-      id: 'gid://gitlab/Issue/527',
-      blockingIssuables: {
-        __typename: 'IssueConnection',
-        nodes: [mockBlockingIssue5],
       },
     },
   },

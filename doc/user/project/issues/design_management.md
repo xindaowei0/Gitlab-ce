@@ -27,9 +27,9 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
 
 - [Git Large File Storage (LFS)](../../../topics/git/lfs/_index.md) must be enabled:
   - On GitLab.com, LFS is already enabled.
-  - On GitLab Self-Managed instances, a GitLab administrator must
+  - On self-managed instances, a GitLab administrator must
     [enable LFS globally](../../../administration/lfs/_index.md).
-  - On both GitLab.com and GitLab Self-Managed instances, LFS must be
+  - On both GitLab.com and self-managed instances, LFS must be
     [enabled for the project itself](../settings/_index.md#configure-project-features-and-permissions).
     If enabled globally, LFS is enabled by default for all projects. If you have
     disabled it for your project, you must enable it again.
@@ -163,7 +163,7 @@ It's shown as either **Showing latest version** or **Showing version #N**.
 
 ### Skipped designs
 
-When you upload an image with the same filename as an existing uploaded design and that is the
+When you upload an image with the same filename as an existing uploaded design _and_ that is the
 same, it's skipped. This means that no new version of the design is created.
 When designs are skipped, a warning message is displayed.
 
@@ -290,22 +290,18 @@ To add a [to-do item](../../todos.md) for a design, select **Add a to-do item** 
 
 ## Refer to a design in Markdown
 
-You can refer to a design in a [Markdown](../../markdown.md) text box.
-Paste the raw URL of the design in a comment or description.
-It's then displayed as a short reference.
+To refer to a design in a [Markdown](../../markdown.md) text box in GitLab, for example, in
+a comment or description, paste its URL. It's then displayed as a short reference.
 
-For example, if you refer to a design as:
+For example, if you refer to a design somewhere with:
 
 ```markdown
 See https://gitlab.com/gitlab-org/gitlab/-/issues/13195/designs/Group_view.png.
 ```
 
-GitLab automatically renders raw URLs as an abbreviated [reference](../../markdown.md#gitlab-specific-references):
+It's rendered as:
 
 > See [#13195[Group_view.png]](https://gitlab.com/gitlab-org/gitlab/-/issues/13195/designs/Group_view.png).
-
-Linking to an image differs from [embedding the image](../../markdown.md#images) in a comment or description.
-It's not possible to embed a design this way.
 
 ## Design activity records
 

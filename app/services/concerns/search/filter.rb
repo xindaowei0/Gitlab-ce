@@ -8,8 +8,7 @@ module Search
       {
         state: params[:state],
         confidential: params[:confidential],
-        include_archived: params[:include_archived],
-        autocomplete: params[:autocomplete]
+        include_archived: params[:include_archived]
       }
     end
   end

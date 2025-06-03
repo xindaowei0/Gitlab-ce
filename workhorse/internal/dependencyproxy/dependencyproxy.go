@@ -3,7 +3,6 @@ package dependencyproxy
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -37,9 +36,9 @@ var defaultTransportOptions = []transport.Option{
 }
 
 type cacheKey struct {
-	ssrfFilter       bool
-	allowLocalhost   bool
-	allowedEndpoints string
+	ssrfFilter     bool
+	allowLocalhost bool
+	allowedURIs    string
 }
 
 var httpClients sync.Map
@@ -57,7 +56,7 @@ type entryParams struct {
 	UploadConfig                     uploadConfig
 	SSRFFilter                       bool
 	AllowLocalhost                   bool
-	AllowedEndpoints                 []string
+	AllowedURIs                      []string
 	RestrictForwardedResponseHeaders forwardheaders.Params
 }
 
@@ -186,14 +185,9 @@ func (p *Injector) Inject(w http.ResponseWriter, r *http.Request, sendData strin
 
 func handleFetchError(w http.ResponseWriter, r *http.Request, err error) {
 	status := http.StatusBadGateway
-	var allowedIPError *transport.AllowedIPError
-
-	if errors.As(err, &allowedIPError) {
-		status = http.StatusForbidden
-	} else if os.IsTimeout(err) {
+	if os.IsTimeout(err) {
 		status = http.StatusGatewayTimeout
 	}
-
 	fail.Request(w, r, err, fail.WithStatus(status))
 }
 
@@ -287,9 +281,9 @@ func (p *Injector) uploadURLFrom(params *entryParams, originalRequest *http.Requ
 
 func cachedClient(params *entryParams) *http.Client {
 	key := cacheKey{
-		allowLocalhost:   params.AllowLocalhost,
-		ssrfFilter:       params.SSRFFilter,
-		allowedEndpoints: strings.Join(params.AllowedEndpoints, ","),
+		allowLocalhost: params.AllowLocalhost,
+		ssrfFilter:     params.SSRFFilter,
+		allowedURIs:    strings.Join(params.AllowedURIs, ","),
 	}
 	cachedClient, found := httpClients.Load(key)
 	if found {
@@ -299,7 +293,7 @@ func cachedClient(params *entryParams) *http.Client {
 	options := defaultTransportOptions
 
 	if params.SSRFFilter {
-		options = append(options, transport.WithSSRFFilter(params.AllowLocalhost, params.AllowedEndpoints))
+		options = append(options, transport.WithSSRFFilter(params.AllowLocalhost, params.AllowedURIs))
 	}
 
 	client := &http.Client{

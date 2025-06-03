@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Strings and the Text data type
 ---
 
@@ -10,10 +10,10 @@ When adding new columns to store strings or other textual information:
 1. We always use the `text` data type instead of the `string` data type.
 1. `text` columns should always have a limit set, either by using the `create_table` with
    the `#text ... limit: 100` helper (see below) when creating a table, or by using the `add_text_limit`
-   when altering an existing table. Without a limit, the longest possible [character string is about 1 GB](https://www.postgresql.org/docs/16/datatype-character.html).
+   when altering an existing table. Without a limit, the longest possible [character string is about 1 GB](https://www.postgresql.org/docs/current/datatype-character.html).
 
 The standard Rails `text` column type cannot be defined with a limit, but we extend `create_table` to
-add a `limit: 255` option. Outside of `create_table`, `add_text_limit` can be used to add a [check constraint](https://www.postgresql.org/docs/16/ddl-constraints.html)
+add a `limit: 255` option. Outside of `create_table`, `add_text_limit` can be used to add a [check constraint](https://www.postgresql.org/docs/11/ddl-constraints.html)
 to an already existing column.
 
 ## Background information
@@ -35,8 +35,8 @@ validations and index creation while it allows reads and writes).
 
 {{< alert type="note" >}}
 
-Don't use text columns for `encrypts` attributes. Use a
-[`:jsonb` column](../migration_style_guide.md#encrypted-attributes) instead
+Don't use text columns for `attr_encrypted` attributes. Use a
+[`:binary` column](../migration_style_guide.md#encrypted-attributes) instead.
 
 {{< /alert >}}
 
@@ -187,7 +187,7 @@ to update the `title_html` with a title that has more than 1024 characters, the 
 a database error.
 
 Adding or removing a constraint to an existing attribute requires that any application changes are
-deployed first,
+deployed _first_,
 otherwise servers still in the old version of the application
 [may try to update the attribute with invalid values](../multi_version_compatibility.md#ci-artifact-uploads-were-failing).
 For these reasons, `add_text_limit` should run in a post-deployment migration.
@@ -251,6 +251,7 @@ class ScheduleCapTitleLengthOnIssues < Gitlab::Database::Migration[2.1]
       ISSUES_BACKGROUND_MIGRATION,
       :issues,
       :id,
+      job_interval: DELAY_INTERVAL,
       batch_size: BATCH_SIZE
     )
   end

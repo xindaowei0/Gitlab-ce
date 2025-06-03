@@ -50,7 +50,6 @@ export default {
     editorAiActions: { default: () => [] },
     mrGeneratedContent: { default: null },
     canSummarizeChanges: { default: false },
-    canUseComposer: { default: false },
   },
   props: {
     previewMarkdown: {
@@ -118,10 +117,10 @@ export default {
     return {
       tag: '> ',
       suggestPopoverVisible: false,
+      shouldShowFindAndReplaceBar: false,
       findAndReplace: {
         find: '',
         replace: '',
-        shouldShowBar: false,
       },
       modifierKey,
       shiftKey: modifierKey === '⌘' ? '⇧' : 'Shift+',
@@ -132,6 +131,18 @@ export default {
       return this.newCommentTemplatePaths.length > 0
         ? this.newCommentTemplatePaths
         : this.newCommentTemplatePathsProp;
+    },
+    mdTable() {
+      const header = s__('MarkdownEditor|header');
+      const divider = '-'.repeat(header.length);
+      const cell = ' '.repeat(header.length);
+
+      return [
+        `| ${header} | ${header} |`,
+        `| ${divider} | ${divider} |`,
+        `| ${cell} | ${cell} |`,
+        `| ${cell} | ${cell} |`,
+      ].join('\n');
     },
     mdSuggestion() {
       const codeblockChars = repeatCodeBackticks(this.lineContent);
@@ -153,7 +164,7 @@ export default {
           this.restrictedToolBarItems.includes('attach-file') &&
           !this.drawioEnabled &&
           !this.supportsQuickActions &&
-          !this.commentTemplatePaths.length)
+          !this.newCommentTemplatePath)
       );
     },
     showFindAndReplaceButton() {
@@ -170,14 +181,14 @@ export default {
   mounted() {
     $(document).on('markdown-preview:show.vue', this.showMarkdownPreview);
     $(document).on('markdown-preview:hide.vue', this.hideMarkdownPreview);
-    $(document).on('markdown-editor:find-and-replace:show', this.findAndReplace_show);
+    $(document).on('markdown-editor:find-and-replace:show', this.showFindAndReplaceBar);
 
     this.updateSuggestPopoverVisibility();
   },
   beforeDestroy() {
     $(document).off('markdown-preview:show.vue', this.showMarkdownPreview);
     $(document).off('markdown-preview:hide.vue', this.hideMarkdownPreview);
-    $(document).off('markdown-editor:find-and-replace:show', this.findAndReplace_show);
+    $(document).off('markdown-editor:find-and-replace:show', this.showFindAndReplaceBar);
   },
   methods: {
     async updateSuggestPopoverVisibility() {
@@ -222,12 +233,8 @@ export default {
         })
         .catch(() => {});
     },
-    getCurrentTextArea() {
-      return this.$el.closest('.md-area')?.querySelector('textarea');
-    },
     insertIntoTextarea(text) {
-      const textArea = this.getCurrentTextArea();
-
+      const textArea = this.$el.closest('.md-area')?.querySelector('textarea');
       if (textArea) {
         updateText({
           textArea,
@@ -282,112 +289,20 @@ export default {
         this.$el.closest('.md-area')?.querySelector('textarea')?.focus();
       }, 500);
     },
-    findAndReplace_show(_, form) {
+    showFindAndReplaceBar(_, form) {
       if (!this.isValid(form)) return;
 
-      this.findAndReplace.shouldShowBar = true;
+      this.shouldShowFindAndReplaceBar = true;
     },
-    findAndReplace_handleKeyDown(e) {
+    handleKeyDown(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-      } else if (e.key === 'Escape') {
-        this.findAndReplace.shouldShowBar = false;
-        this.getCurrentTextArea()?.removeEventListener('scroll', this.findAndReplace_syncScroll);
-        this.cloneDiv?.parentElement.removeChild(this.cloneDiv);
-        this.cloneDiv = undefined;
-      }
-    },
-    findAndReplace_handleKeyUp(e) {
-      this.findAndReplace_highlightMatchingText(e.target.value);
-    },
-    findAndReplace_syncScroll() {
-      const textArea = this.getCurrentTextArea();
-      this.cloneDiv.scrollTop = textArea.scrollTop;
-    },
-    findAndReplace_safeReplace(textArea, textToFind) {
-      const regex = new RegExp(`(${textToFind})`, 'g');
-      const segments = textArea.value.split(regex);
-
-      // Clear previous contents
-      this.cloneDiv.innerHTML = '';
-
-      segments.forEach((segment) => {
-        // If the segment matches the text we're highlighting
-        if (segment === textToFind) {
-          const span = document.createElement('span');
-          span.classList.add('js-highlight');
-          span.style.backgroundColor = 'orange';
-          span.style.display = 'inline-block';
-          span.textContent = segment; // Use textContent for safe text insertion
-          this.cloneDiv.appendChild(span);
-        } else {
-          // Otherwise, just append the plain text
-          const textNode = document.createTextNode(segment);
-          this.cloneDiv.appendChild(textNode);
-        }
-      });
-    },
-    async findAndReplace_highlightMatchingText(text) {
-      const textArea = this.getCurrentTextArea();
-
-      if (!textArea) {
         return;
       }
 
-      // Make sure we got the right zIndex
-      textArea.style.position = 'relative';
-      textArea.style.zIndex = 2;
-
-      await this.findAndReplace_attachCloneDivIfNotExists(textArea);
-
-      this.findAndReplace_safeReplace(textArea, text);
-    },
-    async findAndReplace_attachCloneDivIfNotExists(textArea) {
-      if (this.cloneDiv) {
-        return;
+      if (e.key === 'Escape') {
+        this.shouldShowFindAndReplaceBar = false;
       }
-
-      this.cloneDiv = document.createElement('div');
-      this.cloneDiv.dataset.testid = 'find-and-replace-clone';
-      this.cloneDiv.textContent = textArea.value;
-
-      const computedStyle = window.getComputedStyle(textArea);
-      const propsToCopy = [
-        'width',
-        'height',
-        'padding',
-        'border',
-        'font-family',
-        'font-size',
-        'line-height',
-        'background-color',
-        'color',
-        'overflow',
-        'white-space',
-        'word-wrap',
-        'resize',
-        'margin',
-      ];
-
-      propsToCopy.forEach((prop) => {
-        this.cloneDiv.style[prop] = computedStyle[prop];
-      });
-
-      // Additional required styles for div
-      this.cloneDiv.style.whiteSpace = 'pre-wrap';
-      this.cloneDiv.style.overflowY = 'auto';
-      this.cloneDiv.style.position = 'absolute';
-      this.cloneDiv.style.zIndex = 1;
-      this.cloneDiv.style.color = 'transparent';
-
-      textArea.addEventListener('scroll', this.findAndReplace_syncScroll);
-
-      textArea.parentElement.insertBefore(this.cloneDiv, textArea);
-
-      await this.$nextTick();
-
-      // Required to align the clone div
-      this.cloneDiv.scrollTop = textArea.scrollTop;
     },
   },
   shortcuts: {
@@ -632,6 +547,7 @@ export default {
               v-if="!restrictedToolBarItems.includes('collapsible-section')"
               v-show="!previewMarkdown"
               :tag="mdCollapsibleSection"
+              :prepend="true"
               tag-select="Click to expand"
               :button-title="__('Add a collapsible section')"
               icon="details-block"
@@ -677,7 +593,7 @@ export default {
             :new-comment-template-paths="commentTemplatePaths"
             @select="insertSavedReply"
           />
-          <template v-if="!previewMarkdown && canSummarizeChanges && !canUseComposer">
+          <template v-if="!previewMarkdown && canSummarizeChanges">
             <header-divider />
             <summarize-code-changes />
           </template>
@@ -704,8 +620,8 @@ export default {
       </div>
     </div>
     <div
-      v-if="findAndReplace.shouldShowBar"
-      class="gl-border gl-absolute gl-right-0 gl-z-3 gl-flex gl-w-34 gl-rounded-bl-base gl-border-r-0 gl-bg-section gl-p-3 gl-shadow-sm"
+      v-if="shouldShowFindAndReplaceBar"
+      class="gl-border gl-absolute gl-right-0 gl-z-1 gl-flex gl-w-34 gl-rounded-bl-base gl-border-r-0 gl-bg-section gl-p-3 gl-shadow-sm"
       data-testid="find-and-replace"
     >
       <gl-form-input
@@ -713,8 +629,7 @@ export default {
         :placeholder="__('Find')"
         autofocus
         data-testid="find-btn"
-        @keydown="findAndReplace_handleKeyDown"
-        @keyup="findAndReplace_handleKeyUp"
+        @keydown="handleKeyDown"
       />
     </div>
   </div>

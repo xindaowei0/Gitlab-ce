@@ -2,63 +2,20 @@
 
 require 'spec_helper'
 
-RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :controller, feature_category: :system_access do
+RSpec.describe OmniauthCallbacksController, type: :controller, feature_category: :system_access do
   include LoginHelpers
 
-  shared_examples 'stores value for provider_2FA to session according to saml response' do
-    let(:user) { create(:omniauth_user, extern_uid: 'my-uid', provider: 'saml') }
-
-    context 'with IDP bypass two factor request' do
-      before do
-        stub_omniauth_setting(allow_bypass_two_factor: true)
-        saml_config.args[:upstream_two_factor_authn_contexts] << "urn:oasis:names:tc:SAML:2.0:ac:classes:Password"
-        sign_in user
-      end
-
-      it "sets the session variable for provider 2FA" do
-        post :saml, params: { SAMLResponse: mock_saml_response }
-
-        expect(session[:provider_2FA]).to eq(true)
-      end
+  shared_examples 'store provider2FA value in session' do
+    before do
+      stub_omniauth_setting(allow_bypass_two_factor: true)
+      saml_config.args[:upstream_two_factor_authn_contexts] << "urn:oasis:names:tc:SAML:2.0:ac:classes:Password"
+      sign_in user
     end
 
-    context 'without IDP bypass two factor request' do
-      before do
-        stub_omniauth_setting(allow_bypass_two_factor: true)
-        sign_in user
-      end
+    it "sets the session variable for provider 2FA" do
+      post :saml, params: { SAMLResponse: mock_saml_response }
 
-      it "sets the session variable as nil" do
-        post :saml, params: { SAMLResponse: mock_saml_response }
-
-        expect(session[:provider_2FA]).to be_nil
-      end
-    end
-  end
-
-  shared_examples "sets provider_2FA session variable according to bypass_two_factor return value" do
-    context 'when method returns true' do
-      it "sets value as true" do
-        allow_next_instance_of(Gitlab::Auth::OAuth::User) do |instance|
-          allow(instance).to receive(:bypass_two_factor?).and_return(true)
-        end
-
-        post provider
-
-        expect(session[:provider_2FA]).to be(true)
-      end
-    end
-
-    context 'when method returns false' do
-      it "sets value to nil" do
-        allow_next_instance_of(Gitlab::Auth::OAuth::User) do |instance|
-          allow(instance).to receive(:bypass_two_factor?).and_return(false)
-        end
-
-        post provider
-
-        expect(session[:provider_2FA]).to be_nil
-      end
+      expect(session[:provider_2FA]).to eq(true)
     end
   end
 
@@ -172,16 +129,10 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
           expect { post(provider) }.to(
             change do
               Gitlab::Metrics.registry
-                            .get(:gitlab_omniauth_login_total)
-                            .get(omniauth_provider: 'github', status: 'succeeded')
+                             .get(:gitlab_omniauth_login_total)
+                             .get(omniauth_provider: 'github', status: 'succeeded')
             end.by(1)
           )
-        end
-
-        it 'creates an authentication audit event' do
-          expect { post provider }.to change {
-            AuditEvent.where("details LIKE '%authenticated_with_oauth%'").count
-          }.by(1)
         end
       end
 
@@ -204,8 +155,6 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
           )
         end
       end
-
-      it_behaves_like "sets provider_2FA session variable according to bypass_two_factor return value"
     end
 
     context 'for a deactivated user' do
@@ -234,21 +183,15 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       let(:provider) { :github }
       let(:extern_uid) { 'my-uid' }
 
-      before do
+      it 'renders omniauth error page' do
         allow_next_instance_of(Gitlab::Auth::OAuth::User) do |instance|
           allow(instance).to receive(:valid_sign_in?).and_return(false)
         end
 
         post provider
-      end
 
-      it 'renders omniauth error page' do
         expect(response).to render_template("errors/omniauth_error")
         expect(response).to have_gitlab_http_status(:unprocessable_entity)
-      end
-
-      it "does not set provider_2FA in session" do
-        expect(session[:provider_2FA]).to be_nil
       end
     end
 
@@ -807,97 +750,6 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         end
       end
     end
-
-    it_behaves_like "sets provider_2FA session variable according to bypass_two_factor return value"
-
-    context 'for step-up authentication' do
-      context 'with different step-up authentication configurations' do
-        using RSpec::Parameterized::TableSyntax
-
-        let(:ommiauth_provider_config_with_step_up_auth) do
-          GitlabSettings::Options.new(
-            name: "openid_connect",
-            step_up_auth: {
-              admin_mode: {
-                id_token: {
-                  required: required_id_token_claims
-                }
-              }
-            }
-          )
-        end
-
-        before do
-          mock_auth_hash(provider, extern_uid, user.email, additional_info: { extra: { raw_info: mock_auth_hash_extra_raw_info } })
-
-          request.env['omniauth.auth'] = Rails.application.env_config['omniauth.auth']
-          session['omniauth_step_up_auth'] = { 'openid_connect' => { 'admin_mode' => { 'state' => 'requested' } } }
-
-          stub_omniauth_setting(enabled: true, auto_link_user: true, block_auto_created_users: false, providers: [ommiauth_provider_config_with_step_up_auth])
-        end
-
-        where(:required_id_token_claims, :mock_auth_hash_extra_raw_info, :step_up_auth_authenticated) do
-          { claim_1: 'gold' } | { claim_1: 'gold' }                         | 'succeeded'
-          { claim_1: 'gold' } | { claim_1: 'gold', claim_2: 'mfa' }         | 'succeeded'
-          { claim_1: 'gold' } | { claim_1: 'gold', claim_2: 'other_amr' }   | 'succeeded'
-          { claim_1: 'gold' } | { claim_1: 'silver' }                       | 'failed'
-          { claim_1: 'gold' } | { claim_1: 'silver', claim_2: 'other_amr' } | 'failed'
-          { claim_1: 'gold' } | { claim_1: nil }                            | 'failed'
-          { claim_1: 'gold' } | { claim_3: 'other_value' }                  | 'failed'
-          { claim_1: 'gold' } | {}                                          | 'failed'
-        end
-
-        with_them do
-          context 'when user is signed in' do
-            before do
-              sign_in user
-            end
-
-            it 'evaluates step-up authentication conditions and stores result in session' do
-              get provider
-
-              expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'admin_mode', 'state'))
-                .to eq step_up_auth_authenticated
-            end
-
-            context 'when feature flag :omniauth_step_up_auth_for_admin_mode disabled' do
-              before do
-                stub_feature_flags(omniauth_step_up_auth_for_admin_mode: false)
-                session.delete 'omniauth_step_up_auth'
-              end
-
-              it 'does not store step-up authentication evaluation result in session' do
-                get provider
-
-                expect(session).not_to include 'omniauth_step_up_auth'
-              end
-            end
-          end
-
-          context 'when user is not signed in' do
-            before do
-              session.delete 'omniauth_step_up_auth'
-            end
-
-            it 'does not store step-up authentication evaluation result in session' do
-              get provider
-
-              expect(session).not_to include 'omniauth_step_up_auth'
-            end
-          end
-        end
-      end
-
-      context 'without step-up authentication configuration' do
-        let(:ommiauth_provider_config_with_step_up_auth) { GitlabSettings::Options.new(name: "openid_connect") }
-
-        it 'does not add session key "step_up_auth"' do
-          get provider
-
-          expect(session).not_to include 'step_up_auth'
-        end
-      end
-    end
   end
 
   describe '#saml' do
@@ -1034,6 +886,12 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       it 'doesn\'t link a new identity to the user' do
         expect { post :saml, params: { SAMLResponse: mock_saml_response } }.not_to change { user.identities.count }
       end
+
+      context 'with IDP bypass two factor request' do
+        let(:user) { create(:omniauth_user, extern_uid: 'my-uid', provider: 'saml') }
+
+        it_behaves_like 'store provider2FA value in session'
+      end
     end
 
     context 'with a blocked user trying to log in when there are hooks set up' do
@@ -1069,7 +927,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       end
     end
 
-    it_behaves_like "stores value for provider_2FA to session according to saml response"
+    context 'with IDP bypass two factor request' do
+      it_behaves_like 'store provider2FA value in session'
+    end
   end
 
   describe 'enable admin mode' do

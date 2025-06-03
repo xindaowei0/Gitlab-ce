@@ -12,21 +12,17 @@ title: Code Quality
 
 {{< /details >}}
 
-Code Quality identifies maintainability issues before they become technical debt.
-The automated feedback that occurs during code reviews can help your team write better code.
-The findings appear directly in merge requests, making problems visible when they're most cost-effective to fix.
+Code Quality helps code authors find and fix problems faster, and frees up time for code reviewers to focus their attention on more nuanced suggestions or comments.
 
-Code Quality works with multiple programming languages and integrates with common linters, style
-checkers, and complexity analyzers. Your existing tools can feed into the Code Quality workflow,
-preserving your team's preferences while standardizing how results are displayed.
+When you use Code Quality in your CI/CD pipelines, you can avoid merging changes that would degrade your code's quality or deviate from your organization's standards.
 
 ## Features per tier
 
 Different features are available in different [GitLab tiers](https://about.gitlab.com/pricing/),
 as shown in the following table:
 
-| Feature                                                                                     | In Free                              | In Premium                           | In Ultimate |
-|:--------------------------------------------------------------------------------------------|:-------------------------------------|:-------------------------------------|:------------|
+| Feature                                                                                     | In Free                | In Premium             | In Ultimate            |
+|:--------------------------------------------------------------------------------------------|:-----------------------|:-----------------------|:-----------------------|
 | [Import Code Quality results from CI/CD jobs](#import-code-quality-results-from-a-cicd-job) | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
 | [Use CodeClimate-based scanning](#use-the-built-in-code-quality-cicd-template-deprecated)   | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
 | [See findings in a merge request widget](#merge-request-widget)                             | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
@@ -89,19 +85,19 @@ The CodeClimate engine uses a customizable set of [analysis plugins](code_qualit
 Some are on by default; others must be explicitly enabled.
 The following integrations are available to replace the built-in plugins:
 
-| Plugin       | On by default                                              | Replacement |
-|--------------|------------------------------------------------------------|-------------|
-| Duplication  | {{< icon name="check-circle" >}} Yes                       | [Integrate PMD Copy/Paste Detector](#pmd-copypaste-detector). |
-| ESLint       | {{< icon name="check-circle" >}} Yes                       | [Integrate ESLint](#eslint). |
-| gofmt        | {{< icon name="dotted-circle" >}} No                       | [Integrate golangci-lint](#golangci-lint) and enable the [gofmt linter](https://golangci-lint.run/usage/linters#gofmt). |
+| Plugin       | On by default                                | Replacement                                                                                                                                                                          |
+|--------------|----------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Duplication  | {{< icon name="check-circle" >}} Yes                       | [Integrate PMD Copy/Paste Detector](#pmd-copypaste-detector).                                                                                                                        |
+| ESLint       | {{< icon name="check-circle" >}} Yes                       | [Integrate ESLint](#eslint).                                                                                                                                                         |
+| gofmt        | {{< icon name="dotted-circle" >}} No                       | [Integrate golangci-lint](#golangci-lint) and enable the [gofmt linter](https://golangci-lint.run/usage/linters#gofmt).                                                              |
 | golint       | {{< icon name="dotted-circle" >}} No                       | [Integrate golangci-lint](#golangci-lint) and enable one of the included linters that replaces golint. golint is [deprecated and frozen](https://github.com/golang/go/issues/38968). |
-| govet        | {{< icon name="dotted-circle" >}} No                       | [Integrate golangci-lint](#golangci-lint). golangci-lint [includes govet by default](https://golangci-lint.run/usage/linters#enabled-by-default). |
-| markdownlint | {{< icon name="dotted-circle" >}} No (community-supported) | [Integrate markdownlint-cli2](#markdownlint-cli2). |
-| pep8         | {{< icon name="dotted-circle" >}} No                       | Integrate an alternative Python linter like [Flake8](#flake8), [Pylint](#pylint), or [Ruff](#ruff). |
-| RuboCop      | {{< icon name="dotted-circle" >}} Yes                      | [Integrate RuboCop](#rubocop). |
-| SonarPython  | {{< icon name="dotted-circle" >}} No                       | Integrate an alternative Python linter like [Flake8](#flake8), [Pylint](#pylint), or [Ruff](#ruff). |
-| Stylelint    | {{< icon name="dotted-circle" >}} No (community-supported) | [Integrate Stylelint](#stylelint). |
-| SwiftLint    | {{< icon name="dotted-circle" >}} No                       | [Integrate SwiftLint](#swiftlint). |
+| govet        | {{< icon name="dotted-circle" >}} No                       | [Integrate golangci-lint](#golangci-lint). golangci-lint [includes govet by default](https://golangci-lint.run/usage/linters#enabled-by-default).                                    |
+| markdownlint | {{< icon name="dotted-circle" >}} No (community-supported) | [Integrate markdownlint-cli2](#markdownlint-cli2).                                                                                                                                   |
+| pep8         | {{< icon name="dotted-circle" >}} No                       | Integrate an alternative Python linter like [Flake8](#flake8), [Pylint](#pylint), or [Ruff](#ruff).                                                                                  |
+| RuboCop      | {{< icon name="dotted-circle" >}} Yes                      | [Integrate RuboCop](#rubocop).                                                                               |
+| SonarPython  | {{< icon name="dotted-circle" >}} No                       | Integrate an alternative Python linter like [Flake8](#flake8), [Pylint](#pylint), or [Ruff](#ruff).                                                                                  |
+| Stylelint    | {{< icon name="dotted-circle" >}} No (community-supported) | [Integrate Stylelint](#stylelint).                                                                                                                                                   |
+| SwiftLint    | {{< icon name="dotted-circle" >}} No                       | [Integrate SwiftLint](#swiftlint).                                                                                                                                                   |
 
 ## View Code Quality results
 
@@ -120,7 +116,7 @@ were introduced by the changes made in the merge request. Multiple Code Quality 
 fingerprints display as a single entry in the merge request widget. Each individual finding is available in the
 full report available in the **Pipeline** details view.
 
-![List of issues in the merge request, ordered by decreasing severity](img/code_quality_widget_v13_11.png)
+![Code Quality Widget](img/code_quality_widget_v13_11.png)
 
 ### Merge request changes view
 
@@ -134,7 +130,7 @@ full report available in the **Pipeline** details view.
 Code Quality results display in the merge request **Changes** view. Lines containing Code Quality
 issues are marked by a symbol beside the gutter. Select the symbol to see the list of issues, then select an issue to see its details.
 
-![Color and shape of symbol indicates severity of the issue on that line](img/code_quality_inline_indicator_v16_7.png)
+![Code Quality Inline Indicator](img/code_quality_inline_indicator_v16_7.png)
 
 ### Pipeline details view
 
@@ -149,7 +145,7 @@ The full list of Code Quality violations generated by a pipeline is shown in the
 tab of the pipeline's details page. The pipeline details view displays all Code Quality findings
 that were found on the branch it was run on.
 
-![List of all issues in the branch, ordered by decreasing severity](img/code_quality_report_v13_11.png)
+![Code Quality Report](img/code_quality_report_v13_11.png)
 
 ### Project quality view
 
@@ -169,7 +165,7 @@ that were found on the branch it was run on.
 
 The project quality view displays an overview of the code quality findings. The view can be found under **Analyze > CI/CD analytics**, and requires [`project_quality_summary_page`](../../user/feature_flags.md) feature flag to be enabled for this particular project.
 
-![Total number of issues, called violations, followed by the number of issues of each severity](img/code_quality_summary_v15_9.png)
+![Code Quality Summary](img/code_quality_summary_v15_9.png)
 
 ## Code Quality report format
 
@@ -179,18 +175,18 @@ This format is a version of the [CodeClimate report format](https://github.com/c
 The file you provide as [Code Quality report artifact](../yaml/artifacts_reports.md#artifactsreportscodequality) must contain a single JSON array.
 Each object in that array must have at least the following properties:
 
-| Name                                                      | Type    | Description |
-|-----------------------------------------------------------|---------|-------------|
-| `description`                                             | String  | A human-readable description of the code quality violation. |
-| `check_name`                                              | String  | A unique name representing the check, or rule, associated with this violation. |
-| `fingerprint`                                             | String  | A unique fingerprint to identify this specific code quality violation, such as a hash of its contents. |
-| `location.path`                                           | String  | The file containing the code quality violation, expressed as a relative path in the repository. Do not prefix with `./`. |
-| `location.lines.begin` or `location.positions.begin.line` | Integer | The line on which the code quality violation occurred. |
-| `severity`                                                | String  | The severity of the violation, can be one of `info`, `minor`, `major`, `critical`, or `blocker`. |
+| Name                                                      | Description                                                                                            | Type                                                                         |
+|-----------------------------------------------------------|--------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| `description`                                             | A human-readable description of the code quality violation.                                            | String                                                                       |
+| `check_name`                                              | A unique name representing the check, or rule, associated with this violation.                         | String                                                                       |
+| `fingerprint`                                             | A unique fingerprint to identify this specific code quality violation, such as a hash of its contents. | String                                                                       |
+| `severity`                                                | The severity of the violation.                                                                         | String. Valid values are `info`, `minor`, `major`, `critical`, or `blocker`. |
+| `location.path`                                           | The file containing the code quality violation, expressed as a relative path in the repository.        | String                                                                       |
+| `location.lines.begin` or `location.positions.begin.line` | The line on which the code quality violation occurred.                                                 | Integer                                                                      |
 
 The format is different from the [CodeClimate report format](https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md#data-types) in the following ways:
 
-- Although the [CodeClimate report format](https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md#data-types) supports more properties, Code Quality only processes the fields listed previously.
+- Although the [CodeClimate report format](https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md#data-types) supports more properties, Code Quality only processes the fields listed above.
 - The GitLab parser does not allow a [byte order mark](https://en.wikipedia.org/wiki/Byte_order_mark) at the beginning of the file.
 
 For example, this is a compliant report:
@@ -238,7 +234,7 @@ To integrate its output:
    - By default, the formatter reads your CI/CD configuration and infers the filename where it should save the report.
      If the formatter can't infer the filename you used in your artifact declaration, set the CI/CD variable `ESLINT_CODE_QUALITY_REPORT` to the filename specified for your artifact, such as `gl-code-quality-report.json`.
 
-You can also use or adapt the [ESLint CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can also use or adapt the [ESLint CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### Stylelint
 
@@ -269,7 +265,7 @@ To integrate its output:
 
 1. Declare a [`codequality` report artifact](../yaml/artifacts_reports.md#artifactsreportscodequality) that points to the location of the report file.
 
-You can also use or adapt the [MyPy CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can also use or adapt the [MyPy CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### Flake8
 
@@ -280,7 +276,7 @@ To integrate its output:
 1. Add the arguments `--format gl-codeclimate --output-file gl-code-quality-report.json` to the command you use to run Flake8.
 1. Declare a [`codequality` report artifact](../yaml/artifacts_reports.md#artifactsreportscodequality) that points to the location of the report file.
 
-You can also use or adapt the [Flake8 CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can also use or adapt the [Flake8 CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### Pylint
 
@@ -292,7 +288,7 @@ To integrate its output:
 1. Change your `pylint` command to send its output to a file.
 1. Declare a [`codequality` report artifact](../yaml/artifacts_reports.md#artifactsreportscodequality) that points to the location of the report file.
 
-You can also use or adapt the [Pylint CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can also use or adapt the [Pylint CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### Ruff
 
@@ -313,31 +309,31 @@ To integrate its output:
 1. Add the arguments `--out-format code-climate:gl-code-quality-report.json,line-number` to the command you use to run golangci-lint.
 1. Declare a [`codequality` report artifact](../yaml/artifacts_reports.md#artifactsreportscodequality) that points to the location of the report file.
 
-You can also use or adapt the [golangci-lint CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can also use or adapt the [golangci-lint CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### PMD Copy/Paste Detector
 
 The [PMD Copy/Paste Detector (CPD)](https://pmd.github.io/pmd/pmd_userdocs_cpd.html) requires additional configuration because its default output doesn't conform to the required format.
 
-You can use or adapt the [PMD CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can use or adapt the [PMD CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### SwiftLint
 
 Using [SwiftLint](https://realm.github.io/SwiftLint/) requires additional configuration because its default output doesn't conform to the required format.
 
-You can use or adapt the [Swiftlint CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can use or adapt the [Swiftlint CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### RuboCop
 
 Using [RuboCop](https://rubocop.org/) requires additional configuration because its default output doesn't conform to the required format.
 
-You can use or adapt the [RuboCop CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can use or adapt the [RuboCop CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 #### Roslynator
 
 Using [Roslynator](https://josefpihrt.github.io/docs/roslynator/) requires additional configuration because its default output doesn't conform to the required format.
 
-You can use or adapt the [Roslynator CI/CD component](https://gitlab.com/explore/catalog/components/code-quality-oss/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
+You can use or adapt the [Roslynator CI/CD component](https://gitlab.com/explore/catalog/eakca1/codequality-os-scanners-integration) to run the scan and integrate its output with Code Quality.
 
 ### Documentation scanning tools
 

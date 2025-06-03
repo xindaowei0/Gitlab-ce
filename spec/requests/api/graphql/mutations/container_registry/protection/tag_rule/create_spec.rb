@@ -95,6 +95,12 @@ RSpec.describe 'Creating the container registry tag protection rule', :aggregate
     it_behaves_like 'returning a mutation error', 'Access levels should either both be present or both be nil'
   end
 
+  context 'with both access levels blank' do
+    let(:input) { super().merge(minimum_access_level_for_delete: nil, minimum_access_level_for_push: nil) }
+
+    it_behaves_like 'a successful response'
+  end
+
   context 'with blank input field `tagNamePattern`' do
     let(:input) { super().merge(tag_name_pattern: '') }
 
@@ -125,5 +131,6 @@ RSpec.describe 'Creating the container registry tag protection rule', :aggregate
   end
 
   include_examples 'when user does not have permission'
+  include_examples 'when feature flag container_registry_protected_tags is disabled'
   include_examples 'when the GitLab API is not supported'
 end

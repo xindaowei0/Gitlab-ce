@@ -57,33 +57,17 @@ RSpec.describe Gitlab::Import::UsernameMentionRewriter, feature_category: :impor
 
     context 'when the text contains code-formatted text' do
       let(:original_text) do
-        <<~CODE_BLOCK
-        I said to @sam the code should be
-
-        ```
-        find @bob and return
-        ```
-        and he said no it's ```find @bob and play```.
-
-        What do you think @alice?
-
-        Another alternative is `forward to the @goonsquad!`
-        CODE_BLOCK
+        "I said to @sam the code should be ``find @bob and return`` " \
+          "and he said no it's ```find @bob and play```. " \
+          "What do you think @alice? " \
+          "Another alternative is `forward to the @goonsquad!`"
       end
 
       let(:expected_text) do
-        <<~CODE_BLOCK
-        I said to `@sam` the code should be
-
-        ```
-        find @bob and return
-        ```
-        and he said no it's ```find @bob and play```.
-
-        What do you think `@alice`?
-
-        Another alternative is `forward to the @goonsquad!`
-        CODE_BLOCK
+        "I said to `@sam` the code should be ``find @bob and return`` " \
+          "and he said no it's ```find @bob and play```. " \
+          "What do you think `@alice`? " \
+          "Another alternative is `forward to the @goonsquad!`"
       end
 
       it 'wraps username mentions only if they are outside code-formatted text' do

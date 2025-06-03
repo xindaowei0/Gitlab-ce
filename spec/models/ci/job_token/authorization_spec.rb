@@ -6,66 +6,10 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
   let_it_be(:origin_project) { create(:project) }
   let_it_be(:accessed_project) { create(:project) }
   let_it_be(:another_project) { create(:project) }
-  let_it_be(:policies) { [:read_jobs, :admin_environments] }
 
   describe 'associations' do
     it { is_expected.to belong_to(:origin_project).class_name('Project') }
     it { is_expected.to belong_to(:accessed_project).class_name('Project') }
-  end
-
-  describe 'validating job_token_policies' do
-    subject(:auth_log) { described_class.new(job_token_policies: policies) }
-
-    let(:valid_policies) do
-      schema = 'app/validators/json_schemas/ci_job_token_policies.json'
-      Gitlab::Json.parse(File.read(schema)).dig('items', 'enum')
-    end
-
-    context 'when not assigning any policies' do
-      let(:policies) { {} }
-
-      it { is_expected.to be_valid }
-    end
-
-    context 'when assigning all valid policies with valid values' do
-      let(:policies) { valid_policies.index_with(Time.current) }
-
-      it { is_expected.to be_valid }
-    end
-
-    context 'when assigning an invalid policy with a valid value' do
-      let(:policies) { { invalid_policy: Time.current } }
-
-      it { is_expected.to be_invalid }
-
-      it 'contains a descriptive error' do
-        auth_log.valid?
-        expect(auth_log.errors[:job_token_policies]).to include("value at root is not one of: #{valid_policies}")
-      end
-    end
-
-    context 'when assigning a valid policy with an invalid value' do
-      let(:policies) { { read_jobs: true } }
-
-      it { is_expected.to be_invalid }
-
-      it 'contains a descriptive error' do
-        auth_log.valid?
-        expect(auth_log.errors[:job_token_policies]).to include('value at `/read_jobs` is not a string')
-      end
-    end
-
-    context 'when assigning a valid policy with a string that is not a datetime' do
-      let(:policies) { { read_jobs: 'not a date time string' } }
-
-      it { is_expected.to be_invalid }
-
-      it 'contains a descriptive error' do
-        auth_log.valid?
-        expect(auth_log.errors[:job_token_policies])
-          .to include('value at `/read_jobs` does not match format: date-time')
-      end
-    end
   end
 
   describe '.capture', :request_store do
@@ -81,11 +25,11 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
           accessed_project_id: accessed_project.id)
       end
 
-      it "triggers an internal event" do
-        expect { capture }.to trigger_internal_events('authorize_job_token_with_disabled_scope').with(
-          project: accessed_project,
-          additional_properties: { label: 'cross-project' }
-        )
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'authorize_job_token_with_disabled_scope' }
+        let(:project) { accessed_project }
+        let(:category) { described_class }
+        let(:label) { 'cross-project' }
       end
 
       context 'when origin project is the same as the accessed project' do
@@ -96,48 +40,13 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
           expect(described_class.captured_authorizations).to be_nil
         end
 
-        it "triggers an internal event" do
-          expect { capture }.to trigger_internal_events('authorize_job_token_with_disabled_scope').with(
-            project: accessed_project,
-            additional_properties: { label: 'same-project' }
-          )
+        it_behaves_like 'internal event tracking' do
+          let(:event) { 'authorize_job_token_with_disabled_scope' }
+          let(:project) { accessed_project }
+          let(:category) { described_class }
+          let(:label) { 'same-project' }
         end
       end
-    end
-  end
-
-  describe '.capture_job_token_policies', :request_store do
-    subject(:capture_job_token_policies) { described_class.capture_job_token_policies(policies) }
-
-    let(:policies) { [:read_environments, :read_jobs] }
-
-    it 'captures the policies in the RequestStore' do
-      capture_job_token_policies
-      expect(described_class.captured_authorizations).to eq(policies: policies)
-    end
-  end
-
-  describe '.add_to_request_store_hash', :request_store do
-    subject(:captured_authorizations) { described_class.captured_authorizations }
-
-    let(:old_hash) { { old_value: 1 } }
-    let(:new_hash) { { new_value: 2 } }
-
-    context 'when no values have been captured in the RequestStore yet' do
-      before do
-        described_class.add_to_request_store_hash(old_hash)
-      end
-
-      it { is_expected.to eq(old_hash) }
-    end
-
-    context 'when previous values have been captured in the RequestStore' do
-      before do
-        described_class.add_to_request_store_hash(old_hash)
-        described_class.add_to_request_store_hash(new_hash)
-      end
-
-      it { is_expected.to eq(old_hash.merge(new_hash)) }
     end
   end
 
@@ -156,28 +65,22 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
 
     context 'when authorizations have been captured during the request' do
       before do
-        described_class.add_to_request_store_hash(
-          origin_project_id: origin_project&.id,
-          accessed_project_id: accessed_project&.id)
+        described_class.capture(
+          origin_project: origin_project,
+          accessed_project: accessed_project)
       end
 
       context 'when authorization is cross project' do
         it 'schedules the log' do
           expect(::Ci::JobToken::LogAuthorizationWorker)
-            .to receive(:perform_in).with(5.minutes, accessed_project.id, origin_project.id, [])
+            .to receive(:perform_in).with(5.minutes, accessed_project.id, origin_project.id)
 
           log_captures_async
         end
       end
 
-      context 'when the origin project is missing' do
-        let(:origin_project) { nil }
-
-        it_behaves_like 'does not log the authorization'
-      end
-
-      context 'when the accessed project is missing' do
-        let(:accessed_project) { nil }
+      context 'when authorization is self-referential' do
+        let(:accessed_project) { origin_project }
 
         it_behaves_like 'does not log the authorization'
       end
@@ -190,23 +93,16 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
 
   describe '.log_captures!' do
     subject(:log_captures) do
-      described_class.log_captures!(
-        origin_project_id: origin_project.id,
-        accessed_project_id: accessed_project.id,
-        policies: policies)
+      described_class.log_captures!(origin_project_id: origin_project.id, accessed_project_id: accessed_project.id)
     end
 
     context 'when authorization does not exist in the database' do
-      it 'creates a new authorization', :freeze_time do
+      it 'creates a new authorization' do
         expect { log_captures }.to change { described_class.count }.by(1)
 
         expect(described_class.last).to have_attributes(
           origin_project: origin_project,
-          accessed_project: accessed_project,
-          job_token_policies: {
-            read_jobs: Time.current,
-            admin_environments: Time.current
-          })
+          accessed_project: accessed_project)
       end
     end
 
@@ -215,15 +111,12 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
         create(:ci_job_token_authorization,
           origin_project: origin_project,
           accessed_project: accessed_project,
-          last_authorized_at: 1.day.ago,
-          job_token_policies: { read_jobs: 1.day.ago })
+          last_authorized_at: 1.day.ago)
       end
 
-      it 'updates the policies and the last_authorized_at timestamp instead of creating a new record', :freeze_time do
+      it 'updates the timestamp instead of creating a new record' do
         expect { log_captures }
-          .to change { existing_authorization.reload.last_authorized_at }.to(Time.current)
-          .and change { existing_authorization.job_token_policies.keys }.to(policies)
-          .and change { existing_authorization.job_token_policies[:read_jobs] }.to(Time.current)
+          .to change { existing_authorization.reload.last_authorized_at }
           .and not_change { described_class.count }
       end
     end

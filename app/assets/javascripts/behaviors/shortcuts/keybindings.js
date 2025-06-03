@@ -386,16 +386,11 @@ export const PROJECT_FILES_GO_BACK = {
   id: 'projectFiles.goBack',
   description: __('Go back (while searching for files)'),
   defaultKeys: ['esc'],
-  // ESC is OK to have multiple actions
-  overrideGlobalHotkey: true,
 };
 
-const { blobOverflowMenu } = gon.features ?? {};
 export const PROJECT_FILES_GO_TO_PERMALINK = {
   id: 'projectFiles.goToFilePermalink',
-  description: blobOverflowMenu
-    ? __('Copy file permalink')
-    : __('Go to file permalink (while viewing a file)'),
+  description: __('Go to file permalink (while viewing a file)'),
   defaultKeys: ['y'],
 };
 
@@ -465,8 +460,6 @@ export const MR_TOGGLE_FILE_BROWSER = {
   description: __('Toggle file browser'),
   defaultKeys: ['f'],
   customizable: false,
-  // TODO: remap https://gitlab.com/gitlab-org/gitlab/-/issues/533312#note_2433282146
-  overrideGlobalHotkey: true,
 };
 
 export const MR_ADD_TO_REVIEW = {
@@ -480,13 +473,6 @@ export const MR_ADD_COMMENT_NOW = {
   id: 'mergeRequests.addCommentNow',
   description: __('Publish your comment immediately'),
   defaultKeys: ['shift+mod+enter'],
-  customizable: false,
-};
-
-export const MR_TOGGLE_REVIEW = {
-  id: 'mergeRequests.toggleReview',
-  description: s__('MergeRequest|Viewed by me'),
-  defaultKeys: ['v'],
   customizable: false,
 };
 
@@ -549,24 +535,12 @@ export const ISSUE_CLOSE_DESIGN = {
   id: 'issues.closeDesign',
   description: __('Close design'),
   defaultKeys: ['esc'],
-  // ESC is OK to have multiple actions
-  overrideGlobalHotkey: true,
 };
 
 export const SIDEBAR_CLOSE_WIDGET = {
   id: 'sidebar.closeWidget',
   description: __('Close sidebar widget'),
   defaultKeys: ['esc'],
-  // ESC is OK to have multiple actions
-  overrideGlobalHotkey: true,
-};
-
-export const WORK_ITEM_TOGGLE_SIDEBAR = {
-  id: 'workitems.toggleSidebar',
-  description: __('Show or hide sidebar'),
-  defaultKeys: ['mod+/', 'shift+mod+7'], // eslint-disable-line @gitlab/require-i18n-strings
-  // Shift+7 is equivalent to forward-slash on some keyboards without a dedicated key
-  customizable: false,
 };
 
 /**
@@ -716,7 +690,6 @@ const MR_SHORTCUTS_GROUP = {
     MR_TOGGLE_FILE_BROWSER,
     MR_ADD_TO_REVIEW,
     MR_ADD_COMMENT_NOW,
-    MR_TOGGLE_REVIEW,
   ],
 };
 

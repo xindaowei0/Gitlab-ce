@@ -8,12 +8,8 @@ export default () => ({
   addedLines: null,
   removedLines: null,
   endpoint: '',
-  endpointBatch: '',
-  endpointMetadata: '',
-  endpointCoverage: '',
   endpointUpdateUser: '',
   endpointDiffForPath: '',
-  perPage: undefined,
   basePath: '',
   commit: null,
   startVersion: null, // Null unless a target diff is selected for comparison that is not the "base" diff
@@ -25,6 +21,7 @@ export default () => ({
   diffViewType: INLINE_DIFF_VIEW_TYPE,
   tree: [],
   treeEntries: {},
+  showTreeList: true,
   currentDiffFileId: '',
   projectPath: '',
   viewedDiffFileIds: {},
@@ -39,6 +36,6 @@ export default () => ({
   defaultSuggestionCommitMessage: '',
   mrReviews: {},
   latestDiff: true,
-  virtualScrollerDisabled: false,
+  disableVirtualScroller: false,
   linkedFileHash: null,
 });

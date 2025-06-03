@@ -1,4 +1,31 @@
 import { isLoggedIn } from '~/lib/utils/common_utils';
+import { createAlert, VARIANT_INFO } from '~/alert';
+import { __ } from '~/locale';
+
+export function showForkSuggestionAlert(forkAndViewPath) {
+  const i18n = {
+    forkSuggestion: __(
+      "You can't edit files directly in this project. Fork this project and submit a merge request with your changes.",
+    ),
+    fork: __('Fork'),
+    cancel: __('Cancel'),
+  };
+
+  const alert = createAlert({
+    message: i18n.forkSuggestion,
+    variant: VARIANT_INFO,
+    primaryButton: {
+      text: i18n.fork,
+      link: forkAndViewPath,
+    },
+    secondaryButton: {
+      text: i18n.cancel,
+      clickHandler: () => alert.dismiss(),
+    },
+  });
+
+  return alert;
+}
 
 /**
  * Checks if the user can fork the project
@@ -45,32 +72,4 @@ export const showForkSuggestion = (userPermissions, isUsingLfs, blobInfo) => {
     showSingleFileEditorForkSuggestion(userPermissions, isUsingLfs, blobInfo.canModifyBlob) ||
     showWebIdeForkSuggestion(userPermissions, isUsingLfs, blobInfo.canModifyBlobWithWebIde)
   );
-};
-
-/**
- * Checks if the target is the Web IDE
- * @param {string} target - The target editor ('ide' or 'simple')
- * @returns {boolean} - Whether the target is the Web IDE
- */
-export const isIdeTarget = (target) => {
-  return target === 'ide';
-};
-
-/**
- * Determines which fork suggestion to show based on the selected editor
- * Single file editor shows fork suggestion when the ref is not on top of the branch.
- * WebIDE does not have this limitation.
- * @param {string} target - The target editor ('ide' or 'simple')
- * @param {boolean} shouldShowWebIdeForkSuggestion - Whether to show fork suggestion for Web IDE
- * @param {boolean} shouldShowSingleFileEditorForkSuggestion - Whether to show fork suggestion for single file editor
- * @returns {boolean} - Whether to show fork suggestion for the selected editor
- */
-export const forkSuggestionForSelectedEditor = (
-  target,
-  shouldShowWebIdeForkSuggestion,
-  shouldShowSingleFileEditorForkSuggestion,
-) => {
-  return isIdeTarget(target)
-    ? shouldShowWebIdeForkSuggestion
-    : shouldShowSingleFileEditorForkSuggestion;
 };

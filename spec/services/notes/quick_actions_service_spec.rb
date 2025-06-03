@@ -122,26 +122,22 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
           context 'when not specifying a date' do
             let(:note_text) { "/spend 1h" }
 
-            it 'includes the date, time and timezone' do
-              allow_any_instance_of(User).to receive(:timezone).and_return('Hawaii') # rubocop:disable RSpec/AnyInstanceOf -- It's not the next instance
+            it 'does not include the date' do
+              _, update_params = service.execute(note)
+              service.apply_updates(update_params, note)
 
-              travel_to(Time.utc(2025, 5, 1)) do
-                _, update_params = service.execute(note)
-                service.apply_updates(update_params, note)
-
-                expect(Note.last.note).to eq('added 1h of time spent at 2025-04-30 14:00:00 -1000')
-              end
+              expect(Note.last.note).to eq('added 1h of time spent')
             end
           end
 
           context 'when specifying a date' do
             let(:note_text) { "/spend 1h 2020-01-01" }
 
-            it 'includes the date, time and timezone' do
+            it 'does include the date' do
               _, update_params = service.execute(note)
               service.apply_updates(update_params, note)
 
-              expect(Note.last.note).to eq('added 1h of time spent at 2020-01-01 12:00:00 UTC')
+              expect(Note.last.note).to eq('added 1h of time spent at 2020-01-01')
             end
           end
         end
@@ -353,6 +349,38 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
       end
     end
 
+    describe '/remind_me' do
+      let(:issue) { create(:issue, project: project, milestone: milestone) }
+      let(:note_text) { '/remind_me 1d' }
+      let(:note) { create(:note_on_issue, noteable: issue, project: project, note: note_text) }
+
+      context 'on an issue' do
+        it 'leaves the note empty' do
+          expect(execute(note)).to be_empty
+        end
+
+        it 'attempts to set a reminder' do
+          expect(Issuable::CreateReminderWorker).to receive(:perform_in)
+
+          execute(note)
+        end
+      end
+
+      context 'on a merge request' do
+        let(:note_mr) { create(:note_on_merge_request, project: project, note: note_text) }
+
+        it 'leaves the note empty' do
+          expect(execute(note_mr)).to be_empty
+        end
+
+        it 'attempts to set a reminder' do
+          expect(Issuable::CreateReminderWorker).to receive(:perform_in)
+
+          execute(note)
+        end
+      end
+    end
+
     describe '/add_child' do
       let_it_be_with_reload(:noteable) { create(:work_item, :objective, project: project) }
       let_it_be(:child) { create(:work_item, :objective, project: project) }
@@ -444,19 +472,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
 
         it_behaves_like 'sets work item parent'
       end
-
-      context 'when user has no access to the work_item' do
-        before do
-          allow(maintainer).to receive(:can?).and_call_original
-          allow(maintainer).to receive(:can?).with(:admin_issue_relation, noteable).and_return(false)
-        end
-
-        let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
-
-        it 'does not assign the parent' do
-          expect { execute(note) }.not_to change { noteable.reload.work_item_parent }
-        end
-      end
     end
 
     describe '/remove_parent' do
@@ -478,19 +493,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :text_editors do
 
         expect(noteable.valid?).to be_truthy
         expect(noteable.work_item_parent).to eq(nil)
-      end
-
-      context 'when user has no access to the work_item' do
-        before do
-          allow(maintainer).to receive(:can?).and_call_original
-          allow(maintainer).to receive(:can?).with(:admin_issue_relation, noteable).and_return(false)
-        end
-
-        let(:note) { build(:note, noteable: noteable, project: project, note: note_text) }
-
-        it 'does not assign the parent' do
-          expect { execute(note) }.not_to change { noteable.reload.work_item_parent }
-        end
       end
     end
 

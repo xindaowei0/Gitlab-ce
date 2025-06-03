@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Git::User, feature_category: :source_code_management do
+RSpec.describe Gitlab::Git::User do
   let(:username) { 'janedoe' }
   let(:name) { 'Jane Doé' }
   let(:email) { 'janedoé@example.com' }
@@ -56,22 +56,13 @@ RSpec.describe Gitlab::Git::User, feature_category: :source_code_management do
     it { expect(subject).not_to eq_other(username, name, email, gl_id + 'x', timezone) }
     it { expect(subject).not_to eq_other(username, name, email, gl_id, 'Etc/UTC') }
 
-    context 'when handling different timezone inputs' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:input_timezone, :expected_timezone) do
-        'Europe/Belgrade' | 'Europe/Belgrade'
-        'pug/pug'          | 'Etc/UTC'
-        'Edinburgh'        | "Europe/London"
-        nil                | 'Etc/UTC'
+    context 'when add_timezone_to_web_operations is disabled' do
+      before do
+        stub_feature_flags(add_timezone_to_web_operations: false)
       end
 
-      with_them do
-        let(:timezone) { input_timezone }
-
-        it 'handles timezone appropriately' do
-          expect(user.timezone).to eq(expected_timezone)
-        end
+      it 'ignores timezone arg and sets Etc/UTC by default' do
+        expect(user.timezone).to eq('Etc/UTC')
       end
     end
   end

@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Gitaly on Kubernetes
@@ -9,16 +9,9 @@ title: Gitaly on Kubernetes
 
 - Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
-
-{{< history >}}
-
-- Introduced in GitLab 17.3 as an [experiment](../../policy/development_stages_support.md#experiment).
-- Promoted to [beta](../../policy/development_stages_support.md#beta) status in GitLab 17.10.
-
-{{< /history >}}
 
 Running Gitaly on Kubernetes has availability trade-offs, so consider these trade-offs when planing a production environment and set expectations accordingly.
 This document describes and provides guidance on how to minimize, and plan for existing limitations.
@@ -53,10 +46,8 @@ The information on this page assumes:
 - Kubernetes node cgroup v2. Native, hybrid v1 mode is not supported. Only
   [`systemd`-style cgroup structure](https://kubernetes.io/docs/setup/production-environment/container-runtimes/#systemd-cgroup-driver) is supported (Kubernetes default).
 - Pod access to node mountpoint `/sys/fs/cgroup`.
-- Containerd version 2.1.0 or later.
 - Pod init container (`init-cgroups`) access to `root` user filesystem permissions on `/sys/fs/cgroup`. Used to delegate the pod cgroup to the Gitaly container
   (user `git`, UID `1000`).
-- The cgroups filesystem is not mounted with the `nsdelegate` flag. For more information, see Gitaly issue [6480](https://gitlab.com/gitlab-org/gitaly/-/issues/6480).
 
 ## Guidance
 
@@ -65,29 +56,6 @@ When running Gitaly in Kubernetes, you must:
 - [Address pod disruption](#address-pod-disruption).
 - [Address resource contention and saturation](#address-resource-contention-and-saturation).
 - [Optimize pod rotation time](#optimize-pod-rotation-time).
-
-### Enable cgroup_writable field in Containerd
-
-Cgroup support in Gitaly requires writable access to cgroups for unprivileged containers. Containerd v2.1.0 introduced the `cgroup_writable` configuration option. When enabled, this option ensures that the cgroups filesystem is mounted with read/write permissions.
-
-To enable this field, perform the following steps on the nodes where Gitaly will be deployed. If Gitaly is already deployed, then the pods must be recreated after the configuration is modified.
-
-1. Modify the Containerd configuration file located at `/etc/containerd/config.toml` to include the `cgroup_writable` field:
-
-   ```toml
-   [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
-   runtime_type = "io.containerd.runc.v2"
-   cgroup_writable = true
-   ```
-
-1. Restart the Kubelet and Containerd services:
-
-   ```shell
-   sudo systemctl restart kubelet
-   sudo systemctl restart containerd
-   ```
-
-   These commands might mark the node as NotReady if the services take a long time to restart.
 
 ### Address pod disruption
 
@@ -161,7 +129,7 @@ This section focuses on reducing the scope of impact and protecting the service 
 
 Isolating Git processes provides safety in guaranteeing that a single Git call can't consume all service and pod resources.
 
-Gitaly can use Linux [Control Groups (cgroups)](cgroups.md) to impose smaller, per repository quotas on resource usage.
+Gitaly can use Linux [Control Groups (cgroups)](configure_gitaly.md#control-groups) to impose smaller, per repository quotas on resource usage.
 
 You should maintain cgroup quotas below the overall pod resource allocation.
 CPU is not critical because it only slows down the service. However, memory saturation can lead to pod termination. A 1 GiB memory buffer between pod request and Git cgroup
@@ -224,9 +192,9 @@ gitlab:
           memory: 32Mi
 ```
 
-#### Configure concurrency limiting
+#### Configure concurrency rate limiting
 
-You can use concurrency limits to help protect the service from abnormal traffic patterns. For more information, see
+As well as using cgroups, you can use concurrency limits to further help protect the service from abnormal traffic patterns. For more information, see
 [concurrency configuration documentation](concurrency_limiting.md) and [how to monitor limits](monitoring.md#monitor-gitaly-concurrency-limiting).
 
 #### Isolate Gitaly pods

@@ -59,7 +59,7 @@ module Gitlab
 
       def commit_message
         <<~MARKDOWN.chomp
-        #{truncated_title}
+        #{title}
 
         #{mr_description}
 
@@ -77,17 +77,7 @@ module Gitlab
       end
 
       def valid?
-        @identifiers && @title && @description && @changed_files.present?
-      end
-
-      def truncated_title
-        truncate(title, 72)
-      end
-
-      def truncate(text, limit)
-        return text if text.length <= limit
-
-        text[0...limit]
+        @identifiers && @title && @description && @changed_files
       end
     end
   end

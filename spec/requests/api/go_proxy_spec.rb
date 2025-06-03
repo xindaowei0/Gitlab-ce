@@ -172,6 +172,16 @@ RSpec.describe API::GoProxy, feature_category: :package_registry do
       it_behaves_like 'a module version list resource', 'v2.0.0', path: '/v2'
     end
 
+    context 'with a URL encoded relative path component' do
+      before do
+        # TODO: remove spec once the feature flag is removed
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+      end
+
+      it_behaves_like 'a missing module version list resource', path: '/%2E%2E%2Fxyz'
+    end
+
     context 'with the feature disabled' do
       before do
         stub_feature_flags(go_proxy: false)
@@ -180,8 +190,7 @@ RSpec.describe API::GoProxy, feature_category: :package_registry do
       it_behaves_like 'a missing module version list resource'
     end
 
-    it_behaves_like 'enforcing job token policies', :read_packages,
-      allow_public_access_for_enabled_project_features: :package_registry do
+    it_behaves_like 'enforcing job token policies', :read_packages do
       let(:module_name) { base }
       let(:resource) { 'list' }
       let(:request) { get_resource(job_token: target_job.token) }
@@ -241,8 +250,7 @@ RSpec.describe API::GoProxy, feature_category: :package_registry do
       end
     end
 
-    it_behaves_like 'enforcing job token policies', :read_packages,
-      allow_public_access_for_enabled_project_features: :package_registry do
+    it_behaves_like 'enforcing job token policies', :read_packages do
       let(:module_name) { base }
       let(:resource) { 'v1.0.1.info' }
       let(:request) { get_resource(job_token: target_job.token) }
@@ -270,8 +278,7 @@ RSpec.describe API::GoProxy, feature_category: :package_registry do
       it_behaves_like 'a missing module file resource', 'v1.0.1', path: '/mod'
     end
 
-    it_behaves_like 'enforcing job token policies', :read_packages,
-      allow_public_access_for_enabled_project_features: :package_registry do
+    it_behaves_like 'enforcing job token policies', :read_packages do
       let(:module_name) { base }
       let(:resource) { 'v1.0.1.mod' }
       let(:request) { get_resource(job_token: target_job.token) }
@@ -299,8 +306,7 @@ RSpec.describe API::GoProxy, feature_category: :package_registry do
       it_behaves_like 'a module archive resource', 'v2.0.0', ['go.mod', 'a.go', 'x.go'], path: '/v2'
     end
 
-    it_behaves_like 'enforcing job token policies', :read_packages,
-      allow_public_access_for_enabled_project_features: :package_registry do
+    it_behaves_like 'enforcing job token policies', :read_packages do
       let(:module_name) { base }
       let(:resource) { 'v1.0.1.zip' }
       let(:request) { get_resource(job_token: target_job.token) }

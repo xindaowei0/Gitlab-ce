@@ -132,11 +132,21 @@ Settings = GitlabSettings.load(file, Rails.env) do
     File.expand_path(path, Rails.root)
   end
 
+  # FIXME: Deprecated in favor of Gitlab::Encryption::KeyProvider
+  def attr_encrypted_db_key_base_truncated
+    db_key_base_keys_truncated.first
+  end
+
   # Don't use this in new code, use db_key_base_keys_32_bytes instead!
   def db_key_base_keys_truncated
     db_key_base_keys.map do |key| # rubocop:disable Rails/Pluck -- No Rails context
       key[0..31]
     end
+  end
+
+  # FIXME: Deprecated in favor of Gitlab::Encryption::KeyProvider
+  def attr_encrypted_db_key_base_32
+    db_key_base_keys_32_bytes.first
   end
 
   # Ruby 2.4+ requires passing in the exact required length for OpenSSL keys
@@ -152,12 +162,21 @@ Settings = GitlabSettings.load(file, Rails.env) do
     end
   end
 
+  def attr_encrypted_db_key_base_12
+    Gitlab::Utils.ensure_utf8_size(db_key_base_keys.first, bytes: 12.bytes)
+  end
+
+  # FIXME: Deprecated in favor of Gitlab::Encryption::KeyProvider
+  def attr_encrypted_db_key_base
+    db_key_base_keys.first
+  end
+
   # This should be used for :per_attribute_iv_and_salt mode. There is no
   # need to truncate the key because the encryptor will use the salt to
   # generate a hash of the password:
   # https://github.com/attr-encrypted/encryptor/blob/c3a62c4a9e74686dd95e0548f9dc2a361fdc95d1/lib/encryptor.rb#L77
   def db_key_base_keys
-    @db_key_base_keys ||= Array(Gitlab::Application.credentials.db_key_base).tap do |keys|
+    Array(Gitlab::Application.credentials.db_key_base).tap do |keys|
       raise(MultipleDbKeyBaseError, "Defining multiple `db_key_base` keys isn't supported yet.") if keys.size > 1
     end
   end
@@ -182,8 +201,13 @@ Settings = GitlabSettings.load(file, Rails.env) do
     [[Gitlab::SidekiqConfig::WorkerMatcher::WILDCARD_MATCH, 'default']]
   end
 
-  def required_topology_service_settings
-    %w[address]
+  # This method dictates whether the GitLab instance is part of a cells cluster
+  def topology_service_enabled?
+    cell.topology_service.enabled
+  end
+
+  def skip_sequence_alteration?
+    cell.database.respond_to?(:skip_sequence_alteration) && cell.database.skip_sequence_alteration
   end
 
   private

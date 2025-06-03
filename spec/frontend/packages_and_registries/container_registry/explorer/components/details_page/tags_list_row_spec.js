@@ -59,7 +59,7 @@ describe('tags list row', () => {
   const findProtectedBadge = () => wrapper.findByTestId('protected-badge');
   const findProtectedPopover = () => wrapper.findByTestId('protected-popover');
 
-  const mountComponent = (propsData = defaultProps) => {
+  const mountComponent = (propsData = defaultProps, protectedTagsFeatureFlagState = false) => {
     wrapper = shallowMountExtended(TagsListRow, {
       stubs: {
         GlSprintf,
@@ -70,6 +70,11 @@ describe('tags list row', () => {
       },
       propsData,
       directives: { GlTooltip: createMockDirective('gl-tooltip') },
+      provide: {
+        glFeatures: {
+          containerRegistryProtectedTags: protectedTagsFeatureFlagState,
+        },
+      },
     });
   };
 
@@ -175,42 +180,48 @@ describe('tags list row', () => {
 
   describe('protected tag', () => {
     it('hidden if tag.protection does not exists', () => {
-      mountComponent(defaultProps);
+      mountComponent(defaultProps, true);
 
       expect(findProtectedBadge().exists()).toBe(false);
     });
 
     it('displays if tag.protection exists', () => {
-      mountComponent({
-        ...defaultProps,
-        tag: {
-          ...tag,
-          protection: {
-            ...protection,
+      mountComponent(
+        {
+          ...defaultProps,
+          tag: {
+            ...tag,
+            protection: {
+              ...protection,
+            },
           },
         },
-      });
+        true,
+      );
 
-      expect(findProtectedBadge().text()).toBe('protected');
+      expect(findProtectedBadge().exists()).toBe(true);
     });
 
     it('has the correct text for the popover', () => {
-      mountComponent({
-        ...defaultProps,
-        tag: {
-          ...tag,
-          protection: {
-            ...protection,
+      mountComponent(
+        {
+          ...defaultProps,
+          tag: {
+            ...tag,
+            protection: {
+              ...protection,
+            },
           },
         },
-      });
+        true,
+      );
 
       const popoverText = findProtectedPopover().text();
 
       expect(popoverText).toContain('This tag is protected');
       expect(popoverText).toContain('Minimum role to push:');
       expect(popoverText).toContain('Minimum role to delete:');
-      expect(popoverText).toContain('Maintainer');
+      expect(popoverText).toContain('MAINTAINER');
     });
   });
 
@@ -377,8 +388,8 @@ describe('tags list row', () => {
         mountComponent();
 
         expect(findDeleteButton().exists()).toBe(true);
-        expect(findDeleteButton().props('item').variant).toBe('danger');
         expect(findDeleteButton().props('item').extraAttrs).toMatchObject({
+          class: '!gl-text-red-500',
           'data-testid': 'single-delete-button',
         });
 

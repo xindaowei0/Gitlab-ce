@@ -29,16 +29,12 @@ module Gitlab
           return Gitlab::SlashCommands::Presenters::Access.new.not_found
         end
 
-        response = ::WorkItems::DataSync::MoveService.new(
-          work_item: old_issue, current_user: current_user,
-          target_namespace: target_project.project_namespace
-        ).execute
-
-        return presenter(old_issue).display_move_error(response.message) if response.error?
-
-        new_issue = response[:work_item]
+        new_issue = ::Issues::MoveService.new(container: project, current_user: current_user)
+                      .execute(old_issue, target_project)
 
         presenter(new_issue).present(old_issue)
+      rescue ::Issues::MoveService::MoveError => e
+        presenter(old_issue).display_move_error(e.message)
       end
 
       private

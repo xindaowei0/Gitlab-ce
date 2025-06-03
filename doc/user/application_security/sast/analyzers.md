@@ -118,7 +118,7 @@ These rules replace language-specific analyzers that were used in previous relea
 
 ### Vulnerability translation
 
-The Vulnerability Management system automatically moves vulnerabilities from the old analyzer to a new Semgrep-based finding when possible. For translation to the GitLab Advanced SAST analyzer, refer to the [GitLab Advanced SAST documentation](gitlab_advanced_sast.md).
+The Vulnerability Management system automatically moves vulnerabilities from the old analyzer to a new Semgrep-based finding when possible. For translation to the GitLab Advanced SAST analyzer, please refer to the [GitLab Advanced SAST documentation](gitlab_advanced_sast.md).
 
 When this happens, the system combines the vulnerabilities from each analyzer into a single record.
 
@@ -130,7 +130,7 @@ This can interfere with automatic translation by preventing necessary identifier
 
 If a vulnerability doesn't match:
 
-- The original vulnerability is marked as "no longer detected" in the vulnerability report.
+- The original vulnerability is marked as "no longer detected" in the Vulnerability Report.
 - A new vulnerability is then created based on the Semgrep-based finding.
 
 ## Customize analyzers
@@ -207,6 +207,8 @@ variables:
 You can provide your own analyzers by defining jobs in your CI/CD configuration. For
 consistency with the default analyzers, you should add the suffix `-sast` to your custom
 SAST jobs.
+
+For more details on integrating a custom security scanner into GitLab, see [Security Scanner Integration](../../../development/integrations/secure.md).
 
 #### Example custom analyzer
 

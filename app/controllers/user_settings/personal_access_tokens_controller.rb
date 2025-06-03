@@ -8,6 +8,9 @@ module UserSettings
     feature_category :system_access
 
     before_action :check_personal_access_tokens_enabled
+    before_action do
+      push_frontend_feature_flag(:pat_ip, current_user)
+    end
     prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:ics) }
 
     def index
@@ -53,7 +56,7 @@ module UserSettings
       result = ::PersonalAccessTokens::CreateService.new(
         current_user: current_user,
         target_user: current_user,
-        organization_id: Current.organization.id,
+        organization_id: Current.organization_id,
         params: personal_access_token_params,
         concatenate_errors: false
       ).execute
@@ -62,9 +65,7 @@ module UserSettings
 
       if result.success?
         tokens, size = active_access_tokens
-        render json: { token: @personal_access_token.token,
-                       # Delete when `migrate_user_access_tokens_ui` feature flag is removed
-                       new_token: @personal_access_token.token,
+        render json: { new_token: @personal_access_token.token,
                        active_access_tokens: tokens, total: size }, status: :ok
       else
         render json: { errors: result.errors }, status: :unprocessable_entity
@@ -93,23 +94,6 @@ module UserSettings
       end
     end
 
-    def toggle_dpop
-      unless Feature.enabled?(:dpop_authentication, current_user)
-        redirect_to user_settings_personal_access_tokens_path
-        return
-      end
-
-      result = UserPreferences::UpdateService.new(current_user, dpop_params).execute
-
-      if result.success?
-        flash[:notice] = _('DPoP preference updated.')
-      else
-        flash[:warning] = _('Unable to update DPoP preference.')
-      end
-
-      redirect_to user_settings_personal_access_tokens_path
-    end
-
     private
 
     def finder(options = {})
@@ -120,13 +104,8 @@ module UserSettings
       params.require(:personal_access_token).permit(:name, :expires_at, :description, scopes: [])
     end
 
-    def dpop_params
-      params.require(:user).permit(:dpop_enabled)
-    end
-
     def set_index_vars
       @scopes = Gitlab::Auth.available_scopes_for(current_user)
-
       @active_access_tokens, @active_access_tokens_size = active_access_tokens
     end
 

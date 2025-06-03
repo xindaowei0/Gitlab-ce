@@ -34,10 +34,8 @@ module WikiActions
 
     before_action do
       push_frontend_feature_flag(:preserve_markdown, container)
-      push_force_frontend_feature_flag(:glql_integration, !!container&.glql_integration_feature_flag_enabled?)
-      push_force_frontend_feature_flag(:glql_load_on_click, !!container&.glql_load_on_click_feature_flag_enabled?)
-      push_force_frontend_feature_flag(:continue_indented_text,
-        !!container&.continue_indented_text_feature_flag_enabled?)
+      push_force_frontend_feature_flag(:glql_integration, container&.glql_integration_feature_flag_enabled?)
+      push_force_frontend_feature_flag(:continue_indented_text, container&.continue_indented_text_feature_flag_enabled?)
     end
 
     before_action only: [:show, :edit, :update] do
@@ -70,7 +68,7 @@ module WikiActions
   end
 
   def new
-    redirect_to wiki_page_path(wiki, SecureRandom.uuid, random_title: true, view: 'create')
+    redirect_to wiki_page_path(wiki, SecureRandom.uuid, random_title: true)
   end
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
@@ -324,9 +322,10 @@ module WikiActions
   def show_create_form?
     can?(current_user, :create_wiki, container) &&
       page.nil? &&
-      # Only show the form when the user has navigated from
-      # the 'empty wiki' or '404' page
-      params[:view] == 'create'
+      # Always show the create form when the wiki has had at least one page created.
+      # Otherwise, we only show the form when the user has navigated from
+      # the 'empty wiki' page
+      (wiki.exists? || params[:view] == 'create')
   end
 
   def wiki

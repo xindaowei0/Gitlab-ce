@@ -1,7 +1,7 @@
 ---
 stage: Software Supply Chain Security
 group: Authorization
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: GraphQL API spam protection and CAPTCHA support
 ---
 
@@ -28,7 +28,7 @@ The main steps are:
 
    {{< alert type="note" >}}
 
-   If you use the standard ApolloLink or Axios interceptor CAPTCHA support described
+If you use the standard ApolloLink or Axios interceptor CAPTCHA support described
    above, you can ignore the field details, because they are handled
    automatically. They become relevant if you attempt to use the GraphQL API directly to
    process a failed check for potential spam, and resubmit the request with a solved

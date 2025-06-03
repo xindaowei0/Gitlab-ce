@@ -1,14 +1,11 @@
 <script>
 import { GlEmptyState, GlButton } from '@gitlab/ui';
-import EMPTY_SVG_PATH from '@gitlab/svgs/dist/illustrations/status/status-new-md.svg';
+import emptySvgUrl from '@gitlab/svgs/dist/illustrations/status/status-new-md.svg';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, __, sprintf } from '~/locale';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import getExperimentCandidates from '~/ml/experiment_tracking/graphql/queries/get_experiment_candidates.query.graphql';
 import SearchableTable from '~/ml/model_registry/components/searchable_table.vue';
-import CandidatesTable from '~/ml/model_registry/components/candidates_table.vue';
-
-const GRAPHQL_PAGE_SIZE = 30;
+import { GRAPHQL_PAGE_SIZE, CANDIDATES_DOCS_PATH } from '../constants';
 
 export default {
   name: 'MlCandidateList',
@@ -49,9 +46,6 @@ export default {
     },
   },
   computed: {
-    candidatesTableComponent() {
-      return CandidatesTable;
-    },
     isLoading() {
       return this.$apollo.queries.candidates.loading;
     },
@@ -88,16 +82,13 @@ export default {
       'MlExperimentTracking|Use candidates to track performance, parameters, and metadata',
     ),
   },
-  CANDIDATES_DOCS_PATH: helpPagePath('user/project/ml/experiment_tracking/mlflow_client.md', {
-    anchor: 'logging-runs-to-a-model',
-  }),
-  EMPTY_SVG_PATH,
+  emptySvgPath: emptySvgUrl,
+  CANDIDATES_DOCS_PATH,
 };
 </script>
 <template>
   <searchable-table
-    :items="items"
-    :table="candidatesTableComponent"
+    :candidates="items"
     :page-info="pageInfo"
     :error-message="errorMessage"
     :is-loading="isLoading"
@@ -107,7 +98,7 @@ export default {
     <template #empty-state>
       <gl-empty-state
         :title="$options.i18n.emptyStateLabel"
-        :svg-path="$options.EMPTY_SVG_PATH"
+        :svg-path="$options.emptySvgPath"
         class="gl-py-8"
         :description="$options.i18n.emptyStateDescription"
       >

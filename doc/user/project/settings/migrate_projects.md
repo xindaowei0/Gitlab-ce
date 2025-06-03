@@ -35,20 +35,15 @@ A project transfer includes:
 
    {{< alert type="note" >}}
 
-   Members with [inherited membership](../members/_index.md#membership-types)
-   in the project lose access unless they are also members of the target group.
-   The project inherits new member permissions from the group you transfer it to.
+Members who inherited their access from the original group lose access
+   unless they are also members of the target group. The project inherits
+   new member permissions from the group you transfer it to.
 
    {{< /alert >}}
 
 The project's [path also changes](../repository/_index.md#repository-path-changes), so make sure to update the URLs to the project components where necessary.
 
 New project-level labels are created for issues and merge requests if matching group labels don't already exist in the target namespace.
-
-If a project contains issues assigned to an epic, and that epic is not available in the target
-group, GitLab creates a copy of the epic in the target group. When you transfer multiple projects
-with issues assigned to the same epic, GitLab creates a separate copy of that epic in the target
-group for each project.
 
 {{< alert type="warning" >}}
 
@@ -95,7 +90,7 @@ to move any project to any namespace.
 
 When you transfer a project from a namespace licensed for GitLab.com Premium or Ultimate to GitLab Free:
 
-- [Project access tokens](project_access_tokens.md) are revoked.
+- [Project access tokens](../settings/project_access_tokens.md) are revoked.
 - [Pipeline subscriptions](../../../ci/pipelines/_index.md#trigger-a-pipeline-when-an-upstream-project-is-rebuilt-deprecated)
   and [test cases](../../../ci/test_cases/_index.md) are deleted.
 

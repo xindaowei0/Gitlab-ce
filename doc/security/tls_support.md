@@ -37,29 +37,27 @@ and interactions with the platform.
 
 ## Supported cipher suites
 
-GitLab supports multiple cipher suites. Each of the following cipher suites are considered
-secure and have an [SSL server rating](https://github.com/ssllabs/research/wiki/SSL-Server-Rating-Guide)
-of `A`.
+GitLab supports the following cipher suites and protocol versions:
 
-| Protocol Version | Cipher Suite |
-|------------------|--------------|
-| TLSv1.3 | TLS_AKE_WITH_AES_128_GCM_SHA256 |
-| TLSv1.3 | TLS_AKE_WITH_AES_256_GCM_SHA384 |
-| TLSv1.3 | TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256-draft |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA |
-| TLSv1.2 | TLS_RSA_WITH_AES_128_GCM_SHA256 |
-| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA |
-| TLSv1.2 | TLS_RSA_WITH_AES_256_GCM_SHA384 |
-| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 |
-| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 |
-| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA256 |
+| Protocol Version | Cipher Suite | [Grade](https://github.com/ssllabs/research/wiki/SSL-Server-Rating-Guide) |
+|------------------|--------------|-------|
+| TLSv1.3 | TLS_AKE_WITH_AES_128_GCM_SHA256 | A |
+| TLSv1.3 | TLS_AKE_WITH_AES_256_GCM_SHA384 | A |
+| TLSv1.3 | TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256-draft | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_128_GCM_SHA256 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_256_GCM_SHA384 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA256 | A |
 
 ## Certificate requirements
 
@@ -93,17 +91,13 @@ with the Linux package are compatible with OpenSSL 3. However, before upgrading
 to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
 to identify and assess the compatibility of your external integrations.
 
-## Bypassing the OpenSSL 3 requirement for `close_notify`
+## Bypassing OpenSSL 3's requirement for close_notify
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181759) in GitLab 17.10 and backported to GitLab 17.9.1, 17.8.4, and 17.7.6.
-
-{{< /history >}}
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181759) in GitLab 17.10 and backported to GitLab 17.9.1 and 17.8.3.
 
 [Per RFC 52460](https://www.rfc-editor.org/rfc/rfc5246#section-7.2.1), a
-SSL connection should be terminated with a `close_notify` message. OpenSSL
-3 enforces this as a security measure. Some services, such as third-party S3 providers,
+SSL connection should be terminated with a close_notify message. OpenSSL
+3 now enforces this as a security measure. Some services, such as third-party S3 providers,
 may report an `unexpected eof while reading` error because of this enforcement.
 
 This requirement may be disabled by setting the

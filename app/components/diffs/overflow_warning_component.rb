@@ -15,12 +15,12 @@ module Diffs
     end
 
     def message
-      safe_format(
-        message_text,
+      html_escape(message_text) % {
         display_size: @diff_files.size,
         real_size: @diffs.real_size,
-        **tag_pair(tag.strong, :strong_open, :strong_close)
-      )
+        strong_open: '<strong>'.html_safe,
+        strong_close: '</strong>'.html_safe
+      }
     end
 
     def diff_link

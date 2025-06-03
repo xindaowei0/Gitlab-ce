@@ -7,7 +7,7 @@ title: Compliance center
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
@@ -23,11 +23,10 @@ The compliance center is the central location for compliance teams to manage the
 
 The compliance center comprises the:
 
-- [Compliance status report](compliance_status_report.md).
 - [Compliance standards adherence dashboard](compliance_standards_adherence_dashboard.md).
 - [Compliance violations report](compliance_violations_report.md).
 - [Compliance frameworks report](compliance_frameworks_report.md).
 - [Compliance projects report](compliance_projects_report.md).
 
 For more information on other GitLab compliance features for projects, groups, and instances, see
-[Compliance features](../../../administration/compliance/compliance_features.md).
+[Compliance features](../../../administration/compliance.md).

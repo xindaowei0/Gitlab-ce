@@ -1,29 +1,27 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import PipelineNewForm from './components/pipeline_new_form.vue';
 
 const mountPipelineNewForm = (el) => {
   const {
     // provide/inject
-    canViewPipelineEditor,
-    identityVerificationPath,
-    pipelineEditorPath,
-    pipelinesPath,
-    projectPath,
     projectRefsEndpoint,
-    userRole,
-    canSetPipelineVariables,
+    identityVerificationPath,
 
     // props
     defaultBranch,
     fileParam,
     maxWarnings,
+    pipelinesPath,
+    pipelinesEditorPath,
+    canViewPipelineEditor,
     projectId,
+    projectPath,
     refParam,
     settingsLink,
     varParam,
+    isMaintainer,
   } = el.dataset;
 
   const variableParams = JSON.parse(varParam);
@@ -39,19 +37,13 @@ const mountPipelineNewForm = (el) => {
     el,
     apolloProvider,
     provide: {
-      canViewPipelineEditor: parseBoolean(canViewPipelineEditor),
-      canSetPipelineVariables: parseBoolean(canSetPipelineVariables),
+      projectRefsEndpoint,
       identityVerificationPath,
       // Normally this will have a value from a helper. In this case, this is
       // set to true because the alert that uses this field is dynamically
       // rendered if a specific error is returned from the backend after
       // the create pipeline XHR request completes
       identityVerificationRequired: true,
-      pipelineEditorPath,
-      pipelinesPath,
-      projectPath,
-      projectRefsEndpoint,
-      userRole,
     },
     render(createElement) {
       return createElement(PipelineNewForm, {
@@ -59,10 +51,15 @@ const mountPipelineNewForm = (el) => {
           defaultBranch,
           fileParams,
           maxWarnings: Number(maxWarnings),
+          pipelinesPath,
+          pipelinesEditorPath,
+          canViewPipelineEditor,
           projectId,
+          projectPath,
           refParam,
           settingsLink,
           variableParams,
+          isMaintainer,
         },
       });
     },

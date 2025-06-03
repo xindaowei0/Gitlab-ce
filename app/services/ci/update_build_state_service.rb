@@ -217,7 +217,7 @@ module Ci
     end
 
     def chunks_migration_enabled?
-      Gitlab::CurrentSettings.ci_job_live_trace_enabled?
+      ::Feature.enabled?(:ci_enable_live_trace, build.project)
     end
 
     def log_invalid_chunks?

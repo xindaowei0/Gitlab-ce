@@ -3,10 +3,10 @@ import { GlIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 
 const sizeClasses = {
-  s: 'gl-max-w-20',
-  m: 'gl-max-w-30',
-  l: 'gl-max-w-48',
-  xl: 'gl-max-w-75',
+  s: 'mw-s',
+  m: 'mw-m',
+  l: 'mw-l',
+  xl: 'mw-xl',
 };
 
 export default {
@@ -58,13 +58,18 @@ export default {
 
 <template>
   <div class="gl-inline-flex gl-items-center">
-    <gl-icon v-if="icon" :name="icon" class="gl-mr-2 gl-min-w-5" variant="subtle" />
+    <gl-icon v-if="icon" :name="icon" class="gl-mr-3 gl-min-w-5" variant="subtle" />
     <tooltip-on-truncate v-if="link" :title="text" class="gl-truncate" :class="sizeClass">
-      <gl-link :href="link">
+      <gl-link :href="link" class="gl-font-bold">
         {{ text }}
       </gl-link>
     </tooltip-on-truncate>
-    <div v-else data-testid="metadata-item-text" class="gl-inline-flex" :class="sizeClass">
+    <div
+      v-else
+      data-testid="metadata-item-text"
+      class="gl-inline-flex gl-font-bold"
+      :class="sizeClass"
+    >
       <tooltip-on-truncate v-if="!textTooltip" :title="text" class="gl-truncate">
         {{ text }}
       </tooltip-on-truncate>

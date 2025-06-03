@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::ProjectSnippets, :with_current_organization, :aggregate_failures, feature_category: :source_code_management do
+RSpec.describe API::ProjectSnippets, :aggregate_failures, feature_category: :source_code_management do
   include SnippetHelpers
 
   let_it_be(:project) { create(:project, :public) }
@@ -394,29 +394,6 @@ RSpec.describe API::ProjectSnippets, :with_current_organization, :aggregate_fail
 
       expect(response).to have_gitlab_http_status(:not_found)
       expect(json_response['message']).to eq('404 Snippet Not Found')
-    end
-
-    context "when destruction fails" do
-      let(:error_message) { "some service error message" }
-      let(:error_response) do
-        ServiceResponse.error(
-          message: error_message,
-          reason: ::Snippets::DestroyService::FAILED_TO_DELETE_ERROR
-        )
-      end
-
-      before do
-        allow_next_instance_of(::Snippets::DestroyService) do |service|
-          allow(service).to receive(:execute).and_return(error_response)
-        end
-      end
-
-      it 'returns an error when DestroyService fails' do
-        delete api(path, admin, admin_mode: true)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq({ "error" => error_message })
-      end
     end
 
     it_behaves_like '412 response' do

@@ -1,8 +1,7 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-ignore_in_report: true
 title: Disaster Recovery (Geo) promotion runbooks
 ---
 
@@ -61,7 +60,7 @@ What is not covered:
 {{< alert type="note" >}}
 
 Before following any of those steps, make sure you have `root` access to the
-**secondary** to promote it because there isn't an automated way to
+**secondary** to promote it, since there isn't provided an automated way to
 promote a Geo replica and perform a failover.
 
 {{< /alert >}}
@@ -72,7 +71,7 @@ and there should be no failures (shown in red). If a large proportion of
 objects aren't yet replicated (shown in gray), consider giving the site more
 time to complete.
 
-![Geo admin dashboard showing the synchronization status of a secondary site.](img/geo_dashboard_v14_0.png)
+![Geo admin dashboard showing the synchronization status of a secondary site.](../../replication/img/geo_dashboard_v14_0.png)
 
 If any objects are failing to replicate, this should be investigated before
 scheduling the maintenance window. After a planned failover, anything that
@@ -224,7 +223,7 @@ follow these steps to avoid unnecessary data loss:
      {{< /alert >}}
 
    - If you do not have SSH access to the **primary** site, take the machine offline and
-     prevent it from rebooting. Because there are many ways you may prefer to accomplish
+     prevent it from rebooting. Since there are many ways you may prefer to accomplish
      this, we avoid a single recommendation. You may need to:
 
      - Reconfigure the load balancers.

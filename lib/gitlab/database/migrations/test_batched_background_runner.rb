@@ -187,15 +187,14 @@ module Gitlab
 
         def job_meta(job)
           set_shared_model_connection do
-            min_max_keys = job.migration_job_class.cursor? ? [:min_cursor, :max_cursor] : [:min_value, :max_value]
-            job.slice(*min_max_keys, :batch_size, :sub_batch_size, :pause_ms, :min_cursor, :max_cursor)
+            job.slice(:min_value, :max_value, :batch_size, :sub_batch_size, :pause_ms)
           end
         end
 
         def export_migration_details(migration_name, attributes)
           directory = result_dir.join(migration_name)
 
-          FileUtils.mkdir_p(directory)
+          FileUtils.mkdir_p(directory) unless Dir.exist?(directory)
 
           File.write(directory.join(MIGRATION_DETAILS_FILE_NAME), attributes.to_json)
         end

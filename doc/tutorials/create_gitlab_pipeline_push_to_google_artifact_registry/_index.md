@@ -18,7 +18,7 @@ Learn how to connect GitLab to Google Cloud and create a GitLab pipeline using r
 
    {{< alert type="note" >}}
 
-   If you don't plan to keep the resources that you create in this procedure, then create a new Google Cloud project instead of selecting an existing project. After you finish these steps, you can delete the project, removing all resources associated with the project.
+If you don't plan to keep the resources that you create in this procedure, then create a new Google Cloud project instead of selecting an existing project. After you finish these steps, you can delete the project, removing all resources associated with the project.
 
    {{< /alert >}}
 
@@ -120,11 +120,11 @@ registry, and copies the image to Google Artifact Registry.
 
    In the example, replace the following:
 
-   - `LOCATION`: the
+   - <var><code>LOCATION</code></var>: the
      Google Cloud region where you created your Google Artifact Registry repository.
-   - `PROJECT`: your
+   - <var><code>PROJECT</code></var>: your
      Google Cloud project ID.
-   - `REPOSITORY`: the
+   - <var><code>REPOSITORY</code></var>: the
      repository ID of your Google Artifact Registry repository.
 
    ```yaml
@@ -215,9 +215,9 @@ Replace the following:
 
 **Caution**: Deleting a project has the following effects:
 
-- **Everything in the project is deleted**. If you used an existing project for the tasks in this document, when
+- **Everything in the project is deleted.** If you used an existing project for the tasks in this document, when
   you delete it, you also delete any other work you've done in the project.
-- **Custom project IDs are lost**. When you created this project, you might have created a custom project ID that
+- **Custom project IDs are lost.** When you created this project, you might have created a custom project ID that
   you want to use in the future. To preserve the URLs that use the project ID, such as an appspot.com URL, delete selected
   resources inside the project instead of deleting the whole project.
 

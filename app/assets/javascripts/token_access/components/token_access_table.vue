@@ -8,7 +8,7 @@ import {
   GlSprintf,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import { TYPENAME_CI_JOB_TOKEN_ACCESSIBLE_GROUP } from '~/graphql_shared/constants';
+import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import { s__, __ } from '~/locale';
 import { JOB_TOKEN_POLICIES } from '../constants';
@@ -39,11 +39,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    loadingMessage: {
-      type: String,
-      required: false,
-      default: '',
     },
     // This can be removed after outbound_token_access.vue is removed, which is a deprecated feature. We need to hide
     // policies for that component, but show them on inbound_token_access.vue.
@@ -78,7 +73,7 @@ export default {
   methods: {
     itemType(item) {
       // eslint-disable-next-line no-underscore-dangle
-      return item.__typename === TYPENAME_CI_JOB_TOKEN_ACCESSIBLE_GROUP ? 'group' : 'project';
+      return item.__typename === TYPENAME_GROUP ? 'group' : 'project';
     },
     getPolicies(policyKeys) {
       return policyKeys?.map((key) => JOB_TOKEN_POLICIES[key]);
@@ -100,13 +95,6 @@ export default {
   <gl-table :items="items" :fields="fields" :busy="loading" class="gl-mb-0" stacked="md">
     <template #table-busy>
       <gl-loading-icon size="md" />
-      <p
-        v-if="loadingMessage.length > 0"
-        class="gl-mt-5 gl-text-center"
-        data-testid="loading-message"
-      >
-        {{ loadingMessage }}
-      </p>
     </template>
     <template #cell(fullPath)="{ item }">
       <div class="gl-inline-flex gl-items-center">

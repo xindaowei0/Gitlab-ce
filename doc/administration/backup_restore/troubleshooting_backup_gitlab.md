@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Durability
+stage: Systems
+group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting GitLab backups
 ---
@@ -9,7 +9,7 @@ When you back up GitLab, you might encounter the following issues.
 
 ## When the secrets file is lost
 
-If you didn't [back up the secrets file](backup_gitlab.md#storing-configuration-files), you
+If you didn't [back up the secrets file](../backup_restore/backup_gitlab.md#storing-configuration-files), you
 must complete several steps to get GitLab working properly again.
 
 The secrets file is responsible for storing the encryption key for the columns
@@ -39,7 +39,7 @@ and the jobs begin running again.
 
 {{< alert type="warning" >}}
 
-The steps in this section can potentially lead to data loss on the above listed items.
+The steps in this section can potentially lead to **data loss** on the above listed items.
 Consider opening a [Support Request](https://support.gitlab.com/hc/en-us/requests/new) if you're a Premium or Ultimate customer.
 
 {{< /alert >}}
@@ -266,7 +266,7 @@ Backup failed
 If this happens, examine the following:
 
 - Confirm there is sufficient disk space for the Gzip operation. It's not uncommon for backups that
-  use the [default strategy](backup_gitlab.md#backup-strategy-option) to require half the instance size
+  use the [default strategy](../backup_restore/backup_gitlab.md#backup-strategy-option) to require half the instance size
   in free disk space during backup creation.
 - If NFS is being used, check if the mount option `timeout` is set. The
   default is `600`, and changing this to smaller values results in this error.
@@ -283,7 +283,7 @@ This problem stops the backup script from completing. To fix this problem, you m
 
 {{< alert type="warning" >}}
 
-The steps in this section can potentially lead to data loss. All steps must be followed strictly in the order given.
+The steps in this section can potentially lead to **data loss**. All steps must be followed strictly in the order given.
 Consider opening a [Support Request](https://support.gitlab.com/hc/en-us/requests/new) if you're a Premium or Ultimate customer.
 
 {{< /alert >}}
@@ -310,7 +310,7 @@ To fix these files, you must clean up all remote uploaded files that are in the 
 
    {{< alert type="warning" >}}
 
-   The following action is irreversible.
+   The following action is **irreversible**.
 
    {{< /alert >}}
 
@@ -434,7 +434,7 @@ Truncate the filenames in the `uploads` table:
 
    {{< alert type="warning" >}}
 
-   The following action is irreversible.
+   The following action is **irreversible**.
 
    {{< /alert >}}
 

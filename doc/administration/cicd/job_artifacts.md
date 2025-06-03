@@ -231,7 +231,7 @@ processing is done in a background worker and requires **no downtime**.
    sudo -u git -H bundle exec rake gitlab:artifacts:migrate RAILS_ENV=production
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -307,13 +307,13 @@ processing is done in a background worker and requires **no downtime**.
    sudo find /home/git/gitlab/shared/artifacts -type f | grep -v tmp | wc -l
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
 1. If [Geo](../geo/_index.md) is enabled, [reverify all job artifacts](../geo/replication/troubleshooting/synchronization_verification.md#reverify-one-component-on-all-sites).
 
-In some cases, you need to run the [orphan artifact file cleanup Rake task](../raketasks/cleanup.md#remove-orphan-artifact-files)
+In some cases, you need to run the [orphan artifact file cleanup Rake task](../../raketasks/cleanup.md#remove-orphan-artifact-files)
 to clean up orphaned artifacts.
 
 ### Migrating from object storage to local storage
@@ -328,7 +328,7 @@ To migrate artifacts back to local storage:
 
 If [`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in) is used to set
 an expiry for the artifacts, they are marked for deletion right after that date passes.
-Otherwise, they expire per the [default artifacts expiration setting](../settings/continuous_integration.md#set-default-artifacts-expiration).
+Otherwise, they expire per the [default artifacts expiration setting](../settings/continuous_integration.md#default-artifacts-expiration).
 
 Artifacts are deleted by the `expire_build_artifacts_worker` cron job which Sidekiq
 runs every 7 minutes (`*/7 * * * *` in [Cron](../../topics/cron/_index.md) syntax).
@@ -430,7 +430,7 @@ To change the default schedule on which expired artifacts are deleted:
 ## Set the maximum file size of the artifacts
 
 If artifacts are enabled, you can change the maximum file size of the
-artifacts through the [**Admin** area settings](../settings/continuous_integration.md#set-maximum-artifacts-size).
+artifacts through the [**Admin** area settings](../settings/continuous_integration.md#maximum-artifacts-size).
 
 ## Storage statistics
 

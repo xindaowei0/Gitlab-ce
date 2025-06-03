@@ -75,12 +75,9 @@ describe('note_app', () => {
   const findCommentButton = () => wrapper.find('[data-testid="comment-button"]');
 
   const getComponentOrder = () => {
-    const nodes = wrapper.findAll('#notes-list,.js-comment-form');
-    const wrappers = nodes.wrappers || nodes; // Vue 2: use wrappers; Vue 3: nodes is the array
-
-    return wrappers.map((node) =>
-      node.findComponent(CommentForm).exists() ? TYPE_COMMENT_FORM : TYPE_NOTES_LIST,
-    );
+    return wrapper
+      .findAll('#notes-list,.js-comment-form')
+      .wrappers.map((node) => (node.is(CommentForm) ? TYPE_COMMENT_FORM : TYPE_NOTES_LIST));
   };
 
   beforeEach(() => {
@@ -608,45 +605,6 @@ describe('note_app', () => {
       Mousetrap.trigger(keysFor(ISSUABLE_COMMENT_OR_REPLY)[0]);
       await nextTick();
       expect(replySpy).toHaveBeenCalledWith('foo');
-    });
-  });
-
-  describe('noteableType computed property', () => {
-    const createComponent = (noteableType, type) => {
-      store = createStore();
-      return shallowMount(NotesApp, {
-        propsData: {
-          ...propsData,
-          noteableData: {
-            ...propsData.noteableData,
-            noteableType,
-            type,
-          },
-        },
-        store,
-      });
-    };
-
-    it('returns the noteableType as is for regular types', () => {
-      wrapper = createComponent('Issue', 'issue');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('Issue');
-
-      wrapper = createComponent('MergeRequest', 'merge_request');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('MergeRequest');
-    });
-
-    it('capitalizes the first letter for incident type & does not return noteableType', () => {
-      wrapper = createComponent('Incident', 'incident');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('Incident');
-
-      wrapper = createComponent('Issue', 'incident');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('Incident');
-    });
-
-    it('handles empty values gracefully', () => {
-      wrapper = createComponent('', '');
-      expect(wrapper.findComponent(NotesActivityHeader).props('noteableType')).toBe('');
-      expect(wrapper.vm.noteableType).toBe('');
     });
   });
 });

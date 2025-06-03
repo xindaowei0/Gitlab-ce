@@ -1,13 +1,14 @@
+import { createAlert, VARIANT_INFO } from '~/alert';
 import * as commonUtils from '~/lib/utils/common_utils';
 import {
+  showForkSuggestionAlert,
   canFork,
   showSingleFileEditorForkSuggestion,
   showWebIdeForkSuggestion,
   showForkSuggestion,
-  isIdeTarget,
-  forkSuggestionForSelectedEditor,
 } from '~/repository/utils/fork_suggestion_utils';
 
+jest.mock('~/alert');
 jest.mock('~/lib/utils/common_utils');
 
 describe('forkSuggestionUtils', () => {
@@ -106,50 +107,42 @@ describe('forkSuggestionUtils', () => {
     });
   });
 
-  describe('isIdeTarget', () => {
-    it('returns true when target is "ide"', () => {
-      expect(isIdeTarget('ide')).toBe(true);
+  describe('showForkSuggestionAlert', () => {
+    const forkAndViewPath = '/path/to/fork';
+
+    beforeEach(() => {
+      createAlert.mockClear();
     });
 
-    it('returns false when target is not "ide"', () => {
-      expect(isIdeTarget('simple')).toBe(false);
-      expect(isIdeTarget('')).toBe(false);
-      expect(isIdeTarget(null)).toBe(false);
-      expect(isIdeTarget(undefined)).toBe(false);
-    });
-  });
+    it('calls createAlert with correct parameters', () => {
+      showForkSuggestionAlert(forkAndViewPath);
 
-  describe('forkSuggestionForSelectedEditor', () => {
-    it('returns Web IDE fork suggestion when target is "ide"', () => {
-      const webIdeSuggestion = true;
-      const singleFileSuggestion = false;
-
-      expect(forkSuggestionForSelectedEditor('ide', webIdeSuggestion, singleFileSuggestion)).toBe(
-        webIdeSuggestion,
-      );
-    });
-
-    it('returns single file editor fork suggestion when target is not "ide"', () => {
-      const webIdeSuggestion = false;
-      const singleFileSuggestion = true;
-
-      expect(
-        forkSuggestionForSelectedEditor('simple', webIdeSuggestion, singleFileSuggestion),
-      ).toBe(singleFileSuggestion);
+      expect(createAlert).toHaveBeenCalledTimes(1);
+      expect(createAlert).toHaveBeenCalledWith({
+        message:
+          "You can't edit files directly in this project. Fork this project and submit a merge request with your changes.",
+        variant: VARIANT_INFO,
+        primaryButton: {
+          text: 'Fork',
+          link: forkAndViewPath,
+        },
+        secondaryButton: {
+          text: 'Cancel',
+          clickHandler: expect.any(Function),
+        },
+      });
     });
 
-    it('handles different combinations of suggestion values', () => {
-      // Both true
-      expect(forkSuggestionForSelectedEditor('ide', true, true)).toBe(true);
-      expect(forkSuggestionForSelectedEditor('simple', true, true)).toBe(true);
+    it('secondary button click handler dismisses the alert', () => {
+      const mockAlert = { dismiss: jest.fn() };
+      createAlert.mockReturnValue(mockAlert);
 
-      // Both false
-      expect(forkSuggestionForSelectedEditor('ide', false, false)).toBe(false);
-      expect(forkSuggestionForSelectedEditor('simple', false, false)).toBe(false);
+      showForkSuggestionAlert(forkAndViewPath);
 
-      // Mixed values
-      expect(forkSuggestionForSelectedEditor('ide', true, false)).toBe(true);
-      expect(forkSuggestionForSelectedEditor('simple', false, true)).toBe(true);
+      const secondaryButtonClickHandler = createAlert.mock.calls[0][0].secondaryButton.clickHandler;
+      secondaryButtonClickHandler(mockAlert);
+
+      expect(mockAlert.dismiss).toHaveBeenCalledTimes(1);
     });
   });
 });

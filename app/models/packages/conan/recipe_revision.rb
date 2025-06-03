@@ -4,7 +4,8 @@ module Packages
   module Conan
     class RecipeRevision < ApplicationRecord
       include ShaAttribute
-      include PackageFileable
+
+      REVISION_LENGTH_MAX = 40
 
       sha_attribute :revision
 
@@ -13,12 +14,11 @@ module Packages
 
       has_many :conan_package_references, inverse_of: :recipe_revision,
         class_name: 'Packages::Conan::PackageReference'
+      has_many :file_metadata, inverse_of: :recipe_revision, class_name: 'Packages::Conan::FileMetadatum'
 
       validates :package, :project, presence: true
-      validates :revision, presence: true, format: { with: ::Gitlab::Regex.conan_revision_regex_v2 }
-      validates :revision, uniqueness: { scope: :package_id }, on: %i[create update]
-
-      scope :order_by_id_desc, -> { order(id: :desc) }
+      validates :revision, presence: true, bytesize: { maximum: -> { REVISION_LENGTH_MAX } },
+        uniqueness: { scope: :package_id }
     end
   end
 end

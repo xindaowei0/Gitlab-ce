@@ -7,7 +7,7 @@ module Gitlab
         class Database < Task
           def self.id = 'db'
 
-          def human_name = 'Databases'
+          def human_name = _('databases')
 
           def destination_path = 'db'
 

@@ -1,5 +1,5 @@
 <script>
-import { isEqual, omit, isEmpty } from 'lodash';
+import { isEqual, omit } from 'lodash';
 import {
   GlAlert,
   GlButton,
@@ -323,9 +323,6 @@ export default {
       }
       return this.variable;
     },
-    defaultVariableState() {
-      return { ...defaultVariableState, protected: this.isProtectedByDefault };
-    },
   },
   watch: {
     mutationResponse: {
@@ -341,28 +338,11 @@ export default {
       handler(variable) {
         this.trackVariableValidationErrors();
 
-        if (this.isMutationAlertVisible && !isEqual(variable, { ...this.defaultVariableState })) {
+        if (this.isMutationAlertVisible && !isEqual(variable, { ...defaultVariableState })) {
           this.hideMutationAlert();
         }
       },
       deep: true,
-    },
-    selectedVariable: {
-      handler(variable) {
-        if (!isEmpty(variable)) {
-          this.variable = { ...variable };
-
-          // translate masked and hidden flags to visibility options
-          let visibility = VISIBILITY_VISIBLE;
-          if (this.variable.hidden) visibility = VISIBILITY_HIDDEN;
-          else if (this.variable.masked) visibility = VISIBILITY_MASKED;
-
-          this.visibility = visibility;
-        } else {
-          this.resetForm();
-        }
-      },
-      immediate: true,
     },
   },
   beforeMount() {
@@ -374,6 +354,13 @@ export default {
     if (this.isProtectedByDefault && !this.isEditing) {
       this.variable = { ...this.variable, protected: true };
     }
+
+    // translate masked and hidden flags to visibility options
+    let visibility = VISIBILITY_VISIBLE;
+    if (this.variable.hidden) visibility = VISIBILITY_HIDDEN;
+    else if (this.variable.masked) visibility = VISIBILITY_MASKED;
+
+    this.visibility = visibility;
   },
   methods: {
     close() {
@@ -401,7 +388,7 @@ export default {
       this.isMutationAlertVisible = false;
     },
     resetForm() {
-      this.variable = { ...this.defaultVariableState };
+      this.variable = { ...defaultVariableState };
 
       this.visibility = VISIBILITY_VISIBLE;
     },
@@ -495,18 +482,16 @@ export default {
       </gl-alert>
       <gl-form-group
         :label="$options.i18n.type"
-        label-class="!gl-pt-5 -gl-mb-5"
+        label-for="ci-variable-type"
         class="gl-border-none"
         :class="{
           '-gl-mb-5': !hideEnvironmentScope,
           '-gl-mb-1': hideEnvironmentScope,
         }"
       >
-        <span id="ci-variable-type" class="gl-sr-only">{{ $options.i18n.type }}</span>
         <gl-collapsible-listbox
           v-model="variable.variableType"
           :items="$options.variableOptions"
-          toggle-aria-labelled-by="ci-variable-type"
           block
           fluid-width
         />
@@ -514,12 +499,12 @@ export default {
       <gl-form-group
         v-if="!hideEnvironmentScope"
         class="-gl-mb-5 gl-border-none"
-        label-class="!gl-pt-5 -gl-mb-5"
+        label-for="ci-variable-env"
         data-testid="environment-scope"
       >
         <template #label>
           <div class="gl-flex gl-items-center">
-            <span id="ci-variable-environments" class="gl-mr-2">
+            <span class="gl-mr-2">
               {{ $options.i18n.environments }}
             </span>
             <span
@@ -548,7 +533,6 @@ export default {
         </template>
         <ci-environments-dropdown
           v-if="areScopedVariablesAvailable"
-          aria-labelled-by="ci-variable-environments"
           class="gl-mb-5"
           :are-environments-loading="areEnvironmentsLoading"
           :environments="environments"
@@ -652,8 +636,8 @@ export default {
         </gl-form-checkbox>
       </gl-form-group>
       <gl-form-group
-        :label="$options.i18n.description"
         label-for="ci-variable-description"
+        :label="$options.i18n.description"
         class="-gl-mb-5 gl-border-none"
         data-testid="ci-variable-description-label"
         :description="$options.i18n.descriptionHelpText"
@@ -675,7 +659,7 @@ export default {
       />
       <p
         v-if="variable.key.length > 0 && !isKeyValid"
-        class="gl-mb-0 gl-border-none !gl-pb-0 !gl-pt-3 gl-text-danger"
+        class="gl-mb-0 gl-border-none !gl-pb-0 !gl-pt-3 gl-text-red-500"
       >
         {{ $options.i18n.keyFeedback }}
       </p>

@@ -1,3 +1,9 @@
+.base-image-build:
+  extends: .use-kaniko
+  variables:
+    GIT_LFS_SKIP_SMUDGE: 1  # disable pulling objects from lfs
+  retry: 2
+
 .base-image-build-buildx:
   extends: .use-buildx
   variables:
@@ -5,7 +11,7 @@
   retry: 2
 
 # This image is used by:
-# - The `e2e:test-on-omnibus-ee` child pipeline test stage jobs
+# - The `e2e:test-on-omnibus` child pipeline test stage jobs
 # See https://docs.gitlab.com/ee/development/testing_guide/end_to_end/#testing-code-in-merge-requests for more details.
 build-qa-image:
   extends:
@@ -14,7 +20,7 @@ build-qa-image:
   stage: build-images
   needs: []
   script:
-    - scripts/build_qa_image
+    - run_timed_command "scripts/build_qa_image"
 
 build-qa-image as-if-foss:
   extends:
@@ -24,18 +30,18 @@ build-qa-image as-if-foss:
 
 retag-gdk-image:
   extends:
-    - .base-image-build-buildx
+    - .base-image-build
     - .build-images:rules:retag-gdk-image
   tags:
     - docker
   stage: build-images
   needs: []
   script:
-    - echo "$RETAG_GDK_IMAGE_TOKEN" | docker login "$CI_REGISTRY" -u "$RETAG_GDK_IMAGE_TOKEN_NAME" --password-stdin
     - |
-      image="registry.gitlab.com/gitlab-org/gitlab-development-kit/mise-bootstrapped-verify/main"
+      image="registry.gitlab.com/gitlab-org/gitlab-development-kit/asdf-bootstrapped-verify/main"
       tag=$(awk '/ARG GDK_SHA=/ {print $2}' qa/gdk/Dockerfile.gdk | sed 's/.*=//g')
-      docker buildx imagetools create --tag "${image}:stable-${tag}" "${image}:${tag}"
+      skopeo login -u $RETAG_GDK_IMAGE_TOKEN_NAME -p $RETAG_GDK_IMAGE_TOKEN $CI_REGISTRY
+      skopeo copy docker://${image}:${tag} docker://${image}:stable-${tag}
 
 build-gdk-image:
   extends:
@@ -49,4 +55,30 @@ build-gdk-image:
     - job: retag-gdk-image
       optional: true
   script:
-    - run_with_custom_exit_code scripts/build_gdk_image
+    - run_timed_command "scripts/build_gdk_image"
+
+# NOTE: release-tools verifies the presence on this job for a commit that is
+# candidate to an auto-deploy package. This job name can't be changed without
+# changing the code in release-tools.
+build-assets-image:
+  extends:
+    - .base-image-build
+    - .build-images:rules:build-assets-image
+  stage: build-images
+  needs: ["compile-production-assets"]
+  script:
+    - skopeo login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - run_timed_command "scripts/build_assets_image"
+  artifacts:
+    expire_in: 7 days
+    paths:
+      # The `cached-assets-hash.txt` file is used in `review-build-cng-env` (`.gitlab/ci/review-apps/main.gitlab-ci.yml`)
+      # to pass the assets image tag to the CNG downstream pipeline.
+      - cached-assets-hash.txt
+
+build-assets-image as-if-foss:
+  extends:
+    - build-assets-image
+    - .as-if-foss
+    - .qa:rules:test-on-omnibus-ce:follow-up
+  needs: ["compile-production-assets as-if-foss"]

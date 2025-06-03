@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Migrating from Vuex
 ---
 
@@ -39,7 +39,7 @@ At a high level, we could map each category with an equivalent non-VueX code pat
 
 - Static properties: Provide/Inject from Vue API.
 - Reactive mutable properties: Vue events and props, Apollo Client.
-- Getters: utility functions, Apollo `update` hook, computed properties.
+- Getters: Utils functions, Apollo `update` hook, computed properties.
 - API data: Apollo Client.
 
 Let's go through an example. In each section we refer to this state and slowly go through migrating it fully:

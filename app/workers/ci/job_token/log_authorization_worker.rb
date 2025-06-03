@@ -12,11 +12,10 @@ module Ci
       idempotent!
       deduplicate :until_executed, including_scheduled: true, if_deduplicated: :reschedule_once
 
-      def perform(accessed_project_id, origin_project_id, policies = [])
+      def perform(accessed_project_id, origin_project_id)
         Ci::JobToken::Authorization.log_captures!(
           accessed_project_id: accessed_project_id,
-          origin_project_id: origin_project_id,
-          policies: policies.map(&:to_sym)
+          origin_project_id: origin_project_id
         )
       end
     end

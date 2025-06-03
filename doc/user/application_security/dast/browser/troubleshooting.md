@@ -90,7 +90,7 @@ Log messages have the format `[time] [log level] [log module] [message] [additio
 
 For example, the following log entry has level `INFO`, is part of the `CRAWL` log module, has the message `Crawled path` and the additional properties `nav_id` and `path`.
 
-```plaintext
+```txt
 2021-04-21T00:34:04.000 INF CRAWL Crawled path nav_id=0cc7fd path="LoadURL [https://my.site.com:8090]"
 ```
 
@@ -156,38 +156,6 @@ The modules that can be configured for logging are as follows:
 | `VLDFN`    | Used for loading and parsing vulnerability definitions.                                           |
 | `WEBGW`    | Used to log messages sent to the target application when running active checks.                   |
 | `SCOPE`    | Used to log messages related to [scope management](configuration/customize_settings.md#managing-scope). |
-
-### SECURE_LOG_LEVEL
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/524632) in GitLab 17.11.
-
-{{< /history >}}
-
-As a simpler alternative to configuring log modules with `DAST_LOG_FILE_CONFIG`, you can set `SECURE_LOG_LEVEL`:
-
-- To any of the [supported log levels](#log-levels). 
-  When you do this, the specified level becomes the default log level in the log file for all modules.
-- To `debug` or `trace` to enable the [auth report](configuration/authentication.md#configure-the-authentication-report).
-- To `trace` to enable [DevTools logging](#chromium-devtools-logging).
-
-For example:
-
-```yaml
-include:
-  - template: DAST.gitlab-ci.yml
-
-dast:
-  variables:
-    SECURE_LOG_LEVEL: "trace"
-    # is equivalent to:
-    # DAST_LOG_FILE_CONFIG: "loglevel:trace"
-    # DAST_LOG_DEVTOOLS_CONFIG: "Default:messageAndBody,truncate:2000" 
-    # DAST_AUTH_REPORT: "true"
-```
-
-Settings from `DAST_LOG_FILE_CONFIG`, `DAST_LOG_DEVTOOLS_CONFIG`, `DAST_AUTH_REPORT` override the settings from `SECURE_LOG_LEVEL`.
 
 ### Example - log crawled paths
 
@@ -329,7 +297,7 @@ dast:
 
 #### Try disabling the cache
 
-If DAST incorrectly caches your application pages, it can lead to DAST being unable to properly crawl your application. If you see that some pages are unexpectedly not found by the crawler, try setting `DAST_USE_CACHE: "false"` variable to see if that helps. This can significantly decrease the performance of the scan. Make sure to only disable cache when absolutely necessary. If you have a subscription, [create a support ticket](https://about.gitlab.com/support/) to investigate why cache is preventing your website from being crawled.
+If DAST incorrectly caches your application pages, it can lead to DAST being unable to properly crawl your application. If you see that some pages are unexpectedly not found by the crawler, try setting `DAST_USE_CACHE: "false"` variable to see if that helps. Note that it can significantly decrease the performance of the scan. Make sure to only disable cache when absolutely necessary. If you have a subscription, [create a support ticket](https://about.gitlab.com/support/) to investigate why cache is preventing your website from being crawled.
 
 #### Specifying target paths directly
 

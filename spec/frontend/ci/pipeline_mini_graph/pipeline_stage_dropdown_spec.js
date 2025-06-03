@@ -1,6 +1,6 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlButton, GlDisclosureDropdown, GlLoadingIcon, GlSearchBoxByType } from '@gitlab/ui';
+import { GlButton, GlDisclosureDropdown, GlDropdownDivider, GlLoadingIcon } from '@gitlab/ui';
 
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { createAlert } from '~/alert';
@@ -13,12 +13,7 @@ import JobDropdownItem from '~/ci/common/private/job_dropdown_item.vue';
 import PipelineStageDropdown from '~/ci/pipeline_mini_graph/pipeline_stage_dropdown.vue';
 
 import getPipelineStageJobsQuery from '~/ci/pipeline_mini_graph/graphql/queries/get_pipeline_stage_jobs.query.graphql';
-import {
-  createMockPipelineStageJobs,
-  mockPipelineStageJobs,
-  pipelineStage,
-  pipelineStageJobsFetchError,
-} from './mock_data';
+import { mockPipelineStageJobs, pipelineStage, pipelineStageJobsFetchError } from './mock_data';
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
@@ -51,7 +46,7 @@ describe('PipelineStageDropdown', () => {
 
   const findCiIcon = () => wrapper.findComponent(CiIcon);
   const findDropdownButton = () => wrapper.findComponent(GlButton);
-  const findDropdownGroupJobs = () => wrapper.findByTestId('passed-jobs');
+  const findDropdownDivider = () => wrapper.findComponent(GlDropdownDivider);
   const findJobDropdownItems = () => wrapper.findAllComponents(JobDropdownItem);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findStageDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
@@ -62,19 +57,15 @@ describe('PipelineStageDropdown', () => {
 
   const clickStageDropdown = async () => {
     await findDropdownButton().trigger('click');
-    await waitForPromises();
-    await nextTick();
+    await waitForPromises;
   };
 
   beforeEach(() => {
-    pipelineStageResponse = jest.fn().mockResolvedValue(mockPipelineStageJobs);
+    pipelineStageResponse = jest.fn();
+    createComponent();
   });
 
   describe('when mounted', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     it('renders the dropdown', () => {
       expect(findStageDropdown().exists()).toBe(true);
     });
@@ -85,10 +76,6 @@ describe('PipelineStageDropdown', () => {
   });
 
   describe('dropdown appearance', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     it('renders the icon', () => {
       expect(findCiIcon().exists()).toBe(true);
     });
@@ -107,22 +94,24 @@ describe('PipelineStageDropdown', () => {
   });
 
   describe('when dropdown is clicked', () => {
-    it('has the correct header title', async () => {
+    beforeEach(async () => {
       await createComponent();
+      pipelineStageResponse.mockResolvedValue(mockPipelineStageJobs);
+    });
+
+    it('has the correct header title', async () => {
       await clickStageDropdown();
 
       expect(findDropdownHeader().text()).toBe('Stage: build');
     });
 
     it('emits miniGraphStageClick', async () => {
-      await createComponent();
       await clickStageDropdown();
 
       expect(wrapper.emitted('miniGraphStageClick')).toHaveLength(1);
     });
 
     it('has fired the stage query', async () => {
-      await createComponent();
       await clickStageDropdown();
       const { stage } = defaultProps;
 
@@ -131,25 +120,16 @@ describe('PipelineStageDropdown', () => {
 
     describe('and query is loading', () => {
       it('renders a loading icon and no list', async () => {
-        let res;
-        pipelineStageResponse.mockImplementationOnce(
-          () =>
-            new Promise((resolve) => {
-              res = resolve;
-            }),
-        );
         createComponent();
         await clickStageDropdown();
 
         expect(findLoadingIcon().exists()).toBe(true);
         expect(findJobList().exists()).toBe(false);
-        res();
       });
     });
 
     describe('and query is successful', () => {
       beforeEach(async () => {
-        await createComponent();
         await clickStageDropdown();
       });
 
@@ -167,34 +147,6 @@ describe('PipelineStageDropdown', () => {
         findJobDropdownItems().at(0).vm.$emit('jobActionExecuted');
         expect(wrapper.emitted('jobActionExecuted')).toHaveLength(1);
       });
-
-      it('does not show search', () => {
-        expect(wrapper.findComponent(GlSearchBoxByType).exists()).toBe(false);
-      });
-    });
-
-    describe('with too many items', () => {
-      let jobs;
-
-      beforeEach(async () => {
-        jobs = createMockPipelineStageJobs();
-        jobs.data.ciPipelineStage.jobs.nodes = new Array(13)
-          .fill(jobs.data.ciPipelineStage.jobs.nodes[0])
-          .map((node, i) => ({ ...node, name: node.name + i, id: node.id + i }));
-        await createComponent({ pipelineStageHandler: jest.fn().mockResolvedValue(jobs) });
-        await clickStageDropdown();
-      });
-
-      it('displays search', () => {
-        expect(wrapper.findComponent(GlSearchBoxByType).exists()).toBe(true);
-      });
-
-      it('searches items', async () => {
-        const { name } = jobs.data.ciPipelineStage.jobs.nodes[5];
-        wrapper.findComponent(GlSearchBoxByType).vm.$emit('input', name);
-        await nextTick();
-        expect(findJobDropdownItems().length).toBe(1);
-      });
     });
 
     describe('and query is not successful', () => {
@@ -203,6 +155,8 @@ describe('PipelineStageDropdown', () => {
       it('throws an error for the pipeline query', async () => {
         await createComponent({ pipelineStageHandler: failedHandler });
         await clickStageDropdown();
+        await waitForPromises();
+
         expect(createAlert).toHaveBeenCalledWith({ message: pipelineStageJobsFetchError });
       });
     });
@@ -210,8 +164,10 @@ describe('PipelineStageDropdown', () => {
 
   describe('when there are failed jobs', () => {
     beforeEach(async () => {
+      pipelineStageResponse.mockResolvedValue(mockPipelineStageJobs);
       await createComponent();
       await clickStageDropdown();
+      await waitForPromises();
     });
 
     it('renders failed jobs title', () => {
@@ -219,7 +175,7 @@ describe('PipelineStageDropdown', () => {
     });
 
     it('renders divider', () => {
-      expect(findDropdownGroupJobs().attributes('class')).toContain('gl-border-t-dropdown-divider');
+      expect(findDropdownDivider().exists()).toBe(true);
     });
   });
 
@@ -233,6 +189,7 @@ describe('PipelineStageDropdown', () => {
       pipelineStageResponse.mockResolvedValue(withoutFailedJob);
       await createComponent();
       await clickStageDropdown();
+      await waitForPromises();
     });
 
     it('does not render failed jobs title', () => {
@@ -240,7 +197,7 @@ describe('PipelineStageDropdown', () => {
     });
 
     it('does not render divider', () => {
-      expect(findDropdownGroupJobs().props('bordered')).toBe(false);
+      expect(findDropdownDivider().exists()).toBe(false);
     });
   });
 
@@ -249,6 +206,7 @@ describe('PipelineStageDropdown', () => {
       pipelineStageResponse.mockResolvedValue(mockPipelineStageJobs);
       await createComponent();
       await clickStageDropdown();
+      await waitForPromises();
     });
 
     it('starts polling when dropdown is open', () => {
@@ -267,6 +225,7 @@ describe('PipelineStageDropdown', () => {
       expect(pipelineStageResponse).toHaveBeenCalledTimes(2);
 
       await clickStageDropdown();
+      await waitForPromises();
 
       jest.advanceTimersByTime(8000);
 
@@ -287,6 +246,7 @@ describe('PipelineStageDropdown', () => {
         props: { isMergeTrain: true },
       });
       await clickStageDropdown();
+      await waitForPromises();
 
       expect(findMergeTrainMessage().exists()).toBe(true);
     });

@@ -1423,7 +1423,7 @@ describe('legacyDiffs actions', () => {
 
   describe('scrollToFile', () => {
     beforeEach(() => {
-      store.virtualScrollerDisabled = true;
+      getters = { isVirtualScrollingEnabled: false };
     });
 
     it('updates location hash', () => {
@@ -1454,6 +1454,34 @@ describe('legacyDiffs actions', () => {
       store.scrollToFile({ path: 'path' });
 
       expect(store[types.SET_CURRENT_DIFF_FILE]).toHaveBeenCalledWith('test');
+    });
+  });
+
+  describe('setShowTreeList', () => {
+    it('commits toggle', () => {
+      return testAction(
+        store.setShowTreeList,
+        { showTreeList: true },
+        {},
+        [{ type: store[types.SET_SHOW_TREE_LIST], payload: true }],
+        [],
+      );
+    });
+
+    it('updates localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      store.setShowTreeList({ showTreeList: true });
+
+      expect(localStorage.setItem).toHaveBeenCalledWith('mr_tree_show', true);
+    });
+
+    it('does not update localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      store.setShowTreeList({ showTreeList: true, saving: false });
+
+      expect(localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 

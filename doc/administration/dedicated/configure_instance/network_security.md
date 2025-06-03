@@ -54,24 +54,6 @@ To set up DNS records for a custom hostname with GitLab Dedicated:
 
 1. Save your changes and wait for the DNS changes to propagate.
 
-### DNS requirements for Let's Encrypt certificates
-
-When using custom hostnames with GitLab Dedicated, your domain must be publicly resolvable
-through DNS, even if you plan to access your instance through private networks only.
-
-This public DNS requirement exists because:
-
-- Let's Encrypt uses the HTTP-01 challenge, which requires public internet access to verify
-  domain ownership.
-- The validation process must reach your custom hostname from the public internet through
-  the CNAME record that points to your GitLab Dedicated tenant.
-- Certificate renewal happens automatically every 90 days and uses the same public
-  validation process as the initial issuance.
-
-For instances configured with private networking (such as AWS PrivateLink), maintaining public
-DNS resolution ensures certificate renewal works properly, even when all other access is
-restricted to private networks.
-
 ### Add your custom hostname
 
 To add a custom hostname to your existing GitLab Dedicated instance, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
@@ -150,7 +132,7 @@ Prerequisites:
 
   {{< alert type="note" >}}
 
-  If you set **Acceptance required** to **Yes**, Switchboard cannot accurately determine when the link is accepted. After you manually accept the link, the status shows as **Pending** instead of **Active** until next scheduled maintenance. After maintenance, the link status refreshes and shows as connected.
+If you set **Acceptance required** to **Yes**, Switchboard cannot accurately determine when the link is accepted. After you manually accept the link, the status shows as **Pending** instead of **Active** until next scheduled maintenance. After maintenance, the link status refreshes and shows as connected.
 
   {{< /alert >}}
 
@@ -221,12 +203,6 @@ PHZs are commonly used with reverse PrivateLink to create readable domain names 
 
 In some cases, you can also use PHZs to create aliases that resolve to publicly accessible DNS names. For example, you can create an internal DNS name that resolves to a public endpoint when you need internal systems to access a service through its private name.
 
-{{< alert type="note" >}}
-
-Changes to private hosted zones can disrupt services that use these records for up to five minutes.
-
-{{< /alert >}}
-
 ### PHZ domain structure
 
 When using your GitLab Dedicated instance's domain as part of an alias, you must include two subdomains before the main domain, where:
@@ -280,16 +256,8 @@ IP addresses that have been added to your IP allowlist can be viewed on the Conf
 1. At the top of the page, select **Configuration**.
 1. Expand **Allowed Source List Config / IP allowlist**.
 1. Turn on the **Enable** toggle.
-1. To add an IP address:
-
-   1. Select **Add Item**.
-   1. In the **Address** text box, enter either:
-      - A single IPv4 address (for example, `192.168.1.1`).
-      - An IPv4 address range in CIDR notation (for example, `192.168.1.0/24`).
-   1. In the **Description** text box, enter a description.
-
-   To add another address or range, repeat this step. IPv6 addresses are not supported.
-
+1. Select **Add Item**.
+1. Enter the IPv4 **Address** and **Description**. To add another IPv4 address, repeat steps 5 and 6. IPv6 addresses are not supported.
 1. Select **Save**.
 1. Scroll up to the top of the page and select whether to apply the changes immediately or during the next maintenance window. After the changes are applied, the IP addresses are added to the IP allowlist for your instance.
 
@@ -309,7 +277,7 @@ The configuration is applied during the next maintenance window.
 
 ### Enable SCIM provisioning for your IP allowlist
 
-You can use SCIM with external identity providers to automatically provision and manage users. To use SCIM, your identity provider must be able to access the instance SCIM API endpoints. By default, IP allowlisting blocks communication to these endpoints.
+You can use SCIM with external identity providers to automatically provision and manage users. To use SCIM, your identity provider must be able to access the [instance SCIM API](../../../development/internal_api/_index.md#instance-scim-api) endpoints. By default, IP allowlisting blocks communication to these endpoints.
 
 To enable SCIM while maintaining your IP allowlist:
 

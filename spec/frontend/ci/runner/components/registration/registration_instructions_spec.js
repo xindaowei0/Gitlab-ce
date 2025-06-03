@@ -20,8 +20,8 @@ import {
   DEFAULT_PLATFORM,
   EXECUTORS_HELP_URL,
   SERVICE_COMMANDS_HELP_URL,
-  CREATION_STATE_STARTED,
-  CREATION_STATE_FINISHED,
+  STATUS_NEVER_CONTACTED,
+  STATUS_ONLINE,
   RUNNER_REGISTRATION_POLLING_INTERVAL_MS,
   WINDOWS_PLATFORM,
   GOOGLE_CLOUD_PLATFORM,
@@ -216,7 +216,7 @@ describe('RegistrationInstructions', () => {
       it('when runner is online, stops polling and announces runner is registered', async () => {
         expect(wrapper.emitted('runnerRegistered')).toBeUndefined();
 
-        mockResolvedRunner({ ...mockRunner, creationState: CREATION_STATE_FINISHED });
+        mockResolvedRunner({ ...mockRunner, status: STATUS_ONLINE });
         await waitForPolling();
 
         expect(wrapper.emitted('runnerRegistered')).toHaveLength(1);
@@ -288,7 +288,7 @@ describe('RegistrationInstructions', () => {
 
         await waitForPolling();
 
-        mockResolvedRunner({ ...mockRunner, creationState: CREATION_STATE_STARTED });
+        mockResolvedRunner({ ...mockRunner, status: STATUS_NEVER_CONTACTED });
 
         await waitForPolling();
       });
@@ -317,7 +317,7 @@ describe('RegistrationInstructions', () => {
         createComponent();
         await waitForPolling();
 
-        mockResolvedRunner({ ...mockRunner, creationState: CREATION_STATE_FINISHED });
+        mockResolvedRunner({ ...mockRunner, status: STATUS_ONLINE });
         await waitForPolling();
       });
 

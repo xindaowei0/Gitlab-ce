@@ -22,7 +22,7 @@ and is generally not meant for manual consumption.
 {{< /alert >}}
 
 For instructions on how to upload and install PyPI packages from the GitLab
-package registry, see the [PyPI package registry documentation](../../user/packages/pypi_repository/_index.md).
+Package Registry, see the [PyPI package registry documentation](../../user/packages/pypi_repository/_index.md).
 
 {{< alert type="note" >}}
 
@@ -35,7 +35,7 @@ for details on which headers and token types are supported. Undocumented authent
 {{< alert type="note" >}}
 
 [Twine 3.4.2](https://twine.readthedocs.io/en/stable/changelog.html?highlight=FIPS#id28) or greater
-is recommended when FIPS mode is enabled.
+is recommended when [FIPS mode](../../development/fips_gitlab.md) is enabled.
 {{< /alert >}}
 
 ## Download a package file from a group

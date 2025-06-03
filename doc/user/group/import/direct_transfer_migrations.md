@@ -14,15 +14,14 @@ title: Migrate groups and projects by using direct transfer
 
 To migrate GitLab groups and projects by using direct transfer, you:
 
-1. Fulfill the [prerequisites](#prerequisites).
-1. Review [user contribution and membership mapping](#user-contribution-and-membership-mapping) and [configure users on the destination instance](#configure-users-on-destination-instance)
-1. [Connect the source GitLab instance](#connect-the-source-gitlab-instance).
-1. [Select groups and projects to import](#select-the-groups-and-projects-to-import) and begin the migration.
-1. [Review the results of the import](#review-results-of-the-import).
+1. Fulfill the prerequisites.
+1. Connect the source GitLab instance.
+1. Select groups and projects to migrate and begin the migration.
+1. Review the results of the import.
 
 If there are any problems, you can:
 
-1. [Cancel](#cancel-a-running-migration) or [retry](#retry-failed-or-partially-successful-migrations) the migration.
+1. Cancel or retry the migration.
 1. Check the [troubleshooting information](troubleshooting.md).
 
 ## Prerequisites
@@ -35,12 +34,10 @@ If there are any problems, you can:
 
 Before migrating by using direct transfer, see the following prerequisites.
 
-### Network and storage space
+### Network
 
 - The network connection between instances or GitLab.com must support HTTPS.
 - Firewalls must not block the connection between the source and destination GitLab instances.
-- The source and destination GitLab instances must have enough free space in the `/tmp` directory
-  to create and extract archives of transferred projects and groups.
 
 ### Versions
 
@@ -50,16 +47,13 @@ To maximize the chance of a successful and performant migration, you should:
   For more information, see [epic 9036](https://gitlab.com/groups/gitlab-org/-/epics/9036).
 - Migrate between versions that are as new as possible. Update the source and destination instances to as late a version
   as possible to take advantage of bug fixes and improvements added over time.
+- [Configure Sidekiq](../../project/import/_index.md#sidekiq-configuration) properly.
 
-If the source and destination instances are not the same version:
-
-- The destination instance must be a later version than the source instance.
-- The source instance must not be more than two [minor](../../../policy/maintenance.md#versioning)
-  versions earlier than the destination instance.
+We have successfully tested migrations between a source instance running GitLab 16.2 and a destination instance running
+GitLab 16.8.
 
 ### Configuration
 
-- Ensure [Sidekiq is properly configured](../../project/import/_index.md#sidekiq-configuration).
 - Both GitLab instances must have group migration by direct transfer
   [enabled in application settings](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer)
   by an instance administrator.
@@ -70,18 +64,16 @@ If the source and destination instances are not the same version:
     have the `api` scope.
   - For GitLab 15.0 and earlier source instances, the personal access token must
     have both the `api` and `read_repository` scopes.
-- You must have the required permissions on the source and destination instances. For:
-  - Most users, you need:
-    - The Owner role on the source group to migrate from.
-    - A role in the destination namespace that allows you to [create a subgroup](../subgroups/_index.md#create-a-subgroup) in that namespace.
-  - Administrators of both instances without the required roles, you can instead start the import by using
-    [the API](../../../api/bulk_imports.md#start-a-new-group-or-project-migration).
+- You must have the Owner role on the source group to migrate from.
+- You must have a role in the destination namespace that enables you to
+  [create a subgroup](../subgroups/_index.md#create-a-subgroup) in that
+  namespace.
 - To import project snippets, ensure snippets are
   [enabled in the source project](../../snippets.md#change-default-visibility-of-snippets).
 - To import items stored in object storage, you must either:
   - [Configure `proxy_download`](../../../administration/object_storage.md#configure-the-common-parameters).
   - Ensure that the destination GitLab instance has access to the object storage of the source GitLab instance.
-- You cannot import groups with projects when the source instance or group has **Default minimum role required to create projects** set
+- You cannot import groups with projects when the source instance or group has **Default project creation protection** set
   to **No one**. If required, this setting can be changed:
   - For [a whole instance](../../../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects).
   - For [specific groups](../_index.md#specify-who-can-add-projects-to-a-group).
@@ -135,7 +127,7 @@ There is a [known issue](_index.md#known-issues) affecting the mapping of shared
 
 To ensure GitLab maps users and their contributions correctly between the source and destination instances:
 
-1. Create the required users on the destination GitLab instance. You can create users with the API only on GitLab Self-Managed instances because it requires
+1. Create the required users on the destination GitLab instance. You can create users with the API only on self-managed instances because it requires
    administrator access. When migrating to GitLab.com or GitLab Self-Managed you can:
    - Create users manually.
    - Set up or use your existing [SAML SSO provider](../saml_sso/_index.md) and leverage user synchronization of SAML SSO groups supported through
@@ -189,25 +181,6 @@ Importing groups with projects is in [beta](../../../policy/development_stages_s
 
 {{< /alert >}}
 
-## Review results of the import
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429109) in GitLab 16.6 [with a flag](../../feature_flags.md) named `bulk_import_details_page`. Enabled by default.
-- Feature flag `bulk_import_details_page` removed in GitLab 16.8.
-- Details for partially completed and completed imports [added](https://gitlab.com/gitlab-org/gitlab/-/issues/437874) in GitLab 16.9.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443492) in GitLab 17.0, an **Imported** badge to indicate that designs, epics, issues, merge requests, notes (system notes and comments), snippets, and user profile activity were imported.
-
-{{< /history >}}
-
-To review the results of an import:
-
-1. Go to the [Group import history page](#group-import-history).
-1. To see the details of a failed import, select the **Show errors** link on any import with a **Failed** or **Partially completed** status.
-1. If the import has a **Partially completed** or **Complete** status, to see which items were and were not imported, select **View details**.
-
-You can also see that an item was imported when you see an **Imported** badge on some items in the GitLab UI.
-
 ## Group import history
 
 {{< history >}}
@@ -229,8 +202,27 @@ To view group import history:
 1. Sign in to GitLab.
 1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Import group**.
-1. In the upper-right corner, select **View import history**.
+1. In the upper-right corner, select **History**.
 1. If there are any errors for a particular import, select **Show errors** to see their details.
+
+## Review results of the import
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429109) in GitLab 16.6 [with a flag](../../feature_flags.md) named `bulk_import_details_page`. Enabled by default.
+- Feature flag `bulk_import_details_page` removed in GitLab 16.8.
+- Details for partially completed and completed imports [added](https://gitlab.com/gitlab-org/gitlab/-/issues/437874) in GitLab 16.9.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443492) in GitLab 17.0, an **Imported** badge to indicate that designs, epics, issues, merge requests, notes (system notes and comments), snippets, and user profile activity were imported.
+
+{{< /history >}}
+
+To review the results of an import:
+
+1. Go to the [Group import history page](#group-import-history).
+1. To see the details of a failed import, select the **Show errors** link on any import with a **Failed** or **Partially completed** status.
+1. If the import has a **Partially completed** or **Complete** status, to see which items were and were not imported, select **View details**.
+
+You can also see that an item was imported when you see an **Imported** badge on some items in the GitLab UI.
 
 ## Cancel a running migration
 

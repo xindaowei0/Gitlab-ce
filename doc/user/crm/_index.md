@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Customer relations management (CRM)
-description: Customer management, organizations, contacts, and permissions.
 ---
 
 {{< details >}}
@@ -71,11 +70,7 @@ To enable customer relations management in a group or subgroup:
 
 ## Configure the contact source
 
-{{< history >}}
-
-- [Available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167475) in GitLab 17.6.
-
-{{< /history >}}
+> - [Available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167475) in GitLab 17.6.
 
 By default, contacts are sourced from an issue's top-level group.
 

@@ -96,7 +96,7 @@ In the `script` section of the `.gitlab-ci.yml` file, enter the following comman
   cosign sign "$IMAGE_DIGEST" \
     --annotations "com.gitlab.ci.user.name=$GITLAB_USER_NAME" \
     --annotations "com.gitlab.ci.pipeline.id=$CI_PIPELINE_ID" \
-    # Additional annotations removed for readability
+    # ... (other annotations) ...
     --annotations "tag=$IMAGE_TAG"
 ```
 
@@ -135,7 +135,7 @@ and matches what you expect based on your build process.
 
 ## Example `.gitlab-ci.yml` configuration
 
-When you follow all the previous steps, the `.gitlab-ci.yml` file should look like this:
+When you follow all the steps mentioned above, your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 stages:

@@ -88,11 +88,10 @@ To change the identifier values to match, you can do one of the following:
   {{< alert type="warning" >}}
 
   This resets all users' roles in the top-level group and subgroups to the [configured default membership role](_index.md#configure-gitlab).
-
-  {{< /alert >}}
-
 - Use the [SAML API](../../../api/saml.md) or [SCIM API](../../../api/scim.md) to manually correct the `extern_uid` stored for users to match the SAML
   `NameId` or SCIM `externalId`.
+
+  {{< /alert >}}
 
 You must not:
 
@@ -161,7 +160,7 @@ To resolve this issue, you can do either of the following:
 {{< /details >}}
 
 GitLab.com administrators can search for SCIM requests in the `api_json.log` using the `pubsub-rails-inf-gprd-*` index in
-Kibana. Use the following filters based
+[Kibana](https://handbook.gitlab.com/handbook/support/workflows/kibana/#using-kibana). Use the following filters based
 on the internal [group SCIM API](../../../development/internal_api/_index.md#group-scim-api):
 
 - `json.path`: `/scim/v2/groups/<group-path>`

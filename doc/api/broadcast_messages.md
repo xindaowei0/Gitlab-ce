@@ -20,7 +20,7 @@ title: Broadcast Messages API
 
 {{< /history >}}
 
-Use this API to interact with banners and notifications displayed in the UI. For more information, see [broadcast messages](../administration/broadcast_messages.md).
+Broadcast messages API operates on [broadcast messages](../administration/broadcast_messages.md).
 
 GET requests do not require authentication. All other broadcast message API endpoints are accessible only to administrators. Non-GET requests by:
 
@@ -115,12 +115,6 @@ Example response:
 
 ## Create a broadcast message
 
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
-
 Create a new broadcast message.
 
 ```plaintext
@@ -168,8 +162,8 @@ Example request:
 
 ```shell
 curl --data "message=Deploy in progress&target_access_levels[]=10&target_access_levels[]=30&theme=red" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/broadcast_messages"
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/broadcast_messages"
 ```
 
 Example response:
@@ -191,12 +185,6 @@ Example response:
 ```
 
 ## Update a broadcast message
-
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
 
 Update an existing broadcast message.
 
@@ -245,10 +233,8 @@ The `theme` options are defined in the `System::BroadcastMessage` class. The fol
 Example request:
 
 ```shell
-curl --request PUT \
-  --data "message=Update message" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/broadcast_messages/1"
+curl --request PUT --data "message=Update message" \
+     --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/broadcast_messages/1"
 ```
 
 Example response:
@@ -286,7 +272,5 @@ Parameters:
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/broadcast_messages/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/broadcast_messages/1"
 ```

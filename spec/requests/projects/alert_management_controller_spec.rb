@@ -13,34 +13,18 @@ RSpec.describe Projects::AlertManagementController, feature_category: :incident_
   end
 
   describe 'GET #index' do
-    context 'when feature flag is disabled' do
-      before do
-        stub_feature_flags(hide_incident_management_features: false)
-      end
+    context 'when user is authorized' do
+      let(:user) { developer }
 
-      context 'when user is authorized' do
-        let(:user) { developer }
+      it 'shows the page' do
+        get project_alert_management_index_path(project)
 
-        it 'shows the page' do
-          get project_alert_management_index_path(project)
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
-
-      context 'when user is unauthorized' do
-        let(:user) { reporter }
-
-        it 'shows 404' do
-          get project_alert_management_index_path(project)
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
+        expect(response).to have_gitlab_http_status(:ok)
       end
     end
 
-    context 'when feature flag is enabled' do
-      let(:user) { developer }
+    context 'when user is unauthorized' do
+      let(:user) { reporter }
 
       it 'shows 404' do
         get project_alert_management_index_path(project)
@@ -51,40 +35,24 @@ RSpec.describe Projects::AlertManagementController, feature_category: :incident_
   end
 
   describe 'GET #details' do
-    context 'when feature flag is disabled' do
-      before do
-        stub_feature_flags(hide_incident_management_features: false)
+    context 'when user is authorized' do
+      let(:user) { developer }
+
+      it 'shows the page' do
+        get project_alert_management_alert_path(project, id)
+
+        expect(response).to have_gitlab_http_status(:ok)
       end
 
-      context 'when user is authorized' do
-        let(:user) { developer }
+      it 'sets alert id from the route' do
+        get project_alert_management_alert_path(project, id)
 
-        it 'shows the page' do
-          get project_alert_management_alert_path(project, id)
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-
-        it 'sets alert id from the route' do
-          get project_alert_management_alert_path(project, id)
-
-          expect(assigns(:alert_id)).to eq(id.to_s)
-        end
-      end
-
-      context 'when user is unauthorized' do
-        let(:user) { reporter }
-
-        it 'shows 404' do
-          get project_alert_management_alert_path(project, id)
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
+        expect(assigns(:alert_id)).to eq(id.to_s)
       end
     end
 
-    context 'when feature flag is enabled' do
-      let(:user) { developer }
+    context 'when user is unauthorized' do
+      let(:user) { reporter }
 
       it 'shows 404' do
         get project_alert_management_alert_path(project, id)

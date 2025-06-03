@@ -7,10 +7,7 @@ class PagesDeployment < ApplicationRecord
   include FromUnion
   include Sortable
   include FileStoreMounter
-  include ObjectStorable
   include Gitlab::Utils::StrongMemoize
-
-  STORE_COLUMN = :file_store
 
   attribute :file_store, :integer, default: -> { ::Pages::DeploymentUploader.default_store }
 
@@ -20,6 +17,8 @@ class PagesDeployment < ApplicationRecord
   belongs_to :ci_build, class_name: 'Ci::Build', optional: true
 
   scope :older_than, ->(id) { where('id < ?', id) }
+  scope :with_files_stored_locally, -> { where(file_store: ::ObjectStorage::Store::LOCAL) }
+  scope :with_files_stored_remotely, -> { where(file_store: ::ObjectStorage::Store::REMOTE) }
   scope :project_id_in, ->(ids) { where(project_id: ids) }
   scope :ci_build_id_in, ->(ids) { where(ci_build_id: ids) }
   scope :with_path_prefix, ->(prefix) { where("COALESCE(path_prefix, '') = ?", prefix.to_s) }
@@ -97,7 +96,6 @@ class PagesDeployment < ApplicationRecord
 
   def restore
     update_attribute(:deleted_at, nil)
-    deactivate_deployments_with_same_path_prefix
   end
 
   private
@@ -122,11 +120,6 @@ class PagesDeployment < ApplicationRecord
     return unless file && file.exists?
 
     update_column(:upload_ready, true)
-  end
-
-  # Stop existing active deployment with same path when a deleted one is restored
-  def deactivate_deployments_with_same_path_prefix
-    project.pages_deployments.active.where.not(id: id).with_path_prefix(path_prefix).each(&:deactivate)
   end
 end
 

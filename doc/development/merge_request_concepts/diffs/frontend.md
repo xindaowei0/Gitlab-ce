@@ -1,7 +1,7 @@
 ---
 stage: Create
 group: Code Review
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 description: Developer documentation explaining how the different parts of the Vue-based frontend diffs are generated.
 title: Merge request diffs frontend overview
 ---
@@ -338,7 +338,7 @@ formatting happens in a computed property inside the `diff_content.vue` componen
 
 {{< alert type="note" >}}
 
-This might not be required any more. Some investigation work is required to decide
+This _might_ not be required any more. Some investigation work is required to decide
 the future of the render queue. The virtual scroll bar we created has probably removed
 any performance benefit we got from this approach.
 

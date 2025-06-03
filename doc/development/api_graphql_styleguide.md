@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Backend GraphQL API guide
 ---
 
@@ -66,11 +66,6 @@ If you are asked to review a merge request that modifies any GraphQL files or ad
 
 See the [Reading GraphQL logs](graphql_guide/monitoring.md) guide for tips on how to inspect logs
 of GraphQL requests and monitor the performance of your GraphQL queries.
-
-That page has tips like how to:
-
-- See usage of deprecated fields.
-- Identify is a query has come from our frontend or not.
 
 ## Authentication
 
@@ -376,7 +371,7 @@ Following this:
 - `Project.fullPath` should be an `ID` because there will be no other `Project` with that `fullPath` across the API, and the field is also an identifier.
 - `Issue.iid` _should not_ be an `ID` because there can be many `Issue` types that have the same `iid` across the API.
   Treating it as an `ID` would be problematic if the client has a cache of `Issue`s from different projects.
-- `Project.id` typically would qualify to be an `ID` because there can only be one `Project` with that ID value -
+- `Project.id` normally would qualify to be an `ID` because there can only be one `Project` with that ID value -
   except we use [Global ID types](#global-ids) instead of `ID` types for database ID values so we would type it as a Global ID instead.
 
 This is summarized in the following table:
@@ -757,7 +752,7 @@ See also:
 
 - [Aliasing and deprecating mutations](#aliasing-and-deprecating-mutations).
 - [Marking schema items as experiments](#mark-schema-items-as-experiments).
-- [How to filter Kibana for queries that used deprecated fields](graphql_guide/monitoring.md#see-field-usage).
+- [How to filter Kibana for queries that used deprecated fields](graphql_guide/monitoring.md#queries-that-used-a-deprecated-field).
 
 ### Create a deprecation issue
 
@@ -1854,7 +1849,7 @@ The three states a mutation response can be in are:
 
 #### Success
 
-In the happy path, errors may be returned, along with the anticipated payload, but
+In the happy path, errors *may* be returned, along with the anticipated payload, but
 if everything was successful, then `errors` should be an empty array, because
 there are no problems we need to inform the user of.
 
@@ -1899,14 +1894,14 @@ need to be told what is wrong, so they understand the reason for the failure and
 what they can do to achieve their intent. For example, they might only need to retry the
 request.
 
-It is possible to return recoverable errors alongside mutation data. For example, if
+It is possible to return *recoverable* errors alongside mutation data. For example, if
 a user uploads 10 files and 3 of them fail and the rest succeed, the errors for the
 failures can be made available to the user, alongside the information about
 the successes.
 
 #### Failure (irrelevant to the user)
 
-One or more non-recoverable errors can be returned at the _top level_. These
+One or more *non-recoverable* errors can be returned at the _top level_. These
 are things over which the **user** has little to no control, and should mainly
 be system or programming problems, that a **developer** needs to know about.
 In this case there is no `data`:

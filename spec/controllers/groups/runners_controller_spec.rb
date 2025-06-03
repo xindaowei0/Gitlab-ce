@@ -151,12 +151,8 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
     end
   end
 
-  describe '#register', :freeze_time do
+  describe '#register' do
     subject(:register) { get :register, params: { group_id: group, id: new_runner } }
-
-    let(:new_runner) do
-      create(:ci_runner, :unregistered, *runner_traits, :group, groups: [group], registration_type: :authenticated_user)
-    end
 
     context 'when user is owner' do
       before_all do
@@ -164,7 +160,7 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
       end
 
       context 'when runner can be registered after creation' do
-        let(:runner_traits) { [:created_before_registration_deadline] }
+        let_it_be(:new_runner) { create(:ci_runner, :group, groups: [group], registration_type: :authenticated_user) }
 
         it 'renders a :register template' do
           register
@@ -175,7 +171,7 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
       end
 
       context 'when runner cannot be registered after creation' do
-        let(:runner_traits) { [:created_after_registration_deadline] }
+        let_it_be(:new_runner) { runner }
 
         it 'returns :not_found' do
           register
@@ -191,7 +187,7 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
       end
 
       context 'when runner can be registered after creation' do
-        let(:runner_traits) { [:created_before_registration_deadline] }
+        let_it_be(:new_runner) { create(:ci_runner, :group, groups: [group], registration_type: :authenticated_user) }
 
         it 'returns :not_found' do
           register

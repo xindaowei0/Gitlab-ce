@@ -1,5 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { WIDGET_TYPE_HIERARCHY, WIDGET_TYPE_CUSTOM_FIELDS } from '~/work_items/constants';
+import { WIDGET_TYPE_HIERARCHY } from '~/work_items/constants';
 import {
   addHierarchyChild,
   removeHierarchyChild,
@@ -8,7 +8,7 @@ import {
   updateCacheAfterCreatingNote,
   updateCountsForParent,
 } from '~/work_items/graphql/cache_utils';
-import { findHierarchyWidget, findNotesWidget } from '~/work_items/utils';
+import { findHierarchyWidgets, findNotesWidget } from '~/work_items/utils';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
 import waitForPromises from 'helpers/wait_for_promises';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
@@ -272,16 +272,13 @@ describe('work items graphql cache utils', () => {
             },
             userPermissions: {
               __typename: 'WorkItemPermissions',
-              adminParentLink: true,
-              adminWorkItemLink: true,
-              createNote: true,
               deleteWorkItem: true,
-              markNoteAsInternal: true,
-              moveWorkItem: true,
-              reportSpam: true,
-              setWorkItemMetadata: true,
-              summarizeComments: true,
               updateWorkItem: true,
+              adminParentLink: true,
+              setWorkItemMetadata: true,
+              createNote: true,
+              adminWorkItemLink: true,
+              markNoteAsInternal: true,
             },
             widgets: [
               {
@@ -358,11 +355,6 @@ describe('work items graphql cache utils', () => {
                 timeEstimate: 0,
                 timelogs: { __typename: 'WorkItemTimelogConnection', nodes: [] },
                 totalTimeSpent: 0,
-              },
-              {
-                __typename: 'WorkItemWidgetCustomFields',
-                type: WIDGET_TYPE_CUSTOM_FIELDS,
-                customFieldValues: null,
               },
             ],
           },
@@ -452,10 +444,6 @@ describe('work items graphql cache utils', () => {
             editable: false,
             rollUp: true,
           },
-          {
-            __typename: 'WorkItemWidgetDefinitionCustomFields',
-            type: WIDGET_TYPE_CUSTOM_FIELDS,
-          },
         ],
         'EPIC',
         'gid://gitlab/WorkItems::Type/8 ',
@@ -527,7 +515,7 @@ describe('work items graphql cache utils', () => {
     const workItemType = 'Task';
 
     const getCounts = (data) =>
-      findHierarchyWidget(data.workItem).rolledUpCountsByType.find(
+      findHierarchyWidgets(data.workItem.widgets).rolledUpCountsByType.find(
         (i) => i.workItemType.name === workItemType,
       );
 

@@ -5,28 +5,19 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import TodoItemActions from '~/todos/components/todo_item_actions.vue';
 import ToggleSnoozedStatus from '~/todos/components/toggle_snoozed_status.vue';
-import {
-  TODO_STATE_DONE,
-  TODO_STATE_PENDING,
-  TODO_ACTION_TYPE_ADDED_APPROVER,
-} from '~/todos/constants';
+import { TODO_STATE_DONE, TODO_STATE_PENDING } from '~/todos/constants';
 import markAsDoneMutation from '~/todos/components/mutations/mark_as_done.mutation.graphql';
 import markAsPendingMutation from '~/todos/components/mutations/mark_as_pending.mutation.graphql';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { updateGlobalTodoCount } from '~/sidebar/utils';
 
 Vue.use(VueApollo);
-jest.mock('~/sidebar/utils');
 
 describe('TodoItemActions', () => {
   let wrapper;
   const mockTodo = {
     id: 'gid://gitlab/Todo/1',
     state: TODO_STATE_PENDING,
-    action: TODO_ACTION_TYPE_ADDED_APPROVER,
   };
   const mockToastShow = jest.fn();
-  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const markAsDoneMutationSuccessHandler = jest.fn().mockResolvedValue({
     data: {
@@ -102,50 +93,22 @@ describe('TodoItemActions', () => {
   });
 
   describe('toggling the status', () => {
-    it('marks pending todos as done, emits the `change` event, and optimistic update of the count', async () => {
+    it('marks pending todos as done and emits the `change` event', async () => {
       createComponent();
       findToggleStatusButton().vm.$emit('click');
       await waitForPromises();
 
       expect(markAsDoneMutationSuccessHandler).toHaveBeenCalled();
       expect(wrapper.emitted('change')).toHaveLength(1);
-      expect(updateGlobalTodoCount).toHaveBeenCalledWith(-1);
     });
 
-    it('marks snoozed todos as done and emits the `change` event, and NO optimistic update of the count', async () => {
-      createComponent({ props: { isSnoozed: true } });
-      findToggleStatusButton().vm.$emit('click');
-      await waitForPromises();
-
-      expect(markAsDoneMutationSuccessHandler).toHaveBeenCalled();
-      expect(wrapper.emitted('change')).toHaveLength(1);
-      expect(updateGlobalTodoCount).not.toHaveBeenCalledWith();
-    });
-
-    it('marks done todos as pending and emits the `change` event, and optimistic update of the count', async () => {
+    it('marks done todos as pending and emits the `change` event', async () => {
       createComponent({ props: { todo: { ...mockTodo, state: TODO_STATE_DONE } } });
       findToggleStatusButton().vm.$emit('click');
       await waitForPromises();
 
       expect(markAsPendingMutationSuccessHandler).toHaveBeenCalled();
       expect(wrapper.emitted('change')).toHaveLength(1);
-      expect(updateGlobalTodoCount).toHaveBeenCalledWith(+1);
-    });
-
-    it('should track an event', () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      createComponent({ props: { todo: { ...mockTodo, state: TODO_STATE_DONE } } });
-      findToggleStatusButton().vm.$emit('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'click_todo_item_action',
-        {
-          label: 'mark_pending',
-          property: TODO_ACTION_TYPE_ADDED_APPROVER,
-        },
-        undefined,
-      );
     });
   });
 

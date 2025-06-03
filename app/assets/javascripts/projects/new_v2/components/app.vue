@@ -1,7 +1,6 @@
 <script>
 import { GlButton, GlButtonGroup, GlFormGroup, GlIcon, GlAlert } from '@gitlab/ui';
-import { s__, sprintf, formatNumber } from '~/locale';
-import { getLocationHash, setLocationHash } from '~/lib/utils/url_utility';
+import { s__, sprintf } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import MultiStepFormTemplate from '~/vue_shared/components/multi_step_form_template.vue';
 import SingleChoiceSelector from '~/vue_shared/components/single_choice_selector.vue';
@@ -11,7 +10,6 @@ import { OPTIONS } from '../constants';
 import NewProjectDestinationSelect from './project_destination_select.vue';
 import Breadcrumb from './form_breadcrumb.vue';
 import CommandLine from './command_line.vue';
-import ImportByUrlForm from './import_by_url_form.vue';
 
 export default {
   OPTIONS,
@@ -27,77 +25,101 @@ export default {
     NewProjectDestinationSelect,
     Breadcrumb,
     CommandLine,
-    ImportByUrlForm,
   },
   directives: {
     SafeHtml,
   },
-  inject: {
+  inject: ['userNamespaceId', 'canCreateProject'],
+  props: {
+    rootPath: {
+      type: String,
+      required: false,
+      default: '/',
+    },
     projectsUrl: {
+      type: String,
+      required: false,
       default: null,
     },
-    userNamespaceId: {
+    parentGroupUrl: {
+      type: String,
+      required: false,
       default: null,
     },
-    userNamespaceFullPath: {
+    parentGroupName: {
+      type: String,
+      required: false,
       default: null,
     },
-    isCiCdAvailable: {
+    hasErrors: {
+      type: Boolean,
+      required: false,
       default: false,
     },
-    canCreateProject: {
+    isCiCdAvailable: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     canImportProjects: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     importSourcesEnabled: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     canSelectNamespace: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     namespaceFullPath: {
+      type: String,
+      required: false,
       default: null,
     },
     namespaceId: {
-      default: '',
+      type: String,
+      required: false,
+      default: null,
     },
     trackLabel: {
+      type: String,
+      required: false,
       default: null,
     },
     userProjectLimit: {
-      default: 0,
+      type: Number,
+      required: true,
     },
     newProjectGuidelines: {
+      type: String,
+      required: false,
       default: null,
     },
   },
   data() {
     return {
-      namespace: {
-        id: this.namespaceId ? this.namespaceId : this.userNamespaceId,
-        fullPath: this.namespaceFullPath ? this.namespaceFullPath : this.userNamespaceFullPath,
-        isPersonal: this.namespaceId === '',
-      },
+      selectedNamespace:
+        this.namespaceId && this.canSelectNamespace ? this.namespaceId : this.userNamespaceId,
       selectedProjectType: OPTIONS.blank.value,
       currentStep: 1,
-      showValidation: false,
+      rootUrl: this.rootPath,
     };
   },
 
   computed: {
+    isPersonalProject() {
+      return this.selectedNamespace === this.userNamespaceId;
+    },
     canChooseOption() {
-      if (this.namespace.isPersonal) {
-        return this.canCreateProject && this.userProjectLimit > 0;
-      }
-      if (!this.canSelectNamespace) return false;
-      return true;
+      if (!this.isPersonalProject) return true;
+      return this.canCreateProject && this.userProjectLimit > 0;
     },
     errorMessage() {
-      if (!this.canSelectNamespace && !this.namespace.isPersonal) {
-        return s__('ProjectsNew|You have no groups. Create a new one or join an existing group.');
-      }
       if (this.userProjectLimit === 0) {
         return s__(
           'ProjectsNew|You cannot create projects in your personal namespace. Contact your GitLab administrator.',
@@ -108,7 +130,7 @@ export default {
           "ProjectsNew|You've reached your limit of %{limit} projects created. Contact your GitLab administrator.",
         ),
         {
-          limit: formatNumber(this.userProjectLimit),
+          limit: this.userProjectLimit,
         },
       );
     },
@@ -127,62 +149,23 @@ export default {
     step2Component() {
       return this.selectedProjectOption.component;
     },
-    additionalBreadcrumb() {
-      return this.currentStep === 2 ? this.selectedProjectOption : null;
-    },
-    isGroupSelectedValid() {
-      if (this.showValidation) return this.namespace.id !== '';
-      return true;
-    },
-  },
-
-  created() {
-    this.setStepFromLocationHash();
   },
 
   methods: {
-    setNamespace(isPersonal) {
-      if (isPersonal) {
-        this.namespace.id = this.userNamespaceId;
-        this.namespace.fullPath = this.userNamespaceFullPath;
-        this.namespace.isPersonal = true;
-      } else {
-        this.namespace.id = this.namespaceId || '';
-        this.namespace.fullPath = this.namespaceFullPath;
-        this.namespace.isPersonal = false;
-      }
-      this.showValidation = false;
+    choosePersonalNamespace() {
+      this.selectedNamespace = this.userNamespaceId;
+    },
+    chooseGroupNamespace() {
+      this.selectedNamespace = null;
     },
     selectProjectType(value) {
       this.selectedProjectType = value;
     },
     onBack() {
       this.currentStep -= 1;
-      setLocationHash();
     },
     onNext() {
-      if (this.namespace.id === '') {
-        this.showValidation = true;
-        return;
-      }
-
       this.currentStep += 1;
-      setLocationHash(this.selectedProjectType);
-    },
-    setStepFromLocationHash() {
-      const hash = getLocationHash();
-      if (this.availableProjectTypes.some((type) => type.value === hash)) {
-        this.selectedProjectType = hash;
-        this.currentStep = 2;
-      } else {
-        this.currentStep = 1;
-      }
-    },
-    onSelectNamespace({ id, fullPath, visibility }) {
-      this.namespace.id = id;
-      this.namespace.fullPath = fullPath;
-      this.namespace.visibility = visibility;
-      this.showValidation = false;
     },
   },
 };
@@ -190,7 +173,7 @@ export default {
 
 <template>
   <div>
-    <breadcrumb :selected-project-type="additionalBreadcrumb" />
+    <breadcrumb />
 
     <multi-step-form-template
       v-if="currentStep === 1"
@@ -199,53 +182,41 @@ export default {
       data-testid="new-project-step1"
     >
       <template #form>
-        <gl-form-group :label="s__('ProjectNew|Where do you want to create the new project?')">
+        <gl-form-group :label="s__('ProjectNew|What do you want to create?')">
           <gl-button-group class="gl-w-full">
             <gl-button
               category="primary"
               variant="default"
               size="medium"
-              :selected="namespace.isPersonal"
+              :selected="isPersonalProject"
               class="gl-w-full"
               data-testid="personal-namespace-button"
-              @click="setNamespace(true)"
+              @click="choosePersonalNamespace"
             >
-              {{ s__('ProjectsNew|In your personal namespace') }}
+              {{ s__('ProjectsNew|A personal project') }}
             </gl-button>
             <gl-button
               category="primary"
               variant="default"
               size="medium"
-              :selected="!namespace.isPersonal"
+              :selected="!isPersonalProject"
               class="gl-w-full"
               data-testid="group-namespace-button"
-              @click="setNamespace(false)"
+              @click="chooseGroupNamespace"
             >
-              {{ s__('ProjectsNew|In one of your groups') }}
+              {{ s__('ProjectsNew|A project within a group') }}
             </gl-button>
           </gl-button-group>
         </gl-form-group>
 
-        <gl-form-group
-          v-if="!namespace.isPersonal && canChooseOption"
-          :invalid-feedback="
-            s__('ProjectsNew|Pick a group or namespace where you want to create this project.')
-          "
-          :state="isGroupSelectedValid"
-          data-testid="group-selector-form-group"
-        >
-          <label id="group-selector" for="group">
-            {{ s__('ProjectsNew|Choose a group') }}
-          </label>
+        <gl-form-group v-if="!isPersonalProject" :label="s__('ProjectsNew|Choose a group')">
           <new-project-destination-select
-            :namespace-full-path="namespace.fullPath"
-            :namespace-id="namespace.id"
+            :namespace-full-path="namespaceFullPath"
+            :namespace-id="namespaceId"
             :track-label="trackLabel"
+            :root-url="rootUrl"
             :groups-only="true"
-            toggle-aria-labelled-by="group-selector"
-            toggle-id="group"
             data-testid="group-selector"
-            @onSelectNamespace="onSelectNamespace"
           />
         </gl-form-group>
 
@@ -269,7 +240,7 @@ export default {
           {{ errorMessage }}
         </gl-alert>
       </template>
-      <template v-if="canChooseOption" #next>
+      <template #next>
         <gl-button
           category="primary"
           variant="confirm"
@@ -279,9 +250,9 @@ export default {
           {{ __('Next step') }}
         </gl-button>
       </template>
-      <template v-if="canChooseOption" #footer>
+      <template #footer>
         <div v-if="newProjectGuidelines" v-safe-html="newProjectGuidelines" class="gl-mb-6"></div>
-        <command-line v-if="namespace.isPersonal" />
+        <command-line v-if="isPersonalProject" />
       </template>
     </multi-step-form-template>
 
@@ -290,13 +261,8 @@ export default {
       v-if="currentStep === 2"
       :key="selectedProjectOption.key"
       :option="selectedProjectOption"
-      :namespace="namespace"
       data-testid="new-project-step2"
-      @onSelectNamespace="onSelectNamespace"
       @back="onBack"
-      @next="onNext"
     />
-
-    <import-by-url-form v-if="currentStep === 3" :namespace="namespace" @back="onBack" />
   </div>
 </template>

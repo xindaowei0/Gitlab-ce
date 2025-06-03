@@ -12,7 +12,7 @@ title: Topics API
 
 {{< /details >}}
 
-Use this API to interact with project topics. For more information, see [project topics](../user/project/project_topics.md).
+Interact with project topics using the REST API.
 
 ## List topics
 

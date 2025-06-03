@@ -24,7 +24,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
   context 'job artifact endpoints' do
     before do
-      stub_application_setting(ci_job_live_trace_enabled: true)
+      stub_feature_flags(ci_enable_live_trace: true)
       stub_gitlab_calls
       allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
       stub_artifacts_object_storage
@@ -1082,8 +1082,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             expect(response).to have_gitlab_http_status(:forbidden)
           end
 
-          it_behaves_like 'enforcing job token policies', :read_jobs,
-            allow_public_access_for_enabled_project_features: [:repository, :builds] do
+          it_behaves_like 'enforcing job token policies', :read_jobs do
             let(:token) { target_job.token }
             let(:request) { download_artifact }
           end

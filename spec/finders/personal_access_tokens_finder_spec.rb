@@ -5,14 +5,6 @@ require 'spec_helper'
 RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category: :system_access do
   using RSpec::Parameterized::TableSyntax
 
-  before_all do
-    freeze_time
-  end
-
-  after(:all) do
-    unfreeze_time
-  end
-
   describe '#execute' do
     let_it_be(:organization) { create(:organization) }
     let_it_be(:admin) { create(:admin, organizations: [organization]) }
@@ -347,6 +339,18 @@ RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category:
         let(:params) { { organization: nil } }
 
         it 'returns empty when organization is not specified' do
+          is_expected.to match_array(all_tokens.values)
+        end
+      end
+
+      context 'when the feature flag pat_organization_filter is disabled' do
+        before do
+          stub_feature_flags(pat_organization_filter: false)
+        end
+
+        let(:params) { { organization: first_organization } }
+
+        it 'returns tokens by organization' do
           is_expected.to match_array(all_tokens.values)
         end
       end

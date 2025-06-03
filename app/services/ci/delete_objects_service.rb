@@ -6,11 +6,9 @@ module Ci
     TRANSACTION_MESSAGE = "can't perform network calls inside a database transaction"
     BATCH_SIZE = 100
     RETRY_IN = 10.minutes
-    ACCEPTABLE_DELAY = 12.hours
 
     def execute
       objects = load_next_batch
-
       destroy_everything(objects)
     end
 
@@ -49,32 +47,14 @@ module Ci
 
     def destroy_everything(objects)
       raise TransactionInProgressError, TRANSACTION_MESSAGE if transaction_open?
-      return ServiceResponse.success if objects.empty?
+      return unless objects.any?
 
-      deleted = []
-
-      objects.each do |object|
-        deleted << object if delete_object(object)
-      end
-
+      deleted = objects.select(&:delete_file_from_storage)
       Ci::DeletedObject.id_in(deleted.map(&:id)).delete_all
-
-      ServiceResponse.success
     end
 
     def transaction_open?
       Ci::DeletedObject.connection.transaction_open?
-    end
-
-    def delete_object(object)
-      if object.delete_file_from_storage
-        ::Gitlab::Metrics::CiDeletedObjectProcessingSlis.record_error(error: false)
-        ::Gitlab::Metrics::CiDeletedObjectProcessingSlis.record_apdex(success: object.created_at > ACCEPTABLE_DELAY.ago)
-        true
-      else
-        ::Gitlab::Metrics::CiDeletedObjectProcessingSlis.record_error(error: true)
-        false
-      end
     end
   end
 end

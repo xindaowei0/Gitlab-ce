@@ -20,39 +20,9 @@ export const useDiffsView = defineStore('diffsView', {
       singleFileMode: false,
       updateUserEndpoint: undefined,
       streamUrl: undefined,
-      diffsStatsEndpoint: undefined,
-      diffsStats: null,
-      overflow: null,
     };
   },
   actions: {
-    async loadDiffsStats() {
-      const { data } = await axios.get(this.diffsStatsEndpoint);
-      const {
-        added_lines: addedLines,
-        removed_lines: removedLines,
-        diffs_count: diffsCount,
-      } = data.diffs_stats;
-      this.diffsStats = {
-        addedLines,
-        removedLines,
-        diffsCount,
-      };
-      if (data.overflow) {
-        const {
-          visible_count: visibleCount,
-          email_path: emailPath,
-          diff_path: diffPath,
-        } = data.overflow || {};
-        this.overflow = {
-          visibleCount,
-          emailPath,
-          diffPath,
-        };
-      } else {
-        this.overflow = null;
-      }
-    },
     updateDiffView() {
       if (this.singleFileMode) {
         // TODO: implement single file mode
@@ -82,11 +52,7 @@ export const useDiffsView = defineStore('diffsView', {
   },
   getters: {
     requestParams() {
-      // w: '1' means ignore whitespace, app/helpers/diff_helper.rb#hide_whitespace?
-      return { view: this.viewType, w: this.showWhitespace ? '0' : '1' };
-    },
-    totalFilesCount() {
-      return this.diffsStats?.diffsCount;
+      return { view: this.viewType, w: this.showWhitespace ? '1' : '0' };
     },
   },
 });
