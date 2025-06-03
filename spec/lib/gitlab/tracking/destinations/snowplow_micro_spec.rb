@@ -20,75 +20,6 @@ RSpec.describe Gitlab::Tracking::Destinations::SnowplowMicro, feature_category: 
 
   it { is_expected.to delegate_method(:flush).to(:tracker) }
 
-  describe '#hostname' do
-    context 'when snowplow_micro config is set' do
-      let(:address) { '127.0.0.1:9091' }
-
-      before do
-        stub_config(snowplow_micro: snowplow_micro_settings)
-      end
-
-      it 'returns proper URI' do
-        expect(subject.hostname).to eq('127.0.0.1:9091')
-        expect(subject.uri.scheme).to eq('http')
-      end
-
-      context 'when gitlab config has https scheme' do
-        before do
-          stub_config_setting(https: true)
-        end
-
-        it 'returns proper URI' do
-          expect(subject.hostname).to eq('127.0.0.1:9091')
-          expect(subject.uri.scheme).to eq('https')
-        end
-      end
-    end
-
-    context 'when snowplow_micro config is not set' do
-      before do
-        allow(Gitlab.config).to receive(:snowplow_micro).and_raise(GitlabSettings::MissingSetting)
-      end
-
-      it 'returns localhost hostname' do
-        expect(subject.hostname).to eq('localhost:9090')
-      end
-    end
-  end
-
-  describe '#snowplow_options' do
-    let_it_be(:group) { create :group }
-
-    before do
-      stub_config(snowplow_micro: snowplow_micro_settings)
-      stub_application_setting(snowplow_enabled?: true)
-    end
-
-    it 'adds Snowplow micro specific options to the parent Snowplow options' do
-      base_options = {
-        namespace: 'gl',
-        hostname: subject.hostname,
-        cookieDomain: '.gitlab.com',
-        appId: nil,
-        formTracking: true,
-        linkClickTracking: true
-      }
-
-      allow_next_instance_of(Gitlab::Tracking::Destinations::Snowplow) do |snowplow_instance|
-        allow(snowplow_instance).to receive(:snowplow_options).with(group).and_return(base_options)
-      end
-
-      options = subject.snowplow_options(group)
-
-      expect(options).to include(
-        protocol: 'http',
-        port: 9091,
-        forceSecureTracker: false
-      )
-      expect(options).to include(base_options)
-    end
-  end
-
   describe '#frontend_client_options' do
     let_it_be(:group) { create :group }
 
@@ -103,8 +34,6 @@ RSpec.describe Gitlab::Tracking::Destinations::SnowplowMicro, feature_category: 
       end
 
       it 'includes snowplow_options with Snowplow micro-specific overrides' do
-        expect(subject).to receive(:snowplow_options).with(group).and_call_original
-
         options = subject.frontend_client_options(group)
 
         expect(options).to include(
@@ -123,8 +52,6 @@ RSpec.describe Gitlab::Tracking::Destinations::SnowplowMicro, feature_category: 
       end
 
       it 'returns product_usage_events options' do
-        expect(subject).not_to receive(:snowplow_options)
-
         options = subject.frontend_client_options(group)
 
         expect(options).to include(

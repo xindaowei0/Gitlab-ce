@@ -7,12 +7,15 @@ module Gitlab
     module Destinations
       class Snowplow
         SNOWPLOW_NAMESPACE = 'gl'
-        PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT = 'events.gitlab.net'
-        PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT_STG = 'events-stg.gitlab.net'
         DEDICATED_APP_ID = 'gitlab_dedicated'
         SELF_MANAGED_APP_ID = 'gitlab_sm'
 
-        def initialize
+        delegate :uri, to: :@destination_configuration
+
+        attr_reader :destination_configuration
+
+        def initialize(destination_configuration = DestinationConfiguration.snowplow_configuration)
+          @destination_configuration = destination_configuration
           @event_eligibility_checker = Gitlab::Tracking::EventEligibilityChecker.new
 
           return if batching_disabled?
@@ -54,16 +57,6 @@ module Gitlab
             ::Feature.enabled?(:collect_product_usage_events, :instance)
         end
 
-        def hostname
-          if Gitlab::CurrentSettings.snowplow_enabled?
-            Gitlab::CurrentSettings.snowplow_collector_hostname
-          elsif Feature.enabled?(:use_staging_endpoint_for_product_usage_events, :instance)
-            PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT_STG
-          else
-            PRODUCT_USAGE_EVENT_COLLECT_ENDPOINT
-          end
-        end
-
         def app_id
           if Gitlab::CurrentSettings.snowplow_enabled?
             Gitlab::CurrentSettings.snowplow_app_id
@@ -80,7 +73,7 @@ module Gitlab
           # Using camel case as these keys will be used only in JavaScript
           {
             namespace: SNOWPLOW_NAMESPACE,
-            hostname: hostname,
+            hostname: destination_configuration.hostname,
             cookieDomain: cookie_domain,
             appId: app_id,
             formTracking: additional_features,
@@ -111,10 +104,6 @@ module Gitlab
           Gitlab::Utils.to_boolean(ENV['GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING'], default: false)
         end
 
-        def protocol
-          'https'
-        end
-
         def cookie_domain
           Gitlab::CurrentSettings.snowplow_cookie_domain
         end
@@ -130,7 +119,7 @@ module Gitlab
 
         def emitter
           @emitter ||= emitter_class.new(
-            endpoint: hostname,
+            endpoint: destination_configuration.hostname,
             options: emitter_options
           )
         end
@@ -147,7 +136,7 @@ module Gitlab
 
         def emitter_options
           {
-            protocol: protocol,
+            protocol: destination_configuration.protocol,
             on_success: method(:increment_successful_events_emissions),
             on_failure: method(:failure_callback),
             method: 'post',
@@ -189,7 +178,7 @@ module Gitlab
 
         def log_failures(failures)
           failures.each do |failure|
-            Gitlab::AppLogger.error("#{failure['se_ca']} #{failure['se_ac']} failed to be reported to collector at #{hostname}")
+            Gitlab::AppLogger.error("#{failure['se_ca']} #{failure['se_ac']} failed to be reported to collector at #{destination_configuration.hostname}")
           end
         end
       end
