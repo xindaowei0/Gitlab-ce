@@ -19,7 +19,7 @@ export default {
   mixins: [Tracking.mixin({ property: 'nav_help_menu' })],
   i18n: {
     help: __('Help'),
-    support: __('Support'),
+    support: __('Support resources'),
     docs: __('GitLab documentation'),
     plans: __('Compare GitLab plans'),
     forum: __('GitLab community forum'),
