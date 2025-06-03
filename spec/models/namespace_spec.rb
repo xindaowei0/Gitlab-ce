@@ -35,7 +35,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_one :namespace_route }
     it { is_expected.to have_many :namespace_members }
     it { is_expected.to have_one :cluster_enabled_grant }
-    it { is_expected.to have_one :placeholder_user_detail }
     it { is_expected.to have_many(:work_items) }
     it { is_expected.to have_many(:work_items_dates_source) }
     it { is_expected.to have_many :achievements }
@@ -629,94 +628,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         ).to be_truthy
       end
     end
-
-    describe '.archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:archived) { create(:group, :archived) }
-
-      subject { described_class.archived }
-
-      it 'returns archived groups', :aggregate_failures do
-        is_expected.to include(archived)
-        is_expected.not_to include(non_archived)
-      end
-    end
-
-    describe '.non_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:archived) { create(:group, :archived) }
-
-      subject { described_class.non_archived }
-
-      it 'returns non-archived groups', :aggregate_failures do
-        is_expected.to include(non_archived)
-        is_expected.not_to include(archived)
-      end
-    end
-
-    describe '.self_or_ancestors_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
-
-      let_it_be(:archived) { create(:group, :archived) }
-
-      let_it_be(:archived_subgroup_with_non_archived_parent) { create(:group, :archived, parent: non_archived) }
-      let_it_be(:non_archived_subgroup_with_archived_parent) { create(:group, parent: archived) }
-
-      subject { described_class.self_or_ancestors_archived }
-
-      it 'returns archived groups' do
-        is_expected.to include(archived)
-      end
-
-      it 'returns archived group with non-archived ancestors' do
-        is_expected.to include(archived_subgroup_with_non_archived_parent)
-      end
-
-      it 'returns non-archived group with archived ancestors' do
-        is_expected.to include(non_archived_subgroup_with_archived_parent)
-      end
-
-      it 'does not return non-archived groups' do
-        is_expected.not_to include(non_archived)
-      end
-
-      it 'does not return groups without archived ancestors' do
-        is_expected.not_to include(non_archived_subgroup)
-      end
-    end
-
-    describe '.self_and_ancestors_non_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
-
-      let_it_be(:archived) { create(:group, :archived) }
-
-      let_it_be(:archived_subgroup_with_non_archived_parent) { create(:group, :archived, parent: non_archived) }
-      let_it_be(:non_archived_subgroup_with_archived_parent) { create(:group, parent: archived) }
-
-      subject { described_class.self_and_ancestors_non_archived }
-
-      it 'returns non-archived groups' do
-        is_expected.to include(non_archived)
-      end
-
-      it 'returns groups without archived ancestors' do
-        is_expected.to include(non_archived_subgroup)
-      end
-
-      it 'does not return archived groups' do
-        is_expected.not_to include(archived)
-      end
-
-      it 'does not return archived group with non-archived ancestors' do
-        is_expected.not_to include(archived_subgroup_with_non_archived_parent)
-      end
-
-      it 'does not return non-archived group with archived ancestors' do
-        is_expected.not_to include(non_archived_subgroup_with_archived_parent)
-      end
-    end
   end
 
   describe 'delegate' do
@@ -733,7 +644,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:archived).to(:namespace_settings).allow_nil }
     it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
     it { is_expected.to delegate_method(:deleted_at).to(:namespace_details) }
     it { is_expected.to delegate_method(:deleted_at=).to(:namespace_details).with_arguments(:args) }
@@ -741,10 +651,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked_by_ancestor?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked_by_application_setting?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:web_based_commit_signing_enabled).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -875,101 +781,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::Linear) }
     it { is_expected.to include_module(Namespaces::Traversal::RecursiveScopes) }
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
-  end
-
-  describe 'archive and unarchive' do
-    let_it_be(:namespace) { create(:group) }
-
-    describe '#archive' do
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'archives the namespace' do
-          expect(namespace.archive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(true)
-        end
-      end
-
-      context 'when namespace is already archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
-
-        it 'returns false' do
-          expect(namespace.archive).to be false
-        end
-      end
-    end
-
-    describe '#unarchive' do
-      context 'when namespace is archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
-
-        it 'unarchives the namespace' do
-          expect(namespace.unarchive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(false)
-        end
-      end
-
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'returns false' do
-          expect(namespace.unarchive).to be false
-        end
-      end
-    end
-  end
-
-  describe '#self_or_ancestor_archived?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:grandparent) { create(:group) }
-    let(:parent) { create(:group, parent: grandparent) }
-    let(:namespace) { create(:group, parent: parent) }
-
-    where(:namespace_archived, :parent_archived, :grandparent_archived, :expected_result) do
-      true  | false | false | true
-      true  | false | true  | true
-      true  | true  | false | true
-      true  | true  | true  | true
-      false | true  | true  | true
-      false | true  | false | true
-      false | false | true  | true
-      false | false | false | false
-    end
-
-    with_them do
-      before do
-        namespace.namespace_settings.update!(archived: namespace_archived)
-        parent.namespace_settings.update!(archived: parent_archived)
-        grandparent.namespace_settings.update!(archived: grandparent_archived)
-      end
-
-      it 'returns the expected result' do
-        expect(namespace.self_or_ancestor_archived?).to eq(expected_result)
-      end
-    end
-
-    context 'when group has no parent' do
-      let_it_be(:root) { create(:group) }
-
-      it 'returns true when archived' do
-        root.namespace_settings.update!(archived: true)
-        expect(root.self_or_ancestor_archived?).to eq(true)
-      end
-
-      it 'returns false when not archived' do
-        root.namespace_settings.update!(archived: false)
-        expect(root.self_or_ancestor_archived?).to eq(false)
-      end
-    end
   end
 
   describe '#traversal_ids' do
@@ -1130,26 +941,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it 'calls schedule_sync_event_worker on the updated namespace' do
       expect(namespace1).to receive(:schedule_sync_event_worker)
       namespace1.update!(parent: namespace2)
-    end
-  end
-
-  describe 'traversal_path' do
-    it 'formats the traversal ids with slashes' do
-      expect(namespace.traversal_path).to eq("#{namespace.id}/")
-    end
-
-    context 'for subgroup' do
-      let(:subgroup) { Group.new(traversal_ids: [1, 2, 3], organization_id: 1111) }
-
-      it 'formats the traversal ids with slashes' do
-        expect(subgroup.traversal_path).to eq("1/2/3/")
-      end
-
-      context 'when with_organization option is enabled' do
-        it 'prepends the organization id' do
-          expect(subgroup.traversal_path(with_organization: true)).to eq("1111/1/2/3/")
-        end
-      end
     end
   end
 

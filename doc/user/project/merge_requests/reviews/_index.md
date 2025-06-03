@@ -172,14 +172,14 @@ Pending comments display information about delayed actions. GitLab does not perf
 
 ## Submit a review
 
-To submit your completed review:
+To submit your completed review, you can:
 
 - Use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
-- On the top right, select **Your review**, then select **Submit review**.
+- Select **Finish review**, then select **Submit review** at the bottom of the dialog.
   In the dialog, you can supply a **Summary comment**, approve (or reject) the merge request, and
   include quick actions:
 
-  ![Finish review with comment](img/mr_summary_comment_v18_0.png)
+  ![Finish review with comment](img/mr_summary_comment_v16_9.png)
 
 When you submit your review, GitLab:
 
@@ -212,7 +212,7 @@ When you submit your review, GitLab:
 
 A reviewer [requesting changes](#submit-a-review) blocks a merge request from merging.
 When this happens, the merge request reports area shows the message
-**The change requests must be completed or resolved**. To unblock the merge request,
+**The change requests must be completed or resolved.** To unblock the merge request,
 the reviewer who requested changes should [re-review and approve](#re-request-a-review) the merge request.
 
 ### Remove a change request

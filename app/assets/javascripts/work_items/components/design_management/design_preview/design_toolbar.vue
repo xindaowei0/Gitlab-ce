@@ -61,10 +61,6 @@ export default {
       required: false,
       default: () => [],
     },
-    canUpdateDesign: {
-      type: Boolean,
-      required: false,
-    },
   },
   computed: {
     toggleCommentsButtonLabel() {
@@ -120,7 +116,7 @@ export default {
         :aria-label="$options.i18n.downloadButtonLabel"
       />
       <archive-design-button
-        v-if="isLatestVersion && canUpdateDesign"
+        v-if="isLatestVersion"
         v-gl-tooltip.bottom
         button-size="medium"
         :title="$options.i18n.archiveButtonLabel"
