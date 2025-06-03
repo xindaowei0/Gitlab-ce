@@ -27,6 +27,8 @@ module Gitlab
         [PATH_TRAVERSAL_MESSAGE]
       ].freeze
 
+      ACTION_DISPATCH_REMOTE_IP_HEADER = 'action_dispatch.remote_ip'
+
       def initialize(app)
         @app = app
       end
@@ -40,6 +42,7 @@ module Gitlab
         return @app.call(env) unless path_traversal_attempt?(request, log_params)
 
         log_params[:request_rejected] = true
+        log_params[:remote_ip] = remote_ip(request)
         log(log_params)
 
         REJECT_RESPONSE
@@ -100,6 +103,12 @@ module Gitlab
         ::Gitlab::Metrics::Middleware::PathTraversalCheck.increment(labels: labels, duration: duration)
 
         result
+      end
+
+      # same implementation as https://api.rubyonrails.org/classes/ActionDispatch/Request.html#method-i-remote_ip
+      # TODO Remove this when https://gitlab.com/gitlab-org/ruby/gems/labkit-ruby/-/issues/41 is implemented
+      def remote_ip(request)
+        (request.get_header(ACTION_DISPATCH_REMOTE_IP_HEADER) || request.ip).to_s
       end
     end
   end
