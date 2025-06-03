@@ -1,7 +1,9 @@
 ---
-name: gitlab_base.Dropdown
-description: |
-  Catches many ways the phrase 'dropdown list' can be fumbled.
+# Suggestion: gitlab_base.Dropdown
+#
+# Catches many ways the phrase 'dropdown list' can be fumbled.
+#
+# For a list of all options, see https://vale.sh/docs/topics/styles/
 extends: existence
 message: "Use 'dropdown list'."
 link: https://docs.gitlab.com/development/documentation/styleguide/word_list/#dropdown-list

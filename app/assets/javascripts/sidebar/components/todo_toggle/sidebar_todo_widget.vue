@@ -212,11 +212,7 @@ export default {
       class="hide-collapsed"
       @click.stop.prevent="toggleTodo"
     >
-      <gl-animated-todo-icon
-        :is-on="hasTodo"
-        :class="{ '!gl-text-status-info': hasTodo }"
-        class="gl-button-icon"
-      />
+      <gl-animated-todo-icon :is-on="hasTodo" :class="{ '!gl-text-status-info': hasTodo }" />
     </todo-button>
     <todo-button
       v-else
@@ -238,11 +234,7 @@ export default {
       class="sidebar-collapsed-icon sidebar-collapsed-container !gl-rounded-none !gl-shadow-none"
       @click.stop.prevent="toggleTodo"
     >
-      <gl-animated-todo-icon
-        :is-on="hasTodo"
-        :class="{ '!gl-text-status-info': hasTodo }"
-        class="gl-button-icon"
-      />
+      <gl-animated-todo-icon :is-on="hasTodo" :class="{ '!gl-text-status-info': hasTodo }" />
     </gl-button>
   </div>
 </template>

@@ -129,7 +129,7 @@ export default class Shortcuts {
     }
 
     this.filterSelectors = [
-      'input[type=search]:not(#diff-tree-search)',
+      'input[type=search]',
       '.gl-filtered-search-term-input',
       '.filtered-search',
     ];

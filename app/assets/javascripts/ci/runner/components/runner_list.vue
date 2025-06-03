@@ -1,12 +1,12 @@
 <script>
 import { GlFormCheckbox, GlTableLite, GlTooltipDirective, GlSkeletonLoader } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { __, s__ } from '~/locale';
+import { s__ } from '~/locale';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import checkedRunnerIdsQuery from '../graphql/list/checked_runner_ids.query.graphql';
 import { tableField } from '../utils';
-import RunnerBulkActions from './runner_bulk_actions.vue';
-import RunnerBulkActionsCheckbox from './runner_bulk_actions_checkbox.vue';
+import RunnerBulkDelete from './runner_bulk_delete.vue';
+import RunnerBulkDeleteCheckbox from './runner_bulk_delete_checkbox.vue';
 import RunnerConfigurationPopover from './runner_configuration_popover.vue';
 import RunnerSummaryCell from './cells/runner_summary_cell.vue';
 import RunnerStatusCell from './cells/runner_status_cell.vue';
@@ -16,16 +16,7 @@ const defaultFields = [
   tableField({ key: 'status', label: s__('Runners|Status'), thClasses: ['gl-w-3/20'] }),
   tableField({ key: 'summary', label: s__('Runners|Runner configuration') }),
   tableField({ key: 'owner', label: s__('Runners|Owner'), thClasses: ['gl-w-4/20'] }),
-  tableField({
-    key: 'actions',
-    label: __('Actions'),
-    thClasses: [
-      'md:gl-invisible', // hides the "Actions" header in large viewports
-      'gl-w-4/20',
-      'lg:gl-w-3/20',
-    ],
-    tdClass: 'gl-text-right',
-  }),
+  tableField({ key: 'actions', label: '', thClasses: ['gl-w-3/20'] }),
 ];
 
 export default {
@@ -34,8 +25,8 @@ export default {
     GlTableLite,
     GlSkeletonLoader,
     HelpPopover,
-    RunnerBulkActions,
-    RunnerBulkActionsCheckbox,
+    RunnerBulkDelete,
+    RunnerBulkDeleteCheckbox,
     RunnerConfigurationPopover,
     RunnerSummaryCell,
     RunnerStatusCell,
@@ -52,21 +43,12 @@ export default {
       },
     },
   },
-  inject: {
-    localMutations: {
-      default: null,
-    },
-  },
+  inject: ['localMutations'],
   props: {
     checkable: {
       type: Boolean,
       required: false,
       default: false,
-    },
-    fixed: {
-      type: Boolean,
-      required: false,
-      default: true,
     },
     loading: {
       type: Boolean,
@@ -78,7 +60,7 @@ export default {
       required: true,
     },
   },
-  emits: ['deleted', 'toggledPaused'],
+  emits: ['deleted'],
   data() {
     return { checkedRunnerIds: [] };
   },
@@ -97,7 +79,7 @@ export default {
       if (this.checkable) {
         const checkboxField = tableField({
           key: 'checkbox',
-          label: __('Select'),
+          label: s__('Runners|Checkbox'),
           thClasses: ['gl-w-9'],
           tdClass: ['gl-text-center'],
         });
@@ -109,9 +91,6 @@ export default {
   methods: {
     canDelete(runner) {
       return runner.userPermissions?.deleteRunner;
-    },
-    onToggledPaused(event) {
-      this.$emit('toggledPaused', event);
     },
     onDeleted(event) {
       this.$emit('deleted', event);
@@ -138,31 +117,25 @@ export default {
 </script>
 <template>
   <div>
-    <runner-bulk-actions
-      v-if="checkable"
-      :runners="runners"
-      @deleted="onDeleted"
-      @toggledPaused="onToggledPaused"
-    />
+    <runner-bulk-delete v-if="checkable" :runners="runners" @deleted="onDeleted" />
     <gl-table-lite
       :aria-busy="loading"
       :class="tableClass"
       :items="runners"
       :fields="fields"
       :tbody-tr-attr="runnerTrAttr"
-      :fixed="fixed"
       data-testid="runner-list"
       stacked="md"
       primary-key="id"
+      fixed
     >
       <template #head(checkbox)>
-        <runner-bulk-actions-checkbox :runners="runners" />
+        <runner-bulk-delete-checkbox :runners="runners" />
       </template>
 
       <template #cell(checkbox)="{ item }">
         <gl-form-checkbox
           v-if="canDelete(item)"
-          class="gl-flex"
           :checked="isChecked(item)"
           @change="onCheckboxChange(item, $event)"
         />
@@ -213,8 +186,8 @@ export default {
       </template>
     </gl-table-lite>
 
-    <div v-if="!runners.length && loading" class="gl-mx-5 gl-mt-5">
+    <template v-if="!runners.length && loading">
       <gl-skeleton-loader v-for="i in 4" :key="i" />
-    </div>
+    </template>
   </div>
 </template>

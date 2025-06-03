@@ -84,7 +84,7 @@ side of the integrations list.
 #### Map fields in custom alerts
 
 You can integrate your monitoring tool's alert format with GitLab alerts. To show the
-correct information in the [Alert list](alerts.md#alert-list) and the
+correct information in the [Alert list](alerts.md) and the
 [Alert Details page](alerts.md#alert-details-page), map your alert's fields to
 GitLab fields when you [create an HTTP endpoint](#http-endpoints):
 
@@ -246,7 +246,7 @@ Ensure your requests are smaller than the
 
 #### Prometheus severity options
 
-Alerts from Prometheus can provide any of the case-insensitive follow values for [alert severity](alerts.md#alert-severity):
+Alerts from Prometheus can provide any of the case-insensitive follow values for [alert severity](../incident_management/alerts.md#alert-severity):
 
 - **Critical**: `critical`, `s1`, `p1`, `emergency`, `fatal`
 - **High**: `high`, `s2`, `p2`, `major`, `page`
@@ -363,7 +363,7 @@ curl --request POST \
 {{< alert type="warning" >}}
 
 Using your authorization key in the URL is insecure, as it's visible in server logs. We recommend
-using one of the header options described previously if your tooling supports it.
+using one of the above header options if your tooling supports it.
 
 {{< /alert >}}
 
@@ -432,7 +432,7 @@ part of the payload.
 For more information on alert properties and mappings, see
 [Customize the alert payload outside of GitLab](#customize-the-alert-payload-outside-of-gitlab).
 
-You can also configure the associated [incident to be closed automatically](manage_incidents.md#automatically-close-incidents-via-recovery-alerts) when the alert resolves.
+You can also configure the associated [incident to be closed automatically](../incident_management/manage_incidents.md#automatically-close-incidents-via-recovery-alerts) when the alert resolves.
 
 ## Link to your Opsgenie Alerts
 
@@ -465,7 +465,7 @@ active at the same time.
 
 To enable Opsgenie integration:
 
-1. Sign in as a user with at least the Maintainer role.
+1. Sign in as a user with the Maintainer or Owner role.
 1. Go to **Monitor > Alerts**.
 1. In the **Integrations** select box, select **Opsgenie**.
 1. Select the **Active** toggle.

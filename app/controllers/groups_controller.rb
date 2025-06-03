@@ -20,12 +20,12 @@ class GroupsController < Groups::ApplicationController
   before_action :group, except: [:index, :new, :create]
 
   # Authorize
-  before_action :authorize_admin_group!, only: [:update, :transfer, :export, :download_export]
+  before_action :authorize_admin_group!, only: [:update, :projects, :transfer, :export, :download_export]
   before_action :authorize_view_edit_page!, only: :edit
-  before_action :authorize_remove_group!, only: [:destroy, :restore]
+  before_action :authorize_remove_group!, only: :destroy
   before_action :authorize_create_group!, only: [:new]
 
-  before_action :group_projects, only: [:activity, :issues, :merge_requests]
+  before_action :group_projects, only: [:projects, :activity, :issues, :merge_requests]
   before_action :event_filter, only: [:activity]
 
   before_action :user_actions, only: [:show]
@@ -39,7 +39,6 @@ class GroupsController < Groups::ApplicationController
     push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:issues_list_drawer, group)
-    push_frontend_feature_flag(:work_item_status_feature_flag, group&.root_ancestor)
     push_force_frontend_feature_flag(:namespace_level_work_items, group.namespace_work_items_enabled?)
   end
 
@@ -47,7 +46,7 @@ class GroupsController < Groups::ApplicationController
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
   end
 
-  skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy
+  skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy, :projects
   # When loading show as an atom feed, we render events that could leak cross
   # project information
   skip_cross_project_access_check :show, if: -> { request.format.html? }
@@ -56,7 +55,7 @@ class GroupsController < Groups::ApplicationController
 
   feature_category :groups_and_projects, [
     :index, :new, :create, :show, :edit, :update,
-    :destroy, :details, :transfer, :activity, :restore
+    :destroy, :details, :transfer, :activity
   ]
   feature_category :team_planning, [:issues, :issues_calendar, :preview_markdown]
   feature_category :code_review_workflow, [:merge_requests, :unfoldered_environment_names]
@@ -82,7 +81,7 @@ class GroupsController < Groups::ApplicationController
   def create
     response = Groups::CreateService.new(
       current_user,
-      group_params.merge(organization_id: Current.organization.id)
+      group_params.merge(organization_id: Current.organization_id)
     ).execute
     @group = response[:group]
 
@@ -152,6 +151,10 @@ class GroupsController < Groups::ApplicationController
 
   def merge_requests; end
 
+  def projects
+    @projects = @group.projects.with_statistics.page(params[:page])
+  end
+
   def update
     if Groups::UpdateService.new(@group, current_user, group_params).execute
 
@@ -177,50 +180,18 @@ class GroupsController < Groups::ApplicationController
   end
 
   def destroy
-    return destroy_immediately unless group.adjourned_deletion?
-    return destroy_immediately if group.marked_for_deletion? && ::Gitlab::Utils.to_boolean(params[:permanently_remove])
+    Groups::DestroyService.new(@group, current_user).async_execute
+    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
 
-    result = ::Groups::MarkForDeletionService.new(group, current_user).execute
-
-    if result[:status] == :success
-      respond_to do |format|
-        format.html do
-          redirect_to group_path(group), status: :found
-        end
-
-        format.json do
-          render json: {
-            message: format(
-              _("'%{group_name}' has been scheduled for deletion and will be deleted on %{date}."),
-              group_name: group.name,
-              date: helpers.permanent_deletion_date_formatted(group)
-            )
-          }
-        end
+    respond_to do |format|
+      format.html do
+        flash[:toast] = message
+        redirect_to root_path, status: :found
       end
-    else
-      respond_to do |format|
-        format.html do
-          redirect_to edit_group_path(group), status: :found, alert: result[:message]
-        end
 
-        format.json do
-          render json: { message: result[:message] }, status: :unprocessable_entity
-        end
+      format.json do
+        render json: { message: message }
       end
-    end
-  end
-
-  def restore
-    return render_404 unless group.marked_for_deletion?
-
-    result = ::Groups::RestoreService.new(group, current_user).execute
-
-    if result[:status] == :success
-      redirect_to edit_group_path(group),
-        notice: format(_("Group '%{group_name}' has been successfully restored."), group_name: group.full_name)
-    else
-      redirect_to edit_group_path(group), alert: result[:message]
     end
   end
 
@@ -324,7 +295,7 @@ class GroupsController < Groups::ApplicationController
   def determine_layout
     if [:new, :create].include?(action_name.to_sym)
       'dashboard'
-    elsif [:edit, :update].include?(action_name.to_sym)
+    elsif [:edit, :update, :projects].include?(action_name.to_sym)
       'group_settings'
     else
       'group'
@@ -374,7 +345,14 @@ class GroupsController < Groups::ApplicationController
   private
 
   def successful_creation_hooks
-    # overwritten in EE
+    update_user_setup_for_company
+  end
+
+  def update_user_setup_for_company
+    return if @group.setup_for_company.nil? || current_user.setup_for_company.present?
+
+    Users::UpdateService.new(current_user,
+      { setup_for_company: @group.setup_for_company }.merge(user: current_user)).execute
   end
 
   def groups
@@ -389,22 +367,6 @@ class GroupsController < Groups::ApplicationController
   override :has_project_list?
   def has_project_list?
     %w[details show index].include?(action_name)
-  end
-
-  def destroy_immediately
-    Groups::DestroyService.new(@group, current_user).async_execute
-    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
-
-    respond_to do |format|
-      format.html do
-        flash[:toast] = message
-        redirect_to root_path, status: :found
-      end
-
-      format.json do
-        render json: { message: message }
-      end
-    end
   end
 end
 

@@ -41,7 +41,6 @@ import {
   DELETE_ALL_PACKAGE_FILES_MODAL_CONTENT,
   DELETE_LAST_PACKAGE_FILE_MODAL_CONTENT,
 } from '~/packages_and_registries/package_registry/constants';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import getPackageFilesQuery from '~/packages_and_registries/package_registry/graphql/queries/get_package_files.query.graphql';
 import destroyPackageFilesMutation from '~/packages_and_registries/package_registry/graphql/mutations/destroy_package_files.mutation.graphql';
 
@@ -62,7 +61,6 @@ export default {
     FileIcon,
     TimeAgoTooltip,
     FileSha,
-    CrudComponent,
   },
   mixins: [Tracking.mixin()],
   trackingActions: {
@@ -173,7 +171,6 @@ export default {
           label: '',
           hide: !this.canDelete,
           thClass: 'gl-w-4',
-          tdClass: 'gl-text-right',
         },
       ].filter((c) => !c.hide);
     },
@@ -366,26 +363,20 @@ export default {
 </script>
 
 <template>
-  <crud-component
-    :title="__('Assets')"
-    :count="filesTableRows.length"
-    icon="doc-compressed"
-    class="gl-mt-5"
-  >
-    <template #actions>
+  <div class="gl-pt-6">
+    <div class="gl-flex gl-items-center gl-justify-between">
+      <h3 class="gl-mt-5 gl-text-lg">{{ __('Assets') }}</h3>
       <gl-button
         v-if="!fetchPackageFilesError && canDelete"
         :disabled="isLoading || !areFilesSelected"
         category="secondary"
         variant="danger"
-        size="small"
         data-testid="delete-selected"
         @click="handleFileDeleteSelected"
       >
         {{ $options.i18n.deleteSelected }}
       </gl-button>
-    </template>
-
+    </div>
     <gl-alert
       v-if="fetchPackageFilesError"
       variant="danger"
@@ -403,7 +394,6 @@ export default {
         selectable
         select-mode="multi"
         selected-variant="primary"
-        stacked="sm"
         :tbody-tr-attr="{ 'data-testid': 'file-row' }"
         @row-selected="updateSelectedReferences"
       >
@@ -476,11 +466,10 @@ export default {
           >
             <gl-disclosure-dropdown-item
               data-testid="delete-file"
-              variant="danger"
               @action="handleFileDelete([item])"
             >
               <template #list-item>
-                {{ $options.i18n.deleteFile }}
+                <span class="gl-text-red-500">{{ $options.i18n.deleteFile }}</span>
               </template>
             </gl-disclosure-dropdown-item>
           </gl-disclosure-dropdown>
@@ -501,19 +490,15 @@ export default {
           </div>
         </template>
       </gl-table>
-    </template>
-
-    <template #pagination>
-      <gl-keyset-pagination
-        :disabled="isLoading"
-        v-bind="pageInfo"
-        class="gl-mt-3"
-        @prev="fetchPreviousFilesPage"
-        @next="fetchNextFilesPage"
-      />
-    </template>
-
-    <template v-if="$scopedSlots.upload" #footer>
+      <div class="gl-flex gl-justify-center">
+        <gl-keyset-pagination
+          :disabled="isLoading"
+          v-bind="pageInfo"
+          class="gl-mt-3"
+          @prev="fetchPreviousFilesPage"
+          @next="fetchNextFilesPage"
+        />
+      </div>
       <slot name="upload" :refetch="refetchPackageFiles"></slot>
     </template>
 
@@ -545,5 +530,5 @@ export default {
         </template>
       </gl-sprintf>
     </gl-modal>
-  </crud-component>
+  </div>
 </template>

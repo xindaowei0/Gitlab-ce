@@ -22,11 +22,6 @@ export default {
       required: false,
       default: false,
     },
-    size: {
-      type: String,
-      default: 'medium',
-      required: false,
-    },
   },
   emits: ['deleted'],
   computed: {
@@ -38,7 +33,7 @@ export default {
     },
     icon() {
       if (this.compact) {
-        return 'remove';
+        return 'close';
       }
       return '';
     },
@@ -72,13 +67,12 @@ export default {
 </script>
 
 <template>
-  <runner-delete-action class="btn-group !gl-ml-0" :runner="runner" @done="onDone">
+  <runner-delete-action class="btn-group" :runner="runner" @done="onDone">
     <template #default="{ loading, onClick }">
       <gl-button
         v-gl-tooltip="loading ? '' : tooltip"
         :aria-label="ariaLabel"
-        :icon="loading ? '' : icon"
-        :size="size"
+        :icon="icon"
         :class="buttonClass"
         :loading="loading"
         variant="danger"

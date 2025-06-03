@@ -23,20 +23,7 @@ describe('Merge request status badge component', () => {
   });
 
   it('renders badge', () => {
-    window.gon = { current_user_id: 1 };
-
-    createComponent({
-      mergeRequest: {
-        reviewers: {
-          nodes: [
-            {
-              id: 'gid://gitlab/User/1',
-              mergeRequestInteraction: { reviewState: 'REVIEWED' },
-            },
-          ],
-        },
-      },
-    });
+    createComponent();
 
     expect(findStatusBadge().element).toMatchSnapshot();
   });

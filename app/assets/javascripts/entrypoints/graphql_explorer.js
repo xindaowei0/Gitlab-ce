@@ -107,11 +107,7 @@ function apolloFetcher(graphQLParams, { headers }) {
 }
 
 createRoot(graphiqlContainer).render(
-  React.createElement(
-    GraphiQL,
-    { defaultQuery, fetcher: apolloFetcher, inputValueDeprecation: true },
-    GraphiQLLogo,
-  ),
+  React.createElement(GraphiQL, { defaultQuery, fetcher: apolloFetcher }, GraphiQLLogo),
 );
 
 Mousetrap.bind(keysFor(TOGGLE_PERFORMANCE_BAR), Shortcuts.onTogglePerfBar);

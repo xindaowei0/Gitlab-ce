@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Python development guidelines
 ---
 
@@ -14,8 +14,6 @@ Some examples of Python in our codebase:
 - [Duo Workflow Service](https://gitlab.com/gitlab-org/duo-workflow/duo-workflow-service)
 - [Evaluation Framework](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library)
 - [CloudConnector Python library](https://gitlab.com/gitlab-org/cloud-connector/gitlab-cloud-connector/-/tree/main/src/python)
-
-This documentation does not cover guidelines for Python usage on Data Science projects. For those, refer to the [Data Team Platform Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/python-guide/).
 
 ## Design principles
 
@@ -36,7 +34,7 @@ large codebases.
 
 ## Creating a new Python application
 
-[Scaffolding libraries and pipelines for a new codebase](create_project.md)
+Scaffolding libraries and pipelines for a new codebase.
 
 ## Conventions Style Guidelines
 

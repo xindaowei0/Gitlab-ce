@@ -110,7 +110,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
           it 'is invalid' do
             expect(container_registry_protection_rule).not_to be_valid
             expect(container_registry_protection_rule.errors[:base]).to include(
-              'A rule requires at least the Maintainer role for either push or delete.'
+              'A rule must have at least a minimum access role for push or delete.'
             )
           end
         end
@@ -237,6 +237,100 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         is_expected.to contain_exactly(container_registry_protection_rule_second_match,
           container_registry_protection_rule)
       }
+    end
+  end
+
+  describe '.for_push_exists?' do
+    subject do
+      project
+      .container_registry_protection_rules
+      .for_push_exists?(
+        access_level: access_level,
+        repository_path: repository_path
+      )
+    end
+
+    context 'when the repository path matches multiple protection rules' do
+      # The abbreviation `crpr` stands for container registry protection rule
+      let_it_be(:project_with_crpr) { create(:project) }
+      let_it_be(:project_without_crpr) { create(:project) }
+
+      let_it_be(:protection_rule_for_developer) do
+        create(:container_registry_protection_rule,
+          project: project_with_crpr,
+          repository_path_pattern: "#{project_with_crpr.full_path}/my-container-stage*",
+          minimum_access_level_for_push: :maintainer
+        )
+      end
+
+      let_it_be(:protection_rule_for_maintainer) do
+        create(:container_registry_protection_rule,
+          project: project_with_crpr,
+          repository_path_pattern: "#{project_with_crpr.full_path}/my-container-prod*",
+          minimum_access_level_for_push: :owner
+        )
+      end
+
+      let_it_be(:protection_rule_for_owner) do
+        create(:container_registry_protection_rule,
+          project: project_with_crpr,
+          repository_path_pattern: "#{project_with_crpr.full_path}/my-container-release*",
+          minimum_access_level_for_push: :admin
+        )
+      end
+
+      let_it_be(:protection_rule_overlapping_for_developer) do
+        create(:container_registry_protection_rule,
+          project: project_with_crpr,
+          repository_path_pattern: "#{project_with_crpr.full_path}/my-container-*",
+          minimum_access_level_for_push: :maintainer
+        )
+      end
+
+      # rubocop:disable Layout/LineLength -- Avoid formatting to keep one-line table syntax
+      where(:project, :access_level, :repository_path, :for_push_exists) do
+        ref(:project_with_crpr)    | Gitlab::Access::REPORTER   | lazy { "#{project_with_crpr.full_path}/my-container-stage-sha-1234" }   | true
+        ref(:project_with_crpr)    | Gitlab::Access::DEVELOPER  | lazy { "#{project_with_crpr.full_path}/my-container-stage-sha-1234" }   | true
+        ref(:project_with_crpr)    | Gitlab::Access::MAINTAINER | lazy { "#{project_with_crpr.full_path}/my-container-stage-sha-1234" }   | false
+        ref(:project_with_crpr)    | Gitlab::Access::MAINTAINER | lazy { "#{project_with_crpr.full_path}/my-container-stage-sha-1234" }   | false
+        ref(:project_with_crpr)    | Gitlab::Access::OWNER      | lazy { "#{project_with_crpr.full_path}/my-container-stage-sha-1234" }   | false
+        ref(:project_with_crpr)    | Gitlab::Access::ADMIN      | lazy { "#{project_with_crpr.full_path}/my-container-stage-sha-1234" }   | false
+
+        ref(:project_with_crpr)    | Gitlab::Access::DEVELOPER  | lazy { "#{project_with_crpr.full_path}/my-container-prod-sha-1234" }    | true
+        ref(:project_with_crpr)    | Gitlab::Access::MAINTAINER | lazy { "#{project_with_crpr.full_path}/my-container-prod-sha-1234" }    | true
+        ref(:project_with_crpr)    | Gitlab::Access::OWNER      | lazy { "#{project_with_crpr.full_path}/my-container-prod-sha-1234" }    | false
+        ref(:project_with_crpr)    | Gitlab::Access::ADMIN      | lazy { "#{project_with_crpr.full_path}/my-container-prod-sha-1234" }    | false
+
+        ref(:project_with_crpr)    | Gitlab::Access::DEVELOPER  | lazy { "#{project_with_crpr.full_path}/my-container-release-v1" }       | true
+        ref(:project_with_crpr)    | Gitlab::Access::OWNER      | lazy { "#{project_with_crpr.full_path}/my-container-release-v1" }       | true
+        ref(:project_with_crpr)    | Gitlab::Access::ADMIN      | lazy { "#{project_with_crpr.full_path}/my-container-release-v1" }       | false
+
+        ref(:project_with_crpr)    | Gitlab::Access::DEVELOPER  | lazy { "#{project_with_crpr.full_path}/my-container-any-suffix" }       | true
+        ref(:project_with_crpr)    | Gitlab::Access::MAINTAINER | lazy { "#{project_with_crpr.full_path}/my-container-any-suffix" }       | false
+        ref(:project_with_crpr)    | Gitlab::Access::OWNER      | lazy { "#{project_with_crpr.full_path}/my-container-any-suffix" }       | false
+
+        # For non-matching repository_path
+        ref(:project_with_crpr)    | Gitlab::Access::DEVELOPER  | lazy { "#{project_with_crpr.full_path}/non-matching-container" }        | false
+
+        # For no access level
+        ref(:project_with_crpr)    | Gitlab::Access::NO_ACCESS  | lazy { "#{project_with_crpr.full_path}/my-container-prod-sha-1234" }    | true
+
+        # Edge cases
+        ref(:project_with_crpr)    | 0                          | ''                                                                      | false
+        ref(:project_with_crpr)    | nil                        | nil                                                                     | false
+        ref(:project_with_crpr)    | Gitlab::Access::DEVELOPER  | nil                                                                     | false
+        ref(:project_with_crpr)    | nil                        | lazy { "#{project_with_crpr.full_path}/non-matching-container" }        | false
+
+        # For projects that have no container registry protection rules
+        ref(:project_without_crpr) | Gitlab::Access::DEVELOPER  | lazy { "#{project_without_crpr.full_path}/my-container-prod-sha-1234" } | false
+        ref(:project_without_crpr) | Gitlab::Access::MAINTAINER | lazy { "#{project_without_crpr.full_path}/my-container-prod-sha-1234" } | false
+        ref(:project_without_crpr) | Gitlab::Access::OWNER      | lazy { "#{project_without_crpr.full_path}/my-container-prod-sha-1234" } | false
+      end
+      # rubocop:enable Layout/LineLength
+
+      with_them do
+        it { is_expected.to eq for_push_exists }
+      end
     end
   end
 

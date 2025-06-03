@@ -33,13 +33,14 @@ module Sidebars
 
         override :has_pill?
         def has_pill?
-          true
+          pill_count > 0
         end
 
-        override :pill_count_field
-        def pill_count_field
-          "todos"
+        override :pill_count
+        def pill_count
+          context.current_user.todos_pending_count
         end
+        strong_memoize_attr :pill_count
       end
     end
   end

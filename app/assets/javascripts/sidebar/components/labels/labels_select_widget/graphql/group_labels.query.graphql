@@ -3,12 +3,7 @@
 query groupLabels($fullPath: ID!, $searchTerm: String) {
   workspace: group(fullPath: $fullPath) {
     id
-    labels(
-      searchIn: TITLE
-      searchTerm: $searchTerm
-      onlyGroupLabels: true
-      includeAncestorGroups: true
-    ) {
+    labels(searchTerm: $searchTerm, onlyGroupLabels: true, includeAncestorGroups: true) {
       nodes {
         ...Label
       }

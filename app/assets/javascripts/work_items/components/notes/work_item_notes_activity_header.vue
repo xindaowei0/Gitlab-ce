@@ -59,6 +59,14 @@ export default {
       return this.smallHeaderStyle ? 'gl-text-base gl-m-0' : 'gl-text-size-h1 gl-m-0';
     },
   },
+  methods: {
+    changeNotesSortOrder(direction) {
+      this.$emit('changeSort', direction);
+    },
+    filterDiscussions(filterValue) {
+      this.$emit('changeFilter', filterValue);
+    },
+  },
   WORK_ITEM_ACTIVITY_FILTER_OPTIONS,
   WORK_ITEM_NOTES_FILTER_KEY,
   WORK_ITEM_NOTES_FILTER_ALL_NOTES,
@@ -77,7 +85,6 @@ export default {
       <ai-summarize-notes
         v-if="canSummarizeComments"
         :resource-global-id="workItemId"
-        :work-item-type="workItemType"
         size="small"
       />
     </div>
@@ -85,26 +92,28 @@ export default {
       <work-item-activity-sort-filter
         :work-item-type="workItemType"
         :loading="disableActivityFilterSort"
-        :sort-filter="discussionFilter"
+        :sort-filter-prop="discussionFilter"
         :items="$options.WORK_ITEM_ACTIVITY_FILTER_OPTIONS"
         :storage-key="$options.WORK_ITEM_NOTES_FILTER_KEY"
-        :default-sort-filter="$options.WORK_ITEM_NOTES_FILTER_ALL_NOTES"
+        :default-sort-filter-prop="$options.WORK_ITEM_NOTES_FILTER_ALL_NOTES"
         tracking-action="work_item_notes_filter_changed"
         tracking-label="item_track_notes_filtering"
+        filter-event="changeFilter"
         data-testid="work-item-filter"
-        @select="$emit('changeFilter', $event)"
+        @changeFilter="filterDiscussions"
       />
       <work-item-activity-sort-filter
         :work-item-type="workItemType"
         :loading="disableActivityFilterSort"
-        :sort-filter="sortOrder"
+        :sort-filter-prop="sortOrder"
         :items="$options.WORK_ITEM_ACTIVITY_SORT_OPTIONS"
         :storage-key="$options.WORK_ITEM_NOTES_SORT_ORDER_KEY"
-        :default-sort-filter="$options.ASC"
+        :default-sort-filter-prop="$options.ASC"
         tracking-action="work_item_notes_sort_order_changed"
         tracking-label="item_track_notes_sorting"
+        filter-event="changeSort"
         data-testid="work-item-sort"
-        @select="$emit('changeSort', $event)"
+        @changeSort="changeNotesSortOrder"
       />
     </div>
   </div>

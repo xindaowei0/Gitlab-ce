@@ -121,7 +121,7 @@ export default {
       }
 
       return {
-        class: 'gl-text-danger',
+        class: 'gl-text-red-500',
         text: this.$options.i18n.charactersOverLimit(Math.abs(remainingCharacters)),
       };
     },

@@ -75,9 +75,7 @@ describe('NavItem component', () => {
       };
 
       it('updates the pill count', async () => {
-        createWrapper({
-          item: { id: itemIdForUpdate, pill_count: initialPillValue, pill_count_dynamic: true },
-        });
+        createWrapper({ item: { id: itemIdForUpdate, pill_count: initialPillValue } });
 
         await triggerPillValueUpdate();
 
@@ -85,9 +83,7 @@ describe('NavItem component', () => {
       });
 
       it('does not update the pill count for non matching item id', async () => {
-        createWrapper({
-          item: { id: '_non_matching_id_', pill_count: initialPillValue, pill_count_dynamic: true },
-        });
+        createWrapper({ item: { id: '_non_matching_id_', pill_count: initialPillValue } });
 
         await triggerPillValueUpdate();
 
@@ -108,46 +104,26 @@ describe('NavItem component', () => {
       });
     });
 
-    it.each([null, undefined, false, true, '', NaN, Number.POSITIVE_INFINITY])(
-      'if `pill_count_field` field is `%s`, does not render pill',
-      (value) => {
-        createWrapper({
-          item: {
-            pill_count: 100,
-            pill_count_field: 'test',
-          },
-          props: {
-            asyncCount: {
-              test: value,
-            },
-          },
-        });
-        expect(findPill().exists()).toBe(false);
-      },
-    );
-
-    describe('if asyncCount `pill_count_field` exists, use it to get count', () => {
+    describe('if `pill_count_field` exists, use it to get async count', () => {
       it.each`
-        pillCountField                       | result
-        ${'openIssuesCount'}                 | ${0}
-        ${'openIssuesCount'}                 | ${10}
-        ${'openIssuesCount'}                 | ${'100.2k'}
-        ${'todos'}                           | ${1}
-        ${'assigned_issues'}                 | ${2}
-        ${'assigned_merge_requests'}         | ${3}
-        ${'review_requested_merge_requests'} | ${4}
-        ${'total_merge_requests'}            | ${7}
+        pillCountField              | asyncCountValue | result
+        ${'openIssuesCount'}        | ${0}            | ${0}
+        ${'openIssuesCount'}        | ${10}           | ${10}
+        ${'openIssuesCount'}        | ${100234}       | ${'100.2k'}
+        ${'openMergeRequestsCount'} | ${0}            | ${0}
+        ${'openMergeRequestsCount'} | ${10}           | ${10}
+        ${'openMergeRequestsCount'} | ${100234}       | ${'100.2k'}
       `(
-        'returns `$result` when nav item `pill_count_field` is `$pillCountField` and count is `$result`',
-        ({ pillCountField, result }) => {
+        'returns `$result` when nav item `pill_count_field` is `$pillCountField` and count is `$asyncCountValue`',
+        ({ pillCountField, asyncCountValue, result }) => {
           createWrapper({
             item: {
-              pill_count: 100,
+              pill_count: 0,
               pill_count_field: pillCountField,
             },
             props: {
               asyncCount: {
-                [pillCountField]: result,
+                [pillCountField]: asyncCountValue,
               },
             },
           });

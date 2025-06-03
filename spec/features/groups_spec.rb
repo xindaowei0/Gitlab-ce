@@ -332,11 +332,10 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
       expect(page).to have_selector '#confirm_name_input:focus'
     end
 
-    it 'marks the group for deletion' do
-      expect { remove_with_confirm('Delete group', group.path) }.to change {
-        group.reload.marked_for_deletion?
-      }.from(false).to(true)
-      expect(page).to have_content "pending deletion"
+    it 'removes group', :sidekiq_might_not_need_inline do
+      expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
+      expect(group.members.all.count).to be_zero
+      expect(page).to have_content "is being deleted"
     end
   end
 

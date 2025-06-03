@@ -78,15 +78,10 @@ These push rules apply only to commits and not [tags](tags/_index.md).
 
 {{< /alert >}}
 
-- **Reject unverified users**: The committer email must match one of the user's [verified email addresses](../../profile/_index.md#add-emails-to-your-user-profile) or [private commit email address](../../profile/_index.md#use-an-automatically-generated-private-commit-email).
-- **Reject inconsistent user name**: The commit author name must match the user's GitLab account name.
-- **Check whether the commit author is a GitLab user**: Both the commit author and committer email addresses must match a GitLab user's [verified email addresses](../../profile/_index.md#add-emails-to-your-user-profile).
+- **Reject unverified users**: Users must have a [confirmed email address](../../../security/user_email_confirmation.md).
+- **Check whether the commit author is a GitLab user**: The commit author and committer must have an email address that's been verified by GitLab.
 - **Commit author's email**: Both the author and committer email addresses must match the regular expression.
   To allow any email address, leave empty.
-
-When using [bot users for projects](../../project/settings/project_access_tokens.md#bot-users-for-projects)
-or [bot users for groups](../../group/settings/group_access_tokens.md#bot-users-for-groups),
-you must add the generated email suffix so that bot tokens can commit and push changes.
 
 ## Validate commit messages
 
@@ -118,7 +113,7 @@ Use these rules for your commit messages.
   the expression. To allow any commit message, leave empty.
   Uses multiline mode, which can be disabled by using `(?-m)`.
 
-## Reject commits that aren't DCO certified
+## Reject commits that aren't signed-off
 
 {{< history >}}
 
@@ -353,7 +348,7 @@ created in GitLab itself. As expected, commits created outside GitLab and
 pushed to the repository are rejected. For more information about this issue,
 read [issue #19185](https://gitlab.com/gitlab-org/gitlab/-/issues/19185).
 
-### Bulk update push rules for all projects
+### Bulk update push rules for _all_ projects
 
 To update the push rules to be the same for all projects,
 use the [Rails console](../../../administration/operations/rails_console.md#starting-a-rails-console-session),

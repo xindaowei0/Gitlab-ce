@@ -12,7 +12,7 @@ title: GitLab To-Do List API
 
 {{< /details >}}
 
-Use this API to interact with [to-do items](../user/todos.md).
+Interact with [to-do items](../user/todos.md) using the REST API.
 
 ## Get a list of to-do items
 

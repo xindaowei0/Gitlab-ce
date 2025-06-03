@@ -17,15 +17,12 @@ Downstream pipelines run independently and concurrently to the upstream pipeline
 that triggered them.
 
 - A [parent-child pipeline](downstream_pipelines.md#parent-child-pipelines) is a downstream pipeline
-  triggered in the same project as the first pipeline.
+  triggered in the *same* project as the first pipeline.
 - A [multi-project pipeline](#multi-project-pipelines) is a downstream pipeline triggered
-  in a different project than the first pipeline.
+  in a *different* project than the first pipeline.
 
 You can sometimes use parent-child pipelines and multi-project pipelines for similar purposes,
 but there are [key differences](pipeline_architectures.md).
-
-A pipeline hierarchy can contain up to 1000 downstream pipelines by default.
-For more information about this limit and how to change it, see [Limit pipeline hierarchy size](../../administration/instance_limits.md#limit-pipeline-hierarchy-size).
 
 ## Parent-child pipelines
 
@@ -233,7 +230,7 @@ with the CI/CD configuration in that file.
 The artifact path is parsed by GitLab, not the runner, so the path must match the
 syntax for the OS running GitLab. If GitLab is running on Linux but using a Windows
 runner for testing, the path separator for the trigger job is `/`. Other CI/CD
-configuration for jobs that use the Windows runner, like scripts, use ` \ `.
+configuration for jobs that use the Windows runner, like scripts, use <code>&#92;</code>.
 
 You cannot use CI/CD variables in an `include` section in a dynamic child pipeline's configuration.
 [Issue 378717](https://gitlab.com/gitlab-org/gitlab/-/issues/378717) proposes fixing
@@ -273,7 +270,7 @@ For example, using `rules`:
 In child pipelines, `$CI_PIPELINE_SOURCE` always has a value of `parent_pipeline`, so:
 
 - You can use `if: $CI_PIPELINE_SOURCE == "parent_pipeline"` to ensure child pipeline jobs always run.
-- You can't use `if: $CI_PIPELINE_SOURCE == "merge_request_event"` to configure child pipeline
+- You _can't_ use `if: $CI_PIPELINE_SOURCE == "merge_request_event"` to configure child pipeline
   jobs to run for merge request pipelines. Instead, use `if: $CI_MERGE_REQUEST_ID`
   to set child pipeline jobs to run only when the parent pipeline is a merge request pipeline. The parent pipeline's
   [`CI_MERGE_REQUEST_*` predefined variables](../variables/predefined_variables.md#predefined-variables-for-merge-request-pipelines)
@@ -627,59 +624,6 @@ pass `CI_MERGE_REQUEST_REF_PATH` to the downstream pipeline using [variable inhe
 You can use this method to fetch artifacts from upstream merge request pipelines,
 but not from [merged results pipelines](merged_results_pipelines.md).
 
-## Pass inputs to a downstream pipeline
-
-You can use the [`inputs`](../yaml/inputs.md) keyword to pass input values to downstream pipelines.
-Inputs provide advantages over variables including type checking, validation through options,
-descriptions, and default values.
-
-First, define input parameters in the target configuration file using `spec:inputs`:
-
-```yaml
-# Target pipeline configuration
-spec:
-  inputs:
-    environment:
-      description: "Deployment environment"
-      options: [staging, production]
-    version:
-      type: string
-      description: "Application version"
-```
-
-Then provide values when triggering the pipeline:
-
-{{< tabs >}}
-
-{{< tab title="Parent-child pipeline" >}}
-
-```yaml
-staging:
-  trigger:
-    include:
-      - local: path/to/child-pipeline.yml
-        inputs:
-          environment: staging
-          version: "1.0.0"
-```
-
-{{< /tab >}}
-
-{{< tab title="Multi-project pipeline" >}}
-
-```yaml
-staging:
-  trigger:
-    project: my-group/my-deployment-project
-    inputs:
-      environment: staging
-      version: "1.0.0"
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ## Pass CI/CD variables to a downstream pipeline
 
 You can pass [CI/CD variables](../variables/_index.md) to a downstream pipeline with
@@ -687,10 +631,8 @@ a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
-_Note: Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility._
-
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
-These variables are pipeline variables for [variable precedence](../variables/_index.md#cicd-variable-precedence).
+These variables are "trigger variables" for [variable precedence](../variables/_index.md#cicd-variable-precedence).
 
 For example:
 

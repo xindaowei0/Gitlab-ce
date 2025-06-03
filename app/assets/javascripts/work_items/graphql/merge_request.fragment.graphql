@@ -6,8 +6,6 @@ fragment MergeRequestFragment on MergeRequest {
   title
   webUrl
   state
-  mergedAt
-  closedAt
   sourceBranch
   reference
   headPipeline {
@@ -25,8 +23,9 @@ fragment MergeRequestFragment on MergeRequest {
   project {
     id
     name
-    path
-    fullPath
+    namespace {
+      path
+    }
   }
   assignees {
     nodes {

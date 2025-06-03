@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::SidekiqLogging::StructuredLogger, feature_category: :shared do
+RSpec.describe Gitlab::SidekiqLogging::StructuredLogger do
   before do
     # We disable a memory instrumentation feature
     # as this requires a special patched Ruby
@@ -462,19 +462,17 @@ RSpec.describe Gitlab::SidekiqLogging::StructuredLogger, feature_category: :shar
 
     context 'when the job is buffered' do
       let(:buffered_at) { timestamp - 5.seconds }
-      let(:buffering_duration) { created_at - buffered_at }
-      let(:scheduling_latency_s) { timestamp - created_at }
-      let(:queue_duration_s) { buffering_duration + scheduling_latency_s }
+      let(:scheduling_latency_s) { 6.0 }
 
       let(:extra_fields) do
         {
-          'concurrency_limit_buffering_duration_s' => buffering_duration,
+          'concurrency_limit_buffering_duration_s' => 5.0,
           'scheduling_latency_s' => scheduling_latency_s,
-          'concurrency_limit_buffered_at' => buffered_at
+          'concurrency_limit_buffered_at' => buffered_at.to_f
         }
       end
 
-      let(:buffered_job) { job.merge('concurrency_limit_buffered_at' => buffered_at) }
+      let(:buffered_job) { job.merge('concurrency_limit_buffered_at' => buffered_at.to_f) }
       let(:expected_start_payload) { start_payload.merge(extra_fields) }
       let(:expected_end_payload) { end_payload.merge(extra_fields) }
 
@@ -538,13 +536,7 @@ RSpec.describe Gitlab::SidekiqLogging::StructuredLogger, feature_category: :shar
         'completed_at' => current_utc_time.to_i }
     end
 
-    let(:config) do
-      config = Sidekiq::Config.new
-      config.logger = Sidekiq.logger
-      config
-    end
-
-    subject { described_class.new(config) }
+    subject { described_class.new(Sidekiq.logger) }
 
     it 'update payload correctly' do
       travel_to(current_utc_time) do

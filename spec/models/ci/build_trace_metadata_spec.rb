@@ -106,7 +106,7 @@ RSpec.describe Ci::BuildTraceMetadata, feature_category: :continuous_integration
     let_it_be(:build) { create(:ci_build) }
 
     subject(:execute) do
-      described_class.find_or_upsert_for!(build.id, build.partition_id, build.project.id)
+      described_class.find_or_upsert_for!(build.id, build.partition_id)
     end
 
     it 'creates a new record' do
@@ -114,8 +114,6 @@ RSpec.describe Ci::BuildTraceMetadata, feature_category: :continuous_integration
 
       expect(metadata).to be_a(described_class)
       expect(metadata.id).to eq(build.id)
-      expect(metadata.project_id).to eq(build.project.id)
-      expect(metadata.partition_id).to eq(build.partition_id)
       expect(metadata.archival_attempts).to eq(0)
     end
 
@@ -154,34 +152,6 @@ RSpec.describe Ci::BuildTraceMetadata, feature_category: :continuous_integration
       'a'         | 'b'         | false
       'b'         | 'a'         | false
       'a'         | 'a'         | true
-    end
-
-    with_them do
-      it { is_expected.to eq(result) }
-    end
-  end
-
-  describe '#successfully_archived?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:metadata) do
-      build(:ci_build_trace_metadata,
-        archived_at: archived_at,
-        checksum: checksum,
-        remote_checksum: remote_checksum)
-    end
-
-    subject { metadata.successfully_archived? }
-
-    where(:archived_at, :checksum, :remote_checksum, :result) do
-      '2025-01-01' | nil | nil | true
-      '2025-01-01' | 'a' | nil | true
-      '2025-01-01' | 'a' | 'a' | true
-      '2025-01-01' | 'a' | 'b' | false
-      nil          | nil | nil | false
-      nil          | 'a' | nil | false
-      nil          | 'a' | 'a' | false
-      nil          | 'a' | 'b' | false
     end
 
     with_them do

@@ -2,15 +2,14 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
-description: Control project visibility, creation, retention, and deletion.
+description: Control project visibility, creation, retention, and deletion on GitLab Self-Managed.
 title: Control access and visibility
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -60,7 +59,7 @@ is turned on, administrators must enter Admin Mode to create new projects.
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -72,7 +71,7 @@ is turned on, administrators must enter Admin Mode to create new projects.
 
 Prerequisites:
 
-- You must be an administrator, or have the Owner role in a project.
+- You must be an administrator, or have the **Owner** role in a project.
 
 To restrict project deletion to only administrators:
 
@@ -91,6 +90,13 @@ To disable the restriction:
 
 ## Deletion protection
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
 {{< history >}}
 
 - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/352960) from default delayed project deletion in GitLab 15.1.
@@ -98,7 +104,6 @@ To disable the restriction:
 - [Disabled for projects in personal namespaces](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95495) in GitLab 15.3.
 - [Removed option to delete immediately](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 15.11 [with a flag](../feature_flags.md) named `always_perform_delayed_deletion`. Disabled by default.
 - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
@@ -129,7 +134,6 @@ any application setting, GitLab:
 
 - User interface [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/352960) in GitLab 15.1.
 - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
@@ -162,8 +166,8 @@ To configure delayed project deletion:
 1. Scroll to:
    - In GitLab 15.11 with `always_perform_delayed_deletion` feature flag enabled: **Deletion protection** and set the retention period to a value between `1` and `90` days.
    - In GitLab 15.1 to 15.10: **Deletion protection** and select **Keep deleted groups and projects**, then set the retention period.
-   - In GitLab 15.0 and earlier: **Default delayed project protection** and select
-     **Enable delayed project deletion by default for newly-created groups**, then set the retention period.
+   - In GitLab 15.0 and earlier: **Default delayed project protection** and select **Enable delayed project deletion by
+     default for newly-created groups**, then set the retention period.
 1. Select **Save changes**.
 
 {{< /tab >}}
@@ -176,7 +180,6 @@ To configure delayed project deletion:
 
 - User interface [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352960) in GitLab 15.1.
 - [Changed to default behavior](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) on the Premium and Ultimate tier in GitLab 16.0.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
@@ -343,12 +346,6 @@ This happens even if you select **Only SSH**, because GitLab Runner and CI/CD jo
 
 ## Customize Git clone URL for HTTP(S)
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
 You can customize project Git clone URLs for HTTP(S), which affects the clone
 panel shown to users on a project's page. For example, if:
 
@@ -440,27 +437,14 @@ Prerequisites:
      this list by authorization type.
 1. Select **Save changes**.
 
-## Prevent invitations to groups and projects
+<!-- ## Troubleshooting
 
-{{< history >}}
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189954) in GitLab 18.0. Disabled by default.
-
-{{< /history >}}
-
-You can remove the ability for non-administrators to invite users to all groups or projects on the instance. After
-you configure this setting, only administrators can invite users to groups or projects on the instance.
-
-You can also prevent user invitations for a specific group. For more information, see [prevent user invitations to a group](../../user/group/manage.md#prevent-invitations-to-a-group).
-
-Prerequisites:
-
-- You must be an administrator.
-
-To prevent invitations to an instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **Visibility and access controls**.
-1. Select the **Prevent group member invitations** checkbox.
-1. Select **Save changes**.
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

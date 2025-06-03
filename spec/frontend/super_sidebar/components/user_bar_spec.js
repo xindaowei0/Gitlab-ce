@@ -16,7 +16,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { userCounts } from '~/super_sidebar/user_counts_manager';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { stubComponent } from 'helpers/stub_component';
-import { defaultOrganization as currentOrganization } from 'jest/organizations/mock_data';
 import { sidebarData as mockSidebarData, loggedOutSidebarData } from '../mock_data';
 import {
   MOCK_DEFAULT_SEARCH_OPTIONS,
@@ -82,16 +81,12 @@ describe('UserBar component', () => {
     });
   };
 
-  afterEach(() => {
-    window.gon = {};
-  });
-
   describe('default', () => {
     beforeEach(() => {
       createWrapper();
     });
 
-    describe('"Create new…" menu', () => {
+    describe('"Create new..." menu', () => {
       describe('when there are no menu items for it', () => {
         // This scenario usually happens for an "External" user.
         it('does not render it', () => {
@@ -101,7 +96,7 @@ describe('UserBar component', () => {
       });
 
       describe('when there are menu items for it', () => {
-        it('passes the "Create new…" menu groups to the create-menu component', () => {
+        it('passes the "Create new..." menu groups to the create-menu component', () => {
           expect(findCreateMenu().props('groups')).toBe(mockSidebarData.create_new_menu_groups);
         });
       });
@@ -252,6 +247,20 @@ describe('UserBar component', () => {
         expect(tooltip.value).toBe(`Type <kbd>/</kbd> to search`);
       });
     });
+
+    describe('when feature flag is on', () => {
+      beforeEach(() => {
+        createWrapper({ provideOverrides: { glFeatures: { searchButtonTopRight: true } } });
+      });
+
+      it('should not render search button', () => {
+        expect(findSearchButton().exists()).toBe(false);
+      });
+
+      it('should not render search modal', () => {
+        expect(findSearchModal().exists()).toBe(false);
+      });
+    });
   });
 
   describe('While impersonating a user', () => {
@@ -307,42 +316,40 @@ describe('UserBar component', () => {
     });
   });
 
-  describe('when `ui_for_organizations` feature flag is enabled, user is logged in and current organization is set', () => {
-    beforeEach(async () => {
-      window.gon.current_organization = currentOrganization;
-      isLoggedIn.mockReturnValue(true);
-      createWrapper({ provideOverrides: { glFeatures: { uiForOrganizations: true } } });
-      await waitForPromises();
+  describe('when `ui_for_organizations` feature flag is enabled', () => {
+    describe('when logged in', () => {
+      beforeEach(() => {
+        isLoggedIn.mockReturnValue(true);
+      });
+
+      it('renders `OrganizationSwitcher component', async () => {
+        createWrapper({ provideOverrides: { glFeatures: { uiForOrganizations: true } } });
+        await waitForPromises();
+
+        expect(findOrganizationSwitcher().exists()).toBe(true);
+      });
     });
 
-    it('renders `OrganizationSwitcher component', () => {
-      expect(findOrganizationSwitcher().exists()).toBe(true);
+    describe('when not logged in', () => {
+      beforeEach(() => {
+        isLoggedIn.mockReturnValue(false);
+      });
+
+      it('does not render `OrganizationSwitcher component', async () => {
+        createWrapper({ provideOverrides: { glFeatures: { uiForOrganizations: true } } });
+        await waitForPromises();
+
+        expect(findOrganizationSwitcher().exists()).toBe(false);
+      });
     });
   });
 
-  describe.each`
-    featureFlagEnabled | isLoggedInValue | currentOrganizationValue
-    ${true}            | ${true}         | ${undefined}
-    ${true}            | ${false}        | ${currentOrganization}
-    ${true}            | ${false}        | ${undefined}
-    ${false}           | ${true}         | ${currentOrganization}
-    ${false}           | ${false}        | ${currentOrganization}
-    ${false}           | ${false}        | ${undefined}
-  `(
-    'when `ui_for_organizations` feature flag is $featureFlagEnabled, isLoggedIn is $isLoggedInValue, and current organization is $currentOrganizationValue',
-    ({ featureFlagEnabled, isLoggedInValue, currentOrganizationValue }) => {
-      beforeEach(async () => {
-        window.gon.current_organization = currentOrganizationValue;
-        isLoggedIn.mockReturnValue(isLoggedInValue);
-        createWrapper({
-          provideOverrides: { glFeatures: { uiForOrganizations: featureFlagEnabled } },
-        });
-        await waitForPromises();
-      });
+  describe('when `ui_for_organizations` feature flag is disabled', () => {
+    it('does not render `OrganizationSwitcher component', async () => {
+      createWrapper();
+      await waitForPromises();
 
-      it('does not render `OrganizationSwitcher component', () => {
-        expect(findOrganizationSwitcher().exists()).toBe(false);
-      });
-    },
-  );
+      expect(findOrganizationSwitcher().exists()).toBe(false);
+    });
+  });
 });
