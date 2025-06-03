@@ -21,6 +21,17 @@ module API
       requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project'
     end
 
+    helpers do
+      def detect_content_type(package_file)
+        return unless Feature.enabled?(:packages_generic_package_content_type, authorized_user_project)
+
+        type = Gitlab::Utils::MimeType.from_filename(package_file.file_name)
+        type = 'text/plain' if package_file.file.file_storage? && (File.extname(package_file.file_name) == '.js')
+
+        type || 'application/octet-stream'
+      end
+    end
+
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true, deploy_token_allowed: true
 
@@ -149,7 +160,8 @@ module API
 
             track_package_event('pull_package', :generic, project: project, namespace: project.namespace)
 
-            present_package_file!(package_file, content_disposition: :attachment)
+            content_type = detect_content_type(package_file)
+            present_package_file!(package_file, content_disposition: :attachment, content_type: content_type)
           end
         end
       end

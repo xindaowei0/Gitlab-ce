@@ -137,14 +137,20 @@ module API
         end
       end
 
-      def present_package_file!(package_file, supports_direct_download: true, content_disposition: nil)
+      # rubocop: disable Layout/LineLength -- to avoid parameters on the next line
+      def present_package_file!(package_file, supports_direct_download: true, content_disposition: nil, content_type: nil)
+        return head :not_found unless package_file.file.exists?
+
         package_file.package.touch_last_downloaded_at
+
         present_carrierwave_file!(
           package_file.file,
           supports_direct_download: supports_direct_download,
-          content_disposition: content_disposition
+          content_disposition: content_disposition,
+          content_type: content_type
         )
       end
+      # rubocop: enable Layout/LineLength
 
       def protect_package!(package_name, package_type)
         service_response =

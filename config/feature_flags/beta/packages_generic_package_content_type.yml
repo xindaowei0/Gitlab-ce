@@ -1,0 +1,10 @@
+---
+name: packages_generic_package_content_type
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/444768
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/547424
+milestone: '18.1'
+group: group::package registry
+type: beta
+default_enabled: false

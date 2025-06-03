@@ -1021,6 +1021,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
       before do
         project.add_developer(user)
+        stub_feature_flags(packages_generic_package_content_type: false)
       end
 
       context 'when direct download is enabled' do
@@ -1057,6 +1058,27 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           download
 
           expect(response).to have_gitlab_http_status(:ok)
+        end
+
+        context 'when feature :packages_generic_package_content_type is enabled' do
+          before do
+            stub_feature_flags(packages_generic_package_content_type: true)
+          end
+
+          it 'sends a file with response-content-disposition, response-content-type and filename' do
+            expect(::Gitlab::Workhorse).to receive(:send_url)
+              .with(instance_of(String), {
+                response_headers: {
+                  'Content-Disposition' => dispositon_header,
+                  'Content-Type' => 'application/gzip'
+                }
+              }
+              ).and_call_original
+
+            download
+
+            expect(response).to have_gitlab_http_status(:ok)
+          end
         end
       end
     end

@@ -54,4 +54,28 @@ RSpec.describe Gitlab::Utils::MimeType do
       it { is_expected.to eq('text/plain') }
     end
   end
+
+  describe ".from_filename" do
+    subject { described_class.from_filename(filename) }
+
+    context 'when filename is not a string' do
+      let(:filename) { 1 }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when filename is not recognizable" do
+      let(:filename) { 'filename.tf' }
+
+      it "returns nil" do
+        expect(subject).to be_nil
+      end
+    end
+
+    context "when filname is recognizable" do
+      let(:filename) { "test.css" }
+
+      it { is_expected.to eq('text/css') }
+    end
+  end
 end
