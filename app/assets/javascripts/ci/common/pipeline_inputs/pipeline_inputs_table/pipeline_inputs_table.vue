@@ -45,6 +45,11 @@ export default {
     },
   },
   emits: ['update'],
+  computed: {
+    filteredItems() {
+      return this.inputs.filter((input) => input.isSelected);
+    },
+  },
   methods: {
     handleValueUpdated({ item, value }) {
       const updatedInput = { ...item, value };
@@ -65,7 +70,7 @@ export default {
   <div class="gl-overflow-y-auto md:gl-max-h-[50rem]">
     <gl-table-lite
       class="gl-mb-0"
-      :items="inputs"
+      :items="filteredItems"
       :fields="$options.fields"
       :tbody-tr-attr="{ 'data-testid': 'input-row' }"
       stacked="sm"
