@@ -473,13 +473,7 @@ and https://gitlab.example.com/group/otherproject/-/issues/23.
 
 {{< /history >}}
 
-<!-- When issues as work items are GA and feature flag `work_items_view_preference` is removed, remove the prerequisite below. -->
-
 イシューの説明が長い場合、GitLabはその一部のみを表示します。説明全体を表示するには、**続きを読む**を選択する必要があります。この切り捨てにより、長文をスクロールせずに、ページ上の他の要素を簡単に見つけることができます。
-
-前提要件:
-
-- [イシューの新しいルック](issue_work_items.md)を有効にする必要があります。
 
 説明を切り詰めるかどうかを変更するには:
 
@@ -493,10 +487,9 @@ and https://gitlab.example.com/group/otherproject/-/issues/23.
 {{< history >}}
 
 - GitLab 17.10 で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181184)されました。
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/482931) in GitLab 18.2. Feature flag `work_items_view_preference` removed.
 
 {{< /history >}}
-
-<!-- When issues as work items are GA and feature flag `work_items_view_preference` is removed, remove the prerequisite below. -->
 
 スペースがある場合、イシューの属性は説明の右側のサイドバーに表示されます。
 
