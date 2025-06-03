@@ -34,6 +34,8 @@ module Resolvers
       type Types::AlertManagement::AlertType, null: true
 
       def resolve_with_lookahead(**args)
+        raise GraphQL::ExecutionError, error_message if alert_is_disabled?
+
         parent = object.respond_to?(:sync) ? object.sync : object
         return ::AlertManagement::Alert.none if parent.nil?
 
@@ -46,6 +48,16 @@ module Resolvers
           notes: [:ordered_notes, { ordered_notes: [:system_note_metadata, :project, :noteable] }],
           issue: [:issue]
         }
+      end
+
+      private
+
+      def alert_is_disabled?
+        Feature.enabled?(:hide_incident_management_features, object)
+      end
+
+      def error_message
+        "Field 'alertManagementAlerts' doesn't exist on type 'Project'."
       end
     end
   end
