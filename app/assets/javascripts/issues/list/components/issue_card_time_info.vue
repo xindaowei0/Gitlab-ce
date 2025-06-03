@@ -37,7 +37,7 @@ export default {
     dueDate() {
       return this.issue.dueDate || findStartAndDueDateWidget(this.issue)?.dueDate;
     },
-    datesText() {
+    dueDateText() {
       if (this.startDate) {
         return humanTimeframe(newDate(this.startDate), newDate(this.dueDate));
       }
@@ -55,8 +55,8 @@ export default {
       }
       return isInPast(newDate(this.dueDate)) && !this.isClosed;
     },
-    datesTooltipTitle() {
-      return this.isOverdue ? `${__('Dates')} (${__('overdue')})` : __('Dates');
+    dueDateTitle() {
+      return this.isOverdue ? `${__('Due date')} (${__('overdue')})` : __('Due date');
     },
     dateIcon() {
       return this.isOverdue ? 'calendar-overdue' : 'calendar';
@@ -84,12 +84,12 @@ export default {
     </span>
     <slot name="iteration"></slot>
     <work-item-attribute
-      v-if="datesText"
+      v-if="dueDateText"
       anchor-id="issuable-due-date"
       wrapper-component-class="issuable-due-date"
-      :title="datesText"
+      :title="dueDateText"
       title-component-class="gl-mr-3"
-      :tooltip-text="datesTooltipTitle"
+      :tooltip-text="dueDateTitle"
       tooltip-placement="top"
     >
       <template #icon>

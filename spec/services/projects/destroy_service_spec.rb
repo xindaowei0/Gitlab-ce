@@ -1044,13 +1044,13 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       before do
         orphaned_job_artifact.connection.transaction do
           orphaned_job_artifact.connection.execute(<<~SQL)
-            SET session_replication_role = 'replica';
+            ALTER TABLE p_ci_job_artifacts DISABLE TRIGGER ALL;
           SQL
 
           orphaned_job_artifact.update_column(:job_id, non_existing_record_id)
 
           orphaned_job_artifact.connection.execute(<<~SQL)
-            SET session_replication_role = 'origin';
+            ALTER TABLE p_ci_job_artifacts ENABLE TRIGGER ALL;
           SQL
         end
       end
