@@ -2,7 +2,7 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Kubernetes agent API
+title: Agents API
 ---
 
 {{< details >}}
@@ -18,7 +18,7 @@ title: Kubernetes agent API
 
 {{< /history >}}
 
-Use this API to interact with the [GitLab agent for Kubernetes](../user/clusters/agent/_index.md).
+Use the Agents API to work with the GitLab agent for Kubernetes.
 
 ## List the agents for a project
 
@@ -604,10 +604,10 @@ Example response:
 
 ```json
 {
-  "id": 1,
-  "agent_id": 5,
-  "url": "grpcs://agent.example.com:4242",
-  "public_key": "..."
+"id": 1,
+"agent_id": 5,
+"url": "grpcs://agent.example.com:4242",
+"public_key": "..."
 }
 ```
 
@@ -667,10 +667,10 @@ Example response for JWT authentication:
 
 ```json
 {
-  "id": 1,
-  "agent_id": 5,
-  "url": "grpcs://agent.example.com:4242",
-  "public_key": "..."
+"id": 1,
+"agent_id": 5,
+"url": "grpcs://agent.example.com:4242",
+"public_key": "..."
 }
 ```
 
@@ -686,10 +686,10 @@ Example response for mTLS:
 
 ```json
 {
-  "id": 1,
-  "agent_id": 5,
-  "url": "grpcs://agent.example.com:4242",
-  "client_cert": "..."
+"id": 1,
+"agent_id": 5,
+"url": "grpcs://agent.example.com:4242",
+"client_cert": "..."
 }
 ```
 

@@ -19,13 +19,9 @@ title: Merge request approvals API
 
 {{< /history >}}
 
-This API manages the configuration for approvals on merge requests in your project or group:
-
-- Approve and unapprove a merge request as a user.
-- Reset all approvals, not just your own, on a merge request.
-- View and manage approval rules for a project.
-
-All endpoints require authentication.
+Configuration for
+[approvals on all merge requests](../user/project/merge_requests/approvals/_index.md)
+in the project. All endpoints require authentication.
 
 ## Approve merge request
 
@@ -86,25 +82,6 @@ does not match, the response code is `409`.
   ]
 }
 ```
-
-### Approvals for automated merge requests
-
-If you use the API to create and immediately approve a merge request, your automation
-might approve the merge request before the commit is fully processed. By default, adding
-a new commit to a merge request
-[resets any existing approvals](../user/project/merge_requests/approvals/settings.md#remove-all-approvals-when-commits-are-added-to-the-source-branch).
-When this happens, the **Activity** area of the merge request shows a sequence of
-messages like this:
-
-- `(botname)` approved this merge request 5 minutes ago
-- `(botname)` added 1 commit 5 minutes ago
-- `(botname)` reset approvals from `(botname)` by pushing to the branch 5 minutes ago
-
-To ensure automated approvals are not applied before commit processing is complete,
-your automation should add a wait (or `sleep`) function until:
-
-- The `detailed_merge_status` attribute is not in either the `checking` or `approvals_syncing` states.
-- The merge request diff contains a `patch_id_sha` that is not NULL.
 
 ## Unapprove merge request
 
@@ -222,14 +199,13 @@ Supported attributes:
 
 {{< /history >}}
 
-Use this endpoint to request information about a project's approval rules:
+You can request information about a project's approval rules using the following endpoint:
 
 ```plaintext
 GET /projects/:id/approval_rules
 ```
 
-To restrict the list of approval rules, use the `page` and `per_page`
-[pagination](rest/_index.md#offset-based-pagination) parameters.
+Use the `page` and `per_page` [pagination](rest/_index.md#offset-based-pagination) parameters to restrict the list of approval rules.
 
 Supported attributes:
 
@@ -411,7 +387,7 @@ Supported attributes:
 
 {{< /history >}}
 
-To request information about a single project's approval rule, use this endpoint:
+You can request information about a single project's approval rule using the following endpoint:
 
 ```plaintext
 GET /projects/:id/approval_rules/:approval_rule_id
@@ -517,7 +493,7 @@ Supported attributes:
 
 {{< /history >}}
 
-To create project approval rules, use this endpoint:
+You can create project approval rules using the following endpoint:
 
 ```plaintext
 POST /projects/:id/approval_rules
@@ -620,7 +596,7 @@ Supported attributes:
 }
 ```
 
-To increase the default number of 0 required approvers:
+You can increase the default number of 0 required approvers like this:
 
 ```shell
 curl --request POST \
@@ -630,7 +606,7 @@ curl --request POST \
   --url "https://gitlab.example.com/api/v4/projects/<project_id>/approval_rules"
 ```
 
-Another example is to create a user-specific rule:
+Another example is creating a user-specific rule:
 
 ```shell
 curl --request POST \
@@ -650,7 +626,7 @@ curl --request POST \
 
 {{< /history >}}
 
-To update project approval rules, use this endpoint:
+You can update project approval rules using the following endpoint:
 
 ```plaintext
 PUT /projects/:id/approval_rules/:approval_rule_id
@@ -659,7 +635,7 @@ PUT /projects/:id/approval_rules/:approval_rule_id
 {{< alert type="note" >}}
 
 Approvers and groups (except hidden groups not in the `users` or `groups`
-parameters) are removed. Hidden groups are private groups the user doesn't
+parameters) are **removed**. Hidden groups are private groups the user doesn't
 have permission to view. Hidden groups are not removed by default unless the
 `remove_hidden_groups` parameter is `true`. This ensures hidden groups are
 not removed unintentionally when a user updates an approval rule.
@@ -670,12 +646,12 @@ Supported attributes:
 
 | Attribute                           | Type              | Required | Description |
 |-------------------------------------|-------------------|----------|-------------|
-| `approval_rule_id`                  | integer           | Yes      | The ID of a approval rule. |
 | `id`                                | integer or string | Yes      | The ID or [URL-encoded path of a project](rest/_index.md#namespaced-paths). |
+| `approvals_required`                | integer           | Yes      | The number of required approvals for this rule. |
+| `approval_rule_id`                  | integer           | Yes      | The ID of a approval rule. |
+| `name`                              | string            | Yes      | The name of the approval rule. Limited to 1024 characters. |
 | `applies_to_all_protected_branches` | boolean           | No       | Whether to apply the rule to all protected branches. If set to `true`, it ignores the value of `protected_branch_ids`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3. |
-| `approvals_required`                | integer           | No       | The number of required approvals for this rule. |
 | `group_ids`                         | Array             | No       | The IDs of groups as approvers. |
-| `name`                              | string            | No       | The name of the approval rule. Limited to 1024 characters. |
 | `protected_branch_ids`              | Array             | No       | The IDs of protected branches to scope the rule by. To identify the ID, [use the API](protected_branches.md#list-protected-branches). |
 | `remove_hidden_groups`              | boolean           | No       | Whether to remove hidden groups from the approval rule. |
 | `user_ids`                          | Array             | No       | The IDs of users as approvers. If you provide both `user_ids` and `usernames`, it adds both lists of users. |
@@ -765,7 +741,7 @@ Supported attributes:
 
 ### Delete project approval rule
 
-To delete project approval rules, use this endpoint:
+You can delete project approval rules using the following endpoint:
 
 ```plaintext
 DELETE /projects/:id/approval_rules/:approval_rule_id
@@ -782,7 +758,8 @@ Supported attributes:
 
 Configuration for approvals on a specific merge request. All endpoints require authentication.
 
-To request information about a merge request's approval status, use this endpoint:
+You can request information about a merge request's approval status using the
+following endpoint:
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/approvals
@@ -825,7 +802,7 @@ Supported attributes:
 
 ### Get the approval state of merge requests
 
-To request information about a merge request's approval state, use this endpoint:
+You can request information about a merge request's approval state by using the following endpoint:
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/approval_state
@@ -895,7 +872,14 @@ Supported attributes:
 
 ### Get merge request approval rules
 
-To request information about a merge request's approval rules, use this endpoint:
+{{< history >}}
+
+- Pagination support introduced in GitLab 15.3 [with a flag](../administration/feature_flags.md) named `approval_rules_pagination`. Enabled by default. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/31011`
+- Pagination support [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/366823) in GitLab 15.7. Feature flag `approval_rules_pagination` removed.
+
+{{< /history >}}
+
+You can request information about a merge request's approval rules using the following endpoint:
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/approval_rules
@@ -1196,7 +1180,7 @@ To update merge request approval rules, use this endpoint:
 PUT /projects/:id/merge_requests/:merge_request_iid/approval_rules/:approval_rule_id
 ```
 
-This endpoint removes any approvers and groups not in the `users` or `groups` parameters.
+This endpoint **removes** any approvers and groups not in the `users` or `groups` parameters.
 
 You can't update `report_approver` or `code_owner` rules, as these rules are system-generated.
 
@@ -1274,13 +1258,13 @@ Supported attributes:
 
 ### Delete merge request rule
 
-To delete merge request approval rules, use this endpoint:
+You can delete merge request approval rules using the following endpoint:
 
 ```plaintext
 DELETE /projects/:id/merge_requests/:merge_request_iid/approval_rules/:approval_rule_id
 ```
 
-The `report_approver` or `code_owner` rules are system-generated, and you cannot edit them.
+You can't update `report_approver` or `code_owner` rules, as these rules are system-generated.
 
 Supported attributes:
 
@@ -1312,7 +1296,7 @@ This feature is not ready for production use.
 
 {{< /alert >}}
 
-Group approval rules apply to all protected branches of projects belonging to the group.
+Group approval rules apply to all protected branches of projects belonging to the group. This feature is an [experiment](../policy/development_stages_support.md).
 
 ### Get group approval rules
 

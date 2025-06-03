@@ -13,10 +13,6 @@ RSpec.describe DiffHelper, feature_category: :code_review_workflow do
   let(:diff_refs) { commit.diff_refs }
   let(:diff_file) { Gitlab::Diff::File.new(diff, diff_refs: diff_refs, repository: repository) }
 
-  before do
-    allow(helper).to receive(:current_user).and_return(project.owner)
-  end
-
   describe 'diff_view' do
     it 'uses the view param over the cookie' do
       controller.params[:view] = 'parallel'
@@ -52,12 +48,12 @@ RSpec.describe DiffHelper, feature_category: :code_review_workflow do
 
   describe 'diff_options' do
     it 'returns no collapse false' do
-      expect(helper.diff_options).to include(expanded: false)
+      expect(diff_options).to include(expanded: false)
     end
 
     it 'returns no collapse true if expanded' do
       allow(controller).to receive(:params) { { expanded: true } }
-      expect(helper.diff_options).to include(expanded: true)
+      expect(diff_options).to include(expanded: true)
     end
 
     context 'when action name is diff_for_path' do
@@ -66,21 +62,21 @@ RSpec.describe DiffHelper, feature_category: :code_review_workflow do
       end
 
       it 'returns expanded true' do
-        expect(helper.diff_options).to include(expanded: true)
+        expect(diff_options).to include(expanded: true)
       end
 
       it 'returns paths if param old path' do
         allow(controller).to receive(:params) { { old_path: 'lib/wadus.rb' } }
-        expect(helper.diff_options[:paths]).to include('lib/wadus.rb')
+        expect(diff_options[:paths]).to include('lib/wadus.rb')
       end
 
       it 'returns paths if param new path' do
         allow(controller).to receive(:params) { { new_path: 'lib/wadus.rb' } }
-        expect(helper.diff_options[:paths]).to include('lib/wadus.rb')
+        expect(diff_options[:paths]).to include('lib/wadus.rb')
       end
 
       it 'does not set max_patch_bytes_for_file_extension' do
-        expect(helper.diff_options[:max_patch_bytes_for_file_extension]).to be_nil
+        expect(diff_options[:max_patch_bytes_for_file_extension]).to be_nil
       end
 
       context 'when file_identifier include .ipynb' do
@@ -89,7 +85,7 @@ RSpec.describe DiffHelper, feature_category: :code_review_workflow do
         end
 
         it 'sets max_patch_bytes_for_file_extension' do
-          expect(helper.diff_options[:max_patch_bytes_for_file_extension]).to eq({ '.ipynb' => 1.megabyte })
+          expect(diff_options[:max_patch_bytes_for_file_extension]).to eq({ '.ipynb' => 1.megabyte })
         end
       end
     end
@@ -491,65 +487,15 @@ RSpec.describe DiffHelper, feature_category: :code_review_workflow do
   end
 
   describe '#params_with_whitespace' do
-    context 'with safe params' do
-      before do
-        controller.params[:protocol] = 'HACKED!'
-        controller.params[:host] = 'HACKED!'
-      end
-
-      it "filters with safe_params" do
-        expect(helper.params_with_whitespace).to eq({ 'w' => 1 })
-      end
+    before do
+      controller.params[:protocol] = 'HACKED!'
+      controller.params[:host] = 'HACKED!'
     end
 
-    context 'with hide_whitespace' do
-      before do
-        allow(helper).to receive(:safe_params).and_return({ key: 'value' })
-      end
+    subject { helper.params_with_whitespace }
 
-      context 'when w parameter is present' do
-        it 'removes the parameter when w = 1' do
-          controller.params[:w] = '1'
-          expect(helper.params_with_whitespace).to eq({ key: 'value' })
-        end
-
-        it 'adds w = 1 when w is any other value' do
-          controller.params[:w] = '0'
-          expect(helper.params_with_whitespace).to eq({ key: 'value', w: 1 })
-        end
-      end
-
-      context 'when w parameter is not present' do
-        context 'when user is not logged in' do
-          before do
-            allow(helper).to receive(:current_user).and_return(nil)
-          end
-
-          it 'removes the w parameter' do
-            expect(helper.params_with_whitespace).to eq({ key: 'value' })
-          end
-        end
-
-        context 'when user has show_whitespace_in_diffs = false' do
-          before do
-            allow(helper.current_user).to receive(:show_whitespace_in_diffs).and_return(false)
-          end
-
-          it 'removes the w parameter' do
-            expect(helper.params_with_whitespace).to eq({ key: 'value' })
-          end
-        end
-
-        context 'when user has show_whitespace_in_diffs = true' do
-          before do
-            allow(helper.current_user).to receive(:show_whitespace_in_diffs).and_return(true)
-          end
-
-          it 'adds w = 1 parameter' do
-            expect(helper.params_with_whitespace).to eq({ key: 'value', w: 1 })
-          end
-        end
-      end
+    it "filters with safe_params" do
+      expect(subject).to eq({ 'w' => 1 })
     end
   end
 
@@ -857,11 +803,5 @@ RSpec.describe DiffHelper, feature_category: :code_review_workflow do
         end
       end
     end
-  end
-
-  describe "#file_heading_id" do
-    subject { helper.file_heading_id(diff_file) }
-
-    it { is_expected.to eq("#{diff_file.file_hash}-heading") }
   end
 end

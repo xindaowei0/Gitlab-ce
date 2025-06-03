@@ -1,31 +1,23 @@
+import { shallowMount } from '@vue/test-utils';
 import MockAdapter from 'axios-mock-adapter';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
-import DismissibleContainer from '~/vue_shared/components/dismissible_container.vue';
+import dismissibleContainer from '~/vue_shared/components/dismissible_container.vue';
 
 describe('DismissibleContainer', () => {
   let wrapper;
-
-  const defaultProps = {
+  const propsData = {
     path: 'some/path',
     featureId: 'some-feature-id',
   };
 
-  const createComponent = ({ slots = {} } = {}) => {
-    wrapper = shallowMountExtended(DismissibleContainer, {
-      propsData: { ...defaultProps },
-      slots,
-    });
-  };
-
   describe('template', () => {
-    const findBtn = () => wrapper.findByTestId('close');
+    const findBtn = () => wrapper.find('[data-testid="close"]');
     let mockAxios;
 
     beforeEach(() => {
       mockAxios = new MockAdapter(axios);
-      createComponent();
+      wrapper = shallowMount(dismissibleContainer, { propsData });
     });
 
     afterEach(() => {
@@ -33,7 +25,7 @@ describe('DismissibleContainer', () => {
     });
 
     it('successfully dismisses', () => {
-      mockAxios.onPost(defaultProps.path).replyOnce(HTTP_STATUS_OK);
+      mockAxios.onPost(propsData.path).replyOnce(HTTP_STATUS_OK);
       const button = findBtn();
 
       button.trigger('click');
@@ -50,7 +42,8 @@ describe('DismissibleContainer', () => {
 
     it.each(Object.keys(slots))('renders the %s slot', (slot) => {
       const slotContent = slots[slot];
-      createComponent({
+      wrapper = shallowMount(dismissibleContainer, {
+        propsData,
         slots: {
           [slot]: `<span>${slotContent}</span>`,
         },

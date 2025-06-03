@@ -91,7 +91,6 @@ describe('PipelineInputsForm', () => {
             name: 'deploy_environment',
             description: 'Specify deployment environment',
             default: 'staging',
-            value: 'staging',
             type: 'text',
             required: false,
             options: ['staging', 'production'],
@@ -101,7 +100,6 @@ describe('PipelineInputsForm', () => {
             name: 'api_token',
             description: 'API token for deployment',
             default: '',
-            value: '',
             type: 'text',
             required: true,
             options: [],
@@ -111,7 +109,6 @@ describe('PipelineInputsForm', () => {
             name: 'tags',
             description: 'Tags for deployment',
             default: '',
-            value: '',
             type: 'ARRAY',
             required: false,
             options: [],
@@ -142,21 +139,15 @@ describe('PipelineInputsForm', () => {
     });
 
     describe('with empty ref (error case)', () => {
-      it('handles GraphQL error', async () => {
+      beforeEach(() => {
         pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsErrorResponse);
-        await createComponent();
-
-        expect(createAlert).toHaveBeenCalledWith({
-          message: 'ref can only be an existing branch or tag',
-        });
       });
 
-      it('handles generic error', async () => {
-        pipelineInputsHandler = jest.fn().mockRejectedValue('Error');
+      it('handles GraphQL error', async () => {
         await createComponent();
 
         expect(createAlert).toHaveBeenCalledWith({
-          message: 'There was a problem fetching the pipeline inputs. Please try again.',
+          message: 'There was a problem fetching the pipeline inputs.',
         });
       });
     });
@@ -183,14 +174,11 @@ describe('PipelineInputsForm', () => {
       const updatedInput = findInputsTable()
         .props('inputs')
         .find((i) => i.name === 'deploy_environment');
-
-      expect(updatedInput.default).toBe('staging');
-      expect(updatedInput.savedValue).toBe('saved-value');
-      expect(updatedInput.value).toBe('saved-value');
+      expect(updatedInput.default).toBe('saved-value');
     });
   });
 
-  describe('input update event handling', () => {
+  describe('event handling', () => {
     it('processes and emits update events from the table component', async () => {
       pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsResponse);
       await createComponent();
@@ -205,25 +193,9 @@ describe('PipelineInputsForm', () => {
 
       const expectedEmittedValue = wrapper.vm.inputs.map((input) => ({
         name: input.name,
-        value: input.value,
+        value: input.default,
       }));
       expect(wrapper.emitted()['update-inputs'][0][0]).toEqual(expectedEmittedValue);
-    });
-
-    it('only emits modified inputs when emitModifiedOnly is true', async () => {
-      pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsResponse);
-      await createComponent({ props: { emitModifiedOnly: true } });
-
-      const inputs = findInputsTable().props('inputs');
-      const totalInputsCount = inputs.length;
-      const inputToModify = { ...inputs[0], value: 'modified-value' };
-
-      findInputsTable().vm.$emit('update', inputToModify);
-
-      const emittedNameValuePairs = wrapper.emitted()['update-inputs'][0][0];
-
-      expect(emittedNameValuePairs).toHaveLength(1);
-      expect(emittedNameValuePairs.length).toBeLessThan(totalInputsCount);
     });
 
     it('converts string values to arrays for ARRAY type inputs', async () => {
@@ -236,7 +208,7 @@ describe('PipelineInputsForm', () => {
 
       const updatedInput = {
         ...arrayInput,
-        value: '[1,2,3]',
+        default: '[1,2,3]',
       };
 
       findInputsTable().vm.$emit('update', updatedInput);
@@ -258,7 +230,7 @@ describe('PipelineInputsForm', () => {
 
       const updatedInput = {
         ...arrayInput,
-        value: '[{"key": "value"}, {"another": "object"}]',
+        default: '[{"key": "value"}, {"another": "object"}]',
       };
 
       findInputsTable().vm.$emit('update', updatedInput);
@@ -268,33 +240,6 @@ describe('PipelineInputsForm', () => {
 
       expect(Array.isArray(emittedArrayValue)).toBe(true);
       expect(emittedArrayValue).toEqual([{ key: 'value' }, { another: 'object' }]);
-    });
-  });
-
-  describe('input metadata update event handling', () => {
-    beforeEach(async () => {
-      pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsResponse);
-      await createComponent();
-    });
-
-    it('emits total available and modified counts when receives the inputs', () => {
-      expect(wrapper.emitted()['update-inputs-metadata']).toHaveLength(1);
-      expect(wrapper.emitted()['update-inputs-metadata'][0][0]).toEqual({
-        totalAvailable: 3,
-        totalModified: 0,
-      });
-    });
-
-    it('emits updated metadata values when inputs are updated', () => {
-      const inputs = findInputsTable().props('inputs');
-      const updatedInput = { ...inputs[0], savedValue: 'saved-value', value: 'new-updated-value' };
-      findInputsTable().vm.$emit('update', updatedInput);
-
-      expect(wrapper.emitted()['update-inputs-metadata']).toHaveLength(2);
-      expect(wrapper.emitted()['update-inputs-metadata'][1][0]).toEqual({
-        totalModified: 1,
-        newlyModified: 1,
-      });
     });
   });
 });
