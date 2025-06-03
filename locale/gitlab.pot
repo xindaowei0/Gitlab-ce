@@ -739,11 +739,6 @@ msgid_plural "%{count} Participants"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} active project"
-msgid_plural "%{count} active projects"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{count} approval required from %{name}"
 msgid_plural "%{count} approvals required from %{name}"
 msgstr[0] ""
@@ -751,11 +746,6 @@ msgstr[1] ""
 
 msgid "%{count} approvals from %{name}"
 msgstr ""
-
-msgid "%{count} archived project"
-msgid_plural "%{count} archived projects"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "%{count} contact"
 msgid_plural "%{count} contacts"
@@ -839,11 +829,6 @@ msgstr ""
 
 msgid "%{count} selected"
 msgstr ""
-
-msgid "%{count} subgroup"
-msgid_plural "%{count} subgroups"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "%{count} tags"
 msgstr ""
@@ -12151,9 +12136,6 @@ msgstr ""
 msgid "Can't update snippet: %{err}"
 msgstr ""
 
-msgid "Canada"
-msgstr ""
-
 msgid "Canary"
 msgstr ""
 
@@ -15238,9 +15220,6 @@ msgstr ""
 msgid "Company name"
 msgstr ""
 
-msgid "Company name is required."
-msgstr ""
-
 msgid "Compare"
 msgstr ""
 
@@ -15482,9 +15461,6 @@ msgid "ComplianceFrameworksReport|Failed to set default framework"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Framework ID copied to clipboard."
-msgstr ""
-
-msgid "ComplianceFrameworksReport|No controls"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Policies"
@@ -18553,9 +18529,6 @@ msgid "Counter exceeded max value"
 msgstr ""
 
 msgid "Country or region"
-msgstr ""
-
-msgid "Country or region is required."
 msgstr ""
 
 msgid "Counts"
@@ -26891,9 +26864,6 @@ msgstr ""
 msgid "First name"
 msgstr ""
 
-msgid "First name is required."
-msgstr ""
-
 msgid "First seen"
 msgstr ""
 
@@ -27197,9 +27167,6 @@ msgstr ""
 msgid "Frameworks"
 msgstr ""
 
-msgid "France"
-msgstr ""
-
 msgid "Free Ultimate Trial with GitLab Duo Enterprise"
 msgstr ""
 
@@ -27418,6 +27385,9 @@ msgid "Geo|%d shard selected"
 msgid_plural "Geo|%d shards selected"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Geo|%{boldStart}Not applicable%{boldEnd}: Geo does not verify this component yet. See the %{linkStart}data types we plan to support%{linkEnd}."
+msgstr ""
 
 msgid "Geo|%{label} %{timeAgo}"
 msgstr ""
@@ -28065,9 +28035,6 @@ msgid "Geo|primary"
 msgstr ""
 
 msgid "Geo|secondary"
-msgstr ""
-
-msgid "Germany"
 msgstr ""
 
 msgid "Get a support subscription"
@@ -31288,9 +31255,6 @@ msgstr ""
 msgid "How do I rename an environment?"
 msgstr ""
 
-msgid "How do I renew my subscription?"
-msgstr ""
-
 msgid "How do I set up a Google Chat webhook?"
 msgstr ""
 
@@ -31879,9 +31843,6 @@ msgid "ImageViewerDimensions|W"
 msgstr ""
 
 msgid "Images with incorrect dimensions are not resized automatically, and may result in unexpected behavior."
-msgstr ""
-
-msgid "Immutable tag rules require an Ultimate license"
 msgstr ""
 
 msgid "Impact detected"
@@ -35663,9 +35624,6 @@ msgstr ""
 msgid "LDAP uid:"
 msgstr ""
 
-msgid "LDAP|%{dateTime} (%{timeAgo})"
-msgstr ""
-
 msgid "LDAP|(Inactive because syncing with an LDAP user filter is not included in the current license)"
 msgstr ""
 
@@ -35693,9 +35651,6 @@ msgstr ""
 msgid "LDAP|Default, minimum permission level for LDAP group members of %{group_name}."
 msgstr ""
 
-msgid "LDAP|Ended at:"
-msgstr ""
-
 msgid "LDAP|Group cn"
 msgstr ""
 
@@ -35717,12 +35672,6 @@ msgstr ""
 msgid "LDAP|LDAP user filter"
 msgstr ""
 
-msgid "LDAP|Last successful sync:"
-msgstr ""
-
-msgid "LDAP|Never synced"
-msgstr ""
-
 msgid "LDAP|No LDAP synchronizations"
 msgstr ""
 
@@ -35741,15 +35690,6 @@ msgstr ""
 msgid "LDAP|Start typing"
 msgstr ""
 
-msgid "LDAP|Started at:"
-msgstr ""
-
-msgid "LDAP|Sync created at:"
-msgstr ""
-
-msgid "LDAP|Sync error:"
-msgstr ""
-
 msgid "LDAP|Sync method"
 msgstr ""
 
@@ -35757,9 +35697,6 @@ msgid "LDAP|Synchronize %{group_name}'s members with this LDAP group."
 msgstr ""
 
 msgid "LDAP|This query must use valid %{ldap_link_start}LDAP Search Filter Syntax%{ldap_link_end}. Synchronize %{group_name}'s members with this LDAP user filter."
-msgstr ""
-
-msgid "LDAP|Total runtime:"
 msgstr ""
 
 msgid "LDAP|User filter"
@@ -35946,9 +35883,6 @@ msgid "Last month"
 msgstr ""
 
 msgid "Last name"
-msgstr ""
-
-msgid "Last name is required."
 msgstr ""
 
 msgid "Last repository check (%{last_check_timestamp}) failed. See the 'repocheck.log' file for error messages."
@@ -37918,9 +37852,6 @@ msgid "MemberRole|Sync all"
 msgstr ""
 
 msgid "MemberRole|Sync scheduled"
-msgstr ""
-
-msgid "MemberRole|Sync status:"
 msgstr ""
 
 msgid "MemberRole|The CSV report contains a list of users, assigned role and access in all groups, subgroups, and projects. When the export is completed, it will be sent as an attachment to %{email}."
@@ -45887,9 +45818,6 @@ msgstr ""
 msgid "Pipeline|Pipeline"
 msgstr ""
 
-msgid "Pipeline|Pipeline #%{pipeline_id}"
-msgstr ""
-
 msgid "Pipeline|Pipeline cannot be run."
 msgstr ""
 
@@ -51925,13 +51853,10 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
+msgid "Restore %{context}"
+msgstr ""
+
 msgid "Restore deployment"
-msgstr ""
-
-msgid "Restore group"
-msgstr ""
-
-msgid "Restore project"
 msgstr ""
 
 msgid "Restoring projects"
@@ -52628,12 +52553,6 @@ msgstr ""
 msgid "Runners|Group runners"
 msgstr ""
 
-msgid "Runners|Group runners are turned off"
-msgstr ""
-
-msgid "Runners|Group runners are turned off for this project. Turn them on to use them."
-msgstr ""
-
 msgid "Runners|How is this calculated?"
 msgstr ""
 
@@ -52778,7 +52697,7 @@ msgstr ""
 msgid "Runners|No description"
 msgstr ""
 
-msgid "Runners|No group runners found"
+msgid "Runners|No group runners found."
 msgstr ""
 
 msgid "Runners|No instance runners found."
@@ -53245,7 +53164,7 @@ msgstr ""
 msgid "Runners|To register new runners, contact your administrator."
 msgstr ""
 
-msgid "Runners|To register them, go to the %{linkStart}group's Runners page%{linkEnd}."
+msgid "Runners|To register them, go to the %{link_start}group's Runners page%{link_end}."
 msgstr ""
 
 msgid "Runners|To set up an autoscaling fleet of runners on Google Cloud, you can use the following recommended setup or %{linkStart}customize the Terraform configuration%{linkEnd}."
@@ -53270,9 +53189,6 @@ msgid "Runners|Top projects consuming group runners"
 msgstr ""
 
 msgid "Runners|Top projects consuming runners"
-msgstr ""
-
-msgid "Runners|Turn on group runners for this project"
 msgstr ""
 
 msgid "Runners|UTC Time"
@@ -59717,9 +59633,6 @@ msgstr ""
 msgid "State"
 msgstr ""
 
-msgid "State or province is required."
-msgstr ""
-
 msgid "State your message to activate"
 msgstr ""
 
@@ -62569,6 +62482,9 @@ msgstr ""
 msgid "Third Party Advisory Link"
 msgstr ""
 
+msgid "This %{context} has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this %{context}, including all its resources."
+msgstr ""
+
 msgid "This %{issuableType} is confidential and should only be visible to team members with at least the Planner role."
 msgstr ""
 
@@ -62822,9 +62738,6 @@ msgid "This group does not have any group runners yet."
 msgstr ""
 
 msgid "This group has been scheduled for deletion and cannot be commented on."
-msgstr ""
-
-msgid "This group has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this group, including all its resources."
 msgstr ""
 
 msgid "This group has no active access tokens."
@@ -63139,9 +63052,6 @@ msgid "This project does not have a wiki homepage yet"
 msgstr ""
 
 msgid "This project does not include diff previews in email notifications."
-msgstr ""
-
-msgid "This project has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this project, including all its resources."
 msgstr ""
 
 msgid "This project has no active access tokens."
@@ -65350,12 +65260,6 @@ msgid "Unique identifier for the target message thread (topic in a forum supergr
 msgstr ""
 
 msgid "Unique identifier for the target room (in the format `!qPKKM111FFKKsfoCVy:matrix.org`)."
-msgstr ""
-
-msgid "United Kingdom"
-msgstr ""
-
-msgid "United States of America"
 msgstr ""
 
 msgid "Units|d"
@@ -72161,6 +72065,9 @@ msgid_plural "actions"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "active project"
+msgstr ""
+
 msgid "activity"
 msgstr ""
 
@@ -72231,6 +72138,9 @@ msgid "approval"
 msgid_plural "approvals"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "archived project"
+msgstr ""
 
 msgid "archived:"
 msgstr ""
@@ -74431,6 +74341,9 @@ msgid "structure is too large. Maximum size is %{max_size} characters"
 msgstr ""
 
 msgid "stuck"
+msgstr ""
+
+msgid "subgroup"
 msgstr ""
 
 msgid "success"

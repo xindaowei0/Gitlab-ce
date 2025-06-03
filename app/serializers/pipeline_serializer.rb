@@ -33,6 +33,7 @@ class PipelineSerializer < BaseSerializer
 
   def preloaded_relations(preload_statuses: true, preload_downstream_statuses: true, **options)
     disable_failed_builds = options.delete(:disable_failed_builds)
+    disable_manual_and_scheduled_actions = options[:disable_manual_and_scheduled_actions]
 
     [
       :pipeline_metadata,
@@ -46,8 +47,7 @@ class PipelineSerializer < BaseSerializer
       (:limited_failed_builds if disable_failed_builds),
       {
         **(disable_failed_builds ? {} : { failed_builds: %i[project metadata] }),
-        manual_actions: :metadata,
-        scheduled_actions: :metadata,
+        **(disable_manual_and_scheduled_actions ? {} : { manual_actions: :metadata, scheduled_actions: :metadata }),
         merge_request: {
           source_project: [:route, { namespace: :route }],
           target_project: [:route, { namespace: :route }]

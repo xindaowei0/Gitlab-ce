@@ -11,10 +11,10 @@ class PipelineDetailsEntity < Ci::PipelineEntity
     expose :manual_actions, unless: proc { options[:disable_manual_and_scheduled_actions] }, using: BuildActionEntity
     expose :scheduled_actions, unless: proc { options[:disable_manual_and_scheduled_actions] }, using: BuildActionEntity
     expose :has_manual_actions do |pipeline|
-      pipeline.manual_actions.any?
+      pipeline.manual_actions.exists?
     end
     expose :has_scheduled_actions do |pipeline|
-      pipeline.scheduled_actions.any?
+      pipeline.scheduled_actions.exists?
     end
   end
 
