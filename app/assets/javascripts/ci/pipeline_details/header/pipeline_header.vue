@@ -1,9 +1,8 @@
 <script>
 import { GlAlert, GlIcon, GlLink, GlLoadingIcon, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
-import { BUTTON_TOOLTIP_RETRY, BUTTON_TOOLTIP_CANCEL } from '~/ci/constants';
 import { timeIntervalInWords } from '~/lib/utils/datetime_utility';
 import { setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
-import { __, n__, sprintf, formatNumber } from '~/locale';
+import { __, s__, n__, sprintf, formatNumber } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { reportToSentry } from '~/ci/utils';
@@ -23,13 +22,18 @@ import HeaderActions from './components/header_actions.vue';
 import HeaderBadges from './components/header_badges.vue';
 import getPipelineQuery from './graphql/queries/get_pipeline_header_data.query.graphql';
 
+const finishedStatuses = ['FAILED', 'SUCCESS', 'CANCELED'];
+const pipelineCancel = 'pipelineCancel';
+const pipelineRetry = 'pipelineRetry';
+const errorTexts = {
+  [LOAD_FAILURE]: __('We are currently unable to fetch data for the pipeline header.'),
+  [POST_FAILURE]: __('An error occurred while making the request.'),
+  [DELETE_FAILURE]: __('An error occurred while deleting the pipeline.'),
+  [DEFAULT]: __('An unknown error occurred.'),
+};
+
 export default {
   name: 'PipelineHeader',
-  BUTTON_TOOLTIP_RETRY,
-  BUTTON_TOOLTIP_CANCEL,
-  pipelineCancel: 'pipelineCancel',
-  pipelineRetry: 'pipelineRetry',
-  finishedStatuses: ['FAILED', 'SUCCESS', 'CANCELED'],
   components: {
     CiIcon,
     ClipboardButton,
@@ -50,12 +54,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
-  },
-  errorTexts: {
-    [LOAD_FAILURE]: __('We are currently unable to fetch data for the pipeline header.'),
-    [POST_FAILURE]: __('An error occurred while making the request.'),
-    [DELETE_FAILURE]: __('An error occurred while deleting the pipeline.'),
-    [DEFAULT]: __('An unknown error occurred.'),
   },
   inject: {
     graphqlResourceEtag: {
@@ -149,12 +147,6 @@ export default {
     hasError() {
       return this.failureType;
     },
-    hasPipelineData() {
-      return Boolean(this.pipeline);
-    },
-    isLoadingInitialQuery() {
-      return this.$apollo.queries.pipeline.loading && !this.hasPipelineData;
-    },
     detailedStatus() {
       return this.pipeline?.detailedStatus || {};
     },
@@ -162,34 +154,34 @@ export default {
       return this.pipeline?.status;
     },
     isFinished() {
-      return this.$options.finishedStatuses.includes(this.status);
-    },
-    shouldRenderContent() {
-      return !this.isLoadingInitialQuery && this.hasPipelineData;
+      return finishedStatuses.includes(this.status);
     },
     failure() {
       switch (this.failureType) {
         case LOAD_FAILURE:
           return {
-            text: this.$options.errorTexts[LOAD_FAILURE],
+            text: errorTexts[LOAD_FAILURE],
             variant: 'danger',
           };
         case POST_FAILURE:
           return {
-            text: this.$options.errorTexts[POST_FAILURE],
+            text: errorTexts[POST_FAILURE],
             variant: 'danger',
           };
         case DELETE_FAILURE:
           return {
-            text: this.$options.errorTexts[DELETE_FAILURE],
+            text: errorTexts[DELETE_FAILURE],
             variant: 'danger',
           };
         default:
           return {
-            text: this.$options.errorTexts[DEFAULT],
+            text: errorTexts[DEFAULT],
             variant: 'danger',
           };
       }
+    },
+    pipelineId() {
+      return `#${getIdFromGraphQLId(this.pipeline?.id)}`;
     },
     user() {
       return this.pipeline?.user;
@@ -216,10 +208,24 @@ export default {
         jobs: totalJobs,
       });
     },
-    triggeredText() {
-      return sprintf(__('created pipeline for commit %{linkStart}%{shortId}%{linkEnd}'), {
-        shortId: this.shortId,
-      });
+    createdAt() {
+      return this.pipeline?.createdAt || null;
+    },
+    finishedAt() {
+      return this.pipeline?.finishedAt || null;
+    },
+    createdAtText() {
+      if (this.user) {
+        if (this.finishedAt) {
+          return s__('Pipeline|Created %{createdTimeAgo} by %{user}, finished %{finishedTimeAgo}');
+        }
+        return s__('Pipeline|Created %{createdTimeAgo} by %{user}');
+      }
+
+      if (this.finishedAt) {
+        return s__('Pipeline|Created %{createdTimeAgo}, finished %{finishedTimeAgo}');
+      }
+      return s__('Pipeline|Created %{createdTimeAgo}');
     },
     inProgress() {
       return this.status === 'RUNNING';
@@ -298,11 +304,11 @@ export default {
     },
     cancelPipeline(id) {
       this.isCanceling = true;
-      this.postPipelineAction(this.$options.pipelineCancel, cancelPipelineMutation, id);
+      this.postPipelineAction(pipelineCancel, cancelPipelineMutation, id);
     },
     retryPipeline(id) {
       this.isRetrying = true;
-      this.postPipelineAction(this.$options.pipelineRetry, retryPipelineMutation, id);
+      this.postPipelineAction(pipelineRetry, retryPipelineMutation, id);
     },
     async deletePipeline(id) {
       this.isDeleting = true;
@@ -347,7 +353,6 @@ export default {
       :title="failure.text"
       :variant="failure.variant"
       :dismissible="false"
-      data-testid="error-alert"
     >
       <div v-for="(failureMessage, index) in failureMessages" :key="`failure-message-${index}`">
         {{ failureMessage }}
@@ -358,35 +363,45 @@ export default {
 
     <page-heading v-else inline-actions class="gl-mb-0 gl-gap-y-5 sm:gl-gap-y-3">
       <template #heading>
+        {{ pipelineId }}
         <span v-if="pipelineName" data-testid="pipeline-name">
           {{ pipelineName }}
-        </span>
-        <span v-else data-testid="pipeline-commit-title">
-          {{ commitTitle }}
         </span>
       </template>
 
       <template #description>
-        <ci-icon :status="detailedStatus" show-status-text class="gl-mb-3" />
-        <div class="gl-inline-block">
-          <gl-link
-            v-if="user"
-            :href="user.webUrl"
-            class="js-user-link gl-inline-block gl-font-bold gl-text-default"
-            :data-user-id="userId"
-            :data-username="user.username"
-            data-testid="pipeline-user-link"
-          >
-            {{ user.name }}
-          </gl-link>
-          <gl-sprintf :message="triggeredText">
-            <template #link="{ content }">
+        <div class="gl-mb-3">
+          <ci-icon :status="detailedStatus" show-status-text />
+          <gl-sprintf :message="createdAtText">
+            <template v-if="user" #user>
+              <gl-link
+                :href="user.webUrl"
+                class="js-user-link gl-inline-block gl-font-bold gl-text-default"
+                :data-user-id="userId"
+                :data-username="user.username"
+                data-testid="pipeline-user-link"
+              >
+                {{ user.name }}
+              </gl-link>
+            </template>
+            <template #createdTimeAgo>
+              <time-ago-tooltip :time="createdAt" data-testid="pipeline-created-time-ago" />
+            </template>
+            <template v-if="finishedAt" #finishedTimeAgo>
+              <time-ago-tooltip :time="finishedAt" data-testid="pipeline-finished-time-ago" />
+            </template>
+          </gl-sprintf>
+        </div>
+
+        <div class="gl-mb-3">
+          <gl-sprintf :message="s__('Pipeline|For commit %{link}')">
+            <template #link>
               <gl-link
                 :href="commitPath"
                 class="commit-sha-container"
                 data-testid="commit-link"
                 target="_blank"
-                >{{ content }}</gl-link
+                >{{ shortId }}</gl-link
               >
             </template>
           </gl-sprintf>
@@ -397,26 +412,10 @@ export default {
             data-testid="commit-copy-sha"
             size="small"
           />
-        </div>
-        <div class="gl-inline-block">
-          <time-ago-tooltip
-            v-if="inProgress"
-            :time="pipeline.createdAt"
-            data-testid="pipeline-created-time-ago"
-          />
-          <template v-if="isFinished">
-            <time-ago-tooltip
-              :time="pipeline.createdAt"
-              data-testid="pipeline-finished-created-time-ago"
-            />, {{ s__('Pipelines|finished') }}
-            <time-ago-tooltip
-              :time="pipeline.finishedAt"
-              data-testid="pipeline-finished-time-ago"
-            />
-          </template>
+          {{ commitTitle }}
         </div>
 
-        <div v-safe-html="refText" class="gl-my-3 sm:gl-mt-0" data-testid="pipeline-ref-text"></div>
+        <div v-safe-html="refText" class="gl-mb-3 sm:gl-mt-0" data-testid="pipeline-ref-text"></div>
         <div>
           <header-badges :pipeline="pipeline" />
 
