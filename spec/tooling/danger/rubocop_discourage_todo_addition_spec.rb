@@ -18,7 +18,6 @@ RSpec.describe Tooling::Danger::RubocopDiscourageTodoAddition, feature_category:
       ---
       RSpec/AvoidConditionalStatements:
         Exclude:
-          - 'ee/spec/features/admin/admin_settings_spec.rb'
           - 'ee/spec/features/analytics/code_analytics_spec.rb'
           - 'ee/spec/features/foo_spec.rb'
           - 'ee/spec/features/billings/billing_plans_spec.rb'
