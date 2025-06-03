@@ -15235,6 +15235,9 @@ msgstr ""
 msgid "Company name"
 msgstr ""
 
+msgid "Company name is required."
+msgstr ""
+
 msgid "Compare"
 msgstr ""
 
@@ -18547,6 +18550,9 @@ msgid "Counter exceeded max value"
 msgstr ""
 
 msgid "Country or region"
+msgstr ""
+
+msgid "Country or region is required."
 msgstr ""
 
 msgid "Counts"
@@ -26882,6 +26888,9 @@ msgstr ""
 msgid "First name"
 msgstr ""
 
+msgid "First name is required."
+msgstr ""
+
 msgid "First seen"
 msgstr ""
 
@@ -27403,9 +27412,6 @@ msgid "Geo|%d shard selected"
 msgid_plural "Geo|%d shards selected"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Geo|%{boldStart}Not applicable%{boldEnd}: Geo does not verify this component yet. See the %{linkStart}data types we plan to support%{linkEnd}."
-msgstr ""
 
 msgid "Geo|%{label} %{timeAgo}"
 msgstr ""
@@ -35931,6 +35937,9 @@ msgid "Last month"
 msgstr ""
 
 msgid "Last name"
+msgstr ""
+
+msgid "Last name is required."
 msgstr ""
 
 msgid "Last repository check (%{last_check_timestamp}) failed. See the 'repocheck.log' file for error messages."
@@ -59697,6 +59706,9 @@ msgid "Starts: %{startsAt}"
 msgstr ""
 
 msgid "State"
+msgstr ""
+
+msgid "State or province is required."
 msgstr ""
 
 msgid "State your message to activate"
