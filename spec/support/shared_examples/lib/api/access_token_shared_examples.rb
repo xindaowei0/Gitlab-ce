@@ -43,7 +43,8 @@ RSpec.shared_examples 'an access token GET API with access token params' do
     expect_paginated_array_response_contain_exactly(*all_token_ids)
     # Entities::PersonalAccessToken default response
     expect(json_response[0].keys).to include(
-      'id', 'name', 'description', 'revoked', 'created_at', 'scopes', 'user_id', 'last_used_at', 'active', 'expires_at'
+      'id', 'name', 'description', 'revoked', 'created_at', 'scopes', 'user_id', 'last_used_at', 'last_used_ips',
+      'active', 'expires_at'
     )
   end
 
