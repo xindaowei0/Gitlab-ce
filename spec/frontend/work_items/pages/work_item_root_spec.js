@@ -35,7 +35,7 @@ describe('Work items root component', () => {
       },
       propsData: {
         iid: '1',
-        rootPageFullPath: 'full-path',
+        urlFullPath: 'full-path',
       },
       mocks: {
         $toast: {

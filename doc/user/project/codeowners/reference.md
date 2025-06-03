@@ -86,7 +86,7 @@ internal/README.md @user4
 README.md @user3
 ```
 
-- The Code Owners for the `README.md` in the root directory are:
+- The Code Owners for the `README.md` in the _root_ directory are:
   - `@admin`, from the unnamed section.
   - `@user1` and `@user2`, from `[README Owners]`.
   - `@user3`, from `[README other owners]`.
@@ -147,6 +147,13 @@ Examples:
 ```
 
 ### Set default Code Owner for a section
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371711) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `codeowners_default_owners`. Disabled by default.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115888) in GitLab 15.11. Feature flag `codeowners_default_owners` removed.
+
+{{< /history >}}
 
 If multiple file paths inside a section share the same ownership, define default
 Code Owners for the section.

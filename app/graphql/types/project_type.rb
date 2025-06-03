@@ -4,7 +4,7 @@ module Types
   class ProjectType < BaseObject
     graphql_name 'Project'
 
-    include ::Namespaces::DeletableHelper
+    include ::NamespacesHelper
 
     connection_type_class Types::CountableConnectionType
 

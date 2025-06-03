@@ -56,8 +56,7 @@ if Gitlab.ee?
       Vulnerabilities::ArchivedRecord,
       Vulnerabilities::ArchiveExport,
       Ai::KnowledgeGraph::EnabledNamespace,
-      Ai::KnowledgeGraph::Replica,
-      Ai::KnowledgeGraph::Task
+      Ai::KnowledgeGraph::Replica
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

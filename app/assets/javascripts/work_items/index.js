@@ -61,7 +61,6 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
     newProjectPath,
     hasIssueDateFilterFeature,
     timeTrackingLimitToHours,
-    hasStatusFeature,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -135,7 +134,6 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
       newProjectPath,
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
-      hasStatusFeature: parseBoolean(hasStatusFeature),
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -151,7 +149,7 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
       return createElement(App, {
         props: {
           newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
-          rootPageFullPath: fullPath,
+          urlFullPath: fullPath,
           withTabs,
         },
       });
