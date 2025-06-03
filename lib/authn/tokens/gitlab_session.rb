@@ -11,14 +11,12 @@ module Authn
         "#{Gitlab::Application.config.session_options[:key]}="
       end
 
-      attr_reader :revocable, :source, :session_id
+      attr_reader :revocable, :source
 
       def initialize(plaintext, source)
-        @session_id = find_session_id(plaintext)
+        session = find_session(plaintext)
 
-        session = find_session
         @revocable = Warden::SessionSerializer.new('rack.session' => session).fetch(:user) if session
-
         @source = source
       end
 
@@ -26,21 +24,17 @@ module Authn
         ::API::Entities::User
       end
 
-      def revoke!(current_user)
+      def revoke!(_current_user)
         raise ::Authn::AgnosticTokenIdentifier::NotFoundError, 'Not Found' if revocable.blank?
 
-        Users::DestroySessionService.new(current_user: current_user, user: revocable,
-          private_session_id: session_id.private_id).execute
+        raise ::Authn::AgnosticTokenIdentifier::UnsupportedTokenError, 'Revocation not supported for this token type'
       end
 
       private
 
-      def find_session_id(plaintext)
+      def find_session(plaintext)
         public_session_id = extract_session(plaintext)
-        Rack::Session::SessionId.new(public_session_id)
-      end
-
-      def find_session
+        session_id = Rack::Session::SessionId.new(public_session_id)
         ActiveSession.sessions_from_ids([session_id.private_id]).first
       end
 

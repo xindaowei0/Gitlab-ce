@@ -5,13 +5,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Timeline events
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/344059) in GitLab 15.2 [with a flag](../../administration/feature_flags.md) named `incident_timeline`. Enabled by default.
@@ -81,13 +74,6 @@ You can create a timeline event using the `/timeline` [quick action](../../user/
 Prerequisites:
 
 - You must have at least the Developer role for the project.
-
-{{< alert type="warning" >}}
-
-Internal notes added to incident timelines in public and internal
-incidents are visible to anyone with access to the incident.
-
-{{< /alert >}}
 
 To create a timeline event from a comment on the incident:
 

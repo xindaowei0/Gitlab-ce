@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Location-aware Git remote URL with AWS Route53
@@ -118,7 +118,7 @@ You can customize the:
 
 ## Example Git request handling behavior
 
-After following the configuration steps documented previously, handling for Git requests is now location aware.
+After following the configuration steps above, handling for Git requests is now location aware.
 For requests:
 
 - Outside Europe, all requests are directed to the **primary** site.

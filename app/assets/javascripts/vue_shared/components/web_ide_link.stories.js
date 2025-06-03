@@ -21,13 +21,12 @@ export const WithButtonVariant = Template.bind({});
 const defaultArgs = {
   isFork: false,
   needsToFork: false,
-  isGitpodEnabledForUser: true,
+  gitpodEnabled: true,
   showEditButton: true,
   showWebIdeButton: true,
-  isGitpodEnabledForInstance: true,
+  showGitpodButton: true,
   showPipelineEditorButton: true,
   disableForkModal: true,
-  gitpodUrl: 'http://example.com',
 };
 
 Default.args = {

@@ -1,63 +1,31 @@
 import Vue, { nextTick } from 'vue';
-import { GlToggle, GlCollapsibleListbox, GlPopover } from '@gitlab/ui';
+import { GlDisclosureDropdownItem } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { makeMockUserCalloutDismisser } from 'helpers/mock_user_callout_dismisser';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import ConfigDropdown from '~/merge_request_dashboard/components/config_dropdown.vue';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
-import currentUserPreferencesQuery from '~/merge_request_dashboard/queries/current_user_preferences.query.graphql';
-import updatePreferencesMutation from '~/merge_request_dashboard/queries/update_preferences.mutation.graphql';
 
 Vue.use(VueApollo);
 
 describe('Merge request dashboard config dropdown component', () => {
   let wrapper;
   let setIsShowingLabelsMutationMock;
-  let updatePreferencesMutationMock;
-  let userCalloutDismissSpy;
 
-  const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findPopover = () => wrapper.findComponent(GlPopover);
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  function createComponent({
-    isShowingLabels = false,
-    listTypeToggleEnabled = false,
-    shouldShowCallout = true,
-  } = {}) {
+  function createComponent(isShowingLabels = false) {
     setIsShowingLabelsMutationMock = jest.fn();
-    updatePreferencesMutationMock = jest.fn().mockResolvedValue({
-      data: {
-        userPreferencesUpdate: { userPreferences: { mergeRequestDashboardListType: 'ROLE_BASED' } },
-      },
-    });
     const resolvers = {
       Mutation: {
         setIsShowingLabels: setIsShowingLabelsMutationMock,
       },
     };
 
-    const apolloProvider = createMockApollo(
-      [
-        [updatePreferencesMutation, updatePreferencesMutationMock],
-        [
-          currentUserPreferencesQuery,
-          jest.fn().mockResolvedValue({
-            data: {
-              currentUser: {
-                id: 1,
-                userPreferences: { listType: 'role_based' },
-              },
-            },
-          }),
-        ],
-      ],
-      resolvers,
-    );
+    const apolloProvider = createMockApollo([], resolvers);
 
     apolloProvider.clients.defaultClient.cache.writeQuery({
       query: isShowingLabelsQuery,
@@ -66,35 +34,10 @@ describe('Merge request dashboard config dropdown component', () => {
       },
     });
 
-    userCalloutDismissSpy = jest.fn();
-
     wrapper = shallowMountExtended(ConfigDropdown, {
       apolloProvider,
-      provide: { listTypeToggleEnabled },
-      stubs: {
-        UserCalloutDismisser: makeMockUserCalloutDismisser({
-          dismiss: userCalloutDismissSpy,
-          shouldShowCallout,
-        }),
-      },
     });
   }
-
-  it('sends tracking event when dropdown is shown', async () => {
-    createComponent();
-
-    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-    findDropdown().vm.$emit('shown');
-
-    await waitForPromises();
-
-    expect(trackEventSpy).toHaveBeenCalledWith(
-      'open_display_preferences_dropdown_on_merge_request_homepage',
-      {},
-      undefined,
-    );
-  });
 
   it('mutates apollo cache on LocalStorageSync input event', async () => {
     createComponent();
@@ -122,9 +65,9 @@ describe('Merge request dashboard config dropdown component', () => {
     async ({ isShowingLabels, property }) => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
-      createComponent({ isShowingLabels });
+      createComponent(isShowingLabels);
 
-      wrapper.findComponent(GlToggle).vm.$emit('change');
+      wrapper.findComponent(GlDisclosureDropdownItem).vm.$emit('action');
 
       await waitForPromises();
 
@@ -146,9 +89,9 @@ describe('Merge request dashboard config dropdown component', () => {
   `(
     'mutates apollo cache on GlDisclosureDropdownItem action event with isShowingLabels value as $mutationValue',
     async ({ isShowingLabels, mutationValue }) => {
-      createComponent({ isShowingLabels });
+      createComponent(isShowingLabels);
 
-      wrapper.findComponent(GlToggle).vm.$emit('change');
+      wrapper.findComponent(GlDisclosureDropdownItem).vm.$emit('action');
 
       await nextTick();
 
@@ -162,70 +105,4 @@ describe('Merge request dashboard config dropdown component', () => {
       );
     },
   );
-
-  it.each`
-    mergeRequestDashboardListType
-    ${'role_based'}
-    ${'list_baed'}
-  `(
-    'sends mutation query when select event is triggered on dropdown',
-    async ({ mergeRequestDashboardListType }) => {
-      createComponent();
-
-      findDropdown().vm.$emit('select', mergeRequestDashboardListType);
-
-      await waitForPromises();
-
-      expect(updatePreferencesMutationMock).toHaveBeenCalledWith({
-        mergeRequestDashboardListType: mergeRequestDashboardListType.toUpperCase(),
-      });
-    },
-  );
-
-  it.each`
-    mergeRequestDashboardListType
-    ${'role_based'}
-    ${'list_baed'}
-  `(
-    'sends tracking event when select event is triggered on dropdown',
-    async ({ mergeRequestDashboardListType }) => {
-      createComponent();
-
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      findDropdown().vm.$emit('select', mergeRequestDashboardListType);
-
-      await waitForPromises();
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'toggle_list_type_on_merge_request_homepage',
-        {
-          property: mergeRequestDashboardListType,
-        },
-        undefined,
-      );
-    },
-  );
-
-  describe('when listTypeToggleEnabled is true', () => {
-    it('displays explanation popover when shouldShowCallout is true', () => {
-      createComponent({ listTypeToggleEnabled: true, shouldShowCallout: true });
-
-      expect(findPopover().exists()).toBe(true);
-    });
-
-    it('does not display explanation popover when shouldShowCallout is false', () => {
-      createComponent({ listTypeToggleEnabled: true, shouldShowCallout: false });
-
-      expect(findPopover().exists()).toBe(false);
-    });
-
-    it('calls dismiss method createComponent({ listTypeToggleEnabled: true, shouldShowCallout: true });when hiding popover', () => {
-      createComponent({ listTypeToggleEnabled: true, shouldShowCallout: true });
-
-      findPopover().vm.$emit('hidden');
-
-      expect(userCalloutDismissSpy).toHaveBeenCalled();
-    });
-  });
 });

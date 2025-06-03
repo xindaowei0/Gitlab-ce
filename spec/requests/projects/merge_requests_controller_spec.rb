@@ -35,7 +35,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
         get project_merge_request_path(project, merge_request)
 
         expect(flash[:alert]).to include('This merge request has reached the maximum limit')
-        expect(flash[:alert]).not_to include("This merge request has too many diff commits, and can't be updated")
       end
 
       context 'when "merge_requests_diffs_limit" feature flag is disabled' do
@@ -47,46 +46,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
           get project_merge_request_path(project, merge_request)
 
           expect(flash[:alert]).to be_blank
-        end
-      end
-    end
-
-    context 'when diff commits limit is reached' do
-      before do
-        stub_const('MergeRequest::DIFF_COMMITS_LIMIT', 1)
-        # merge_request_diff model has a after_save callback that nullifies commits counts
-        # using #update_column to override this behavior
-        merge_request.merge_request_diff.update_column(:commits_count, 2)
-      end
-
-      it 'displays a warning' do
-        get project_merge_request_path(project, merge_request)
-
-        expect(flash[:alert]).to include("This merge request has too many diff commits, and can't be updated")
-      end
-
-      context 'when "merge_requests_diff_commits_limit" feature flag is disabled' do
-        before do
-          stub_feature_flags(merge_requests_diff_commits_limit: false)
-        end
-
-        it 'does not display a warning' do
-          get project_merge_request_path(project, merge_request)
-
-          expect(flash[:alert]).to be_blank
-        end
-      end
-
-      context 'when diff version limit is also reached' do
-        before do
-          stub_const('MergeRequest::DIFF_VERSION_LIMIT', 1)
-        end
-
-        it 'displays only one warning' do
-          get project_merge_request_path(project, merge_request)
-
-          expect(flash[:alert]).to include('This merge request has reached the maximum limit')
-          expect(flash[:alert]).not_to include("This merge request has too many diff commits, and can't be updated")
         end
       end
     end
@@ -345,100 +304,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
         send_request
 
         expect(json_response['diff_files']).to be_empty
-      end
-    end
-  end
-
-  describe 'GET #diffs_stats' do
-    before do
-      project.add_developer(user)
-      login_as(user)
-    end
-
-    let(:additional_params) { {} }
-    let(:send_request) { get diffs_stats_project_merge_request_path(project, merge_request, params: additional_params) }
-
-    include_examples 'diffs stats' do
-      let(:expected_stats) do
-        {
-          added_lines: 118,
-          removed_lines: 9,
-          diffs_count: 20
-        }
-      end
-    end
-
-    context 'when diffs overflow' do
-      include_examples 'overflow' do
-        let(:expected_stats) do
-          {
-            visible_count: 20,
-            email_path: "/#{project.full_path}/-/merge_requests/1.patch",
-            diff_path: "/#{project.full_path}/-/merge_requests/1.diff"
-          }
-        end
-      end
-    end
-
-    context 'when merge_request_diff does not exist' do
-      let(:merge_request) { create(:merge_request, :skip_diff_creation, author: user) }
-      let(:project) { merge_request.project }
-
-      it 'returns an empty array' do
-        send_request
-
-        expect(json_response['diffs_stats']).to eq({ "added_lines" => 0, "removed_lines" => 0, "diffs_count" => 0 })
-      end
-    end
-  end
-
-  describe 'GET #diff_file' do
-    before do
-      project.add_developer(user)
-      login_as(user)
-    end
-
-    let_it_be(:merge_request) { create(:merge_request, author: user) }
-    let(:diff_file_path) { diff_file_project_merge_request_path(project, merge_request) }
-    let(:diff_file) { merge_request.merge_request_diff.diffs.diff_files.first }
-    let(:old_path) { diff_file.old_path }
-    let(:new_path) { diff_file.new_path }
-    let(:ignore_whitespace_changes) { false }
-    let(:view) { 'inline' }
-
-    let(:params) do
-      {
-        old_path: old_path,
-        new_path: new_path,
-        ignore_whitespace_changes: ignore_whitespace_changes,
-        view: view
-      }.compact
-    end
-
-    let(:send_request) { get diff_file_path, params: params }
-
-    include_examples 'diff file endpoint'
-
-    context 'with whitespace-only diffs' do
-      let(:ignore_whitespace_changes) { true }
-      let(:diffs_collection) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
-
-      before do
-        allow(diff_file).to receive(:whitespace_only?).and_return(true)
-      end
-
-      it 'makes a call to diffs_resource with ignore_whitespace_change: false' do
-        expect_next_instance_of(described_class) do |instance|
-          allow(instance).to receive(:diffs_resource).and_return(diffs_collection)
-
-          expect(instance).to receive(:diffs_resource).with(
-            hash_including(ignore_whitespace_change: false)
-          ).and_return(diffs_collection)
-        end
-
-        send_request
-
-        expect(response).to have_gitlab_http_status(:success)
       end
     end
   end

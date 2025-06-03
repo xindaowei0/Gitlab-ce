@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Convert a Linux package CE instance to EE
 ---
@@ -145,8 +145,3 @@ To convert a Linux package CE instance to EE:
 
 That's it! You can now use GitLab Enterprise Edition! To upgrade to a newer
 version, follow [Upgrading Linux package instances](_index.md).
-
-## Revert back to CE
-
-For information on reverting an EE instance to CE, see
-[how to revert from EE to CE](../../downgrade_ee_to_ce/_index.md).

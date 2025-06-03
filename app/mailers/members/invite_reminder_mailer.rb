@@ -21,10 +21,7 @@ module Members
 
       subject_line = format(email_instance.subject, inviter: member.created_by.name)
 
-      mail_with_locale(
-        to: member.invite_email,
-        subject: EmailsHelper.subject_with_prefix_and_suffix([subject_line])
-      )
+      mail_with_locale(to: member.invite_email, subject: EmailsHelper.subject_with_suffix([subject_line]))
     end
 
     private
@@ -112,7 +109,7 @@ module Members
       end
 
       def salutation
-        s_('InviteReminderEmail|In case you missed it…')
+        s_('InviteReminderEmail|In case you missed it...')
       end
 
       alias_method :salutation_html, :salutation

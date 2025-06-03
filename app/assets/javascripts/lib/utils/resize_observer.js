@@ -1,4 +1,13 @@
+import ScrollParent from 'scrollparent';
 import { contentTop } from './common_utils';
+
+export function createResizeObserver() {
+  return new ResizeObserver((entries) => {
+    entries.forEach((entry) => {
+      entry.target.dispatchEvent(new CustomEvent(`ResizeUpdate`, { detail: { entry } }));
+    });
+  });
+}
 
 /**
  * Watches for change in size of a container element (e.g. for lazy-loaded images)
@@ -8,6 +17,7 @@ import { contentTop } from './common_utils';
  * @param {Object} options
  * @param {string} options.targetId - id of element to scroll to
  * @param {string} options.container - Selector of element containing target
+ * @param {Element} options.component - Element containing target
  *
  * @return {Function} - Cleanup function to stop watching
  */
@@ -17,55 +27,67 @@ export function scrollToTargetOnResize({
 } = {}) {
   if (!targetId) return null;
 
-  let targetElement = null;
+  let scrollContainer;
+  let scrollContainerIsDocument;
+
   let targetTop = 0;
   let currentScrollPosition = 0;
   let userScrollOffset = 0;
 
   // start listening to scroll after the first keepTargetAtTop call
   let scrollListenerEnabled = false;
+  // can't tell difference between user and el.scrollTo, so use a flag
+  let skipProgrammaticScrollEvent = false;
+
   let intersectionObserver = null;
+  let targetElement = null;
+  let contentTopValue = contentTop();
 
   const containerEl = document.querySelector(container);
-
-  let { scrollHeight } = document.scrollingElement;
-
-  const ro = new ResizeObserver((entries) => {
-    entries.forEach(() => {
-      scrollHeight = document.scrollingElement.scrollHeight;
-      // eslint-disable-next-line no-use-before-define
-      keepTargetAtTop();
-    });
-  });
+  const ro = createResizeObserver();
 
   function handleScroll() {
-    const diff = document.scrollingElement.scrollHeight - scrollHeight;
-    if (Math.abs(diff) > 100) {
+    if (skipProgrammaticScrollEvent) {
+      contentTopValue = contentTop();
+      skipProgrammaticScrollEvent = false;
       return;
     }
-
-    targetTop = targetElement.getBoundingClientRect().top;
-    userScrollOffset = targetTop - contentTop();
+    currentScrollPosition = scrollContainerIsDocument ? window.scrollY : scrollContainer.scrollTop;
+    userScrollOffset = currentScrollPosition - targetTop - contentTopValue;
   }
 
   function addScrollListener() {
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    if (scrollContainerIsDocument) {
+      // For document scrolling, we need to listen to window
+      window.addEventListener('scroll', handleScroll, { passive: true });
+    } else {
+      scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
+    }
   }
 
   function removeScrollListener() {
-    window.removeEventListener('scroll', handleScroll);
+    if (scrollContainerIsDocument) {
+      window.removeEventListener('scroll', handleScroll);
+    } else {
+      scrollContainer?.removeEventListener('scroll', handleScroll);
+    }
   }
 
   function setupIntersectionObserver() {
-    intersectionObserver = new IntersectionObserver((entries) => {
-      const [entry] = entries;
+    intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
 
-      // if element gets scrolled off screen then remove listeners
-      if (!entry.isIntersecting) {
-        // eslint-disable-next-line no-use-before-define
-        cleanup();
-      }
-    });
+        // if element gets scrolled off screen then remove listeners
+        if (!entry.isIntersecting) {
+          // eslint-disable-next-line no-use-before-define
+          cleanup();
+        }
+      },
+      {
+        root: scrollContainerIsDocument ? null : scrollContainer,
+      },
+    );
 
     intersectionObserver.observe(targetElement);
   }
@@ -73,19 +95,32 @@ export function scrollToTargetOnResize({
   function keepTargetAtTop() {
     if (document.activeElement !== document.body) return;
 
-    targetElement = document.getElementById(targetId);
+    const anchorEl = document.getElementById(targetId);
+    if (!anchorEl) {
+      return;
+    }
 
-    if (!targetElement) return;
+    scrollContainer = ScrollParent(document.getElementById(targetId)) || document.documentElement;
+    scrollContainerIsDocument = scrollContainer === document.documentElement;
 
-    const anchorTop = targetElement.getBoundingClientRect().top;
-    currentScrollPosition = document.scrollingElement.scrollTop;
+    if (!scrollContainer) {
+      return;
+    }
+
+    skipProgrammaticScrollEvent = true;
+
+    const anchorTop = anchorEl.getBoundingClientRect().top;
+    currentScrollPosition = scrollContainerIsDocument ? window.scrollY : scrollContainer.scrollTop;
 
     // Add scrollPosition as getBoundingClientRect is relative to viewport
     // Add the accumulated scroll offset to maintain relative position
     // subtract contentTop so it goes below sticky headers, rather than top of viewport
-    targetTop = anchorTop + currentScrollPosition - userScrollOffset - contentTop();
+    targetTop = anchorTop - contentTopValue + currentScrollPosition + userScrollOffset;
 
-    document.scrollingElement.scrollTo({ top: targetTop, behavior: 'instant' });
+    scrollContainer.scrollTo({
+      top: targetTop,
+      behavior: 'instant',
+    });
 
     if (!scrollListenerEnabled) {
       addScrollListener();
@@ -93,22 +128,23 @@ export function scrollToTargetOnResize({
     }
 
     if (!intersectionObserver) {
+      targetElement = anchorEl;
       setupIntersectionObserver();
     }
   }
 
   function cleanup() {
-    setTimeout(() => {
-      ro.unobserve(containerEl);
-      removeScrollListener();
+    ro.unobserve(containerEl);
+    containerEl.removeEventListener('ResizeUpdate', keepTargetAtTop);
+    removeScrollListener();
 
-      if (intersectionObserver) {
-        intersectionObserver.unobserve(targetElement);
-        intersectionObserver.disconnect();
-      }
-    }, 1000);
+    if (intersectionObserver) {
+      intersectionObserver.unobserve(targetElement);
+      intersectionObserver.disconnect();
+    }
   }
 
+  containerEl.addEventListener('ResizeUpdate', keepTargetAtTop);
   ro.observe(containerEl);
 
   return cleanup;

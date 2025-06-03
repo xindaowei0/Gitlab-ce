@@ -45,7 +45,7 @@ To resolve this error:
 To roll back and follow the required upgrade path:
 
 1. [Roll back and restore the previously installed version](../administration/backup_restore/_index.md).
-1. Update to either 14.0.5 or 14.1 before updating to 14.2+.
+1. Update to either 14.0.5 or 14.1 **before** updating to 14.2+.
 1. [Check the status](background_migrations.md#check-the-status-of-batched-background-migrations) of the batched
    background migrations and make sure they are all marked as finished before attempting to upgrade again. If any remain
    marked as active, [manually finish them](background_migrations.md#finish-a-failed-migration-manually).
@@ -200,7 +200,7 @@ In GitLab 15.0, an advanced search migration named `DeleteOrphanedCommit` can be
 in a pending state across upgrades. This issue
 [is corrected in GitLab 15.1](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89539).
 
-If you are a GitLab Self-Managed customer who uses GitLab 15.0 with advanced search, you will experience performance degradation.
+If you are a self-managed customer who uses GitLab 15.0 with advanced search, you will experience performance degradation.
 To clean up the migration, upgrade to 15.1 or later.
 
 For other advanced search migrations stuck in pending problems, [retry the halted migrations](../integration/advanced_search/elasticsearch.md#retry-a-halted-migration).

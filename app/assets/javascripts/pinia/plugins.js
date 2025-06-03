@@ -35,12 +35,9 @@ export const syncWithVuex = (context) => {
   if (!config) {
     return;
   }
-  const {
-    store: vuexStore,
-    name: vuexName,
-    namespaced,
-  } = /** @type {{ store: VuexStore, [name]: string, [namespaced]: boolean }} */ config;
-  const getVuexState = vuexName ? () => vuexStore.state[vuexName] : () => vuexStore.state;
+  const { store: vuexStore, namespace } =
+    /** @type {{ store: VuexStore, namespace: string }} */ config;
+  const getVuexState = namespace ? () => vuexStore.state[namespace] : () => vuexStore.state;
   if (!isEqual(context.store.$state, getVuexState())) {
     Object.entries(getVuexState()).forEach(([key, value]) => {
       // we can't use store.$patch here because it will merge state, but we need to overwrite it
@@ -55,25 +52,25 @@ export const syncWithVuex = (context) => {
     (mutation) => {
       if (committing) return;
       const { payload, type } = mutation;
-      const [prefixOrName, mutationName] = type.split('/');
+      const [prefixOrName, name] = type.split('/');
       committing = true;
-      if (!mutationName && prefixOrName in context.store) {
+      if (!name && prefixOrName in context.store) {
         context.store[prefixOrName](cloneDeep(payload));
-      } else if (prefixOrName === vuexName && mutationName in context.store) {
-        context.store[mutationName](cloneDeep(payload));
+      } else if (prefixOrName === namespace && name in context.store) {
+        context.store[name](cloneDeep(payload));
       }
       committing = false;
     },
     { prepend: true },
   );
 
-  context.store.$onAction(({ name: mutationName, args }) => {
+  context.store.$onAction(({ name, args }) => {
     if (committing) return;
-    const fullMutationName = namespaced ? `${vuexName}/${mutationName}` : mutationName;
+    const mutationName = namespace ? `${namespace}/${name}` : name;
     // eslint-disable-next-line no-underscore-dangle
-    if (!(fullMutationName in vuexStore._mutations)) return;
+    if (!(mutationName in vuexStore._mutations)) return;
     committing = true;
-    vuexStore.commit(fullMutationName, ...cloneDeep(args));
+    vuexStore.commit(mutationName, ...cloneDeep(args));
     committing = false;
   });
 };

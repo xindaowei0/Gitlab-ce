@@ -40,8 +40,8 @@ configure Git to begin using the key.
 
 Prerequisites:
 
-- Git 2.34.0 or later.
-- OpenSSH 8.1 or later.
+- Git 2.34.0 or newer.
+- OpenSSH 8.1 or newer.
 
   {{< alert type="note" >}}
 
@@ -49,11 +49,10 @@ Prerequisites:
 
   {{< /alert >}}
 
-- An SSH key with the **Usage type** `Authentication & Signing` or `Signing`.
-  The following SSH key types are supported:
-  - ED25519
-  - RSA
-  - ECDSA
+- A SSH key with the usage type of either **Authentication & Signing** or **Signing**.
+  The SSH key must be one of these types:
+  - [ED25519](../../../ssh.md#ed25519-ssh-keys) (recommended)
+  - [RSA](../../../ssh.md#rsa-ssh-keys)
 
 To configure Git to use your key:
 
@@ -102,7 +101,7 @@ To sign a commit:
 ## Verify commits
 
 You can verify all types of signed commits
-[in the GitLab UI](_index.md#verify-commits). Commits signed
+[in the GitLab UI](../signed_commits/_index.md#verify-commits). Commits signed
 with an SSH key can also be verified locally.
 
 ### Verify commits locally
@@ -169,6 +168,6 @@ Removing your SSH key can impact any commits signed with the key:
 
 ## Related topics
 
-- [Sign commits and tags with X.509 certificates](x509.md)
+- [Sign commits and tags with X.509 certificates](../signed_commits/x509.md)
 - [Sign commits with GPG](gpg.md)
 - [Commits API](../../../../api/commits.md)

@@ -37,12 +37,15 @@ describe('Batch comments draft note component', () => {
     },
   };
 
-  const createComponent = (propsData = { draft }) => {
+  const createComponent = (propsData = { draft }, glFeatures = {}) => {
     wrapper = shallowMount(DraftNote, {
       store,
       propsData,
       stubs: {
         NoteableNote: NoteableNoteStub,
+      },
+      provide: {
+        glFeatures,
       },
     });
 

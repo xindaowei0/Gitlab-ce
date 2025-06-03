@@ -136,9 +136,9 @@ export default {
     :items="items"
     :toggle-text="toggleText"
     :header-text="s__('WorkItem|Select template')"
+    size="small"
     :selected="selectedTemplateValue"
     :loading="loading"
-    data-testid="template-dropdown"
     searchable
     block
     class="gl-w-30"
@@ -146,7 +146,7 @@ export default {
     @search="handleSearch"
   >
     <template #list-item="{ item }">
-      <span class="gl-break-words" data-testid="template-item">
+      <span class="gl-break-words">
         {{ item.text }}
       </span>
     </template>

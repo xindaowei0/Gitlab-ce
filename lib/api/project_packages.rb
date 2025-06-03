@@ -106,7 +106,7 @@ module API
           values: 1..20
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_pipelines,
+      route_setting :authorization, job_token_policies: :read_packages,
         allow_public_access_for_enabled_project_features: :package_registry
       get ':id/packages/:package_id/pipelines' do
         not_found!('Package not found') unless package.detailed_info?
@@ -141,7 +141,7 @@ module API
 
         if Feature.enabled?(:packages_protected_packages_delete, user_project)
           service_response =
-            Packages::Protection::CheckRuleExistenceService.for_delete(
+            Packages::Protection::CheckDeleteRuleExistenceService.new(
               project: user_project,
               current_user: current_user,
               params: { package_name: package.name, package_type: package.package_type }

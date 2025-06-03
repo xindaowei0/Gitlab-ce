@@ -79,8 +79,10 @@ RSpec.describe 'Commit > User view commits', feature_category: :source_code_mana
 
         wait_for_requests # ensures page is fully loaded
 
+        # remove 'valid-lang' when 'lang' attribute is removed from the highlighted code
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/466594
         # remove 'color-contrast' when code highlight themes conform to a contrast of 4.5:1
-        expect(page).to be_axe_clean.within('#content-body').skipping :'color-contrast'
+        expect(page).to be_axe_clean.within('#content-body').skipping :'valid-lang', :'color-contrast'
       end
     end
   end

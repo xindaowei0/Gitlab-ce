@@ -7,15 +7,12 @@ module CachedIntrospectionQuery
         __schema {
           queryType {
             name
-            kind
           }
           mutationType {
             name
-            kind
           }
           subscriptionType {
             name
-            kind
           }
           types {
             ...FullType
@@ -24,12 +21,13 @@ module CachedIntrospectionQuery
             name
             description
             locations
-            args(includeDeprecated: true) {
+            args {
               ...InputValue
             }
           }
         }
       }
+
       fragment FullType on __Type {
         kind
         name
@@ -37,7 +35,7 @@ module CachedIntrospectionQuery
         fields(includeDeprecated: true) {
           name
           description
-          args(includeDeprecated: true) {
+          args {
             ...InputValue
           }
           type {
@@ -46,7 +44,7 @@ module CachedIntrospectionQuery
           isDeprecated
           deprecationReason
         }
-        inputFields(includeDeprecated: true) {
+        inputFields {
           ...InputValue
         }
         interfaces {
@@ -62,6 +60,7 @@ module CachedIntrospectionQuery
           ...TypeRef
         }
       }
+
       fragment InputValue on __InputValue {
         name
         description
@@ -69,9 +68,8 @@ module CachedIntrospectionQuery
           ...TypeRef
         }
         defaultValue
-        isDeprecated
-        deprecationReason
       }
+
       fragment TypeRef on __Type {
         kind
         name
@@ -96,14 +94,6 @@ module CachedIntrospectionQuery
                     ofType {
                       kind
                       name
-                      ofType {
-                        kind
-                        name
-                        ofType {
-                          kind
-                          name
-                        }
-                      }
                     }
                   }
                 }
@@ -112,7 +102,6 @@ module CachedIntrospectionQuery
           }
         }
       }
-
     QUERY
   end
 end

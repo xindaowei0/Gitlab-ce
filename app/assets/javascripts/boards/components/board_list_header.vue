@@ -194,7 +194,7 @@ export default {
       );
     },
     totalIssueWeight() {
-      return parseInt(this.boardList?.totalIssueWeight, 10);
+      return this.boardList?.totalIssueWeight;
     },
     canShowTotalWeight() {
       return this.weightFeatureAvailable && !this.isLoading;
@@ -447,7 +447,7 @@ export default {
       <!-- EE end -->
 
       <div
-        class="issue-count-badge no-drag gl-inline-flex gl-pr-2"
+        class="issue-count-badge no-drag gl-inline-flex gl-pr-2 gl-text-sm gl-text-subtle"
         data-testid="issue-count-badge"
         :class="{
           '!gl-hidden': list.collapsed && isSwimlanesHeader,
@@ -455,42 +455,22 @@ export default {
         }"
       >
         <span class="gl-inline-flex" :class="{ 'gl-rotate-90': list.collapsed }">
-          <gl-button
-            ref="itemCount"
-            v-gl-tooltip
-            :title="itemsTooltipLabel"
-            class="!gl-bg-transparent !gl-p-0"
-            data-testid="item-count"
-            category="tertiary"
-            size="small"
-            button-text-classes="gl-flex gl-text-subtle gl-text-sm gl-font-bold"
-          >
+          <gl-tooltip :target="() => $refs.itemCount" :title="itemsTooltipLabel" />
+          <span ref="itemCount" class="gl-inline-flex gl-items-center" data-testid="item-count">
             <gl-icon class="gl-mr-2" :name="countIcon" :size="14" />
             <item-count
               v-if="!isLoading"
-              :current-count="itemsCount"
-              :max-count="list.maxIssueCount"
+              :items-size="itemsCount"
+              :max-issue-count="list.maxIssueCount"
             />
-          </gl-button>
+          </span>
           <!-- EE start -->
           <template v-if="canShowTotalWeight">
-            <gl-button
-              ref="weightTooltip"
-              v-gl-tooltip
-              :title="weightCountToolTip"
-              class="gl-ml-3 !gl-bg-transparent !gl-p-0"
-              data-testid="weight"
-              category="tertiary"
-              size="small"
-              button-text-classes="gl-flex gl-text-subtle gl-text-sm gl-font-bold"
-            >
+            <gl-tooltip :target="() => $refs.weightTooltip" :title="weightCountToolTip" />
+            <span ref="weightTooltip" class="gl-ml-3 gl-inline-flex" data-testid="weight">
               <gl-icon class="gl-mr-2" name="weight" :size="14" />
-              <item-count
-                v-if="!isLoading"
-                :current-count="totalIssueWeight"
-                :max-count="list.maxIssueWeight"
-              />
-            </gl-button>
+              {{ totalIssueWeight }}
+            </span>
           </template>
           <!-- EE end -->
         </span>

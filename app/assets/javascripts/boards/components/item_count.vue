@@ -1,29 +1,24 @@
 <script>
-import { GlSprintf } from '@gitlab/ui';
-
 export default {
   name: 'IssueCount',
-  components: {
-    GlSprintf,
-  },
   props: {
-    maxCount: {
+    maxIssueCount: {
       type: Number,
       required: false,
       default: 0,
     },
-    currentCount: {
+    itemsSize: {
       type: Number,
-      required: true,
+      required: false,
       default: 0,
     },
   },
   computed: {
     isMaxLimitSet() {
-      return this.maxCount !== 0;
+      return this.maxIssueCount !== 0;
     },
-    exceedsMax() {
-      return this.isMaxLimitSet && this.currentCount > this.maxCount;
+    issuesExceedMax() {
+      return this.isMaxLimitSet && this.itemsSize > this.maxIssueCount;
     },
   },
 };
@@ -31,13 +26,13 @@ export default {
 
 <template>
   <div class="item-count text-nowrap">
-    <span :class="{ 'gl-text-red-700': exceedsMax }" data-testid="board-items-count">
-      {{ currentCount }}
+    <span :class="{ 'gl-text-red-700': issuesExceedMax }" data-testid="board-items-count">
+      {{ itemsSize }}
     </span>
     <span v-if="isMaxLimitSet" class="max-issue-size">
-      <gl-sprintf :message="__('/ %{maxCount}')">
-        <template #maxCount>{{ maxCount }}</template>
-      </gl-sprintf>
+      <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
+      {{ `/ ${maxIssueCount}` }}
+      <!-- eslint-enable @gitlab/vue-require-i18n-strings -->
     </span>
   </div>
 </template>

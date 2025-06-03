@@ -14,7 +14,7 @@ module Gitlab
         started_time = get_time
         base_payload = parse_job(job)
 
-        ActiveRecord::RuntimeRegistry.reset
+        ActiveRecord::LogSubscriber.reset_runtime
 
         @logger.info log_job_start(job, base_payload)
 
@@ -59,12 +59,10 @@ module Gitlab
         payload['concurrency_limit_buffering_duration_s'] = buffering_duration_s if buffering_duration_s
 
         queue_duration_s = ::Gitlab::InstrumentationHelper.queue_duration_for_job(payload)
-        scheduling_duration_s = ::Gitlab::InstrumentationHelper.queue_duration_for_job(job,
-          with_buffering_duration: false)
 
         if queue_duration_s
           payload['queue_duration_s'] = queue_duration_s
-          payload['scheduling_latency_s'] = scheduling_duration_s
+          payload['scheduling_latency_s'] = queue_duration_s + buffering_duration_s.to_f
         end
 
         enqueue_latency_s = ::Gitlab::InstrumentationHelper.enqueue_latency_for_scheduled_job(payload)
@@ -104,7 +102,7 @@ module Gitlab
 
         Gitlab::ExceptionLogFormatter.format!(job_exception, payload) if job_exception
 
-        db_duration = ActiveRecord::RuntimeRegistry.sql_runtime
+        db_duration = ActiveRecord::LogSubscriber.runtime
         payload['db_duration_s'] = Gitlab::Utils.ms_to_round_sec(db_duration)
 
         job_urgency = payload['class'].safe_constantize&.get_urgency.to_s

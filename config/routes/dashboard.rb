@@ -13,18 +13,17 @@ resource :dashboard, controller: 'dashboard', only: [] do
     resources :milestones, only: [:index]
     resources :labels, only: [:index]
 
-    resources :groups, only: [:index] do
-      collection do
-        get :member, :inactive, to: 'groups#index'
-      end
-    end
+    resources :groups, only: [:index]
     resources :snippets, only: [:index]
 
     resources :todos, only: [:index, :destroy]
 
     resources :projects, only: [:index] do
       collection do
-        get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
+        ## TODO: Migrate `starred` route to 'projects#index'
+        ## Tracked in https://gitlab.com/gitlab-org/gitlab/-/issues/523698
+        get :starred
+        get :contributed, :personal, :member, :inactive, to: 'projects#index'
       end
     end
   end

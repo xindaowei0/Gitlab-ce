@@ -42,6 +42,22 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       end
     end
 
+    shared_examples 'logs missing authentication abilities' do
+      specify do
+        expect(::Gitlab::AuthLogger).to receive(:warn).with(expected_log)
+
+        subject
+      end
+    end
+
+    shared_examples 'does not log missing authentication abilities' do
+      specify do
+        expect(::Gitlab::AuthLogger).not_to receive(:warn).with(expected_log)
+
+        subject
+      end
+    end
+
     context 'dependency proxy is not enabled' do
       before do
         stub_config(dependency_proxy: { enabled: false })
@@ -56,33 +72,7 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       it_behaves_like 'returning', status: 403, message: 'access forbidden'
     end
 
-    context 'with a project deploy token' do
-      let_it_be(:project_deploy_token) { create(:deploy_token, :project, :dependency_proxy_scopes) }
-
-      let(:params) { { deploy_token: project_deploy_token } }
-      let(:user) { nil }
-
-      it_behaves_like 'returning', status: 403, message: 'access forbidden'
-
-      context 'with packages_dependency_proxy_containers_scope_check disabled' do
-        before do
-          stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-        end
-
-        it_behaves_like 'returning', status: 403, message: 'access forbidden'
-
-        [described_class::REQUIRED_USER_ABILITIES,
-          described_class::REQUIRED_CI_ABILITIES].each do |abilities|
-          context "with #{abilities}" do
-            let(:authentication_abilities) { abilities }
-
-            it_behaves_like 'returning', status: 403, message: 'access forbidden'
-          end
-        end
-      end
-    end
-
-    context 'with a group deploy token' do
+    context 'with a deploy token' do
       let_it_be(:deploy_token_with_dependency_proxy_scopes) { create(:deploy_token, :group, :dependency_proxy_scopes) }
       let_it_be(:deploy_token_with_missing_scopes) { create(:deploy_token, :group, read_registry: false) }
 
@@ -92,23 +82,6 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
         let(:params) { { deploy_token: deploy_token_with_dependency_proxy_scopes } }
 
         it_behaves_like 'returning a token with an encoded field', 'deploy_token'
-
-        context 'with packages_dependency_proxy_containers_scope_check disabled' do
-          before do
-            stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-          end
-
-          it_behaves_like 'returning', status: 403, message: 'access forbidden'
-
-          [described_class::REQUIRED_USER_ABILITIES,
-            described_class::REQUIRED_CI_ABILITIES].each do |abilities|
-              context "with #{abilities}" do
-                let(:authentication_abilities) { abilities }
-
-                it_behaves_like 'returning a token with an encoded field', 'deploy_token'
-              end
-            end
-        end
       end
 
       context 'with insufficient scopes' do
@@ -145,6 +118,8 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       it_behaves_like 'returning a token with an encoded field', 'personal_access_token'
 
       context 'with insufficient authentication abilities' do
+        it_behaves_like 'logs missing authentication abilities'
+
         # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
         # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
         context 'with packages_dependency_proxy_containers_scope_check disabled' do
@@ -153,6 +128,14 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
           end
 
           it_behaves_like 'returning', status: 403, message: 'access forbidden'
+
+          context 'with enforce_abilities_check_for_dependency_proxy disabled' do
+            before do
+              stub_feature_flags(enforce_abilities_check_for_dependency_proxy: false)
+            end
+
+            it_behaves_like 'returning a token with an encoded field', 'personal_access_token'
+          end
         end
       end
 
@@ -162,7 +145,15 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
           context "with #{abilities}" do
             let(:authentication_abilities) { abilities }
 
-            it_behaves_like 'returning a token with an encoded field', 'personal_access_token'
+            it_behaves_like 'does not log missing authentication abilities'
+
+            context 'with enforce_abilities_check_for_dependency_proxy disabled' do
+              before do
+                stub_feature_flags(enforce_abilities_check_for_dependency_proxy: false)
+              end
+
+              it_behaves_like 'returning a token with an encoded field', 'personal_access_token'
+            end
           end
         end
       end
@@ -190,6 +181,14 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
           end
 
           it_behaves_like 'returning', status: 403, message: 'access forbidden'
+
+          context 'with enforce_abilities_check_for_dependency_proxy disabled' do
+            before do
+              stub_feature_flags(enforce_abilities_check_for_dependency_proxy: false)
+            end
+
+            it_behaves_like 'returning a token with an encoded field', 'group_access_token'
+          end
         end
       end
 
@@ -203,6 +202,15 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
             subject { service.execute(authentication_abilities: authentication_abilities) }
 
             it_behaves_like 'returning a token with an encoded field', 'group_access_token'
+            it_behaves_like 'does not log missing authentication abilities'
+
+            context 'with enforce_abilities_check_for_dependency_proxy disabled' do
+              before do
+                stub_feature_flags(enforce_abilities_check_for_dependency_proxy: false)
+              end
+
+              it_behaves_like 'returning a token with an encoded field', 'group_access_token'
+            end
 
             context 'revoked' do
               before do
@@ -232,6 +240,20 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
           end
 
           it_behaves_like 'returning a token with an encoded field', 'user_id'
+
+          context 'packages_dependency_proxy_containers_scope_check disabled' do
+            before do
+              stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
+            end
+
+            context 'with enforce_abilities_check_for_dependency_proxy disabled' do
+              before do
+                stub_feature_flags(enforce_abilities_check_for_dependency_proxy: false)
+              end
+
+              it_behaves_like 'returning a token with an encoded field', 'user_id'
+            end
+          end
         end
       end
     end

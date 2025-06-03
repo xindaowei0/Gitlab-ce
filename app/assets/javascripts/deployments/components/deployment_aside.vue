@@ -196,12 +196,9 @@ export default {
 
         <aside-item v-if="hasJob" class="gl-mb-3">
           <template #header>{{ $options.i18n.job }}</template>
-          <component
-            :is="deployment.job.webPath ? 'gl-link' : 'span'"
-            :href="deployment.job.webPath"
-            data-testid="deployment-job"
-            >{{ deployment.job.name }}</component
-          >
+          <gl-link :href="deployment.job.webPath">
+            {{ deployment.job.name }}
+          </gl-link>
         </aside-item>
 
         <aside-item class="gl-mb-3" data-testid="deployment-ref">

@@ -39,11 +39,11 @@ module API
           end
 
           def present_package_download_urls
-            present_download_urls(::API::Entities::Packages::Conan::PackageManifest, &:package_urls)
+            present_download_urls(::API::Entities::ConanPackage::ConanPackageManifest, &:package_urls)
           end
 
           def present_recipe_download_urls
-            present_download_urls(::API::Entities::Packages::Conan::RecipeManifest, &:recipe_urls)
+            present_download_urls(::API::Entities::ConanPackage::ConanRecipeManifest, &:recipe_urls)
           end
 
           def recipe_upload_urls
@@ -167,11 +167,10 @@ module API
             package_file = ::Packages::Conan::PackageFileFinder
               .new(
                 package,
-                file_name: params[:file_name].to_s,
+                params[:file_name].to_s,
                 conan_file_type: file_type,
                 conan_package_reference: declared(params)[:conan_package_reference],
-                recipe_revision: params[:recipe_revision],
-                package_revision: declared(params)[:package_revision]
+                recipe_revision: params[:recipe_revision]
               ).execute!
 
             track_package_event('pull_package', :conan, category: 'API::ConanPackages', project: project, namespace: project.namespace) if params[:file_name] == ::Packages::Conan::FileMetadatum::PACKAGE_BINARY

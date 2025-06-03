@@ -27,6 +27,7 @@ const createComponent = ({ provide = {}, props = {} } = {}) => {
       helpLinks: storageTypeHelpPaths,
       isLoading: false,
       sortBy: 'storage',
+      sortableFields: { storage: false },
       ...props,
     },
   });
@@ -53,6 +54,26 @@ describe('ProjectList', () => {
         .findComponent(StorageTypeWarning);
 
       expect(storageTypeWarning.exists()).toBe(true);
+    });
+  });
+
+  describe('Sorting', () => {
+    it('will allow sorting for fields that have sorting enabled', () => {
+      createComponent({
+        props: {
+          sortableFields: { storage: true },
+        },
+      });
+      expect(findTable().props('fields')).toEqual(
+        expect.arrayContaining([expect.objectContaining({ key: 'storage', sortable: true })]),
+      );
+    });
+
+    it('will disable sorting by storage field', () => {
+      createComponent();
+      expect(findTable().props('fields')).toEqual(
+        expect.arrayContaining([expect.objectContaining({ key: 'storage', sortable: false })]),
+      );
     });
   });
 

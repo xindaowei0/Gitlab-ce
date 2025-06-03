@@ -6,8 +6,6 @@
 - closable = %w[alert notice success]
 .flash-container.flash-container-page.sticky{ data: { testid: 'flash-container' }, class: flash_container_class }
   - flash.each do |key, value|
-    - next if key == 'timedout' # used by Warden for state tracking, not meant to be rendered
-
     - if key == 'toast' && value
       -# Frontend renders toast messages as text and not as HTML.
       -# Since toast messages are escaped on the backend via `safe_format` we
@@ -20,15 +18,6 @@
     - elsif value == I18n.t('devise.failure.unconfirmed')
       = render 'shared/confirm_your_email_alert'
     - elsif value
-      - is_value_hash = value.is_a?(Hash)
       = render Pajamas::AlertComponent.new(variant: type_to_variant[key], dismissible: closable.include?(key), alert_options: {class: "flash-#{key}", data: { testid: "alert-#{type_to_variant[key]}" }}) do |c|
-        = c.with_body do
-          - if is_value_hash
-            = value[:message]
-          - else
-            = value
-        - if is_value_hash && value[:button_text] && value[:button_path]
-          = c.with_actions do
-            = render Pajamas::ButtonComponent.new(variant: :confirm, href: value[:button_path]) do
-              = value[:button_text]
+        = c.with_body { value }
   #js-global-alerts

@@ -38,7 +38,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:variables).class_name('Ci::GroupVariable') }
     it { is_expected.to have_many(:uploads) }
     it { is_expected.to have_one(:chat_team) }
-    it { is_expected.to have_one(:deletion_schedule) }
     it { is_expected.to have_many(:custom_attributes).class_name('GroupCustomAttribute') }
     it { is_expected.to have_many(:badges).class_name('GroupBadge') }
     it { is_expected.to have_many(:cluster_groups).class_name('Clusters::Group') }
@@ -1297,149 +1296,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
-
-      subject(:relation) { described_class.aimed_for_deletion }
-
-      it 'only includes groups marked for deletion', :aggregate_failures do
-        is_expected.to include(group_marked_for_deletion)
-        is_expected.not_to include(group_not_marked_for_deletion)
-      end
-    end
-
-    describe '.self_or_ancestors_aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_not_marked_for_deletion_subgroup) { create(:group, parent: group_not_marked_for_deletion) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
-
-      let_it_be(:group_marked_for_deletion_with_active_parent) do
-        create(:group_with_deletion_schedule, parent: group_not_marked_for_deletion)
-      end
-
-      let_it_be(:group_not_marked_for_deletion_with_parent_marked_for_deletion) do
-        create(:group, parent: group_marked_for_deletion)
-      end
-
-      subject(:relation) { described_class.self_or_ancestors_aimed_for_deletion }
-
-      it 'returns groups marked for deletion' do
-        is_expected.to include(group_marked_for_deletion)
-      end
-
-      it 'returns group marked for deletion without ancestors marked for deletion' do
-        is_expected.to include(group_marked_for_deletion_with_active_parent)
-      end
-
-      it 'returns group with ancestors marked for deletion' do
-        is_expected.to include(group_not_marked_for_deletion_with_parent_marked_for_deletion)
-      end
-
-      it 'does not return groups marked for deletion' do
-        is_expected.not_to include(group_not_marked_for_deletion)
-      end
-
-      it 'does not return groups without ancestors marked for deletion' do
-        is_expected.not_to include(group_not_marked_for_deletion_subgroup)
-      end
-    end
-
-    describe '.not_aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
-
-      subject(:relation) { described_class.not_aimed_for_deletion }
-
-      it 'only includes groups not marked for deletion', :aggregate_failures do
-        is_expected.to include(group_not_marked_for_deletion)
-        is_expected.not_to include(group_marked_for_deletion)
-      end
-    end
-
-    describe '.self_and_ancestors_not_aimed_for_deletion' do
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_not_marked_for_deletion_subgroup) { create(:group, parent: group_not_marked_for_deletion) }
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule) }
-
-      let_it_be(:group_marked_for_deletion_with_active_parent) do
-        create(:group_with_deletion_schedule, parent: group_not_marked_for_deletion)
-      end
-
-      let_it_be(:group_not_marked_for_deletion_with_parent_marked_for_deletion) do
-        create(:group, parent: group_marked_for_deletion)
-      end
-
-      subject(:relation) { described_class.self_and_ancestors_not_aimed_for_deletion }
-
-      it 'return groups marked for deletion' do
-        is_expected.to include(group_not_marked_for_deletion)
-      end
-
-      it 'return groups without ancestors marked for deletion' do
-        is_expected.to include(group_not_marked_for_deletion_subgroup)
-      end
-
-      it 'does not return groups marked for deletion' do
-        is_expected.not_to include(group_marked_for_deletion)
-      end
-
-      it 'does not return groups marked for deletion without ancestors marked for deletion' do
-        is_expected.not_to include(group_marked_for_deletion_with_active_parent)
-      end
-
-      it 'does not return groups with ancestors marked for deletion' do
-        is_expected.not_to include(group_not_marked_for_deletion_with_parent_marked_for_deletion)
-      end
-    end
-
-    describe '.marked_for_deletion_before' do
-      let_it_be(:date) { 10.days.ago }
-
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-      let_it_be(:group_marked_for_deletion_after_specified_date) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: date + 2.days)
-      end
-
-      let_it_be(:group_marked_for_deletion_before_specified_date) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: date - 2.days)
-      end
-
-      let_it_be(:group_marked_for_deletion_on_specified_date) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: date)
-      end
-
-      subject(:relation) { described_class.marked_for_deletion_before(date) }
-
-      it 'only includes groups that are marked for deletion on or before the specified date' do
-        expect(relation).to include(
-          group_marked_for_deletion_before_specified_date,
-          group_marked_for_deletion_on_specified_date
-        )
-        expect(relation).not_to include(
-          group_marked_for_deletion_after_specified_date,
-          group_not_marked_for_deletion
-        )
-      end
-    end
-
-    describe '.marked_for_deletion_on' do
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule, marked_for_deletion_on: Date.parse('2024-01-01')) }
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-
-      context 'when marked_for_deletion_on is present' do
-        it 'returns groups marked for deletion on the specified date' do
-          expect(described_class.marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(group_marked_for_deletion)
-        end
-      end
-
-      context 'when marked_for_deletion_on is not present' do
-        it 'does not return any groups marked for deletion' do
-          expect(described_class.marked_for_deletion_on(nil)).to be_empty
-        end
-      end
-    end
-
     describe '.with_project_creation_levels' do
       let_it_be(:group_1) { create(:group, project_creation_level: Gitlab::Access::NO_ONE_PROJECT_ACCESS) }
       let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
@@ -1642,29 +1498,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.sorted_by_similarity_desc' do
-      # Exact match to the search term
-      let_it_be(:first) { create(:group, path: 'similar-b', name: 'similar-b') }
-      # Not similar at all
-      let_it_be(:last) { create(:group, path: 'different-path-a', name: 'different-name-a') }
-
-      # The two middle terms have the same distance from the search term
-      let_it_be(:middle) { create(:group, path: 'similar-a', name: 'similar-a') }
-      let_it_be(:middle_two) { create(:group, path: 'similar-c', name: 'similar-c') }
-
-      let(:search_term) { 'similar-b' }
-
-      subject(:ids) do
-        described_class.where(id: [middle_two.id, middle.id, last.id, first.id])
-                       .sorted_by_similarity_desc(search_term)
-                       .pluck(:id)
-      end
-
-      it 'sorts groups based on path, name, and description similarity, ties broken by ID' do
-        expect(ids).to eq([first.id, middle.id, middle_two.id, last.id])
-      end
-    end
-
     describe '.in_organization' do
       let_it_be(:org1) { create(:organization) }
       let_it_be(:org2) { create(:organization) }
@@ -1734,52 +1567,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       context 'when parent group is present and there are no shared groups' do
         it { is_expected.to match_array([subgroup, subsubgroup]) }
       end
-    end
-
-    describe '.active' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.active }
-
-      it { is_expected.to include(active_group) }
-      it { is_expected.not_to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(archived_group) }
-    end
-
-    describe '.self_and_ancestors_active' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:inactive_group) { create(:group, :archived) }
-      let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
-
-      subject { described_class.self_and_ancestors_active }
-
-      it { is_expected.to include(active_group) }
-      it { is_expected.not_to include(inactive_group, inactive_subgroup) }
-    end
-
-    describe '.inactive' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
-
-      subject { described_class.inactive }
-
-      it { is_expected.to include(archived_group) }
-      it { is_expected.to include(marked_for_deletion_group) }
-      it { is_expected.not_to include(active_group) }
-    end
-
-    describe '.self_or_ancestors_inactive' do
-      let_it_be(:active_group) { create(:group) }
-      let_it_be(:inactive_group) { create(:group, :archived) }
-      let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
-
-      subject { described_class.self_or_ancestors_inactive }
-
-      it { is_expected.to include(inactive_group, inactive_subgroup) }
-      it { is_expected.not_to include(active_group) }
     end
   end
 
@@ -2012,45 +1799,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
           it { expect(subgroup.last_owner?(@members[:owner])).to be_falsey }
         end
-      end
-    end
-  end
-
-  describe '#last_owner_in_list?' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:user) { create(:user) }
-
-    context 'when user is nil' do
-      it 'returns false' do
-        expect(group.last_owner_in_list?(nil, [])).to be false
-      end
-    end
-
-    context 'with a single owner in the list' do
-      let(:owner_member) { build_stubbed(:group_member, user_id: user.id) }
-
-      it 'returns true when user matches the owner' do
-        expect(group.last_owner_in_list?(user, [owner_member])).to be true
-      end
-
-      it 'returns false when user does not match the owner' do
-        other_user = create(:user)
-        expect(group.last_owner_in_list?(other_user, [owner_member])).to be false
-      end
-    end
-
-    context 'with multiple owners in the list' do
-      let(:owner_member) { build_stubbed(:group_member, user_id: user.id) }
-      let(:another_owner) { build_stubbed(:group_member, user_id: create(:user).id) }
-
-      it 'returns false even if user is one of the owners' do
-        expect(group.last_owner_in_list?(user, [owner_member, another_owner])).to be false
-      end
-    end
-
-    context 'with an empty owners list' do
-      it 'returns false' do
-        expect(group.last_owner_in_list?(user, [])).to be false
       end
     end
   end
@@ -4555,30 +4303,5 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     subject { root_group.cluster_agents }
 
     it { is_expected.to contain_exactly(cluster_agent_for_project, cluster_agent_for_project_in_subgroup) }
-  end
-
-  describe '#active?' do
-    let_it_be(:active_group) { create(:group) }
-    let_it_be(:inactive_group) { create(:group_with_deletion_schedule) }
-
-    context 'when group is active' do
-      specify { expect(active_group.active?).to be(true) }
-    end
-
-    context 'when group is inactive' do
-      specify { expect(inactive_group.active?).to be(false) }
-    end
-
-    context 'when ancestor is active' do
-      let_it_be(:group_with_active_ancestor) { create(:group, parent: active_group) }
-
-      specify { expect(group_with_active_ancestor.active?).to be(true) }
-    end
-
-    context 'when ancestor is inactive' do
-      let_it_be(:group_with_inactive_ancestor) { create(:group, parent: inactive_group) }
-
-      specify { expect(group_with_inactive_ancestor.active?).to be(false) }
-    end
   end
 end

@@ -1,52 +1,26 @@
-import Vue, { nextTick } from 'vue';
+import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+import { Mousetrap } from '~/lib/mousetrap';
 import DiffsFileTree from '~/diffs/components/diffs_file_tree.vue';
 import TreeList from '~/diffs/components/tree_list.vue';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import { getCookie, removeCookie, setCookie } from '~/lib/utils/common_utils';
 import { TREE_LIST_WIDTH_STORAGE_KEY } from '~/diffs/constants';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import * as types from '~/diffs/store/mutation_types';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import FileBrowserHeight from '~/diffs/components/file_browser_height.vue';
-import { extendedWrapper } from 'helpers/vue_test_utils_helper';
-
-Vue.use(PiniaVuePlugin);
 
 describe('DiffsFileTree', () => {
-  let pinia;
-  let wrapper;
-
   useLocalStorageSpy();
 
-  const createComponent = (propsData = {}) => {
-    wrapper = extendedWrapper(
-      shallowMount(DiffsFileTree, {
-        pinia,
-        propsData,
-      }),
-    );
+  let wrapper;
+
+  const createComponent = ({ visible = true, ...rest } = {}) => {
+    wrapper = shallowMount(DiffsFileTree, {
+      propsData: {
+        visible,
+        ...rest,
+      },
+    });
   };
-
-  beforeAll(() => {
-    global.JEST_DEBOUNCE_THROTTLE_TIMEOUT = 100;
-  });
-
-  afterAll(() => {
-    global.JEST_DEBOUNCE_THROTTLE_TIMEOUT = undefined;
-  });
-
-  beforeEach(() => {
-    pinia = createTestingPinia();
-    useLegacyDiffs();
-  });
-
-  it('renders inside file browser height', () => {
-    createComponent();
-    expect(wrapper.findComponent(FileBrowserHeight).exists()).toBe(true);
-  });
 
   it('re-emits clickFile event', () => {
     const obj = {};
@@ -55,18 +29,33 @@ describe('DiffsFileTree', () => {
     expect(wrapper.emitted('clickFile')).toStrictEqual([[obj]]);
   });
 
-  it('re-emits toggleFolder event', () => {
-    const obj = {};
-    createComponent();
-    wrapper.findComponent(TreeList).vm.$emit('toggleFolder', obj);
-    expect(wrapper.emitted('toggleFolder')).toStrictEqual([[obj]]);
+  describe('visibility', () => {
+    describe('when renderDiffFiles and showTreeList are true', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+
+      it('tree list is visible', () => {
+        expect(wrapper.findComponent(TreeList).exists()).toBe(true);
+      });
+    });
+
+    describe('when renderDiffFiles and showTreeList are false', () => {
+      beforeEach(() => {
+        createComponent({ visible: false });
+      });
+
+      it('tree list is hidden', () => {
+        expect(wrapper.findComponent(TreeList).exists()).toBe(false);
+      });
+    });
   });
 
-  it('sets current file on click', () => {
-    const file = { fileHash: 'foo' };
+  it('toggles when "f" hotkey is pressed', async () => {
     createComponent();
-    wrapper.findComponent(TreeList).vm.$emit('clickFile', file);
-    expect(useLegacyDiffs()[types.SET_CURRENT_DIFF_FILE]).toHaveBeenCalledWith(file.fileHash);
+    Mousetrap.trigger('f');
+    await nextTick();
+    expect(wrapper.emitted('toggled')).toStrictEqual([[]]);
   });
 
   describe('size', () => {
@@ -144,83 +133,9 @@ describe('DiffsFileTree', () => {
     });
   });
 
-  describe('floating resize', () => {
-    const getRootStyle = () =>
-      window.getComputedStyle(wrapper.findByTestId('file-browser-tree').element);
-    const getWrapperStyle = () =>
-      window.getComputedStyle(wrapper.findByTestId('file-browser-floating-wrapper').element);
-
-    it('applies cached sizings on resize start', async () => {
-      jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => ({
-        height: 200,
-        top: 100,
-      }));
-      createComponent({ floatingResize: true });
-      wrapper.findComponent(PanelResizer).vm.$emit('resize-start');
-      await nextTick();
-      const style = getWrapperStyle();
-      expect(style.height).toBe('200px');
-      expect(style.width).toBe('350px');
-      expect(style.top).toBe('100px');
-    });
-
-    it('resizes wrapper element', async () => {
-      createComponent({ floatingResize: true });
-      wrapper.findComponent(PanelResizer).vm.$emit('resize-start');
-      await nextTick();
-      wrapper.findComponent(PanelResizer).vm.$emit('update:size', 140);
-      await nextTick();
-      const rootStyle = getRootStyle();
-      const style = getWrapperStyle();
-      expect(rootStyle.width).toBe('350px');
-      expect(style.width).toBe('140px');
-    });
-
-    it('sets sizings on resize end', async () => {
-      createComponent({ floatingResize: true });
-      wrapper.findComponent(PanelResizer).vm.$emit('resize-start');
-      await nextTick();
-      wrapper.findComponent(PanelResizer).vm.$emit('update:size', 140);
-      await nextTick();
-      wrapper.findComponent(PanelResizer).vm.$emit('resize-end', 140);
-      await nextTick();
-      const rootStyle = getRootStyle();
-      const style = getWrapperStyle();
-      expect(rootStyle.width).toBe('140px');
-      expect(style.width).toBe('');
-      expect(style.top).toBe('');
-    });
-
-    it('sets sizings after timeout', async () => {
-      createComponent({ floatingResize: true });
-      wrapper.findComponent(PanelResizer).vm.$emit('resize-start');
-      await nextTick();
-      wrapper.findComponent(PanelResizer).vm.$emit('update:size', 140);
-      await nextTick();
-      jest.advanceTimersByTime(100);
-      await nextTick();
-      const rootStyle = getRootStyle();
-      const style = getWrapperStyle();
-      expect(rootStyle.width).toBe('140px');
-      expect(style.width).toBe('140px');
-    });
-  });
-
-  it('passes down props to tree list', async () => {
-    const groupBlobsListItems = false;
+  it('passes down loadedFiles table to tree list', () => {
     const loadedFiles = { foo: true };
-    const totalFilesCount = '20';
-    const rowHeight = 30;
-    jest.spyOn(window, 'getComputedStyle').mockReturnValue({
-      getPropertyValue() {
-        return `${rowHeight}px`;
-      },
-    });
-    createComponent({ loadedFiles, totalFilesCount, groupBlobsListItems });
-    await nextTick();
+    createComponent({ loadedFiles });
     expect(wrapper.findComponent(TreeList).props('loadedFiles')).toBe(loadedFiles);
-    expect(wrapper.findComponent(TreeList).props('totalFilesCount')).toBe(totalFilesCount);
-    expect(wrapper.findComponent(TreeList).props('rowHeight')).toBe(rowHeight);
-    expect(wrapper.findComponent(TreeList).props('groupBlobsListItems')).toBe(groupBlobsListItems);
   });
 });
