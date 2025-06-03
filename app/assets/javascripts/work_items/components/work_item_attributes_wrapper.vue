@@ -186,8 +186,7 @@ export default {
       return this.workItemHierarchy?.hasParent;
     },
     workItemCrmContacts() {
-      const crmContactsWidget = this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS);
-      return crmContactsWidget && crmContactsWidget.contactsAvailable ? crmContactsWidget : null;
+      return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS);
     },
     customFields() {
       return this.isWidgetPresent(WIDGET_TYPE_CUSTOM_FIELDS)?.customFieldValues;
@@ -215,7 +214,6 @@ export default {
       :work-item-type="workItemType"
       :full-path="fullPath"
       @error="$emit('error', $event)"
-      @statusUpdated="$emit('attributesUpdated', { type: $options.ListType.status, ids: [$event] })"
     />
     <work-item-assignees
       v-if="workItemAssignees"
@@ -250,7 +248,6 @@ export default {
       v-if="showParent"
       class="work-item-attributes-item"
       :can-update="canUpdateMetadata"
-      :full-path="fullPath"
       :work-item-id="workItem.id"
       :work-item-type="workItemType"
       :parent="workItemParent"

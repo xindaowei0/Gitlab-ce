@@ -386,8 +386,6 @@ export const setNewWorkItemCache = async (
       if (widgetName === WIDGET_TYPE_LINKED_ITEMS) {
         widgets.push({
           type: WIDGET_TYPE_LINKED_ITEMS,
-          blockingCount: 0,
-          blockedByCount: 0,
           linkedItems: {
             nodes: [],
           },
@@ -398,7 +396,6 @@ export const setNewWorkItemCache = async (
       if (widgetName === WIDGET_TYPE_CRM_CONTACTS) {
         widgets.push({
           type: 'CRM_CONTACTS',
-          contactsAvailable: false,
           contacts: {
             nodes: [],
             __typename: 'CustomerRelationsContactConnection',

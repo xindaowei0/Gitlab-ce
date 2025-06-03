@@ -5,8 +5,8 @@ import { __, s__ } from '~/locale';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import checkedRunnerIdsQuery from '../graphql/list/checked_runner_ids.query.graphql';
 import { tableField } from '../utils';
-import RunnerBulkActions from './runner_bulk_actions.vue';
-import RunnerBulkActionsCheckbox from './runner_bulk_actions_checkbox.vue';
+import RunnerBulkDelete from './runner_bulk_delete.vue';
+import RunnerBulkDeleteCheckbox from './runner_bulk_delete_checkbox.vue';
 import RunnerConfigurationPopover from './runner_configuration_popover.vue';
 import RunnerSummaryCell from './cells/runner_summary_cell.vue';
 import RunnerStatusCell from './cells/runner_status_cell.vue';
@@ -34,8 +34,8 @@ export default {
     GlTableLite,
     GlSkeletonLoader,
     HelpPopover,
-    RunnerBulkActions,
-    RunnerBulkActionsCheckbox,
+    RunnerBulkDelete,
+    RunnerBulkDeleteCheckbox,
     RunnerConfigurationPopover,
     RunnerSummaryCell,
     RunnerStatusCell,
@@ -78,7 +78,7 @@ export default {
       required: true,
     },
   },
-  emits: ['deleted', 'toggledPaused'],
+  emits: ['deleted'],
   data() {
     return { checkedRunnerIds: [] };
   },
@@ -110,9 +110,6 @@ export default {
     canDelete(runner) {
       return runner.userPermissions?.deleteRunner;
     },
-    onToggledPaused(event) {
-      this.$emit('toggledPaused', event);
-    },
     onDeleted(event) {
       this.$emit('deleted', event);
     },
@@ -138,12 +135,7 @@ export default {
 </script>
 <template>
   <div>
-    <runner-bulk-actions
-      v-if="checkable"
-      :runners="runners"
-      @deleted="onDeleted"
-      @toggledPaused="onToggledPaused"
-    />
+    <runner-bulk-delete v-if="checkable" :runners="runners" @deleted="onDeleted" />
     <gl-table-lite
       :aria-busy="loading"
       :class="tableClass"
@@ -156,7 +148,7 @@ export default {
       primary-key="id"
     >
       <template #head(checkbox)>
-        <runner-bulk-actions-checkbox :runners="runners" />
+        <runner-bulk-delete-checkbox :runners="runners" />
       </template>
 
       <template #cell(checkbox)="{ item }">
@@ -213,8 +205,8 @@ export default {
       </template>
     </gl-table-lite>
 
-    <div v-if="!runners.length && loading" class="gl-mx-5 gl-mt-5">
+    <template v-if="!runners.length && loading">
       <gl-skeleton-loader v-for="i in 4" :key="i" />
-    </div>
+    </template>
   </div>
 </template>

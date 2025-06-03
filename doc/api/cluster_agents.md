@@ -2,7 +2,7 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Kubernetes agent API
+title: Agents API
 ---
 
 {{< details >}}
@@ -18,7 +18,7 @@ title: Kubernetes agent API
 
 {{< /history >}}
 
-Use this API to interact with the [GitLab agent for Kubernetes](../user/clusters/agent/_index.md).
+Use the Agents API to work with the GitLab agent for Kubernetes.
 
 ## List the agents for a project
 

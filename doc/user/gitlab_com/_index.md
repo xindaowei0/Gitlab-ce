@@ -420,9 +420,9 @@ Projects are permanently deleted after a seven-day delay.
 
 See how to [view and restore projects marked for deletion](../project/working_with_projects.md#restore-a-project).
 
-### Dormant project deletion
+### Inactive project deletion
 
-[Dormant project deletion](../../administration/dormant_project_deletion.md) is disabled on GitLab.com.
+[Inactive project deletion](../../administration/inactive_project_deletion.md) is disabled on GitLab.com.
 
 ## Package registry limits
 
@@ -689,14 +689,12 @@ The limit varies depending on your plan and the number of seats in your subscrip
 
 ### Security policy limits
 
-The maximum number of policies that you can add to a security policy project. These limits apply to each policy type individually. For example, you can have five merge request approval policies and five scan execution policies in the same security policy project.
-
-| Policy type                                            | Default limit                             |
-|--------------------------------------------------------|-------------------------------------------|
-| Merge request approval policies                        | Five policies per security policy project |
-| Scan execution policies                                | Five policies per security policy project |
-| Pipeline execution policies                            | Five policies per security policy project |
-| Vulnerability management policies                      | Five policies per security policy project |
+| Policy type                                                         | Default limit            |
+|:--------------------------------------------------------------------|:-----------------------|
+| Merge request approval policy                                       | 5 per security policy project |
+| Scan execution policy                                               | 5 per security policy project |
+| Pipeline execution policy                                           | 5 per security policy project |
+| Vulnerability management policy                                     | 5 per security policy project |
 
 ### Other limits
 
