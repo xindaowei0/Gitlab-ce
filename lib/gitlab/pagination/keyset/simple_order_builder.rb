@@ -20,6 +20,7 @@ module Gitlab
           # We need to run 'compact' because 'nil' is not removed from order_values
           # in some cases due to the use of 'default_scope'.
           @order_values = scope.order_values.compact
+          @order_value_names = extract_order_value_names
           @model_class = scope.model
           @arel_table = @model_class.arel_table
           # Support cases where a single logical primary key has been specified, but also cases where there is a true
@@ -66,15 +67,14 @@ module Gitlab
 
         private
 
-        attr_reader :scope, :order_values, :model_class, :arel_table, :primary_keys
+        attr_reader :scope, :order_values, :model_class, :arel_table, :primary_keys, :order_value_names
 
         def table_column?(name)
           model_class.column_names.include?(name.to_s)
         end
 
         def primary_keys?(attributes)
-          attrs_as_strings = attributes.map(&:to_s)
-          primary_keys.all? { |pk| attrs_as_strings.include?(arel_table[pk].to_s) }
+          primary_keys.all? { |pk| attributes.include?(pk.to_s) }
         end
 
         def lower_named_function?(attribute)
@@ -204,7 +204,6 @@ module Gitlab
         def ordered_by_primary_key?
           return unless order_values.count == primary_keys.count
 
-          order_value_names = order_values.map { |ov| ov.try(:expr) }
           primary_keys?(order_value_names)
         end
 
@@ -227,7 +226,7 @@ module Gitlab
         end
 
         def has_tie_breaker?
-          tie_breaker_attributes = order_values.map { |ov| ov.try(:expr) }.last(primary_keys.count)
+          tie_breaker_attributes = order_values.map { |ov| ov.try(:expr).try(:name) }.last(primary_keys.count)
 
           primary_keys?(tie_breaker_attributes)
         end
@@ -242,6 +241,26 @@ module Gitlab
               attribute_name: pk,
               order_expression: arel_table[pk].desc
             )
+          end
+        end
+
+        def extract_order_value_names
+          order_values.map do |order_value|
+            next order_value if order_value.is_a?(String)
+            next order_value.name if order_value.respond_to?(:name)
+
+            expression = order_value.try(:expr)
+
+            name =
+              if expression.respond_to?(:name)
+                expression.name
+              elsif expression.respond_to?(:case)
+                expression.case&.name
+              elsif expression.respond_to?(:expr)
+                order_value.expr.expr&.name
+              end
+
+            name || order_value.to_s
           end
         end
       end
