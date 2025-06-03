@@ -66,7 +66,7 @@ export default {
             },
             {
               text: __('Role'),
-              subText: __('My reviews and merge requests'),
+              subText: __('My reviews and assigned'),
               value: 'role_based',
             },
           ],
