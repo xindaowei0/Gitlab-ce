@@ -739,11 +739,6 @@ msgid_plural "%{count} Participants"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} active project"
-msgid_plural "%{count} active projects"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{count} approval required from %{name}"
 msgid_plural "%{count} approvals required from %{name}"
 msgstr[0] ""
@@ -751,11 +746,6 @@ msgstr[1] ""
 
 msgid "%{count} approvals from %{name}"
 msgstr ""
-
-msgid "%{count} archived project"
-msgid_plural "%{count} archived projects"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "%{count} contact"
 msgid_plural "%{count} contacts"
@@ -839,11 +829,6 @@ msgstr ""
 
 msgid "%{count} selected"
 msgstr ""
-
-msgid "%{count} subgroup"
-msgid_plural "%{count} subgroups"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "%{count} tags"
 msgstr ""
@@ -2528,9 +2513,6 @@ msgid "API Fuzzing"
 msgstr ""
 
 msgid "API Help"
-msgstr ""
-
-msgid "API Monitoring"
 msgstr ""
 
 msgid "API authentication token from Campfire. To get the token, sign in to Campfire and select **My info**."
@@ -6078,6 +6060,9 @@ msgid "AiPowered|When GitLab Duo is not available, prompt caching cannot be turn
 msgstr ""
 
 msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in supported IDEs."
+msgstr ""
+
+msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgroups, and projects."
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
@@ -12829,9 +12814,6 @@ msgstr ""
 msgid "CiCatalog|Learn more about designated creators"
 msgstr ""
 
-msgid "CiCatalog|Learn more about verified creators on GitLab Self-Managed or GitLab Dedicated."
-msgstr ""
-
 msgid "CiCatalog|No component available"
 msgstr ""
 
@@ -15476,9 +15458,6 @@ msgid "ComplianceFrameworksReport|Failed to set default framework"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Framework ID copied to clipboard."
-msgstr ""
-
-msgid "ComplianceFrameworksReport|No controls"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Policies"
@@ -27407,6 +27386,12 @@ msgstr[1] ""
 msgid "Geo|%{boldStart}Not applicable%{boldEnd}: Geo does not verify this component yet. See the %{linkStart}data types we plan to support%{linkEnd}."
 msgstr ""
 
+msgid "Geo|%{component} synced"
+msgstr ""
+
+msgid "Geo|%{component} verified"
+msgstr ""
+
 msgid "Geo|%{label} %{timeAgo}"
 msgstr ""
 
@@ -27425,13 +27410,7 @@ msgstr ""
 msgid "Geo|%{timeAgoStr} (%{pendingEvents} events)"
 msgstr ""
 
-msgid "Geo|%{titlePlural} checksum progress"
-msgstr ""
-
-msgid "Geo|%{titlePlural} synced"
-msgstr ""
-
-msgid "Geo|%{titlePlural} verified"
+msgid "Geo|%{title} checksum progress"
 msgstr ""
 
 msgid "Geo|Add New Site"
@@ -31273,9 +31252,6 @@ msgstr ""
 msgid "How do I rename an environment?"
 msgstr ""
 
-msgid "How do I renew my subscription?"
-msgstr ""
-
 msgid "How do I set up a Google Chat webhook?"
 msgstr ""
 
@@ -31866,9 +31842,6 @@ msgstr ""
 msgid "Images with incorrect dimensions are not resized automatically, and may result in unexpected behavior."
 msgstr ""
 
-msgid "Immutable tag rules require an Ultimate license"
-msgstr ""
-
 msgid "Impact detected"
 msgstr ""
 
@@ -32286,6 +32259,9 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
+msgid "InProductMarketing|%{upper_start}Free 60-day trial%{upper_end} %{lower_start}GitLab Ultimate & GitLab Duo Enterprise%{lower_end} %{last_start}Sign up for a free trial of the most comprehensive AI-native DevSecOps Platform%{last_end}"
+msgstr ""
+
 msgid "InProductMarketing|60-day trial period"
 msgstr ""
 
@@ -32298,9 +32274,6 @@ msgstr ""
 msgid "InProductMarketing|End-to-end security and compliance"
 msgstr ""
 
-msgid "InProductMarketing|Enjoy 60 days of full access to our best plan, after which you'll have access to our free tier forever. Upgrade to the best plan that suits you at any point - Premium or Ultimate."
-msgstr ""
-
 msgid "InProductMarketing|Ensure compliance"
 msgstr ""
 
@@ -32308,9 +32281,6 @@ msgid "InProductMarketing|Experience the power of Ultimate + GitLab Duo Enterpri
 msgstr ""
 
 msgid "InProductMarketing|Free guest users"
-msgstr ""
-
-msgid "InProductMarketing|Get Started with GitLab"
 msgstr ""
 
 msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software development lifecycle"
@@ -32710,9 +32680,6 @@ msgid "Information"
 msgstr ""
 
 msgid "Infrastructure"
-msgstr ""
-
-msgid "Infrastructure Monitoring"
 msgstr ""
 
 msgid "Infrastructure as Code (IaC) Scanning"
@@ -35648,9 +35615,6 @@ msgstr ""
 msgid "LDAP uid:"
 msgstr ""
 
-msgid "LDAP|%{dateTime} (%{timeAgo})"
-msgstr ""
-
 msgid "LDAP|(Inactive because syncing with an LDAP user filter is not included in the current license)"
 msgstr ""
 
@@ -35678,9 +35642,6 @@ msgstr ""
 msgid "LDAP|Default, minimum permission level for LDAP group members of %{group_name}."
 msgstr ""
 
-msgid "LDAP|Ended at:"
-msgstr ""
-
 msgid "LDAP|Group cn"
 msgstr ""
 
@@ -35702,12 +35663,6 @@ msgstr ""
 msgid "LDAP|LDAP user filter"
 msgstr ""
 
-msgid "LDAP|Last successful sync:"
-msgstr ""
-
-msgid "LDAP|Never synced"
-msgstr ""
-
 msgid "LDAP|No LDAP synchronizations"
 msgstr ""
 
@@ -35726,15 +35681,6 @@ msgstr ""
 msgid "LDAP|Start typing"
 msgstr ""
 
-msgid "LDAP|Started at:"
-msgstr ""
-
-msgid "LDAP|Sync created at:"
-msgstr ""
-
-msgid "LDAP|Sync error:"
-msgstr ""
-
 msgid "LDAP|Sync method"
 msgstr ""
 
@@ -35742,9 +35688,6 @@ msgid "LDAP|Synchronize %{group_name}'s members with this LDAP group."
 msgstr ""
 
 msgid "LDAP|This query must use valid %{ldap_link_start}LDAP Search Filter Syntax%{ldap_link_end}. Synchronize %{group_name}'s members with this LDAP user filter."
-msgstr ""
-
-msgid "LDAP|Total runtime:"
 msgstr ""
 
 msgid "LDAP|User filter"
@@ -36840,9 +36783,6 @@ msgstr ""
 msgid "Logs"
 msgstr ""
 
-msgid "Logs Explorer"
-msgstr ""
-
 msgid "LogsViewer|Enter full screen"
 msgstr ""
 
@@ -37902,9 +37842,6 @@ msgstr ""
 msgid "MemberRole|Sync scheduled"
 msgstr ""
 
-msgid "MemberRole|Sync status:"
-msgstr ""
-
 msgid "MemberRole|The CSV report contains a list of users, assigned role and access in all groups, subgroups, and projects. When the export is completed, it will be sent as an attachment to %{email}."
 msgstr ""
 
@@ -38727,9 +38664,6 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
-msgid "Messaging Queues"
-msgstr ""
-
 msgid "Method"
 msgstr ""
 
@@ -38779,9 +38713,6 @@ msgid "Metrics Dashboard YAML definition is invalid:"
 msgstr ""
 
 msgid "Metrics Dashboard YAML definition is valid."
-msgstr ""
-
-msgid "Metrics Explorer"
 msgstr ""
 
 msgid "Metrics and profiling"
@@ -39968,7 +39899,7 @@ msgstr ""
 msgid "My reaction"
 msgstr ""
 
-msgid "My reviews and merge requests"
+msgid "My reviews and assigned"
 msgstr ""
 
 msgid "My topic"
@@ -40375,9 +40306,6 @@ msgid "Navigation|Monitor"
 msgstr ""
 
 msgid "Navigation|Monitor settings"
-msgstr ""
-
-msgid "Navigation|Observability"
 msgstr ""
 
 msgid "Navigation|Operate"
@@ -45867,9 +45795,6 @@ msgid "Pipeline|Pending"
 msgstr ""
 
 msgid "Pipeline|Pipeline"
-msgstr ""
-
-msgid "Pipeline|Pipeline #%{pipeline_id}"
 msgstr ""
 
 msgid "Pipeline|Pipeline cannot be run."
@@ -51526,6 +51451,9 @@ msgstr ""
 msgid "Repository Graph"
 msgstr ""
 
+msgid "Repository Settings"
+msgstr ""
+
 msgid "Repository already read-only"
 msgstr ""
 
@@ -51907,13 +51835,10 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
+msgid "Restore %{context}"
+msgstr ""
+
 msgid "Restore deployment"
-msgstr ""
-
-msgid "Restore group"
-msgstr ""
-
-msgid "Restore project"
 msgstr ""
 
 msgid "Restoring projects"
@@ -52610,12 +52535,6 @@ msgstr ""
 msgid "Runners|Group runners"
 msgstr ""
 
-msgid "Runners|Group runners are turned off"
-msgstr ""
-
-msgid "Runners|Group runners are turned off for this project. Turn them on to use them."
-msgstr ""
-
 msgid "Runners|How is this calculated?"
 msgstr ""
 
@@ -52760,7 +52679,7 @@ msgstr ""
 msgid "Runners|No description"
 msgstr ""
 
-msgid "Runners|No group runners found"
+msgid "Runners|No group runners found."
 msgstr ""
 
 msgid "Runners|No instance runners found."
@@ -53227,7 +53146,7 @@ msgstr ""
 msgid "Runners|To register new runners, contact your administrator."
 msgstr ""
 
-msgid "Runners|To register them, go to the %{linkStart}group's Runners page%{linkEnd}."
+msgid "Runners|To register them, go to the %{link_start}group's Runners page%{link_end}."
 msgstr ""
 
 msgid "Runners|To set up an autoscaling fleet of runners on Google Cloud, you can use the following recommended setup or %{linkStart}customize the Terraform configuration%{linkEnd}."
@@ -53252,9 +53171,6 @@ msgid "Runners|Top projects consuming group runners"
 msgstr ""
 
 msgid "Runners|Top projects consuming runners"
-msgstr ""
-
-msgid "Runners|Turn on group runners for this project"
 msgstr ""
 
 msgid "Runners|UTC Time"
@@ -57494,9 +57410,6 @@ msgstr ""
 msgid "Service Desk allows people to create issues in your GitLab instance without their own user account. It provides a unique email address for end users to create issues in a project. Replies can be sent either through the GitLab interface or by email. End users only see threads through email."
 msgstr ""
 
-msgid "Service Map"
-msgstr ""
-
 msgid "Service account"
 msgstr ""
 
@@ -57864,9 +57777,6 @@ msgid "ServicePing|Turn on service ping"
 msgstr ""
 
 msgid "ServicePing|Turn on service ping to review instance-level analytics."
-msgstr ""
-
-msgid "Services"
 msgstr ""
 
 msgid "Session ID"
@@ -62548,6 +62458,9 @@ msgstr ""
 msgid "Third Party Advisory Link"
 msgstr ""
 
+msgid "This %{context} has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this %{context}, including all its resources."
+msgstr ""
+
 msgid "This %{issuableType} is confidential and should only be visible to team members with at least the Planner role."
 msgstr ""
 
@@ -62801,9 +62714,6 @@ msgid "This group does not have any group runners yet."
 msgstr ""
 
 msgid "This group has been scheduled for deletion and cannot be commented on."
-msgstr ""
-
-msgid "This group has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this group, including all its resources."
 msgstr ""
 
 msgid "This group has no active access tokens."
@@ -63118,9 +63028,6 @@ msgid "This project does not have a wiki homepage yet"
 msgstr ""
 
 msgid "This project does not include diff previews in email notifications."
-msgstr ""
-
-msgid "This project has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this project, including all its resources."
 msgstr ""
 
 msgid "This project has no active access tokens."
@@ -64468,9 +64375,6 @@ msgid "TotalRefCountIndicator|1000+"
 msgstr ""
 
 msgid "Trace Details"
-msgstr ""
-
-msgid "Traces Explorer"
 msgstr ""
 
 msgid "Tracing"
@@ -67710,9 +67614,6 @@ msgstr ""
 msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to search cache entries."
-msgstr ""
-
 msgid "VirtualRegistry|Get started with virtual registries"
 msgstr ""
 
@@ -70499,9 +70400,6 @@ msgstr ""
 msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created."
 msgstr ""
 
-msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created. In addition, existing workspaces using a blocked agent will continue to run."
-msgstr ""
-
 msgid "Workspaces|Cancel"
 msgstr ""
 
@@ -70584,9 +70482,6 @@ msgid "Workspaces|Group members can't create a workspace with a blocked agent. E
 msgstr ""
 
 msgid "Workspaces|If your devfile is not in the root directory of your project, specify a relative path."
-msgstr ""
-
-msgid "Workspaces|In order to make an agent available/blocked, workspaces must be enabled in the agent's configuration."
 msgstr ""
 
 msgid "Workspaces|Instant development environments"
@@ -72134,6 +72029,9 @@ msgid_plural "actions"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "active project"
+msgstr ""
+
 msgid "activity"
 msgstr ""
 
@@ -72204,6 +72102,9 @@ msgid "approval"
 msgid_plural "approvals"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "archived project"
+msgstr ""
 
 msgid "archived:"
 msgstr ""
@@ -74404,6 +74305,9 @@ msgid "structure is too large. Maximum size is %{max_size} characters"
 msgstr ""
 
 msgid "stuck"
+msgstr ""
+
+msgid "subgroup"
 msgstr ""
 
 msgid "success"
