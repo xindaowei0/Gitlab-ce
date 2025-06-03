@@ -7,6 +7,7 @@
 require 'parallel'
 require 'rainbow'
 require 'yaml'
+require 'pry'
 
 EXCLUDED_METHODS_PATH = '.gitlab/lint/unused_helper_methods/excluded_methods.yml'
 POTENTIAL_METHODS_PATH = '.gitlab/lint/unused_helper_methods/potential_methods_to_remove.yml'
@@ -72,11 +73,20 @@ if print_output
   exit 0
 end
 
-potential_methods_count = YAML.load_file(POTENTIAL_METHODS_PATH, symbolize_names: true).size
+potential_methods = YAML.load_file(POTENTIAL_METHODS_PATH, symbolize_names: true)
+potential_methods_count = potential_methods.size
 
 if unused.size > potential_methods_count
   added = unused.size - potential_methods_count
-  puts Rainbow("ERROR: #{added} unused methods were added. Please remove them.").red.bright
+  unused_names = unused.collect { |entry| entry[:method].to_sym }
+  new_unused_methods = unused_names - potential_methods.keys
+  newly_unused = unused.select { |entry| new_unused_methods.include? entry[:method].to_sym }
+
+  puts Rainbow("❌ We have detected #{added} newly unused methods. They are:\n").red.bright
+
+  newly_unused.each { |helper| puts Rainbow("  - [ ] `#{helper[:file]}`: `#{helper[:method]}`").red.bright }
+
+  puts Rainbow("\nPlease remove these methods, or if in use, add to #{EXCLUDED_METHODS_PATH}.").red.bright
 
   exit 1
 elsif unused.size < potential_methods_count
