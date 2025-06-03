@@ -31545,6 +31545,9 @@ msgstr ""
 msgid "IdentityVerification|Country or region"
 msgstr ""
 
+msgid "IdentityVerification|Email Verification"
+msgstr ""
+
 msgid "IdentityVerification|Email update is only offered once."
 msgstr ""
 
@@ -31555,6 +31558,9 @@ msgid "IdentityVerification|Enter a valid code."
 msgstr ""
 
 msgid "IdentityVerification|Enter a verified email address associated with this account. A new code will be sent to this address."
+msgstr ""
+
+msgid "IdentityVerification|For added security, you'll need to verify your identity"
 msgstr ""
 
 msgid "IdentityVerification|For added security, you'll need to verify your identity."
@@ -31593,6 +31599,12 @@ msgstr ""
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
 msgstr ""
 
+msgid "IdentityVerification|Payment Method Verification"
+msgstr ""
+
+msgid "IdentityVerification|Phone Number Verification"
+msgstr ""
+
 msgid "IdentityVerification|Phone number"
 msgstr ""
 
@@ -31627,6 +31639,9 @@ msgid "IdentityVerification|Send code in %{timer}"
 msgstr ""
 
 msgid "IdentityVerification|Something went wrong. Please try again."
+msgstr ""
+
+msgid "IdentityVerification|Step %{currentStepNumber} of %{totalSteps}"
 msgstr ""
 
 msgid "IdentityVerification|Step %{stepNumber}: Verify a payment method"
@@ -37687,6 +37702,9 @@ msgid "MemberRole|Admin role"
 msgstr ""
 
 msgid "MemberRole|Admin role is assigned to one or more users. Remove role from all users, then delete role."
+msgstr ""
+
+msgid "MemberRole|Admin role is used by one or more LDAP synchronizations. Remove LDAP syncs, then delete role."
 msgstr ""
 
 msgid "MemberRole|Are you sure you want to delete this role?"
