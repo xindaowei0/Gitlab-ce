@@ -46,10 +46,6 @@ export default {
       type: String,
       required: true,
     },
-    isLast: {
-      type: Boolean,
-      required: false,
-    },
     newMergeRequestIds: {
       type: Array,
       required: false,
@@ -103,11 +99,14 @@ export default {
 </script>
 
 <template>
-  <tr :class="{ 'gl-border-b': !isLast, 'gl-bg-green-50': isNewlyAdded }">
-    <td class="gl-py-4 gl-pl-5 gl-pr-3 gl-align-top">
+  <div
+    class="gl-col-span-full gl-grid gl-grid-cols-subgrid"
+    :class="{ 'gl-bg-green-50': isNewlyAdded }"
+  >
+    <div class="gl-py-4 gl-pl-5 gl-pr-3 gl-align-top">
       <status-badge :merge-request="mergeRequest" :list-id="listId" />
-    </td>
-    <td class="gl-px-3 gl-py-4 gl-align-top">
+    </div>
+    <div class="gl-px-3 gl-py-4 gl-align-top">
       <gl-link
         :href="mergeRequest.webUrl"
         class="gl-font-bold gl-text-default hover:gl-text-default"
@@ -179,14 +178,14 @@ export default {
           class="gl-mr-2"
         />
       </div>
-    </td>
-    <td class="gl-px-3 gl-py-4 gl-align-top">
+    </div>
+    <div class="gl-px-3 gl-py-4 gl-align-top">
       <assigned-users :users="mergeRequest.assignees.nodes" type="ASSIGNEES" />
-    </td>
-    <td class="gl-px-3 gl-py-4 gl-align-top">
+    </div>
+    <div class="gl-px-3 gl-py-4 gl-align-top">
       <assigned-users :users="mergeRequest.reviewers.nodes" type="REVIEWERS" />
-    </td>
-    <td class="gl-py-4 gl-pl-3 gl-pr-5 gl-align-top">
+    </div>
+    <div class="gl-py-4 gl-pl-3 gl-pr-5 gl-align-top">
       <div class="gl-flex gl-justify-end gl-gap-3">
         <gl-icon
           v-if="isMergeRequestBroken"
@@ -216,6 +215,6 @@ export default {
           </template>
         </gl-sprintf>
       </div>
-    </td>
-  </tr>
+    </div>
+  </div>
 </template>
