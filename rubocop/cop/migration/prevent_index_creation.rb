@@ -33,6 +33,8 @@ module RuboCop
               "https://gitlab.com/gitlab-org/gitlab/-/blob/master/rubocop/cop/migration/prevent_index_creation.rb " \
               "for more details"
 
+        PARTITION_MSG = "Adding new index to a partition table is forbidden. Instead add the index on the parent table."
+
         def on_new_investigation
           super
           @forbidden_tables_used = false
@@ -73,6 +75,7 @@ module RuboCop
           return if direction == :down
 
           node.each_descendant(:send) do |send_node|
+            add_offense(send_node.loc.selector, message: PARTITION_MSG) if partition?(send_node)
             add_offense(send_node.loc.selector) if offense?(send_node)
           end
         end
@@ -95,6 +98,29 @@ module RuboCop
             add_concurrent_index_with_constant?(node) || prepare_async_index_with_constant?(node)
           )
         end
+
+        def partition?(node)
+          table_name = node.first_argument.try(:value).to_s
+          return if table_name.empty?
+
+          result = connection.select_value(<<~SQL)
+            SELECT true FROM pg_class
+            WHERE relname = '#{table_name}'
+            AND relispartition = true;
+          SQL
+
+          !!result
+        end
+
+        def db_config
+          @db_config ||= YAML.load_file('config/database.yml', aliases: true)['test']['main']
+        end
+
+        # rubocop:disable Database/EstablishConnection -- We should use test database only
+        def connection
+          @connection ||= ActiveRecord::Base.establish_connection(db_config).connection
+        end
+        # rubocop:enable Database/EstablishConnection
       end
     end
   end

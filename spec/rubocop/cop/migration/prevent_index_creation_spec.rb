@@ -6,8 +6,9 @@ require_relative '../../../../rubocop/cop/migration/prevent_index_creation'
 RSpec.describe RuboCop::Cop::Migration::PreventIndexCreation, feature_category: :database do
   include RuboCop::MigrationHelpers
 
+  let(:partition_tables) { %i[ci_builds ci_pipelines] }
   let(:forbidden_tables) do
-    described_class::FORBIDDEN_TABLES + large_or_over_limit_tables
+    (described_class::FORBIDDEN_TABLES + large_or_over_limit_tables - partition_tables).uniq
   end
 
   context 'when in migration' do
@@ -61,6 +62,32 @@ RSpec.describe RuboCop::Cop::Migration::PreventIndexCreation, feature_category: 
             RUBY
           end
         end
+
+        context 'when table_name is a partition' do
+          let(:offense) { "Adding new index to a partition table is forbidden. [...]" }
+
+          it "registers an offense when add_concurrent_index is used", :aggregate_failures do
+            partition_tables.each do |table_name|
+              expect_offense(<<~RUBY)
+                def change
+                  add_concurrent_index :#{table_name}, :protected
+                  ^^^^^^^^^^^^^^^^^^^^ #{offense}
+                end
+              RUBY
+            end
+          end
+
+          it "registers an offense when prepare_async_index is used", :aggregate_failures do
+            partition_tables.each do |table_name|
+              expect_offense(<<~RUBY)
+                def change
+                  prepare_async_index :#{table_name}, :protected
+                  ^^^^^^^^^^^^^^^^^^^ #{offense}
+                end
+              RUBY
+            end
+          end
+        end
       end
 
       context 'when table_name is a string' do
@@ -94,6 +121,32 @@ RSpec.describe RuboCop::Cop::Migration::PreventIndexCreation, feature_category: 
                 ^^^^^^^^^^^^^^^^^^^ #{offense}
               end
             RUBY
+          end
+        end
+
+        context 'when table_name is a partition' do
+          let(:offense) { "Adding new index to a partition table is forbidden. [...]" }
+
+          it "registers an offense when add_concurrent_index is used", :aggregate_failures do
+            partition_tables.map(&:to_s).each do |table_name|
+              expect_offense(<<~RUBY)
+                def change
+                  add_concurrent_index :#{table_name}, :protected
+                  ^^^^^^^^^^^^^^^^^^^^ #{offense}
+                end
+              RUBY
+            end
+          end
+
+          it "registers an offense when prepare_async_index is used", :aggregate_failures do
+            partition_tables.map(&:to_s).each do |table_name|
+              expect_offense(<<~RUBY)
+                def change
+                  prepare_async_index "#{table_name}", :protected
+                  ^^^^^^^^^^^^^^^^^^^ #{offense}
+                end
+              RUBY
+            end
           end
         end
       end
