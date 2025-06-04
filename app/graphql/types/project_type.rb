@@ -4,7 +4,7 @@ module Types
   class ProjectType < BaseObject
     graphql_name 'Project'
 
-    include ::Namespaces::DeletableHelper
+    include ::NamespacesHelper
 
     connection_type_class Types::CountableConnectionType
 
@@ -149,9 +149,7 @@ module Types
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
-      description: "For projects pending deletion, returns the project's scheduled deletion date. " \
-        'For projects not pending deletion, returns a theoretical date based on current settings ' \
-        'if marked for deletion today.',
+      description: 'Date when project will be deleted if delayed project deletion is enabled.',
       experiment: { milestone: '16.11' }
 
     field :visibility, GraphQL::Types::String,
@@ -411,7 +409,6 @@ module Types
 
     field :pipelines,
       null: true,
-      calls_gitaly: true,
       description: 'Pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
@@ -876,8 +873,12 @@ module Types
     end
 
     def container_protection_tag_rules
-      # Immutable tag rules are added in EE extension
-      object.container_registry_protection_tag_rules.mutable
+      rules = object.container_registry_protection_tag_rules
+
+      return rules.mutable unless Feature.enabled?(:container_registry_immutable_tags, object)
+
+      # mutable tag rules come first before immutable
+      rules.mutable + rules.immutable
     end
 
     {
@@ -1057,7 +1058,7 @@ module Types
     def permanent_deletion_date
       return unless project.adjourned_deletion_configured?
 
-      permanent_deletion_date_formatted(project.marked_for_deletion_on || Date.current)
+      permanent_deletion_date_formatted
     end
 
     private

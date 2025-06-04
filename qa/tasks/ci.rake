@@ -103,20 +103,10 @@ namespace :ci do
     QA::Tools::Ci::TestMetrics.export(args[:glob])
   end
 
-  desc "Export backend code paths mapping to GCP"
+  desc "Export code paths mapping to GCP"
   task :export_code_paths_mapping, [:glob] do |_, args|
     raise("Code paths mapping JSON glob pattern is required") unless args[:glob]
 
     QA::Tools::Ci::CodePathsMapping.export(args[:glob])
-  end
-
-  desc "Export frontend code paths mapping to GCP"
-  task :export_frontend_code_paths_mapping, [:glob] do |_, args|
-    raise("Code paths mapping JSON glob pattern is required") unless args[:glob]
-
-    filename = File.basename(args[:glob])
-    prefix = "#{filename.split('*').first}merged-pipeline"
-    QA::Tools::Ci::CodePathsMapping.export(args[:glob], bucket: "code-path-mappings",
-      file_name: prefix)
   end
 end

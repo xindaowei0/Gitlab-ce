@@ -35,6 +35,8 @@ You can manage your branches:
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) in GitLab 15.1 with a flag named `branch_rules`. Disabled by default.
+- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/363170) in GitLab 15.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123368) in GitLab 16.1. Feature flag `branch_rules` removed.
 
 {{< /history >}}
@@ -177,8 +179,6 @@ For additional information, see [Approval rules](../../merge_requests/approvals/
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
-- In GitLab Free, this feature is available only if the branch rule targets **All branches**.
-- In GitLab Premium and GitLab Ultimate, this feature is available for all branch rules.
 
 To edit a squash option:
 

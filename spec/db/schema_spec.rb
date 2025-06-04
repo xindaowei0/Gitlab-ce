@@ -25,9 +25,8 @@ RSpec.describe 'Database schema',
     }.with_indifferent_access.freeze
   end
 
-  # List of columns, ending with `_id` but missing a FK
+  # List of columns historically missing a FK, don't add more columns
   # See: https://docs.gitlab.com/ee/development/database/foreign_keys.html#naming-foreign-keys
-  # TODO: Automate this to reduce the list of exceptions: https://gitlab.com/gitlab-org/gitlab/-/issues/544795
   let(:ignored_fk_columns_map) do
     {
       abuse_reports: %w[reporter_id user_id],
@@ -57,7 +56,6 @@ RSpec.describe 'Database schema',
       group_audit_events: %w[author_id group_id target_id],
       project_audit_events: %w[author_id project_id target_id],
       instance_audit_events: %w[author_id target_id],
-      project_compliance_violations: %w[audit_event_id], # audit_events table doesn't have id as the primary key instead the primary key is btree (id, created_at)
       award_emoji: %w[awardable_id user_id],
       aws_roles: %w[role_external_id],
       boards: %w[milestone_id iteration_id],
@@ -65,6 +63,8 @@ RSpec.describe 'Database schema',
       catalog_resource_component_last_usages: %w[used_by_project_id], # No FK constraint because we want to preserve usage data even if project is deleted.
       chat_names: %w[chat_id team_id user_id],
       chat_teams: %w[team_id],
+      ci_builds: %w[project_id runner_id user_id erased_by_id trigger_request_id partition_id
+        auto_canceled_by_partition_id execution_config_id upstream_pipeline_partition_id],
       ci_build_needs: %w[project_id],
       ci_build_pending_states: %w[project_id],
       ci_build_trace_chunks: %w[project_id],
@@ -234,7 +234,6 @@ RSpec.describe 'Database schema',
       zoekt_indices: %w[namespace_id], # needed for cells sharding key
       zoekt_repositories: %w[namespace_id project_identifier], # needed for cells sharding key
       zoekt_tasks: %w[project_identifier partition_id zoekt_repository_id zoekt_node_id], # needed for: cells sharding key, partitioning, and performance reasons
-      p_knowledge_graph_tasks: %w[partition_id knowledge_graph_replica_id zoekt_node_id namespace_id], # needed for: partitioning, and performance reasons
       # TODO: To remove with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155256
       approval_group_rules: %w[approval_policy_rule_id],
       approval_project_rules: %w[approval_policy_rule_id],
@@ -254,15 +253,14 @@ RSpec.describe 'Database schema',
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
       # system_defined_status_id reference to fixed items model which is stored in code
-      work_item_current_statuses: %w[system_defined_status_id],
-      # we can't use a foreign key reference because we want to preserve namespace_id  for asynchronous deletion
-      p_knowledge_graph_replicas: %w[namespace_id]
+      work_item_current_statuses: %w[system_defined_status_id]
     }.with_indifferent_access.freeze
   end
 
   let(:ignored_tables_with_too_many_indexes) do
     {
       approval_merge_request_rules: 17,
+      ci_builds: 26,
       ci_pipelines: 24,
       ci_runners: 16,
       deployments: 18,
@@ -270,7 +268,7 @@ RSpec.describe 'Database schema',
       events: 16,
       group_type_ci_runners: 17,
       instance_type_ci_runners: 17,
-      issues: 34,
+      issues: 35,
       members: 21,
       merge_requests: 33,
       namespaces: 26,
@@ -435,7 +433,7 @@ RSpec.describe 'Database schema',
         'Project' => %w[auto_cancel_pending_pipelines],
         'ProjectAutoDevops' => %w[deploy_strategy],
         'ResourceLabelEvent' => %w[action],
-        'User' => %w[layout dashboard project_view role],
+        'User' => %w[layout dashboard project_view],
         'Users::Callout' => %w[feature_name],
         'Vulnerability' => %w[confidence] # this enum is in the process of being deprecated
       }.freeze

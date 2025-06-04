@@ -147,20 +147,6 @@ module Types
       method: :itself,
       experiment: { milestone: '18.1' }
 
-    field :markdown_paths,
-      Types::Namespaces::MarkdownPaths,
-      null: true,
-      description: 'Namespace relevant paths to create markdown links on the UI.',
-      method: :itself,
-      experiment: { milestone: '18.1' }
-
-    field :licensed_features,
-      Types::Namespaces::LicensedFeaturesType,
-      null: false,
-      description: 'Licensed features available on the namespace.',
-      method: :itself,
-      experiment: { milestone: '18.1' }
-
     markdown_field :description_html, null: true
 
     def achievements_path

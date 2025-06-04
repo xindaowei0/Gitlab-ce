@@ -19,7 +19,7 @@ stakeholders, system, software, or anything else you find important to capture.
 A requirement is an artifact in GitLab which describes the specific behavior of your product.
 Requirements are long-lived and don't disappear unless manually cleared.
 
-If an industry standard requires that your application has a certain feature or behavior, you can
+If an industry standard *requires* that your application has a certain feature or behavior, you can
 [create a requirement](#create-a-requirement) to reflect this.
 When a feature is no longer necessary, you can [archive the related requirement](#archive-a-requirement).
 
@@ -234,7 +234,7 @@ requirements_confirmation:
 
 Because requirements and [test cases](../../../ci/test_cases/_index.md) are being
 [migrated to work items](https://gitlab.com/groups/gitlab-org/-/epics/5171), if you have enabled work items
-in a project, you must replace `requirements` in the previous config with `requirements_v2`:
+in a project, you must replace `requirements` in above configs with `requirements_v2`:
 
 ```yaml
       requirements_v2: tmp/requirements.json

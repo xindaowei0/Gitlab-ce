@@ -16,7 +16,6 @@ import { serializeParams, update2WeekFromNow, updateUrlWithQueryParams } from '.
 /**
  * @typedef {{type: string, value: {data: string, operator: string}}} Filter
  * @typedef {Array<string|Filter>} Filters
- * @typedef {{isAsc: boolean, value: string}} Sorting
  */
 
 /**
@@ -237,7 +236,7 @@ export const useAccessTokens = defineStore('accessTokens', {
       this.token = token;
     },
     /**
-     * @param {Sorting} sorting
+     * @param {{isAsc: boolean, value: string}} sorting
      */
     setSorting(sorting) {
       this.sorting = sorting;
@@ -246,29 +245,15 @@ export const useAccessTokens = defineStore('accessTokens', {
      * @param {Object} options
      *    @param {Filters} options.filters
      *    @param {number} options.id
-     *    @param {number} options.page
-     *    @param {boolean} options.showCreateForm
-     *    @param {Sorting} options.sorting
      *    @param {string} options.urlCreate
      *    @param {string} options.urlRevoke
      *    @param {string} options.urlRotate
      *    @param {string} options.urlShow
      */
-    setup({
-      filters,
-      id,
-      page,
-      showCreateForm,
-      sorting,
-      urlCreate,
-      urlRevoke,
-      urlRotate,
-      urlShow,
-    }) {
+    setup({ filters, id, page, sorting, urlCreate, urlRevoke, urlRotate, urlShow }) {
       this.filters = filters;
       this.id = id;
       this.page = page;
-      this.showCreateForm = showCreateForm;
       this.sorting = sorting;
       this.urlCreate = urlCreate;
       this.urlRevoke = urlRevoke;
