@@ -619,6 +619,8 @@
   - 1
 - - merge_requests_process_merge_audit_event
   - 1
+- - merge_requests_process_policy_violation_audit_event
+  - 1
 - - merge_requests_remove_user_approval_rules
   - 1
 - - merge_requests_resolve_todos
