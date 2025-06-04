@@ -1,0 +1,22 @@
++# frozen_string_literal: true
++
++class TestMigration < Gitlab::Database::Migration[2.1]
++
++  def change
++    users = define_batchable_model('users')
++    issues = define_batchable_model('issues')
++    projects = define_batchable_model('projects')
++    merge_request = define_batchable_model('merge_requests')
++
++    users.delete_all
++
++    issues.each_batch(of: 1000) do |batch|
++      batch.where(project_id: nil).delete_all
++    end
++
++    projects.where(organization_id: 1).destroy_all
++
++    merge_request.first.delete
++    merge_request.first.destroy
++  end
++end
