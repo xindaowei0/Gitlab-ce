@@ -5,6 +5,16 @@ module Types
   class BaseEnum < GraphQL::Schema::Enum
     class CustomValue < GraphQL::Schema::EnumValue
       include Gitlab::Graphql::Deprecations
+
+      attr_reader :deprecation
+
+      def initialize(name, desc = nil, **kwargs)
+        @deprecation = gitlab_deprecation(kwargs) if kwargs.key?(:deprecated) || kwargs.key?(:experiment)
+
+        super(name, desc, **kwargs)
+
+        update_deprecation_description
+      end
     end
 
     enum_value_class(CustomValue)

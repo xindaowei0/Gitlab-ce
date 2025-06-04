@@ -9,13 +9,14 @@ module Types
 
     DEFAULT_COMPLEXITY = 1
 
-    attr_reader :doc_reference
+    attr_reader :deprecation, :doc_reference
     attr_accessor :skip_type_authorization
 
     def initialize(**kwargs, &block)
       @requires_argument = kwargs.delete(:requires_argument)
       @calls_gitaly = kwargs.delete(:calls_gitaly)
       @doc_reference = kwargs.delete(:see)
+      @deprecation = gitlab_deprecation(kwargs) if kwargs.key?(:deprecated) || kwargs.key?(:experiment)
 
       given_complexity = kwargs[:complexity] || kwargs[:resolver_class].try(:complexity)
       @constant_complexity = given_complexity.is_a?(Integer) && given_complexity > 0
@@ -27,6 +28,8 @@ module Types
       after_connection_extensions = kwargs.delete(:late_extensions) || []
 
       super(**kwargs, &block)
+
+      update_deprecation_description
 
       # We want to avoid the overhead of this in prod
       extension ::Gitlab::Graphql::CallsGitaly::FieldExtension if Gitlab.dev_or_test_env?

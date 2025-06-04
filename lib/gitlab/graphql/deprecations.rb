@@ -7,26 +7,14 @@ module Gitlab
     module Deprecations
       extend ActiveSupport::Concern
 
-      included do
-        attr_accessor :deprecation
-      end
-
-      def initialize(*args, **kwargs, &block)
-        init_gitlab_deprecation(kwargs)
-
-        super
-
-        update_deprecation_description
-      end
-
-      def visible?(ctx)
-        super && ctx[:remove_deprecated] == true ? deprecation.nil? : true
+      def visible?(_ctx)
+        true
       end
 
       private
 
       # Set deprecation, mutate the arguments
-      def init_gitlab_deprecation(kwargs)
+      def gitlab_deprecation(kwargs)
         if kwargs[:deprecation_reason].present?
           raise ArgumentError, <<~ERROR
             Use `deprecated` property instead of `deprecation_reason`. See
@@ -37,7 +25,7 @@ module Gitlab
         # GitLab allows items to be marked as "experiment", which leverages GraphQL deprecations.
         deprecation_args = kwargs.extract!(:experiment, :deprecated)
 
-        self.deprecation = Deprecation.parse(**deprecation_args)
+        deprecation = Deprecation.parse(**deprecation_args)
         return unless deprecation
 
         unless deprecation.valid?
@@ -45,6 +33,7 @@ module Gitlab
         end
 
         kwargs[:deprecation_reason] = deprecation.deprecation_reason
+        deprecation
       end
 
       def update_deprecation_description
