@@ -7,6 +7,10 @@ module Gitlab
         Gitlab::Routing.url_helpers.help_page_path('ci/variables/_index.md', anchor: 'define-a-cicd-variable-in-the-ui')
       end
 
+      def self.vulnerability_checks_documentation_link
+        Gitlab::Routing.url_helpers.help_page_path('user/application_security/dast/browser/checks/_index.md')
+      end
+
       # rubocop: disable Metrics/AbcSize -- Generate dynamic translation as per
       # https://docs.gitlab.com/ee/development/i18n/externalization.html#keep-translations-dynamic
       def self.data
@@ -529,12 +533,14 @@ module Gitlab
               )
             },
             DAST_CHECKS_TO_EXCLUDE: {
+              additional: true,
               type: "string",
               example: "552.2,78.1",
               name: s_("DastProfiles|Excluded checks"),
-              description: s_(
+              description: format(s_(
                 "DastProfiles|Comma-separated list of check identifiers to exclude from the scan. " \
-                  "For identifiers, see [vulnerability checks](../checks/_index.md)."
+                  "For identifiers, see [vulnerability checks](%{documentation_link})."),
+                documentation_link: vulnerability_checks_documentation_link
               )
             },
             DAST_CHECKS_TO_RUN: {
@@ -615,7 +621,7 @@ module Gitlab
       # rubocop: enable Metrics/AbcSize
 
       def self.additional_site_variables
-        data[:site].filter { |_, variable| variable[:additional] }
+        data[:site].merge(data[:scanner]).filter { |_, variable| variable[:additional] }
       end
 
       def self.auth_variables

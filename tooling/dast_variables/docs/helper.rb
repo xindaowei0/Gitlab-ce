@@ -44,12 +44,17 @@ module Tooling
         end
 
         def render_description(description)
-          # replace help_page_path-generated documentation link
-          # with relative path to documentation file
-          description.sub(
-            Gitlab::Security::DastVariables.ci_variables_documentation_link,
-            '../../../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui'
-          )
+          # replace help_page_path-generated documentation links
+          # with relative paths to documentation files
+          description
+            .sub(
+              Gitlab::Security::DastVariables.ci_variables_documentation_link,
+              '../../../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui'
+            )
+            .sub(
+              Gitlab::Security::DastVariables.vulnerability_checks_documentation_link,
+              '../checks/_index.md'
+            )
         end
 
         def render_row(*values)
