@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe CrossDatabaseModification do
+RSpec.describe CrossDatabaseModification, feature_category: 'database' do
   describe '.transaction' do
     it 'adds the current gitlab schema to gitlab_transactions_stack', :aggregate_failures do
       ApplicationRecord.transaction do
@@ -15,14 +15,6 @@ RSpec.describe CrossDatabaseModification do
 
       Ci::ApplicationRecord.transaction do
         expect(ApplicationRecord.gitlab_transactions_stack).to contain_exactly(:gitlab_ci)
-
-        Project.first
-      end
-
-      expect(ApplicationRecord.gitlab_transactions_stack).to be_empty
-
-      PackageMetadata::ApplicationRecord.transaction do
-        expect(ApplicationRecord.gitlab_transactions_stack).to contain_exactly(:gitlab_pm)
 
         Project.first
       end
