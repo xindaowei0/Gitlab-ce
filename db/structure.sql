@@ -36800,6 +36800,14 @@ CREATE UNIQUE INDEX index_personal_access_tokens_on_token_digest ON personal_acc
 
 CREATE INDEX index_personal_access_tokens_on_user_id ON personal_access_tokens USING btree (user_id);
 
+CREATE INDEX index_personal_access_tokens_on_user_id_and_id_and_created_at ON personal_access_tokens USING btree (user_id, id, created_at) WHERE (impersonation IS FALSE);
+
+CREATE INDEX index_personal_access_tokens_on_user_id_and_id_and_expires_at ON personal_access_tokens USING btree (user_id, id, expires_at) WHERE (impersonation IS FALSE);
+
+CREATE INDEX index_personal_access_tokens_on_user_id_and_id_and_name ON personal_access_tokens USING btree (user_id, id, name) WHERE (impersonation IS FALSE);
+
+CREATE INDEX index_personal_access_tokens_on_user_id_and_id_and_updated_at ON personal_access_tokens USING btree (user_id, id, updated_at) WHERE (impersonation IS FALSE);
+
 CREATE INDEX index_pipeline_metadata_on_name_text_pattern_pipeline_id ON ci_pipeline_metadata USING btree (name text_pattern_ops, pipeline_id);
 
 CREATE INDEX index_pipl_users_on_initial_email_sent_at ON pipl_users USING btree (initial_email_sent_at);
