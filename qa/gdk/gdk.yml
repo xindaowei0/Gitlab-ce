@@ -11,7 +11,7 @@ webpack:
   incremental: false
   static: true
 vite:
-  enabled: false
+  enabled: true
   hot_module_reloading: false
 gdk:
   ask_to_restart_after_update: false

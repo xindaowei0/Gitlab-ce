@@ -45,7 +45,6 @@ build-gdk-image:
     - $GITLAB_LARGE_RUNNER_OPTIONAL
   stage: build-images
   needs:
-    - job: gdk:compile-test-assets
     - job: retag-gdk-image
       optional: true
   script:
