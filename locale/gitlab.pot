@@ -32074,6 +32074,12 @@ msgstr ""
 msgid "ImportProjects|Requesting your %{provider} repositories failed"
 msgstr ""
 
+msgid "ImportProjects|Select a destination namespace."
+msgstr ""
+
+msgid "ImportProjects|Select namespace"
+msgstr ""
+
 msgid "ImportProjects|Select the repositories you want to import"
 msgstr ""
 
@@ -35768,6 +35774,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Label %{labelName} was not found"
+msgstr ""
+
+msgid "Label '%{command_label}' for command id '%{command}' must not start with '%{prefix}'"
 msgstr ""
 
 msgid "Label actions dropdown"
