@@ -28,6 +28,24 @@ namespace :gitlab do
       end
     end
 
+    namespace :drop do
+      click_house_database_names.each do |database|
+        desc "GitLab | ClickHouse | Drops the #{database} database"
+        task database => :environment do
+          drop_db(database)
+        end
+      end
+    end
+
+    namespace :create do
+      click_house_database_names.each do |database|
+        desc "GitLab | ClickHouse | Create the #{database} database"
+        task database => :environment do
+          create_db(database)
+        end
+      end
+    end
+
     namespace :schema do
       namespace :dump do
         click_house_database_names.each do |database|
@@ -62,6 +80,49 @@ namespace :gitlab do
       return if ClickHouse::Migration::MIGRATION_FILENAME_REGEXP.match?(version) || /\A\d+\z/.match?(version)
 
       raise "Invalid format of target version: `VERSION=#{version}`"
+    end
+
+    def create_db(database)
+      db = ClickHouse::Client.configuration.databases[database]
+      connection = ClickHouse::Connection.new(database)
+
+      ClickHouse::Client.configuration.databases[:default] = db.with_default_database
+      database_name = connection.database_name
+      create_query = "CREATE DATABASE #{database_name};"
+
+      begin
+        ClickHouse::Client.execute(
+          ClickHouse::Client::Query.new(raw_query: create_query),
+          :default
+        )
+        puts "Database '#{database_name}' created successfully"
+      rescue StandardError => e
+        puts "Error creating database '#{database_name}': #{e.message}"
+      ensure
+        ClickHouse::Client.configuration.databases[:default] = nil
+      end
+    end
+
+    def drop_db(database)
+      db = ClickHouse::Client.configuration.databases[database]
+      connection = ClickHouse::Connection.new(database)
+
+      ClickHouse::Client.configuration.databases[:default] = db.with_default_database
+
+      database_name = connection.database_name
+      drop_query = "DROP DATABASE IF EXISTS #{database_name};"
+
+      begin
+        ClickHouse::Client.execute(
+          ClickHouse::Client::Query.new(raw_query: drop_query),
+          :default
+        )
+        puts "Database '#{database_name}' dropped successfully"
+      rescue StandardError => e
+        puts "Error dropping database '#{database_name}': #{e.message}"
+      ensure
+        ClickHouse::Client.configuration.databases[:default] = nil
+      end
     end
 
     def target_version

@@ -66,7 +66,8 @@ CREATE TABLE ci_finished_pipelines
     `date` Date32 MATERIALIZED toStartOfMonth(finished_at),
     `status` LowCardinality(String) DEFAULT '',
     `source` LowCardinality(String) DEFAULT '',
-    `ref` String DEFAULT ''
+    `ref` String DEFAULT '',
+    `name` String DEFAULT ''
 )
 ENGINE = ReplacingMergeTree
 PARTITION BY toYear(finished_at)
@@ -81,7 +82,8 @@ CREATE TABLE ci_finished_pipelines_daily
     `ref` String DEFAULT '',
     `started_at_bucket` DateTime64(6, 'UTC') DEFAULT now64(),
     `count_pipelines` AggregateFunction(count),
-    `duration_quantile` AggregateFunction(quantile, UInt64)
+    `duration_quantile` AggregateFunction(quantile, UInt64),
+    `name` String DEFAULT ''
 )
 ENGINE = AggregatingMergeTree
 ORDER BY (started_at_bucket, path, status, source, ref)
@@ -95,7 +97,8 @@ CREATE TABLE ci_finished_pipelines_hourly
     `ref` String DEFAULT '',
     `started_at_bucket` DateTime64(6, 'UTC') DEFAULT now64(),
     `count_pipelines` AggregateFunction(count),
-    `duration_quantile` AggregateFunction(quantile, UInt64)
+    `duration_quantile` AggregateFunction(quantile, UInt64),
+    `name` String DEFAULT ''
 )
 ENGINE = AggregatingMergeTree
 ORDER BY (started_at_bucket, path, status, source, ref)
@@ -211,18 +214,6 @@ CREATE TABLE duo_chat_events
 ENGINE = ReplacingMergeTree
 PARTITION BY toYear(timestamp)
 ORDER BY (namespace_path, user_id, event, timestamp)
-SETTINGS index_granularity = 8192;
-
-CREATE TABLE duo_chat_events_backup
-(
-    `user_id` UInt64 DEFAULT 0,
-    `event` UInt8 DEFAULT 0,
-    `namespace_path` String DEFAULT '0/',
-    `timestamp` DateTime64(6, 'UTC') DEFAULT now64()
-)
-ENGINE = ReplacingMergeTree
-PARTITION BY toYear(timestamp)
-ORDER BY (user_id, event, timestamp)
 SETTINGS index_granularity = 8192;
 
 CREATE TABLE duo_chat_events_daily
@@ -857,6 +848,7 @@ CREATE MATERIALIZED VIEW ci_finished_pipelines_daily_mv TO ci_finished_pipelines
     `status` LowCardinality(String),
     `source` LowCardinality(String),
     `ref` String,
+    `name` String,
     `started_at_bucket` DateTime('UTC'),
     `count_pipelines` AggregateFunction(count),
     `duration_quantile` AggregateFunction(quantile, UInt64)
@@ -866,6 +858,7 @@ AS SELECT
     status,
     source,
     ref,
+    name,
     toStartOfInterval(started_at, toIntervalDay(1)) AS started_at_bucket,
     countState() AS count_pipelines,
     quantileState(duration) AS duration_quantile
@@ -875,6 +868,7 @@ GROUP BY
     status,
     source,
     ref,
+    name,
     started_at_bucket;
 
 CREATE MATERIALIZED VIEW ci_finished_pipelines_hourly_mv TO ci_finished_pipelines_hourly
@@ -883,6 +877,7 @@ CREATE MATERIALIZED VIEW ci_finished_pipelines_hourly_mv TO ci_finished_pipeline
     `status` LowCardinality(String),
     `source` LowCardinality(String),
     `ref` String,
+    `name` String,
     `started_at_bucket` DateTime('UTC'),
     `count_pipelines` AggregateFunction(count),
     `duration_quantile` AggregateFunction(quantile, UInt64)
@@ -892,6 +887,7 @@ AS SELECT
     status,
     source,
     ref,
+    name,
     toStartOfInterval(started_at, toIntervalHour(1)) AS started_at_bucket,
     countState() AS count_pipelines,
     quantileState(duration) AS duration_quantile
@@ -901,6 +897,7 @@ GROUP BY
     status,
     source,
     ref,
+    name,
     started_at_bucket;
 
 CREATE MATERIALIZED VIEW ci_used_minutes_by_runner_daily_mv TO ci_used_minutes_by_runner_daily
