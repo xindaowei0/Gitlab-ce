@@ -20152,6 +20152,29 @@ The edge type for [`VulnerabilitiesCountByDay`](#vulnerabilitiescountbyday).
 | <a id="vulnerabilitiescountbydayedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="vulnerabilitiescountbydayedgenode"></a>`node` | [`VulnerabilitiesCountByDay`](#vulnerabilitiescountbyday) | The item at the end of the edge. |
 
+#### `VulnerabilitiesOverTimeConnection`
+
+The connection type for [`VulnerabilitiesOverTime`](#vulnerabilitiesovertime).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="vulnerabilitiesovertimeconnectionedges"></a>`edges` | [`[VulnerabilitiesOverTimeEdge]`](#vulnerabilitiesovertimeedge) | A list of edges. |
+| <a id="vulnerabilitiesovertimeconnectionnodes"></a>`nodes` | [`[VulnerabilitiesOverTime]`](#vulnerabilitiesovertime) | A list of nodes. |
+| <a id="vulnerabilitiesovertimeconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `VulnerabilitiesOverTimeEdge`
+
+The edge type for [`VulnerabilitiesOverTime`](#vulnerabilitiesovertime).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="vulnerabilitiesovertimeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="vulnerabilitiesovertimeedgenode"></a>`node` | [`VulnerabilitiesOverTime`](#vulnerabilitiesovertime) | The item at the end of the edge. |
+
 #### `VulnerabilityConnection`
 
 The connection type for [`Vulnerability`](#vulnerability).
@@ -29363,6 +29386,25 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="groupscanresultpoliciesincludeunscoped"></a>`includeUnscoped` | [`Boolean`](#boolean) | Filter policies that are scoped to the project. |
 | <a id="groupscanresultpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. Default is DIRECT. |
+
+##### `Group.securityMetrics`
+
+Security metrics.
+
+{{< details >}}
+**Introduced** in GitLab 18.1.
+**Status**: Experiment.
+{{< /details >}}
+
+Returns [`SecurityMetrics`](#securitymetrics).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupsecuritymetricsprojectid"></a>`projectId` | [`[ID!]`](#id) | Filter by project IDs. |
+| <a id="groupsecuritymetricsscanner"></a>`scanner` | [`[String!]`](#string) | Filter by scanner names. |
+| <a id="groupsecuritymetricsseverity"></a>`severity` | [`[VulnerabilitySeverity!]`](#vulnerabilityseverity) | Filter by vulnerability severity levels. |
 
 ##### `Group.securityPolicies`
 
@@ -39359,6 +39401,16 @@ Representation of a secrets permission.
 | <a id="secretpermissionprincipal"></a>`principal` | [`Principal!`](#principal) | Who is provided access to. For eg: User/Role/MemberRole/Group. |
 | <a id="secretpermissionproject"></a>`project` | [`Project!`](#project) | Project the secret permission belong to. |
 
+### `SecurityMetrics`
+
+Represents security metrics.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="securitymetricsvulnerabilitiesovertime"></a>`vulnerabilitiesOverTime` | [`VulnerabilitiesOverTimeConnection`](#vulnerabilitiesovertimeconnection) | Vulnerability metrics over time with filtering and grouping capabilities. (see [Connections](#connections)) |
+
 ### `SecurityPolicyType`
 
 Represents the security policy.
@@ -41258,6 +41310,16 @@ Represents the count of vulnerabilities by severity on a particular day. This da
 | <a id="vulnerabilitiescountbydaymedium"></a>`medium` | [`Int!`](#int) | Total number of vulnerabilities on a particular day with medium severity. |
 | <a id="vulnerabilitiescountbydaytotal"></a>`total` | [`Int!`](#int) | Total number of vulnerabilities on a particular day. |
 | <a id="vulnerabilitiescountbydayunknown"></a>`unknown` | [`Int!`](#int) | Total number of vulnerabilities on a particular day with unknown severity. |
+
+### `VulnerabilitiesOverTime`
+
+Represents vulnerability metrics over time with filtering and grouping capabilities.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="vulnerabilitiesovertimedate"></a>`date` | [`ISO8601Date!`](#iso8601date) | Date for the metrics. |
 
 ### `Vulnerability`
 
