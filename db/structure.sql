@@ -17926,7 +17926,8 @@ ALTER SEQUENCE namespace_commit_emails_id_seq OWNED BY namespace_commit_emails.i
 CREATE TABLE namespace_deletion_schedules (
     namespace_id bigint NOT NULL,
     user_id bigint NOT NULL,
-    marked_for_deletion_at timestamp with time zone NOT NULL
+    marked_for_deletion_on timestamp with time zone,
+    CONSTRAINT check_59147a76a5 CHECK ((marked_for_deletion_on IS NOT NULL))
 );
 
 CREATE SEQUENCE namespace_deletion_schedules_namespace_id_seq
@@ -36234,7 +36235,7 @@ CREATE INDEX index_namespace_commit_emails_on_namespace_id ON namespace_commit_e
 
 CREATE UNIQUE INDEX index_namespace_commit_emails_on_user_id_and_namespace_id ON namespace_commit_emails USING btree (user_id, namespace_id);
 
-CREATE INDEX index_namespace_deletion_schedules_on_marked_for_deletion_at ON namespace_deletion_schedules USING btree (marked_for_deletion_at);
+CREATE INDEX index_namespace_deletion_schedules_on_marked_for_deletion_on ON namespace_deletion_schedules USING btree (marked_for_deletion_on);
 
 CREATE INDEX index_namespace_deletion_schedules_on_user_id ON namespace_deletion_schedules USING btree (user_id);
 

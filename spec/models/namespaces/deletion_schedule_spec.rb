@@ -17,6 +17,6 @@ RSpec.describe Namespaces::DeletionSchedule, type: :model, feature_category: :gr
   end
 
   describe 'validations' do
-    it { is_expected.to validate_presence_of(:marked_for_deletion_at) }
+    it { is_expected.to validate_presence_of(:marked_for_deletion_on) }
   end
 end
