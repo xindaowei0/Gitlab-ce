@@ -41,7 +41,7 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
 
   context 'when the incoming email is from a different email address' do
     before do
-      SentNotification.find_by(reply_key: mail_key).update!(recipient: original_recipient)
+      SentNotification.for(sent_notification.reply_key).update!(recipient: original_recipient)
     end
 
     context 'when the issue is not a Service Desk issue' do

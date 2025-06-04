@@ -120,6 +120,44 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
   end
 
+  describe '.for' do
+    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
+
+    subject { described_class.for(reply_key) }
+
+    context 'when reply key uses old format' do
+      let(:reply_key) { sent_notification.reply_key }
+
+      it { is_expected.to eq(sent_notification) }
+
+      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
+        before do
+          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
+        end
+
+        it { is_expected.to eq(sent_notification) }
+      end
+    end
+
+    context 'when reply key uses partitioned table format' do
+      let(:reply_key) do
+        # TODO: This can be simplified to calling partitioned_reply_key when the FF is removed
+        microseconds = (sent_notification.created_at.to_r * 1_000_000).to_i
+        "g_id_#{sent_notification.id}_k_#{sent_notification.reply_key}_t_#{microseconds}"
+      end
+
+      it { is_expected.to eq(sent_notification) }
+
+      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
+        before do
+          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
+        end
+
+        it { is_expected.to be_nil }
+      end
+    end
+  end
+
   describe '.record' do
     let_it_be(:issue) { create(:issue) }
 

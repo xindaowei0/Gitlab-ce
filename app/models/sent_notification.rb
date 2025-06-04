@@ -4,6 +4,11 @@ class SentNotification < ApplicationRecord
   include EachBatch
 
   INVALID_NOTEABLE = Class.new(StandardError)
+  # Email reply key is in the form: g_<32-char-hex-key>_<id-64-bit>_<created_at-iso8601>
+  REPLY_KEY_REGEX = %r{
+    \Ag_id_(?<id>\d{1,19})_k_(?<reply_key>[a-f\d]{32})
+    _t_(?<timestamp>\d{1,19})\z
+  }x
 
   belongs_to :project
   belongs_to :noteable, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
@@ -27,7 +32,16 @@ class SentNotification < ApplicationRecord
     end
 
     def for(reply_key)
-      find_by(reply_key: reply_key)
+      return find_by(reply_key: reply_key) if Feature.disabled?(:sent_notifications_partitioned_reply_key, :instance)
+
+      matches = REPLY_KEY_REGEX.match(reply_key)
+
+      if matches
+        created_at_from_timestamp = Time.at(Rational(matches[:timestamp], 1_000_000)).in_time_zone
+        find_by(id: matches[:id], reply_key: matches[:reply_key], created_at: created_at_from_timestamp)
+      else
+        find_by(reply_key: reply_key)
+      end
     end
 
     def record(noteable, recipient_id, reply_key = self.reply_key, attrs = {})
@@ -61,6 +75,14 @@ class SentNotification < ApplicationRecord
 
       record(note.noteable, recipient_id, reply_key, attrs)
     end
+  end
+
+  def partitioned_reply_key
+    return reply_key if Feature.disabled?(:sent_notifications_partitioned_reply_key, :instance)
+
+    microseconds = (created_at.to_r * 1_000_000).to_i
+
+    "g_id_#{id}_k_#{reply_key}_t_#{microseconds}"
   end
 
   def unsubscribable?

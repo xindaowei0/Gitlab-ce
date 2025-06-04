@@ -228,6 +228,18 @@ RSpec.shared_examples 'an unsubscribeable thread' do
       is_expected.to have_body_text('unsubscribe')
     end
   end
+
+  describe 'reply_key' do
+    it { is_expected.to have_header('X-GitLab-Reply-Key', SentNotification::REPLY_KEY_REGEX) }
+
+    context 'when sent_notifications_partitioned_reply_key FF is disabled' do
+      before do
+        stub_feature_flags(sent_notifications_partitioned_reply_key: false)
+      end
+
+      it { is_expected.to have_header('X-GitLab-Reply-Key', /\A[a-f\d]{32}\z/) }
+    end
+  end
 end
 
 RSpec.shared_examples 'an unsubscribeable thread with incoming address without %{key}' do
