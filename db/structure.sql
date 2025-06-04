@@ -12558,6 +12558,7 @@ CREATE TABLE compliance_management_frameworks (
     pipeline_configuration_full_path text,
     created_at timestamp with time zone,
     updated_at timestamp with time zone,
+    source_uuid uuid,
     CONSTRAINT check_08cd34b2c2 CHECK ((char_length(color) <= 10)),
     CONSTRAINT check_1617e0b87e CHECK ((char_length(description) <= 255)),
     CONSTRAINT check_ab00bc2193 CHECK ((char_length(name) <= 255)),
