@@ -28,7 +28,7 @@ class WikiPage
     scope :with_canonical_slug, ->(slug) do
       slug_table_name = klass.reflect_on_association(:slugs).table_name
 
-      joins(:slugs).where(slug_table_name => { canonical: true, slug: slug }).order(created_at: :asc)
+      joins(:slugs).where(slug_table_name => { canonical: true, slug: slug })
     end
     scope :for_project, ->(project) do
       where(project: project)
