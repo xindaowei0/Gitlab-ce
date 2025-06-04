@@ -34,23 +34,6 @@ export default {
       import('ee_component/vue_shared/components/access_tokens/max_expiration_date_message.vue'),
   },
   inject: ['accessTokenMaxDate', 'accessTokenMinDate'],
-  props: {
-    name: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    description: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    scopes: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-  },
   data() {
     const maxDate = this.accessTokenMaxDate ? new Date(this.accessTokenMaxDate) : null;
     if (maxDate) {
@@ -60,11 +43,7 @@ export default {
     }
     const minDate = new Date(this.accessTokenMinDate);
     const expiresAt = defaultDate(maxDate);
-    return {
-      maxDate,
-      minDate,
-      values: { expiresAt, name: this.name, description: this.description, scopes: this.scopes },
-    };
+    return { maxDate, minDate, values: { expiresAt } };
   },
   computed: {
     ...mapState(useAccessTokens, ['busy']),
@@ -172,9 +151,7 @@ export default {
     },
     scopes: {
       label: s__('AccessTokens|Select scopes'),
-      validators: [
-        (value) => (value?.length ? '' : s__('AccessTokens|At least one scope is required.')),
-      ],
+      validators: [formValidators.required(s__('AccessTokens|At least one scope is required.'))],
     },
   },
 };

@@ -109,8 +109,7 @@ You can enforce 2FA for all users in a group or subgroup.
 
 {{< alert type="note" >}}
 
-2FA enforcement applies to both [direct and inherited members](../user/project/members/_index.md#membership-types) group members.
-If 2FA is enforced on a subgroup, inherited members (members of the ancestor groups) must also enroll an authentication factor.
+2FA enforcement applies to both [direct and inherited members](../user/project/members/_index.md#membership-types) group members. If 2FA is enforced on a subgroup, members of the parent group must also enroll an authentication factor.
 
 {{< /alert >}}
 
@@ -138,13 +137,6 @@ The GitLab [incoming email](../administration/incoming_email.md) feature does no
 ### 2FA in subgroups
 
 By default, each subgroup can configure 2FA requirements that might differ from the parent group.
-
-{{< alert type="note" >}}
-
-Inherited members might also have different 2FA requirements applied at higher levels in the hierarchy.
-In such cases, the most restrictive requirement takes precedence.
-
-{{< /alert >}}
 
 To prevent subgroups from setting individual 2FA requirements:
 
@@ -194,22 +186,6 @@ when they next sign in to GitLab.
 
 {{< /alert >}}
 
-### For all users
-
-To disable 2FA for all users even when forced 2FA is disabled, use the following Rake task.
-
-- For installations that use the Linux package:
-
-  ```shell
-  sudo gitlab-rake gitlab:two_factor:disable_for_all_users
-  ```
-
-- For self-compiled installations:
-
-  ```shell
-  sudo -u git -H bundle exec rake gitlab:two_factor:disable_for_all_users RAILS_ENV=production
-  ```
-
 ### For a single user
 
 #### Administrators
@@ -236,31 +212,21 @@ You can disable 2FA for your own account.
 
 You cannot use the API endpoint to disable 2FA for administrators.
 
-#### Enterprise users
+### For all users
 
-{{< details >}}
+To disable 2FA for all users even when forced 2FA is disabled, use the following Rake task.
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
+- For installations that use the Linux package:
 
-{{< /details >}}
+  ```shell
+  sudo gitlab-rake gitlab:two_factor:disable_for_all_users
+  ```
 
-{{< history >}}
+- For self-compiled installations:
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9484) in GitLab 15.8.
-
-{{< /history >}}
-
-Top-level group Owners can disable two-factor authentication (2FA) for enterprise users.
-
-To disable 2FA:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage > Members**.
-1. Find a user with the **Enterprise** and **2FA** badges.
-1. Select **More actions** ({{< icon name="ellipsis_v" >}}) and select **Disable two-factor authentication**.
-
-You can also [use the API](../api/group_enterprise_users.md#disable-two-factor-authentication-for-an-enterprise-user) to disable 2FA for enterprise users.
+  ```shell
+  sudo -u git -H bundle exec rake gitlab:two_factor:disable_for_all_users RAILS_ENV=production
+  ```
 
 ## 2FA for Git over SSH operations
 

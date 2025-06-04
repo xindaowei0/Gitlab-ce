@@ -402,28 +402,6 @@ describe('WorkItemDescription', () => {
           expect(findApplyTemplate().exists()).toBe(true);
         });
 
-        it('does not display a warning when a description is pre-populated in create mode', async () => {
-          // Mimic component mount with a pre-populated description
-          await createComponent({
-            editMode: true,
-            workItemResponseHandler: jest
-              .fn()
-              .mockResolvedValue(
-                workItemByIidResponseFactory({ description: 'Pre-filled description' }),
-              ),
-            workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
-          });
-          await nextTick();
-          await waitForPromises();
-
-          expect(findDescriptionTemplateWarning().exists()).toBe(false);
-          expect(findCancelApplyTemplate().exists()).toBe(false);
-          expect(findApplyTemplate().exists()).toBe(false);
-
-          // No template is selected when description is pre-filled
-          expect(findDescriptionTemplateListbox().props('template')).toBeNull();
-        });
-
         it('hides the warning when the cancel button is clicked', async () => {
           expect(findDescriptionTemplateWarning().exists()).toBe(true);
           findCancelApplyTemplate().vm.$emit('click');

@@ -18,13 +18,14 @@ class Namespace < ApplicationRecord
   include BlocksUnsafeSerialization
   include Ci::NamespaceSettings
   include Referable
+  include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
   include SafelyChangeColumnDefault
   include Todoable
 
-  extend Gitlab::Utils::Override
-
   ignore_column :unlock_membership_to_ldap, remove_with: '18.1', remove_after: '2025-05-20'
+
+  cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
   ignore_column :emails_disabled, remove_with: '18.1', remove_after: '2025-05-20'
 
@@ -173,7 +174,7 @@ class Namespace < ApplicationRecord
     to: :package_settings
 
   delegate :add_creator, :deleted_at, :deleted_at=,
-    to: :namespace_details, allow_nil: true
+    to: :namespace_details
 
   with_options to: :namespace_settings do
     delegate :show_diff_preview_in_email, :show_diff_preview_in_email?, :show_diff_preview_in_email=
@@ -235,10 +236,7 @@ class Namespace < ApplicationRecord
   scope :with_project_statistics, -> { includes(projects: :statistics) }
 
   scope :archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: true }) }
-  scope :self_or_ancestors_archived, -> { where(self_or_ancestors_archived_setting_subquery.exists) }
-
   scope :non_archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: false }) }
-  scope :self_and_ancestors_non_archived, -> { where.not(self_or_ancestors_archived_setting_subquery.exists) }
 
   scope :with_statistics, -> do
     namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
@@ -387,40 +385,18 @@ class Namespace < ApplicationRecord
     def username_reserved?(username)
       without_project_namespaces.top_level.find_by_path_or_name(username).present?
     end
-
-    def self_or_ancestors_archived_setting_subquery
-      namespace_setting_reflection = reflect_on_association(:namespace_settings)
-      namespace_setting_table = Arel::Table.new(namespace_setting_reflection.table_name)
-      traversal_ids_ref = "#{arel_table.name}.#{arel_table[:traversal_ids].name}"
-
-      namespace_setting_table
-        .project(1)
-        .where(
-          namespace_setting_table[namespace_setting_reflection.foreign_key]
-            .eq(Arel.sql("ANY (#{traversal_ids_ref})"))
-        )
-        .where(namespace_setting_table[:archived].eq(true))
-    end
   end
 
   def archive
-    return false if archived?
+    return false if namespace_settings.archived?
 
     namespace_settings.update(archived: true)
   end
 
   def unarchive
-    return false unless archived?
+    return false unless namespace_settings.archived?
 
     namespace_settings.update(archived: false)
-  end
-
-  def archived?
-    !!namespace_settings&.archived?
-  end
-
-  def self_or_ancestor_archived?
-    self_and_ancestors.archived.exists?
   end
 
   def to_reference_base(from = nil, full: false, absolute_path: false)
@@ -804,9 +780,7 @@ class Namespace < ApplicationRecord
     Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :self_deletion_in_progress?
-  def self_deletion_in_progress?
+  def deleted?
     !!deleted_at
   end
 

@@ -289,8 +289,7 @@ For more information about token rotation, see
 To ensure runners don't reveal sensitive information, you can configure them to only run jobs
 on [protected branches](../../user/project/repository/branches/protected.md), or jobs that have [protected tags](../../user/project/protected_tags.md).
 
-Runners configured to run jobs on protected branches can 
-[optionally run jobs in merge request pipelines](../pipelines/merge_request_pipelines.md#control-access-to-protected-variables-and-runners).
+Runners configured to run jobs on protected branches cannot run jobs in [merge request pipelines](../pipelines/merge_request_pipelines.md).
 
 ### For an instance runner
 
@@ -682,10 +681,10 @@ script:
   - ls -al cache/
 ```
 
-The previous configuration results in `git fetch` being called this way:
+The configuration above results in `git fetch` being called this way:
 
 ```shell
-git fetch origin $REFSPECS --depth 20  --prune
+git fetch origin $REFSPECS --depth 50  --prune
 ```
 
 Where `$REFSPECS` is a value provided to the runner internally by GitLab.
@@ -753,10 +752,10 @@ script:
   - ls -al .git/modules/
 ```
 
-The previous configuration results in `git submodule update` being called this way:
+The configuration above results in `git submodule update` being called this way:
 
 ```shell
-git submodule update --init --depth 20 --recursive --remote --jobs 4
+git submodule update --init --depth 50 --recursive --remote --jobs 4
 ```
 
 {{< alert type="warning" >}}
@@ -819,7 +818,7 @@ It can be helpful for repositories with a large number of commits or old, large 
 passed to `git fetch` and `git clone`.
 
 Newly-created projects automatically have a
-[default `git depth` value of `20`](../pipelines/settings.md#limit-the-number-of-changes-fetched-during-clone).
+[default `git depth` value of `50`](../pipelines/settings.md#limit-the-number-of-changes-fetched-during-clone).
 
 If you use a depth of `1` and have a queue of jobs or retry
 jobs, jobs may fail.
@@ -1133,7 +1132,7 @@ can be controlled with `FASTZIP_ARCHIVER_BUFFER_SIZE`. The default size for this
 concurrency of 16 allocates 32 MiB. Data that exceeds the buffer size is written to and read back from disk.
 Therefore, using no buffer, `FASTZIP_ARCHIVER_BUFFER_SIZE: 0`, and only scratch space is a valid option.
 
-`FASTZIP_ARCHIVER_CONCURRENCY` controls how many files are compressed concurrency. As previously mentioned, this setting
+`FASTZIP_ARCHIVER_CONCURRENCY` controls how many files are compressed concurrency. As mentioned above, this setting
 therefore can increase how much memory is being used. It can also increase the temporary data written to the scratch space.
 The default is the number of CPUs available, but given the memory ramifications, this may not always be the best
 setting.
