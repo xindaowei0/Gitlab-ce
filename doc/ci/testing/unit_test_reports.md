@@ -47,11 +47,11 @@ is not available, the panel shows only the list of failed tests for the source b
 
 The types of results are:
 
-- **Newly failed tests**: Test cases which passed on the base branch and failed on the head branch.
-- **Newly encountered errors**: Test cases which passed on the base branch and failed due to a
+- **Newly failed tests:** Test cases which passed on the base branch and failed on the head branch.
+- **Newly encountered errors:** Test cases which passed on the base branch and failed due to a
   test error on the head branch.
-- **Existing failures**: Test cases which failed on the base branch and failed on the head branch.
-- **Resolved failures**: Test cases which failed on the base branch and passed on the head branch.
+- **Existing failures:** Test cases which failed on the base branch and failed on the head branch.
+- **Resolved failures:** Test cases which failed on the base branch and passed on the head branch.
 
 ### View failed tests
 
@@ -143,7 +143,7 @@ displays a list of test suites and cases reported from the XML file.
 You can view all the known test suites and select each of these to see further
 details, including the cases that make up the suite.
 
-You can also retrieve the reports via the [GitLab API](../../api/pipelines.md#get-a-test-report-for-a-pipeline).
+You can also retrieve the reports via the [GitLab API](../../api/pipelines.md#get-a-pipelines-test-report).
 
 ### Unit test reports parsing errors
 

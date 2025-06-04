@@ -45,10 +45,9 @@ export default function setupVueRepositoryList() {
     userId,
     explainCodeAvailable,
     targetBranch,
-    refType,
   } = dataset;
   const router = createRouter(projectPath, escapedRef, fullName);
-  initFileTreeBrowser(router, { projectPath, ref, refType });
+  initFileTreeBrowser(router);
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: commitsQuery,
@@ -160,7 +159,7 @@ export default function setupVueRepositoryList() {
 
     if (!refSwitcherEl) return false;
 
-    const { projectId, projectRootPath, refType: switcherRefType } = refSwitcherEl.dataset;
+    const { projectId, projectRootPath, refType } = refSwitcherEl.dataset;
 
     return new Vue({
       el: refSwitcherEl,
@@ -168,7 +167,7 @@ export default function setupVueRepositoryList() {
         return createElement(RefSelector, {
           props: {
             projectId,
-            value: switcherRefType ? joinPaths('refs', switcherRefType, ref) : ref,
+            value: refType ? joinPaths('refs', refType, ref) : ref,
             useSymbolicRefNames: true,
             queryParams: { sort: 'updated_desc' },
           },

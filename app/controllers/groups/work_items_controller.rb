@@ -17,7 +17,6 @@ module Groups
       push_force_frontend_feature_flag(:continue_indented_text, !!group&.continue_indented_text_feature_flag_enabled?)
       push_frontend_feature_flag(:issues_list_drawer, group)
       push_frontend_feature_flag(:work_item_status_feature_flag, group&.root_ancestor)
-      push_frontend_feature_flag(:work_item_planning_view, group)
     end
     before_action :handle_new_work_item_path, only: [:show]
 
@@ -26,7 +25,7 @@ module Groups
     end
 
     def show
-      not_found unless !!group&.supports_group_work_items?
+      not_found unless namespace_work_items_enabled?
 
       @work_item = ::WorkItems::WorkItemsFinder.new(current_user, group_id: group.id)
         .execute.with_work_item_type.find_by_iid(show_params[:iid])
