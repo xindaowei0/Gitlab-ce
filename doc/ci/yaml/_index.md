@@ -2246,8 +2246,8 @@ to select a specific site profile and scanner profile.
 
 **Related topics**:
 
-- [Site profile](../../user/application_security/dast/profiles.md#site-profile).
-- [Scanner profile](../../user/application_security/dast/profiles.md#scanner-profile).
+- [Site profile](../../user/application_security/dast/on-demand_scan.md#site-profile).
+- [Scanner profile](../../user/application_security/dast/on-demand_scan.md#scanner-profile).
 
 ### `dependencies`
 
@@ -5704,7 +5704,7 @@ job:
     - postgres
 ```
 
-In this example, only runners with both the `ruby` and `postgres` tags can run the job.
+In this example, only runners with *both* the `ruby` and `postgres` tags can run the job.
 
 **Additional details**:
 

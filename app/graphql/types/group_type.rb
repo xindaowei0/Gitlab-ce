@@ -4,7 +4,7 @@ module Types
   class GroupType < NamespaceType
     graphql_name 'Group'
 
-    include ::Namespaces::DeletableHelper
+    include ::NamespacesHelper
 
     implements ::Types::Namespaces::GroupInterface
 

@@ -1099,12 +1099,12 @@ class Group < Namespace
       licensed_feature_available?(:work_item_status)
   end
 
-  def continue_indented_text_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
+  def work_item_status_transitions_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_transitions, type: :wip)
   end
 
-  def markdown_placeholders_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
+  def continue_indented_text_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
   end
 
   def glql_integration_feature_flag_enabled?
@@ -1122,11 +1122,6 @@ class Group < Namespace
 
   def work_item_epics_list_enabled?
     ::Feature.enabled?(:work_item_epics_list, root_ancestor, type: :wip)
-  end
-
-  # overriden in EE
-  def supports_group_work_items?
-    false
   end
 
   def create_group_level_work_items_feature_flag_enabled?
