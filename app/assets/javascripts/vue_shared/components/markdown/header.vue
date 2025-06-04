@@ -47,12 +47,16 @@ export default {
     newCommentTemplatePaths: {
       default: () => [],
     },
-    editorAiActions: { default: () => [] },
     mrGeneratedContent: { default: null },
     canSummarizeChanges: { default: false },
     canUseComposer: { default: false },
   },
   props: {
+    editorAiActions: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     previewMarkdown: {
       type: Boolean,
       required: true,

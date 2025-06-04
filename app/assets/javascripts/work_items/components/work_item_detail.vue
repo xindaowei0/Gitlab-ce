@@ -322,6 +322,9 @@ export default {
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
+    canGenerateDescription() {
+      return this.workspacePermissions?.generateDescription;
+    },
     canMove() {
       return this.workItem.userPermissions?.moveWorkItem;
     },
@@ -1070,6 +1073,7 @@ export default {
                 :hide-fullscreen-markdown-button="isDrawer"
                 :truncation-enabled="truncationEnabled"
                 :uploads-path="uploadsPath"
+                :can-generate-description="!canGenerateDescription"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"

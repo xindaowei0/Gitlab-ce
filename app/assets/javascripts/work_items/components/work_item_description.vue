@@ -39,11 +39,6 @@ export default {
     WorkItemDescriptionTemplateListbox,
   },
   mixins: [Tracking.mixin()],
-  provide: {
-    editorAiActions: window.gon?.licensed_features?.generateDescription
-      ? [generateDescriptionAction()]
-      : [],
-  },
   inject: ['isGroup'],
   props: {
     description: {
@@ -115,6 +110,11 @@ export default {
       required: false,
       default: null,
     },
+    canGenerateDescription: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -140,6 +140,9 @@ export default {
     };
   },
   computed: {
+    editorAiActions() {
+      return this.canGenerateDescription ? [generateDescriptionAction()] : [];
+    },
     createFlow() {
       return this.workItemId === newWorkItemId(this.newWorkItemType);
     },
@@ -539,6 +542,7 @@ export default {
           :autocomplete-data-sources="autocompleteDataSources"
           :restricted-tool-bar-items="restrictedToolBarItems"
           :uploads-path="uploadsPath"
+          :editor-ai-actions="editorAiActions"
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"
