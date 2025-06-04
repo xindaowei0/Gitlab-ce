@@ -58,7 +58,6 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:continue_indented_text, !!project&.continue_indented_text_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
-    push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
     push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
   end
 
@@ -423,7 +422,7 @@ class Projects::IssuesController < Projects::ApplicationController
     # Service Desk issues and incidents should not use the work item view
     !issue.from_service_desk? &&
       !issue.work_item_type&.incident? &&
-      (Feature.enabled?(:work_item_view_for_issues, project&.group) ||
+      (true ||
       (Feature.enabled?(:work_items_view_preference, current_user) &&
       current_user&.user_preference&.use_work_items_view))
   end
@@ -438,7 +437,7 @@ class Projects::IssuesController < Projects::ApplicationController
       errors: result.errors,
       http_status: result.http_status
     )
-    error_method_name = :"render_#{result.http_status}"
+    error_method_name = "render_#{result.http_status}".to_sym
 
     if respond_to?(error_method_name, true)
       send(error_method_name) # rubocop:disable GitlabSecurity/PublicSend

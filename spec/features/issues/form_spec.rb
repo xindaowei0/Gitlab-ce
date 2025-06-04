@@ -21,7 +21,6 @@ RSpec.describe 'New/edit issue', :js, feature_category: :team_planning do
   before do
     stub_licensed_features(multiple_issue_assignees: false, issue_weights: false)
     stub_feature_flags(work_item_planning_view: false)
-    stub_feature_flags(work_item_view_for_issues: true)
 
     sign_in(current_user)
   end
@@ -211,8 +210,6 @@ RSpec.describe 'New/edit issue', :js, feature_category: :team_planning do
       end
 
       before do
-        # Unstub when https://gitlab.com/gitlab-org/gitlab/-/issues/543718 is completed
-        stub_feature_flags(work_item_view_for_issues: false)
         visit new_project_issue_path(project)
 
         page.within('.issue-form') do
@@ -267,8 +264,6 @@ RSpec.describe 'New/edit issue', :js, feature_category: :team_planning do
 
     describe 'when repository contains CONTRIBUTING.md' do
       it 'has contribution guidelines prompt' do
-        # Unstub when https://gitlab.com/gitlab-org/gitlab/-/issues/545993 is complete
-        stub_feature_flags(work_item_view_for_issues: false)
         visit new_project_issue_path(project)
 
         text = _('Please review the %{linkStart}contribution guidelines%{linkEnd} for this project.') % { linkStart: nil, linkEnd: nil }

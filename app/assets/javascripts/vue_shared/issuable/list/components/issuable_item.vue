@@ -285,7 +285,7 @@ export default {
         !this.isIncident &&
         !this.isServiceDeskIssue &&
         !this.isTestCase &&
-        (this.glFeatures.workItemViewForIssues ||
+        (true ||
           (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
       );
     },

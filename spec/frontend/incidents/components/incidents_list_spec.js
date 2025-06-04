@@ -228,7 +228,7 @@ describe('Incidents List', () => {
       expect(findCreateIncidentBtn().exists()).toBe(true);
       findCreateIncidentBtn().trigger('click');
       expect(mergeUrlParams).toHaveBeenCalledWith(
-        { issuable_template: incidentTemplateName, 'issue[issue_type]': incidentType },
+        { issuable_template: incidentTemplateName, type: incidentType.toUpperCase() },
         newIssuePath,
       );
     });
@@ -236,7 +236,6 @@ describe('Incidents List', () => {
     it('shows the button linking to new incidents page with work items view', () => {
       mountComponent({
         data: { incidents: { list: mockIncidents }, incidentsCount: {} },
-        provide: { glFeatures: { workItemViewForIssues: true } },
         loading: false,
       });
 

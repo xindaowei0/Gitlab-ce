@@ -151,7 +151,7 @@ export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
       return createElement(App, {
         props: {
           newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
-          rootPageFullPath: fullPath,
+          urlFullPath: fullPath,
           withTabs,
         },
       });

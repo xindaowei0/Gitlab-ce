@@ -627,7 +627,6 @@ export default {
     issuesDrawerEnabled() {
       return (
         this.glFeatures?.issuesListDrawer ||
-        this.glFeatures?.workItemViewForIssues ||
         gon.current_user_use_work_items_view
       );
     },

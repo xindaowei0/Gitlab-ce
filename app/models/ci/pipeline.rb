@@ -956,11 +956,9 @@ module Ci
     end
 
     def queued_duration
-      queueing_finished_time = started_at || finished_at
-      return unless queueing_finished_time
-      return unless created_at
+      return unless started_at
 
-      seconds = (queueing_finished_time - created_at).to_i
+      seconds = (started_at - created_at).to_i
       seconds unless seconds == 0
     end
 
