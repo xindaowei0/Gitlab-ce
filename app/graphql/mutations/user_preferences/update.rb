@@ -19,6 +19,9 @@ module Mutations
       argument :issues_sort, Types::IssueSortEnum,
         required: false,
         description: 'Sort order for issue lists.'
+      argument :merge_request_dashboard_include_authored, GraphQL::Types::Boolean,
+        required: false,
+        description: 'Merge request dashboard include authored merge requests.'
       argument :merge_request_dashboard_list_type, Types::MergeRequests::DashboardListTypeEnum,
         required: false,
         description: 'Merge request dashboard list rendering type.'

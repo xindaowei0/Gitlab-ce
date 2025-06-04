@@ -18,7 +18,8 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       'organizationGroupsProjectsSort' => 'NAME_DESC',
       'visibilityPipelineIdType' => 'IID',
       'useWorkItemsView' => true,
-      'mergeRequestDashboardListType' => 'ROLE_BASED'
+      'mergeRequestDashboardListType' => 'ROLE_BASED',
+      'mergeRequestDashboardIncludeAuthored' => true
     }
   end
 
@@ -50,6 +51,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(mutation_response['userPreferences']['visibilityPipelineIdType']).to eq('IID')
       expect(mutation_response['userPreferences']['useWorkItemsView']).to eq(true)
       expect(mutation_response['userPreferences']['mergeRequestDashboardListType']).to eq('ROLE_BASED')
+      expect(mutation_response['userPreferences']['mergeRequestDashboardIncludeAuthored']).to eq(true)
 
       expect(current_user.user_preference.persisted?).to eq(true)
       expect(current_user.user_preference.extensions_marketplace_opt_in_status).to eq('enabled')
@@ -57,7 +59,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(current_user.user_preference.issues_sort).to eq(Types::IssueSortEnum.values[sort_value].value.to_s)
       expect(current_user.user_preference.visibility_pipeline_id_type).to eq('iid')
       expect(current_user.user_preference.use_work_items_view).to eq(true)
-      expect(current_user.user_preference.merge_request_dashboard_list_type).to eq('role_based')
+      expect(current_user.user_preference.merge_request_dashboard_include_authored).to eq(true)
     end
   end
 
@@ -71,7 +73,8 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
         organization_groups_projects_sort: 'NAME_DESC',
         visibility_pipeline_id_type: 'id',
         use_work_items_view: false,
-        merge_request_dashboard_list_type: 'action_based'
+        merge_request_dashboard_list_type: 'action_based',
+        merge_request_dashboard_include_authored: false
       }
     end
 
@@ -95,6 +98,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(current_user.user_preference.visibility_pipeline_id_type).to eq('iid')
       expect(current_user.user_preference.use_work_items_view).to eq(true)
       expect(current_user.user_preference.merge_request_dashboard_list_type).to eq('role_based')
+      expect(current_user.user_preference.merge_request_dashboard_include_authored).to eq(true)
     end
 
     context 'when input has nil attributes' do
