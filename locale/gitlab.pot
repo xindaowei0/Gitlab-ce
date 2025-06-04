@@ -35007,6 +35007,9 @@ msgstr ""
 msgid "JobToken|Jobs"
 msgstr ""
 
+msgid "JobToken|None"
+msgstr ""
+
 msgid "JobToken|Packages"
 msgstr ""
 
@@ -35026,6 +35029,9 @@ msgid "JobToken|Resource"
 msgstr ""
 
 msgid "JobToken|Secure files"
+msgstr ""
+
+msgid "JobToken|Set permissions for all resources:"
 msgstr ""
 
 msgid "JobToken|Terraform state"

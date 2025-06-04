@@ -1,4 +1,10 @@
-import { GlTableLite, GlFormRadio, GlFormRadioGroup, GlCollapsibleListbox } from '@gitlab/ui';
+import {
+  GlTableLite,
+  GlFormRadio,
+  GlFormRadioGroup,
+  GlCollapsibleListbox,
+  GlButton,
+} from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import PoliciesSelector, { TABLE_FIELDS } from '~/token_access/components/policies_selector.vue';
@@ -26,6 +32,20 @@ describe('Policies selector component', () => {
   const findRadioGroup = () => wrapper.findComponent(GlFormRadioGroup);
   const findDefaultRadio = () => wrapper.findByTestId('default-radio');
   const findFineGrainedRadio = () => wrapper.findByTestId('fine-grained-radio');
+  const findBulkActionButtons = () =>
+    wrapper.findAllComponents(GlButton).filter((button) => button.props('variant') === 'link');
+  const findNoneBulkButton = () =>
+    findBulkActionButtons()
+      .filter((button) => button.text() === 'None')
+      .at(0);
+  const findReadBulkButton = () =>
+    findBulkActionButtons()
+      .filter((button) => button.text() === 'Read')
+      .at(0);
+  const findReadWriteBulkButton = () =>
+    findBulkActionButtons()
+      .filter((button) => button.text() === 'Read and write')
+      .at(0);
 
   const getResourceIndex = (item) =>
     POLICIES_BY_RESOURCE.map(({ resource }) => resource).indexOf(item);
@@ -163,6 +183,52 @@ describe('Policies selector component', () => {
       });
     });
 
+    describe('bulk actions', () => {
+      beforeEach(() => createWrapper());
+
+      it('shows bulk action buttons for None, Read, and Read and write', () => {
+        expect(findNoneBulkButton().exists()).toBe(true);
+        expect(findReadBulkButton().exists()).toBe(true);
+        expect(findReadWriteBulkButton().exists()).toBe(true);
+      });
+
+      it('sets all policies to None when None button is clicked', async () => {
+        await findNoneBulkButton().vm.$emit('click');
+
+        expect(wrapper.emitted('update:jobTokenPolicies')[0][0]).toEqual([]);
+      });
+
+      it('sets all policies to Read when Read button is clicked', async () => {
+        await findReadBulkButton().vm.$emit('click');
+
+        expect(wrapper.emitted('update:jobTokenPolicies')[0][0]).toEqual([
+          'READ_DEPLOYMENTS',
+          'READ_ENVIRONMENTS',
+          'READ_JOBS',
+          'READ_PACKAGES',
+          'READ_PIPELINES',
+          'READ_RELEASES',
+          'READ_SECURE_FILES',
+          'READ_TERRAFORM_STATE',
+        ]);
+      });
+
+      it('sets all policies to Read and write when Read and write button is clicked', async () => {
+        await findReadWriteBulkButton().vm.$emit('click');
+
+        expect(wrapper.emitted('update:jobTokenPolicies')[0][0]).toEqual([
+          'ADMIN_DEPLOYMENTS',
+          'ADMIN_ENVIRONMENTS',
+          'ADMIN_JOBS',
+          'ADMIN_PACKAGES',
+          'ADMIN_PIPELINES',
+          'ADMIN_RELEASES',
+          'ADMIN_SECURE_FILES',
+          'ADMIN_TERRAFORM_STATE',
+        ]);
+      });
+    });
+
     describe('disabled prop', () => {
       describe.each([true, false])('when disabled prop is %s', (disabled) => {
         beforeEach(() =>
@@ -179,6 +245,12 @@ describe('Policies selector component', () => {
         it(`sets all policy dropdowns disabled to ${disabled}`, () => {
           wrapper.findAllComponents(GlCollapsibleListbox).wrappers.forEach((dropdown) => {
             expect(dropdown.props('disabled')).toBe(disabled);
+          });
+        });
+
+        it(`sets bulk action buttons disabled to ${disabled}`, () => {
+          findBulkActionButtons().wrappers.forEach((button) => {
+            expect(button.props('disabled')).toBe(disabled);
           });
         });
       });

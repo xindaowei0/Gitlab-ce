@@ -1,11 +1,19 @@
 <script>
-import { GlCollapsibleListbox, GlFormRadioGroup, GlFormRadio, GlTableLite } from '@gitlab/ui';
+import {
+  GlCollapsibleListbox,
+  GlFormRadioGroup,
+  GlFormRadio,
+  GlTableLite,
+  GlButton,
+} from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import {
   POLICIES_BY_RESOURCE,
   JOB_TOKEN_RESOURCES,
   JOB_TOKEN_POLICIES,
   POLICY_NONE,
+  READ,
+  READ_AND_WRITE,
 } from '../constants';
 
 export const TABLE_FIELDS = [
@@ -22,7 +30,7 @@ export const TABLE_FIELDS = [
 ];
 
 export default {
-  components: { GlCollapsibleListbox, GlFormRadioGroup, GlFormRadio, GlTableLite },
+  components: { GlCollapsibleListbox, GlFormRadioGroup, GlFormRadio, GlTableLite, GlButton },
   props: {
     isDefaultPermissionsSelected: {
       type: Boolean,
@@ -57,10 +65,42 @@ export default {
     emitPermissionTypeChange(value) {
       this.$emit('update:isDefaultPermissionsSelected', value);
     },
+    emitJobTokenPoliciesUpdate(policies) {
+      this.$emit('update:jobTokenPolicies', Object.values(policies).filter(Boolean));
+    },
     emitPoliciesChange(value, item) {
       const policies = { ...this.selected, [item.resource.value]: value };
       // Remove any '' values from the None policy.
-      this.$emit('update:jobTokenPolicies', Object.values(policies).filter(Boolean));
+      this.emitJobTokenPoliciesUpdate(policies);
+    },
+    setAllPoliciesToNone() {
+      const policies = {};
+
+      POLICIES_BY_RESOURCE.forEach(({ resource }) => {
+        policies[resource.value] = POLICY_NONE.value;
+      });
+
+      this.emitJobTokenPoliciesUpdate(policies);
+    },
+    setAllPoliciesToRead() {
+      const policies = {};
+
+      POLICIES_BY_RESOURCE.forEach(({ resource, policies: resourcePolicies }) => {
+        const readPolicy = resourcePolicies.find((policy) => policy.text === READ);
+        policies[resource.value] = readPolicy ? readPolicy.value : POLICY_NONE.value;
+      });
+
+      this.emitJobTokenPoliciesUpdate(policies);
+    },
+    setAllPoliciesToReadWrite() {
+      const policies = {};
+
+      POLICIES_BY_RESOURCE.forEach(({ resource, policies: resourcePolicies }) => {
+        const readWritePolicy = resourcePolicies.find((policy) => policy.text === READ_AND_WRITE);
+        policies[resource.value] = readWritePolicy ? readWritePolicy.value : POLICY_NONE.value;
+      });
+
+      this.emitJobTokenPoliciesUpdate(policies);
     },
   },
   i18n: {
@@ -71,6 +111,8 @@ export default {
       'JobToken|Apply permissions that grant access to individual resources.',
     ),
   },
+  READ,
+  READ_AND_WRITE,
   TABLE_FIELDS,
   POLICIES_BY_RESOURCE,
 };
@@ -95,22 +137,39 @@ export default {
       </gl-form-radio>
     </gl-form-radio-group>
 
-    <gl-table-lite
-      v-if="!isDefaultPermissionsSelected"
-      :fields="$options.TABLE_FIELDS"
-      :items="$options.POLICIES_BY_RESOURCE"
-      fixed
-    >
-      <template #cell(policies)="{ item, value: policies }">
-        <gl-collapsible-listbox
-          :items="policies"
-          :disabled="disabled"
-          :selected="selected[item.resource.value]"
-          block
-          class="gl-w-20"
-          @select="emitPoliciesChange($event, item)"
-        />
-      </template>
-    </gl-table-lite>
+    <div v-if="!isDefaultPermissionsSelected">
+      <div class="gl-mb-2">
+        <div class="gl-flex gl-gap-3">
+          {{ s__('JobToken|Set permissions for all resources:') }}
+          <gl-button variant="link" size="small" :disabled="disabled" @click="setAllPoliciesToNone">
+            {{ s__('JobToken|None') }}
+          </gl-button>
+          <gl-button variant="link" size="small" :disabled="disabled" @click="setAllPoliciesToRead">
+            {{ $options.READ }}
+          </gl-button>
+          <gl-button
+            variant="link"
+            size="small"
+            :disabled="disabled"
+            @click="setAllPoliciesToReadWrite"
+          >
+            {{ $options.READ_AND_WRITE }}
+          </gl-button>
+        </div>
+      </div>
+
+      <gl-table-lite :fields="$options.TABLE_FIELDS" :items="$options.POLICIES_BY_RESOURCE" fixed>
+        <template #cell(policies)="{ item, value: policies }">
+          <gl-collapsible-listbox
+            :items="policies"
+            :disabled="disabled"
+            :selected="selected[item.resource.value]"
+            block
+            class="gl-w-20"
+            @select="emitPoliciesChange($event, item)"
+          />
+        </template>
+      </gl-table-lite>
+    </div>
   </div>
 </template>

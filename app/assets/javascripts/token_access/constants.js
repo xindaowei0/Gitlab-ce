@@ -13,8 +13,8 @@ export const RESOURCE_TERRAFORM_STATE = {
   text: s__('JobToken|Terraform state'),
 };
 
-const READ = s__('JobToken|Read');
-const READ_AND_WRITE = s__('JobToken|Read and write');
+export const READ = s__('JobToken|Read');
+export const READ_AND_WRITE = s__('JobToken|Read and write');
 
 export const POLICY_READ_DEPLOYMENTS = {
   value: 'READ_DEPLOYMENTS',
