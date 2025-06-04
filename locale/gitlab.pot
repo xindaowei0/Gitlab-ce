@@ -29257,9 +29257,6 @@ msgstr ""
 msgid "Go to file"
 msgstr ""
 
-msgid "Go to file permalink (while viewing a file)"
-msgstr ""
-
 msgid "Go to files"
 msgstr ""
 
@@ -40794,9 +40791,6 @@ msgid "No Epic"
 msgstr ""
 
 msgid "No Google Cloud projects - You need at least one Google Cloud project"
-msgstr ""
-
-msgid "No Matching Results"
 msgstr ""
 
 msgid "No Milestone"
@@ -71204,9 +71198,6 @@ msgid "You cannot write to this read-only GitLab instance."
 msgstr ""
 
 msgid "You can’t edit files directly in this project."
-msgstr ""
-
-msgid "You can’t edit files directly in this project. Fork this project and submit a merge request with your changes."
 msgstr ""
 
 msgid "You commented"

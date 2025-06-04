@@ -1,8 +1,8 @@
-import { shallowMount, mount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import MockAdapter from 'axios-mock-adapter';
 import axios from '~/lib/utils/axios_utils';
 import AlertSidebar from '~/vue_shared/alert_details/components/alert_sidebar.vue';
-import SidebarAssignees from '~/vue_shared/alert_details/components/sidebar/sidebar_assignees.vue';
+import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import SidebarStatus from '~/vue_shared/alert_details/components/sidebar/sidebar_status.vue';
 import mockAlerts from '../mocks/alerts.json';
 
@@ -12,64 +12,59 @@ describe('Alert Details Sidebar', () => {
   let wrapper;
   let mock;
 
-  function mountComponent({
-    mountMethod = shallowMount,
-    stubs = {},
-    alert = {},
-    provide = {},
-  } = {}) {
-    wrapper = mountMethod(AlertSidebar, {
-      data() {
-        return {
-          sidebarStatus: false,
-        };
-      },
+  const mountComponent = (options = {}) => {
+    mock = new MockAdapter(axios);
+
+    wrapper = mount(AlertSidebar, {
       propsData: {
-        alert,
+        alert: mockAlert,
+        ...options.props,
       },
       provide: {
         projectPath: 'projectPath',
         projectId: '1',
-        ...provide,
+        currentUser: {
+          id: 1,
+          name: 'Test User',
+          username: 'testuser',
+          avatarUrl: '/avatar.jpg',
+        },
+        ...options.provide,
       },
-      stubs,
       mocks: {
         $apollo: {
           queries: {
-            sidebarStatus: {},
+            sidebarStatus: { loading: false },
+            users: { loading: false },
           },
         },
       },
     });
-  }
+    return wrapper;
+  };
 
   afterEach(() => {
     mock.restore();
   });
 
   describe('the sidebar renders', () => {
-    beforeEach(() => {
-      mock = new MockAdapter(axios);
-      mountComponent();
-    });
-
-    it('open as default', () => {
+    it('opens as default', () => {
+      wrapper = mountComponent();
       expect(wrapper.classes('right-sidebar-expanded')).toBe(true);
     });
 
+    it('renders WorkItemSidebarDropdownWidget', () => {
+      wrapper = mountComponent();
+      expect(wrapper.findComponent(WorkItemSidebarDropdownWidget).exists()).toBe(true);
+    });
+
     it('should render side bar assignee dropdown', () => {
-      mountComponent({
-        mountMethod: mount,
-        alert: mockAlert,
-      });
-      expect(wrapper.findComponent(SidebarAssignees).exists()).toBe(true);
+      wrapper = mountComponent();
+      expect(wrapper.findComponent(WorkItemSidebarDropdownWidget).exists()).toBe(true);
     });
 
     it('should render side bar status dropdown', () => {
-      mountComponent({
-        mountMethod: mount,
-        alert: mockAlert,
-      });
+      wrapper = mountComponent();
       expect(wrapper.findComponent(SidebarStatus).exists()).toBe(true);
     });
   });

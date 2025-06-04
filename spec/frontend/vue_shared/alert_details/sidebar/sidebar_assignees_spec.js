@@ -1,11 +1,11 @@
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlAvatar, GlDropdownItem } from '@gitlab/ui';
+import { GlAvatar } from '@gitlab/ui';
 import MockAdapter from 'axios-mock-adapter';
 import axios from '~/lib/utils/axios_utils';
+import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
-import SidebarAssignee from '~/vue_shared/alert_details/components/sidebar/sidebar_assignee.vue';
 import SidebarAssignees from '~/vue_shared/alert_details/components/sidebar/sidebar_assignees.vue';
 import AlertSetAssignees from '~/vue_shared/alert_details/graphql/mutations/alert_set_assignees.mutation.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -43,9 +43,12 @@ describe('Alert Details Sidebar Assignees', () => {
   ];
 
   const findAssigned = () => wrapper.findByTestId('assigned-users');
-  const findDropdown = () => wrapper.findComponent(GlDropdownItem);
+  const findSidebarDropdownWidget = () => wrapper.findComponent(WorkItemSidebarDropdownWidget);
   const findSidebarIcon = () => wrapper.findByTestId('assignees-icon');
-  const findUnassigned = () => wrapper.findByTestId('unassigned-users');
+
+  const showDropdown = () => {
+    findSidebarDropdownWidget().vm.$emit('dropdownShown');
+  };
 
   const mockDefaultHandler = (errors = []) =>
     jest.fn().mockResolvedValue({
@@ -103,18 +106,34 @@ describe('Alert Details Sidebar Assignees', () => {
       });
     });
 
-    it('renders a unassigned option', async () => {
-      await waitForPromises();
-      expect(findDropdown().text()).toBe('Unassigned');
-    });
-
     it('does not display the collapsed sidebar icon', () => {
       expect(findSidebarIcon().exists()).toBe(false);
     });
 
     it('calls `AlertSetAssignees` mutation and variables containing `iid`, `assigneeUsernames`, & `projectPath`', async () => {
+      mountComponent({
+        props: {
+          alert: {
+            ...mockAlert,
+            assignees: {
+              nodes: mockUsers.map((user) => ({
+                id: user.id,
+                username: user.username,
+                name: user.name,
+                avatarUrl: user.avatar_url,
+              })),
+            },
+          },
+          users: mockUsers,
+        },
+        sidebarCollapsed: false,
+      });
+
+      showDropdown();
       await waitForPromises();
-      wrapper.findComponent(SidebarAssignee).vm.$emit('update-alert-assignees', 'root');
+
+      findSidebarDropdownWidget().vm.$emit('updateValue', [1]);
+      await nextTick();
 
       expect(requestHandlers).toHaveBeenCalledWith({
         iid: '1527542',
@@ -124,27 +143,55 @@ describe('Alert Details Sidebar Assignees', () => {
     });
 
     it('emits an error when request contains error messages', async () => {
+      const graphQLError = 'Validation failed';
       mountComponent({
         sidebarCollapsed: false,
-        handlers: mockDefaultHandler(['There was a problem for sure.']),
+        handlers: mockDefaultHandler([graphQLError]),
+        props: {
+          alert: {
+            ...mockAlert,
+            assignees: {
+              nodes: mockUsers.map((user) => ({
+                id: user.id,
+                username: user.username,
+              })),
+            },
+          },
+          users: mockUsers,
+        },
       });
+
+      showDropdown();
       await waitForPromises();
 
-      const SideBarAssigneeItem = wrapper.findAllComponents(SidebarAssignee).at(0);
-      await SideBarAssigneeItem.vm.$emit('update-alert-assignees');
-
+      findSidebarDropdownWidget().vm.$emit('updateValue', [1]);
       await waitForPromises();
-      expect(wrapper.emitted('alert-error')).toHaveLength(1);
+
+      expect(wrapper.emitted('alert-error')).toEqual([
+        [`${wrapper.vm.$options.i18n.UPDATE_ALERT_ASSIGNEES_GRAPHQL_ERROR} ${graphQLError}`],
+      ]);
     });
 
-    it('stops updating and cancels loading when the request fails', () => {
-      expect(findUnassigned().text()).toBe('assign yourself');
-    });
-
-    it('shows a user avatar, username and full name when a user is set', () => {
+    it('shows a user avatar, username and full name when a user is set', async () => {
       mountComponent({
-        props: { alert: mockAlerts[1] },
+        props: {
+          alert: {
+            ...mockAlert,
+            assignees: {
+              nodes: [
+                {
+                  avatarUrl: '/url',
+                  name: 'root',
+                  username: 'root',
+                },
+              ],
+            },
+          },
+        },
+        sidebarCollapsed: false,
       });
+
+      await waitForPromises();
 
       expect(findAssigned().findComponent(GlAvatar).props('src')).toBe('/url');
       expect(findAssigned().find('.dropdown-menu-user-full-name').text()).toBe('root');
@@ -163,7 +210,7 @@ describe('Alert Details Sidebar Assignees', () => {
       });
     });
     it('does not display the status dropdown', () => {
-      expect(findDropdown().exists()).toBe(false);
+      expect(findSidebarDropdownWidget().exists()).toBe(false);
     });
 
     it('does display the collapsed sidebar icon', () => {
