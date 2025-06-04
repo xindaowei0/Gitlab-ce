@@ -19224,6 +19224,9 @@ msgstr ""
 msgid "Current password"
 msgstr ""
 
+msgid "Current project"
+msgstr ""
+
 msgid "Current sign-in IP:"
 msgstr ""
 
@@ -72366,9 +72369,6 @@ msgstr ""
 msgid "can't be specified if a project was already provided"
 msgstr ""
 
-msgid "can't be the same as the source project"
-msgstr ""
-
 msgid "can't include: %{invalid_storages}"
 msgstr ""
 
@@ -73815,6 +73815,9 @@ msgstr ""
 msgid "must be a hash containing 'requests' attribute of type hash"
 msgstr ""
 
+msgid "must be a root group namespace"
+msgstr ""
+
 msgid "must be a root group."
 msgstr ""
 
@@ -73834,6 +73837,9 @@ msgid "must be a valid syntax highlighting theme ID"
 msgstr ""
 
 msgid "must be a value between 0 and 1"
+msgstr ""
+
+msgid "must be active"
 msgstr ""
 
 msgid "must be after start"
