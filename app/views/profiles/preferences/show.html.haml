@@ -134,6 +134,10 @@
         = f.gitlab_ui_checkbox_component :markdown_automatic_lists,
           s_('Preferences|Automatically add new list items'),
           help_text: html_escape(s_('Preferences|When you type in a description or comment box, pressing %{kbdOpen}Enter%{kbdClose} in a list adds a new item below.')) % { kbdOpen: '<kbd>'.html_safe, kbdClose: '</kbd>'.html_safe }
+      .form-group
+          = f.gitlab_ui_checkbox_component :markdown_maintain_indentation,
+            s_('Preferences|Maintain cursor indentation'),
+            help_text: html_escape(s_('Preferences|When you type in a description or comment box, pressing %{kbdOpen}Enter%{kbdClose} will indent the new line to the same indentation as the previous line.')) % { kbdOpen: '<kbd>'.html_safe, kbdClose: '</kbd>'.html_safe }
 
       .form-group
         = f.label :tab_width, s_('Preferences|Tab width'), class: 'label-bold'
