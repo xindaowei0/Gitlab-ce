@@ -29,6 +29,10 @@ module Types
       description: 'Merge request dashboard list rendering type.',
       null: true
 
+    field :merge_request_dashboard_include_authored, GraphQL::Types::Boolean,
+      description: 'Merge request dashboard include authored merge requests.',
+      null: false
+
     field :projects_sort,
       Types::Projects::ProjectSortEnum,
       description: 'Sort order for projects.',

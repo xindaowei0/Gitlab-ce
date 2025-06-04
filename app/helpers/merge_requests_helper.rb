@@ -459,8 +459,7 @@ module MergeRequestsHelper
   end
 
   def merge_request_dashboard_role_based_data
-    is_author_or_assignee = ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, current_user,
-      type: :gitlab_com_derisk)
+    is_author_or_assignee = current_user.merge_request_dashboard_author_or_assignee_enabled?
 
     {
       tabs: [
@@ -563,8 +562,7 @@ module MergeRequestsHelper
   end
 
   def merge_request_dashboard_data
-    is_author_or_assignee = ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, current_user,
-      type: :gitlab_com_derisk)
+    is_author_or_assignee = current_user.merge_request_dashboard_author_or_assignee_enabled?
 
     return merge_request_dashboard_role_based_data if current_user.user_preference.role_based?
 

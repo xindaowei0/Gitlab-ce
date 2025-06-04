@@ -452,6 +452,7 @@ class User < ApplicationRecord
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
+    :merge_request_dashboard_include_authored, :merge_request_dashboard_include_authored=,
     to: :user_preference
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
@@ -2172,7 +2173,8 @@ class User < ApplicationRecord
   end
 
   def merge_request_dashboard_author_or_assignee_enabled?
-    ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, self)
+    ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, self, type: :gitlab_com_derisk) &&
+      merge_request_dashboard_include_authored
   end
 
   def assigned_open_merge_requests_count(force: false)

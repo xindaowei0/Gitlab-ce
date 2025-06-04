@@ -99,10 +99,16 @@ export function initMergeRequestDashboard(el) {
     },
   });
 
+  const configEl = document.getElementById('js-merge-request-dashboard-config');
+
   // eslint-disable-next-line no-new
   new Vue({
     el: document.getElementById('js-merge-request-dashboard-config'),
     apolloProvider,
+    provide: {
+      authorOrAssigneeEnabled: configEl.dataset.authorOrAssigneeEnabled === 'true',
+      includeAuthored: configEl.dataset.includeAuthored === 'true',
+    },
     render(h) {
       return h(ConfigDropdown);
     },

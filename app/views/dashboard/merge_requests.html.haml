@@ -27,7 +27,10 @@
     - if current_user
       = render 'shared/new_project_item_vue_select'
     - if merge_request_dashboard_enabled?(current_user)
-      #js-merge-request-dashboard-config
+      #js-merge-request-dashboard-config{ data: {
+        author_or_assignee_enabled: ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, current_user, type: :gitlab_com_derisk).to_s,
+        include_authored: current_user.merge_request_dashboard_author_or_assignee_enabled?.to_s,
+      } }
 
 - if merge_request_dashboard_enabled?(current_user) && !current_page?(merge_requests_search_dashboard_path)
   #js-merge-request-dashboard{ data: {

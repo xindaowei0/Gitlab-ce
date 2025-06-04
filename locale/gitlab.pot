@@ -32652,6 +32652,9 @@ msgstr ""
 msgid "Include author name in notification email body"
 msgstr ""
 
+msgid "Include authored"
+msgstr ""
+
 msgid "Include new features from all tiers."
 msgstr ""
 

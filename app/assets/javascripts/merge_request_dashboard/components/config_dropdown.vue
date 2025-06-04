@@ -40,6 +40,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [InternalEvents.mixin()],
+  inject: ['includeAuthored', 'authorOrAssigneeEnabled'],
   data() {
     return {
       isShowingLabels: null,
@@ -94,18 +95,24 @@ export default {
         },
       });
     },
-    async updateListType(mergeRequestDashboardListType) {
+    async updateUserPreferences({
+      mergeRequestDashboardListType = null,
+      includeAuthored = null,
+    } = {}) {
       this.savingPreferences = true;
 
       try {
-        this.trackEvent('toggle_list_type_on_merge_request_homepage', {
-          property: mergeRequestDashboardListType,
-        });
+        if (mergeRequestDashboardListType) {
+          this.trackEvent('toggle_list_type_on_merge_request_homepage', {
+            property: mergeRequestDashboardListType,
+          });
+        }
 
         await this.$apollo.mutate({
           mutation: updatePreferencesMutation,
           variables: {
-            mergeRequestDashboardListType: mergeRequestDashboardListType.toUpperCase(),
+            includeAuthored,
+            mergeRequestDashboardListType: mergeRequestDashboardListType?.toUpperCase(),
           },
         });
 
@@ -120,7 +127,7 @@ export default {
           primaryButton: {
             text: __('Try again'),
             clickHandler: () => {
-              this.updateListType(mergeRequestDashboardListType);
+              this.updateListType({ mergeRequestDashboardListType });
             },
           },
         });
@@ -146,7 +153,7 @@ export default {
       placement="bottom-end"
       :loading="savingPreferences"
       :toggle-class="{ '!gl-px-3': savingPreferences }"
-      @select="updateListType"
+      @select="(val) => updateUserPreferences({ mergeRequestDashboardListType: val })"
       @shown="dropdownShown"
     >
       <template #list-item="{ item }">
@@ -155,8 +162,15 @@ export default {
       </template>
       <template #footer>
         <div
-          class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown-divider gl-px-4 gl-py-3 gl-border-t-solid"
+          class="gl-flex gl-flex-col gl-gap-4 gl-border-t-1 gl-border-t-dropdown-divider gl-px-4 gl-py-3 gl-border-t-solid"
         >
+          <gl-toggle
+            v-if="authorOrAssigneeEnabled"
+            :label="__('Include authored')"
+            label-position="left"
+            :value="includeAuthored"
+            @change="(val) => updateUserPreferences({ includeAuthored: val })"
+          />
           <local-storage-sync
             :value="isShowingLabels"
             storage-key="gl-show-merge-request-labels"

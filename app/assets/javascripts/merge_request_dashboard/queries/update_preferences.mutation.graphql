@@ -1,5 +1,13 @@
-mutation updatePreferences($mergeRequestDashboardListType: MergeRequestsDashboardListType) {
-  userPreferencesUpdate(input: { mergeRequestDashboardListType: $mergeRequestDashboardListType }) {
+mutation updatePreferences(
+  $mergeRequestDashboardListType: MergeRequestsDashboardListType
+  $includeAuthored: Boolean
+) {
+  userPreferencesUpdate(
+    input: {
+      mergeRequestDashboardListType: $mergeRequestDashboardListType
+      mergeRequestDashboardIncludeAuthored: $includeAuthored
+    }
+  ) {
     userPreferences {
       mergeRequestDashboardListType: mergeRequestDashboardListType
     }
