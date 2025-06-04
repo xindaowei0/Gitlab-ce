@@ -124,7 +124,7 @@ module Banzai
         end
 
         # Since this came from a Text node, make sure the new href is encoded.
-        # Markdown renderer percent encodes the domains of links it handles, so
+        # `commonmarker` percent encodes the domains of links it handles, so
         # do the same (instead of using `normalized_encode`).
         begin
           href_safe = Addressable::URI.encode(match).html_safe
