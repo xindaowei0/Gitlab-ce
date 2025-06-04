@@ -8,7 +8,13 @@ class Ci::PipelineEntity < Grape::Entity
 
   expose :id
   expose :iid
-  expose :user, using: UserEntity
+  expose :user do |pipeline, options|
+    if pipeline.user.present?
+      UserEntity.represent(pipeline.user, options)
+    else
+      deleted_user_data
+    end
+  end
   expose :active?, as: :active
   expose :name
 
@@ -134,6 +140,20 @@ class Ci::PipelineEntity < Grape::Entity
     strong_memoize(:presented_pipeline) do
       pipeline.present
     end
+  end
+
+  def deleted_user_data
+    {
+      id: nil,
+      username: nil,
+      public_email: nil,
+      name: _('Deleted user'),
+      state: 'deleted',
+      locked: false,
+      avatar_url: ActionController::Base.helpers.image_url('no_avatar.png'),
+      web_url: nil,
+      path: nil
+    }
   end
 end
 

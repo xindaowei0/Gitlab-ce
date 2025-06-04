@@ -367,6 +367,13 @@ export default {
           >
             {{ user.name }}
           </gl-link>
+          <span
+            v-else
+            class="gl-inline-block gl-font-bold gl-text-default"
+            data-testid="pipeline-deleted-user"
+          >
+            {{ __('Deleted user') }}
+          </span>
           <gl-sprintf :message="triggeredText">
             <template #link="{ content }">
               <gl-link

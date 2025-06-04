@@ -344,5 +344,20 @@ RSpec.describe Ci::PipelineEntity, feature_category: :continuous_integration do
         expect(subject[:pipeline_schedule]).to be_nil
       end
     end
+
+    context 'when pipeline user is deleted' do
+      let_it_be(:pipeline) { create(:ci_pipeline, project: project, user: nil) }
+
+      it 'shows deleted user information' do
+        expect(subject[:user]).to be_present
+        expect(subject[:user][:name]).to eq('Deleted user')
+        expect(subject[:user][:id]).to be_nil
+        expect(subject[:user][:username]).to be_nil
+        expect(subject[:user][:state]).to eq('deleted')
+        expect(subject[:user][:avatar_url]).to be_present
+        expect(subject[:user][:web_url]).to be_nil
+        expect(subject[:user][:path]).to be_nil
+      end
+    end
   end
 end

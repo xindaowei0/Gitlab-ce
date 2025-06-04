@@ -21206,6 +21206,9 @@ msgstr ""
 msgid "Deleted the source branch."
 msgstr ""
 
+msgid "Deleted user"
+msgstr ""
+
 msgid "Deletes the source branch"
 msgstr ""
 

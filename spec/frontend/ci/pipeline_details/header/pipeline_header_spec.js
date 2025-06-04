@@ -204,6 +204,35 @@ describe('Pipeline header', () => {
     });
   });
 
+  describe('with deleted user', () => {
+    it('displays deleted user text when user is null', async () => {
+      const pipelineWithDeletedUser = {
+        data: {
+          project: {
+            ...pipelineHeaderSuccess.data.project,
+            pipeline: {
+              ...pipelineHeaderSuccess.data.project.pipeline,
+              user: null,
+            },
+          },
+        },
+      };
+
+      const deletedUserHandler = jest.fn().mockResolvedValue(pipelineWithDeletedUser);
+
+      await createComponent([
+        [getPipelineDetailsQuery, deletedUserHandler],
+        [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
+      ]);
+
+      const findDeletedUserText = () => wrapper.findByTestId('pipeline-deleted-user');
+
+      expect(findPipelineUserLink().exists()).toBe(false);
+      expect(findDeletedUserText().exists()).toBe(true);
+      expect(findDeletedUserText().text()).toBe('Deleted user');
+    });
+  });
+
   describe('without pipeline name', () => {
     it('displays commit title', async () => {
       await createComponent([

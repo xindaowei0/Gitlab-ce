@@ -320,5 +320,20 @@ RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
         expect(subject[:trigger][:variables][0][:value]).to eq(pipeline_variable.value)
       end
     end
+
+    context 'when build user is deleted' do
+      let(:build) { create(:ci_build, pipeline: pipeline, user: nil) }
+
+      it 'shows deleted user information' do
+        expect(subject[:user]).to be_present
+        expect(subject[:user][:name]).to eq('Deleted user')
+        expect(subject[:user][:id]).to be_nil
+        expect(subject[:user][:username]).to be_nil
+        expect(subject[:user][:state]).to eq('deleted')
+        expect(subject[:user][:avatar_url]).to be_present
+        expect(subject[:user][:web_url]).to be_nil
+        expect(subject[:user][:path]).to be_nil
+      end
+    end
   end
 end

@@ -6,7 +6,13 @@ class BuildDetailsEntity < Ci::JobEntity
   expose :has_trace?, as: :has_trace
   expose :stage_name, as: :stage
   expose :stuck?, as: :stuck
-  expose :user, using: UserEntity
+  expose :user do |build, options|
+    if build.user.present?
+      UserEntity.represent(build.user, options)
+    else
+      deleted_user_data
+    end
+  end
   expose :runner, using: RunnerEntity
   expose :metadata, using: BuildMetadataEntity
   expose :pipeline, using: Ci::PipelineEntity
@@ -160,6 +166,20 @@ class BuildDetailsEntity < Ci::JobEntity
 
   def help_message(docs_url, troubleshooting_url)
     ERB::Util.html_escape(_("Learn more about <a href=\"#{docs_url}\">dependencies</a> and <a href=\"#{troubleshooting_url}\">common causes</a> of this error.</a>".html_safe))
+  end
+
+  def deleted_user_data
+    {
+      id: nil,
+      username: nil,
+      public_email: nil,
+      name: _('Deleted user'),
+      state: 'deleted',
+      locked: false,
+      avatar_url: ActionController::Base.helpers.image_url('no_avatar.png'),
+      web_url: nil,
+      path: nil
+    }
   end
 end
 
