@@ -11,8 +11,9 @@ export default {
   },
   props: {
     staticBreadcrumbs: {
-      type: Array,
-      required: true,
+      type: Object,
+      default: () => ({ items: [] }),
+      required: false,
     },
   },
   computed: {
@@ -41,7 +42,9 @@ export default {
         });
       }
 
-      return [...this.staticBreadcrumbs, ...routeInfoList];
+      const staticCrumbs = this.staticBreadcrumbs.items;
+
+      return [...staticCrumbs, ...routeInfoList];
     },
     isLoaded() {
       return this.isRootRoute || last(this.currentRoute).text;
@@ -56,8 +59,9 @@ export default {
       if (!this.isRootRoute) {
         crumbs = crumbs.concat(this.currentRoute);
       }
+      const staticCrumbs = this.staticBreadcrumbs.items;
 
-      return [...this.staticBreadcrumbs, ...crumbs];
+      return [...staticCrumbs, ...crumbs];
     },
   },
 };

@@ -113,7 +113,7 @@ export default {
     PageHeading,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['groupPath'],
+  inject: ['fullPath', 'groupPath'],
   i18n: {
     suggestionTitle: s__('WorkItem|Similar items'),
     similarWorkItemHelpText: s__(
@@ -139,10 +139,6 @@ export default {
       type: String,
       required: false,
       default: '',
-    },
-    fullPath: {
-      type: String,
-      required: true,
     },
     hideFormTitle: {
       type: Boolean,
@@ -273,15 +269,15 @@ export default {
           ?.textContent.trim();
 
         for await (const workItemType of this.workItemTypes) {
-          await setNewWorkItemCache({
-            fullPath: this.selectedProjectFullPath,
-            widgetDefinitions: workItemType?.widgetDefinitions,
-            workItemType: workItemType.name,
-            workItemTypeId: workItemType.id,
-            workItemTypeIconName: workItemType.iconName,
+          await setNewWorkItemCache(
+            this.selectedProjectFullPath,
+            workItemType?.widgetDefinitions,
+            workItemType.name,
+            workItemType.id,
+            workItemType.iconName,
             workItemTitle,
             workItemDescription,
-          });
+          );
         }
 
         const selectedWorkItemType = this.workItemTypes?.find(
@@ -856,13 +852,13 @@ export default {
 
       const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
 
-      setNewWorkItemCache({
-        fullPath: this.selectedProjectFullPath,
-        workItemWidgetDefinitions: selectedWorkItemWidgets,
-        workItemType: this.selectedWorkItemTypeName,
-        workItemTypeId: this.selectedWorkItemTypeId,
-        workItemTypeIconName: this.selectedWorkItemTypeIconName,
-      });
+      setNewWorkItemCache(
+        this.selectedProjectFullPath,
+        selectedWorkItemWidgets,
+        this.selectedWorkItemTypeName,
+        this.selectedWorkItemTypeId,
+        this.selectedWorkItemTypeIconName,
+      );
     },
     onParentMilestone(parentMilestone) {
       this.selectedParentMilestone = parentMilestone;

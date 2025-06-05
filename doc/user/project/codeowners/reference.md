@@ -49,8 +49,7 @@ README @group @group/with-nested/subgroup
 # Specify a Code Owner to a directory and all its contents:
 /docs/ @all-docs
 /docs/* @root-docs
-/docs/**/*.md @markdown-docs  # Match specific file types in any subdirectory
-/db/**/index.md @index-docs   # Match a specific file name in any subdirectory
+/docs/**/*.md @root-docs
 
 # Use a section to group related rules:
 [Documentation]
@@ -148,6 +147,13 @@ Examples:
 ```
 
 ### Set default Code Owner for a section
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371711) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `codeowners_default_owners`. Disabled by default.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115888) in GitLab 15.11. Feature flag `codeowners_default_owners` removed.
+
+{{< /history >}}
 
 If multiple file paths inside a section share the same ownership, define default
 Code Owners for the section.
@@ -381,16 +387,16 @@ file in any directory or subdirectory of the repository.
 
 ### Directory paths
 
-End a path with `/` to match all files in the directory and its subdirectories:
+Paths ending with `/` match any file in the directory:
 
 ```plaintext
-# Matches all files in /docs/ and its subdirectories
+# This is the same as `/docs/**/*`
 /docs/
 ```
 
 ### Wildcard paths
 
-Use `*` to match multiple characters:
+Use wildcards to match multiple characters:
 
 ```plaintext
 # Any markdown files in the docs directory
@@ -411,15 +417,12 @@ Use `*` to match multiple characters:
 
 ### Globstar paths
 
-Use `**` to match files or patterns across multiple directory levels:
+Use `**` to match zero or more directories recursively:
 
 ```plaintext
-# For example: /docs/index.md, /docs/api/index.md, and /docs/api/graphql/index.md.
+# Matches /docs/index.md, /docs/api/index.md, and /docs/api/graphql/index.md.
 /docs/**/index.md
 ```
-
-To match all files in a directory,
-use [directory paths](#directory-paths) with a trailing slash (`/`).
 
 ### Exclusion patterns
 
@@ -480,7 +483,7 @@ The following guidelines explain how exclusion patterns behave:
   !/config/**/*.rb        # Config Ruby files don't need Ruby team approval.
 
   [Config]
-  /config/ @ops-team      # Config files still require ops-team approval.
+  /config/**/* @ops-team  # Config files still require ops-team approval.
   ```
 
 - Use exclusions for files that are automatically updated:
@@ -491,7 +494,7 @@ The following guidelines explain how exclusion patterns behave:
   # Files updated by automation don't need approval.
   !package-lock.json
   !yarn.lock
-  !**/generated/          # Any files in generated directories.
+  !**/generated/**/*      # Any files in generated directories.
   !.gitlab-ci.yml
   ```
 

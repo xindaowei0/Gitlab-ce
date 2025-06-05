@@ -25,12 +25,13 @@ describe('Merge requests app component', () => {
   const findMergeRequests = () => wrapper.findAllComponents(MergeRequest);
   const findLoadMoreButton = () => wrapper.findByTestId('load-more');
   const findCountExplanation = () => wrapper.findByTestId('merge-request-count-explanation');
+  const findFeedbackLink = () => wrapper.findAllComponents(GlLink).at(0);
 
   const $router = {
     push: jest.fn(),
   };
 
-  function createComponent(lists = null) {
+  function createComponent(lists = null, listTypeToggleEnabled = false) {
     subscriptionHandler = createMockSubscription();
     assigneeQueryMock = jest.fn().mockResolvedValue({
       data: {
@@ -105,6 +106,7 @@ describe('Merge requests app component', () => {
       },
       provide: {
         mergeRequestsSearchDashboardPath: '/search',
+        listTypeToggleEnabled,
       },
       stubs: {
         MergeRequestsQuery,
@@ -255,6 +257,24 @@ describe('Merge requests app component', () => {
       expect(eventHub.$emit).toHaveBeenCalledWith(
         'refetch.mergeRequests',
         'reviewRequestedMergeRequests',
+      );
+    });
+  });
+
+  describe('feedback link', () => {
+    it('shows the default feedback link when feature flag is off', async () => {
+      createComponent();
+      await waitForPromises();
+      expect(findFeedbackLink().attributes('href')).toBe(
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/515912',
+      );
+    });
+
+    it('shows the new feedback link when feature flag is on', async () => {
+      createComponent(null, { listTypeToggleEnabled: true });
+      await waitForPromises();
+      expect(findFeedbackLink().attributes('href')).toBe(
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/542823',
       );
     });
   });

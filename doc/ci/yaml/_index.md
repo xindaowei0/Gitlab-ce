@@ -2246,8 +2246,8 @@ to select a specific site profile and scanner profile.
 
 **Related topics**:
 
-- [Site profile](../../user/application_security/dast/profiles.md#site-profile).
-- [Scanner profile](../../user/application_security/dast/profiles.md#scanner-profile).
+- [Site profile](../../user/application_security/dast/on-demand_scan.md#site-profile).
+- [Scanner profile](../../user/application_security/dast/on-demand_scan.md#scanner-profile).
 
 ### `dependencies`
 
@@ -5582,7 +5582,7 @@ job2:
 
 job3:
   script:
-    - echo "This job also runs in the test stage."
+    - echo "This job also runs in the test stage".
 
 job4:
   stage: deploy

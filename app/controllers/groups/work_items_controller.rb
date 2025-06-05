@@ -5,7 +5,7 @@ module Groups
     feature_category :team_planning
 
     before_action do
-      push_frontend_feature_flag(:notifications_todos_buttons, current_user)
+      push_frontend_feature_flag(:notifications_todos_buttons)
       push_force_frontend_feature_flag(:work_items, !!group&.work_items_feature_flag_enabled?)
       push_force_frontend_feature_flag(:work_items_beta, !!group&.work_items_beta_feature_flag_enabled?)
       push_force_frontend_feature_flag(:work_items_alpha, !!group&.work_items_alpha_feature_flag_enabled?)
@@ -26,7 +26,7 @@ module Groups
     end
 
     def show
-      not_found unless !!group&.supports_group_work_items?
+      not_found unless namespace_work_items_enabled?
 
       @work_item = ::WorkItems::WorkItemsFinder.new(current_user, group_id: group.id)
         .execute.with_work_item_type.find_by_iid(show_params[:iid])
