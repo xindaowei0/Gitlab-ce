@@ -4,7 +4,6 @@ class EnsureIdUniquenessForPCiStages < Gitlab::Database::Migration[2.2]
   include Gitlab::Database::PartitioningMigrationHelpers::UniquenessHelpers
 
   milestone '16.10'
-  enable_lock_retries!
 
   TABLE_NAME = :p_ci_stages
   SEQ_NAME = :ci_stages_id_seq

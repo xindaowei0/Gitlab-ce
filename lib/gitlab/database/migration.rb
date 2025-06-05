@@ -8,7 +8,7 @@ module Gitlab
 
         class_methods do
           def enable_lock_retries!
-            @enable_lock_retries = true
+            Gitlab::AppLogger.warn('enable_lock_retries! is enabled by default for all transactional migrations.')
           end
 
           def enable_lock_retries?

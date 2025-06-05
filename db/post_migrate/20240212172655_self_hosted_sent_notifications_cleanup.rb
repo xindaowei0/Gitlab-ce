@@ -6,7 +6,6 @@
 class SelfHostedSentNotificationsCleanup < Gitlab::Database::Migration[2.2]
   include Gitlab::Database::MigrationHelpers::ConvertToBigint
 
-  enable_lock_retries!
   milestone '16.10'
 
   TABLE = :sent_notifications

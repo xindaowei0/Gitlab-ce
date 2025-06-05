@@ -5,8 +5,6 @@ class EnsureIdUniquenessForZoektTasks < Gitlab::Database::Migration[2.2]
 
   milestone '16.10'
 
-  enable_lock_retries!
-
   TABLE_NAME = :zoekt_tasks
   SEQ_NAME = :zoekt_tasks_id_seq
 

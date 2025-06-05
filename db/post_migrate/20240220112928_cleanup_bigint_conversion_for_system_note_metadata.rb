@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class CleanupBigintConversionForSystemNoteMetadata < Gitlab::Database::Migration[2.2]
-  enable_lock_retries!
   milestone '16.10'
 
   TABLE = :system_note_metadata

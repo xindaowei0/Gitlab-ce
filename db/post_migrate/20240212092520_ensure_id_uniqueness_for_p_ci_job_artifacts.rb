@@ -4,7 +4,6 @@ class EnsureIdUniquenessForPCiJobArtifacts < Gitlab::Database::Migration[2.2]
   include Gitlab::Database::PartitioningMigrationHelpers::UniquenessHelpers
 
   milestone '16.10'
-  enable_lock_retries!
 
   TABLE_NAME = :p_ci_job_artifacts
   SEQ_NAME = :ci_job_artifacts_id_seq

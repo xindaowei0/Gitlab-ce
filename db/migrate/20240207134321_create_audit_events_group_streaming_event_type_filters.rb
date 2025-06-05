@@ -2,7 +2,6 @@
 
 class CreateAuditEventsGroupStreamingEventTypeFilters < Gitlab::Database::Migration[2.2]
   milestone '16.10'
-  enable_lock_retries!
 
   INDEX_NAME = 'uniq_audit_group_event_filters_destination_id_and_event_type'
   NAMESPACE_INDEX_NAME = 'idx_audit_events_namespace_event_type_filters_on_group_id'
