@@ -8,10 +8,17 @@ require_relative '../../../../../tooling/lib/tooling/events/track_pipeline_event
 RSpec.describe Tooling::Events::TrackPipelineEvents, feature_category: :tooling do
   include StubENV
 
-  subject(:send_event) { described_class.new(logger: logger).send_event(event_name, **additional_properties) }
+  subject(:send_event) do
+    described_class.new(logger: logger).send_event(
+      event_name,
+      extra_properties: extra_properties,
+      **additional_properties
+    )
+  end
 
   let(:event_name) { "e2e_tests_selected_for_execution_gitlab_pipeline" }
   let(:additional_properties) { { label: 'label', value: 10, property: 'property' } }
+  let(:extra_properties) { { custom_key: 'value' } }
   let(:access_token) { 'test-admin-token' }
   let(:logger) { instance_double(Logger, info: nil, error: nil) }
   let(:http_client) { instance_double(Net::HTTP, :use_ssl= => true, :request_post => response) }
@@ -51,7 +58,7 @@ RSpec.describe Tooling::Events::TrackPipelineEvents, feature_category: :tooling 
             send_to_snowplow: true,
             namespace_id: 1,
             project_id: 2,
-            additional_properties: additional_properties
+            additional_properties: additional_properties.merge(extra_properties)
           }.to_json
         end
 
@@ -60,7 +67,7 @@ RSpec.describe Tooling::Events::TrackPipelineEvents, feature_category: :tooling 
 
           expect(http_client).to have_received(:request_post).with(api_path, expected_request_body, headers)
           expect(logger).to have_received(:info).with(
-            "Successfully sent data with properties: #{additional_properties}"
+            "Successfully sent data with properties: #{additional_properties.merge(extra_properties)}"
           )
         end
       end
