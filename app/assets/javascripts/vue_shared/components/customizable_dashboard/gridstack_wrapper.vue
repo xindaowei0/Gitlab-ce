@@ -50,6 +50,30 @@ export default {
       },
       deep: true,
     },
+    // Add deep watcher for value prop to ensure panel props are updated
+    value: {
+      handler(newValue) {
+        // Skip if grid is not initialized yet
+        if (!this.grid) return;
+
+        // Update props in gridPanels when value changes
+        this.gridPanels = this.gridPanels.map((panel) => {
+          const updatedPanel = newValue.panels.find((p) => p.id === panel.id);
+          if (updatedPanel) {
+            // Create a new panel object with updated props
+            return {
+              ...panel,
+              props: {
+                id: updatedPanel.id,
+                ...updatedPanel,
+              },
+            };
+          }
+          return panel;
+        });
+      },
+      deep: true,
+    },
   },
   mounted() {
     this.mounted = true;
