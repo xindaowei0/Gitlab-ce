@@ -20,12 +20,10 @@
 .if-force-ci: &if-force-ci
   if: '$FORCE_GITLAB_CI'
 
-# weekly pipeline is opt-in and should not automatically run every job
 .if-default-refs: &if-default-refs
   if: '
       (
         $CI_PIPELINE_SOURCE != "merge_request_event"
-        && $SCHEDULE_TYPE != "weekly"
         &&
         (
           $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
@@ -849,6 +847,8 @@
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request
       changes: *core-backend-patterns
@@ -1125,6 +1125,8 @@
     - !reference [".qa:rules:e2e-test-never-run", rules]
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
+    - <<: *if-default-branch-schedule-weekly  # already executed in the 2-hourly schedule
+      when: never
     - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-run-all-e2e
     - <<: *if-merge-request-labels-run-cs-evaluation
@@ -1230,6 +1232,8 @@
 ######################
 .ci-templates:rules:shellcheck:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *ci-templates-patterns
     - <<: *if-default-refs
@@ -1254,6 +1258,8 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
@@ -1274,6 +1280,8 @@
 
 .docs:rules:docs-lint:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *docs-patterns
 
@@ -1284,6 +1292,8 @@
 
 .docs:rules:deprecations-and-removals:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *docs-deprecations-and-removals-patterns
 
@@ -1297,6 +1307,8 @@
 .graphql:rules:graphql-verify:
   rules:
     - <<: *if-not-ee
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
@@ -1320,6 +1332,8 @@
   rules:
     - <<: *if-not-ee
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *code-rest-api-patterns
 
@@ -1329,6 +1343,8 @@
 .audit-event-types:rules:audit-event-types-verify:
   rules:
     - <<: *if-not-ee
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-default-refs
       changes: *audit-events-patterns
@@ -1340,6 +1356,8 @@
   rules:
     - <<: *if-not-ee
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *custom-roles-patterns
 
@@ -1349,6 +1367,8 @@
 .ci-job-token-policies:rules:ci-job-token-policies-verify:
   rules:
     - <<: *if-not-ee
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-default-refs
       changes: *ci-job-token-policies-patterns
@@ -1400,6 +1420,8 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - if: '$ENABLE_COMPILE_PRODUCTION_ASSETS == "true"'
     - <<: *if-tag
     - <<: *if-sync-changes-on-stable-branches
@@ -1414,7 +1436,6 @@
     - if: '$ENABLE_COMPILE_TEST_ASSETS == "true"'
     - if: '$ENABLE_RSPEC == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-default-branch-schedule-weekly
     - <<: *if-merge-request
       changes: *backend-patterns
     - <<: *if-default-refs
@@ -1446,6 +1467,8 @@
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - if: '$ENABLE_JEST_INTEGRATION == "true"'
     - if: '$ENABLE_RSPEC_FRONTEND_FIXTURE == "true"'
     - if: '$ENABLE_ESLINT == "true"'
@@ -1475,6 +1498,8 @@
   rules:
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-fork-merge-request
       changes: *code-backstage-patterns
@@ -1506,6 +1531,8 @@
 # .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
 .frontend:rules:compile-storybook:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
@@ -1530,6 +1557,8 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-dot-com-gitlab-org-default-branch
       changes: *code-backstage-patterns
     - <<: *if-merge-request-not-approved
@@ -1546,6 +1575,8 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-fork-merge-request
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - if: '$ENABLE_JEST == "true"'
     - <<: *if-automated-merge-request
@@ -1586,6 +1617,8 @@
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - if: '$ENABLE_JEST_INTEGRATION == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request-labels-frontend-and-feature-flag
@@ -1606,6 +1639,8 @@
       when: never
     - <<: *if-merge-request
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
 
@@ -1614,6 +1649,8 @@
     - <<: *if-not-canonical-namespace
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-default-branch-refs
       changes: *frontend-build-patterns
@@ -1653,6 +1690,8 @@
 .frontend:rules:jest-linters:
   rules:
     - <<: *if-merge-request-labels-run-all-jest
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: ["tooling/eslint-config/**/*", "spec/tooling/frontend/eslint-config/**/*"]
 
@@ -1701,9 +1740,9 @@
 ############
 .qa:rules:update-gem-cache:
   rules:
-    - <<: *if-merge-train
-      when: never
     - <<: *if-default-branch-schedule-weekly
+      when: never
+    - <<: *if-merge-train
       when: never
     - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/ || $CI_COMMIT_REF_NAME =~ /^\d+-\d+-auto-deploy-\d+$/ || $CI_COMMIT_REF_NAME =~ /^security\//'
       changes:
@@ -1722,9 +1761,9 @@
 
 .qa:rules:update-orchestrator-gem-cache:
   rules:
-    - <<: *if-merge-train
-      when: never
     - <<: *if-default-branch-schedule-weekly
+      when: never
+    - <<: *if-merge-train
       when: never
     - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/ || $CI_COMMIT_REF_NAME =~ /^\d+-\d+-auto-deploy-\d+$/ || $CI_COMMIT_REF_NAME =~ /^security\//'
       changes:
@@ -1737,6 +1776,8 @@
 
 .qa:rules:metadata-lint:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *qa-patterns
     - <<: *if-default-refs
@@ -1744,6 +1785,8 @@
 
 .qa:rules:gitlab-orchestrator:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request
       changes: *gitlab-orchestrator-patterns
     - <<: *if-merge-request
@@ -1776,12 +1819,16 @@
 
 .qa:rules:internal:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - if: '$ENABLE_QA_INTERNAL == "true"'
     - <<: *if-default-refs
       changes: *qa-patterns
 
 .qa:rules:selectors:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - if: '$ENABLE_QA_SELECTORS == "true"'
     - <<: *if-default-refs
       changes: *code-qa-patterns
@@ -1982,6 +2029,8 @@
       when: never
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
+    - <<: *if-default-branch-schedule-weekly  # already executed in the 2-hourly schedule
+      when: never
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     # Run tests automatically for MRs that touch Ruby version files
     - <<: *if-merge-request
@@ -2046,13 +2095,6 @@
     - <<: *if-default-refs
       changes: *setup-test-env-patterns
     - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-default-branch-schedule-weekly
-
-.rails:rules:setup-test-env-fips:
-  rules:
-    - <<: *if-default-branch-schedule-weekly
-      when: never
-    - !reference [".rails:rules:setup-test-env", rules]
 
 .rails:rules:single-redis:
   rules:
@@ -2172,6 +2214,8 @@
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-default-refs
       changes: *db-backup-patterns
@@ -2212,6 +2256,8 @@
     - <<: *if-fork-merge-request
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - if: '$ENABLE_RSPEC_MIGRATION == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
@@ -2391,6 +2437,8 @@
 .rails:rules:ee-and-foss-fast_spec_helper:
   rules:
     - if: '$ENABLE_RSPEC_FAST_SPEC_HELPER == "true"'
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request
       changes: *backend-patterns
@@ -2410,6 +2458,8 @@
     - <<: *if-fork-merge-request
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request
@@ -2616,6 +2666,8 @@
   rules:
     - <<: *if-not-ee
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-default-refs
@@ -2628,6 +2680,8 @@
     - <<: *if-merge-request
       when: never
     - if: '$FAST_QUARANTINE == "false" && $RETRY_FAILED_TESTS_IN_NEW_PROCESS != "true"'
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
@@ -2645,6 +2699,8 @@
 .static-analysis:rules:static-analysis:
   rules:
     - if: '$ENABLE_STATIC_ANALYSIS == "true"'
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
     - <<: *if-default-refs
@@ -2652,12 +2708,16 @@
 
 .static-analysis:rules:static-verification-with-database:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
 
 .static-analysis:rules:rubocop:
   rules:
     - if: '$ENABLE_RUBOCOP == "true"'
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     # Do not run full rubocop if the merge request isn't approved
     - <<: *if-merge-request-not-approved
       changes: *rubocop-patterns
@@ -2672,6 +2732,8 @@
 
 .static-analysis:rules:ensure-application-settings-have-definition-file:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes:
         - db/structure.sql
@@ -2679,6 +2741,8 @@
 
 .static-analysis:rules:haml-lint:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *rubocop-patterns
     - <<: *if-default-refs
@@ -2749,6 +2813,8 @@
 #################
 .reports:rules:code_quality:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$CODE_QUALITY_DISABLED'
@@ -2768,6 +2834,8 @@
 
 .reports:rules:semgrep-sast:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: $SAST_DISABLED
@@ -2787,6 +2855,8 @@
 
 .reports:rules:secret_detection:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$SECRET_DETECTION_DISABLED'
@@ -2798,6 +2868,8 @@
 
 .reports:rules:gemnasium-dependency_scanning:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$DEPENDENCY_SCANNING_DISABLED || $GITLAB_FEATURES !~ /\bdependency_scanning\b/ || $DS_EXCLUDED_ANALYZERS =~ /gemnasium([^-]|$)/'
@@ -2809,6 +2881,8 @@
 
 .reports:rules:gemnasium-python-dependency_scanning:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$DEPENDENCY_SCANNING_DISABLED || $GITLAB_FEATURES !~ /\bdependency_scanning\b/ || $DS_EXCLUDED_ANALYZERS =~ /gemnasium-python/'
@@ -2849,6 +2923,8 @@
     - <<: *if-jh
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-default-branch-schedule-weekly
       when: never
     - <<: *if-merge-request
       changes:
@@ -3025,6 +3101,8 @@
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
@@ -3136,7 +3214,6 @@
     - <<: *if-merge-request-labels-frontend-and-feature-flag
     - <<: *if-merge-request
       changes: *backend-patterns
-    - <<: *if-default-branch-schedule-weekly
 
 .test-metadata:rules:update-tests-metadata:
   rules:
@@ -3162,6 +3239,8 @@
 ###################
 .workhorse:rules:workhorse:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *workhorse-patterns
 
@@ -3170,16 +3249,22 @@
 ###################
 .yaml-lint:rules:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *yaml-lint-patterns
 
 .lint-pipeline-yaml:rules:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *lint-pipeline-yaml-patterns
 
 .lint-metrics-yaml:rules:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *lint-metrics-yaml-patterns
 
@@ -3481,6 +3566,8 @@
 ###################
 .benchmark:rules:benchmark-markdown:
   rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
     - <<: *if-default-refs
       changes: *setup-test-env-patterns
       when: manual

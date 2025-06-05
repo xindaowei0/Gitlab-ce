@@ -36,7 +36,7 @@ import {
   INSTANCE_TYPE,
   I18N_FETCH_ERROR,
   FILTER_CSS_CLASSES,
-  JOBS_ROUTE_PATH,
+  // JOBS_ROUTE_PATH,
 } from '../constants';
 import { captureException } from '../sentry_utils';
 
@@ -180,12 +180,12 @@ export default {
     },
   },
   methods: {
-    jobsUrl(runner) {
-      const url = new URL(runner.adminUrl);
-      url.hash = `#${JOBS_ROUTE_PATH}`;
+    // jobsUrl(runner) {
+    //   const url = new URL(runner.adminUrl);
+    //   url.hash = `#${JOBS_ROUTE_PATH}`;
 
-      return url.href;
-    },
+    //   return url.href;
+    // },
     onUpdated(event) {
       // When a runner becomes paused or is deleted, the tab count can
       // become stale, refetch outdated counts.
@@ -258,10 +258,11 @@ export default {
         @deleted="onUpdated"
       >
         <template #runner-job-status-badge="{ runner }">
-          <runner-job-status-badge
+          <runner-job-status-badge :job-status="runner.jobExecutionStatus" />
+          <!-- <runner-job-status-badge
             :href="jobsUrl(runner)"
             :job-status="runner.jobExecutionStatus"
-          />
+          /> -->
         </template>
         <template #runner-name="{ runner }">
           <gl-link :href="runner.adminUrl">

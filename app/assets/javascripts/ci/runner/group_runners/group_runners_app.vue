@@ -35,7 +35,7 @@ import {
   PROJECT_TYPE,
   I18N_FETCH_ERROR,
   FILTER_CSS_CLASSES,
-  JOBS_ROUTE_PATH,
+  // JOBS_ROUTE_PATH,
 } from '../constants';
 import { captureException } from '../sentry_utils';
 
@@ -183,12 +183,6 @@ export default {
     editUrl(runner) {
       return this.runners.urlsById[runner.id]?.edit;
     },
-    jobsUrl(runner) {
-      const url = new URL(this.webUrl(runner));
-      url.hash = `#${JOBS_ROUTE_PATH}`;
-
-      return url.href;
-    },
     refetchCounts() {
       this.$apollo.getClient().refetchQueries({ include: [groupRunnersCountQuery] });
     },
@@ -271,7 +265,7 @@ export default {
       >
         <template #runner-job-status-badge="{ runner }">
           <runner-job-status-badge
-            :href="jobsUrl(runner)"
+            :href="webUrl(runner)"
             :job-status="runner.jobExecutionStatus"
           />
         </template>
