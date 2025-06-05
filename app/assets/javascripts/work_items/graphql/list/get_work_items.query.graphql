@@ -75,7 +75,6 @@ query getWorkItems(
       }
       nodes {
         id
-        iid
         author {
           id
           avatarUrl
@@ -85,9 +84,10 @@ query getWorkItems(
           webPath
         }
         closedAt
+        userDiscussionsCount
         confidential
         createdAt
-        hidden
+        iid
         namespace {
           id
           fullPath
@@ -96,7 +96,6 @@ query getWorkItems(
         state
         title
         updatedAt
-        userDiscussionsCount
         webUrl
         widgets {
           type
@@ -147,7 +146,6 @@ query getWorkItems(
       }
       nodes {
         id
-        iid
         author {
           id
           avatarUrl
@@ -157,9 +155,10 @@ query getWorkItems(
           webPath
         }
         closedAt
+        userDiscussionsCount
         confidential
         createdAt
-        hidden
+        iid
         namespace {
           id
           fullPath
@@ -168,7 +167,6 @@ query getWorkItems(
         state
         title
         updatedAt
-        userDiscussionsCount
         webUrl
         widgets {
           type
