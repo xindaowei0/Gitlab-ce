@@ -399,11 +399,23 @@ export const makeDrawerUrlParam = (activeItem, fullPath, issuableType = TYPE_ISS
   );
 };
 
-export const getNewWorkItemAutoSaveKey = (fullPath, workItemType) => {
+export const getNewWorkItemAutoSaveKey = ({ fullPath, workItemType }) => {
   if (!workItemType || !fullPath) return '';
 
-  const queryParamString = new URLSearchParams(window.location.search).toString();
-  if (queryParamString) {
+  const queryParams = new URLSearchParams(window.location.search);
+  const queryParamString = queryParams.toString();
+
+  // Ensure that params are included in key name only if;
+  // 1. there are query params
+  // 2. there is no `related_item_id` in the params list
+  // 3. there is no `show` param in the params list, i.e. create related item via drawer
+  // 4. the current path is not `/new` i.e. full page create form
+  if (
+    queryParamString &&
+    !queryParams.has('related_item_id') &&
+    !queryParams.has('show') &&
+    !window.location.pathname.endsWith('/new')
+  ) {
     return `new-${fullPath}-${workItemType.toLowerCase()}-${queryParamString}-draft`;
   }
   return `new-${fullPath}-${workItemType.toLowerCase()}-draft`;

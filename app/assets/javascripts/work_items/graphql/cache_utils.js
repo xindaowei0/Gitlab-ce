@@ -357,7 +357,7 @@ export const setNewWorkItemCache = async ({
 
   const widgets = [];
 
-  const autosaveKey = getNewWorkItemAutoSaveKey(fullPath, workItemType);
+  const autosaveKey = getNewWorkItemAutoSaveKey({ fullPath, workItemType });
   const getStorageDraftString = getDraft(autosaveKey);
   const draftData = JSON.parse(getDraft(autosaveKey));
 
@@ -631,6 +631,7 @@ export const setNewWorkItemCache = async ({
           iid: NEW_WORK_ITEM_IID,
           archived: false,
           title: isValidWorkItemTitle ? workItemTitle : draftTitle,
+          titleHtml: null,
           state: 'OPEN',
           description: null,
           confidential: false,

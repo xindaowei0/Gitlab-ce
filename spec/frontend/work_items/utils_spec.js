@@ -417,15 +417,49 @@ describe('getNewWorkItemAutoSaveKey', () => {
     window.location = originalWindowLocation;
   });
 
-  it('returns the correct key for a new work item', () => {
-    const autosaveKey = getNewWorkItemAutoSaveKey('gitlab-org/gitlab', 'issue');
+  it('returns autosave key for a new work item', () => {
+    const autosaveKey = getNewWorkItemAutoSaveKey({
+      fullPath: 'gitlab-org/gitlab',
+      workItemType: 'issue',
+    });
     expect(autosaveKey).toEqual('new-gitlab-org/gitlab-issue-draft');
   });
 
-  it('returns the correct key for a new work item when URL params present', () => {
+  it('returns autosave key with param names for a new work item when URL params are present', () => {
     window.location.search = '?foo=bar';
-    const autosaveKey = getNewWorkItemAutoSaveKey('gitlab-org/gitlab', 'issue');
+    const autosaveKey = getNewWorkItemAutoSaveKey({
+      fullPath: 'gitlab-org/gitlab',
+      workItemType: 'issue',
+    });
     expect(autosaveKey).toEqual('new-gitlab-org/gitlab-issue-foo=bar-draft');
+  });
+
+  it('returns autosave key without param names when create form is opened as modal', () => {
+    window.location = new URL('https://gitlab.example.com/gitlab-org/gitlab/-/issues/new');
+    window.location.search = '?foo=bar';
+    const autosaveKey = getNewWorkItemAutoSaveKey({
+      fullPath: 'gitlab-org/gitlab',
+      workItemType: 'issue',
+    });
+    expect(autosaveKey).toEqual('new-gitlab-org/gitlab-issue-draft');
+  });
+
+  it('returns autosave key without param names when create form is opened as modal via related work item flow', () => {
+    window.location.search = '?show=bar';
+    const autosaveKey = getNewWorkItemAutoSaveKey({
+      fullPath: 'gitlab-org/gitlab',
+      workItemType: 'issue',
+    });
+    expect(autosaveKey).toEqual('new-gitlab-org/gitlab-issue-draft');
+  });
+
+  it('returns autosave key without param names when create form page has related_item_id as param', () => {
+    window.location.search = '?related_item_id=123';
+    const autosaveKey = getNewWorkItemAutoSaveKey({
+      fullPath: 'gitlab-org/gitlab',
+      workItemType: 'issue',
+    });
+    expect(autosaveKey).toEqual('new-gitlab-org/gitlab-issue-draft');
   });
 });
 
