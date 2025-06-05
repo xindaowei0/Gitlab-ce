@@ -1703,7 +1703,7 @@ failure.
 - `on_success` (default): Upload artifacts only when the job succeeds.
 - `on_failure`: Upload artifacts only when the job fails.
 - `always`: Always upload artifacts (except when jobs time out). For example, when
-  [uploading artifacts](../testing/unit_test_reports.md#add-screenshots-to-test-reports)
+  [uploading artifacts](../testing/unit_test_reports.md#view-junit-screenshots-on-gitlab)
   required to troubleshoot failing tests.
 
 **Example of `artifacts:when`**:
@@ -2246,8 +2246,8 @@ to select a specific site profile and scanner profile.
 
 **Related topics**:
 
-- [Site profile](../../user/application_security/dast/profiles.md#site-profile).
-- [Scanner profile](../../user/application_security/dast/profiles.md#scanner-profile).
+- [Site profile](../../user/application_security/dast/on-demand_scan.md#site-profile).
+- [Scanner profile](../../user/application_security/dast/on-demand_scan.md#scanner-profile).
 
 ### `dependencies`
 
@@ -5582,7 +5582,7 @@ job2:
 
 job3:
   script:
-    - echo "This job also runs in the test stage."
+    - echo "This job also runs in the test stage".
 
 job4:
   stage: deploy

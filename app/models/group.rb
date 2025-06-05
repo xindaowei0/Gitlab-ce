@@ -469,7 +469,7 @@ class Group < Namespace
     end
 
     def with_api_scopes
-      preload(:namespace_settings, :namespace_details, :group_feature, :parent, :deletion_schedule)
+      preload(:namespace_settings, :group_feature, :parent, :deletion_schedule)
     end
 
     # Handle project creation permissions based on application setting and group setting. The `default_project_creation`
@@ -1103,10 +1103,6 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
   end
 
-  def markdown_placeholders_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
-  end
-
   def glql_integration_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
   end
@@ -1122,11 +1118,6 @@ class Group < Namespace
 
   def work_item_epics_list_enabled?
     ::Feature.enabled?(:work_item_epics_list, root_ancestor, type: :wip)
-  end
-
-  # overriden in EE
-  def supports_group_work_items?
-    false
   end
 
   def create_group_level_work_items_feature_flag_enabled?

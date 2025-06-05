@@ -4582,8 +4582,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_import_export_relation_export
   :worker_name: Projects::ImportExport::RelationExportWorker

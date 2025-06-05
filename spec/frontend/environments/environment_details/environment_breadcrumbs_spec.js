@@ -19,7 +19,7 @@ describe('Environment Breadcrumb', () => {
     },
   ];
 
-  const mountComponent = ($route, props = { staticBreadcrumbs: [] }) => {
+  const mountComponent = ($route, props = {}) => {
     wrapper = mount(EnvironmentBreadcrumb, {
       mocks: {
         $route,
@@ -75,7 +75,9 @@ describe('Environment Breadcrumb', () => {
   describe('when staticBreadcrumbs are provided', () => {
     beforeEach(() => {
       mountComponent(routes[0], {
-        staticBreadcrumbs: [{ text: 'static', href: '/static' }],
+        staticBreadcrumbs: {
+          items: [{ text: 'static', href: '/static' }],
+        },
       });
     });
 

@@ -45,7 +45,6 @@ import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
   OPERATORS_IS,
-  OPERATORS_IS_NOT,
   OPERATORS_IS_NOT_OR,
   TOKEN_TITLE_ASSIGNEE,
   TOKEN_TITLE_AUTHOR,
@@ -140,6 +139,7 @@ export default {
     'autocompleteAwardEmojisPath',
     'canBulkUpdate',
     'canBulkEditEpics',
+    'fullPath',
     'hasEpicsFeature',
     'hasGroupBulkEditFeature',
     'hasIssueDateFilterFeature',
@@ -181,10 +181,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    rootPageFullPath: {
-      type: String,
-      required: true,
     },
   },
   data() {
@@ -365,7 +361,7 @@ export default {
       const hasGroupFilter = Boolean(this.urlFilterParams.group_path);
       const singleWorkItemType = this.workItemType ? NAME_TO_ENUM_MAP[this.workItemType] : null;
       return {
-        fullPath: this.rootPageFullPath,
+        fullPath: this.fullPath,
         sort: this.sortKey,
         state: this.state,
         search: this.searchQuery,
@@ -400,9 +396,9 @@ export default {
           token: UserToken,
           dataType: 'user',
           operators: OPERATORS_IS_NOT_OR,
-          fullPath: this.rootPageFullPath,
+          fullPath: this.fullPath,
           isProject: !this.isGroup,
-          recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-assignee`,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-assignee`,
           preloadedUsers,
         },
         {
@@ -413,9 +409,9 @@ export default {
           dataType: 'user',
           defaultUsers: [],
           operators: OPERATORS_IS_NOT_OR,
-          fullPath: this.rootPageFullPath,
+          fullPath: this.fullPath,
           isProject: !this.isGroup,
-          recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-author`,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-author`,
           preloadedUsers,
         },
         {
@@ -426,16 +422,16 @@ export default {
           operators: OPERATORS_IS_NOT_OR,
           fetchLabels: this.fetchLabels,
           fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
-          recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-label`,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
         },
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
           icon: 'milestone',
           token: MilestoneToken,
-          recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-milestone`,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-milestone`,
           shouldSkipSort: true,
-          fullPath: this.rootPageFullPath,
+          fullPath: this.fullPath,
           isProject: !this.isGroup,
         },
         {
@@ -460,7 +456,7 @@ export default {
           unique: true,
           token: GroupToken,
           operators: OPERATORS_IS,
-          fullPath: this.rootPageFullPath,
+          fullPath: this.fullPath,
         });
       }
 
@@ -469,9 +465,8 @@ export default {
           type: TOKEN_TYPE_TYPE,
           title: TOKEN_TITLE_TYPE,
           icon: 'issues',
-          unique: true,
           token: GlFilteredSearchToken,
-          operators: OPERATORS_IS_NOT,
+          operators: OPERATORS_IS,
           options: this.typeTokenOptions,
         });
       }
@@ -497,7 +492,7 @@ export default {
           token: EmojiToken,
           unique: true,
           fetchEmojis: this.fetchEmojis,
-          recentSuggestionsStorageKey: `${this.rootPageFullPath}-issues-recent-tokens-my_reaction`,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-my_reaction`,
         });
 
         tokens.push({
@@ -742,7 +737,7 @@ export default {
       return this.$apollo
         .query({
           query: searchLabelsQuery,
-          variables: { fullPath: this.rootPageFullPath, search, isProject: !this.isGroup },
+          variables: { fullPath: this.fullPath, search, isProject: !this.isGroup },
           fetchPolicy,
         })
         .then(({ data }) => {
@@ -975,7 +970,7 @@ export default {
         :issuables-loading="isLoading"
         :show-bulk-edit-sidebar="showBulkEditSidebar"
         namespace="work-items"
-        :full-path="rootPageFullPath"
+        :full-path="fullPath"
         recent-searches-storage-key="issues"
         :search-tokens="searchTokens"
         show-filtered-search-friendly-text
@@ -1019,7 +1014,6 @@ export default {
               v-if="showNewWorkItem"
               :allowed-work-item-types="allowedWorkItemTypes"
               :always-show-work-item-type-select="!isEpicsList"
-              :full-path="rootPageFullPath"
               :is-group="isGroup"
               :preselected-work-item-type="preselectedWorkItemType"
               @workItemCreated="refetchItems"
@@ -1049,7 +1043,6 @@ export default {
                 v-if="showNewWorkItem"
                 :allowed-work-item-types="allowedWorkItemTypes"
                 :always-show-work-item-type-select="!isEpicsList"
-                :full-path="rootPageFullPath"
                 :is-group="isGroup"
                 :preselected-work-item-type="preselectedWorkItemType"
                 @workItemCreated="refetchItems"
@@ -1101,7 +1094,7 @@ export default {
           <work-item-bulk-edit-sidebar
             v-if="showBulkEditSidebar"
             :checked-items="checkedIssuables"
-            :full-path="rootPageFullPath"
+            :full-path="fullPath"
             :is-epics-list="isEpicsList"
             :is-group="isGroup"
             @finish="bulkEditInProgress = false"
@@ -1122,7 +1115,6 @@ export default {
       <empty-state-without-any-issues>
         <template #new-issue-button>
           <create-work-item-modal
-            :full-path="rootPageFullPath"
             :is-group="isGroup"
             :preselected-work-item-type="preselectedWorkItemType"
             @workItemCreated="handleWorkItemCreated"
