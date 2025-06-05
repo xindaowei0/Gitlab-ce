@@ -20465,9 +20465,6 @@ msgstr ""
 msgid "DastProfiles|The URL of the page containing the login form on the target website. DAST_AUTH_USERNAME and DAST_AUTH_PASSWORD are submitted with the login form to create an authenticated scan."
 msgstr ""
 
-msgid "DastProfiles|The URL of the website to scan."
-msgstr ""
-
 msgid "DastProfiles|The URLs to skip during the authenticated scan; comma-separated. Regular expression syntax can be used to match multiple URLs. For example, `.*` matches an arbitrary character sequence."
 msgstr ""
 
@@ -20526,6 +20523,9 @@ msgid "DastProfiles|The password to authenticate to in the website."
 msgstr ""
 
 msgid "DastProfiles|The username to authenticate to in the website."
+msgstr ""
+
+msgid "DastProfiles|This change should trigger and fail the new `dast-variables-check-docs` job, helping us keep the auto-generated documentation file in sync with this file."
 msgstr ""
 
 msgid "DastProfiles|This profile is currently being used in a policy."

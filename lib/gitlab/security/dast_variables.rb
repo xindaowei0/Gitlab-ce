@@ -503,7 +503,8 @@ module Gitlab
               type: "URL",
               example: "https://site.com",
               name: s_("DastProfiles|Target URL"),
-              description: s_("DastProfiles|The URL of the website to scan.")
+              description: s_("DastProfiles|This change should trigger and fail the new `dast-variables-check-docs` " \
+                "job, helping us keep the auto-generated documentation file in sync with this file.")
             },
             DAST_USE_CACHE: {
               additional: true,
