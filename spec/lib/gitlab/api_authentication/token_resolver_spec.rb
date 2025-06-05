@@ -9,6 +9,10 @@ RSpec.describe Gitlab::APIAuthentication::TokenResolver, feature_category: :syst
   let_it_be(:ci_job) { create(:ci_build, project: project, user: user, status: :running) }
   let_it_be(:ci_job_done) { create(:ci_build, project: project, user: user, status: :success) }
   let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:oauth_application) { Doorkeeper::Application.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user) }
+  let_it_be(:oauth_token) do
+    create(:oauth_access_token, application_id: oauth_application.id, resource_owner_id: user.id, scopes: [:api])
+  end
 
   shared_examples 'an authorized request' do
     it 'returns the correct token' do
@@ -213,6 +217,23 @@ RSpec.describe Gitlab::APIAuthentication::TokenResolver, feature_category: :syst
 
       context 'with an invalid job token' do
         let(:raw) { username_and_password_from_jwt('not a valid CI job token') }
+
+        it_behaves_like 'an unauthorized request'
+      end
+    end
+
+    context 'with :oauth_token' do
+      let(:type) { :oauth_token }
+      let(:token) { oauth_token }
+
+      context 'with valid credentials' do
+        let(:raw) { username_and_password(nil, oauth_token.plaintext_token) }
+
+        it_behaves_like 'an authorized request'
+      end
+
+      context 'with invalid credentials' do
+        let(:raw) { username_and_password(nil, 'invalid') }
 
         it_behaves_like 'an unauthorized request'
       end
