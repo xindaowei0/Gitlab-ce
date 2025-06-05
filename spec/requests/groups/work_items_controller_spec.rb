@@ -22,15 +22,15 @@ RSpec.describe 'Group Level Work Items', feature_category: :team_planning do
         expect(response).to have_gitlab_http_status(:ok)
       end
 
-      context 'when the namespace_level_work_items feature flag is disabled' do
+      context 'when it has no license for group work items' do
         before do
-          stub_feature_flags(namespace_level_work_items: false)
+          stub_licensed_features(epics: false)
         end
 
-        it 'returns not found' do
+        it 'renders index' do
           get work_items_path
 
-          expect(response).to have_gitlab_http_status(:not_found)
+          expect(response).to have_gitlab_http_status(:ok)
         end
       end
 

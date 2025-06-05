@@ -29652,7 +29652,7 @@ Returns [`VulnerabilitySeveritiesCount`](#vulnerabilityseveritiescount).
 
 ##### `Group.workItem`
 
-Find a work item by IID directly associated with the group. Returns `null` if the `namespace_level_work_items` feature flag is disabled.
+Find a work item by IID directly associated with the group.
 
 {{< details >}}
 **Introduced** in GitLab 16.4.
@@ -29691,7 +29691,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `Group.workItemStateCounts`
 
-Counts of work items by state for the namespace. Returns `null` if the `namespace_level_work_items` feature flag is disabled.
+Counts of work items by state for the namespace.
 
 {{< details >}}
 **Introduced** in GitLab 16.7.
@@ -33977,7 +33977,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `Namespace.workItem`
 
-Find a work item by IID directly associated with the namespace(project or group).  Returns `null` for group level work items if the `namespace_level_work_items` feature flag is disabled.
+Find a work item by IID directly associated with the namespace(project or group).
 
 {{< details >}}
 **Introduced** in GitLab 16.10.
@@ -46012,7 +46012,7 @@ Values for the archived argument.
 | Value | Description |
 | ----- | ----------- |
 | <a id="projectarchivedexclude"></a>`EXCLUDE` | Exclude archived projects. |
-| <a id="projectarchivedinclude"></a>`INCLUDE` | Include archvied projects. |
+| <a id="projectarchivedinclude"></a>`INCLUDE` | Include archived projects. |
 | <a id="projectarchivedonly"></a>`ONLY` | Only archived projects. |
 
 ### `ProjectComplianceControlStatus`
