@@ -810,7 +810,7 @@ export default {
             :href="mergeTrainsPath"
             data-testid="merge-trains"
             variant="link"
-            class="gl-mr-3"
+            class="gl-hidden sm:gl-inline-flex"
           >
             {{ __('Merge trains') }}
           </gl-button>
@@ -828,6 +828,7 @@ export default {
             v-if="newMergeRequestPath"
             variant="confirm"
             :href="newMergeRequestPath"
+            class="gl-grow"
             data-testid="new-merge-request-button"
             data-event-tracking="click_new_merge_request_list"
           >

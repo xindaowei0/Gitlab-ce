@@ -1,7 +1,5 @@
 <script>
 import {
-  GlButton,
-  GlIcon,
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
   GlDisclosureDropdownGroup,
@@ -12,8 +10,6 @@ import { __ } from '~/locale';
 
 export default {
   components: {
-    GlButton,
-    GlIcon,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlDisclosureDropdownGroup,
@@ -25,7 +21,7 @@ export default {
   provide: {
     showExportButton: true,
   },
-  inject: ['isSignedIn', 'issuableType', 'email', 'exportCsvPath', 'rssUrl'],
+  inject: ['isSignedIn', 'issuableType', 'email', 'exportCsvPath', 'rssUrl', 'mergeTrainsPath'],
   props: {
     count: {
       type: Number,
@@ -46,6 +42,15 @@ export default {
       return {
         text: this.$options.i18n.subscribeToRSS,
         href: this.rssUrl,
+      };
+    },
+    mergeTrainsItem() {
+      if (!this.mergeTrainsPath) return null;
+
+      return {
+        text: __('Merge trains'),
+        href: this.mergeTrainsPath,
+        wrapperClass: 'sm:gl-hidden',
       };
     },
   },
@@ -77,31 +82,16 @@ export default {
     v-gl-tooltip.top.viewport="moreActionsTooltip"
     block
     placement="bottom-end"
+    icon="ellipsis_v"
+    no-caret
+    :toggle-text="$options.i18n.toggleText"
+    text-sr-only
+    category="tertiary"
     @shown="showDropdown"
     @hidden="hideDropdown"
   >
-    <template #toggle>
-      <div class="gl-min-h-7">
-        <gl-button
-          class="gl-w-full md:!gl-hidden"
-          button-text-classes="gl-flex gl-justify-between gl-w-full"
-          category="secondary"
-          :aria-label="$options.i18n.toggleText"
-        >
-          <span>{{ $options.i18n.toggleText }}</span>
-          <gl-icon class="dropdown-chevron" name="chevron-down" />
-        </gl-button>
-        <gl-button
-          class="!gl-hidden md:!gl-flex"
-          category="tertiary"
-          icon="ellipsis_v"
-          :aria-label="$options.i18n.toggleText"
-          :title="$options.i18n.toggleText"
-        />
-      </div>
-    </template>
-
     <template v-if="exportCsvPath">
+      <gl-disclosure-dropdown-item v-if="mergeTrainsItem" :item="mergeTrainsItem" />
       <csv-import-export-buttons
         v-if="isSignedIn"
         :issuable-count="count"
@@ -111,6 +101,9 @@ export default {
         <gl-disclosure-dropdown-item :item="subscribeToRSSItem" />
       </gl-disclosure-dropdown-group>
     </template>
-    <gl-disclosure-dropdown-item v-else :item="subscribeToRSSItem" />
+    <template v-else>
+      <gl-disclosure-dropdown-item v-if="mergeTrainsItem" :item="mergeTrainsItem" />
+      <gl-disclosure-dropdown-item :item="subscribeToRSSItem" />
+    </template>
   </gl-disclosure-dropdown>
 </template>
