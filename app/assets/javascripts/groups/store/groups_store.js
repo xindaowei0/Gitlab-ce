@@ -103,6 +103,7 @@ export default class GroupsStore {
       starCount: rawGroupItem.star_count,
       updatedAt: rawGroupItem.updated_at,
       pendingRemoval: rawGroupItem.marked_for_deletion,
+      isDeletionInProgressInHierarchyChain: rawGroupItem.is_deletion_in_progress_in_hierarchy_chain,
       microdata: this.showSchemaMarkup ? getGroupItemMicrodata(rawGroupItem) : {},
       lastActivityAt: rawGroupItem.last_activity_at
         ? rawGroupItem.last_activity_at

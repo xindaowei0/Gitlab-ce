@@ -371,6 +371,12 @@ module Types
       method: :adjourned_deletion?,
       experiment: { milestone: '16.11' }
 
+    field :is_deletion_in_progress_in_hierarchy_chain, GraphQL::Types::Boolean,
+      null: false,
+      description: 'Indicates if deletion for group or any ancestor is in progress.',
+      method: :deletion_in_progress_in_hierarchy_chain?,
+      experiment: { milestone: '18.1' }
+
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
       description: "For groups pending deletion, returns the group's scheduled deletion date. " \
