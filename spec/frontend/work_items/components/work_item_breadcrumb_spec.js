@@ -32,7 +32,7 @@ describe('WorkItemBreadcrumb', () => {
       mocks: {
         $route,
       },
-      propsData: { staticBreadcrumbs: [], ...props },
+      propsData: props,
     });
   };
 
@@ -163,7 +163,7 @@ describe('WorkItemBreadcrumb', () => {
     createComponent({
       $route: { name: 'workItem', params: { iid: '1' }, path: '/1' },
       props: {
-        staticBreadcrumbs: [{ text: 'Static', href: '/static' }],
+        staticBreadcrumbs: { items: [{ text: 'Static', href: '/static' }] },
       },
     });
 
