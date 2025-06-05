@@ -72,15 +72,11 @@ module MembershipActions
 
   def approve_access_request
     access_requester = requesters.find(params[:id])
-    result = Members::ApproveAccessRequestService
+    Members::ApproveAccessRequestService
       .new(current_user, params)
       .execute(access_requester)
 
-    if result[:status] == :success
-      redirect_to members_page_url
-    else
-      redirect_to members_page_url, alert: result[:message]
-    end
+    redirect_to members_page_url
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

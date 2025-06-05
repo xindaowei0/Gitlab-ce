@@ -164,7 +164,7 @@ for more information about database migrations.
 #### The removed column is referenced by a database view
 
 When a column is referenced by a database view, it behaves as if the column had a constraint attached to it
-so the view needs to be updated first before dropping the column:
+so the view needs to be updated first before dropping he column:
 
 1. Recreate the view excluding the column
 1. Drop the column from the original table
@@ -217,14 +217,6 @@ This should only get merged with the release indicated with `remove_with` and on
 the `remove_after` date has passed.
 
 ## Renaming columns
-
-{{< alert type="note" >}}
-The below procedure is only appropriate for small tables. The procedure copies
-all the data from one column to the other in a regular migration which may take
-too long for large tables. For large tables you should look at using
-[Batched Background Migrations](batched_background_migrations.md) to copy
-the data over and perform the rename over multiple milestones.
-{{< /alert >}}
 
 Renaming columns the standard way requires downtime as an application may continue
 to use the old column names during or after a database migration. To rename a column
@@ -360,7 +352,7 @@ the whole column type.
 
 You can check the following guides for each specific use case:
 
-- [Adding foreign-key constraints](foreign_keys.md)
+- [Adding foreign-key constraints](../migration_style_guide.md#adding-foreign-key-constraints)
 - [Adding `NOT NULL` constraints](not_null_constraints.md)
 - [Adding limits to text columns](strings_and_the_text_data_type.md)
 
@@ -368,7 +360,7 @@ You can check the following guides for each specific use case:
 
 Changing the type of a column can be done using
 `Gitlab::Database::MigrationHelpers#change_column_type_concurrently`. This
-method works similarly to `rename_column_concurrently`. For example, if
+method works similarly to `rename_column_concurrently`. For example, let's say
 we want to change the type of `users.username` from `string` to `text`:
 
 1. [Create a regular migration](#create-a-regular-migration)
@@ -587,7 +579,22 @@ Renaming a table is possible without downtime by following our multi-release
 
 ## Adding foreign keys
 
-Adding foreign keys can potentially cause downtime, please refer [FK: Avoiding downtime and migration failures](foreign_keys.md#avoiding-downtime-and-migration-failures) docs for details.
+Adding foreign keys usually works in 3 steps:
+
+1. Start a transaction
+1. Run `ALTER TABLE` to add the constraints
+1. Check all existing data
+
+Because `ALTER TABLE` typically acquires an exclusive lock until the end of a
+transaction this means this approach would require downtime.
+
+GitLab allows you to work around this by using
+`Gitlab::Database::MigrationHelpers#add_concurrent_foreign_key`. This method
+ensures that no downtime is needed.
+
+## Removing foreign keys
+
+This operation does not require downtime.
 
 ## Migrating `integer` primary keys to `bigint`
 
@@ -759,7 +766,7 @@ table being converted, but in general it's done in the following steps:
          runner_id
          user_id
        ],
-       # optional. Only needed when there is no primary key, for example, like schema_migrations.
+       # optional. Only needed when there is no primary key e.g. like schema_migrations
        primary_key: :id
      )
    end
@@ -805,8 +812,8 @@ migrations.
 
 There are currently two situations where views are used:
 
-- To [expose Postgres internal metrics](virtual_tables.md)
-- To expose limited read-only data for the Unified Backup CLI
+- To expose Postgres internal metrics
+-To expose limited read-only data for the Unified Backup CLI
 
 ### Postgres internal metrics
 
@@ -823,7 +830,7 @@ class to handle the connection.
 As the Unified Backup CLI code is in a separate gem, the main codebase also contains specs to ensure the required views
 return the information needed by the tool. This ensures a "contract" between the two codebases.
 
-In case any of the columns needed by this vew needs to change, follow those steps:
+In case any of the columns needed by this vew needs to change, please follow those steps:
 
 - To drop a column
   - Coordinate with Durability team (responsible for the Unified Backup) and Gitaly (responsible for `gitaly-backup`)

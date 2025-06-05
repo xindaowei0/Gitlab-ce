@@ -122,6 +122,12 @@ make sure your change will not unintentionally remove theirs.`
 
 #### Markdown preview
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378966) in GitLab 15.6.
+
+{{< /history >}}
+
 To preview a Markdown file in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -257,29 +263,6 @@ To cancel changes, edit, upload, or delete a file, from the Web Editor:
 
    - Confirm you want to cancel changes: Select **OK**.
    - Don't cancel changes: Select **Cancel**.
-
-### File operations from the Actions menu
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `blob_overflow_menu`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/522993) in GitLab 18.1. Feature flag `blob_overflow_menu` removed.
-
-{{< /history >}}
-
-The **Actions** ({{< icon name="ellipsis_v" >}}) menu consolidates file operations into the
-dropdown list. From this menu, you can:
-
-- Edit a file.
-- Upload a file.
-- Delete a file.
-- Replace a file.
-
-To complete these actions:
-
-1. Open the file in GitLab.
-1. In the upper-right corner, next to a file name, select **Actions** ({{< icon name="ellipsis_v" >}}).
-1. Select your desired action.
 
 ## Create a directory
 

@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Gitaly TLS support
@@ -33,12 +33,6 @@ If you use a load balancer, it must be able to negotiate HTTP/2 using the ALPN T
 - The certificate's Common Name field is ignored.
 
 ## Configure Gitaly with TLS
-
-{{< history >}}
-
-- Minimum TLS version configuration option [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/7755) in GitLab 17.11.
-
-{{< /history >}}
 
 [Configure Gitaly](configure_gitaly.md) before configuring TLS support.
 
@@ -100,12 +94,6 @@ The process for configuring TLS support depends on your installation type.
       tls: {
         certificate_path: '/etc/gitlab/ssl/cert.pem',
         key_path: '/etc/gitlab/ssl/key.pem',
-        ## Optionally configure the minimum TLS version Gitaly offers to clients.
-        ##
-        ## Default: "TLS 1.2"
-        ## Options: ["TLS 1.2", "TLS 1.3"].
-        #
-        # min_version: "TLS 1.2"
       },
    }
    ```
@@ -133,8 +121,7 @@ The process for configuring TLS support depends on your installation type.
    sudo update-ca-certificates
    ```
 
-1. On the Gitaly clients, edit `storages` in `/home/git/gitlab/config/gitlab.yml` to change `gitaly_address` to use
-   a TLS address. For example:
+1. On the Gitaly clients, edit `storages` in `/home/git/gitlab/config/gitlab.yml` as follows:
 
    ```yaml
    gitlab:
@@ -142,14 +129,22 @@ The process for configuring TLS support depends on your installation type.
        storages:
          default:
            gitaly_address: tls://gitaly1.internal:9999
-           gitaly_token: AUTH_TOKEN_1
+           path: /some/local/path
          storage1:
            gitaly_address: tls://gitaly1.internal:9999
-           gitaly_token: AUTH_TOKEN_1
+           path: /some/local/path
          storage2:
            gitaly_address: tls://gitaly2.internal:9999
-           gitaly_token: AUTH_TOKEN_2
+           path: /some/local/path
    ```
+
+   {{< alert type="note" >}}
+
+   `/some/local/path` should be set to a local folder that exists, however no data is stored
+   in this folder. This requirement is scheduled to be removed when
+   [Gitaly issue #1282](https://gitlab.com/gitlab-org/gitaly/-/issues/1282) is resolved.
+
+   {{< /alert >}}
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations).
 1. On the Gitaly servers, create or edit `/etc/default/gitlab` and add:

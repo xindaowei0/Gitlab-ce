@@ -474,6 +474,32 @@ RSpec.describe Issue, feature_category: :team_planning do
         expect(described_class.with_issue_type(%w[issue incident]))
           .to contain_exactly(issue, incident)
       end
+
+      it 'joins the work_item_types table for filtering with issues.work_item_type_id column' do
+        expect do
+          described_class.with_issue_type([:issue, :incident]).to_a
+        end.to make_queries_matching(
+          %r{
+            INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."id"\s=\s"issues"\."work_item_type_id"
+            \sWHERE\s"work_item_types"\."base_type"\sIN\s\(0,\s1\)
+          }x
+        )
+      end
+    end
+
+    context 'when a single issue_type is provided' do
+      it 'uses an optimized query for a single work item type using issues.work_item_type_id column' do
+        expect do
+          described_class.with_issue_type([:incident]).to_a
+        end.to make_queries_matching(
+          %r{
+            WHERE\s\("issues"\."work_item_type_id"\s=
+            \s\(SELECT\s"work_item_types"\."id"\sFROM\s"work_item_types"
+            \sWHERE\s"work_item_types"\."base_type"\s=\s1
+            \sLIMIT\s1\)\)
+          }x
+        )
+      end
     end
 
     context 'when no types are provided' do
@@ -496,6 +522,17 @@ RSpec.describe Issue, feature_category: :team_planning do
     it 'returns issues without the given issue types' do
       expect(described_class.without_issue_type(%w[issue incident]))
         .to contain_exactly(task)
+    end
+
+    it 'uses the work_item_types table and issues.work_item_type_id for filtering' do
+      expect do
+        described_class.without_issue_type(:issue).to_a
+      end.to make_queries_matching(
+        %r{
+          INNER\sJOIN\s"work_item_types"\sON\s"work_item_types"\."id"\s=\s"issues"\."work_item_type_id"
+          \sWHERE\s"work_item_types"\."base_type"\s!=\s0
+        }x
+      )
     end
   end
 
@@ -1974,6 +2011,24 @@ RSpec.describe Issue, feature_category: :team_planning do
       let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
       let_it_be(:project_work_item) { create(:work_item, :task, project: reusable_project) }
       let(:field) { :description }
+    end
+  end
+
+  describe '#work_item_type_id=', :aggregate_failures do
+    let_it_be(:type1) do
+      create(:work_item_type, :non_default).tap do |type|
+        type.update!(old_id: type.id, id: type.id * 1000)
+      end
+    end
+
+    it 'fallbacks to work_item_types.old_id if passed' do
+      issue = build(:issue, project: reusable_project, work_item_type: nil)
+
+      expect(issue.work_item_type_id).to be_nil
+
+      issue.work_item_type_id = type1.old_id
+
+      expect(issue.work_item_type_id).to eq(type1.id)
     end
   end
 end

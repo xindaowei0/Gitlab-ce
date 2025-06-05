@@ -81,28 +81,26 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
           accessed_project_id: accessed_project.id)
       end
 
-      it "triggers an internal event" do
-        expect { capture }.to trigger_internal_events('authorize_job_token_with_disabled_scope').with(
-          project: accessed_project,
-          additional_properties: { label: 'cross-project' }
-        )
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'authorize_job_token_with_disabled_scope' }
+        let(:project) { accessed_project }
+        let(:category) { described_class }
+        let(:label) { 'cross-project' }
       end
 
       context 'when origin project is the same as the accessed project' do
         let(:accessed_project) { origin_project }
 
-        it 'captures the authorization in the RequestStore' do
+        it 'does not capture the authorization' do
           capture
-          expect(described_class.captured_authorizations).to eq(
-            origin_project_id: origin_project.id,
-            accessed_project_id: accessed_project.id)
+          expect(described_class.captured_authorizations).to be_nil
         end
 
-        it "triggers an internal event" do
-          expect { capture }.to trigger_internal_events('authorize_job_token_with_disabled_scope').with(
-            project: accessed_project,
-            additional_properties: { label: 'same-project' }
-          )
+        it_behaves_like 'internal event tracking' do
+          let(:event) { 'authorize_job_token_with_disabled_scope' }
+          let(:project) { accessed_project }
+          let(:category) { described_class }
+          let(:label) { 'same-project' }
         end
       end
     end
@@ -166,7 +164,7 @@ RSpec.describe Ci::JobToken::Authorization, feature_category: :secrets_managemen
       context 'when authorization is cross project' do
         it 'schedules the log' do
           expect(::Ci::JobToken::LogAuthorizationWorker)
-            .to receive(:perform_in).with(5.minutes, accessed_project.id, origin_project.id, [])
+            .to receive(:perform_in).with(5.minutes, accessed_project.id, origin_project.id)
 
           log_captures_async
         end

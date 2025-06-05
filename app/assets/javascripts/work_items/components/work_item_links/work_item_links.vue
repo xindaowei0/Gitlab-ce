@@ -22,7 +22,7 @@ import {
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
 } from '../../constants';
 import {
-  findHierarchyWidget,
+  findHierarchyWidgets,
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
   getItems,
@@ -143,7 +143,7 @@ export default {
       return this.parentIssue?.milestone;
     },
     hierarchyWidget() {
-      return this.workItem ? findHierarchyWidget(this.workItem) : {};
+      return this.workItem ? findHierarchyWidgets(this.workItem.widgets) : {};
     },
     children() {
       return this.hierarchyWidget?.children?.nodes || [];
@@ -246,6 +246,7 @@ export default {
       this.showClosed = !this.showClosed;
       saveToggleToLocalStorage(this.showClosedLocalStorageKey, this.showClosed);
     },
+    setShowLabelsFromLocalStorage() {},
     async fetchNextPage() {
       if (this.hasNextPage && !this.fetchNextPageInProgress) {
         this.fetchNextPageInProgress = true;
@@ -344,6 +345,7 @@ export default {
         :full-name="workItem.namespace.fullName"
         :is-group="false"
         :issuable-gid="issuableGid"
+        :work-item-iid="iid"
         :children-ids="childrenIds"
         :parent-confidential="confidential"
         :parent-iteration="issuableIteration"
@@ -367,6 +369,7 @@ export default {
           :can-update="canUpdate"
           :full-path="fullPath"
           :work-item-id="issuableGid"
+          :work-item-iid="iid"
           :show-labels="showLabels"
           :show-closed="showClosed"
           :disable-content="disableContent"

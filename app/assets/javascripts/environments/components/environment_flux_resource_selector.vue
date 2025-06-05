@@ -61,7 +61,10 @@ export default {
     fluxKustomizations: {
       query: fluxKustomizationsQuery,
       variables() {
-        return this.variables;
+        return {
+          configuration: this.configuration,
+          namespace: this.namespace,
+        };
       },
       skip() {
         return !this.namespace;
@@ -82,7 +85,10 @@ export default {
     fluxHelmReleases: {
       query: fluxHelmReleasesQuery,
       variables() {
-        return this.variables;
+        return {
+          configuration: this.configuration,
+          namespace: this.namespace,
+        };
       },
       skip() {
         return !this.namespace;

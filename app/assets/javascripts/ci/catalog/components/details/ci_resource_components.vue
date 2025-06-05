@@ -15,7 +15,7 @@ export default {
     GlTruncate,
     HelpIcon,
   },
-  inputHelpLink: helpPagePath('ci/inputs/_index.md', {
+  inputHelpLink: helpPagePath('ci/yaml/inputs', {
     anchor: 'define-input-parameters-with-specinputs',
   }),
   props: {

@@ -62,8 +62,6 @@ class SearchController < ApplicationController
       current_user: current_user
     ).fabricate!
 
-    @scope = @search_service_presenter.scope
-    @search_type = search_type
     return unless search_term_valid? && search_type_valid?
 
     return if check_single_commit_result?
@@ -72,6 +70,8 @@ class SearchController < ApplicationController
     @sort = params[:sort] || default_sort
 
     @search_level = @search_service_presenter.level
+    @search_type = search_type
+    @scope = @search_service_presenter.scope
 
     # separate following lines to method that is conditionally triggered when not zoekt multi-result search
     haml_search_results unless multi_match?(scope: @scope, search_type: search_type)
@@ -140,12 +140,8 @@ class SearchController < ApplicationController
   def authenticate?
     return false if action_name == 'opensearch'
     return true if public_visibility_restricted?
-
-    if search_service.global_search? && ::Gitlab::CurrentSettings.global_search_block_anonymous_searches_enabled?
-      return true
-    end
-
-    return true unless ::Gitlab::CurrentSettings.anonymous_searches_allowed?
+    return true if search_service.global_search? && ::Feature.enabled?(:block_anonymous_global_searches, type: :ops)
+    return true if ::Feature.disabled?(:allow_anonymous_searches, type: :ops)
 
     false
   end

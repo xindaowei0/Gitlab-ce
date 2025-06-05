@@ -11,7 +11,9 @@ RSpec.shared_examples 'confidential notes on issuables' do
       sign_in(user)
       visit(issuable_path)
 
-      expect(page).not_to have_unchecked_field('Make this an internal note')
+      page.within('.new-note') do
+        expect(page).not_to have_selector('[data-testid="internal-note-checkbox"]')
+      end
     end
   end
 
@@ -21,13 +23,11 @@ RSpec.shared_examples 'confidential notes on issuables' do
       sign_in(user)
       visit(issuable_path)
 
-      fill_in 'Add a reply', with: 'Confidential note'
-      check 'Make this an internal note'
-      click_button 'Comment'
+      find('[data-testid="internal-note-checkbox"]').click
+      add_note('Confidential note')
 
-      within_testid('note-wrapper') do
-        expect(page).to have_css('.gl-badge', text: 'Internal note')
-        expect(page).to have_text('Confidential note')
+      page.within('.note-header') do
+        expect(page).to have_selector('[data-testid="internal-note-indicator"]')
       end
     end
   end

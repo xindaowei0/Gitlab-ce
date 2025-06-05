@@ -34,18 +34,13 @@ module Projects
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
 
-      update_project!
-      after_update
+      if project.update(params.except(:default_branch))
+        after_update
 
-      if Feature.enabled?(:destroy_fork_network_on_archive, project) &&
-          project.previous_changes[:archived] == [false, true]
-
-        UnlinkForkService.new(project, current_user).execute
+        success
+      else
+        update_failed!
       end
-
-      success
-    rescue ActiveRecord::ActiveRecordError
-      update_failed!
     rescue ApiError => e
       error(e.message, status: :api_error)
     rescue ValidationError, Gitlab::Pages::UniqueDomainGenerationFailure => e
@@ -59,17 +54,6 @@ module Projects
     end
 
     private
-
-    def update_project!
-      if Feature.disabled?(:replicate_deletion_schedule_operations, project)
-        return project.update!(params.except(*non_assignable_project_params))
-      end
-
-      project.transaction do
-        project.deletion_schedule&.destroy! if params[:remove_deletion_schedule]
-        project.update!(params.except(*non_assignable_project_params))
-      end
-    end
 
     def ensure_ci_cd_settings
       # It's possible that before the fix in https://gitlab.com/gitlab-org/gitlab/-/issues/421050,
@@ -147,8 +131,7 @@ module Projects
       end
 
       dry_run = ContainerRegistry::GitlabApiClient.rename_base_repository_path(
-        project.full_path, name: params[:path], project: project, dry_run: true
-      )
+        project.full_path, name: params[:path], dry_run: true)
 
       return if dry_run == :accepted
 
@@ -386,10 +369,6 @@ module Projects
       })
 
       Gitlab::EventStore.publish(event)
-    end
-
-    def non_assignable_project_params
-      [:default_branch, :remove_deletion_schedule]
     end
   end
 end

@@ -39,7 +39,6 @@ import {
   inboundRemoveNamespaceSuccess,
   inboundUpdateScopeSuccessResponse,
   mockAuthLogsCountResponse,
-  mockCiJobTokenScopeAllowlistResponse,
   mockAutopopulateAllowlistResponse,
   mockRemoveAutopopulatedEntriesResponse,
 } from './mock_data';
@@ -56,9 +55,6 @@ describe('TokenAccess component', () => {
   let wrapper;
 
   const authLogCountResponseHandler = jest.fn().mockResolvedValue(mockAuthLogsCountResponse(4));
-  const ciJobTokenScopeAllowlistResponseHandler = jest
-    .fn()
-    .mockResolvedValue(mockCiJobTokenScopeAllowlistResponse);
   const authLogZeroCountResponseHandler = jest.fn().mockResolvedValue(mockAuthLogsCountResponse(0));
   const autopopulateAllowlistResponseHandler = jest
     .fn()
@@ -117,7 +113,7 @@ describe('TokenAccess component', () => {
   const createComponent = (
     requestHandlers,
     {
-      isJobTokenPoliciesEnabled = false,
+      addPoliciesToCiJobToken = false,
       enforceAllowlist = false,
       projectAllowlistLimit = 2,
       stubs = {},
@@ -129,7 +125,7 @@ describe('TokenAccess component', () => {
         fullPath: projectPath,
         enforceAllowlist,
         projectAllowlistLimit,
-        isJobTokenPoliciesEnabled,
+        glFeatures: { addPoliciesToCiJobToken },
       },
       apolloProvider: createMockApollo(requestHandlers),
       mocks: {
@@ -268,18 +264,6 @@ describe('TokenAccess component', () => {
       expect(createAlert).toHaveBeenCalledWith({
         message: 'There was a problem fetching the job token scope value',
       });
-    });
-
-    it('adds the current project in alphabetical order', async () => {
-      await createComponent(
-        [[getCiJobTokenScopeAllowlistQuery, ciJobTokenScopeAllowlistResponseHandler]],
-        { isJobTokenPoliciesEnabled: true },
-      );
-
-      expect(findTokenAccessTable().props('items')[0].fullPath).toBe('abc/123');
-      expect(findTokenAccessTable().props('items')[1].fullPath).toBe('root/my-repo');
-      expect(findTokenAccessTable().props('items')[2].fullPath).toBe('root/your-repo');
-      expect(findTokenAccessTable().props('items')[3].fullPath).toBe('zed');
     });
   });
 
@@ -924,12 +908,12 @@ describe('TokenAccess component', () => {
   });
 
   describe.each`
-    isJobTokenPoliciesEnabled | oldQueryCallCount | newQueryCallCount
-    ${true}                   | ${0}              | ${1}
-    ${false}                  | ${1}              | ${0}
+    addPoliciesToCiJobToken | oldQueryCallCount | newQueryCallCount
+    ${true}                 | ${0}              | ${1}
+    ${false}                | ${1}              | ${0}
   `(
-    'when isJobTokenPoliciesEnabled is $isJobTokenPoliciesEnabled',
-    ({ isJobTokenPoliciesEnabled, oldQueryCallCount, newQueryCallCount }) => {
+    'when addPoliciesToCiJobToken feature flag is $addPoliciesToCiJobToken',
+    ({ addPoliciesToCiJobToken, oldQueryCallCount, newQueryCallCount }) => {
       const oldQueryHandler = jest.fn();
       const newQueryHandler = jest.fn();
 
@@ -939,7 +923,7 @@ describe('TokenAccess component', () => {
             [inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery, oldQueryHandler],
             [getCiJobTokenScopeAllowlistQuery, newQueryHandler],
           ],
-          { isJobTokenPoliciesEnabled },
+          { addPoliciesToCiJobToken },
         );
       });
 

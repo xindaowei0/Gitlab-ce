@@ -1,7 +1,7 @@
 ---
 stage: Software Supply Chain Security
 group: Authorization
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Exploratory testing of CAPTCHAs
 ---
 
@@ -16,7 +16,7 @@ To set up testing, follow the configuration on this page.
 ## Use appropriate test data
 
 Make sure you are testing a scenario which has spam/CAPTCHA enabled. For example:
-make sure you are editing a public snippet, as only public snippets are checked for spam.
+make sure you are editing a _public_ snippet, as only public snippets are checked for spam.
 
 ## Enable feature flags
 
@@ -65,14 +65,18 @@ in an area of the application which already has CAPTCHA support, such as:
 After you force Spam Flagging + CAPTCHA using the steps above, you can test the
 behavior with any spam-protected model/controller action.
 
-### Test with CAPTCHA enabled (`CONDITIONAL_ALLOW` verdict)
+### Test with CAPTCHA enabled (CONDITIONAL_ALLOW verdict)
 
 If CAPTCHA is enabled in these areas, you must solve the CAPTCHA popup modal before you can resubmit the form:
 
 - **Admin -> Settings -> Reporting -> Spam**
 - **Anti-bot Protection -> Enable reCAPTCHA**
 
-### Testing with CAPTCHA disabled (`DISALLOW` verdict)
+<!-- vale gitlab_base.Substitutions = NO -->
+
+### Testing with CAPTCHA disabled ("DISALLOW" verdict)
+
+<!-- vale gitlab_base.Substitutions = YES -->
 
 If CAPTCHA is disabled in **Admin -> Settings -> Reporting -> Spam** and **Anti-bot Protection -> Enable reCAPTCHA**,
 no CAPTCHA popup displays. You are prevented from submitting the form at all.

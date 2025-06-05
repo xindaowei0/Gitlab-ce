@@ -2,7 +2,6 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use personal access tokens to authenticate with the GitLab API or Git over HTTPS. Includes creation, rotation, revocation, scopes, and expiration settings.
 title: Personal access tokens
 ---
 
@@ -86,13 +85,14 @@ You can create as many personal access tokens as you like.
 Save the personal access token somewhere safe. After you leave the page,
 you no longer have access to the token.
 
-### Prefill personal access token details
+### Prefill personal access token name and scopes
 
-You can prefill the details of the personal access token by appending the name, description, and
-list of scopes to the URL. For example:
+You can link directly to the personal access token page and have the form prefilled with a name and
+list of scopes. To do this, you can append a `name` parameter and a list of comma-separated scopes
+to the URL. For example:
 
 ```plaintext
-https://gitlab.example.com/-/user_settings/personal_access_tokens?name=Example+Access+token&description=My+description&scopes=api,read_user
+https://gitlab.example.com/-/user_settings/personal_access_tokens?name=Example+Access+token&scopes=api,read_user,read_registry
 ```
 
 {{< alert type="warning" >}}
@@ -256,10 +256,8 @@ A personal access token can perform actions based on the assigned scopes.
 | `write_repository` | Grants read-write access to repositories on private projects using Git-over-HTTP (not using the API).                                                                                                                                                                                                              |
 | `read_registry`    | Grants read-only (pull) access to [container registry](../packages/container_registry/_index.md) images if a project is private and authorization is required. Available only when the container registry is enabled.                                                                                               |
 | `write_registry`   | Grants read-write (push) access to [container registry](../packages/container_registry/_index.md) images if a project is private and authorization is required. Available only when the container registry is enabled.  |
-| `read_virtual_registry`  | If a project is private and authorization is required, grants read-only (pull) access to container images through the [dependency proxy](../packages/dependency_proxy/_index.md). Available only when the dependency proxy is enabled. |
-| `write_virtual_registry` | If a project is private and authorization is required, grants read (pull), write (push), and delete access to container images through the [dependency proxy](../packages/dependency_proxy/_index.md). Available only when the dependency proxy is enabled. |
 | `sudo`             | Grants permission to perform API actions as any user in the system, when authenticated as an administrator.                                                                                                                                                                                                        |
-| `admin_mode`       | Grants permission to perform API actions when [Admin Mode](../../administration/settings/sign_in_restrictions.md#admin-mode) is enabled. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107875) in GitLab 15.8. Available only to administrators on GitLab Self-Managed instances. |
+| `admin_mode`       | Grants permission to perform API actions as an administrator, when Admin Mode is enabled. ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107875) in GitLab 15.8. Available on GitLab Self-Managed only.)                                                                                                                             |
 | `create_runner`    | Grants permission to create runners.                                                                                                                                                                                                                                                                               |
 | `manage_runner`    | Grants permission to manage runners.                                                                    |
 | `ai_features`      | This scope:<br>- Grants permission to perform API actions for features like GitLab Duo, Code Suggestions API and Duo Chat API.<br>- Does not work for GitLab Self-Managed versions 16.5, 16.6, and 16.7.<br>For GitLab Duo plugin for JetBrains, this scope:<br>- Supports users with AI features enabled in the GitLab Duo plugin for JetBrains.<br>- Addresses a security vulnerability in JetBrains IDE plugins that could expose personal access tokens.<br>- Is designed to minimize potential risks for GitLab Duo plugin users by limiting the impact of compromised tokens.<br>For all other extensions, see the individual scope requirements in their documentation.                                                                                                                                |
@@ -384,7 +382,7 @@ Prerequisites:
 
 You can now create personal access tokens for a service account user with no expiry date.
 
-## Use DPoP with personal access tokens
+## Require DPoP headers with personal access tokens
 
 {{< details >}}
 
@@ -414,17 +412,14 @@ signed DPoP header requires your corresponding private SSH key.
 
 {{< alert type="note" >}}
 
-If you enable this feature, all API requests without a valid DPoP header return a `DpopValidationError` error.
-
-DPoP header is not required for Git operations over HTTPS that include an access token.
+If you enable this feature, all REST and GraphQL API requests without a valid DPoP header fail with a `DpopValidationError`.
 
 {{< /alert >}}
 
 Prerequisites:
 
-- You must [add at least one public SSH key](../ssh.md#add-an-ssh-key-to-your-gitlab-account)
-  to your account, with a **Usage type** of **Signing** or **Authentication & Signing**.
-  - Your SSH key type must be RSA.
+- You must have [added at least one public SSH key](../ssh.md#add-an-ssh-key-to-your-gitlab-account)
+  to your account, with the **Usage type** of **Signing**, or **Authentication & Signing**.
 - You must have installed and configured the [GitLab CLI](../../editor_extensions/gitlab_cli/_index.md)
   for your GitLab account.
 
@@ -433,14 +428,14 @@ To require DPoP on all calls to the REST and GraphQL APIs:
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Access Tokens**.
-1. Go to the **Use Demonstrating Proof of Possession (DPoP)** section, and select **Enable DPoP**.
+1. Go to the **Use Demonstrating Proof of Possession** section, and select **Enable DPoP**.
 1. Select **Save changes**.
 1. To generate a DPoP header with the [GitLab CLI](../../editor_extensions/gitlab_cli/_index.md),
    run this command in your terminal. Replace `<your_access_token>` with your access token, and `~/.ssh/id_rsa`
    with the location of your private key:
 
    ```shell
-    glab auth dpop-gen --pat "<your_access_token>" --private-key ~/.ssh/id_rsa
+    bin/glab auth dpop-gen --pat "<your_access_token>" --private-key ~/.ssh/id_rsa
    ```
 
 The DPoP header you generated in the CLI can be used:
@@ -466,7 +461,7 @@ The DPoP header you generated in the CLI can be used:
    "https://gitlab.example.com/api/graphql"
   ```
 
-To learn more about DPoP, see the blueprint
+To learn more about DPoP headers, see the blueprint
 [Sender Constraining Personal Access Tokens](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/security-feature-blueprints/-/tree/main/sender_constraining_access_tokens).
 
 ## Create a personal access token programmatically

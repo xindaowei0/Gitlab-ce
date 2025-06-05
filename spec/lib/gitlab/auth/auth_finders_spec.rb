@@ -776,8 +776,7 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       end
 
       context 'when scoped user is specified' do
-        let(:scoped_user) { create(:user) }
-        let(:scopes) { "user:#{scoped_user.id}" }
+        let(:scopes) { "user:#{user.id}" }
 
         context 'when linking composite identitiy succeeds' do
           it 'returns the oauth token' do
@@ -1150,14 +1149,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
       before do
         allow_any_instance_of(described_class).to receive(:access_token).and_return(oauth_access_token)
-      end
-
-      it 'includes the OAuth application ID in the token info' do
-        validate_and_save_access_token!(reset_token: true)
-
-        expect(::Current.token_info).to match(a_hash_including({
-          token_application_id: oauth_access_token.application_id
-        }))
       end
 
       context 'when reset_token is true' do

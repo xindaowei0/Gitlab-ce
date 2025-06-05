@@ -37,7 +37,8 @@
         %span.right-label
           = s_("Blame|Older")
 
-      #js-blame-preferences{ data: blame_preferences(@project) }
+      - if Feature.enabled?(:blame_ignore_revs, @project)
+        #js-blame-preferences{ data: blame_preferences(@project) }
 
     .table-responsive.blame-table
       .blame-table-wrapper
@@ -56,7 +57,7 @@
         .gradient
         = gl_loading_icon(size: 'sm')
         %span.gl-mx-2
-          = _('Loading full blame…')
+          = _('Loading full blame...')
 
   - if @blame_mode.pagination?
     = paginate(@blame_pagination.paginator, theme: "gitlab")

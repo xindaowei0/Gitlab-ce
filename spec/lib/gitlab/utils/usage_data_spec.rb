@@ -471,9 +471,9 @@ RSpec.describe Gitlab::Utils::UsageData do
 
   describe '#redis_usage_data' do
     it 'records duration' do
-      result = described_class.redis_usage_data
+      expect(described_class).to receive(:with_metadata)
 
-      expect(result.duration).to be_present
+      described_class.redis_usage_data
     end
 
     context 'with block given' do

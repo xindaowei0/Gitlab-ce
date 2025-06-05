@@ -4,7 +4,6 @@ group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn how to use GitLab Pages to deploy a static website at no additional cost.
 title: GitLab Pages
-description: Static site hosting, documentation publishing, project websites, and custom domains.
 ---
 
 {{< details >}}
@@ -16,6 +15,9 @@ description: Static site hosting, documentation publishing, project websites, an
 
 GitLab Pages publishes static websites directly from a repository in GitLab.
 
+<div class="row">
+<div class="col-md-9">
+<p style="margin-top: 18px;">
 These websites:
 
 - Deploy automatically with GitLab CI/CD pipelines.
@@ -24,6 +26,11 @@ These websites:
 - Connect with custom domains and SSL/TLS certificates.
 - Control access through built-in authentication.
 - Scale reliably for personal, business, or project documentation sites.
+
+</p>
+</div>
+<div class="col-md-3"><img src="img/ssgs_pages_v11_3.png" alt="Examples of SSGs supported by Pages" class="middle display-block"></div>
+</div>
 
 To publish a website with Pages, use any static site generator like Gatsby, Jekyll, Hugo, Middleman, Harp, Hexo, or Brunch.
 Pages also supports websites written directly in plain HTML, CSS, and JavaScript.
@@ -60,15 +67,14 @@ For more information, see:
 | [Modern static site generators](https://about.gitlab.com/blog/2016/06/10/ssg-overview-gitlab-pages-part-2/) | SSG overview. |
 | [Build any SSG site with GitLab Pages](https://about.gitlab.com/blog/2016/06/17/ssg-overview-gitlab-pages-part-3-examples-ci/) | Use SSGs for GitLab Pages. |
 
-## Using GitLab Pages
+## How it works
 
 To use GitLab Pages, you must create a project in GitLab to upload your website's
 files to. These projects can be either public, internal, or private.
 
-By default, GitLab deploys your website from a specific folder called `public` in your
-repository.
-You can also [set a custom folder to be deployed with Pages](introduction.md#customize-the-default-folder).
-When you create a new project in GitLab, a [repository](../repository/_index.md) becomes available automatically.
+GitLab always deploys your website from a specific folder called `public` in your
+repository. When you create a new project in GitLab, a [repository](../repository/_index.md)
+becomes available automatically.
 
 To deploy your site, GitLab uses its built-in tool called [GitLab CI/CD](../../../ci/_index.md)
 to build your site and publish it to the GitLab Pages server. The sequence of
@@ -81,6 +87,10 @@ You can either use the GitLab [default domain for GitLab Pages websites](getting
 `*.gitlab.io`, or your own domain (`example.com`). In that case, you
 must be an administrator in your domain's registrar (or control panel) to set it up with Pages.
 
+The following diagrams show the workflows you might follow to get started with Pages.
+
+<img src="img/new_project_for_pages_v12_5.png" alt="New projects for GitLab Pages">
+
 ## Access to your Pages site
 
 If you're using GitLab Pages default domain (`.gitlab.io`), your website is
@@ -90,7 +100,7 @@ domain, you can optionally secure it with SSL/TLS certificates.
 If you're using GitLab.com, your website is publicly available to the internet.
 To restrict access to your website, enable [GitLab Pages Access Control](pages_access_control.md).
 
-If you're using a GitLab Self-Managed instance, your websites are published on your
+If you're using a self-managed instance, your websites are published on your
 own server, according to the [Pages settings](../../../administration/pages/_index.md)
 chosen by your sysadmin, who can make them public or internal.
 
@@ -105,9 +115,9 @@ and adapt for your own needs:
 - [Building a new GitLab docs site with Nanoc, GitLab CI, and GitLab Pages](https://about.gitlab.com/blog/2016/12/07/building-a-new-gitlab-docs-site-with-nanoc-gitlab-ci-and-gitlab-pages/).
 - [Publish code coverage reports with GitLab Pages](https://about.gitlab.com/blog/2016/11/03/publish-code-coverage-report-with-gitlab-pages/).
 
-## Administer GitLab Pages for GitLab Self-Managed instances
+## Administer GitLab Pages for self-managed instances
 
-If you are running a GitLab Self-Managed instance,
+If you are running a self-managed instance of GitLab,
 [follow the administration steps](../../../administration/pages/_index.md) to configure Pages.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> Watch a [video tutorial](https://www.youtube.com/watch?v=dD8c7WNcc6s) about how to get started with GitLab Pages administration.
@@ -198,15 +208,14 @@ Prerequisites:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162826) in GitLab 17.4.
-- Support for variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/492289) in GitLab 17.11.
 
 {{< /history >}}
 
 You can configure your Pages deployments to be automatically deleted after
-a period of time has passed by specifying a duration at [`pages.expire_in`](../../../ci/yaml/_index.md#pagesexpire_in):
+a period of time has passed by specifying a duration at [`pages.expire_in`](../../../ci/yaml/_index.md#pagespagesexpire_in):
 
 ```yaml
-create-pages:
+deploy-pages:
   stage: deploy
   script:
     - ...
@@ -296,13 +305,6 @@ deployment is triggered:
 pages:
   pages: false
 ```
-
-{{< alert type="warning" >}}
-
-If you have multiple Pages jobs in your pipeline with the same value for
-`path_prefix`, the last one to be completed will be deployed with Pages.
-
-{{< /alert >}}
 
 ## Parallel deployments
 

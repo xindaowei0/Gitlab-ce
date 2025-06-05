@@ -21,7 +21,12 @@
 }
 
 .board-swimlanes-headers {
-  @apply gl-bg-default;
+  background-color: $white;
+
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-dark & {
+    background-color: var(--gray-10);
+  }
 }
 
 .boards-list,
@@ -81,7 +86,7 @@
   right: -1px;
   pointer-events: none;
   opacity: 0;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
   animation-name: board-column-flash-border;
   animation-duration: 1.2s;
   animation-fill-mode: forwards;
@@ -180,7 +185,7 @@
   cursor: help;
 }
 
-.issue-boards-content {
+.issue-boards-content:not(.breadcrumbs) {
   isolation: isolate;
 }
 

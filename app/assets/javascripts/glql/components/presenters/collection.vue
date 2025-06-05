@@ -18,9 +18,9 @@ export default {
 </script>
 <template>
   <span>
-    <span v-for="(field, index) in data.nodes" :key="index" class="gl-inline-block gl-pr-2">
+    <div v-for="(field, index) in data.nodes" :key="index" class="gl-inline-block gl-pr-2">
       <component :is="presenter.forField(field)" />
-    </span>
+    </div>
     <null-presenter v-if="!data.nodes.length" />
   </span>
 </template>

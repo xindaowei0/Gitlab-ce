@@ -27,7 +27,7 @@ strict_args_mode = Gitlab.dev_or_test_env? ? :warn : false
 Sidekiq.strict_args!(strict_args_mode)
 
 # Perform version check before configuring server with the custome scheduled job enqueue class
-unless Gem::Version.new(Sidekiq::VERSION) == Gem::Version.new('7.3.9')
+unless Gem::Version.new(Sidekiq::VERSION) == Gem::Version.new('7.2.4')
   raise 'New version of Sidekiq detected, please either update the version for this check ' \
         'and update Gitlab::SidekiqSharding::ScheduledEnq is compatible.'
 end
@@ -63,20 +63,20 @@ Sidekiq.configure_server do |config|
   # This also increases the internal redis pool from 10 to concurrency+5.
   config.redis = queues_config_hash.merge({ size: config.concurrency + 5 })
 
-  config.server_middleware(&Gitlab::SidekiqMiddleware::Server.configurator(
+  config.server_middleware(&Gitlab::SidekiqMiddleware.server_configurator(
     metrics: Settings.monitoring.sidekiq_exporter,
     arguments_logger: SidekiqLogArguments.enabled? && !enable_json_logs,
     skip_jobs: Gitlab::Utils.to_boolean(ENV['SIDEKIQ_SKIP_JOBS'], default: true)
   ))
 
-  config.client_middleware(&Gitlab::SidekiqMiddleware::Client.configurator)
+  config.client_middleware(&Gitlab::SidekiqMiddleware.client_configurator)
 
   config.death_handlers << Gitlab::SidekiqDeathHandler.method(:handler)
 
   config.on :startup do
     # Clear any connections that might have been obtained before starting
     # Sidekiq (e.g. in an initializer).
-    ActiveRecord::Base.connection_handler.clear_all_connections!
+    ActiveRecord::Base.clear_all_connections! # rubocop:disable Database/MultipleDatabases
 
     # Start monitor to track running jobs. By default, cancel job is not enabled
     # To cancel job, it requires `SIDEKIQ_MONITOR_WORKER=1` to enable notification channel
@@ -125,7 +125,7 @@ Sidekiq.configure_client do |config|
   config.logger = Gitlab::SidekiqLogging::ClientLogger.build
   config.logger.formatter = Gitlab::SidekiqLogging::JSONFormatter.new if enable_json_logs
 
-  config.client_middleware(&Gitlab::SidekiqMiddleware::Client.configurator)
+  config.client_middleware(&Gitlab::SidekiqMiddleware.client_configurator)
 end
 
 Gitlab::Application.configure do |config|

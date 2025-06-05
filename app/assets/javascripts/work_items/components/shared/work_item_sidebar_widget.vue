@@ -1,10 +1,5 @@
 <script>
-import {
-  GlButton,
-  GlLoadingIcon,
-  GlOutsideDirective as Outside,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlButton, GlLoadingIcon, GlOutsideDirective as Outside } from '@gitlab/ui';
 import { Mousetrap } from '~/lib/mousetrap';
 import { keysFor, SIDEBAR_CLOSE_WIDGET } from '~/behaviors/shortcuts/keybindings';
 
@@ -14,16 +9,10 @@ export default {
     GlLoadingIcon,
   },
   directives: {
-    GlTooltip: GlTooltipDirective,
     Outside,
   },
   props: {
     canUpdate: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isEditing: {
       type: Boolean,
       required: false,
       default: false,
@@ -33,21 +22,11 @@ export default {
       required: false,
       default: false,
     },
-    tooltipText: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
   },
   data() {
     return {
-      editing: false,
+      isEditing: false,
     };
-  },
-  watch: {
-    isEditing(isEditing) {
-      this.editing = isEditing;
-    },
   },
   mounted() {
     Mousetrap.bind(keysFor(SIDEBAR_CLOSE_WIDGET), this.stopEditing);
@@ -57,8 +36,7 @@ export default {
   },
   methods: {
     startEditing() {
-      this.editing = true;
-      this.$emit('startEditing');
+      this.isEditing = true;
     },
     stopEditing({ target } = {}) {
       // This prevents the v-outside directive from treating a
@@ -66,7 +44,7 @@ export default {
       if (target?.classList.contains('pika-select')) {
         return;
       }
-      this.editing = false;
+      this.isEditing = false;
       this.$emit('stopEditing');
     },
   },
@@ -81,21 +59,19 @@ export default {
       </h3>
       <gl-loading-icon v-if="isUpdating" />
       <gl-button
-        v-if="canUpdate && !editing"
+        v-if="canUpdate && !isEditing"
         key="edit-button"
-        v-gl-tooltip.viewport.html
-        class="shortcut-sidebar-dropdown-toggle gl-ml-auto gl-shrink-0"
+        class="gl-ml-auto gl-shrink-0"
         category="tertiary"
         :disabled="isUpdating"
         size="small"
-        :title="tooltipText"
         data-testid="edit-button"
         @click="startEditing"
       >
         {{ __('Edit') }}
       </gl-button>
       <gl-button
-        v-if="editing"
+        v-if="isEditing"
         key="apply-button"
         class="gl-ml-auto gl-shrink-0"
         category="tertiary"
@@ -107,7 +83,7 @@ export default {
         {{ __('Apply') }}
       </gl-button>
     </div>
-    <div v-if="editing" v-outside="stopEditing">
+    <div v-if="isEditing" v-outside="stopEditing">
       <slot name="editing-content" :stop-editing="stopEditing"></slot>
     </div>
     <slot v-else name="content"></slot>

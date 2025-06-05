@@ -17,6 +17,7 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import { TYPENAME_CI_JOB_TOKEN_ACCESSIBLE_GROUP } from '~/graphql_shared/constants';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import ConfirmActionModal from '~/vue_shared/components/confirm_action_modal.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import inboundRemoveProjectCIJobTokenScopeMutation from '../graphql/mutations/inbound_remove_project_ci_job_token_scope.mutation.graphql';
 import inboundRemoveGroupCIJobTokenScopeMutation from '../graphql/mutations/inbound_remove_group_ci_job_token_scope.mutation.graphql';
 import inboundUpdateCIJobTokenScopeMutation from '../graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
@@ -91,7 +92,8 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['enforceAllowlist', 'fullPath', 'projectAllowlistLimit', 'isJobTokenPoliciesEnabled'],
+  mixins: [glFeatureFlagsMixin()],
+  inject: ['enforceAllowlist', 'fullPath', 'projectAllowlistLimit'],
   apollo: {
     authLogCount: {
       query: getAuthLogCountQuery,
@@ -142,10 +144,8 @@ export default {
           groups = this.mapAllowlistNodes(allowlist?.groupsAllowlist);
           projects = this.mapAllowlistNodes(allowlist?.projectsAllowlist);
           // Add a dummy entry for the current project. The new ciJobTokenScopeAllowlist endpoint doesn't have an entry
-          // for the current project like the old ciJobTokenScope endpoint did, so we have to add it in manually, if it
-          // doesn't exist yet.
-          if (!projects.some(({ id }) => id === project.id))
-            projects.push({ ...project, defaultPermissions: true, jobTokenPolicies: [] });
+          // for the current project like the old ciJobTokenScope endpoint did, so we have to add it in manually.
+          projects.push({ ...project, defaultPermissions: true, jobTokenPolicies: [] });
         } else {
           projects = project?.ciJobTokenScope?.inboundAllowlist?.nodes ?? [];
           groups = project?.ciJobTokenScope?.groupsAllowlist?.nodes ?? [];
@@ -189,6 +189,9 @@ export default {
         this.allowlistLoadingMessage.length > 0
       );
     },
+    isJobTokenPoliciesEnabled() {
+      return this.glFeatures.addPoliciesToCiJobToken;
+    },
     ciJobTokenHelpPage() {
       return helpPagePath('ci/jobs/ci_job_token', {
         anchor: 'control-job-token-access-to-your-project',
@@ -213,7 +216,7 @@ export default {
     },
     allowlist() {
       const { groups, projects } = this.groupsAndProjectsWithAccess;
-      return [...groups, ...projects].sort((a, b) => a.fullPath.localeCompare(b.fullPath));
+      return [...groups, ...projects];
     },
     disclosureDropdownOptions() {
       return [
