@@ -320,7 +320,7 @@ Use the policy editor to create, edit, and delete policies:
 
    The policy editor has two modes:
 
-   - The visual _Rule_ mode allows you to construct and preview policy
+   - The visual **Rule** mode allows you to construct and preview policy
      rules using rule blocks and related controls.
 
      ![Policy Editor Rule Mode](img/policy_rule_mode_v15_9.png)

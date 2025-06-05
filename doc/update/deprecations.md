@@ -1298,7 +1298,7 @@ The GitLab GraphQL API will be updated to adhere to the new filtering logic.
 </div>
 
 With the [**Authorized groups and projects** setting](https://docs.gitlab.com/ci/jobs/ci_job_token/#add-a-group-or-project-to-the-job-token-allowlist)
-introduced in GitLab 15.9 (renamed from **Limit access _to_ this project** in GitLab 16.3), you can control CI/CD job token access to your project.
+introduced in GitLab 15.9 (renamed from **Limit access to this project** in GitLab 16.3), you can control CI/CD job token access to your project.
 When set to **Only this project and any groups and projects in the allowlist**,
 only groups or projects added to the allowlist can use job tokens to access your project.
 
@@ -1343,16 +1343,16 @@ This migration tool will be removed in GitLab 18.3.
 
 </div>
 
-In GitLab 14.4, we introduced a setting to [limit access _from_ your project's CI/CD job tokens (`CI_JOB_TOKEN`)](https://docs.gitlab.com/ci/jobs/ci_job_token/#limit-your-projects-job-token-access) to make it more secure.
-This setting was called **Limit CI_JOB_TOKEN access**. In GitLab 16.3, we renamed this setting to **Limit access _from_ this project** for clarity.
+In GitLab 14.4, we introduced a setting to [limit access from your project's CI/CD job tokens (`CI_JOB_TOKEN`)](https://docs.gitlab.com/ci/jobs/ci_job_token/#limit-your-projects-job-token-access) to make it more secure.
+This setting was called **Limit CI_JOB_TOKEN access**. In GitLab 16.3, we renamed this setting to **Limit access from this project** for clarity.
 
 In GitLab 15.9, we introduced an alternative setting called
 [**Authorized groups and projects**](https://docs.gitlab.com/ci/jobs/ci_job_token/#add-a-group-or-project-to-the-job-token-allowlist).
-This setting controls job token access _to_ your project by using an allowlist.
+This setting controls job token access to your project by using an allowlist.
 This new setting is a large improvement over the original. The first iteration was deprecated
 in GitLab 16.0 and scheduled for removal in GitLab 18.0.
 
-The **Limit access _from_ this project** setting is disabled by default for all new projects.
+The **Limit access from this project** setting is disabled by default for all new projects.
 In GitLab 16.0 and later, you cannot re-enable this setting after it is disabled in any project.
 Instead, use the **Authorized groups and projects** setting to control job token access to your projects.
 
@@ -7183,8 +7183,8 @@ See the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/352564
 
 The Secure and Protect stages will be bumping the major versions of their analyzers in tandem with the GitLab 15.0 release. This major bump will enable a clear delineation for analyzers, between:
 
-- Those released prior to May 22, 2022, which generate reports that _are not_ subject to stringent schema validation.
-- Those released after May 22, 2022, which generate reports that _are_ subject to stringent schema validation.
+- Those released prior to May 22, 2022, which generate reports that are not subject to stringent schema validation.
+- Those released after May 22, 2022, which generate reports that are subject to stringent schema validation.
 
 If you are not using the default inclusion templates, or have pinned your analyzer versions you will need to update your CI/CD job definition to either remove the pinned version or to update the latest major version.
 Users of GitLab 12.0-14.10 will continue to experience analyzer updates as normal until the release of GitLab 15.0, following which all newly fixed bugs and newly released features in the new major versions of the analyzers will not be available in the deprecated versions because we do not backport bugs and new features as per our [maintenance policy](https://docs.gitlab.com/policy/maintenance/). As required security patches will be backported within the latest 3 minor releases.

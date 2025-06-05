@@ -518,7 +518,7 @@ For example, [`GetBlob`](https://gitlab.com/gitlab-org/gitaly/-/blob/v12.10.6/pr
 _Up to date_ in this context means that:
 
 - There is no replication operations scheduled for this Gitaly node.
-- The last replication operation is in _completed_ state.
+- The last replication operation is in a completed state.
 
 The primary node is chosen to serve the request if:
 
