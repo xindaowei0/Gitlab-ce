@@ -1,14 +1,12 @@
 ---
-key_path: redis_hll_counters.ci_templates.p_ci_templates_verify_accessibility
+key_path: redis_hll_counters.ci_templates.p_ci_templates_elixir_monthly
 description: ''
 product_group: pipeline_authoring
 value_type: number
 status: active
 milestone: '14.3'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/69204
-time_frame:
-- 28d
-- 7d
+time_frame: 28d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
@@ -18,4 +16,4 @@ tiers:
 - ultimate
 options:
   events:
-  - p_ci_templates_verify_accessibility
+  - p_ci_templates_elixir
