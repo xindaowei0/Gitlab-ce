@@ -155,13 +155,16 @@ module ContainerRegistry
 
     def protection_rule
       result = nil
-      project.container_registry_protection_tag_rules.each do |rule|
+      project_protection_tag_rules.each do |rule|
         next unless Gitlab::UntrustedRegexp.new(rule.tag_name_pattern).match?(name)
 
-        if rule.immutable?
-          return rule if Feature.enabled?(:container_registry_immutable_tags, project)
-
+        case check_protection_eligibility(rule)
+        when :skip_rule
           next
+        when nil
+          # Do nothing
+        else
+          return rule
         end
 
         result ||= ::ContainerRegistry::Protection::TagRule.new
@@ -173,12 +176,11 @@ module ContainerRegistry
     strong_memoize_attr :protection_rule
 
     def protected_for_delete?(user)
-      return true if user.nil?
-      return false if protection_rule.nil?
-      return true if protection_rule.immutable?
+      return true unless user
+      return false unless protection_rule
       return false if user.can_admin_all_resources?
 
-      max_access = repository.project.team.max_member_access(user.id)
+      max_access = project.team.max_member_access(user.id)
       protection_rule.delete_restricted?(max_access)
     end
 
@@ -203,5 +205,14 @@ module ContainerRegistry
         ].max
       end
     end
+
+    def project_protection_tag_rules
+      project.container_registry_protection_tag_rules.mutable
+    end
+
+    # Overridden in EE
+    def check_protection_eligibility(_rule); end
   end
 end
+
+ContainerRegistry::Tag.prepend_mod
