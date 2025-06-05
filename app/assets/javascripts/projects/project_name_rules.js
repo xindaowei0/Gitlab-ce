@@ -2,7 +2,7 @@ import { __ } from '~/locale';
 
 export const START_RULE = {
   reg: /^[a-zA-Z0-9\u{00A9}-\u{1f9ff}_]/u,
-  msg: __('Name must start with a letter, digit, emoji, or underscore.'),
+  msg: __('Project name must start with a letter, digit, emoji, or underscore.'),
 };
 
 export const CONTAINS_RULE = {

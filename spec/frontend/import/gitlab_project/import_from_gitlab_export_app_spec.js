@@ -103,7 +103,7 @@ describe('Import from GitLab export file app', () => {
 
       const formGroup = wrapper.findByTestId('project-name-form-group');
       expect(formGroup.vm.$attrs['invalid-feedback']).toBe(
-        'Name must start with a letter, digit, emoji, or underscore.',
+        'Project name must start with a letter, digit, emoji, or underscore.',
       );
     });
 
