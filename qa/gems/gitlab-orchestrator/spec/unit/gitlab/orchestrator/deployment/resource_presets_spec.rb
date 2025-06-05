@@ -44,7 +44,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
         },
         toolbox: {
           resources: {
-            requests: { cpu: "50m", memory: "128Mi" }
+            requests: { cpu: "50m", memory: "128Mi" },
+            limits: { cpu: "1100m", memory: "1Gi" }
           }
         }
       },
@@ -158,7 +159,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
         },
         toolbox: {
           resources: {
-            requests: { cpu: "50m", memory: "128Mi" }
+            requests: { cpu: "50m", memory: "128Mi" },
+            limits: { cpu: "1100m", memory: "1Gi" }
           }
         }
       },

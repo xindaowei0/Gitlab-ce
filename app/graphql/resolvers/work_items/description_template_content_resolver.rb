@@ -11,10 +11,11 @@ module Resolvers
         required: true,
         description: "Input for fetching a specific description template."
 
-      authorize :read_project
+      authorize :read_templates
 
       def resolve(args)
         project = Project.find(args[:template_content_input].project_id)
+        return unless project
 
         authorize!(project)
 
