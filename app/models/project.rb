@@ -43,6 +43,7 @@ class Project < ApplicationRecord
   include Subquery
   include WorkItems::Parent
   include UpdatedAtFilterable
+  include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
   include Importable
   include SafelyChangeColumnDefault
@@ -52,6 +53,8 @@ class Project < ApplicationRecord
   columns_changing_default :organization_id
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
+
+  cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
   extend Gitlab::Cache::RequestCache
   extend Gitlab::Utils::Override
@@ -586,7 +589,6 @@ class Project < ApplicationRecord
     delegate :previous_default_branch, :previous_default_branch=
     delegate :squash_option, :squash_option=
     delegate :extended_prat_expiry_webhooks_execute, :extended_prat_expiry_webhooks_execute=
-    delegate :protect_merge_request_pipelines, :protect_merge_request_pipelines=, :protect_merge_request_pipelines?
 
     with_options allow_nil: true do
       delegate :merge_commit_template, :merge_commit_template=
@@ -598,7 +600,6 @@ class Project < ApplicationRecord
       delegate :duo_features_enabled, :duo_features_enabled=
       delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=
       delegate :merge_request_title_regex, :merge_request_title_regex=
-      delegate :web_based_commit_signing_enabled, :web_based_commit_signing_enabled=
     end
   end
 
@@ -658,29 +659,12 @@ class Project < ApplicationRecord
   scope :not_hidden, -> { where(hidden: false) }
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
   scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
-
-  scope :aimed_for_deletion, -> { where.not(marked_for_deletion_at: nil).without_deleted }
-  scope :self_or_ancestors_aimed_for_deletion, -> do
-    left_joins(:group)
-      .where.not(marked_for_deletion_at: nil)
-      .or(where(Group.self_or_ancestors_deletion_schedule_subquery.exists))
-      .without_deleted
-  end
-
   scope :not_aimed_for_deletion, -> { where(marked_for_deletion_at: nil).without_deleted }
-  scope :self_and_ancestors_not_aimed_for_deletion, -> do
-    left_joins(:group)
-      .where(marked_for_deletion_at: nil)
-      .where.not(Group.self_or_ancestors_deletion_schedule_subquery.exists)
-      .without_deleted
-  end
-
-  scope :marked_for_deletion_before, ->(date) { where('marked_for_deletion_at <= ?', date).without_deleted }
-  scope :marked_for_deletion_on, ->(marked_for_deletion_on) do
+  scope :aimed_for_deletion, ->(date) { where('marked_for_deletion_at <= ?', date).without_deleted }
+  scope :with_deleting_user, -> { includes(:deleting_user) }
+  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
     where(marked_for_deletion_at: marked_for_deletion_on)
   end
-
-  scope :with_deleting_user, -> { includes(:deleting_user) }
 
   scope :with_storage_feature, ->(feature) do
     where(arel_table[:storage_version].gteq(HASHED_STORAGE_FEATURES[feature]))
@@ -815,24 +799,8 @@ class Project < ApplicationRecord
   scope :starred_by, ->(user) { joins(:users_star_projects).where('users_star_projects.user_id': user.id) }
   scope :visible_to_user, ->(user) { where(id: user.authorized_projects.select(:id).reorder(nil)) }
   scope :visible_to_user_and_access_level, ->(user, access_level) { where(id: user.authorized_projects.where('project_authorizations.access_level >= ?', access_level).select(:id).reorder(nil)) }
-
   scope :archived, -> { where(archived: true) }
-  scope :self_or_ancestors_archived, -> do
-    left_joins(:group)
-      .where(archived: true)
-      .or(where(Group.self_or_ancestors_archived_setting_subquery.exists))
-  end
-
   scope :non_archived, -> { where(archived: false) }
-  scope :self_and_ancestors_non_archived, -> do
-    left_joins(:group)
-      .where(archived: false)
-      .where.not(Group.self_or_ancestors_archived_setting_subquery.exists)
-  end
-
-  scope :self_and_ancestors_active, -> { self_and_ancestors_non_archived.self_and_ancestors_not_aimed_for_deletion }
-  scope :self_or_ancestors_inactive, -> { self_or_ancestors_archived.or(self_or_ancestors_aimed_for_deletion) }
-
   scope :with_push, -> { joins(:events).merge(Event.pushed_action) }
   scope :with_project_feature, -> { joins('LEFT JOIN project_features ON projects.id = project_features.project_id') }
   scope :with_jira_dvcs_server, -> { joins(:feature_usage).merge(ProjectFeatureUsage.with_jira_dvcs_integration_enabled(cloud: false)) }
@@ -1814,13 +1782,13 @@ class Project < ApplicationRecord
   end
 
   def pages_https_only
-    return false unless Gitlab.config.pages.external_https || Gitlab.config.pages.custom_domain_mode == 'https'
+    return false unless Gitlab.config.pages.external_https
 
     super
   end
 
   def pages_https_only?
-    return false unless Gitlab.config.pages.external_https || Gitlab.config.pages.custom_domain_mode == 'https'
+    return false unless Gitlab.config.pages.external_https
 
     super
   end
@@ -3394,14 +3362,8 @@ class Project < ApplicationRecord
       end
   end
 
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :self_deletion_in_progress?
-  def self_deletion_in_progress?
-    pending_delete?
-  end
-
-  def self_deletion_in_progress_or_hidden?
-    self_deletion_in_progress? || hidden?
+  def pending_delete_or_hidden?
+    pending_delete? || hidden?
   end
 
   def work_items_feature_flag_enabled?
@@ -3414,10 +3376,6 @@ class Project < ApplicationRecord
 
   def work_items_alpha_feature_flag_enabled?
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
-  end
-
-  def work_item_epic_milestones_feature_flag_enabled?
-    group&.work_item_epic_milestones_feature_flag_enabled? || Feature.enabled?(:work_item_epic_milestones, type: :beta)
   end
 
   def work_item_status_feature_available?
@@ -3435,10 +3393,6 @@ class Project < ApplicationRecord
 
   def continue_indented_text_feature_flag_enabled?
     group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
-  end
-
-  def markdown_placeholders_feature_flag_enabled?
-    group&.markdown_placeholders_feature_flag_enabled? || Feature.enabled?(:markdown_placeholders, self, type: :gitlab_com_derisk)
   end
 
   def enqueue_record_project_target_platforms
@@ -3588,15 +3542,9 @@ class Project < ApplicationRecord
     end
   end
 
-  def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
-    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
-      container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
-    end
-  end
-
-  def has_container_registry_immutable_tag_rules?
-    strong_memoize_with(:has_container_registry_immutable_tag_rules) do
-      container_registry_protection_tag_rules.immutable.exists?
+  def has_container_registry_protected_tag_rules?(action:, access_level:)
+    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level) do
+      container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
     end
   end
 
