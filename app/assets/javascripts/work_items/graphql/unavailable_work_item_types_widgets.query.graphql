@@ -1,0 +1,17 @@
+query unavailableWorkItemTypesWidgets(
+  $fullPath: ID!
+  $source: WorkItemsTypeID!
+  $target: WorkItemsTypeID!
+) {
+  workspace: namespace(fullPath: $fullPath) {
+    workItemTypes {
+      nodes {
+        id
+        name
+        widgetsLostOnConversion(source: $source, target: $target) {
+          type
+        }
+      }
+    }
+  }
+}

@@ -17,6 +17,7 @@ import {
 } from '../constants';
 
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
+import unavailableWorkItemTypesWidgetsQuery from '../graphql/unavailable_work_item_types_widgets.query.graphql';
 import convertWorkItemMutation from '../graphql/work_item_convert.mutation.graphql';
 import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
 
@@ -103,6 +104,7 @@ export default {
       changeTypeDisabled: true,
       hasDesigns: false,
       typeFieldNote: '',
+      unavailableWorkItemTypesWidgets: [],
     };
   },
   apollo: {
@@ -130,6 +132,33 @@ export default {
       },
       update(data) {
         return findDesignsWidget(data.workItem)?.designCollection?.designs.nodes?.length > 0;
+      },
+      error(e) {
+        this.throwError(e);
+      },
+    },
+    unavailableWorkItemTypesWidgets: {
+      query: unavailableWorkItemTypesWidgetsQuery,
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          source: this.currentWorkItemTypeId,
+          target: this.workItemTypeId,
+        };
+      },
+      update(data) {
+        const widgetsLostOnConversion = data.workspace?.workItemTypes?.nodes?.find(
+          (type) => type.id === this.workItemTypeId,
+        )?.widgetsLostOnConversion;
+        return widgetsLostOnConversion.map((item) => {
+          return {
+            type: item.type,
+            name: WORK_ITEM_WIDGETS_NAME_MAP[item.type],
+          };
+        });
+      },
+      skip() {
+        return !this.currentWorkItemTypeId || !this.workItemTypeId;
       },
       error(e) {
         this.throwError(e);
@@ -224,23 +253,23 @@ export default {
 
       return widgetsWithExistingDataList;
     },
-    widgetsWithExistingData() {
-      return this.widgetsWithExistingDataList.reduce((widgets, item) => {
-        // Skip adding milestone to widget difference if upgrading to epic
-        if (
-          this.workItemEpicMilestonesEnabled &&
-          this.isSelectedWorkItemTypeEpic &&
-          item.type === WIDGET_TYPE_MILESTONE
-        ) {
-          return widgets;
-        }
-        widgets.push({
-          ...item,
-          name: WORK_ITEM_WIDGETS_NAME_MAP[item.type],
-        });
-        return widgets;
-      }, []);
-    },
+    // widgetsWithExistingData() {
+    //   return this.widgetsWithExistingDataList.reduce((widgets, item) => {
+    //     // Skip adding milestone to widget difference if upgrading to epic
+    //     if (
+    //       this.workItemEpicMilestonesEnabled &&
+    //       this.isSelectedWorkItemTypeEpic &&
+    //       item.type === WIDGET_TYPE_MILESTONE
+    //     ) {
+    //       return widgets;
+    //     }
+    //     widgets.push({
+    //       ...item,
+    //       name: WORK_ITEM_WIDGETS_NAME_MAP[item.type],
+    //     });
+    //     return widgets;
+    //   }, []);
+    // },
     noValuePresentWidgets() {
       return this.widgetsWithExistingDataList.reduce((acc, item) => {
         if (
@@ -262,10 +291,11 @@ export default {
       }, []);
     },
     hasWidgetDifference() {
-      if (this.hasParent || this.hasChildren) {
-        return false;
-      }
-      return this.widgetsWithExistingData.length > 0;
+      // if (this.hasParent || this.hasChildren) {
+      //   return false;
+      // }
+      // return this.widgetsWithExistingData.length > 0;
+      return this.unavailableWorkItemTypesWidgets.length > 0;
     },
     parentWorkItem() {
       return this.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)?.parent;
@@ -273,8 +303,11 @@ export default {
     parentWorkItemType() {
       return this.parentWorkItem?.workItemType?.name;
     },
+    currentWorkItemTypeId() {
+      return this.workItemTypes?.find((type) => type.name === this.workItemType)?.id;
+    },
     workItemTypeId() {
-      return this.workItemTypes.find((type) => type.name === this.selectedWorkItemType?.name).id;
+      return this.workItemTypes?.find((type) => type.name === this.selectedWorkItemType?.name)?.id;
     },
     selectedWorkItemTypeId() {
       return this.selectedWorkItemType?.id || null;
@@ -348,7 +381,7 @@ export default {
       }
       this.validateWorkItemType();
     },
-    validateWorkItemType() {
+    async validateWorkItemType() {
       this.changeTypeDisabled = false;
       this.warningMessage = '';
       this.valueNotPresentWarning = '';
@@ -463,7 +496,7 @@ export default {
     >
       {{ warningMessage }}
       <ul v-if="hasWidgetDifference" class="gl-mb-0">
-        <li v-for="widget in widgetsWithExistingData" :key="widget.type">
+        <li v-for="widget in unavailableWorkItemTypesWidgets" :key="widget.type">
           {{ widget.name }}
         </li>
       </ul>
