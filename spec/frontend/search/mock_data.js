@@ -220,7 +220,7 @@ export const MOCK_DATA_FOR_NAVIGATION_ACTION_MUTATION = {
     label: 'Projects',
     scope: 'projects',
     link: '/search?scope=projects&search=et',
-    count_link: '/search/count?scope=projects&search=et',
+    count_link: null,
   },
 };
 
@@ -523,7 +523,7 @@ export const MOCK_NAVIGATION_ITEMS = [
     title: 'Code2',
     icon: 'code',
     id: 'menu-blobs-2',
-    link: '/search?scope=blobs&search=et&regex=true',
+    link: '/search?scope=blobs&search=et',
     is_active: false,
     pill_count: '0',
     scope: 'blobs',

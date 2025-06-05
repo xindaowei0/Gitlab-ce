@@ -13,8 +13,6 @@ title: Merge requests API
 
 {{< /details >}}
 
-<!-- Do not remove these outdated lines until the changes are actually implemented in the API -->
-
 {{< history >}}
 
 - `reference` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7.
@@ -26,11 +24,6 @@ title: Merge requests API
 - `merge_after` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165092) in GitLab 17.5.
 
 {{< /history >}}
-
-Use the merge requests API to automate any part of the code review process, and connect your code
-changes to external tools. Use this API to send information about merge requests to non-GitLab systems,
-including tools you've built yourself, in your preferred format. Based on data returned from those systems,
-use this API to update, approve, merge, or block those merge requests.
 
 All API calls to non-public information require authentication.
 
@@ -70,7 +63,7 @@ Supported attributes:
 |-----------------------------|---------------|----------|-------------|
 | `approved_by_ids`               | integer array  | No       | Returns the merge requests approved by all the users with the given `id`, up to 5 users. `None` returns merge requests with no approvals. `Any` returns merge requests with an approval. Premium and Ultimate only.                                                                                                                                        |
 | `approver_ids`                  | integer array  | No       | Returns merge requests which have specified all the users with the given `id` as individual approvers. `None` returns merge requests without approvers. `Any` returns merge requests with an approver. Premium and Ultimate only.                                                                                                                          |
-| `approved`                      | string         | No       | Filters merge requests by their `approved` status. `yes` returns only approved merge requests. `no` returns only non-approved merge requests. Requires the `mr_approved_filter` [feature flag](../administration/feature_flags.md), disabled by default.                                                                    |
+| `approved`                      | string         | No       | Filters merge requests by their `approved` status. `yes` returns only approved merge requests. `no` returns only non-approved merge requests. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/3159) in GitLab 15.11 with the flag `mr_approved_filter`. Disabled by default.                                                                    |
 | `assignee_id`                   | integer        | No       | Returns merge requests assigned to the given user `id`. `None` returns unassigned merge requests. `Any` returns merge requests with an assignee.                                                                                                                                                                                                           |
 | `author_id`                     | integer        | No       | Returns merge requests created by the given user `id`. Mutually exclusive with `author_username`. Combine with `scope=all` or `scope=assigned_to_me`.                                                                                                                                                                                                      |
 | `author_username`               | string         | No       | Returns merge requests created by the given `username`. Mutually exclusive with `author_id`.                                                                                                                                                                                                                                                               |
@@ -99,8 +92,8 @@ Supported attributes:
 | `updated_before`                | datetime       | No       | Returns merge requests updated on or before the given time. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`).                                                                                                                                                                                                                                          |
 | `view`                          | string         | No       | If `simple`, returns the `iid`, URL, title, description, and basic state of merge request.                                                                                                                                                                                                                                                                 |
 | `with_labels_details`           | boolean        | No       | If `true`, response returns more details for each label in labels field: `:name`, `:color`, `:description`, `:description_html`, `:text_color`. Default is `false`.                                                                                                                                                                                        |
-| `with_merge_status_recheck`     | boolean        | No       | If `true`, this projection requests (but does not guarantee) an asynchronous recalculation of the `merge_status` field. Enable the `restrict_merge_status_recheck` [feature flag](../administration/feature_flags.md) to ignore this attribute when requested by users without at least the Developer role. |
-| `wip`                           | string         | No       | Filter merge requests against their `wip` status. Use `yes` to return only draft merge requests, `no` to return non-draft merge requests.                                                                                                                                                                                                              |
+| `with_merge_status_recheck`     | boolean        | No       | If `true`, this projection requests (but does not guarantee) an asynchronous recalculation of the `merge_status` field. Default is `false`. In GitLab 15.11 and later, enable the `restrict_merge_status_recheck` feature [flag](../administration/feature_flags.md) to ignore this attribute when requested by users without at least the Developer role. |
+| `wip`                           | string         | No       | Filter merge requests against their `wip` status. Use `yes` to return *only* draft merge requests, `no` to return *non-draft* merge requests.                                                                                                                                                                                                              |
 
 Example response:
 
@@ -257,7 +250,7 @@ Supported attributes:
 | `id`                            | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `approved_by_ids`               | integer array  | No       | Returns merge requests approved by all the users with the given `id`, up to 5 users. `None` returns merge requests with no approvals. `Any` returns merge requests with an approval. Premium and Ultimate only. |
 | `approver_ids`                  | integer array  | No       | Returns merge requests which have specified all the users with the given `id` as individual approvers. `None` returns merge requests without approvers. `Any` returns merge requests with an approver. Premium and Ultimate only. |
-| `approved`                      | string         | No       | Filters merge requests by their `approved` status. `yes` returns only approved merge requests. `no` returns only non-approved merge requests. Requires the `mr_approved_filter` feature flag, disabled by default. |
+| `approved`                      | string         | No       | Filters merge requests by their `approved` status. `yes` returns only approved merge requests. `no` returns only non-approved merge requests. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/3159) in GitLab 15.11. Available only when the feature flag `mr_approved_filter` is enabled. |
 | `assignee_id`                   | integer        | No       | Returns merge requests assigned to the given user `id`. `None` returns unassigned merge requests. `Any` returns merge requests with an assignee. |
 | `author_id`                     | integer        | No       | Returns merge requests created by the given user `id`. Mutually exclusive with `author_username`. |
 | `author_username`               | string         | No       | Returns merge requests created by the given `username`. Mutually exclusive with `author_id`. |
@@ -285,9 +278,9 @@ Supported attributes:
 | `updated_after`                 | datetime       | No       | Returns merge requests updated on or after the given time. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
 | `updated_before`                | datetime       | No       | Returns merge requests updated on or before the given time. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
 | `view`                          | string         | No       | If `simple`, returns the `iid`, URL, title, description, and basic state of merge request. |
-| `wip`                           | string         | No       | Filter merge requests against their `wip` status. `yes` to return only draft merge requests, `no` to return non-draft merge requests. |
+| `wip`                           | string         | No       | Filter merge requests against their `wip` status. `yes` to return *only* draft merge requests, `no` to return *non-draft* merge requests. |
 | `with_labels_details`           | boolean        | No       | If `true`, response returns more details for each label in labels field: `:name`, `:color`, `:description`, `:description_html`, `:text_color`. Default is `false`. |
-| `with_merge_status_recheck`     | boolean        | No       | If `true`, this projection requests (but does not guarantee) an asynchronous recalculation of the `merge_status` field. Enable the `restrict_merge_status_recheck` [feature flag](../administration/feature_flags.md) to ignore this attribute when requested by users without at least the Developer role. |
+| `with_merge_status_recheck`     | boolean        | No       | If `true`, this projection requests (but does not guarantee) the asynchronous recalculation of the `merge_status` field. Default is `false`. In GitLab 15.11 and later, enable the `restrict_merge_status_recheck` feature [flag](../administration/feature_flags.md) to ignore this attribute when requested by users without at least the Developer role. |
 
 If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following
 response attributes:
@@ -313,15 +306,15 @@ response attributes:
 | `[].has_conflicts`                 | boolean  | Indicates if merge request has conflicts and cannot merge. Dependent on the `merge_status` property. Returns `false` unless `merge_status` is `cannot_be_merged`. |
 | `[].labels`                        | array    | Labels of the merge request. |
 | `[].merge_commit_sha`              | string   | SHA of the merge request commit. Returns `null` until merged. |
-| `[].merge_status`                  | string   | Status of the merge request. Can be `unchecked`, `checking`, `can_be_merged`, `cannot_be_merged`, or `cannot_be_merged_recheck`. Affects the `has_conflicts` property. For important notes on response data, see [Single merge request response notes](#single-merge-request-response-notes). [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6. Use `detailed_merge_status` instead. <!-- Do not remove line until field is actually removed --> |
+| `[].merge_status`                  | string   | Status of the merge request. Can be `unchecked`, `checking`, `can_be_merged`, `cannot_be_merged`, or `cannot_be_merged_recheck`. Affects the `has_conflicts` property. For important notes on response data, see [Single merge request response notes](#single-merge-request-response-notes). [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6. Use `detailed_merge_status` instead. |
 | `[].merge_user`                    | object   | User who merged this merge request, the user who set it to auto-merge, or `null`. |
-| `[].merge_when_pipeline_succeeds`  | boolean  | Indicates if the merge request is set to auto-merge. |
+| `[].merge_when_pipeline_succeeds`  | boolean  | Indicates if the merge has been set to merge when its pipeline succeeds. |
 | `[].merged_at`                     | datetime | Timestamp of when the merge request was merged. |
-| `[].merged_by`                     | object   | User who merged this merge request or set it to auto-merge. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `merge_user` instead. <!-- Do not remove line until field is actually removed --> |
+| `[].merged_by`                     | object   | User who merged this merge request or set it to auto-merge. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `merge_user` instead. |
 | `[].milestone`                     | object   | Milestone of the merge request. |
 | `[].prepared_at`                   | datetime | Timestamp of when the merge request was prepared. This field is populated one time, only after all the [preparation steps](#preparation-steps) are completed, and is not updated if more changes are added. |
 | `[].project_id`                    | integer  | ID of the project where the merge request resides. Always equal to `target_project_id`. |
-| `[].reference`                     | string   | Internal reference of the merge request. Returned in shortened format by default. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `references` instead. <!-- Do not remove line until field is actually removed --> |
+| `[].reference`                     | string   | Internal reference of the merge request. Returned in shortened format by default. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `references` instead. |
 | `[].references`                    | object   | Internal references of the merge request. Includes `short`, `relative`, and `full` references. `references.relative` is relative to the merge request's group or project. When fetched from the merge request's project, `relative` and `short` formats are identical. When requested across groups or projects, `relative` and `full` formats are identical.|
 | `[].reviewers`                     | array    | Reviewers of the merge request. |
 | `[].sha`                           | string   | Diff head SHA of the merge request. |
@@ -507,7 +500,7 @@ Supported attributes:
 | `approved_by_ids`               | integer array  | No       | Returns the merge requests approved by all the users with the given `id`, up to 5 users. `None` returns merge requests with no approvals. `Any` returns merge requests with an approval. Premium and Ultimate only. |
 | `approved_by_usernames`         | string array  | No       | Returns the merge requests approved by all the users with the given `username`, up to 5 users. `None` returns merge requests with no approvals. `Any` returns merge requests with an approval. Premium and Ultimate only. |
 | `approver_ids`                  | integer array  | No       | Returns merge requests which have specified all the users with the given `id` as individual approvers. `None` returns merge requests without approvers. `Any` returns merge requests with an approver. Premium and Ultimate only. |
-| `approved`                      | string         | No       | Filters merge requests by their `approved` status. `yes` returns only approved merge requests. `no` returns only non-approved merge requests. Requires the `mr_approved_filter` feature flag, disabled by default. |
+| `approved`                      | string         | No       | Filters merge requests by their `approved` status. `yes` returns only approved merge requests. `no` returns only non-approved merge requests. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/3159) in GitLab 15.11. Available only when the feature flag `mr_approved_filter` is enabled. |
 | `assignee_id`                   | integer        | No       | Returns merge requests assigned to the given user `id`. `None` returns unassigned merge requests. `Any` returns merge requests with an assignee. |
 | `author_id`                     | integer        | No       | Returns merge requests created by the given user `id`. Mutually exclusive with `author_username`. |
 | `author_username`               | string         | No       | Returns merge requests created by the given `username`. Mutually exclusive with `author_id`. |
@@ -533,7 +526,7 @@ Supported attributes:
 | `updated_before`                | datetime       | No       | Returns merge requests updated on or before the given time. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
 | `view`                          | string         | No       | If `simple`, returns the `iid`, URL, title, description, and basic state of merge request. |
 | `with_labels_details`           | boolean        | No       | If `true`, response returns more details for each label in labels field: `:name`, `:color`, `:description`, `:description_html`, `:text_color`. Default is `false`. |
-| `with_merge_status_recheck`     | boolean        | No       | If `true`, this projection requests (but does not guarantee) an asynchronous recalculation of the `merge_status` field. Enable the `restrict_merge_status_recheck` [feature flag](../administration/feature_flags.md) to ignore this attribute when requested by users without at least the Developer role. |
+| `with_merge_status_recheck`     | boolean        | No       | If `true`, this projection requests (but does not guarantee) the asynchronous recalculation of the `merge_status` field. Default is `false`. In GitLab 15.11 and later, enable the `restrict_merge_status_recheck` feature [flag](../administration/feature_flags.md) to ignore this attribute when requested by users without at least the Developer role. |
 
 To restrict the list of merge requests, use the pagination parameters `page` and `per_page`.
 
@@ -717,15 +710,15 @@ Supported attributes:
 | `merge_commit_sha` | string | SHA of the merge request commit. Returns `null` until merged. |
 | `merge_error` | string | Error message shown when a merge has failed. To check mergeability, use `detailed_merge_status` instead  |
 | `merge_user` | object | The user who merged this merge request, the user who set it to auto-merge, or `null`.  |
-| `merge_status` | string | Status of the merge request. Can be `unchecked`, `checking`, `can_be_merged`, `cannot_be_merged`, or `cannot_be_merged_recheck`. Affects the `has_conflicts` property. For important notes on response data, see [Single merge request response notes](#single-merge-request-response-notes). [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6. Use `detailed_merge_status` instead. <!-- Do not remove line until field is actually removed --> |
+| `merge_status` | string | Status of the merge request. Can be `unchecked`, `checking`, `can_be_merged`, `cannot_be_merged`, or `cannot_be_merged_recheck`. Affects the `has_conflicts` property. For important notes on response data, see [Single merge request response notes](#single-merge-request-response-notes). [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6. Use `detailed_merge_status` instead. |
 | `merge_when_pipeline_succeeds` | boolean | Indicates if the merge is set to merge when its pipeline succeeds. |
 | `merged_at` | datetime | Timestamp of when the merge request merged. |
-| `merged_by` | object | User who merged this merge request or set it to auto-merge. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `merge_user` instead. <!-- Do not remove line until field is actually removed --> |
+| `merged_by` | object | User who merged this merge request or set it to auto-merge. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `merge_user` instead. |
 | `milestone` | object | Milestone of the merge request. |
 | `pipeline` | object | Pipeline running on the branch HEAD of the merge request. Consider using `head_pipeline` instead, as it contains more information. |
 | `prepared_at` | datetime | Timestamp of when the merge request was prepared. This field populates one time, only after all the [preparation steps](#preparation-steps) complete, and is not updated if more changes are added. |
 | `project_id` | integer | ID of the merge request project. |
-| `reference` | string | Internal reference of the merge request. Returned in shortened format by default. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `references` instead. <!-- Do not remove line until field is actually removed --> |
+| `reference` | string | Internal reference of the merge request. Returned in shortened format by default. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `references` instead. |
 | `references` | object | Internal references of the merge request. Includes `short`, `relative`, and `full` references. `references.relative` is relative to the merge request's group or project. When fetched from the merge request's project, `relative` and `short` formats are identical. When requested across groups or projects, `relative` and `full` formats are identical.|
 | `reviewers` | array | Reviewers of the merge request. |
 | `sha` | string | Diff head SHA of the merge request. |
@@ -904,6 +897,13 @@ to get the updated status. This affects the `has_conflicts` property, as it depe
 
 ### Merge status
 
+{{< history >}}
+
+- `merge_status` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6.
+- `detailed_merge_status` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/101724) in GitLab 15.6.
+
+{{< /history >}}
+
 Use `detailed_merge_status` instead of `merge_status` to account for all potential statuses.
 
 - The `detailed_merge_status` field can contain one of the following values related to the merge request:
@@ -931,7 +931,6 @@ Use `detailed_merge_status` instead of `merge_status` to account for all potenti
   - `unchecked`: Git has not yet tested if a valid merge is possible.
   - `locked_paths`: Paths locked by other users must be unlocked before merging to default branch.
   - `locked_lfs_files`: LFS files locked by other users must be unlocked before merge.
-  - `title_regex`: Checks whether the title matches the expected regex, if configured in project settings.
 
 ### Preparation steps
 
@@ -1438,59 +1437,30 @@ Returns:
 Example response:
 
 ```json
-{
-  "id": 1,
-  "blocking_merge_request": {
-    "id": 145,
-    "iid": 12,
-    "project_id": 7,
-    "title": "Interesting MR",
-    "description": "Does interesting things.",
-    "state": "opened",
-    "created_at": "2024-07-05T21:29:11.172Z",
-    "updated_at": "2024-07-05T21:29:11.172Z",
-    "merged_by": null,
-    "merge_user": null,
-    "merged_at": null,
-    "merge_after": "2018-09-07T11:16:00.000Z",
-    "closed_by": null,
-    "closed_at": null,
-    "target_branch": "master",
-    "source_branch": "v2.x",
-    "user_notes_count": 0,
-    "upvotes": 0,
-    "downvotes": 0,
-    "author": {
-      "id": 2,
-      "username": "aiguy123",
-      "name": "AI GUY",
-      "state": "active",
-      "locked": false,
-      "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-      "web_url": "https://localhost/aiguy123"
-    },
-    "assignees": [
-      {
-        "id": 2,
-        "username": "aiguy123",
-        "name": "AI GUY",
-        "state": "active",
-        "locked": false,
-        "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-        "web_url": "https://localhost/aiguy123"
-      }
-    ],
-    "assignee": {
-      "id": 2,
-      "username": "aiguy123",
-      "name": "AI GUY",
-      "state": "active",
-      "locked": false,
-      "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-      "web_url": "https://localhost/aiguy123"
-    },
-    "reviewers": [
-      {
+[
+  {
+    "id": 1,
+    "blocking_merge_request": {
+      "id": 145,
+      "iid": 12,
+      "project_id": 7,
+      "title": "Interesting MR",
+      "description": "Does interesting things.",
+      "state": "opened",
+      "created_at": "2024-07-05T21:29:11.172Z",
+      "updated_at": "2024-07-05T21:29:11.172Z",
+      "merged_by": null,
+      "merge_user": null,
+      "merged_at": null,
+      "merge_after": "2018-09-07T11:16:00.000Z",
+      "closed_by": null,
+      "closed_at": null,
+      "target_branch": "master",
+      "source_branch": "v2.x",
+      "user_notes_count": 0,
+      "upvotes": 0,
+      "downvotes": 0,
+      "author": {
         "id": 2,
         "username": "aiguy123",
         "name": "AI GUY",
@@ -1499,59 +1469,90 @@ Example response:
         "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
         "web_url": "https://localhost/aiguy123"
       },
-      {
-        "id": 1,
-        "username": "root",
-        "name": "Administrator",
+      "assignees": [
+        {
+          "id": 2,
+          "username": "aiguy123",
+          "name": "AI GUY",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/aiguy123"
+        }
+      ],
+      "assignee": {
+        "id": 2,
+        "username": "aiguy123",
+        "name": "AI GUY",
         "state": "active",
         "locked": false,
         "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-        "web_url": "https://localhost/root"
-      }
-    ],
-    "source_project_id": 7,
-    "target_project_id": 7,
-    "labels": [],
-    "draft": false,
-    "imported": false,
-    "imported_from": "none",
-    "work_in_progress": false,
-    "milestone": null,
-    "merge_when_pipeline_succeeds": false,
-    "merge_status": "unchecked",
-    "detailed_merge_status": "unchecked",
-    "sha": "ce7e4f2d0ce13cb07479bb39dc10ee3b861c08a6",
-    "merge_commit_sha": null,
-    "squash_commit_sha": null,
-    "discussion_locked": null,
-    "should_remove_source_branch": null,
-    "force_remove_source_branch": true,
-    "prepared_at": null,
-    "reference": "!12",
-    "references": {
-      "short": "!12",
-      "relative": "!12",
-      "full": "my-group/my-project!12"
+        "web_url": "https://localhost/aiguy123"
+      },
+      "reviewers": [
+        {
+          "id": 2,
+          "username": "aiguy123",
+          "name": "AI GUY",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/aiguy123"
+        },
+        {
+          "id": 1,
+          "username": "root",
+          "name": "Administrator",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/root"
+        }
+      ],
+      "source_project_id": 7,
+      "target_project_id": 7,
+      "labels": [],
+      "draft": false,
+      "imported": false,
+      "imported_from": "none",
+      "work_in_progress": false,
+      "milestone": null,
+      "merge_when_pipeline_succeeds": false,
+      "merge_status": "unchecked",
+      "detailed_merge_status": "unchecked",
+      "sha": "ce7e4f2d0ce13cb07479bb39dc10ee3b861c08a6",
+      "merge_commit_sha": null,
+      "squash_commit_sha": null,
+      "discussion_locked": null,
+      "should_remove_source_branch": null,
+      "force_remove_source_branch": true,
+      "prepared_at": null,
+      "reference": "!12",
+      "references": {
+        "short": "!12",
+        "relative": "!12",
+        "full": "my-group/my-project!12"
+      },
+      "web_url": "https://localhost/my-group/my-project/-/merge_requests/12",
+      "time_stats": {
+        "time_estimate": 0,
+        "total_time_spent": 0,
+        "human_time_estimate": null,
+        "human_total_time_spent": null
+      },
+      "squash": false,
+      "squash_on_merge": false,
+      "task_completion_status": {
+        "count": 0,
+        "completed_count": 0
+      },
+      "has_conflicts": false,
+      "blocking_discussions_resolved": true,
+      "approvals_before_merge": null
     },
-    "web_url": "https://localhost/my-group/my-project/-/merge_requests/12",
-    "time_stats": {
-      "time_estimate": 0,
-      "total_time_spent": 0,
-      "human_time_estimate": null,
-      "human_total_time_spent": null
-    },
-    "squash": false,
-    "squash_on_merge": false,
-    "task_completion_status": {
-      "count": 0,
-      "completed_count": 0
-    },
-    "has_conflicts": false,
-    "blocking_discussions_resolved": true,
-    "approvals_before_merge": null
-  },
-  "project_id": 7
-}
+    "project_id": 7
+  }
+]
 ```
 
 ## Get merge request blocked MRs
@@ -1755,7 +1756,6 @@ Example response:
 This endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/322117) in GitLab 15.7
 and [is scheduled for removal](rest/deprecations.md) in API v5. Use the
 [List merge request diffs](#list-merge-request-diffs) endpoint instead.
-<!-- Do not remove line until endpoint is actually removed -->
 
 {{< /alert >}}
 
@@ -1779,7 +1779,7 @@ returned by the API or viewed through the UI. When these limits impact the resul
 field contains a value of `true`. Retrieve the diff data without these limits by
 adding the `access_raw_diffs` parameter, which accesses diffs not from the database, but from Gitaly directly.
 This approach is generally slower and more resource-intensive, but isn't subject to size limits
-placed on database-backed diffs. Limits inherent to Gitaly
+placed on database-backed diffs. [Limits inherent to Gitaly](../development/merge_request_concepts/diffs/_index.md#diff-limits)
 still apply.
 
 Example response:
@@ -2321,7 +2321,7 @@ PUT /projects/:id/merge_requests/:merge_request_iid
 | `target_branch`            | string  | No       | The target branch. |
 | `title`                    | string  | No       | Title of MR. |
 
-Must include at least one non-required attribute.
+Must include at least one non-required attribute from above.
 
 Example response:
 
@@ -2499,9 +2499,8 @@ Supported attributes:
 |--------------------------------|----------------|----------|-------------|
 | `id`                           | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `merge_request_iid`            | integer        | Yes      | The internal ID of the merge request. |
-| `auto_merge`                   | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `merge_commit_message`         | string         | No       | Custom merge commit message. |
-| `merge_when_pipeline_succeeds` | boolean        | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/521291) in GitLab 17.11. Use `auto_merge` instead. |
+| `merge_when_pipeline_succeeds` | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `sha`                          | string         | No       | If present, then this SHA must match the HEAD of the source branch, otherwise the merge fails. |
 | `should_remove_source_branch`  | boolean        | No       | If `true`, removes the source branch. |
 | `squash_commit_message`        | string         | No       | Custom squash commit message. |

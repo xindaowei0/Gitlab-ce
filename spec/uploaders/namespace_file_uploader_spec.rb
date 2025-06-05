@@ -3,8 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe NamespaceFileUploader do
-  let_it_be(:organization) { create(:organization) }
-  let_it_be(:group) { create(:group, organization: organization) }
+  let(:group) { build_stubbed(:group) }
   let(:uploader) { described_class.new(group) }
   let(:upload) { create(:upload, :namespace_upload, model: group) }
   let(:identifier) { %r{\h+/\S+} }

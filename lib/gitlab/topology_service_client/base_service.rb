@@ -28,11 +28,11 @@ module Gitlab
       end
 
       def topology_service_address
-        Gitlab.config.cell.topology_service_client.address
+        Gitlab.config.cell.topology_service.address
       end
 
       def enabled?
-        Gitlab.config.cell.enabled
+        Gitlab.config.topology_service_enabled?
       end
     end
   end

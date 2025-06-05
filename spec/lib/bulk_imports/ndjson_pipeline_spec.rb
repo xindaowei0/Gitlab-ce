@@ -179,19 +179,6 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
           expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106])
         end
       end
-
-      context 'when relation hash includes attributes from source ghost user' do
-        before do
-          allow(context).to receive(:source_ghost_user_id).and_return('107')
-        end
-
-        it 'skips creating source user and placeholder user for ghost user references' do
-          expect { subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a } }
-          .to change { Import::SourceUser.count }.by(4).and change { User.count }.by(4)
-
-          expect(Import::SourceUser.pluck(:source_user_identifier)).not_to include('107')
-        end
-      end
     end
 
     context 'when subrelations is an array' do
@@ -362,29 +349,6 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
           expect(failure.subrelation).to eq('LabelPriority')
           expect(failure.exception_class).to eq('RecordInvalid')
           expect(failure.exception_message).to eq("Project can't be blank, Priority can't be blank, and Priority is not a number")
-        end
-      end
-
-      context 'when object has failed subrelations' do
-        it 'captures failed subrelations when max retries exceeded' do
-          label = group.labels.new
-          exception = ActiveRecord::QueryCanceled.new("PG::QueryCanceled: ERROR:  canceling statement due to statement timeout")
-          failed_record = { record: label.priorities.build, exception: exception }
-
-          allow_next_instance_of(Gitlab::ImportExport::Base::RelationObjectSaver) do |saver|
-            allow(saver).to receive(:execute)
-            allow(saver).to receive(:invalid_subrelations).and_return([])
-            allow(saver).to receive(:failed_subrelations).and_return([failed_record])
-          end
-
-          subject.load(context, [label])
-
-          failure = entity.failures.first
-
-          expect(failure.pipeline_class).to eq(tracker.pipeline_name)
-          expect(failure.subrelation).to eq('LabelPriority')
-          expect(failure.exception_class).to eq('ActiveRecord::QueryCanceled')
-          expect(failure.exception_message).to eq("PG::QueryCanceled: ERROR:  canceling statement due to statement timeout")
         end
       end
     end

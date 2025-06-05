@@ -145,7 +145,7 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
   end
 
   context 'with exiting project scope links' do
-    describe 'when a single project link exists' do
+    describe 'when a single project exists' do
       before do
         create(:ci_job_token_project_scope_link, source_project: accessed_project, direction: :inbound,
           target_project: pns8.project)
@@ -159,7 +159,7 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
       end
     end
 
-    describe 'when multiple project links exist' do
+    describe 'when multiple projects exist' do
       before do
         create(:ci_job_token_project_scope_link, source_project: accessed_project, direction: :inbound,
           target_project: pns8.project)

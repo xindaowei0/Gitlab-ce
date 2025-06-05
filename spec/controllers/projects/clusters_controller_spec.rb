@@ -229,35 +229,6 @@ RSpec.describe Projects::ClustersController, feature_category: :deployment_manag
     end
   end
 
-  describe 'PUT update_migration' do
-    let(:cluster) { create(:cluster, :project, projects: [project]) }
-    let(:redirect_path) { project_cluster_path(project, cluster, tab: 'migrate') }
-
-    def go
-      put :update_migration, params: params.merge(namespace_id: project.namespace, project_id: project, id: cluster)
-    end
-
-    include_examples 'cluster update migration', :project, :user
-
-    describe 'security' do
-      it 'is allowed for admin when admin mode enabled', :enable_admin_mode do
-        expect { go }.to be_allowed_for(:admin)
-      end
-
-      it 'is disabled for admin when admin mode disabled' do
-        expect { go }.to be_denied_for(:admin)
-      end
-
-      it { expect { go }.to be_allowed_for(:owner).of(project) }
-      it { expect { go }.to be_allowed_for(:maintainer).of(project) }
-      it { expect { go }.to be_denied_for(:developer).of(project) }
-      it { expect { go }.to be_denied_for(:reporter).of(project) }
-      it { expect { go }.to be_denied_for(:guest).of(project) }
-      it { expect { go }.to be_denied_for(:user) }
-      it { expect { go }.to be_denied_for(:external) }
-    end
-  end
-
   describe 'DELETE clear cluster cache' do
     let(:cluster) { create(:cluster, :project, projects: [project]) }
     let!(:kubernetes_namespace) { create(:cluster_kubernetes_namespace, cluster: cluster) }
@@ -307,12 +278,9 @@ RSpec.describe Projects::ClustersController, feature_category: :deployment_manag
     def go
       post :migrate,
         params: {
-          cluster_migration: {
-            configuration_project_id: project.id,
-            agent_name: 'new-agent'
-          },
           namespace_id: project.namespace,
           project_id: project,
+          configuration_project_id: project.id,
           id: cluster
         }
     end
@@ -326,7 +294,6 @@ RSpec.describe Projects::ClustersController, feature_category: :deployment_manag
         Clusters::Migration::CreateService,
         an_object_having_attributes(class: cluster.class, id: cluster.id),
         current_user: user,
-        agent_name: 'new-agent',
         configuration_project_id: project.id.to_s
       ) do |service|
         expect(service).to receive(:execute).and_call_original
@@ -355,7 +322,6 @@ RSpec.describe Projects::ClustersController, feature_category: :deployment_manag
 
     describe 'security' do
       it('is allowed for admin when admin mode is enabled', :enable_admin_mode) { expect { go }.to be_allowed_for(:admin) }
-
       it('is denied for admin when admin mode is disabled') { expect { go }.to be_denied_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(project) }
       it { expect { go }.to be_allowed_for(:maintainer).of(project) }

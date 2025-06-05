@@ -5,8 +5,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: 'Tutorial: Create, register, and run your own project runner'
 ---
 
-<!-- vale gitlab_base.FutureTense = NO -->
-
 This tutorial shows you how to configure and run your first runner in GitLab.
 
 A runner is an agent in the GitLab Runner application that runs jobs in a GitLab CI/CD pipeline.
@@ -117,7 +115,7 @@ define more [advanced runner configurations](https://docs.gitlab.com/runner/conf
 Here's what your `config.toml` should look like after you register and start the runner:
 
 ```toml
-[[runners]]
+  [[runners]]
   name = "my-project-runner1"
   url = "http://127.0.0.1:3000"
   id = 38
@@ -138,7 +136,7 @@ Next, trigger a pipeline in your project so you can view your runner execute a j
    your runner successfully executing the job:
 
    ```shell
-      Running with gitlab-runner 18.0.0 (d7f2cea7)
+      Running with gitlab-runner 16.2.0 (782e15da)
       on my-project-runner TOKEN, system ID: SYSTEM ID
       Preparing the "shell" executor
       00:00

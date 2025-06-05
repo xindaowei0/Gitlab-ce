@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: ClickHouse within GitLab
 ---
 
@@ -18,6 +18,7 @@ Most of the tooling and APIs are considered unstable.
 ### Setup ClickHouse server
 
 1. Install ClickHouse locally as described in [ClickHouse installation documentation](https://clickhouse.com/docs/en/install). If you use QuickInstall it will be installed in current directory, if you use Homebrew it will be installed to `/opt/homebrew/bin/clickhouse`
+1. Enable experimental services with `gdk config set gdk.experimental.ruby_services true`
 1. Add ClickHouse section to your `gdk.yml`. See [`gdk.example.yml`](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/gdk.example.yml)
 1. Adjust the `gdk.yml` ClickHouse configuration file to point to your local ClickHouse installation and local data storage. E.g.
 
@@ -42,10 +43,10 @@ Most of the tooling and APIs are considered unstable.
    cp config/click_house.yml.example config/click_house.yml
    ```
 
-1. Create the database using the bundled `clickhouse client`:
+1. Create the database using the `clickhouse-client` CLI tool:
 
    ```shell
-   gdk clickhouse
+   clickhouse client --port 9001
    ```
 
    ```sql
@@ -63,12 +64,6 @@ ClickHouse::Client.select('SELECT 1', :main)
 ```
 
 ## Database schema and migrations
-
-To generate a ClickHouse database migration, execute:
-
-``` shell
-bundle exec rails generate gitlab:click_house:migration MIGRATION_CLASS_NAME
-```
 
 To run database migrations, execute:
 
@@ -320,10 +315,6 @@ module ClickHouse
 end
 ```
 
-## Best practices
-
-When building features that require data from ClickHouse, you should first replicate raw data from PostgreSQL tables (such as events or issues) using [Sidekiq workers](#implementing-sidekiq-workers) or another strategy. Then, build separate aggregations on top of that data. By avoiding direct aggregation from PostgreSQL, you can improve maintainability and enable data reprocessing.
-
 ## Testing
 
 ClickHouse is enabled on CI/CD but to avoid significantly affecting the pipeline runtime we've decided to run the ClickHouse server for test cases tagged with `:click_house` only.
@@ -374,4 +365,4 @@ Additionally, to view the executed ClickHouse queries in web interactions, on th
 
 ### Getting help
 
-For additional information or specific questions, reach out to the ClickHouse Datastore working group in the `#f_clickhouse` Slack channel, or mention `@gitlab-org/maintainers/clickhouse` in a comment on GitLab.com.
+For additional information or specific questions, please reach out to the ClickHouse Datastore working group in the `#f_clickhouse` Slack channel, or mention `@gitlab-org/maintainers/clickhouse` in a comment on GitLab.com.

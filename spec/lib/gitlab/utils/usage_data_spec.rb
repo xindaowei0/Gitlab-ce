@@ -471,9 +471,9 @@ RSpec.describe Gitlab::Utils::UsageData do
 
   describe '#redis_usage_data' do
     it 'records duration' do
-      result = described_class.redis_usage_data
+      expect(described_class).to receive(:with_metadata)
 
-      expect(result.duration).to be_present
+      described_class.redis_usage_data
     end
 
     context 'with block given' do
@@ -502,18 +502,18 @@ RSpec.describe Gitlab::Utils::UsageData do
 
     context 'with counter given' do
       context 'when gets an error' do
-        subject { described_class.redis_usage_data(::Gitlab::UsageDataCounters::MergeRequestWidgetExtensionCounter) }
+        subject { described_class.redis_usage_data(::Gitlab::UsageDataCounters::DiffsCounter) }
 
-        let(:fallback) { ::Gitlab::UsageDataCounters::MergeRequestWidgetExtensionCounter.fallback_totals }
-        let(:failing_class) { ::Gitlab::UsageDataCounters::MergeRequestWidgetExtensionCounter }
+        let(:fallback) { ::Gitlab::UsageDataCounters::DiffsCounter.fallback_totals }
+        let(:failing_class) { ::Gitlab::UsageDataCounters::DiffsCounter }
         let(:failing_method) { :totals }
 
         it_behaves_like 'failing hardening method', ::Redis::CommandError
       end
 
-      it 'returns the totals when counter is given' do
-        allow(::Gitlab::UsageDataCounters::MergeRequestWidgetExtensionCounter).to receive(:totals).and_return({ merge_request_create: 2 })
-        expect(described_class.redis_usage_data(::Gitlab::UsageDataCounters::MergeRequestWidgetExtensionCounter)).to eql({ merge_request_create: 2 })
+      it 'returns the totals when couter is given' do
+        allow(::Gitlab::UsageDataCounters::DiffsCounter).to receive(:totals).and_return({ merge_request_create: 2 })
+        expect(described_class.redis_usage_data(::Gitlab::UsageDataCounters::DiffsCounter)).to eql({ merge_request_create: 2 })
       end
     end
   end

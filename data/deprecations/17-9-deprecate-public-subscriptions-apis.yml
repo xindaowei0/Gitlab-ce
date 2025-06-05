@@ -1,5 +1,5 @@
 - title: "Subscription related API endpoints in the public API are deprecated"
-  removal_milestone: "19.0"
+  removal_milestone: "18.0"
   announcement_milestone: "17.9"
   breaking_change: true
   window: 1
@@ -13,14 +13,16 @@
   body: |  # (required) Don't change this line.
     The following endpoints in the public REST API will be removed:
 
-    - `PUT /api/v4/user/:id/credit_card_validation`
     - `POST /api/v4/namespaces/:namespace_id/minutes`
-    - `PATCH /api/v4/namespaces/:previous_namespace_id/minutes/move/:target_namespace_id`
     - `GET /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
-    - `PUT /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
-    - `POST /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
     - `POST /api/v4/namespaces/:id/gitlab_subscription`
     - `PUT /api/v4/namespaces/:id/gitlab_subscription`
+    - `PUT /api/v4/user/:id/credit_card_validation`
+    - `PUT /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
+    - `POST /api/v4/namespaces/:namespace_id/subscription_add_on_purchase/:id`
+    - `PATCH /api/v4/namespaces/:previous_namespace_id/minutes/move/:target_namespace_id`
+    - `DELETE /api/v4/internal/upcoming_reconciliations`
+    - `PUT /api/v4/internal/upcoming_reconciliations`
     - `PUT /api/v4/namespaces/:id`
 
     These endpoints were being used by the Subscription Portal to manage subscription information on GitLab.com. Their
@@ -29,4 +31,4 @@
     the maintenance burden as they start to drift in functionality.
 
     You shouldn't experience any impact as a result of this change, as these are endpoints that were used internally.
-  documentation_url: https://docs.gitlab.com/development/internal_api/gitlab_subscriptions/
+  documentation_url: https://docs.gitlab.com/ee/development/internal_api/gitlab_subscriptions.html

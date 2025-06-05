@@ -82,7 +82,7 @@ Use cases include:
 
 {{< history >}}
 
-- More granular approver display [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183058) in GitLab 17.10. Feature flag `mr_approvers_filter_hidden_users` removed.
+- More granular approver display [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178005) in GitLab 17.9 [with a flag](../../../../administration/feature_flags.md) named `mr_approvers_filter_hidden_users`. Enabled by default.
 
 {{< /history >}}
 
@@ -110,7 +110,8 @@ The widget displays one of these statuses:
 
 To check if your approval satisfies Code Owner requirements, select **Expand eligible approvers** ({{< icon name="chevron-lg-down" >}}).
 
-Approver visibility depends on your project membership, and group privacy:
+If you have enabled the `mr_approvers_filter_hidden_users` feature flag, introduced in GitLab 17.9,
+approver visibility depends on your project membership, and group privacy:
 
 - Project members see all approvers.
 - Project non-members see:
@@ -174,6 +175,8 @@ don't affect existing merge requests, except for [target branch](rules.md#approv
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/334698) in GitLab 15.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/389905) in GitLab 15.11 [with a flag](../../../../administration/feature_flags.md) named `invalid_scan_result_policy_prevents_merge`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/405023) in GitLab 16.2. Feature flag `invalid_scan_result_policy_prevents_merge` removed.
 
 {{< /history >}}

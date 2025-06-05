@@ -124,7 +124,9 @@ export default {
       return {
         text: __('Delete'),
         action: () => this.showDeleteModal(),
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
       };
     },
     newSnippetItem() {
@@ -252,7 +254,7 @@ export default {
 };
 </script>
 <template>
-  <div data-testid="snippet-header">
+  <div>
     <div class="gl-flex gl-flex-col gl-items-start gl-gap-3 gl-pt-3 sm:gl-flex-row">
       <span
         v-if="snippet.hidden"

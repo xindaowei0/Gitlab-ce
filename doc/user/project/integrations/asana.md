@@ -29,7 +29,7 @@ You can use either of these words:
 - `closed`
 - `closing`
 
-See also the [Asana integration API documentation](../../../api/project_integrations.md#asana).
+See also the [Asana integration API documentation](../../../api/integrations.md#asana).
 
 ## Setup
 
@@ -47,3 +47,5 @@ Complete these steps in GitLab:
    field, separated with commas.
 1. Optional. Select **Test settings**.
 1. Select **Save changes**.
+
+<!-- ## Troubleshooting -->

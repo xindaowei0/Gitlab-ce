@@ -144,7 +144,7 @@ Run the following Rake task to extend or remove expiration dates from tokens in 
    sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:tokens:edit
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -288,12 +288,3 @@ a given expiration date:
    tokens with the selected expiration date.
 
    If you enter `N`, the tool aborts the update task and returns to the first menu.
-
-## Validate custom issuer URL configuration for CI/CD ID Tokens
-
-If you configure a non-public GitLab instance with [OpenID Connect in AWS to retrieve temporary credentials](../../../ci/cloud_services/aws/_index.md#configure-a-non-public-gitlab-instance),
-use the `ci:validate_id_token_configuration` Rake task to validate the token configuration:
-
-```shell
-bundle exec rake ci:validate_id_token_configuration
-```

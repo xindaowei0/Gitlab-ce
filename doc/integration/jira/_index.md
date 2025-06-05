@@ -12,20 +12,8 @@ title: Jira
 
 {{< /details >}}
 
-Connect your GitLab projects with Jira to maintain a streamlined development workflow across both platforms.
-When your team uses Jira for issue tracking and GitLab for development,
-Jira integrations make the connection between planning and execution.
-
-With Jira integrations:
-
-- Development teams access Jira issues directly in GitLab without context switching.
-- Project managers track development progress in Jira as teams work in GitLab.
-- Jira issues update automatically when developers reference them in commits and merge requests.
-- Team members discover connections between code changes and requirements tracked in Jira issues.
-- Vulnerability findings from GitLab create issues in Jira for proper tracking and resolution.
-
-You can [import your Jira issues to GitLab](../../user/project/import/jira.md) or
-integrate Jira with GitLab and continue to use both platforms together.
+You can [import your Jira issues to GitLab](../../user/project/import/jira.md).
+If you want to continue to use Jira, you can integrate Jira with GitLab instead.
 
 ## Jira integrations
 
@@ -60,18 +48,18 @@ including related branches, commits, and merge requests. To configure the Jira d
 
 This table shows the features available with the Jira issues integration and the Jira development panel:
 
-| Feature                                                                                                                                                                                                             | Jira issues integration                                                                                                                                                                | Jira development panel |
-|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------|
-| Mention a Jira issue ID in a GitLab commit or merge request, and a link to the Jira issue is created.                                                                                                               | {{< icon name="check-circle" >}} Yes                                                                                                                                                   | {{< icon name="dotted-circle" >}} No |
-| Mention a Jira issue ID in GitLab, and the Jira issue shows the GitLab issue or merge request.                                                                                                                      | {{< icon name="check-circle" >}} Yes, a Jira comment with the GitLab issue or merge request title links to GitLab. The first mention is also added to **Web links** in the Jira issue. | {{< icon name="check-circle" >}} Yes, in the Jira issue's [development panel](https://support.atlassian.com/jira-software-cloud/docs/view-development-information-for-an-issue/). |
-| Mention a Jira issue ID in a GitLab commit, and the Jira issue shows the commit message.                                                                                                                            | {{< icon name="check-circle" >}} Yes, the entire commit message is displayed in the Jira issue as a comment and in **Web links**. Each message links back to the commit in GitLab.     | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. A custom comment is possible with [Jira Smart Commits](https://confluence.atlassian.com/fisheye/using-smart-commits-960155400.html). |
-| Mention a Jira issue ID in a GitLab branch name, and the Jira issue shows the branch name.                                                                                                                          | {{< icon name="dotted-circle" >}} No                                                                                                                                                   | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. |
-| Add time tracking to a Jira issue.                                                                                                                                                                                  | {{< icon name="dotted-circle" >}} No                                                                                                                                                   | {{< icon name="check-circle" >}} Yes, with Jira Smart Commits. |
-| Use a GitLab commit or merge request to transition a Jira issue.                                                                                                                                                    | {{< icon name="check-circle" >}} Yes, only a single transition. Typically used to close the Jira issue.                                                                                | {{< icon name="check-circle" >}} Yes, transition the Jira issue to any state with Jira Smart Commits. |
-| [View a list of Jira issues](configure.md#view-jira-issues).                                                                                                                                                        | {{< icon name="check-circle" >}} Yes                                                                                                                                                   | {{< icon name="dotted-circle" >}} No |
-| [Create a Jira issue for a vulnerability](configure.md#create-a-jira-issue-for-a-vulnerability).                                                                                                                    | {{< icon name="check-circle" >}} Yes                                                                                                                                                   | {{< icon name="dotted-circle" >}} No |
-| Create a GitLab branch from a Jira issue.                                                                                                                                                                           | {{< icon name="dotted-circle" >}} No                                                                                                                                                   | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. |
-| Mention a Jira issue ID in a GitLab merge request, branch name, or any of the last 2,000 commits to the branch after the last successful deployment to the environment to sync a GitLab deployment to a Jira issue. | {{< icon name="dotted-circle" >}} No                                                                                                                                                   | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. |
+| Feature | Jira issues integration | Jira development panel |
+|-|-|-|
+| Mention a Jira issue ID in a GitLab commit or merge request, and a link to the Jira issue is created. | {{< icon name="check-circle" >}} Yes | {{< icon name="dotted-circle" >}} No |
+| Mention a Jira issue ID in GitLab, and the Jira issue shows the GitLab issue or merge request. | {{< icon name="check-circle" >}} Yes, a Jira comment with the GitLab issue or merge request title links to GitLab. The first mention is also added to **Web links** in the Jira issue. | {{< icon name="check-circle" >}} Yes, in the Jira issue's [development panel](https://support.atlassian.com/jira-software-cloud/docs/view-development-information-for-an-issue/). |
+| Mention a Jira issue ID in a GitLab commit, and the Jira issue shows the commit message. | {{< icon name="check-circle" >}} Yes, the entire commit message is displayed in the Jira issue as a comment and in **Web links**. Each message links back to the commit in GitLab. | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. A custom comment is possible with [Jira Smart Commits](https://confluence.atlassian.com/fisheye/using-smart-commits-960155400.html). |
+| Mention a Jira issue ID in a GitLab branch name, and the Jira issue shows the branch name. | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. |
+| Add time tracking to a Jira issue. | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes, with Jira Smart Commits. |
+| Use a GitLab commit or merge request to transition a Jira issue. |{{< icon name="check-circle" >}} Yes, only a single transition. Typically used to close the Jira issue. | {{< icon name="check-circle" >}} Yes, transition the Jira issue to any state with Jira Smart Commits. |
+| [View a list of Jira issues](configure.md#view-jira-issues). | {{< icon name="check-circle" >}} Yes | {{< icon name="dotted-circle" >}} No |
+| [Create a Jira issue for a vulnerability](configure.md#create-a-jira-issue-for-a-vulnerability). | {{< icon name="check-circle" >}} Yes | {{< icon name="dotted-circle" >}} No |
+| Create a GitLab branch from a Jira issue. | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. |
+| Mention a Jira issue ID in a GitLab merge request, branch name, or any of the last 5,000 commits to the branch after the last successful deployment to the environment to sync a GitLab deployment to a Jira issue. | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes, in the Jira issue's development panel. |
 
 ## Privacy considerations
 

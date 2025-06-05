@@ -1,28 +1,58 @@
-import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
-import { SORT_OPTIONS } from '~/access_tokens/constants';
+import { queryToObject } from '~/lib/utils/url_utility';
+import {
+  OPERATORS_BEFORE,
+  OPERATORS_AFTER,
+} from '~/vue_shared/components/filtered_search_bar/constants';
+import { TOKENS } from './constants';
 
 /**
- * @param {string} sortValue
- * @param {boolean} sortIsAsc
- * @param {Array<string|{type: string, value:{data: string, operator: string}}>} tokens
+ * @typedef {{type: string, value: {data: string, operator: string}}} Token
  */
-export function goTo(sortValue, sortIsAsc, tokens) {
-  const newParams = { page: 1 };
 
-  tokens?.forEach((token) => {
-    if (typeof token === 'string') {
-      newParams.search = token;
-    } else if (['created', 'expires', 'last_used'].includes(token.type)) {
-      const isBefore = token.value.operator === '<';
-      const key = `${token.type}${isBefore ? '_before' : '_after'}`;
-      newParams[key] = token.value.data;
+/**
+ * Initialize token values based on the URL parameters
+ * @param {string} query - document.location.search
+ *
+ * @returns {Array<string|Token>}
+ */
+export function initializeValuesFromQuery(query = document.location.search) {
+  const tokens = [];
+
+  const { search, ...terms } = queryToObject(query);
+
+  for (const [key, value] of Object.entries(terms)) {
+    const isBefore = key.endsWith('_before');
+    const isAfter = key.endsWith('_after');
+
+    if (isBefore || isAfter) {
+      tokens.push({
+        type: key.replace(/_(before|after)$/, ''),
+        value: {
+          data: value,
+          operator: isBefore ? OPERATORS_BEFORE[0].value : OPERATORS_AFTER[0].value,
+        },
+      });
     } else {
-      newParams[token.type] = token.value.data;
+      try {
+        const { operators } = TOKENS.find(({ options }) =>
+          options.some((option) => option.value === value),
+        );
+        tokens.push({
+          type: key,
+          value: {
+            data: value,
+            operator: operators[0].value,
+          },
+        });
+      } catch {
+        // Unknown token
+      }
     }
-  });
+  }
 
-  const sortOption = SORT_OPTIONS.find((item) => item.value === sortValue).sort;
-  newParams.sort = sortIsAsc ? sortOption.asc : sortOption.desc;
-  const newUrl = setUrlParams(newParams, window.location.href, true);
-  visitUrl(newUrl);
+  if (search) {
+    tokens.push(search);
+  }
+
+  return tokens;
 }

@@ -65,7 +65,7 @@ Users with phone numbers from unsupported countries can try [credit card verific
 
 ### Partially supported countries
 
-A user might not receive a one-time password (OTP) if their phone number is from a partially supported country. Whether a message is delivered depends on country enforcement and regulation.
+A user might not receive a one-time password (OTP) if their phone number is from an partially supported country. Whether a message is delivered depends on country enforcement and regulation.
 
 The following countries are partially supported:
 
@@ -101,7 +101,9 @@ Users with phone numbers from partially supported countries can try [credit card
 
 In addition to email and phone number verification, you might have to provide a valid credit card number.
 
-To verify your account, you might need to provide a valid credit card number in addition to your
-email address and phone number. GitLab does not store your card details directly or make any charges.
-
 You cannot verify an account with a credit card number associated with a banned user.
+
+## Related topics
+
+- [Identity verification development documentation](../development/identity_verification.md)
+- [Changing risk assessment support](https://handbook.gitlab.com/handbook/support/workflows/reinstating-blocked-accounts/#change-risk-assessment-credit-card-verification)

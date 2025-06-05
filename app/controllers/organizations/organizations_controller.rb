@@ -8,7 +8,7 @@ module Organizations
     DEFAULT_RESOURCE_LIMIT = 1000
     DEFAULT_ACTIVITY_EVENT_LIMIT = 20
 
-    feature_category :organization
+    feature_category :cell
 
     before_action :event_filter, only: [:activity]
     before_action :authorize_read_organization!, only: [:activity, :show, :groups_and_projects]
@@ -86,8 +86,7 @@ module Organizations
         # limit + 1 allows us to determine if we have another page.
         # This will be removed as part of https://gitlab.com/gitlab-org/gitlab/-/issues/382473
         limit: activity_query_limit + 1,
-        groups: groups,
-        preserve_projects_order: true
+        groups: groups
       ).to_a.map(&:present)
 
       Events::RenderService.new(current_user).execute(@events)
@@ -98,3 +97,5 @@ module Organizations
     end
   end
 end
+
+Organizations::OrganizationsController.prepend_mod

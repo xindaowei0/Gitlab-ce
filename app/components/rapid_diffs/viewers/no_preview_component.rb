@@ -37,15 +37,13 @@ module RapidDiffs
           _("Preview size limit exceeded, changes collapsed.")
         elsif !@diff_file.diffable?
           _("Preview suppressed by a .gitattributes entry or the file's encoding is unsupported.")
-        elsif @diff_file.whitespace_only?
-          _("Contains only whitespace changes.")
         elsif @diff_file.new_file? || @diff_file.content_changed?
           _("No diff preview for this file type.")
         end
       end
 
       def expandable?
-        @diff_file.diffable_text? && !@diff_file.too_large?
+        @diff_file.diffable_text?
       end
 
       def important?
@@ -70,13 +68,6 @@ module RapidDiffs
             yield
           end
         end
-      end
-
-      def paths
-        {
-          old_path: @diff_file.old_path,
-          new_path: @diff_file.new_path
-        }
       end
 
       def project

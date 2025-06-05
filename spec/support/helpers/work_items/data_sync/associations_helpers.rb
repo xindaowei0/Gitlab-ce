@@ -10,7 +10,7 @@ module WorkItems
       BASE_ASSOCIATIONS = {
         base_associations: [
           :author, :updated_by, :project, :duplicated_to, :last_edited_by, :closed_by, :work_item_type,
-          :moved_to, :moved_from, :namespace
+          :correct_work_item_type, :moved_to, :moved_from, :namespace
         ]
       }.freeze
 
@@ -35,6 +35,7 @@ module WorkItems
         start_and_due_date: [:dates_source],
         time_tracking: [:timelogs],
         rolledup_dates: [],
+        status: [],
         weight: [:weights_source]
       }.freeze
 

@@ -210,7 +210,6 @@ export default {
 
       this.$emit('save', this.dashboard.slug, this.dashboard);
     },
-    // eslint-disable-next-line vue/no-unused-properties -- confirmDiscardIfChanged() is part of the component's public API.
     async confirmDiscardIfChanged() {
       // Implicityly confirm if no changes were made
       if (!this.changesMade) return true;
@@ -360,7 +359,7 @@ export default {
           <section
             v-if="showFilters"
             data-testid="dashboard-filters"
-            class="gl-flex gl-flex-row gl-flex-wrap gl-gap-5 gl-px-3 gl-pb-3 gl-pt-4"
+            class="gl-flex gl-flex-col gl-gap-5 gl-px-3 gl-pb-3 gl-pt-4 md:gl-flex-row"
           >
             <slot name="filters"></slot>
           </section>

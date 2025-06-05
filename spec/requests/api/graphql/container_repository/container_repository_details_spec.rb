@@ -302,7 +302,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
 
         subject
 
-        expect_graphql_errors_to_include("Can't connect to the container registry. If this error persists, please review the troubleshooting documentation.")
+        expect_graphql_errors_to_include("Can't connect to the Container Registry. If this error persists, please review the troubleshooting documentation.")
       end
     end
 
@@ -364,7 +364,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
 
         subject
 
-        expect_graphql_errors_to_include("Can't connect to the container registry. If this error persists, please review the troubleshooting documentation.")
+        expect_graphql_errors_to_include("Can't connect to the Container Registry. If this error persists, please review the troubleshooting documentation.")
       end
     end
   end
@@ -631,7 +631,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
 
         subject
 
-        expect_graphql_errors_to_include("Can't connect to the container registry. If this error persists, please review the troubleshooting documentation.")
+        expect_graphql_errors_to_include("Can't connect to the Container Registry. If this error persists, please review the troubleshooting documentation.")
       end
     end
   end
@@ -719,6 +719,23 @@ RSpec.describe 'container repository details', feature_category: :container_regi
           'minimumAccessLevelForDelete' => 'OWNER'
         }
       )
+    end
+
+    context 'when the feature container_registry_protected_tags is disabled' do
+      before do
+        stub_feature_flags(container_registry_protected_tags: false)
+      end
+
+      it 'returns nil' do
+        subject
+
+        expect(tag_permissions_response).to eq(
+          {
+            'minimumAccessLevelForPush' => nil,
+            'minimumAccessLevelForDelete' => nil
+          }
+        )
+      end
     end
   end
 

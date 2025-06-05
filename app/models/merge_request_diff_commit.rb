@@ -39,25 +39,15 @@ class MergeRequestDiffCommit < ApplicationRecord
 
   # Deprecated; use `bulk_insert!` from `BulkInsertSafe` mixin instead.
   # cf. https://gitlab.com/gitlab-org/gitlab/issues/207989 for progress
-  def self.create_bulk(merge_request_diff_id, commits, project, skip_commit_data: false)
-    organization_id = project.organization_id
-    with_organization = Feature.enabled?(:add_organization_to_diff_commit_users, project)
-    commit_hashes, user_triples = prepare_commits_for_bulk_insert(commits, organization_id)
-    users = MergeRequest::DiffCommitUser.bulk_find_or_create(
-      user_triples,
-      with_organization: with_organization
-    )
+  def self.create_bulk(merge_request_diff_id, commits)
+    commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits)
+    users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
       sha = commit_hash.delete(:id)
-
-      if with_organization
-        author = users[[commit_hash[:author_name], commit_hash[:author_email], organization_id]]
-        committer = users[[commit_hash[:committer_name], commit_hash[:committer_email], organization_id]]
-      else
-        author = users[[commit_hash[:author_name], commit_hash[:author_email]]]
-        committer = users[[commit_hash[:committer_name], commit_hash[:committer_email]]]
-      end
+      author = users[[commit_hash[:author_name], commit_hash[:author_email]]]
+      committer =
+        users[[commit_hash[:committer_name], commit_hash[:committer_email]]]
 
       # These fields are only used to determine the author/committer IDs, we
       # don't store them in the DB.
@@ -69,7 +59,7 @@ class MergeRequestDiffCommit < ApplicationRecord
       commit_hash = commit_hash
         .except(:author_name, :author_email, :committer_name, :committer_email, :extended_trailers)
 
-      commit_hash = commit_hash.merge(
+      commit_hash.merge(
         commit_author_id: author.id,
         committer_id: committer.id,
         merge_request_diff_id: merge_request_diff_id,
@@ -79,19 +69,13 @@ class MergeRequestDiffCommit < ApplicationRecord
         committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date]),
         trailers: Gitlab::Json.dump(commit_hash.fetch(:trailers, {}))
       )
-
-      if skip_commit_data
-        commit_hash.merge(message: '')
-      else
-        commit_hash
-      end
     end
 
     ApplicationRecord.legacy_bulk_insert(self.table_name, rows) # rubocop:disable Gitlab/BulkInsert
   end
 
-  def self.prepare_commits_for_bulk_insert(commits, organization_id)
-    user_triples = Set.new
+  def self.prepare_commits_for_bulk_insert(commits)
+    user_tuples = Set.new
     hashes = commits.map do |commit|
       hash = commit.to_hash.except(:parent_ids, :referenced_by)
 
@@ -99,13 +83,13 @@ class MergeRequestDiffCommit < ApplicationRecord
         hash[key] = MergeRequest::DiffCommitUser.prepare(hash[key])
       end
 
-      user_triples << [hash[:author_name], hash[:author_email], organization_id]
-      user_triples << [hash[:committer_name], hash[:committer_email], organization_id]
+      user_tuples << [hash[:author_name], hash[:author_email]]
+      user_tuples << [hash[:committer_name], hash[:committer_email]]
 
       hash
     end
 
-    [hashes, user_triples]
+    [hashes, user_tuples]
   end
 
   def self.oldest_merge_request_id_per_commit(project_id, shas)
@@ -143,31 +127,7 @@ class MergeRequestDiffCommit < ApplicationRecord
     committer&.email
   end
 
-  def message
-    fetch_message
-  end
-
   def to_hash
-    super(exclude_keys: [:message]).merge({
-      'id' => sha,
-      message: fetch_message
-    })
-  end
-
-  private
-
-  def fetch_message
-    if ::Feature.enabled?(:disable_message_attribute_on_mr_diff_commits, project)
-      ""
-    else
-      read_attribute("message")
-    end
-  end
-
-  # As of %17.10, we still don't have `project_id` on merge_request_diff_commit
-  #   records. Until we do, we have to fetch it from merge_request_diff.
-  #
-  def project
-    @_project ||= merge_request_diff.project
+    super.merge({ 'id' => sha })
   end
 end

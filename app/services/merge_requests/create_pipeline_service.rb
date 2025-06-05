@@ -17,7 +17,7 @@ module MergeRequests
 
       ::MergeRequests::CreatePipelineWorker.perform_async(
         project.id, current_user.id, merge_request.id,
-        params.merge(pipeline_creation_request: pipeline_creation_request).deep_stringify_keys
+        params.merge(pipeline_creation_request: pipeline_creation_request)
       )
     end
 
@@ -52,7 +52,7 @@ module MergeRequests
       if can_create_pipeline_in_target_project?(merge_request)
         [merge_request.target_project, merge_request.ref_path]
       else
-        [merge_request.source_project, merge_request.source_branch_ref(or_sha: false)]
+        [merge_request.source_project, merge_request.source_branch]
       end
     end
 
@@ -65,7 +65,7 @@ module MergeRequests
         return false unless target_project.ci_allow_fork_pipelines_to_run_in_parent_project?
 
         # skip the branch protection check for forks since the source_branch is not in the target_project
-        return true
+        return true if Feature.enabled?(:allow_merge_request_pipelines_from_fork, project)
       end
 
       can_update_source_branch_in_target_project?(merge_request)

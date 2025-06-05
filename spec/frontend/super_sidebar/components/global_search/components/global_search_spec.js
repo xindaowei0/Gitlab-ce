@@ -82,6 +82,7 @@ describe('GlobalSearchModal', () => {
   let wrapper;
   let store;
   let handleClosingSpy;
+  let onKeyComboDownSpy;
 
   const actionSpies = {
     setSearch: jest.fn(),
@@ -137,6 +138,12 @@ describe('GlobalSearchModal', () => {
 
   beforeEach(() => {
     handleClosingSpy = jest.spyOn(GlobalSearchModal.methods, 'handleClosing');
+    onKeyComboDownSpy = jest.spyOn(GlobalSearchModal.methods, 'onKeyComboToggleDropdown');
+  });
+
+  afterEach(() => {
+    handleClosingSpy.mockRestore();
+    onKeyComboDownSpy.mockRestore();
   });
 
   const findGlobalSearchModal = () => wrapper.findComponent(GlModal);
@@ -185,7 +192,7 @@ describe('GlobalSearchModal', () => {
       ${null}        | ${true}     | ${false}   | ${false}
       ${''}          | ${true}     | ${false}   | ${false}
       ${'t'}         | ${false}    | ${false}   | ${true}
-      ${'te'}        | ${false}    | ${true}    | ${true}
+      ${'te'}        | ${false}    | ${false}   | ${true}
       ${'tes'}       | ${false}    | ${true}    | ${true}
       ${MOCK_SEARCH} | ${false}    | ${true}    | ${true}
     `('Global Search Result Items', ({ search, showDefault, showScoped, showAutocomplete }) => {
@@ -212,8 +219,8 @@ describe('GlobalSearchModal', () => {
 
     describe.each`
       username         | search         | loading  | searchOptions                  | expectedDesc
-      ${null}          | ${'g'}         | ${false} | ${[]}                          | ${GlobalSearchModal.i18n.MIN_SEARCH_TERM}
-      ${MOCK_USERNAME} | ${'g'}         | ${false} | ${[]}                          | ${GlobalSearchModal.i18n.MIN_SEARCH_TERM}
+      ${null}          | ${'gi'}        | ${false} | ${[]}                          | ${GlobalSearchModal.i18n.MIN_SEARCH_TERM}
+      ${MOCK_USERNAME} | ${'gi'}        | ${false} | ${[]}                          | ${GlobalSearchModal.i18n.MIN_SEARCH_TERM}
       ${MOCK_USERNAME} | ${''}          | ${false} | ${MOCK_DEFAULT_SEARCH_OPTIONS} | ${`${MOCK_DEFAULT_SEARCH_OPTIONS.length} default results provided. Use the up and down arrow keys to navigate search results list.`}
       ${MOCK_USERNAME} | ${MOCK_SEARCH} | ${true}  | ${MOCK_DEFAULT_SEARCH_OPTIONS} | ${GlobalSearchModal.i18n.SEARCH_RESULTS_LOADING}
       ${MOCK_USERNAME} | ${MOCK_SEARCH} | ${false} | ${MOCK_SCOPED_SEARCH_OPTIONS}  | ${`Results updated. ${MOCK_SCOPED_SEARCH_OPTIONS.length} results available. Use the up and down arrow keys to navigate search results list, or ENTER to submit.`}
@@ -263,7 +270,7 @@ describe('GlobalSearchModal', () => {
         });
 
         it('should provide an alternative placeholder to the search input', () => {
-          expect(findGlobalSearchInput().attributes('placeholder')).toBe('Type to search…');
+          expect(findGlobalSearchInput().attributes('placeholder')).toBe('Type to search...');
         });
       });
 
@@ -304,39 +311,16 @@ describe('GlobalSearchModal', () => {
           findGlobalSearchInput().vm.$emit('click');
         });
 
-        it('should handle command selection', () => {
-          wrapper.vm.handleCommandSelection(handle);
+        it('should handle command selection', async () => {
+          await findCommandPaletteDropdown().vm.$emit('selected', handle);
 
           expect(actionSpies.setCommand).toHaveBeenCalledWith(expect.any(Object), handle);
         });
 
         it('should focus search input', async () => {
-          wrapper.vm.handleCommandSelection(handle);
+          await findCommandPaletteDropdown().vm.$emit('selected', handle);
           await nextTick();
           expect(document.activeElement).toBe(findCommandPaletteInput().element);
-        });
-      });
-
-      describe('when searching for users in command palette', () => {
-        beforeEach(() => {
-          createComponent({
-            initialState: { search: '', commandChar: '@' },
-            mockGetters: {
-              ...defaultMockGetters,
-              isCommandMode: () => Boolean('@'),
-            },
-            stubs: {
-              GlModal,
-              GlSearchBoxByType,
-            },
-            attachTo: document.body,
-          });
-
-          findGlobalSearchInput().vm.$emit('click');
-        });
-
-        it('shows scoped search', () => {
-          expect(findGlobalSearchScopedItems().exists()).toBe(true);
         });
       });
     });

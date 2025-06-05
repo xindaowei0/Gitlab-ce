@@ -6,13 +6,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   include MarkupHelper
   include BadgesHelper
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   # Override simple_sanitize for our testing purposes
   def simple_sanitize(str)
     str
@@ -70,10 +63,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       shared_examples 'for users' do
         let_it_be(:another_user) { create(:user, name: 'Jane Doe') }
         let(:term) { 'jane' }
-        let_it_be(:project) { create(:project, developers: user) }
 
         it 'returns users matching the term' do
-          project.add_developer(another_user)
           result = search_autocomplete_opts(term)
           expect(result.size).to eq(1)
           expect(result.first[:id]).to eq(another_user.id)
@@ -106,29 +97,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'includes users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).to include(banned_user.id)
             end
 
             it 'includes users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).to include(private_email_user.id)
             end
 
             it 'includes users matching on secondary email' do
               secondary_email
-              project.add_developer(user_with_other_email)
-
               expect(ids).to include(secondary_email.user_id)
             end
           end
@@ -140,29 +123,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'does not include users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).not_to include(banned_user.id)
             end
 
             it 'does not include users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).not_to include(private_email_user.id)
             end
 
             it 'does not include users matching on secondary email' do
               secondary_email
-              project.add_developer(secondary_email)
-
               expect(ids).not_to include(secondary_email.user_id)
             end
           end
@@ -170,12 +145,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         context 'with limiting' do
           let_it_be(:users) { create_list(:user, 6, name: 'Jane Doe') }
-
-          before do
-            users.each do |user|
-              project.add_developer(user)
-            end
-          end
 
           it 'only returns the first 5 users' do
             result = search_autocomplete_opts(term)
@@ -605,8 +574,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
   describe 'projects_autocomplete' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:project_1) { create(:project, name: 'test 1', star_count: 5) }
-    let_it_be(:project_2) { create(:project, name: 'test 2', star_count: 2) }
+    let_it_be(:project_1) { create(:project, name: 'test 1') }
+    let_it_be(:project_2) { create(:project, name: 'test 2') }
     let(:search_term) { 'test' }
 
     before do
@@ -628,17 +597,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
       end
 
-      it 'orders by star_count descending' do
-        project_1.add_developer(user)
-
-        expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_1.id, project_2.id])
-
-        project_1.update!(star_count: 2)
-        project_2.update!(star_count: 5)
-
-        expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id, project_1.id])
-      end
-
       context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
         let(:search_term) { 'te' }
 
@@ -657,6 +615,37 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         it 'returns all projects matching the term' do
           expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
+        end
+      end
+
+      context 'with feature flag autocomplete_projects_use_search_service disabled' do
+        before do
+          stub_feature_flags(autocomplete_projects_use_search_service: false)
+        end
+
+        it 'returns the project' do
+          expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
+        end
+
+        context 'when the search term is Gitlab::Search::Params::MIN_TERM_LENGTH characters long' do
+          let(:search_term) { 'te' }
+
+          it 'returns the project' do
+            expect(projects_autocomplete(search_term).pluck(:id)).to eq([project_2.id])
+          end
+        end
+
+        context 'when a project namespace matches the search term but the project does not' do
+          let_it_be(:group) { create(:group, name: 'test group') }
+          let_it_be(:project_3) { create(:project, name: 'nothing', namespace: group) }
+
+          before do
+            group.add_owner(user)
+          end
+
+          it 'returns all projects matching the term' do
+            expect(projects_autocomplete(search_term).pluck(:id)).to match_array([project_2.id, project_3.id])
+          end
         end
       end
     end
@@ -822,6 +811,63 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
       description_with_issues = "#{description} #{issues.map { |issue| "##{issue.iid}" }.join(' ')}"
       expect { search_md_sanitize(description_with_issues) }.not_to exceed_all_query_limit(control)
+    end
+  end
+
+  describe 'search_filter_link' do
+    it 'renders a search filter link for the current scope' do
+      @scope = 'projects'
+      @search_results = double
+
+      expect(@search_results).to receive(:formatted_count).with('projects').and_return('23')
+
+      link = search_filter_link('projects', 'Projects')
+
+      expect(link).to have_css('li.active')
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects'))
+      expect(link).to have_css('span.badge.badge-pill:not(.js-search-count):not(.hidden):not([data-url])', text: '23')
+    end
+
+    it 'renders a search filter link for another scope' do
+      link = search_filter_link('projects', 'Projects')
+      count_path = search_count_path(scope: 'projects')
+
+      expect(link).to have_css('li:not([class="active"])')
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects'))
+      expect(link).to have_css("span.badge.badge-pill.js-search-count.hidden[data-url='#{count_path}']", text: '')
+    end
+
+    it 'merges in the current search params and given params' do
+      expect(self).to receive(:params).and_return(
+        ActionController::Parameters.new(
+          search: 'hello',
+          scope: 'ignored',
+          other_param: 'ignored'
+        )
+      )
+
+      link = search_filter_link('projects', 'Projects', search: { project_id: 23 })
+
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects', search: 'hello', project_id: 23))
+    end
+
+    it 'restricts the params' do
+      expect(self).to receive(:params).and_return(
+        ActionController::Parameters.new(
+          search: 'hello',
+          unknown: 42
+        )
+      )
+
+      link = search_filter_link('projects', 'Projects')
+
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects', search: 'hello'))
+    end
+
+    it 'assigns given data attributes on the list container' do
+      link = search_filter_link('projects', 'Projects', data: { foo: 'bar' })
+
+      expect(link).to have_css('li[data-foo="bar"]')
     end
   end
 

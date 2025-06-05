@@ -235,7 +235,7 @@ RSpec.describe HelpController do
 
       context 'when requested file exists' do
         before do
-          stub_doc_file_read(file_name: 'user/ssh.md', content: fixture_file('sample_doc.md'))
+          stub_doc_file_read(file_name: 'user/ssh.md', content: fixture_file('blockquote_fence_legacy_after.md'))
           stub_application_setting(help_page_documentation_base_url: '')
 
           subject
@@ -349,7 +349,7 @@ RSpec.describe HelpController do
     context 'for image formats' do
       context 'when requested file exists' do
         it 'renders the raw file' do
-          get :show, params: { path: 'user/img/markdown_logo_v17_11' }, format: :png
+          get :show, params: { path: 'user/img/markdown_logo' }, format: :png
 
           aggregate_failures do
             expect(response).to be_successful

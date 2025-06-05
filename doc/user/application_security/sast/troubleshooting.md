@@ -57,7 +57,7 @@ of the error messages and recommended actions.
 exec /bin/sh: exec format error` message in job log
 ```
 
-GitLab SAST analyzers [only support](_index.md#getting-started) running on the `amd64` CPU architecture.
+GitLab SAST analyzers [only support](_index.md#requirements) running on the `amd64` CPU architecture.
 This message indicates that the job is being run on a different architecture, such as `arm`.
 
 ### Docker error
@@ -107,7 +107,7 @@ characters in the source code. To fix this error, enable UTF-8 for your project'
 
 For Gradle builds, add the following to your `build.gradle` file:
 
-```groovy
+```gradle
 compileJava.options.encoding = 'UTF-8'
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
@@ -134,7 +134,7 @@ The SpotBugs-based analyzer is only used for scanning Groovy code, but it may tr
 The solution depends on whether you need to scan Groovy code:
 
 - If you don't have any Groovy code, or don't need to scan it, you should [disable the SpotBugs analyzer](analyzers.md#disable-specific-default-analyzers).
-- If you do need to scan Groovy code, you should use [pre-compilation](_index.md#using-pre-compilation-with-spotbugs-analyzer).
+- If you do need to scan Groovy code, you should use [pre-compilation](_index.md#pre-compilation).
   Pre-compilation avoids these failures by scanning an artifact you've already built in your pipeline, rather than trying to compile it in the `spotbugs-sast` job.
 
 ### Java out of memory error
@@ -144,7 +144,7 @@ When a `spotbugs-sast` job is running you might get an error that states `java.l
 To try to resolve this issue you can:
 
 - Choose a lower [level of effort](_index.md#security-scanner-configuration).
-- Set the CI/CD variable `JAVA_OPTS` to replace the default `-XX:MaxRAMPercentage=80` (for example: `-XX:MaxRAMPercentage=90`).
+- Set the CI/CD variable `JAVA_OPTS` to replace the default `-XX:MaxRAMPercentage=80`, e.g. `-XX:MaxRAMPercentage=90`.
 - [Tag a larger runner](../../../ci/runners/hosted_runners/linux.md#machine-types-available-for-linux---x86-64) in your `spotbugs-sast` job.
 
 #### Related topics

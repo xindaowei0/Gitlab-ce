@@ -147,6 +147,12 @@ Fallback keys follow the same processing logic as `cache:key`:
 
 ### Global fallback key
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/1534) in GitLab Runner 13.4.
+
+{{< /history >}}
+
 You can use the `$CI_COMMIT_REF_SLUG` [predefined variable](../variables/predefined_variables.md)
 to specify your [`cache:key`](../yaml/_index.md#cachekey). For example, if your
 `$CI_COMMIT_REF_SLUG` is `test`, you can set a job to download cache that's tagged with `test`.
@@ -402,7 +408,7 @@ default:
     - virtualenv venv
     - source venv/bin/activate
 
-variables:  # Change pip's cache directory to be inside the project directory because we can only cache local items.
+variables:  # Change pip's cache directory to be inside the project directory since we can only cache local items.
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
 test:
@@ -492,26 +498,6 @@ test:
   script:
     - go test ./... -v -short
 ```
-
-### Cache curl downloads
-
-If your project uses [cURL](https://curl.se/) to download dependencies or files,
-you can cache the downloaded content. The files are automatically updated when
-newer downloads are available.
-
-```yaml
-job:
-  script:
-    - curl --remote-time --time-cond .curl-cache/caching.md --output .curl-cache/caching.md "https://docs.gitlab.com/ci/caching/"
-  cache:
-    paths:
-      - .curl-cache/
-```
-
-In this example cURL downloads a file from a webserver and saves it to a local file in `.curl-cache/`.
-The `--remote-time` flag saves the last modification time reported by the server,
-and cURL compares it to the timestamp of the cached file with `--time-cond`. If the remote file has
-a more recent timestamp the local cache is automatically updated.
 
 ## Availability of the cache
 

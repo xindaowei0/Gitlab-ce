@@ -1,7 +1,7 @@
 ---
 stage: Create
 group: Source Code
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: FIPS 140-2 and 140-3
 ---
 
@@ -9,7 +9,7 @@ FIPS is short for "Federal Information Processing Standard", which defines certa
 module is set of hardware, software, and/or firmware that implements approved security functions (including cryptographic algorithms and key generation)
 and is contained within a cryptographic boundary.
 
-At GitLab, a cryptographic module almost always refers to an embedded software component of another product or package release and is specific to a particular
+At GitLab, a cryptographic module almost always referrs to an embedded software component of another product or package release and is specific to a particular
 version of a binary. For example, a particular version of Ubuntu Kernel Crypto API cryptographic module or the OpenSSL project's FIPS Provider.
 
 A module is validated after it completes testing by a NIST-certified laboratory and has an active certificate listed in the
@@ -126,7 +126,7 @@ Additionally, these package repositories are disabled in FIPS mode:
 
 ### Development guidelines
 
-For more information, refer to the information above and see the [GitLab Cryptography Standard](https://handbook.gitlab.com/handbook/security/cryptographic-standard/). Reach out
+Please refer to the information above and the GitLab [Cryptography Standard](https://handbook.gitlab.com/handbook/security/cryptographic-standard/). Reach out
 to `#sec-assurance` with questions or open an MR if something needs to be clarified.
 
 Here are some guidelines for developing GitLab FIPS-approved software:
@@ -268,7 +268,7 @@ Charts variables:
 ```yaml
 all:
   vars:
-    # ...
+    ...
     gitlab_charts_custom_config_file: '/path/to/gitlab-environment-toolkit/ansible/environments/gitlab-10k/inventory/charts.yml'
 ```
 
@@ -398,9 +398,9 @@ for builds of the Omnibus GitLab which are built with FIPS compliance.
 These GitLab builds are compiled to use the system OpenSSL, instead of
 the Omnibus-embedded version of OpenSSL. These packages are built for:
 
-- RHEL 8 and 9 (and compatible)
-- AmazonLinux 2 and 2023
-- Ubuntu 20.04
+- RHEL 8 (and compatible)
+- AmazonLinux 2
+- Ubuntu
 
 These are [consumed by the GitLab Environment Toolkit](#install-gitlab-with-fips-compliance) (GET).
 
@@ -426,7 +426,7 @@ system for which FIPS Linux packages are available.
 ### Nightly Omnibus FIPS builds
 
 The Distribution team has created [nightly FIPS Omnibus builds](https://packages.gitlab.com/gitlab/nightly-fips-builds),
-which can be used for testing purposes. These should never be used for production environments.
+which can be used for *testing* purposes. These should never be used for production environments.
 
 ## Runner
 
@@ -568,6 +568,6 @@ Merge requests that can trigger Package and QA, can trigger a FIPS package and a
 Reference Architecture test pipeline. The base image used for the trigger is
 Ubuntu 20.04 FIPS:
 
-1. Trigger `e2e:test-on-omnibus-ee` job, if not already triggered.
+1. Trigger `e2e:test-on-omnibus` job, if not already triggered.
 1. On the `gitlab-omnibus-mirror` child pipeline, manually trigger `Trigger:package:fips`.
 1. When the package job is complete, manually trigger the `RAT:FIPS` job.

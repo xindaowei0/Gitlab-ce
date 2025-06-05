@@ -101,10 +101,6 @@ module Gitlab
           author = row.delete('commit_author')
           committer = row.delete('committer')
 
-          # We temporarily add 'project' to the attributes for DiffCommitUser processing,
-          # but MergeRequestDiffCommit doesn't have a project_id column, so we remove it
-          row.delete('project')
-
           row['commit_author'] = author ||
             find_or_create_diff_commit_user(aname, amail)
 
@@ -116,12 +112,7 @@ module Gitlab
 
         def find_or_create_diff_commit_user(name, email)
           find_with_cache([MergeRequest::DiffCommitUser, name, email]) do
-            MergeRequest::DiffCommitUser.find_or_create(
-              name,
-              email,
-              project.organization_id,
-              with_organization: Feature.enabled?(:add_organization_to_diff_commit_users, project)
-            )
+            MergeRequest::DiffCommitUser.find_or_create(name, email)
           end
         end
 
@@ -189,7 +180,9 @@ module Gitlab
         def find_work_item_type
           base_type = @attributes['base_type']
 
-          find_with_cache([::WorkItems::Type, base_type]) do
+          # Using a tmp key to invalidate cache. Should be removed in next release
+          # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/497857
+          find_with_cache([::WorkItems::Type, base_type, :tmp_correct_id]) do
             if ::WorkItems::Type.base_types.key?(base_type)
               ::WorkItems::Type.default_by_type(base_type)
             else

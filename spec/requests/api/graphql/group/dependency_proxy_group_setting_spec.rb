@@ -35,12 +35,12 @@ RSpec.describe 'getting dependency proxy settings for a group', feature_category
     stub_config(dependency_proxy: { enabled: true })
   end
 
-  subject(:post_query) { post_graphql(query, current_user: user, variables: variables) }
+  subject { post_graphql(query, current_user: user, variables: variables) }
 
   shared_examples 'dependency proxy group setting query' do
     it_behaves_like 'a working graphql query' do
       before do
-        post_query
+        subject
       end
     end
 
@@ -68,13 +68,10 @@ RSpec.describe 'getting dependency proxy settings for a group', feature_category
         end
 
         it 'return the proper response' do
-          post_query
+          subject
 
           if access_granted
-            expect(dependency_proxy_group_setting_response).to eq(
-              'enabled' => true,
-              'identity' => group.dependency_proxy_setting.identity
-            )
+            expect(dependency_proxy_group_setting_response).to eq('enabled' => true)
           else
             expect(dependency_proxy_group_setting_response).to be_blank
           end
@@ -85,7 +82,7 @@ RSpec.describe 'getting dependency proxy settings for a group', feature_category
 
   context 'with the settings model created' do
     before do
-      group.create_dependency_proxy_setting!(enabled: true, identity: 'i', secret: 's')
+      group.create_dependency_proxy_setting!(enabled: true)
     end
 
     it_behaves_like 'dependency proxy group setting query'

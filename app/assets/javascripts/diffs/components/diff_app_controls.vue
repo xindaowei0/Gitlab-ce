@@ -24,7 +24,7 @@ export default {
       required: true,
     },
     diffsCount: {
-      type: [String, Number],
+      type: String,
       default: '',
       required: false,
     },
@@ -49,16 +49,6 @@ export default {
     viewDiffsFileByFile: {
       type: Boolean,
       required: true,
-    },
-    isLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    fileByFileSupported: {
-      type: Boolean,
-      required: false,
-      default: true,
     },
   },
   computed: {
@@ -89,11 +79,9 @@ export default {
   },
   methods: {
     expandAllFiles() {
-      if (this.isLoading) return;
       this.$emit('expandAllFiles');
     },
     collapseAllFiles() {
-      if (this.isLoading) return;
       this.$emit('collapseAllFiles');
     },
   },
@@ -101,10 +89,9 @@ export default {
 </script>
 
 <template>
-  <div class="gl-hidden gl-items-center md:gl-flex">
+  <div class="gl-hidden gl-items-center gl-px-5 gl-pb-2 gl-pt-3 md:gl-flex">
     <template v-if="hasChanges">
       <diff-stats
-        v-if="diffsCount !== ''"
         class="inline-parallel-buttons ml-auto gl-hidden md:gl-flex"
         :diffs-count="diffsCount"
         :added-lines="addedLines"
@@ -117,7 +104,6 @@ export default {
           variant="default"
           :aria-label="expandButtonInfo.title"
           :aria-keyshortcuts="expandButtonInfo.keys[0]"
-          :disabled="isLoading"
           @click="$emit('expandAllFiles')"
         />
         <gl-button
@@ -126,7 +112,6 @@ export default {
           variant="default"
           :aria-label="collapseButtonInfo.title"
           :aria-keyshortcuts="collapseButtonInfo.keys[0]"
-          :disabled="isLoading"
           @click="$emit('collapseAllFiles')"
         />
       </gl-button-group>
@@ -135,7 +120,6 @@ export default {
       :show-whitespace="showWhitespace"
       :view-diffs-file-by-file="viewDiffsFileByFile"
       :diff-view-type="diffViewType"
-      :file-by-file-supported="fileByFileSupported"
       @updateDiffViewType="$emit('updateDiffViewType', $event)"
       @toggleWhitespace="$emit('toggleWhitespace', $event)"
       @toggleFileByFile="$emit('toggleFileByFile', $event)"

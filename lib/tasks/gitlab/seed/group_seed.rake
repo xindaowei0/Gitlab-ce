@@ -149,14 +149,15 @@ class GroupSeeder
       @resource_count.times do |_|
         group = Group.find(group_id)
 
-        author = group.group_members.non_invite.non_guests.sample.user
+        author = group.group_members.non_invite.sample.user
         epic_params = {
           title: FFaker::Lorem.sentence(6),
           description: FFaker::Lorem.paragraphs(3).join("\n\n"),
-          author: author
+          author: author,
+          group: group
         }
 
-        ::WorkItems::LegacyEpics::CreateService.new(group: group, current_user: author, params: epic_params).execute
+        ::Epics::CreateService.new(group: group, current_user: author, params: epic_params).execute
       end
     end
   end

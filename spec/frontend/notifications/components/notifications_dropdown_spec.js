@@ -1,12 +1,13 @@
-import { GlButton, GlButtonGroup, GlCollapsibleListbox, GlListboxItem } from '@gitlab/ui';
+import { GlDropdown, GlDropdownItem } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import axios from '~/lib/utils/axios_utils';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
 import { HTTP_STATUS_NOT_FOUND, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import CustomNotificationsModal from '~/notifications/components/custom_notifications_modal.vue';
 import NotificationsDropdown from '~/notifications/components/notifications_dropdown.vue';
+import NotificationsDropdownItem from '~/notifications/components/notifications_dropdown_item.vue';
 
 const mockDropdownItems = ['global', 'watch', 'participating', 'mention', 'disabled'];
 const mockToastShow = jest.fn();
@@ -16,11 +17,11 @@ describe('NotificationsDropdown', () => {
   let mockAxios;
 
   function createComponent(injectedProperties = {}) {
-    return mountExtended(NotificationsDropdown, {
+    return shallowMount(NotificationsDropdown, {
       stubs: {
-        GlButtonGroup,
-        GlButton,
-        GlCollapsibleListbox,
+        GlDropdown,
+        GlDropdownItem,
+        NotificationsDropdownItem,
         CustomNotificationsModal,
       },
       directives: {
@@ -39,17 +40,18 @@ describe('NotificationsDropdown', () => {
     });
   }
 
-  const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findSplitIcon = () => wrapper.findByTestId('notification-split-icon');
-  const findAllNotificationsDropdownItems = () => wrapper.findAllComponents(GlListboxItem);
-  const findListboxItemAt = (index) => findAllNotificationsDropdownItems().at(index);
-  const findListboxItem = (value) => wrapper.findByTestId(`listbox-item-${value}`);
+  const findDropdown = () => wrapper.findComponent(GlDropdown);
+  const findByTestId = (testId) => wrapper.find(`[data-testid="${testId}"]`);
+  const findAllNotificationsDropdownItems = () =>
+    wrapper.findAllComponents(NotificationsDropdownItem);
+  const findDropdownItemAt = (index) =>
+    findAllNotificationsDropdownItems().at(index).findComponent(GlDropdownItem);
   const findNotificationsModal = () => wrapper.findComponent(CustomNotificationsModal);
   const tooltipTitlePrefix = 'Notification setting';
 
-  const clickListboxItem = async (value) => {
-    const dropdownItem = findListboxItem(value);
-    await dropdownItem.trigger('click');
+  const clickDropdownItemAt = async (index) => {
+    const dropdownItem = findDropdownItemAt(index);
+    dropdownItem.vm.$emit('click');
 
     await waitForPromises();
   };
@@ -72,8 +74,7 @@ describe('NotificationsDropdown', () => {
       });
 
       it('renders split dropdown', () => {
-        expect(findDropdown().props().icon).toBe('');
-        expect(findSplitIcon().exists()).toBe(true);
+        expect(findDropdown().props().split).toBe(true);
       });
 
       it('shows the button text when showLabel is true', () => {
@@ -82,7 +83,7 @@ describe('NotificationsDropdown', () => {
           showLabel: true,
         });
 
-        expect(findDropdown().props().toggleText).toBe('Custom');
+        expect(findDropdown().props().text).toBe('Custom');
       });
 
       it('shows the tooltip text when showLabel is false', () => {
@@ -91,7 +92,7 @@ describe('NotificationsDropdown', () => {
           showLabel: false,
         });
 
-        expect(findDropdown().props().toggleText).toBe(`${tooltipTitlePrefix} - Custom`);
+        expect(findDropdown().props().text).toBe(`${tooltipTitlePrefix} - Custom`);
       });
 
       it('opens the modal when the user clicks the button', async () => {
@@ -102,7 +103,7 @@ describe('NotificationsDropdown', () => {
           initialNotificationLevel: 'custom',
         });
 
-        await findSplitIcon().vm.$emit('click');
+        await findDropdown().vm.$emit('click');
 
         expect(findNotificationsModal().props().visible).toBe(true);
       });
@@ -116,8 +117,7 @@ describe('NotificationsDropdown', () => {
       });
 
       it('renders unified dropdown', () => {
-        expect(findDropdown().props().icon).toBe('notifications');
-        expect(findSplitIcon().exists()).toBe(false);
+        expect(findDropdown().props().split).toBe(false);
       });
 
       it('shows the button text when showLabel is true', () => {
@@ -125,7 +125,7 @@ describe('NotificationsDropdown', () => {
           showLabel: true,
         });
 
-        expect(findDropdown().props().toggleText).toBe('Global');
+        expect(findDropdown().props('text')).toBe('Global');
       });
 
       it('shows the tooltip text when showLabel is false', () => {
@@ -133,7 +133,7 @@ describe('NotificationsDropdown', () => {
           showLabel: false,
         });
 
-        expect(findDropdown().props().toggleText).toBe(`${tooltipTitlePrefix} - Global`);
+        expect(findDropdown().props('text')).toBe(`${tooltipTitlePrefix} - Global`);
       });
     });
 
@@ -151,7 +151,7 @@ describe('NotificationsDropdown', () => {
           initialNotificationLevel: level,
         });
 
-        const tooltipElement = wrapper.findByTestId('notification-dropdown');
+        const tooltipElement = findByTestId('notification-dropdown');
         const tooltip = getBinding(tooltipElement.element, 'gl-tooltip');
 
         expect(tooltip.value.title).toBe(`${tooltipTitlePrefix} - ${title}`);
@@ -180,7 +180,7 @@ describe('NotificationsDropdown', () => {
       it.each`
         dropdownIndex | level              | title            | description
         ${0}          | ${'global'}        | ${'Global'}      | ${'Use your global notification setting'}
-        ${1}          | ${'watch'}         | ${'Watch'}       | ${'You will receive notifications for most activity'}
+        ${1}          | ${'watch'}         | ${'Watch'}       | ${'You will receive notifications for any activity'}
         ${2}          | ${'participating'} | ${'Participate'} | ${'You will only receive notifications for items you have participated in'}
         ${3}          | ${'mention'}       | ${'On mention'}  | ${'You will receive notifications only for comments in which you were @mentioned'}
         ${4}          | ${'disabled'}      | ${'Disabled'}    | ${'You will not get any notifications via email'}
@@ -188,13 +188,19 @@ describe('NotificationsDropdown', () => {
       `('displays "$title" and "$description"', ({ dropdownIndex, title, description }) => {
         wrapper = createComponent();
 
-        expect(
-          findAllNotificationsDropdownItems().at(dropdownIndex).find('span.gl-font-bold').text(),
-        ).toBe(title);
-        expect(
-          findAllNotificationsDropdownItems().at(dropdownIndex).find('span.gl-text-subtle').text(),
-        ).toBe(description);
+        expect(findAllNotificationsDropdownItems().at(dropdownIndex).props('title')).toBe(title);
+        expect(findAllNotificationsDropdownItems().at(dropdownIndex).props('description')).toBe(
+          description,
+        );
       });
+    });
+
+    it('passes provided `noFlip` value to `GlDropdown`', () => {
+      wrapper = createComponent({
+        noFlip: true,
+      });
+
+      expect(findDropdown().props('noFlip')).toBe(true);
     });
   });
 
@@ -216,7 +222,7 @@ describe('NotificationsDropdown', () => {
           groupId,
         });
 
-        await clickListboxItem('watch');
+        await clickDropdownItemAt(1);
 
         expect(axios.put).toHaveBeenCalledWith(endpointUrl, {
           level: 'watch',
@@ -224,23 +230,23 @@ describe('NotificationsDropdown', () => {
       },
     );
 
-    it('updates the selectedNotificationLevel and marks the item as selected', async () => {
+    it('updates the selectedNotificationLevel and marks the item with a checkmark', async () => {
       mockAxios.onPut('/api/v4/notification_settings').reply(HTTP_STATUS_OK, {});
       wrapper = createComponent();
 
-      const dropdownItem = findListboxItemAt(1);
+      const dropdownItem = findDropdownItemAt(1);
 
-      await clickListboxItem('watch');
+      await clickDropdownItemAt(1);
 
       expect(wrapper.vm.selectedNotificationLevel).toBe('watch');
-      expect(dropdownItem.props().isSelected).toBe(true);
+      expect(dropdownItem.props('isChecked')).toBe(true);
     });
 
     it("won't update the selectedNotificationLevel and shows a toast message when the request fails and", async () => {
       mockAxios.onPut('/api/v4/notification_settings').reply(HTTP_STATUS_NOT_FOUND, {});
       wrapper = createComponent();
 
-      await clickListboxItem('watch');
+      await clickDropdownItemAt(1);
 
       expect(wrapper.vm.selectedNotificationLevel).toBe('global');
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -252,7 +258,7 @@ describe('NotificationsDropdown', () => {
       mockAxios.onPut('/api/v4/notification_settings').reply(HTTP_STATUS_OK, {});
       wrapper = createComponent();
 
-      await clickListboxItem('custom');
+      await clickDropdownItemAt(5);
 
       expect(findNotificationsModal().props().visible).toBe(true);
     });

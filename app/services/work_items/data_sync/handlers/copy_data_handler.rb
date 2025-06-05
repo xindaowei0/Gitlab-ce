@@ -4,8 +4,7 @@ module WorkItems
   module DataSync
     module Handlers
       class CopyDataHandler
-        attr_reader :work_item, :target_namespace, :target_work_item_type, :current_user, :params, :create_params,
-          :operation
+        attr_reader :work_item, :target_namespace, :target_work_item_type, :current_user, :params, :create_params
 
         # rubocop:disable Layout/LineLength -- Keyword arguments are making the line a bit longer
         def initialize(work_item:, target_namespace:, target_work_item_type:, current_user: nil, params: {}, overwritten_params: {})
@@ -14,17 +13,15 @@ module WorkItems
           @target_work_item_type = target_work_item_type
           @current_user = current_user
           @params = params
-          @operation = params.delete(:operation)
 
           @create_params = {
             id: nil,
             iid: nil,
             created_at: work_item.created_at,
             updated_at: work_item.updated_at,
-            updated_by_id: work_item.updated_by_id,
-            state_id: work_item.state_id,
+            updated_by: work_item.updated_by,
             closed_at: work_item.closed_at,
-            closed_by_id: work_item.closed_by_id,
+            closed_by: work_item.closed_by,
             duplicated_to_id: work_item.duplicated_to_id,
             moved_to_id: work_item.moved_to_id,
             promoted_to_epic_id: work_item.promoted_to_epic_id,
@@ -35,7 +32,7 @@ module WorkItems
             project_id: project&.id,
             namespace_id: target_namespace.id,
             title: work_item.title,
-            author_id: work_item.author_id,
+            author: work_item.author,
             relative_position: relative_position,
             confidential: work_item.confidential,
             cached_markdown_version: work_item.cached_markdown_version,
@@ -50,18 +47,14 @@ module WorkItems
           # create the new work item
           ::WorkItems::DataSync::BaseCreateService.new(
             original_work_item: work_item,
-            operation: operation,
+            operation: params.delete(:operation),
             container: target_namespace,
             current_user: current_user,
             params: create_params.merge(params)
-          ).execute(skip_system_notes: skip_system_notes?)
+          ).execute(skip_system_notes: true)
         end
 
         private
-
-        def skip_system_notes?
-          (operation == :clone && !!params[:clone_with_notes]) || operation == :move
-        end
 
         def relative_position
           return if work_item.namespace.root_ancestor.id != target_namespace.root_ancestor.id

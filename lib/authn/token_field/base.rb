@@ -8,16 +8,14 @@ module Authn
       attr_reader :klass, :token_field, :expires_at_field, :options
 
       def self.fabricate(model, field, options)
-        if options[:digest] && options[:encrypted] && options[:insecure]
-          raise ArgumentError, _('Incompatible options set!')
-        end
+        raise ArgumentError, _('Incompatible options set!') if options[:digest] && options[:encrypted]
 
-        if options[:encrypted]
-          Authn::TokenField::Encrypted.new(model, field, options)
-        elsif options[:insecure]
-          Authn::TokenField::Insecure.new(model, field, options)
-        else
+        if options[:digest]
           Authn::TokenField::Digest.new(model, field, options)
+        elsif options[:encrypted]
+          Authn::TokenField::Encrypted.new(model, field, options)
+        else
+          Authn::TokenField::Insecure.new(model, field, options)
         end
       end
 

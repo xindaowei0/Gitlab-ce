@@ -21,7 +21,6 @@ import mrWidgetEventHub from '~/vue_merge_request_widget/event_hub';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_NOTE } from '~/graphql_shared/constants';
 import { useBatchComments } from '~/batch_comments/store';
-import { uuids } from '~/lib/utils/uuids';
 import notesEventHub from '../../event_hub';
 
 import promoteTimelineEvent from '../../graphql/promote_timeline_event.mutation.graphql';
@@ -495,7 +494,6 @@ export function saveNote(noteData) {
 
   if (placeholderText.length) {
     this[types.SHOW_PLACEHOLDER_NOTE]({
-      id: uuids()[0],
       noteBody: placeholderText,
       replyId,
     });
@@ -503,7 +501,6 @@ export function saveNote(noteData) {
 
   if (hasQuickActions) {
     this[types.SHOW_PLACEHOLDER_NOTE]({
-      id: uuids()[0],
       isSystemNote: true,
       noteBody: utils.getQuickActionText(note),
       replyId,
@@ -619,28 +616,6 @@ export function fetchUpdatedNotes() {
       }
 
       if (data.notes?.length) {
-        const botNote = data.notes?.find(
-          (note) => note.author.user_type === 'duo_code_review_bot' && !note.system,
-        );
-
-        if (botNote) {
-          let discussions = this.discussions.filter((d) => d.id === botNote.discussion_id);
-
-          if (!discussions.length) {
-            discussions = this.discussions;
-          }
-
-          for (const discussion of discussions) {
-            const systemNote = discussion.notes.find(
-              (note) => note.author.user_type === 'duo_code_review_bot' && note.system,
-            );
-            if (systemNote) {
-              this.removeNote(systemNote);
-              break;
-            }
-          }
-        }
-
         await this.updateOrCreateNotes(data.notes);
         this.startTaskList();
         this.updateResolvableDiscussionsCounts();

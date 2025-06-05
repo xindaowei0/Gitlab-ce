@@ -4,7 +4,6 @@ export const MR_REVIEW_REQUEST_TODO = {
   snoozedUntil: null,
   createdAt: '2024-08-02T20:17:18Z',
   action: 'review_requested',
-  body: 'body',
   targetType: 'MERGEREQUEST',
   targetUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test/-/merge_requests/8',
   memberAccessType: 'mergerequest',
@@ -38,7 +37,6 @@ export const MR_BUILD_FAILED_TODO = {
   snoozedUntil: null,
   createdAt: '2024-07-23T16:18:54Z',
   action: 'build_failed',
-  body: 'body',
   targetType: 'MERGEREQUEST',
   targetUrl: 'http://gdk.test:3000/flightjs/Flight/-/merge_requests/17/pipelines',
   memberAccessType: 'mergerequest',
@@ -128,46 +126,6 @@ export const todosResponse = {
             'eyJjcmVhdGVkX2F0IjoiMjAyNC0wOC0wMiAyMDoxNzoxOC41NDEwODkwMDAgKzAwMDAiLCJpZCI6IjI5In0',
           endCursor:
             'eyJjcmVhdGVkX2F0IjoiMjAyNC0wMi0yMCAyMjozMjowMS41OTIxNjMwMDAgKzAwMDAiLCJpZCI6IjIwIn0',
-          __typename: 'PageInfo',
-        },
-        __typename: 'TodoConnection',
-      },
-      __typename: 'CurrentUser',
-    },
-  },
-};
-
-export const todosResponseEmptyLastPage = {
-  data: {
-    currentUser: {
-      id: 'gid://gitlab/User/1',
-      todos: {
-        nodes: [],
-        pageInfo: {
-          hasNextPage: false,
-          hasPreviousPage: true,
-          startCursor: null,
-          endCursor: null,
-          __typename: 'PageInfo',
-        },
-        __typename: 'TodoConnection',
-      },
-      __typename: 'CurrentUser',
-    },
-  },
-};
-
-export const todosResponseNonFullFirstPage = {
-  data: {
-    currentUser: {
-      id: 'gid://gitlab/User/1',
-      todos: {
-        nodes: [],
-        pageInfo: {
-          hasNextPage: true,
-          hasPreviousPage: false,
-          startCursor: 'id-0',
-          endCursor: 'id-6',
           __typename: 'PageInfo',
         },
         __typename: 'TodoConnection',

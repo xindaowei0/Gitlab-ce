@@ -4,8 +4,6 @@ module WorkItems
   module DataSync
     module Widgets
       class Milestone < Base
-        include ::Gitlab::Utils::StrongMemoize
-
         def before_create
           return unless target_work_item.get_widget(:milestone)
           return if work_item.milestone_id.blank?
@@ -58,10 +56,8 @@ module WorkItems
         end
 
         def find_milestone(params)
-          strong_memoize_with(:find_milestone, params) do
-            milestones = MilestonesFinder.new(params).execute
-            milestones.first
-          end
+          milestones = MilestonesFinder.new(params).execute
+          milestones.first
         end
 
         def ancestors

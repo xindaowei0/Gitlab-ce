@@ -16,7 +16,7 @@ While GitLab offers a [built-in deployment solution](_index.md), you might prefe
 GitLab can receive deployment events from these external tools and allows you to track the deployments within GitLab.
 For example, the following features are available by setting up tracking:
 
-- [See when a merge request has been deployed, and to which environment](../../user/project/merge_requests/widgets.md#post-merge-pipeline-status).
+- [See when an merge request has been deployed, and to which environment](../../user/project/merge_requests/widgets.md#post-merge-pipeline-status).
 - [Filter merge requests by environment or deployment date](../../user/project/merge_requests/_index.md#by-environment-or-deployment-date).
 - [DevOps Research and Assessment (DORA) metrics](../../user/analytics/dora_metrics.md).
 - [View environments and deployments](_index.md#view-environments-and-deployments).
@@ -46,7 +46,7 @@ You can create a [project access token](../../user/project/settings/project_acce
 
 ### Example: Track deployments of ArgoCD
 
-You can use [ArgoCD webhook](https://argo-cd.readthedocs.io/en/stable/operator-manual/notifications/services/webhook/) to send deployment events to GitLab Deployment API.
+You can use [ArgoCD webhook](https://argocd-notifications.readthedocs.io/en/stable/services/webhook/) to send deployment events to GitLab Deployment API.
 Here is an example setup that creates a `success` deployment record in GitLab when ArgoCD successfully deploys a new revision:
 
 1. Create a new webhook. You can save the following manifest file and apply it by `kubectl apply -n argocd -f <manifiest-file-path>`:
@@ -93,7 +93,7 @@ Here is an example setup that creates a `success` deployment record in GitLab wh
 
 {{< alert type="note" >}}
 
-If a deployment wasn't created as expected, you can troubleshoot with [`argocd-notifications` tool](https://argo-cd.readthedocs.io/en/stable/operator-manual/notifications/troubleshooting/).
+If a deployment wasn't created as expected, you can troubleshoot with [`argocd-notifications` tool](https://argocd-notifications.readthedocs.io/en/stable/troubleshooting/).
 For example, `argocd-notifications template notify gitlab-deployment-status <your-app-name> --recipient gitlab:argocd-notifications`
 triggers API request immediately and renders an error message from GitLab API server if any.
 

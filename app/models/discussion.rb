@@ -40,8 +40,8 @@ class Discussion
     project&.id
   end
 
-  def self.build(notes, context_noteable = nil, inverse_relations: true)
-    notes.first.discussion_class(context_noteable).new(notes, context_noteable, inverse_relations: inverse_relations)
+  def self.build(notes, context_noteable = nil)
+    notes.first.discussion_class(context_noteable).new(notes, context_noteable)
   end
 
   def self.build_collection(notes, context_noteable = nil)
@@ -53,7 +53,7 @@ class Discussion
     notes = model_class.where(discussion_id: discussion_ids).fresh
     notes = notes.inc_note_diff_file if preload_note_diff_file
 
-    grouped_notes = notes.group_by(&:discussion_id)
+    grouped_notes = notes.group_by { |n| n.discussion_id }
     grouped_notes.transform_values { |notes| Discussion.build(notes, context_noteable) }
   end
 
@@ -108,11 +108,9 @@ class Discussion
     Note
   end
 
-  def initialize(notes, context_noteable = nil, inverse_relations: true)
+  def initialize(notes, context_noteable = nil)
     @notes = notes
     @context_noteable = context_noteable
-
-    notes.each { |n| n.discussion = self } if inverse_relations
   end
 
   def on_image?
@@ -205,9 +203,5 @@ class Discussion
 
   def noteable_collection_name
     noteable.class.underscore.pluralize
-  end
-
-  def can_resolve_discussion?(user)
-    !first_note.system? && user&.can?(:resolve_note, first_note)
   end
 end

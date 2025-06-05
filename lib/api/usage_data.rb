@@ -6,6 +6,9 @@ module API
 
     MAXIMUM_TRACKED_EVENTS = 50
 
+    # Insert fields that shouldn't  saved on internal telemetry
+    FIELDS_BLOCKED_FOR_INTERNAL_EVENTS = %i[branch_name].freeze
+
     before { authenticate_non_get! }
 
     feature_category :service_ping
@@ -32,8 +35,7 @@ module API
         send_snowplow_event = !!params[:send_to_snowplow]
 
         if Gitlab::Tracking::AiTracking::EVENTS_MIGRATED_TO_INSTRUMENTATION_LAYER.exclude?(event_name)
-          Gitlab::Tracking::AiTracking.track_event(event_name,
-**additional_properties.merge(user: current_user, project_id: project_id, namespace_id: namespace_id))
+          Gitlab::Tracking::AiTracking.track_event(event_name, **additional_properties.merge(user: current_user))
         end
 
         track_event(
@@ -42,7 +44,7 @@ module API
           user: current_user,
           namespace_id: namespace_id,
           project_id: project_id,
-          additional_properties: additional_properties
+          additional_properties: additional_properties.except(*FIELDS_BLOCKED_FOR_INTERNAL_EVENTS)
         )
       end
     end

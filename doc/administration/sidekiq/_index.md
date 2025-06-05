@@ -1,6 +1,6 @@
 ---
-stage: Data access
-group: Durability
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure an external Sidekiq instance
 ---
@@ -31,7 +31,7 @@ By default, GitLab uses UNIX sockets and is not set up to communicate via TCP. T
       # Make Gitaly accept connections on all network interfaces
       listen_addr: '0.0.0.0:8075',
       auth: {
-         ## Set up the Gitaly token as a form of authentication because you are accessing Gitaly over the network
+         ## Set up the Gitaly token as a form of authentication since you are accessing Gitaly over the network
          ## https://docs.gitlab.com/ee/administration/gitaly/configure_gitaly.html#about-the-gitaly-token
          token: 'abc123secret',
       },
@@ -150,7 +150,7 @@ To serve metrics via HTTPS instead of HTTP, enable TLS in the exporter settings:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-When TLS is enabled, the same `port` and `address` are used as described previously.
+When TLS is enabled, the same `port` and `address` are used as described above.
 The metrics server cannot serve both HTTP and HTTPS at the same time.
 
 ## Configure health checks

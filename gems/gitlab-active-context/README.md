@@ -16,12 +16,11 @@ See [Getting started](doc/getting_started.md).
 
 ## Usage
 
-See [Usage](doc/usage.md)
+Follow the guides to set up a new collection:
 
-## How to
-
-- [How to set initial embedding model](doc/how_to.md#set-embedding-model)
-- [How to migrate from one embedding model to another](doc/how_to.md#migrate-from-one-embedding-model-to-another)
+1. Use an existing queue or [set up a new queue](doc/usage.md#registering-a-queue)
+1. Use an existing reference class or [set up a new reference class](doc/usage.md#adding-a-new-reference-type)
+1. [Add a collection class](doc/usage.md#adding-a-new-collection)
 
 ## Contributing
 

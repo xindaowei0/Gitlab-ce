@@ -4,20 +4,22 @@ module Pages
   class LookupPath
     include Gitlab::Utils::StrongMemoize
 
-    def initialize(deployment:, domain: nil, trim_prefix: nil, access_control: false)
+    def initialize(deployment:, domain: nil, trim_prefix: nil)
       @deployment = deployment
       @project = deployment.project
       @domain = domain
       @trim_prefix = trim_prefix || @project.full_path
-      @access_control = access_control
     end
-
-    attr_accessor :access_control
 
     def project_id
       project.id
     end
     strong_memoize_attr :project_id
+
+    def access_control
+      project.private_pages?
+    end
+    strong_memoize_attr :access_control
 
     def https_only
       domain_https = domain ? domain.https? : true
@@ -55,7 +57,7 @@ module Pages
       # https://gitlab.com/gitlab-org/gitlab/-/issues/426435
       return if domain.present?
 
-      project.pages_url_builder.unique_host
+      url_builder.unique_host
     end
     strong_memoize_attr :unique_host
 
@@ -75,8 +77,13 @@ module Pages
 
     attr_reader :project, :deployment, :trim_prefix, :domain
 
+    def url_builder
+      Gitlab::Pages::UrlBuilder.new(project)
+    end
+    strong_memoize_attr :url_builder
+
     def prefix_value
-      return deployment.path_prefix if project.pages_url_builder.is_namespace_homepage?
+      return deployment.path_prefix if url_builder.is_namespace_homepage?
 
       [project.full_path.delete_prefix(trim_prefix), deployment.path_prefix].compact.join('/')
     end

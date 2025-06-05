@@ -9,14 +9,5 @@
 
     = universal_stylesheet_link_tag 'page_bundles/graphql_explorer'
     = webpack_bundle_tag 'graphql_explorer'
-  %body{ class: ('with-performance-bar' if performance_bar_enabled?) }
-    - if performance_bar_enabled?
-      #performance-bar-root
-        %template{ :shadowrootmode => "open" }
-          = render 'peek/bar'
-          = universal_stylesheet_link_tag 'application', crossorigin: 'anonymous'
-          = universal_stylesheet_link_tag 'application_utilities', crossorigin: 'anonymous'
-          = universal_stylesheet_link_tag 'tailwind', crossorigin: 'anonymous'
-          = universal_stylesheet_link_tag 'performance_bar', crossorigin: 'anonymous'
-          = webpack_bundle_tag 'performance_bar'
-    #graphiql-container Loading…
+  %body
+    #graphiql-container Loading...

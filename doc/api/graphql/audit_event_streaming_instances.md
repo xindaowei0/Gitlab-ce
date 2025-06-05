@@ -77,7 +77,7 @@ mutation {
 ```
 
 Instance administrators can add an HTTP header using the GraphQL `auditEventsStreamingInstanceHeadersCreate` mutation. You can retrieve the destination ID
-by [listing all the streaming destinations](#list-streaming-destinations) for the instance or from the previous mutation.
+by [listing all the streaming destinations](#list-streaming-destinations) for the instance or from the mutation above.
 
 ```graphql
 mutation {
@@ -304,7 +304,7 @@ Event type filters are removed if:
 
 Manage Google Cloud Logging destinations for an entire instance.
 
-Before setting up Google Cloud Logging streaming audit events, you must satisfy [the prerequisites](../../administration/compliance/audit_event_streaming.md#prerequisites).
+Before setting up Google Cloud Logging streaming audit events, you must satisfy [the prerequisites](../../administration/audit_event_streaming/_index.md#prerequisites).
 
 ### Add a new Google Cloud Logging destination
 

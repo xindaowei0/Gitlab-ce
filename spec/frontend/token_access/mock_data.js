@@ -77,9 +77,9 @@ export const mockGroups = [
     fullPath: 'some-group',
     webUrl: 'http://localhost/some-group',
     defaultPermissions: false,
-    jobTokenPolicies: ['READ_JOBS', 'ADMIN_DEPLOYMENTS'],
+    jobTokenPolicies: ['READ_JOBS', 'ADMIN_CONTAINERS'],
     autopopulated: true,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
   {
     id: 2,
@@ -89,7 +89,7 @@ export const mockGroups = [
     defaultPermissions: true,
     jobTokenPolicies: [],
     autopopulated: true,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
   {
     id: 3,
@@ -99,7 +99,7 @@ export const mockGroups = [
     defaultPermissions: false,
     jobTokenPolicies: [],
     autopopulated: false,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
 ];
 
@@ -164,7 +164,7 @@ export const inboundJobTokenScopeDisabledResponse = {
   },
 };
 
-export const inboundGroupsAndProjectsWithScopeResponse = (hasAutopopulatedEntries = true) => ({
+export const inboundGroupsAndProjectsWithScopeResponse = {
   data: {
     project: {
       __typename: 'Project',
@@ -197,14 +197,12 @@ export const inboundGroupsAndProjectsWithScopeResponse = (hasAutopopulatedEntrie
             },
           ],
         },
-        groupAllowlistAutopopulatedIds: hasAutopopulatedEntries ? ['gid://gitlab/Group/45'] : [],
-        inboundAllowlistAutopopulatedIds: hasAutopopulatedEntries
-          ? ['gid://gitlab/Project/23']
-          : [],
+        groupAllowlistAutopopulatedIds: ['gid://gitlab/Group/45'],
+        inboundAllowlistAutopopulatedIds: ['gid://gitlab/Project/23'],
       },
     },
   },
-});
+};
 
 export const getSaveNamespaceHandler = (error) =>
   jest.fn().mockResolvedValue({
@@ -258,83 +256,6 @@ export const mockPermissionsMutationResponse = ({
   },
 });
 
-export const mockAuthLogsCountResponse = (count) => ({
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/26',
-      __typename: 'Project',
-      ciJobTokenAuthLogs: {
-        __typename: 'CiJobTokenAuthLogConnection',
-        count,
-      },
-    },
-  },
-});
-
-export const mockCiJobTokenScopeAllowlistResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/26',
-      name: 'my-repo',
-      fullPath: 'root/my-repo',
-      avatarUrl: '',
-      webUrl: 'http://localhost/root/my-repo',
-      ciJobTokenScopeAllowlist: {
-        groupsAllowlist: {
-          nodes: [
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: true,
-              target: {
-                id: 'gid://gitlab/Group/4',
-                name: 'zed',
-                fullPath: 'zed',
-                avatarUrl: '',
-                webUrl: 'http://localhost/zed',
-                __typename: 'CiJobTokenAccessibleGroup',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-          ],
-        },
-        projectsAllowlist: {
-          nodes: [
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: true,
-              target: {
-                id: 'gid://gitlab/Project/23',
-                name: 'your-repo',
-                fullPath: 'root/your-repo',
-                avatarUrl: '',
-                webUrl: 'http://localhost/root/your-repo',
-                __typename: 'CiJobTokenAccessibleProject',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: true,
-              target: {
-                id: 'gid://gitlab/Project/14',
-                name: 'abc123',
-                fullPath: 'abc/123',
-                avatarUrl: '',
-                webUrl: 'http://localhost/abc/123',
-                __typename: 'CiJobTokenAccessibleProject',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-          ],
-        },
-      },
-    },
-  },
-};
-
 export const mockAuthLogsResponse = (hasNextPage = false) => ({
   data: {
     project: {
@@ -367,22 +288,25 @@ export const mockAuthLogsResponse = (hasNextPage = false) => ({
   },
 });
 
-export const mockAutopopulateAllowlistResponse = ({ errorMessage } = {}) => ({
+export const mockAutopopulateAllowlistResponse = {
   data: {
     ciJobTokenScopeAutopopulateAllowlist: {
       status: 'complete',
-      errors: errorMessage ? [{ message: errorMessage }] : [],
+      errors: [],
       __typename: 'CiJobTokenScopeAutopopulateAllowlistPayload',
     },
   },
-});
+};
 
-export const mockRemoveAutopopulatedEntriesResponse = ({ errorMessage } = {}) => ({
+export const mockAutopopulateAllowlistError = {
   data: {
-    ciJobTokenScopeClearAllowlistAutopopulations: {
-      status: 'complete',
-      errors: errorMessage ? [{ message: errorMessage }] : [],
-      __typename: 'CiJobTokenScopeClearAllowlistAutopopulationsPayload',
+    ciJobTokenScopeAutopopulateAllowlist: {
+      errors: [
+        {
+          message: 'An error occurred',
+        },
+      ],
+      __typename: 'CiJobTokenScopeAutopopulateAllowlistPayload',
     },
   },
-});
+};

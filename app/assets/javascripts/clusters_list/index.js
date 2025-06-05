@@ -21,8 +21,7 @@ export default () => {
   const {
     emptyStateImage,
     defaultBranchName,
-    fullPath,
-    isGroup,
+    projectPath,
     kasAddress,
     addClusterPath,
     newClusterDocsPath,
@@ -40,8 +39,7 @@ export default () => {
     apolloProvider: new VueApollo({ defaultClient }),
     provide: {
       emptyStateImage,
-      fullPath,
-      isGroup: parseBoolean(isGroup),
+      projectPath,
       kasAddress,
       addClusterPath,
       newClusterDocsPath,

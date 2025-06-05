@@ -69,8 +69,7 @@ module ErrorTracking
 
     def unauthorized
       return error('Error Tracking is not enabled') unless enabled?
-
-      error('Access denied', :unauthorized) unless can_update?
+      return error('Access denied', :unauthorized) unless can_update?
     end
 
     def update_issue(opts)

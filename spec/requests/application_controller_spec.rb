@@ -23,22 +23,22 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
 
   describe 'session expiration' do
     context 'when user is authenticated' do
-      it 'sets the redis_expiry option from session_expire_delay setting' do
+      it 'sets the expire_after option from session_expire_delay setting' do
         sign_in(user)
 
         get root_path
 
-        expect(request.env['rack.session.options'][:redis_expiry]).to eq(
+        expect(request.env['rack.session.options'][:expire_after]).to eq(
           Settings.gitlab['session_expire_delay'] * 60
         )
       end
     end
 
     context 'when user is unauthenticated' do
-      it 'sets the redis_expiry option from unauthenticated_session_expire_delay' do
+      it 'sets the expire_after option from unauthenticated_session_expire_delay' do
         get root_path
 
-        expect(request.env['rack.session.options'][:redis_expiry]).to eq(
+        expect(request.env['rack.session.options'][:expire_after]).to eq(
           Settings.gitlab['unauthenticated_session_expire_delay']
         )
       end
@@ -127,36 +127,6 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
           it 'increments the counter' do
             expect { perform_request }.to change {
               http_router_rule_counter.get(rule_action: 'classify', rule_type: 'FIRST_CELL')
-            }.by(1)
-          end
-        end
-
-        context 'for classify action by SESSION_PREFIX' do
-          let(:headers) do
-            {
-              'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-              'X-Gitlab-Http-Router-Rule-Type' => 'SESSION_PREFIX'
-            }
-          end
-
-          it 'increments the counter with labels' do
-            expect { perform_request }.to change {
-              http_router_rule_counter.get(rule_action: 'classify', rule_type: 'SESSION_PREFIX')
-            }.by(1)
-          end
-        end
-
-        context 'for classify action by CELL_ID' do
-          let(:headers) do
-            {
-              'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-              'X-Gitlab-Http-Router-Rule-Type' => 'CELL_ID'
-            }
-          end
-
-          it 'increments the counter with labels' do
-            expect { perform_request }.to change {
-              http_router_rule_counter.get(rule_action: 'classify', rule_type: 'CELL_ID')
             }.by(1)
           end
         end
@@ -279,41 +249,6 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
         )
 
         expect(context).to include({ 'meta.feature_category' => 'team_planning' })
-      end
-    end
-  end
-
-  context 'when configuring vite' do
-    let(:vite_hmr_ws_origin) { 'ws://gitlab.example.com:3808' }
-    let(:vite_origin) { 'http://gitlab.example.com:3808' }
-
-    before do
-      # rubocop:disable RSpec/AnyInstanceOf -- Doesn't work with allow_next_instance_of
-      allow_any_instance_of(ViteHelper)
-        .to receive_messages(
-          vite_enabled?: vite_enabled,
-          vite_hmr_ws_origin: vite_hmr_ws_origin,
-          vite_origin: vite_origin,
-          universal_path_to_stylesheet: '')
-      # rubocop:enable RSpec/AnyInstanceOf
-    end
-
-    context 'when vite enabled during development' do
-      let(:vite_enabled) { true }
-
-      it 'adds vite csp' do
-        get root_path
-        expect(response.headers['Content-Security-Policy']).to include("#{vite_hmr_ws_origin}/vite-dev/")
-        expect(response.headers['Content-Security-Policy']).to include("#{vite_origin}/vite-dev/")
-      end
-    end
-
-    context 'when vite is disabled' do
-      let(:vite_enabled) { false }
-
-      it "doesn't add vite csp" do
-        get root_path
-        expect(response.headers['Content-Security-Policy']).not_to include('/vite-dev/')
       end
     end
   end

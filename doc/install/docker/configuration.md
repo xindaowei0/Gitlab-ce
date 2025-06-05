@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure GitLab running in a Docker container
 ---
@@ -66,7 +66,7 @@ The settings contained in `GITLAB_OMNIBUS_CONFIG` aren't written to the
 settings, separate them with a colon (`;`).
 
 The following example sets the external URL, enables LFS, and starts
-the container with a [minimal shm size required for Prometheus](troubleshooting.md#devshm-mount-not-having-enough-space-in-docker-container):
+the container with a [minimal shm size required for Prometheus](../docker/troubleshooting.md#devshm-mount-not-having-enough-space-in-docker-container):
 
 ```shell
 sudo docker run --detach \
@@ -140,7 +140,7 @@ port `2424`:
 
    {{< alert type="note" >}}
 
-   The format to publish ports is `hostPort:containerPort`. Read more in the
+The format to publish ports is `hostPort:containerPort`. Read more in the
    Docker documentation about
    [exposing incoming ports](https://docs.docker.com/network/#published-ports).
 
@@ -181,7 +181,7 @@ port `2424`:
    gitlab-ctl reconfigure
    ```
 
-Following the previous example, your web browser can reach your GitLab instance
+Following the above example, your web browser can reach your GitLab instance
 at `<hostIP>:8929` and push over SSH on port `2424`.
 
 You can see a `docker-compose.yml` example that uses different ports in the

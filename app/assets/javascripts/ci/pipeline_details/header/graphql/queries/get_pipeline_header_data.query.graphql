@@ -16,6 +16,7 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
         id
         detailsPath
         icon
+        group
         text
       }
       errorMessages {
@@ -51,7 +52,6 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
       name
       totalJobs
       refText
-      type
       triggeredByPath
       stuck
       child

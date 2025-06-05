@@ -1,7 +1,7 @@
 ---
 stage: Foundations
 group: Import and Integrate
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Internationalization for GitLab
 ---
 
@@ -113,13 +113,13 @@ Messages in the API (`lib/api/` or `app/graphql`) do not need to be externalized
 
 Given the following content in HAML:
 
-```ruby
+```haml
 %h1 Hello world!
 ```
 
 You can mark that content for translation with:
 
-```ruby
+```haml
 %h1= _("Hello world!")
 ```
 

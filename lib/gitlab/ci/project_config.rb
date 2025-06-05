@@ -24,9 +24,9 @@ module Gitlab
 
       FALLBACK_POLICY_SOURCE = ProjectConfig::SecurityPolicyDefault
 
-      def initialize( # rubocop:disable Metrics/ParameterLists -- we need all these parameters
+      def initialize(
         project:, sha:, custom_content: nil, pipeline_source: nil, pipeline_source_bridge: nil,
-        triggered_for_branch: nil, ref: nil, source_branch: nil, pipeline_policy_context: nil, inputs: nil)
+        triggered_for_branch: nil, ref: nil, pipeline_policy_context: nil)
 
         unless pipeline_policy_context&.applying_config_override?
           @config = find_source(project: project,
@@ -35,8 +35,7 @@ module Gitlab
             pipeline_source: pipeline_source,
             pipeline_source_bridge: pipeline_source_bridge,
             triggered_for_branch: triggered_for_branch,
-            ref: ref,
-            inputs: inputs
+            ref: ref
           )
 
           return if @config
@@ -46,14 +45,14 @@ module Gitlab
           project: project,
           pipeline_source: pipeline_source,
           triggered_for_branch: triggered_for_branch,
-          source_branch: source_branch,
+          ref: ref,
           pipeline_policy_context: pipeline_policy_context
         )
 
         @config = fallback_config if fallback_config.exists?
       end
 
-      delegate :content, :source, :url, :inputs_for_pipeline_creation, to: :@config, allow_nil: true
+      delegate :content, :source, :url, to: :@config, allow_nil: true
       delegate :internal_include_prepended?, to: :@config
 
       def exists?
@@ -63,8 +62,7 @@ module Gitlab
       private
 
       def find_source(
-        project:, sha:, custom_content:, pipeline_source:, pipeline_source_bridge:, triggered_for_branch:, ref:,
-        inputs:)
+        project:, sha:, custom_content:, pipeline_source:, pipeline_source_bridge:, triggered_for_branch:, ref:)
         STANDARD_SOURCES.each do |source|
           source_config = source.new(project: project,
             sha: sha,
@@ -72,8 +70,7 @@ module Gitlab
             pipeline_source: pipeline_source,
             pipeline_source_bridge: pipeline_source_bridge,
             triggered_for_branch: triggered_for_branch,
-            ref: ref,
-            inputs: inputs
+            ref: ref
           )
 
           return source_config if source_config.exists?

@@ -75,7 +75,6 @@ describe('IssuableItem', () => {
   const findStatusEl = () => wrapper.findByTestId('issuable-status');
   const findRelationshipIcons = () => wrapper.findComponent(WorkItemRelationshipIcons);
   const findIssuableTitleLink = () => wrapper.findByTestId('issuable-title-link');
-  const findIssuableCardLinkOverlay = () => wrapper.findByTestId('issuable-card-link-overlay');
 
   describe('computed', () => {
     describe('author', () => {
@@ -373,11 +372,10 @@ describe('IssuableItem', () => {
 
       expect(confidentialEl.exists()).toBe(true);
       expect(confidentialEl.props('name')).toBe('eye-slash');
-
-      const confidentialContainer = wrapper.findByTestId('confidential-icon-container');
-
-      expect(confidentialContainer.attributes('title')).toBe('Confidential');
-      expect(confidentialContainer.attributes('aria-label')).toBe('Confidential');
+      expect(confidentialEl.attributes()).toMatchObject({
+        title: 'Confidential',
+        arialabel: 'Confidential',
+      });
     });
 
     it('renders spam icon when issuable is hidden', () => {
@@ -386,13 +384,10 @@ describe('IssuableItem', () => {
       const hiddenIcon = wrapper.findComponent(GlIcon);
 
       expect(hiddenIcon.props('name')).toBe('spam');
-
-      const hiddenContainer = wrapper.findByTestId('hidden-icon-container');
-
-      expect(hiddenContainer.attributes('title')).toBe(
-        'This issue is hidden because its author has been banned.',
-      );
-      expect(hiddenContainer.attributes('aria-label')).toBe('Hidden');
+      expect(hiddenIcon.attributes()).toMatchObject({
+        title: 'This issue is hidden because its author has been banned.',
+        arialabel: 'Hidden',
+      });
     });
 
     it('renders task status', () => {
@@ -726,8 +721,7 @@ describe('IssuableItem', () => {
       window.open = jest.fn();
     });
     it('emits an event on row click', async () => {
-      const { id, iid, webUrl, type: workItemType, namespace } = mockIssuable;
-      const { fullPath } = namespace;
+      const { id, iid, webUrl, type: workItemType } = mockIssuable;
 
       wrapper = createComponent({
         preventRedirect: true,
@@ -736,9 +730,7 @@ describe('IssuableItem', () => {
 
       await findIssuableItemWrapper().trigger('click');
 
-      expect(wrapper.emitted('select-issuable')).toEqual([
-        [{ id, iid, webUrl, workItemType, fullPath }],
-      ]);
+      expect(wrapper.emitted('select-issuable')).toEqual([[{ id, iid, webUrl, workItemType }]]);
     });
 
     it('includes fullPath in emitted event for work items', async () => {
@@ -782,26 +774,6 @@ describe('IssuableItem', () => {
 
       expect(findIssuablePrefetchTrigger().exists()).toBe(true);
     });
-
-    it('keeps card without link overlay when redirection is allowed and checkbox is hidden', () => {
-      wrapper = createComponent({
-        preventRedirect: false,
-        showCheckbox: false,
-      });
-
-      expect(findIssuableCardLinkOverlay().exists()).toBe(false);
-    });
-
-    it('wraps card with anchor element pointing to issuable URL when redirect is prevented and checkbox is hidden', () => {
-      wrapper = createComponent({
-        preventRedirect: true,
-        showCheckbox: false,
-      });
-
-      expect(findIssuableCardLinkOverlay().exists()).toBe(true);
-      expect(findIssuableCardLinkOverlay().element.tagName).toBe('A');
-      expect(findIssuableCardLinkOverlay().attributes('href')).toBe(mockIssuable.webUrl);
-    });
   });
 
   describe('when item is of unsupported work item type', () => {
@@ -809,47 +781,18 @@ describe('IssuableItem', () => {
 
     const testCases = [
       {
-        type: 'Work item incident',
+        type: 'incident',
         item: {
           ...mockIssuable,
           workItemType: { name: 'Incident' },
         },
       },
       {
-        type: 'Work item Service Desk issue',
+        type: 'Service Desk issue',
         item: {
           ...mockIssuable,
           workItemType: { name: 'Issue' },
           author: { username: 'support-bot' },
-        },
-      },
-      {
-        type: 'Work item test case',
-        item: {
-          ...mockIssuable,
-          workItemType: { name: 'Test Case' },
-        },
-      },
-      {
-        type: 'Legacy incident',
-        item: {
-          ...mockIssuable,
-          type: 'INCIDENT',
-        },
-      },
-      {
-        type: 'Legacy Service Desk issue',
-        item: {
-          ...mockIssuable,
-          type: 'ISSUE',
-          author: { username: 'support-bot' },
-        },
-      },
-      {
-        type: 'Legacy test case',
-        item: {
-          ...mockIssuable,
-          type: 'TEST_CASE',
         },
       },
     ];
@@ -870,5 +813,18 @@ describe('IssuableItem', () => {
         });
       });
     });
+  });
+
+  it('redirects to incident webUrl on row click when issuable item is not a work item', async () => {
+    wrapper = createComponent({
+      preventRedirect: true,
+      showCheckbox: false,
+      issuable: { ...mockIssuable, type: 'INCIDENT', namespace: { fullPath: 'gitlab-org/gitlab' } },
+    });
+
+    await findIssuableItemWrapper().trigger('click');
+
+    expect(wrapper.emitted('select-issuable')).not.toBeDefined();
+    expect(visitUrl).toHaveBeenCalledWith(mockIssuable.webUrl);
   });
 });

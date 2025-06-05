@@ -9,9 +9,6 @@ fragment WikiPageNote on Note {
   bodyHtml
   createdAt
   lastEditedAt
-  lastEditedBy {
-    ...Author
-  }
   url
   awardEmoji {
     nodes {
@@ -25,8 +22,10 @@ fragment WikiPageNote on Note {
   userPermissions {
     adminNote
     awardEmoji
+    readNote
     createNote
     resolveNote
+    repositionNote
   }
   discussion {
     id

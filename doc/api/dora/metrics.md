@@ -2,8 +2,7 @@
 stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Retrieve project and group DORA metrics with the REST API.
-title: DevOps Research and Assessment (DORA) metrics API
+title: DevOps Research and Assessment (DORA) key metrics API
 ---
 
 {{< details >}}
@@ -13,13 +12,9 @@ title: DevOps Research and Assessment (DORA) metrics API
 
 {{< /details >}}
 
-Use this API to retrieve details of [DORA metrics](../../user/analytics/dora_metrics.md) for your groups and projects.
+You can also retrieve [DORA metrics](../../user/analytics/dora_metrics.md) with the [GraphQL API](../graphql/reference/_index.md).
 
-Additional endpoints are available with the [GraphQL API](../graphql/reference/_index.md).
-
-Prerequisites:
-
-- You must have at least the Reporter role.
+All methods require at least the Reporter role.
 
 ## Get project-level DORA metrics
 
@@ -99,7 +94,7 @@ Example response:
 
 ## The `value` field
 
-For both the project and group-level endpoints described previously, the `value` field in the
+For both the project and group-level endpoints above, the `value` field in the
 API response has a different meaning depending on the provided `metric` query
 parameter:
 

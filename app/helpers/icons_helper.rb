@@ -137,9 +137,8 @@ module IconsHelper
       end
 
     css_class = options.delete(:class)
-    variant = options.delete(:variant)
 
-    sprite_icon(name, size: DEFAULT_ICON_SIZE, css_class: css_class, variant: variant)
+    sprite_icon(name, size: DEFAULT_ICON_SIZE, css_class: css_class)
   end
 
   def file_type_icon_class(type, mode, name)
@@ -170,7 +169,7 @@ module IconsHelper
         'volume-up'
       when '.mp4', '.m4p', '.m4v',
            '.mpg', '.mp2', '.mpeg', '.mpe', '.mpv',
-           '.m2v', '.m2ts',
+           '.mpg', '.mpeg', '.m2v', '.m2ts',
            '.avi', '.mkv', '.flv', '.ogv', '.mov',
            '.3gp', '.3g2'
         'live-preview'

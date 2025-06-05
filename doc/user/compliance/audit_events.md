@@ -109,7 +109,7 @@ If you don't see the event you want in any of the epics, you can either:
 
 - Use the **Audit event proposal** issue template to
   [create an issue](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Audit%20Event%20Proposal) to request it.
-- Contribute to GitLab and add the event.
+- [Add it yourself](../../development/audit_event_guide/_index.md).
 
 ## Administer topics
 

@@ -14,12 +14,6 @@ module Gitlab
       end
     end
 
-    def exceeded_limits?
-      limits.filter.any? do |limit|
-        throttled?(limit, peek: true)
-      end
-    end
-
     private
 
     def limits
@@ -28,7 +22,7 @@ module Gitlab
       Gitlab::SidekiqLimits.limits_for(@params[:worker_name])
     end
 
-    def throttled?(limit, peek: false)
+    def throttled?(limit)
       # Return false as some scopes are missing avoid inflating another limit's count
       scope = limit.scopes.filter_map { |sk| @params[sk.to_sym] }
       return false if scope.size != limit.scopes.size
@@ -38,8 +32,7 @@ module Gitlab
         resource_key: limit.resource_key,
         scope: scope,
         threshold: limit.threshold,
-        interval: limit.interval,
-        peek: peek
+        interval: limit.interval
       )
     end
   end

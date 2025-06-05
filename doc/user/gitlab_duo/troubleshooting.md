@@ -10,12 +10,6 @@ When working with GitLab Duo, you might encounter issues.
 Start by [running a health check](setup.md#run-a-health-check-for-gitlab-duo)
 to determine if your instance meets the requirements to use GitLab Duo.
 
-For more information on troubleshooting GitLab Duo, see:
-
-- [Troubleshooting Code Suggestions](../project/repository/code_suggestions/troubleshooting.md).
-- [GitLab Duo Chat troubleshooting](../gitlab_duo_chat/troubleshooting.md).
-- [Troubleshooting GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/troubleshooting.md).
-
 If the health check does not resolve your problem, review these troubleshooting steps.
 
 ## GitLab Duo features do not work on self-managed
@@ -67,7 +61,7 @@ you can also do the following:
              --skip [CHECK]         Skip specific check (options: access_data, token, license, host, features, end_to_end)
       ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -92,7 +86,7 @@ you can also do the following:
    application and the public internet,
    [disable DNS rebinding protection](../../security/webhooks.md#enforce-dns-rebinding-attack-protection).
 
-1. [Manually synchronize subscription data](../../subscriptions/manage_subscription.md#manually-synchronize-subscription-data).
+1. [Manually synchronize subscription data](../../subscriptions/self_managed/_index.md#manually-synchronize-subscription-data).
    - Verify that the GitLab instance [synchronizes your subscription data with GitLab](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).
 
 ## GitLab Duo features not available for users
@@ -100,13 +94,8 @@ you can also do the following:
 In addition to [turning on GitLab Duo features](turn_on_off.md),
 you can also do the following:
 
-- If you have GitLab Duo Core, verify that you have:
-  - A Premium or Ultimate subscription.
-  - [Turned on IDE features](turn_on_off.md#change-gitlab-duo-core-availability).
-- If you have GitLab Duo Pro or Enterprise:
-  - Verify that [a subscription add-on has been purchased](../../subscriptions/subscription-add-ons.md#purchase-gitlab-duo).
-  - Ensure that [seats are assigned to users](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
-- For your IDE:
-  - Verify that the [extension](../project/repository/code_suggestions/set_up.md#configure-editor-extension)
-    or plugin is up-to-date.
-  - Run health checks, and test the authentication.
+1. Verify that [subscription seats have been purchased](../../subscriptions/subscription-add-ons.md#purchase-gitlab-duo).
+1. Ensure that [seats are assigned to users](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
+1. For IDE users with the [GitLab Duo extension](../project/repository/code_suggestions/supported_extensions.md#supported-editor-extensions):
+   - Verify that the extension is up-to-date.
+   - Run extension setting health checks, and test the authentication.

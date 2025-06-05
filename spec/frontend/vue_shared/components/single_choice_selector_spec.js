@@ -5,13 +5,18 @@ import SingleChoiceSelector from '~/vue_shared/components/single_choice_selector
 describe('SingleChoice', () => {
   let wrapper;
 
-  const createComponent = (props = {}) => {
+  const defaultPropsData = {
+    checked: 'option',
+  };
+
+  function createComponent({ propsData = {} } = {}) {
     wrapper = shallowMount(SingleChoiceSelector, {
       propsData: {
-        ...props,
+        ...defaultPropsData,
+        ...propsData,
       },
     });
-  };
+  }
 
   const findRadioGroup = () => wrapper.findComponent(GlFormRadioGroup);
 
@@ -19,11 +24,5 @@ describe('SingleChoice', () => {
     createComponent();
 
     expect(findRadioGroup().exists()).toBe(true);
-  });
-
-  it('passes the checked prop to GlFormRadioGroup', () => {
-    const checkedValue = 'test-option';
-    createComponent({ checked: checkedValue });
-    expect(findRadioGroup().attributes('checked')).toBe(checkedValue);
   });
 });

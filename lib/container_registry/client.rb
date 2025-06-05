@@ -30,11 +30,15 @@ module ContainerRegistry
     }.freeze
 
     def self.supports_tag_delete?
-      with_dummy_client(return_value_if_disabled: false, &:supports_tag_delete?)
+      with_dummy_client(return_value_if_disabled: false) do |client|
+        client.supports_tag_delete?
+      end
     end
 
     def self.registry_info
-      with_dummy_client(&:registry_info)
+      with_dummy_client do |client|
+        client.registry_info
+      end
     end
 
     def registry_info

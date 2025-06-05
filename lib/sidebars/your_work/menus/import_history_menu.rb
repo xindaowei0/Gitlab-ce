@@ -17,15 +17,12 @@ module Sidebars
 
         override :sprite_icon
         def sprite_icon
-          'import'
+          'cloud-gear'
         end
 
         override :render?
         def render?
-          !!context.current_user && (
-            Gitlab::CurrentSettings.bulk_import_enabled? ||
-            Feature.enabled?(:override_bulk_import_disabled, context.current_user, type: :ops)
-          )
+          !!context.current_user
         end
 
         override :active_routes

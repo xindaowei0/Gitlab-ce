@@ -46,23 +46,26 @@ export default {
       required: false,
       default: null,
     },
+    sortableFields: {
+      type: Object,
+      required: true,
+    },
   },
   created() {
     this.fields = [
       { key: 'name', label: __('Project') },
-      { key: 'storage', label: __('Total'), sortable: true },
-      { key: 'repository', label: __('Repository'), sortable: true },
-      { key: 'snippets', label: __('Snippets'), sortable: true },
-      { key: 'buildArtifacts', label: __('Job artifacts'), sortable: true },
-      { key: 'lfsObjects', label: __('LFS'), sortable: true },
-      { key: 'packages', label: __('Packages'), sortable: true },
-      { key: 'wiki', label: __('Wiki'), sortable: true },
+      { key: 'storage', label: __('Total'), sortable: this.sortableFields.storage },
+      { key: 'repository', label: __('Repository') },
+      { key: 'snippets', label: __('Snippets') },
+      { key: 'buildArtifacts', label: __('Jobs') },
+      { key: 'lfsObjects', label: __('LFS') },
+      { key: 'packages', label: __('Packages') },
+      { key: 'wiki', label: __('Wiki') },
       {
         key: 'containerRegistry',
         label: __('Containers'),
         thClass: '!gl-border-l',
         tdClass: '!gl-border-l',
-        sortable: true,
       },
     ].map((f) => ({
       ...f,
@@ -129,7 +132,7 @@ export default {
         /><storage-type-warning v-if="field.key == 'containerRegistry'">
           {{
             s__(
-              'UsageQuotas|Container registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total.',
+              'UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total.',
             )
           }}
           <gl-link :href="$options.containerRegistryDocsLink" target="_blank">

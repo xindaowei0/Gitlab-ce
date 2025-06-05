@@ -30,8 +30,8 @@ a deleted container image, you must rebuild and re-upload it.
 
 ## Garbage collection
 
-Deleting a container image on GitLab Self-Managed instances doesn't free up storage space, it only marks the image
-as eligible for deletion. To actually delete unreferenced container images and recover storage space, GitLab Self-Managed instance administrators
+Deleting a container image on self-managed instances doesn't free up storage space, it only marks the image
+as eligible for deletion. To actually delete unreferenced container images and recover storage space, self-managed instance administrators
 must run [garbage collection](../../../administration/packages/container_registry.md#container-registry-garbage-collection).
 
 The container registry on GitLab.com includes an automatic online garbage
@@ -81,7 +81,7 @@ information, see the following endpoints:
 
 GitLab CI/CD doesn't provide a built-in way to remove your container images. This example uses a
 third-party tool called [`regctl`](https://github.com/regclient/regclient) that talks to the GitLab Registry API.
-For assistance with this third-party tool, see [the issue tracker for regclient](https://github.com/regclient/regclient/issues).
+For assistance with this third-party tool, see [the issue queue for regclient](https://github.com/regclient/regclient/issues).
 
 {{< /alert >}}
 

@@ -15,7 +15,6 @@
 
   .top-bar {
     @include job-log-top-bar;
-    @include translucent-glass-background(var(--gl-background-color-section));
 
     &.has-archived-block {
       top: calc(#{$calc-application-header-height} + 28px);
@@ -114,11 +113,11 @@
 
     .build-job {
       &.retried {
-        @apply gl-bg-subtle;
+        background-color: var(--gray-10, $gray-10);
       }
 
       &:hover {
-        @apply gl-bg-strong;
+        background-color: var(--gray-50, $gray-50);
       }
     }
   }
@@ -177,7 +176,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+  @apply gl-text-subtle;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -188,14 +187,14 @@
   &:active,
   &:visited {
     text-decoration: underline;
-    @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+    @apply gl-text-subtle;
   }
 }
 
 .job-log-time {
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+  @apply gl-text-subtle;
   user-select: none;
   flex-shrink: 0;
 
@@ -251,31 +250,6 @@
   .arrow {
     left: $highlight-extra-x-padding;
   }
-}
-
-.rca-bar-component {
-  left: var(--application-bar-left);
-  bottom: $calc-application-footer-height;
-  width: calc(100% - var(--application-bar-left));
-  z-index: $zindex-dropdown-menu;
-  background: var(--gl-background-color-default);
-  border-top: 1px solid var(--gl-border-color-default);
-  @apply gl-transition-padding;
-
-  @media (prefers-reduced-motion: no-preference) {
-    @apply gl-transition-[width,left,right];
-  }
-
-  @media (max-width: map-get($grid-breakpoints, lg)) {
-    padding-left: 1rem;
-  }
-}
-
-.rca-bar-component.rca-bar-component-fullscreen {
-  left: 0;
-  width: 100%;
-  padding-left: .5rem;
-  transition: left 0.3s ease, width 0.3s ease, padding 0.3s ease;
 }
 
 .loader-animation {

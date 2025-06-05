@@ -91,7 +91,7 @@ describe('Delete branch modal', () => {
 
       expect(submitSpy).not.toHaveBeenCalled();
 
-      findDeleteButton().vm.$emit('click');
+      findDeleteButton().trigger('click');
 
       expect(findForm().attributes('action')).toBe(deletePath);
       expect(submitSpy).toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe('Delete branch modal', () => {
     it('calls hide on the modal when cancel button is clicked', () => {
       expect(hideMock).not.toHaveBeenCalled();
 
-      findCancelButton().vm.$emit('click');
+      findCancelButton().trigger('click');
 
       expect(hideMock).toHaveBeenCalled();
     });
@@ -163,7 +163,7 @@ describe('Delete branch modal', () => {
 
       expect(submitSpy).not.toHaveBeenCalled();
 
-      findDeleteButton().vm.$emit('click');
+      findDeleteButton().trigger('click');
 
       expect(submitSpy).toHaveBeenCalled();
     });

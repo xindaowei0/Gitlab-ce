@@ -12,17 +12,6 @@ title: Web exporter (dedicated metrics server)
 
 {{< /details >}}
 
-Improve reliability and performance of your GitLab monitoring by collecting metrics
-separately from your main application server. A dedicated metrics server isolates
-monitoring traffic from user requests, preventing metrics collection from impacting
-application performance.
-
-For medium to large installations, this separation can provide more consistent data
-collection during peak usage times and can reduce the risk of missing critical metrics
-during high load periods.
-
-## How GitLab metrics collection works
-
 When [monitoring GitLab with Prometheus](_index.md), GitLab runs various collectors that
 sample the application for data related to usage, load and performance. GitLab can then make
 this data available to a Prometheus scraper by running one or more Prometheus exporters.
@@ -93,7 +82,7 @@ To serve metrics via HTTPS instead of HTTP, enable TLS in the exporter settings:
 1. Save the file and [reconfigure GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-When TLS is enabled, the same `port` and `address` is used as described previously.
+When TLS is enabled, the same `port` and `address` is used as described above.
 The metrics server cannot serve both HTTP and HTTPS at the same time.
 
 ## Troubleshooting
