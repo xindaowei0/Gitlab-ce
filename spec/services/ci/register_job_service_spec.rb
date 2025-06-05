@@ -5,7 +5,7 @@ require 'spec_helper'
 module Ci
   RSpec.describe RegisterJobService, feature_category: :continuous_integration do
     let_it_be(:group) { create(:group) }
-    let_it_be_with_reload(:project) { create(:project, :repository, group: group, shared_runners_enabled: false, group_runners_enabled: false) }
+    let_it_be_with_reload(:project) { create(:project, group: group, shared_runners_enabled: false, group_runners_enabled: false) }
     let_it_be_with_reload(:pipeline) { create(:ci_pipeline, project: project) }
 
     let_it_be(:shared_runner) { create(:ci_runner, :instance) }
@@ -78,47 +78,6 @@ module Ci
                 it 'picks build and assigns runner manager' do
                   expect(build).to eq(pending_job)
                   expect(pending_job.runner_manager).to eq(project_runner_manager)
-                end
-
-                context 'when logger is enabled' do
-                  before do
-                    stub_const('Ci::RegisterJobService::Logger::MAX_DURATION', 0)
-                  end
-
-                  it 'logs the instrumentation' do
-                    expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-                      hash_including(
-                        class: 'Ci::RegisterJobService::Logger',
-                        message: 'RegisterJobService exceeded maximum duration',
-                        runner_id: project_runner.id,
-                        runner_type: project_runner.runner_type,
-                        total_duration_s: anything,
-                        process_queue_duration_s: anything,
-                        retrieve_queue_duration_s: anything,
-                        process_build_duration_s: { count: 1, max: anything, sum: anything },
-                        process_build_runner_matched_duration_s: { count: 1, max: anything, sum: anything },
-                        process_build_present_build_duration_s: { count: 1, max: anything, sum: anything },
-                        present_build_logs_duration_s: { count: 1, max: anything, sum: anything },
-                        present_build_response_json_duration_s: { count: 1, max: anything, sum: anything },
-                        process_build_assign_runner_duration_s: { count: 1, max: anything, sum: anything },
-                        assign_runner_run_duration_s: { count: 1, max: anything, sum: anything }
-                      )
-                    )
-
-                    build
-                  end
-
-                  context 'when the FF ci_register_job_instrumentation_logger is disabled' do
-                    before do
-                      stub_feature_flags(ci_register_job_instrumentation_logger: false)
-                    end
-
-                    it 'does not log the instrumentation' do
-                      expect(Gitlab::AppJsonLogger).not_to receive(:info)
-
-                      build
-                    end
-                  end
                 end
               end
             end
@@ -228,10 +187,10 @@ module Ci
           end
 
           context 'for multiple builds' do
-            let_it_be(:project2) { create(:project, :repository, shared_runners_enabled: true) }
-            let!(:pipeline2) { create(:ci_pipeline, project: project2) }
-            let_it_be(:project3) { create(:project, :repository, shared_runners_enabled: true) }
-            let!(:pipeline3) { create(:ci_pipeline, project: project3) }
+            let!(:project2) { create :project, shared_runners_enabled: true }
+            let!(:pipeline2) { create :ci_pipeline, project: project2 }
+            let!(:project3) { create :project, shared_runners_enabled: true }
+            let!(:pipeline3) { create :ci_pipeline, project: project3 }
             let!(:build1_project1) { pending_job }
             let!(:build2_project1) { create(:ci_build, :pending, :queued, pipeline: pipeline) }
             let!(:build3_project1) { create(:ci_build, :pending, :queued, pipeline: pipeline) }
@@ -392,9 +351,9 @@ module Ci
           end
 
           context 'for multiple builds' do
-            let!(:project2) { create(:project, :repository, group_runners_enabled: true, group: group) }
+            let!(:project2) { create(:project, group_runners_enabled: true, group: group) }
             let!(:pipeline2) { create(:ci_pipeline, project: project2) }
-            let!(:project3) { create(:project, :repository, group_runners_enabled: true, group: group) }
+            let!(:project3) { create(:project, group_runners_enabled: true, group: group) }
             let!(:pipeline3) { create(:ci_pipeline, project: project3) }
 
             let!(:build1_project1) { pending_job }
@@ -406,7 +365,7 @@ module Ci
 
             # these shouldn't influence the scheduling
             let!(:unrelated_group) { create(:group) }
-            let!(:unrelated_project) { create(:project, :repository, group_runners_enabled: true, group: unrelated_group) }
+            let!(:unrelated_project) { create(:project, group_runners_enabled: true, group: unrelated_group) }
             let!(:unrelated_pipeline) { create(:ci_pipeline, project: unrelated_project) }
             let!(:build1_unrelated_project) { create(:ci_build, :pending, :queued, pipeline: unrelated_pipeline) }
             let!(:unrelated_group_runner) { create(:ci_runner, :group, groups: [unrelated_group]) }
@@ -572,6 +531,21 @@ module Ci
             it 'does not pick the job' do
               expect(build_on(project_runner)).to be_nil
             end
+          end
+        end
+
+        describe 'persisting runtime features' do
+          let!(:pending_job) { create(:ci_build, :pending, :queued, pipeline: pipeline) }
+          let(:params) do
+            { info: { features: { cancel_gracefully: true } } }
+          end
+
+          subject { build_on(project_runner, params: params) }
+
+          it 'persists the feature to build metadata' do
+            subject
+
+            expect(pending_job.reload.cancel_gracefully?).to be true
           end
         end
 
@@ -913,29 +887,6 @@ module Ci
 
             expect(execute).not_to be_valid
             expect(pending_job.reload.queuing_entry).not_to be_present
-          end
-
-          context 'when logger is enabled' do
-            before do
-              stub_const('Ci::RegisterJobService::Logger::MAX_DURATION', 0)
-            end
-
-            it 'logs the instrumentation' do
-              expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-                hash_including(
-                  class: 'Ci::RegisterJobService::Logger',
-                  message: 'RegisterJobService exceeded maximum duration',
-                  runner_id: runner.id,
-                  runner_type: runner.runner_type,
-                  total_duration_s: anything,
-                  process_queue_duration_s: anything,
-                  retrieve_queue_duration_s: anything,
-                  process_build_duration_s: { count: 1, max: anything, sum: anything }
-                )
-              )
-
-              execute
-            end
           end
         end
       end

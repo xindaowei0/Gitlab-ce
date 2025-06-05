@@ -42,7 +42,7 @@ export default {
     anchor: 'get-a-list-of-object-ids',
   }),
   removeBlobsWarningHelpLink: helpPagePath('/user/project/repository/repository_size', {
-    anchor: 'remove-blobs',
+    anchor: 'remove-files',
   }),
   components: { GlButton, GlDrawer, GlLink, GlFormTextarea, WarningModal },
   mixins: [trackingMixin],
@@ -163,7 +163,7 @@ export default {
           autofocus
         />
 
-        <p class="gl-text-subtle">{{ $options.i18n.helpText }}</p>
+        <p class="gl-text-gray-400">{{ $options.i18n.helpText }}</p>
 
         <gl-button
           data-testid="remove-blobs"

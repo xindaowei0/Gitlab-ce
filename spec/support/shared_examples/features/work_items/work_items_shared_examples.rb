@@ -170,7 +170,6 @@ RSpec.shared_examples 'work items assignees' do
     click_button 'assign yourself'
 
     expect(page).to have_link(user.name)
-    wait_for_requests
     using_session :other_session do
       expect(page).to have_link(user.name)
     end
@@ -217,7 +216,6 @@ RSpec.shared_examples 'work items labels' do |namespace_type|
     end
 
     expect(page).to have_css '.gl-label', text: label2.title
-    wait_for_requests
     using_session :other_session do
       expect(page).to have_css '.gl-label', text: label2.title
     end
@@ -243,29 +241,6 @@ RSpec.shared_examples 'work items description' do
 
     page.within('.atwho-container') do
       expect(page).to have_text(user.name)
-    end
-  end
-
-  it 'has expected toolbar buttons' do
-    click_button 'Edit', match: :first
-
-    within_testid('work-item-description-wrapper') do
-      expect(page).to have_button 'Preview'
-      expect(page).to have_button 'Add bold text'
-      expect(page).to have_button 'Add italic text'
-      expect(page).to have_button 'Add strikethrough text'
-      expect(page).to have_button 'Insert a quote'
-      expect(page).to have_button 'Insert code'
-      expect(page).to have_button 'Add a link'
-      expect(page).to have_button 'Add a bullet list'
-      expect(page).to have_button 'Add a numbered list'
-      expect(page).to have_button 'Add a checklist'
-      expect(page).to have_button 'Add a collapsible section'
-      expect(page).to have_button 'Insert table'
-      expect(page).to have_button 'Attach a file or image'
-      expect(page).to have_button 'Add a quick action'
-      expect(page).not_to have_button 'Insert comment template'
-      expect(page).to have_button 'Go full screen'
     end
   end
 
@@ -365,60 +340,15 @@ RSpec.shared_examples 'work items milestone' do
   end
 end
 
-RSpec.shared_examples 'authored work item guest user permissions' do
-  it 'shows expected actions based on guest permissions on authored work item', :aggregate_failures do
-    within_testid 'work-item-actions-dropdown' do
-      click_button _('More actions')
+RSpec.shared_examples 'work items comment actions for guest users' do
+  context 'for guest user' do
+    it 'hides other actions other than copy link', :aggregate_failures do
+      page.within(".main-notes-list") do
+        click_button _('More actions'), match: :first
 
-      expect(page).to have_button 'Close key result'
-      expect(page).to have_button 'New related item'
-      expect(page).not_to have_button 'Promote to objective'
-      expect(page).not_to have_button 'Change type'
-      expect(page).not_to have_button 'Lock discussion'
-      expect(page).not_to have_button 'Turn on confidentiality'
-      expect(page).to have_button 'Copy reference'
-      expect(page).not_to have_button 'Report abuse'
-      expect(page).to have_button 'Delete key result'
-    end
-
-    within_testid 'work-item-overview-right-sidebar' do
-      expect(page).not_to have_button 'Edit'
-    end
-
-    page.within('.main-notes-list') do
-      click_button _('More actions'), match: :first
-
-      expect(page).to have_button _('Copy link')
-      expect(page).not_to have_button _('Assign to commenting user')
-    end
-  end
-end
-
-RSpec.shared_examples 'non-authored work item guest user permissions' do
-  it 'shows expected actions based on guest permissions on non-authored work item', :aggregate_failures do
-    within_testid 'work-item-actions-dropdown' do
-      click_button _('More actions')
-
-      expect(page).not_to have_button 'Close key result'
-      expect(page).not_to have_button 'New related item'
-      expect(page).not_to have_button 'Promote to objective'
-      expect(page).not_to have_button 'Change type'
-      expect(page).not_to have_button 'Lock discussion'
-      expect(page).not_to have_button 'Turn on confidentiality'
-      expect(page).to have_button 'Copy reference'
-      expect(page).to have_button 'Report abuse'
-      expect(page).not_to have_button 'Delete key result'
-    end
-
-    within_testid 'work-item-overview-right-sidebar' do
-      expect(page).not_to have_button 'Edit'
-    end
-
-    page.within('.main-notes-list') do
-      click_button _('More actions'), match: :first
-
-      expect(page).to have_button _('Copy link')
-      expect(page).not_to have_button _('Assign to commenting user')
+        expect(page).to have_button _('Copy link')
+        expect(page).not_to have_button _('Assign to commenting user')
+      end
     end
   end
 end
@@ -439,17 +369,18 @@ RSpec.shared_examples 'work items notifications' do
   end
 end
 
-RSpec.shared_examples 'work items lock discussion' do
+RSpec.shared_examples 'work items lock discussion' do |type|
   it 'locks and unlocks discussion', :aggregate_failures do
     click_button _('More actions'), match: :first
     click_button 'Lock discussion'
+    click_button _('More actions'), match: :first # click again to close the dropdown
 
-    expect(page).to have_text "Discussion is locked. Only members can comment."
+    expect(page).to have_text "The discussion in this #{type} is locked. Only project members can comment."
 
     click_button _('More actions'), match: :first
     click_button 'Unlock discussion'
 
-    expect(page).not_to have_text "Discussion is locked. Only members can comment."
+    expect(page).not_to have_text "The discussion in this #{type} is locked. Only project members can comment."
   end
 end
 
@@ -458,21 +389,12 @@ RSpec.shared_examples 'work items confidentiality' do
     click_button _('More actions'), match: :first
     click_button 'Turn on confidentiality'
 
-    expect(page).to have_no_css('[data-testid="confidentiality-toggle-action"]', wait: 5)
     expect(page).to have_css('.gl-badge', text: 'Confidential')
 
     click_button _('More actions'), match: :first
     click_button 'Turn off confidentiality'
 
-    expect(page).not_to have_css('.gl-badge', text: 'Confidential', wait: 5)
-  end
-end
-
-RSpec.shared_examples 'work items submit as spam' do
-  it 'shows link to submit as spam' do
-    click_button _('More actions'), match: :first
-
-    expect(page).to have_link 'Submit as spam'
+    expect(page).not_to have_css('.gl-badge', text: 'Confidential')
   end
 end
 
@@ -743,26 +665,75 @@ RSpec.shared_examples 'work items crm contacts' do
 end
 
 RSpec.shared_examples 'work items progress' do
-  it 'successfully sets the progress, and prevents setting invalid values', :aggregate_failures do
-    within_testid('work-item-progress') do
+  let(:progress_wrapper) { '[data-testid="work-item-progress-wrapper"]' }
+  let(:form_selector) { '[data-testid="work-item-progress"]' }
+  let(:input_selector) { '[data-testid="work-item-progress-input"]' }
+
+  it 'successfully sets the progress' do
+    within(progress_wrapper) do
       click_button 'Edit'
-      fill_in('Progress', with: '30')
-      send_keys(:enter)
-
-      expect(page).to have_content '30%'
-
-      click_button 'Edit'
-      fill_in('Progress', with: '101')
-      click_button 'Apply'
-
-      expect(page).to have_content '30%'
-
-      click_button 'Edit'
-      fill_in('Progress', with: 'e')
-      click_button 'Apply'
-
-      expect(page).to have_content '30%'
     end
+
+    find(input_selector).fill_in(with: '30')
+    send_keys(:tab) # Simulate blur
+
+    wait_for_requests
+
+    expect(find(progress_wrapper)).to have_content "30%"
+    expect(work_item.reload.progress.progress).to eq 30
+  end
+
+  it 'prevents typing values outside min and max range', :aggregate_failures do
+    page_body = page.find('body')
+
+    within(progress_wrapper) do
+      click_button 'Edit'
+    end
+
+    page.within(form_selector) do
+      progress_input = find(input_selector)
+      progress_input.native.send_keys('101')
+    end
+
+    page_body.click
+    expect(find(progress_wrapper)).to have_content "0%"
+  end
+
+  it 'prevent typing special characters `+`, `-`, and `e`', :aggregate_failures do
+    page_body = page.find('body')
+
+    within(progress_wrapper) do
+      click_button 'Edit'
+    end
+
+    page.within(form_selector) do
+      find(input_selector).native.send_keys('+')
+    end
+
+    page_body.click
+    expect(find(progress_wrapper)).to have_content "0%"
+
+    within(progress_wrapper) do
+      click_button 'Edit'
+    end
+
+    page.within(form_selector) do
+      find(input_selector).native.send_keys('-')
+    end
+
+    page_body.click
+    expect(find(progress_wrapper)).to have_content "0%"
+
+    within(progress_wrapper) do
+      click_button 'Edit'
+    end
+
+    page.within(form_selector) do
+      find(input_selector).native.send_keys('e')
+    end
+
+    page_body.click
+    expect(find(progress_wrapper)).to have_content "0%"
   end
 end
 
@@ -897,13 +868,6 @@ RSpec.shared_examples 'work items hierarchy' do |testid, type|
 end
 
 RSpec.shared_examples 'work items linked items' do |is_group = false|
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   it 'are not displayed when issue does not have work item links', :aggregate_failures do
     within_testid('work-item-relationships') do
       expect(page).to have_selector('[data-testid="link-item-add-button"]')
@@ -1012,22 +976,5 @@ RSpec.shared_examples 'work items linked items' do |is_group = false|
 
       expect(page).to have_link linked_item.title
     end
-  end
-end
-
-RSpec.shared_examples 'work items change type' do |selected_type, expected_selector|
-  it 'change work item type to selected type', :aggregate_failures do
-    click_button _('More actions'), match: :first
-    click_button s_('WorkItem|Change type')
-
-    expect(find('#work-item-change-type')).to have_content(s_('WorkItem|Change type'))
-
-    find_by_testid('work-item-change-type-select').select(selected_type)
-
-    click_button s_('WorkItem|Change type')
-
-    wait_for_requests
-
-    expect(page).to have_selector(expected_selector)
   end
 end

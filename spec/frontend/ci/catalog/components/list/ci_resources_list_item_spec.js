@@ -1,3 +1,5 @@
+import Vue from 'vue';
+import VueRouter from 'vue-router';
 import { update, cloneDeep } from 'lodash';
 import { GlAvatar, GlBadge, GlSprintf, GlTruncate } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -7,22 +9,17 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import CiVerificationBadge from '~/ci/catalog/components/shared/ci_verification_badge.vue';
 import ProjectVisibilityIcon from '~/ci/catalog/components/shared/project_visibility_icon.vue';
 import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
-import TopicBadges from '~/vue_shared/components/topic_badges.vue';
-import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import { catalogSinglePageResponse, longResourceDescription } from '../../mock';
+import { catalogSinglePageResponse } from '../../mock';
+
+Vue.use(VueRouter);
 
 const defaultEvent = { preventDefault: jest.fn, ctrlKey: false, metaKey: false };
-const baseRoute = '/';
-const resourcesPageComponentStub = {
-  name: 'page-component',
-  template: '<div>Hello</div>',
-};
 
 describe('CiResourcesListItem', () => {
   let wrapper;
   let routerPush;
-  let router;
 
+  const router = createRouter();
   const resource = catalogSinglePageResponse.data.ciCatalogResources.nodes[0];
   const release = {
     author: { id: 'author-id', name: 'author', username: 'author-username', webUrl: '/user/1' },
@@ -40,9 +37,6 @@ describe('CiResourcesListItem', () => {
         ...defaultProps,
         ...props,
       },
-      directives: {
-        GlTooltip: createMockDirective('gl-tooltip'),
-      },
       stubs: {
         GlSprintf,
         GlTruncate,
@@ -54,10 +48,8 @@ describe('CiResourcesListItem', () => {
   const findBadge = () => wrapper.findComponent(GlBadge);
   const findMarkdown = () => wrapper.findComponent(Markdown);
   const findTimeAgoMessage = () => wrapper.findComponent(GlSprintf);
-  const findTopicBadgesComponent = () => wrapper.findComponent(TopicBadges);
   const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
   const findVisibilityIcon = () => wrapper.findComponent(ProjectVisibilityIcon);
-  const findVersionBadge = () => wrapper.findComponent(GlBadge);
 
   const findComponentNames = () => wrapper.findByTestId('ci-resource-component-names');
   const findFavorites = () => wrapper.findByTestId('stats-favorites');
@@ -66,7 +58,6 @@ describe('CiResourcesListItem', () => {
   const findUserLink = () => wrapper.findByTestId('user-link');
 
   beforeEach(() => {
-    router = createRouter(baseRoute, resourcesPageComponentStub);
     routerPush = jest.spyOn(router, 'push').mockImplementation(() => {});
   });
 
@@ -99,19 +90,6 @@ describe('CiResourcesListItem', () => {
       const markdown = findMarkdown();
       expect(markdown.exists()).toBe(true);
       expect(markdown.props().markdown).toBe(defaultProps.resource.description);
-    });
-
-    it('renders a truncated resource description', () => {
-      defaultProps.resource.description = longResourceDescription;
-      createComponent();
-
-      const markdown = findMarkdown();
-      expect(markdown.props().markdown.length).toBe(260);
-    });
-
-    it('hides the resource description on mobile devices', () => {
-      const markdown = findMarkdown();
-      expect(markdown.classes()).toEqual(expect.arrayContaining(['gl-hidden', 'md:gl-block']));
     });
   });
 
@@ -165,26 +143,6 @@ describe('CiResourcesListItem', () => {
         expect(findComponentNames().text()).toMatchInterpolatedText(
           '• Components: test-component, component_two, test-component, component_two, test-component',
         );
-      });
-    });
-  });
-
-  describe('project topics', () => {
-    describe('when there are no topics', () => {
-      it('does not render the topic badges component', () => {
-        createComponent();
-
-        expect(findTopicBadgesComponent().exists()).toBe(false);
-      });
-    });
-
-    describe('when there are topics', () => {
-      it('renders the topic badges component', () => {
-        const topics = ['vue.js', 'Ruby'];
-        createComponent({ props: { resource: { ...resource, topics } } });
-
-        expect(findTopicBadgesComponent().exists()).toBe(true);
-        expect(findTopicBadgesComponent().props('topics')).toBe(topics);
       });
     });
   });
@@ -257,12 +215,6 @@ describe('CiResourcesListItem', () => {
         expect(findBadge().exists()).toBe(true);
         expect(findBadge().text()).toBe('Unreleased');
       });
-
-      it('does not have tooltip attributes on the badge', () => {
-        const badge = findVersionBadge();
-        expect(badge.attributes('title')).toBeUndefined();
-        expect(badge.attributes('href')).toBeUndefined();
-      });
     });
 
     describe('when there is release data', () => {
@@ -296,18 +248,6 @@ describe('CiResourcesListItem', () => {
       it('renders the version badge', () => {
         expect(findBadge().exists()).toBe(true);
         expect(findBadge().text()).toBe(release.name);
-      });
-
-      it('has tooltip with release information on the badge', () => {
-        const badge = findVersionBadge();
-        const tooltip = getBinding(badge.element, 'gl-tooltip');
-        const title = 'Released Jan 26, 2024 7:40pm UTC';
-
-        expect(badge.attributes()).toMatchObject({
-          title,
-          href: resource.versions.nodes[0].path,
-        });
-        expect(tooltip).toBeDefined();
       });
     });
   });

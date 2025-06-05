@@ -16,13 +16,8 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
         id
         detailsPath
         icon
+        group
         text
-      }
-      errorMessages {
-        nodes {
-          id
-          content
-        }
       }
       createdAt
       user {
@@ -51,7 +46,6 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
       name
       totalJobs
       refText
-      type
       triggeredByPath
       stuck
       child
@@ -61,6 +55,8 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
       configSource
       failureReason
       source
+      yamlErrors
+      yamlErrorMessages
       trigger
       ...PipelineHeaderData
     }

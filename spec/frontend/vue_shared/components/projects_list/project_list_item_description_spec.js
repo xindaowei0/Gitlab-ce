@@ -1,9 +1,8 @@
-import { GlIcon, GlSprintf, GlTruncateText } from '@gitlab/ui';
+import { GlTruncateText } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectListItemDescription from '~/vue_shared/components/projects_list/project_list_item_description.vue';
-import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
 
-describe('ProjectListItemDescription', () => {
+describe('ProjectListItemDescriptionCE', () => {
   let wrapper;
 
   const defaultProps = {
@@ -15,12 +14,9 @@ describe('ProjectListItemDescription', () => {
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMountExtended(ProjectListItemDescription, {
       propsData: { ...defaultProps, ...props },
-      stubs: { GlTruncateText, GlSprintf },
+      stubs: { GlTruncateText },
     });
   };
-
-  const findListItemDescription = () => wrapper.findComponent(ListItemDescription);
-  const findGlIcon = () => wrapper.findComponent(GlIcon);
 
   describe('when project has a description but is archived', () => {
     it('does not render description', () => {
@@ -34,7 +30,7 @@ describe('ProjectListItemDescription', () => {
         },
       });
 
-      expect(findListItemDescription().exists()).toBe(false);
+      expect(wrapper.text()).toBe('');
     });
   });
 
@@ -49,7 +45,7 @@ describe('ProjectListItemDescription', () => {
         },
       });
 
-      expect(findListItemDescription().props('descriptionHtml')).toBe(descriptionHtml);
+      expect(wrapper.html()).toContain(descriptionHtml);
     });
   });
 
@@ -57,24 +53,7 @@ describe('ProjectListItemDescription', () => {
     it('does not render description', () => {
       createComponent();
 
-      expect(findListItemDescription().exists()).toBe(false);
-    });
-  });
-
-  describe('when pending deletion', () => {
-    it('renders correct icon and scheduled for deletion information', () => {
-      createComponent({
-        props: {
-          project: {
-            ...defaultProps.project,
-            markedForDeletionOn: '2024-12-24',
-            permanentDeletionDate: '2024-12-31',
-          },
-        },
-      });
-
-      expect(findGlIcon().props('name')).toBe('calendar');
-      expect(wrapper.text().replace(/\s+/g, ' ')).toBe('Scheduled for deletion on Dec 31, 2024');
+      expect(wrapper.text()).toBe('');
     });
   });
 });

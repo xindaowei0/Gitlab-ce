@@ -4,7 +4,6 @@ module Gitlab
   module Database
     MAIN_DATABASE_NAME = 'main'
     CI_DATABASE_NAME = 'ci'
-    SEC_DATABASE_NAME = 'sec'
     DEFAULT_POOL_HEADROOM = 10
 
     # This constant is used when renaming tables concurrently.
@@ -17,7 +16,7 @@ module Gitlab
 
     # Minimum PostgreSQL version requirement per documentation:
     # https://docs.gitlab.com/ee/install/requirements.html#postgresql-requirements
-    MINIMUM_POSTGRES_VERSION = 16
+    MINIMUM_POSTGRES_VERSION = 14
 
     # https://www.postgresql.org/docs/9.2/static/datatype-numeric.html
     MAX_INT_VALUE = 2147483647
@@ -52,8 +51,6 @@ module Gitlab
     MODE_SINGLE_DATABASE = "single-database"
     MODE_SINGLE_DATABASE_CI_CONNECTION = "single-database-ci-connection"
     MODE_MULTIPLE_DATABASES = "multiple-databases"
-
-    MAX_INDEXES_ALLOWED_PER_TABLE = 15
 
     def self.all_database_connection_files
       Dir.glob(Rails.root.join("db/database_connections/*.yaml"))
@@ -280,10 +277,7 @@ module Gitlab
       return unless db_config
 
       db_config_name = db_config.name.delete_suffix(LoadBalancing::LoadBalancer::REPLICA_SUFFIX)
-
-      primary_model = self.database_base_models[db_config_name.to_sym]
-
-      return unless primary_model
+      primary_model = self.database_base_models.fetch(db_config_name.to_sym)
 
       self.schemas_to_base_models.select do |_, child_models|
         child_models.any? do |child_model|
@@ -315,7 +309,7 @@ module Gitlab
     def self.empty_config?(db_config)
       return true unless db_config
 
-      db_config.is_a?(ActiveRecord::ConnectionAdapters::NullPool::NullConfig)
+      ::Gitlab.next_rails? && db_config.is_a?(ActiveRecord::ConnectionAdapters::NullPool::NullConfig)
     end
 
     # At the moment, the connection can only be retrieved by
@@ -391,7 +385,15 @@ module Gitlab
 
           ::Gitlab::Database::Metrics.subtransactions_increment(self.name) if transaction_type == :sub_transaction
 
-          super(**options, &block)
+          if ::Gitlab.next_rails?
+            super(**options, &block)
+          else
+            payload = { connection: connection, transaction_type: transaction_type }
+
+            ActiveSupport::Notifications.instrument('transaction.active_record', payload) do
+              super(**options, &block)
+            end
+          end
         end
 
         private

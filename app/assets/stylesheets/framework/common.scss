@@ -1,5 +1,16 @@
 // stylelint-disable length-zero-no-unit
 :root {
+  --performance-bar-height: 0px;
+  --system-header-height: 0px;
+  --header-height: 0px;
+  --top-bar-height: 0px;
+  --broadcast-message-height: 0px;
+  --system-footer-height: 0px;
+  --mr-review-bar-height: 0px;
+
+  --application-bar-left: 0px;
+  --application-bar-right: 0px;
+
   @each $name, $size in $grid-breakpoints {
     --breakpoint-#{$name}: #{$size};
   }
@@ -73,6 +84,10 @@
   color: $brand-info;
 }
 
+.bg-line-target-blue {
+  background: $line-target-blue;
+}
+
 .text-underline,
 .text-underline:hover {
   text-decoration: underline;
@@ -80,7 +95,7 @@
 
 .hint {
   font-style: italic;
-  @apply gl-text-disabled;
+  color: $gray-200;
 }
 
 .light { @apply gl-text-default; }
@@ -142,6 +157,14 @@ hr {
 
 .item-title { font-weight: $gl-font-weight-bold; }
 
+.author-link {
+  color: $blue-600;
+}
+
+.author-link:hover {
+  text-decoration: none;
+}
+
 table {
   a code {
     position: relative;
@@ -159,7 +182,7 @@ table {
 }
 
 p.time {
-  @apply gl-text-disabled;
+  color: $gray-200;
   font-size: 90%;
   margin: 30px 3px 3px 2px;
 }
@@ -227,7 +250,7 @@ li.note {
 
 .gitlab-promo {
   a {
-    @apply gl-text-disabled;
+    color: $gray-300;
     margin-right: 30px;
   }
 }
@@ -255,11 +278,12 @@ li.note {
 
 // these classes override styles from the dropzone node package
 .dropzone .dz-preview .dz-progress {
-  @apply gl-border #{!important};
+  border-color: $border-color !important;
 
   .dz-upload {
     background: $green-500 !important;
   }
+
 }
 
 .dz-message {
@@ -286,7 +310,7 @@ li.note {
     clip: auto;
     text-decoration: none;
     @apply gl-text-default;
-    @apply gl-bg-subtle;
+    background: $gray-10;
     z-index: 1;
   }
 }
@@ -345,7 +369,7 @@ li.note {
   width: 4px;
 
   &:hover {
-    @apply gl-bg-strong;
+    background-color: $gray-50;
   }
 
   &.is-dragging {
@@ -383,7 +407,7 @@ li.note {
   padding-bottom: $gl-spacing-scale-6;
   margin: 0;
 
-  @apply gl-border-t;
+  border-top: 1px solid $border-color;
 }
 
 .gl-pseudo-placeholder:empty::before {
@@ -415,12 +439,13 @@ li.note {
 }
 
 .ref-container {
-  color: var(--gl-link-mention-text-color-default) !important;
-  background-color: var(--gl-link-mention-background-color-default);
+  @apply gl-text-link #{!important};
+  background-color: var(--blue-50, $blue-50);
 }
 
 .commit-sha-container {
-  @apply gl-bg-strong gl-text-subtle #{!important};
+  @apply gl-text-subtle #{!important};
+  background-color: var(--gray-50, $gray-50);
 }
 
 [readonly] {
@@ -437,8 +462,4 @@ copy-code {
   &:focus-within {
     opacity: 1;
   }
-}
-
-.markdown-code-block insert-code-snippet {
-  display: none;
 }

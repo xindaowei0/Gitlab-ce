@@ -10,8 +10,6 @@ import initSidebarBundle from '~/sidebar/sidebar_bundle';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { initMrMoreDropdown } from '~/mr_more_dropdown';
-import { pinia } from '~/pinia/instance';
-import ReviewDrawer from '~/batch_comments/components/review_drawer.vue';
 import initShow from './init_merge_request_show';
 import getStateQuery from './queries/get_state.query.graphql';
 
@@ -21,89 +19,9 @@ const tabData = Vue.observable({
   tabs: [],
 });
 
-const initMrStickyHeader = () => {
-  const el = document.getElementById('js-merge-sticky-header');
-
-  if (el) {
-    const { data } = el.dataset;
-
-    let parsedData;
-
-    try {
-      parsedData = JSON.parse(data);
-    } catch {
-      parsedData = {};
-    }
-
-    const {
-      iid,
-      projectPath,
-      title,
-      tabs,
-      defaultBranchName,
-      isFluidLayout,
-      sourceProjectPath,
-      blocksMerge,
-      imported,
-    } = parsedData;
-
-    tabData.tabs = tabs;
-
-    // eslint-disable-next-line no-new
-    new Vue({
-      el,
-      name: 'MergeRequestStickyHeaderRoot',
-      store,
-      pinia,
-      apolloProvider,
-      provide: {
-        query: getStateQuery,
-        iid,
-        defaultBranchName,
-        projectPath,
-        title,
-        isFluidLayout: parseBoolean(isFluidLayout),
-        blocksMerge: parseBoolean(blocksMerge),
-        sourceProjectPath,
-      },
-      render(h) {
-        return h(StickyHeader, {
-          props: {
-            tabs: tabData.tabs,
-            isImported: parseBoolean(imported),
-          },
-        });
-      },
-    });
-  }
-};
-
-const initReviewDrawer = () => {
-  if (!window.gon?.features?.improvedReviewExperience) return;
-
-  // Review drawer has to be located outside the MR sticky/non-sticky header
-  // Otherwise it will disappear when header switches between sticky/non-sticky components
-  const el = document.querySelector('#js-review-drawer');
-
-  // eslint-disable-next-line no-new
-  new Vue({
-    el,
-    pinia,
-    store,
-    apolloProvider,
-    provide: {
-      newCommentTemplatePaths: JSON.parse(el.dataset.newCommentTemplatePaths),
-      canSummarize: parseBoolean(el.dataset.canSummarize),
-    },
-    render(h) {
-      return h(ReviewDrawer);
-    },
-  });
-};
-
 export function initMrPage() {
   initMrNotes();
-  initShow(store, pinia);
+  initShow(store);
   initMrMoreDropdown();
   startCodeReviewMessaging({ signalBus: diffsEventHub });
 
@@ -123,10 +41,60 @@ export function initMrPage() {
       }
     }
   });
-
-  requestIdleCallback(() => {
-    initSidebarBundle(store, pinia);
-    initMrStickyHeader();
-    initReviewDrawer();
-  });
 }
+
+requestIdleCallback(() => {
+  initSidebarBundle(store);
+
+  const el = document.getElementById('js-merge-sticky-header');
+
+  if (el) {
+    const { data } = el.dataset;
+
+    let parsedData;
+
+    try {
+      parsedData = JSON.parse(data);
+    } catch {
+      parsedData = {};
+    }
+
+    const {
+      iid,
+      projectPath,
+      title,
+      tabs,
+      isFluidLayout,
+      sourceProjectPath,
+      blocksMerge,
+      imported,
+    } = parsedData;
+
+    tabData.tabs = tabs;
+
+    // eslint-disable-next-line no-new
+    new Vue({
+      el,
+      name: 'MergeRequestStickyHeaderRoot',
+      store,
+      apolloProvider,
+      provide: {
+        query: getStateQuery,
+        iid,
+        projectPath,
+        title,
+        isFluidLayout: parseBoolean(isFluidLayout),
+        blocksMerge: parseBoolean(blocksMerge),
+        sourceProjectPath,
+      },
+      render(h) {
+        return h(StickyHeader, {
+          props: {
+            tabs: tabData.tabs,
+            isImported: parseBoolean(imported),
+          },
+        });
+      },
+    });
+  }
+});

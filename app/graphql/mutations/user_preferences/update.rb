@@ -9,8 +9,7 @@ module Mutations
         :extensions_marketplace_opt_in_status,
         :organization_groups_projects_display,
         :visibility_pipeline_id_type,
-        :use_work_items_view,
-        :merge_request_dashboard_list_type
+        :use_work_items_view
       ].freeze
 
       argument :extensions_marketplace_opt_in_status, Types::ExtensionsMarketplaceOptInStatusEnum,
@@ -19,9 +18,6 @@ module Mutations
       argument :issues_sort, Types::IssueSortEnum,
         required: false,
         description: 'Sort order for issue lists.'
-      argument :merge_request_dashboard_list_type, Types::MergeRequests::DashboardListTypeEnum,
-        required: false,
-        description: 'Merge request dashboard list rendering type.'
       argument :merge_requests_sort, Types::MergeRequestSortEnum,
         required: false,
         description: 'Sort order for issue lists.'
@@ -31,10 +27,6 @@ module Mutations
       argument :visibility_pipeline_id_type, Types::VisibilityPipelineIdTypeEnum,
         required: false,
         description: 'Determines whether the pipeline list shows ID or IID.'
-
-      argument :projects_sort, Types::Projects::ProjectSortEnum,
-        required: false,
-        description: 'Sort order for projects.'
 
       argument :organization_groups_projects_sort, Types::Organizations::GroupsProjectsSortEnum,
         required: false,
@@ -53,12 +45,6 @@ module Mutations
 
       def resolve(**attributes)
         attributes.delete_if { |key, value| NON_NULLABLE_ARGS.include?(key) && value.nil? }
-
-        if attributes.include?(:extensions_marketplace_opt_in_status)
-          attributes[:extensions_marketplace_opt_in_url] =
-            ::WebIde::ExtensionMarketplace.marketplace_home_url(user: current_user)
-        end
-
         user_preferences = current_user.user_preference
         user_preferences.update(attributes)
 

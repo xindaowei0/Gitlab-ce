@@ -201,12 +201,6 @@ export default {
         });
       }
 
-      if (this.isIteration) {
-        Object.assign(props, {
-          originalText: item.reference,
-        });
-      }
-
       Object.assign(props, this.nodeProps);
 
       return props;
@@ -373,7 +367,7 @@ export default {
                 <div v-if="isEmoji" class="gl-flex gl-items-center">
                   <div class="gl-pr-4 gl-text-lg">
                     <gl-emoji
-                      :key="item.emoji.name"
+                      :key="item.emoji.e"
                       :data-name="item.emoji.name"
                       :title="item.emoji.d"
                       :data-unicode-version="item.emoji.u"
@@ -394,7 +388,7 @@ export default {
     <div v-if="loading" class="gl-new-dropdown-panel gl-absolute !gl-block">
       <div class="gl-new-dropdown-inner">
         <div class="gl-px-4 gl-py-3">
-          <gl-loading-icon size="sm" class="gl-inline-block" /> {{ __('Loading…') }}
+          <gl-loading-icon size="sm" class="gl-inline-block" /> {{ __('Loading...') }}
         </div>
       </div>
     </div>

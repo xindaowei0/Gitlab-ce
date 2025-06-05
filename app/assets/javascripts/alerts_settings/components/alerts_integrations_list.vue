@@ -18,6 +18,7 @@ import {
   integrationToDeleteDefault,
   typeSet,
 } from '../constants';
+import getCurrentIntegrationQuery from '../graphql/queries/get_current_integration.query.graphql';
 
 export const i18n = {
   deleteIntegration: s__('AlertSettings|Delete integration'),
@@ -101,9 +102,15 @@ export default {
       label: __('Actions'),
     },
   ],
+  apollo: {
+    currentIntegration: {
+      query: getCurrentIntegrationQuery,
+    },
+  },
   data() {
     return {
       integrationToDelete: integrationToDeleteDefault,
+      currentIntegration: null,
     };
   },
   mounted() {
@@ -166,9 +173,8 @@ export default {
             v-gl-tooltip
             name="warning-solid"
             :size="16"
-            class="gl-mr-3 gl-text-danger hover:gl-cursor-pointer"
+            class="gl-mr-3 gl-text-red-600 hover:gl-cursor-pointer"
             :title="$options.i18n.status.disabled.tooltip"
-            variant="danger"
           />
           {{ $options.i18n.status.disabled.name }}
         </span>

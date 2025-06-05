@@ -92,12 +92,6 @@ class Gitlab::Seeder::TriageOps
     pipeline:update-cache
   LABELS
 
-  attr_reader :organization
-
-  def initialize(organization:)
-    @organization = organization
-  end
-
   def seed!
     puts "Updating settings to allow web hooks to localhost"
     ApplicationSetting.current_without_cache.update!(allow_local_requests_from_web_hooks_and_services: true)
@@ -170,7 +164,7 @@ class Gitlab::Seeder::TriageOps
       password: SecureRandom.hex.slice(0, 16),
       user_type: :project_bot
     ) do |user|
-      user.assign_personal_namespace(@organization)
+      user.assign_personal_namespace(Organizations::Organization.default_organization)
     end
   end
 
@@ -219,8 +213,7 @@ class Gitlab::Seeder::TriageOps
     group = Group.new(
       name: group_path.titleize,
       path: group_path,
-      parent: parent,
-      organization_id: @organization.id
+      parent: parent
     )
     group.description = FFaker::Lorem.sentence
     group.save!
@@ -247,8 +240,7 @@ class Gitlab::Seeder::TriageOps
       path: project_path,
       description: FFaker::Lorem.sentence,
       visibility_level: Gitlab::VisibilityLevel::PRIVATE,
-      skip_disk_validation: true,
-      organization_id: @organization.id
+      skip_disk_validation: true
     }
 
     project = ::Projects::CreateService.new(User.first, params).execute
@@ -261,10 +253,7 @@ end
 
 if ENV['SEED_TRIAGE_OPS']
   Gitlab::Seeder.quiet do
-    organization = User.admins.first.organizations.first
-
-    seeder = Gitlab::Seeder::TriageOps.new(organization: organization)
-    seeder.seed!
+    Gitlab::Seeder::TriageOps.new.seed!
   end
 else
   puts "Skipped. Use the `SEED_TRIAGE_OPS` environment variable to enable seeding data for triage ops project."

@@ -3,7 +3,7 @@
 module Projects
   module MergeRequests
     class DiffsStreamController < Projects::MergeRequests::ApplicationController
-      include RapidDiffs::StreamingResource
+      include StreamDiffs
 
       private
 
@@ -11,14 +11,20 @@ module Projects
         @merge_request
       end
 
-      def render_diff_files_collection(diff_files, view_context)
-        ::RapidDiffs::MergeRequestDiffFileComponent
-          .with_collection(diff_files, merge_request: @merge_request, parallel_view: view == :parallel)
-          .render_in(view_context)
+      def stream_diff_files(options)
+        if !!ActiveModel::Type::Boolean.new.cast(params[:diff_blobs])
+          stream_diff_blobs(options)
+        else
+          super
+        end
       end
 
-      def sorted?
-        true
+      def stream_diff_blobs(options)
+        @merge_request.diffs_for_streaming(options) do |diff_files_batch|
+          diff_files_batch.each do |diff_file|
+            response.stream.write(render_diff_file(diff_file))
+          end
+        end
       end
     end
   end

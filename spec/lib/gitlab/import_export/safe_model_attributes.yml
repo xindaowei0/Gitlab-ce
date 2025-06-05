@@ -695,7 +695,6 @@ Project:
 - merge_commit_template
 - squash_commit_template
 - issue_branch_template
-- merge_request_title_regex
 Author:
 - name
 ProjectFeature:
@@ -933,7 +932,6 @@ DesignManagement::Version:
 - created_at
 - sha
 - author_id
-- namespace_id
 ZoomMeeting:
 - id
 - project_id
@@ -1110,6 +1108,7 @@ Vulnerabilities::Finding:
   - severity
   - report_type
   - project_id
+  - project_fingerprint
   - location_fingerprint
   - name
   - metadata_version
@@ -1129,7 +1128,4 @@ Vulnerabilities::Identifier:
   - name
   - url
 Vulnerabilities::Read:
-  - project_id
-Projects::BranchRules::SquashOption:
-  - squash_option
   - project_id

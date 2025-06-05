@@ -15,10 +15,6 @@ $super-sidebar-z-index: 600;
 $super-sidebar-skip-to-z-index: 601;
 $super-sidebar-overlay-z-index: 599;
 $top-bar-z-index: 210;
-$settings-sticky-header-height: 3rem;
-$settings-sticky-header-z-index: 98;
-$settings-sticky-footer-height: 3rem;
-$settings-sticky-footer-z-index: #{$settings-sticky-header-z-index +1};
 
 /**
   🚨 Do not use this spacing scale — it is deprecated and being removed. 🚨
@@ -72,6 +68,7 @@ $purple-light: #ede8fb !default;
 /*
  * UI elements
  */
+$border-color: $gray-100;
 $well-expand-item: #e8f2f7 !default;
 
 /*
@@ -92,6 +89,7 @@ $gl-font-size-16: 16px;
 /*
  * Lists
  */
+$list-border: rgba(0, 0, 0, 0.05);
 $list-text-height: 42px;
 
 /*
@@ -127,7 +125,7 @@ $browser-scrollbar-size: 10px;
  * Misc
  */
 $header-height: 48px;
-$content-wrapper-padding: 56px;
+$content-wrapper-padding: 100px;
 $header-zindex: 1000;
 $zindex-dropdown-menu: 300;
 $ide-statusbar-height: 25px;
@@ -137,8 +135,6 @@ $container-margin: $gl-padding;
 $container-margin-xl: $gl-padding-24;
 $gl-border-radius-base: 4px;
 $gl-border-radius-base-inner: $gl-border-radius-base - 1px;
-$gl-border-radius-lg: 8px;
-$gl-border-radius-lg-inner: $gl-border-radius-lg - 1px;
 $border-radius-small: 2px;
 $border-radius-large: 8px;
 $default-icon-size: 16px;
@@ -148,7 +144,7 @@ $general-hover-transition-curve: linear;
 $performance-bar-height: 2.5rem;
 $system-header-height: 16px;
 $system-footer-height: $system-header-height;
-$mr-sticky-header-height: 4.5rem;
+$mr-sticky-header-height: 72px;
 $mr-review-bar-height: calc(2rem + 16px);
 $top-bar-height: 48px;
 $home-panel-title-row-height: 48px;
@@ -184,6 +180,8 @@ $gl-btn-active-background: rgba(0, 0, 0, 0.16);
 /*
  * Commit Diff Colors
  */
+$added: #63c363;
+$deleted: #f77;
 $line-added: #ecfdf0;
 $line-added-dark: #c7f0d2 !default;
 $line-removed: #fbe9eb;
@@ -207,8 +205,12 @@ $line-removed-transparent: rgba(235, 145, 155, 0.2);
 $line-removed-dark-transparent: rgba(246, 53, 85, 0.2);
 $line-number-old: #f9d7dc;
 $line-number-new: #ddfbe6;
+$line-target-blue: $blue-50;
 $dark-diff-match-bg: rgba($white, 0.3);
 $dark-diff-match-color: rgba($white, 0.1);
+$diff-image-info-color: #808080;
+$diff-view-modes-color: #808080;
+$diff-view-modes-border: #c1c1c1;
 $diff-jagged-border-gradient-color: $gray-200;
 $diff-jagged-bg-color: var(--gl-background-color-subtle);
 
@@ -235,6 +237,7 @@ $dropdown-max-height-lg: 445px;
 $dropdown-vertical-offset: 4px;
 $dropdown-title-btn-color: #bfbfbf;
 $dropdown-loading-bg: rgba($white, 0.6);
+$dropdown-toggle-active-border-color: darken($border-color, 14%);
 $dropdown-fade-mask-height: 32px;
 $dropdown-member-form-control-width: 163px;
 
@@ -288,10 +291,29 @@ $note-spacing-reply-left: 2rem;
 $issue-boards-card-shadow: rgba(0, 0, 0, 0.1);
 
 /*
+* Blame
+*/
+$blame-gray: #ededed;
+$blame-cyan: #acd5f2;
+$blame-blue: #254e77;
+
+/*
 * Builds
 */
 $builds-log-bg: #111;
 $job-line-number-width: 50px;
+
+/*
+ * Calendar
+ */
+// See https://gitlab.com/gitlab-org/gitlab/-/issues/332150 to align with Pajamas Design System
+$calendar-activity-colors: (
+  var(--gray-50),
+  var(--data-viz-blue-100),
+  var(--data-viz-blue-400),
+  var(--data-viz-blue-600),
+  var(--data-viz-blue-900)
+) !default;
 
 /*
 * Commit Page
@@ -359,6 +381,9 @@ $gl-bronze-plan: #cd7f32;
 /*
 Performance Bar
 */
+$perf-bar-production: $gray-950;
+$perf-bar-staging: $purple-950;
+$perf-bar-development: $red-900;
 $perf-bar-bucket-bg: $black;
 $perf-bar-bucket-box-shadow-from: rgba($white, 0.2);
 $perf-bar-bucket-box-shadow-to: rgba($black, 0.25);

@@ -1,9 +1,8 @@
 import { nextTick } from 'vue';
-import { GlButton, GlIcon, GlAnimatedChevronLgDownUpIcon } from '@gitlab/ui';
+import { GlButton, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import { parseBoolean } from '~/lib/utils/common_utils';
 
 describe('CRUD Component', () => {
   useLocalStorageSpy();
@@ -30,13 +29,12 @@ describe('CRUD Component', () => {
   const findFormToggle = () => wrapper.findByTestId('crud-form-toggle');
   const findActions = () => wrapper.findByTestId('crud-actions');
   const findForm = () => wrapper.findByTestId('crud-form');
-  const findSkeletonLoader = () => wrapper.findByTestId('crud-loading');
+  const findLoadingIcon = () => wrapper.findByTestId('crud-loading');
   const findEmpty = () => wrapper.findByTestId('crud-empty');
   const findBody = () => wrapper.findByTestId('crud-body');
   const findFooter = () => wrapper.findByTestId('crud-footer');
   const findPagination = () => wrapper.findByTestId('crud-pagination');
   const findCollapseToggle = () => wrapper.findByTestId('crud-collapse-toggle');
-  const findChevronIcon = () => wrapper.findComponent(GlAnimatedChevronLgDownUpIcon);
 
   afterEach(() => {
     localStorage.clear();
@@ -46,11 +44,6 @@ describe('CRUD Component', () => {
     createComponent();
 
     expect(findTitle().text()).toBe('CRUD Component title');
-  });
-
-  it('renders the element specified by the containerTag prop', () => {
-    createComponent({ containerTag: 'span' });
-    expect(wrapper.element.tagName).toBe('SPAN');
   });
 
   it('renders `title` slot', () => {
@@ -113,23 +106,21 @@ describe('CRUD Component', () => {
   it("doesn't render content while loading", () => {
     createComponent({ isLoading: true }, { default: '<p>Body slot</p>' });
 
-    expect(findSkeletonLoader().exists()).toBe(true);
-    expect(findCount().exists()).toBe(false);
-    expect(findIcon().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(true);
     expect(findBody().text()).toBe('');
   });
 
   it('renders `empty` slot', () => {
     createComponent({}, { empty: '<span>Empty message</span>' });
 
-    expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(false);
     expect(findEmpty().text()).toBe('Empty message');
   });
 
   it('renders `body` slot', () => {
     createComponent({}, { default: '<p>Body slot</p>' });
 
-    expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(false);
     expect(findBody().text()).toBe('Body slot');
   });
 
@@ -205,10 +196,6 @@ describe('CRUD Component', () => {
       createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
 
       expect(findCollapseToggle().exists()).toBe(true);
-      // Vue compat doesn't know about component props if it extends other component
-      expect(
-        findChevronIcon().props('isOn') ?? parseBoolean(findChevronIcon().attributes('is-on')),
-      ).toBe(true);
     });
 
     it('click on toggle hides content', async () => {
@@ -219,10 +206,6 @@ describe('CRUD Component', () => {
       await findCollapseToggle().vm.$emit('click');
 
       expect(findBody().exists()).toBe(false);
-      // Vue compat doesn't know about component props if it extends other component
-      expect(
-        findChevronIcon().props('isOn') ?? parseBoolean(findChevronIcon().attributes('is-on')),
-      ).toBe(false);
     });
 
     it('`collapsed` hides content by default', () => {
@@ -245,28 +228,6 @@ describe('CRUD Component', () => {
       await findCollapseToggle().vm.$emit('click');
 
       expect(wrapper.emitted('collapsed')).toStrictEqual([[]]);
-    });
-  });
-
-  describe('default slot', () => {
-    it('passes the showForm function to the default slot', () => {
-      const defaultSlot = jest.fn();
-      createComponent({}, { default: defaultSlot });
-
-      expect(defaultSlot).toHaveBeenCalledWith(
-        expect.objectContaining({ showForm: wrapper.vm.showForm }),
-      );
-    });
-  });
-
-  describe('actions slot', () => {
-    it('passes the showForm function to the actions slot', () => {
-      const actionsSlot = jest.fn();
-      createComponent({}, { actions: actionsSlot });
-
-      expect(actionsSlot).toHaveBeenCalledWith(
-        expect.objectContaining({ showForm: wrapper.vm.showForm }),
-      );
     });
   });
 });

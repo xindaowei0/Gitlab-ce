@@ -87,8 +87,6 @@ module Gitlab
           setup_base_models
           setup_models
 
-          return if @relation_hash.empty?
-
           generate_imported_object
         end
 
@@ -169,9 +167,9 @@ module Gitlab
         end
 
         def remove_encrypted_attributes!
-          return unless relation_class.respond_to?(:attr_encrypted_encrypted_attributes) && relation_class.attr_encrypted_encrypted_attributes.any?
+          return unless relation_class.respond_to?(:attr_encrypted_attributes) && relation_class.attr_encrypted_attributes.any?
 
-          relation_class.attr_encrypted_encrypted_attributes.each_key do |key|
+          relation_class.attr_encrypted_attributes.each_key do |key|
             @relation_hash[key.to_s] = nil
           end
         end

@@ -268,10 +268,7 @@ export default {
               this.initialLoading = false;
               this.loading = false;
             });
-        } else if (
-          this.glAbilities.adminProtectedBranch ||
-          this.glAbilities.adminProtectedEnvironments
-        ) {
+        } else if (this.glAbilities.adminProtectedBranch) {
           Promise.all([getUsers(this.query), this.getGroups()])
             .then(([usersResponse, groupsResponse]) => {
               this.consolidateData(null, usersResponse.data, groupsResponse.data);

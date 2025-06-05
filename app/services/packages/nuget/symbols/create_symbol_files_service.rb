@@ -46,7 +46,8 @@ module Packages
           signature, checksum = extract_signature_and_checksum(file)
           return if signature.blank? || checksum.blank?
 
-          package.nuget_symbols.create(
+          ::Packages::Nuget::Symbol.create!(
+            package: package,
             file: { tempfile: file, filename: path.downcase, content_type: CONTENT_TYPE },
             file_path: path,
             signature: signature,

@@ -2,7 +2,7 @@
 
 module Users
   class BuildService < BaseService
-    ALLOWED_USER_TYPES = %i[project_bot security_policy_bot placeholder].freeze
+    ALLOWED_USER_TYPES = %i[project_bot security_policy_bot].freeze
 
     delegate :user_default_internal_regex_enabled?,
       :user_default_internal_regex_instance,
@@ -181,37 +181,35 @@ module Users
         :admin,
         :avatar,
         :bio,
-        :bot_namespace,
         :can_create_group,
         :color_mode_id,
         :color_scheme_id,
-        :discord,
         :email,
         :external,
         :force_random_password,
         :hide_no_password,
         :hide_no_ssh_key,
         :linkedin,
-        :location,
         :name,
-        :note,
-        :organization,
         :password,
         :password_automatically_set,
         :password_expires_at,
-        :private_profile,
         :projects_limit,
-        :public_email,
         :remember_me,
         :skip_confirmation,
         :skype,
         :theme_id,
         :twitter,
-        :user_type,
+        :discord,
         :username,
-        :view_diffs_file_by_file,
         :website_url,
-        :github
+        :private_profile,
+        :organization,
+        :location,
+        :public_email,
+        :user_type,
+        :note,
+        :view_diffs_file_by_file
       ]
     end
 

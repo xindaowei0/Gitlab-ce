@@ -136,9 +136,9 @@ export function stats(file) {
     valid = true;
 
     if (diff > 0) {
-      classes = 'gl-text-success';
+      classes = 'gl-text-green-600';
     } else if (diff < 0) {
-      classes = 'gl-text-danger';
+      classes = 'gl-text-red-500';
     }
   }
 

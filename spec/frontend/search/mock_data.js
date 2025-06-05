@@ -158,12 +158,14 @@ export const MOCK_NAVIGATION = {
         scope: 'issues',
         link: '/search?scope=issues&search=et',
       },
-      epic: {
-        label: 'Epics',
-        scope: 'epics',
-        link: '/search?scope=epics&search=et',
-      },
     },
+  },
+  epics: {
+    label: 'Epics',
+    scope: 'epics',
+    link: '/search?scope=epics&search=et',
+    active: true,
+    count: '0',
   },
   merge_requests: {
     label: 'Merge requests',
@@ -220,7 +222,7 @@ export const MOCK_DATA_FOR_NAVIGATION_ACTION_MUTATION = {
     label: 'Projects',
     scope: 'projects',
     link: '/search?scope=projects&search=et',
-    count_link: '/search/count?scope=projects&search=et',
+    count_link: null,
   },
 };
 
@@ -523,7 +525,7 @@ export const MOCK_NAVIGATION_ITEMS = [
     title: 'Code2',
     icon: 'code',
     id: 'menu-blobs-2',
-    link: '/search?scope=blobs&search=et&regex=true',
+    link: '/search?scope=blobs&search=et',
     is_active: false,
     pill_count: '0',
     scope: 'blobs',
@@ -544,25 +546,19 @@ export const MOCK_NAVIGATION_ITEMS = [
         title: 'Issues',
       },
       {
-        id: 'menu-epic-1',
-        is_active: false,
-        link: '/search?scope=epics&search=et',
-        title: 'Epics',
-      },
-      {
-        id: 'menu-task-2',
+        id: 'menu-task-1',
         is_active: false,
         link: '/search?scope=issues&search=et',
-        title: 'Tasks',
+        title: 'Task',
       },
       {
-        id: 'menu-objective-3',
+        id: 'menu-objective-2',
         is_active: false,
         link: '/search?scope=issues&search=et',
-        title: 'Objectives',
+        title: 'Objective',
       },
       {
-        id: 'menu-key_result-4',
+        id: 'menu-key_result-3',
         is_active: false,
         link: '/search?scope=issues&search=et',
         title: 'Key results',
@@ -570,9 +566,18 @@ export const MOCK_NAVIGATION_ITEMS = [
     ],
   },
   {
+    title: 'Epics',
+    icon: 'epic',
+    id: 'menu-epics-4',
+    link: '/search?scope=epics&search=et',
+    is_active: true,
+    pill_count: '0',
+    scope: 'epics',
+  },
+  {
     title: 'Merge requests',
     icon: 'merge-request',
-    id: 'menu-merge_requests-4',
+    id: 'menu-merge_requests-5',
     link: '/search?scope=merge_requests&search=et',
     is_active: false,
     pill_count: '0',
@@ -581,7 +586,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Wiki',
     icon: 'book',
-    id: 'menu-wiki_blobs-5',
+    id: 'menu-wiki_blobs-6',
     link: '/search?scope=wiki_blobs&search=et',
     is_active: false,
     pill_count: '0',
@@ -590,7 +595,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Commits',
     icon: 'commit',
-    id: 'menu-commits-6',
+    id: 'menu-commits-7',
     link: '/search?scope=commits&search=et',
     is_active: false,
     pill_count: '0',
@@ -599,7 +604,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Comments',
     icon: 'comments',
-    id: 'menu-notes-7',
+    id: 'menu-notes-8',
     link: '/search?scope=notes&search=et',
     is_active: false,
     pill_count: '0',
@@ -608,7 +613,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Milestones',
     icon: 'milestone',
-    id: 'menu-milestones-8',
+    id: 'menu-milestones-9',
     link: '/search?scope=milestones&search=et',
     is_active: false,
     pill_count: '0',
@@ -617,7 +622,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Users',
     icon: 'users',
-    id: 'menu-users-9',
+    id: 'menu-users-10',
     link: '/search?scope=users&search=et',
     is_active: false,
     pill_count: '0',
@@ -982,43 +987,35 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 1,
-                  highlights: [4, 9],
+                  richText:
+                    'var tests = Object.keys(window.__karma__.files).filter(function (file) {',
                   text: 'var tests = Object.keys(window.__karma__.files).filter(function (file) {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 2,
-                  highlights: [4, 9],
+                  richText: '  return (/_spec\\.js$/.\u003cb\u003etest\u003c/b\u003e(file));',
                   text: '  return (/_spec\\.js$/.test(file));',
                   __typename: 'SearchBlobLine',
                 },
-                {
-                  lineNumber: 3,
-                  highlights: [4, 9],
-                  text: '  return (/_spec\\.js$/.test(file));',
-                  __typename: 'SearchBlobLine',
-                },
+                { lineNumber: 3, richText: '});', text: '});', __typename: 'SearchBlobLine' },
               ],
               matchCountInChunk: 1,
               __typename: 'SearchBlobChunk',
             },
             {
               lines: [
-                {
-                  lineNumber: 11,
-                  highlights: [4, 9],
-                  text: '  return (/_spec\\.js$/.test(file));',
-                  __typename: 'SearchBlobLine',
-                },
+                { lineNumber: 11, richText: '', text: '', __typename: 'SearchBlobLine' },
                 {
                   lineNumber: 12,
-                  highlights: [4, 9],
+                  richText:
+                    '    // start \u003cb\u003etest\u003c/b\u003e run, once Require.js is done',
                   text: '    // start test run, once Require.js is done',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 13,
-                  highlights: [4, 9],
+                  richText: '    callback: window.__karma__.start',
                   text: '    callback: window.__karma__.start',
                   __typename: 'SearchBlobLine',
                 },
@@ -1030,7 +1027,6 @@ export const mockGetBlobSearchQuery = {
           fileUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/blob/master/test/test-main.js',
           matchCount: 3,
           matchCountTotal: 3,
-          language: 'Javascript',
           path: 'test/test-main.js',
           projectPath: 'flightjs/Flight',
           __typename: 'SearchBlobFileType',
@@ -1042,19 +1038,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 5,
-                  highlights: [4, 9],
+                  richText: '  var Component = (function () {',
                   text: '  var Component = (function () {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 6,
-                  highlights: [4, 9],
+                  richText:
+                    '    return defineComponent(function fn\u003cb\u003eTest\u003c/b\u003e() {',
                   text: '    return defineComponent(function fnTest() {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 7,
-                  highlights: null,
+                  richText: '    });',
                   text: '    });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1066,22 +1063,18 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 16,
-                  highlights: [4, 9],
+                  richText:
+                    '    it(\'should call the "before" function before the base function and return the base function\', function () {',
                   text: '    it(\'should call the "before" function before the base function and return the base function\', function () {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 17,
-                  highlights: [4, 9],
+                  richText: '      var \u003cb\u003etest\u003c/b\u003e1 = \u0026quot;\u0026quot;;',
                   text: '      var test1 = "";',
                   __typename: 'SearchBlobLine',
                 },
-                {
-                  lineNumber: 18,
-                  highlights: [4, 9],
-                  text: '  return (/_spec\\.js$/.test(file));',
-                  __typename: 'SearchBlobLine',
-                },
+                { lineNumber: 18, richText: '', text: '', __typename: 'SearchBlobLine' },
               ],
               matchCountInChunk: 1,
               __typename: 'SearchBlobChunk',
@@ -1090,19 +1083,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 19,
-                  highlights: [4, 9],
+                  richText: '      function base(arg) {',
                   text: '      function base(arg) {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 20,
-                  highlights: [4, 9],
+                  richText:
+                    '        \u003cb\u003etest\u003c/b\u003e1 += \u0026#39;Base: \u0026#39; + arg;',
                   text: "        test1 += 'Base: ' + arg;",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 21,
-                  highlights: null,
+                  richText: "        return 'base';",
                   text: "        return 'base';",
                   __typename: 'SearchBlobLine',
                 },
@@ -1114,19 +1108,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 24,
-                  highlights: [4, 9],
+                  richText: '      var advised = advice.before(base, function (arg) {',
                   text: '      var advised = advice.before(base, function (arg) {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 25,
-                  highlights: [4, 9],
+                  richText:
+                    '        \u003cb\u003etest\u003c/b\u003e1 += \u0026quot;Before: \u0026quot; + arg + \u0026#39;, \u0026#39;;',
                   text: '        test1 += "Before: " + arg + \', \';',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 26,
-                  highlights: null,
+                  richText: "        return 'before';",
                   text: "        return 'before';",
                   __typename: 'SearchBlobLine',
                 },
@@ -1138,19 +1133,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 29,
-                  highlights: null,
+                  richText: "      expect(advised('Dan')).toBe('base');",
                   text: "      expect(advised('Dan')).toBe('base');",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 30,
-                  highlights: [4, 9],
+                  richText:
+                    '      expect(\u003cb\u003etest\u003c/b\u003e1).toBe(\u0026#39;Before: Dan, Base: Dan\u0026#39;);',
                   text: "      expect(test1).toBe('Before: Dan, Base: Dan');",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 31,
-                  highlights: null,
+                  richText: '    });',
                   text: '    });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1162,22 +1158,18 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 33,
-                  highlights: [4, 9],
+                  richText:
+                    '    it(\'should call the "after" function after the base function, but return the base function\', function () {',
                   text: '    it(\'should call the "after" function after the base function, but return the base function\', function () {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 34,
-                  highlights: [4, 9],
+                  richText: '      var \u003cb\u003etest\u003c/b\u003e1 = \u0026quot;\u0026quot;;',
                   text: '      var test1 = "";',
                   __typename: 'SearchBlobLine',
                 },
-                {
-                  lineNumber: 35,
-                  highlights: [4, 9],
-                  text: '  return (/_spec\\.js$/.test(file));',
-                  __typename: 'SearchBlobLine',
-                },
+                { lineNumber: 35, richText: '', text: '', __typename: 'SearchBlobLine' },
               ],
               matchCountInChunk: 1,
               __typename: 'SearchBlobChunk',
@@ -1186,19 +1178,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 36,
-                  highlights: null,
+                  richText: '      function base(arg) {',
                   text: '      function base(arg) {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 37,
-                  highlights: [4, 9],
+                  richText:
+                    '        \u003cb\u003etest\u003c/b\u003e1 += \u0026#39;Base: \u0026#39; + arg;',
                   text: "        test1 += 'Base: ' + arg;",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 38,
-                  highlights: null,
+                  richText: "        return 'base';",
                   text: "        return 'base';",
                   __typename: 'SearchBlobLine',
                 },
@@ -1210,19 +1203,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 41,
-                  highlights: [4, 9],
+                  richText: '      var advised = advice.after(base, function (arg) {',
                   text: '      var advised = advice.after(base, function (arg) {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 42,
-                  highlights: [4, 9],
+                  richText:
+                    '        \u003cb\u003etest\u003c/b\u003e1 += \u0026quot;, After: \u0026quot; + arg;',
                   text: '        test1 += ", After: " + arg;',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 43,
-                  highlights: null,
+                  richText: "        return 'after';",
                   text: "        return 'after';",
                   __typename: 'SearchBlobLine',
                 },
@@ -1234,19 +1228,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 46,
-                  highlights: [4, 9],
+                  richText: "      expect(advised('Dan')).toBe('base');",
                   text: "      expect(advised('Dan')).toBe('base');",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 47,
-                  highlights: [4, 9],
+                  richText:
+                    '      expect(\u003cb\u003etest\u003c/b\u003e1).toBe(\u0026#39;Base: Dan, After: Dan\u0026#39;);',
                   text: "      expect(test1).toBe('Base: Dan, After: Dan');",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 48,
-                  highlights: null,
+                  richText: '    });',
                   text: '    });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1258,22 +1253,18 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 50,
-                  highlights: [4, 9],
+                  richText:
+                    '    it(\'should wrap the the first "around" argument with the second argument\', function () {',
                   text: '    it(\'should wrap the the first "around" argument with the second argument\', function () {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 51,
-                  highlights: null,
+                  richText: '      var \u003cb\u003etest\u003c/b\u003e1 = \u0026quot;\u0026quot;;',
                   text: '      var test1 = "";',
                   __typename: 'SearchBlobLine',
                 },
-                {
-                  lineNumber: 52,
-                  highlights: [4, 9],
-                  text: '  return (/_spec\\.js$/.test(file));',
-                  __typename: 'SearchBlobLine',
-                },
+                { lineNumber: 52, richText: '', text: '', __typename: 'SearchBlobLine' },
               ],
               matchCountInChunk: 1,
               __typename: 'SearchBlobChunk',
@@ -1282,19 +1273,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 53,
-                  highlights: [4, 9],
+                  richText: '      function base(arg) {',
                   text: '      function base(arg) {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 54,
-                  highlights: [4, 9],
+                  richText:
+                    '        \u003cb\u003etest\u003c/b\u003e1 += \u0026#39;Base: \u0026#39; + arg;',
                   text: "        test1 += 'Base: ' + arg;",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 55,
-                  highlights: null,
+                  richText: "        return 'base';",
                   text: "        return 'base';",
                   __typename: 'SearchBlobLine',
                 },
@@ -1306,31 +1298,31 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 58,
-                  highlights: [4, 9],
+                  richText: '      var advised = advice.around(base, function (orig, arg) {',
                   text: '      var advised = advice.around(base, function (orig, arg) {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 59,
-                  highlights: [4, 9],
+                  richText: '        \u003cb\u003etest\u003c/b\u003e1 += \u0026#39;|\u0026#39;;',
                   text: "        test1 += '|';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 60,
-                  highlights: null,
+                  richText: '        orig(arg);',
                   text: '        orig(arg);',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 61,
-                  highlights: [4, 9],
+                  richText: '        \u003cb\u003etest\u003c/b\u003e1 += \u0026#39;|\u0026#39;;',
                   text: "        test1 += '|';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 62,
-                  highlights: null,
+                  richText: "        return 'around';",
                   text: "        return 'around';",
                   __typename: 'SearchBlobLine',
                 },
@@ -1342,19 +1334,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 65,
-                  highlights: [4, 9],
+                  richText: "      expect(advised('Dan')).toBe('around');",
                   text: "      expect(advised('Dan')).toBe('around');",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 66,
-                  highlights: [4, 9],
+                  richText:
+                    '      expect(\u003cb\u003etest\u003c/b\u003e1).toBe(\u0026#39;|Base: Dan|\u0026#39;);',
                   text: "      expect(test1).toBe('|Base: Dan|');",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 67,
-                  highlights: null,
+                  richText: '    });',
                   text: '    });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1366,43 +1359,44 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 71,
-                  highlights: [4, 9],
+                  richText: '        var subject = {',
                   text: '        var subject = {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 72,
-                  highlights: [4, 9],
+                  richText: '          \u003cb\u003etest\u003c/b\u003ea: \u0026#39;\u0026#39;,',
                   text: "          testa: '',",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 73,
-                  highlights: [4, 9],
+                  richText: '          \u003cb\u003etest\u003c/b\u003eb: \u0026#39;\u0026#39;,',
                   text: "          testb: '',",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 74,
-                  highlights: [4, 9],
+                  richText: '          \u003cb\u003etest\u003c/b\u003ec: \u0026#39;\u0026#39;,',
                   text: "          testc: '',",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 75,
-                  highlights: null,
+                  richText: '          a: function () {',
                   text: '          a: function () {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 76,
-                  highlights: [4, 9],
+                  richText:
+                    '            this.\u003cb\u003etest\u003c/b\u003ea += \u0026#39;A!\u0026#39;;',
                   text: "            this.testa += 'A!';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 77,
-                  highlights: null,
+                  richText: '          },',
                   text: '          },',
                   __typename: 'SearchBlobLine',
                 },
@@ -1414,19 +1408,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 78,
-                  highlights: [4, 9],
+                  richText: '          b: function () {',
                   text: '          b: function () {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 79,
-                  highlights: [4, 9],
+                  richText:
+                    '            this.\u003cb\u003etest\u003c/b\u003eb += \u0026#39;B!\u0026#39;;',
                   text: "            this.testb += 'B!';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 80,
-                  highlights: null,
+                  richText: '          },',
                   text: '          },',
                   __typename: 'SearchBlobLine',
                 },
@@ -1438,19 +1433,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 81,
-                  highlights: null,
+                  richText: '          c: function () {',
                   text: '          c: function () {',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 82,
-                  highlights: [4, 9],
+                  richText:
+                    '            this.\u003cb\u003etest\u003c/b\u003ec += \u0026#39;C!\u0026#39;;',
                   text: "            this.testc += 'C!';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 83,
-                  highlights: null,
+                  richText: '          }',
                   text: '          }',
                   __typename: 'SearchBlobLine',
                 },
@@ -1462,19 +1458,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 88,
-                  highlights: null,
+                  richText: "        subject.before('a', function () {",
                   text: "        subject.before('a', function () {",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 89,
-                  highlights: [4, 9],
+                  richText:
+                    '          this.\u003cb\u003etest\u003c/b\u003ea += \u0026#39;BEFORE!\u0026#39;;',
                   text: "          this.testa += 'BEFORE!';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 90,
-                  highlights: null,
+                  richText: '        });',
                   text: '        });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1486,19 +1483,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 92,
-                  highlights: null,
+                  richText: "        subject.after('b', function () {",
                   text: "        subject.after('b', function () {",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 93,
-                  highlights: [4, 9],
+                  richText:
+                    '          this.\u003cb\u003etest\u003c/b\u003eb += \u0026#39;AFTER!\u0026#39;;',
                   text: "          this.testb += 'AFTER!';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 94,
-                  highlights: null,
+                  richText: '        });',
                   text: '        });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1510,31 +1508,33 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 96,
-                  highlights: [4, 9],
+                  richText: "        subject.around('c', function (orig) {",
                   text: "        subject.around('c', function (orig) {",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 97,
-                  highlights: [4, 9],
+                  richText:
+                    '          this.\u003cb\u003etest\u003c/b\u003ec += \u0026#39;|\u0026#39;;',
                   text: "          this.testc += '|';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 98,
-                  highlights: null,
+                  richText: '          orig.call(subject);',
                   text: '          orig.call(subject);',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 99,
-                  highlights: [4, 9],
+                  richText:
+                    '          this.\u003cb\u003etest\u003c/b\u003ec += \u0026#39;|\u0026#39;;',
                   text: "          this.testc += '|';",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 100,
-                  highlights: [4, 9],
+                  richText: '        });',
                   text: '        });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1546,22 +1546,18 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 102,
-                  highlights: [4, 9],
+                  richText: '        subject.a();',
                   text: '        subject.a();',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 103,
-                  highlights: [4, 9],
+                  richText:
+                    '        expect(subject.\u003cb\u003etest\u003c/b\u003ea).toBe(\u0026#39;BEFORE!A!\u0026#39;);',
                   text: "        expect(subject.testa).toBe('BEFORE!A!');",
                   __typename: 'SearchBlobLine',
                 },
-                {
-                  lineNumber: 104,
-                  highlights: [4, 9],
-                  text: '  return (/_spec\\.js$/.test(file));',
-                  __typename: 'SearchBlobLine',
-                },
+                { lineNumber: 104, richText: '', text: '', __typename: 'SearchBlobLine' },
               ],
               matchCountInChunk: 1,
               __typename: 'SearchBlobChunk',
@@ -1570,22 +1566,18 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 105,
-                  highlights: [4, 9],
+                  richText: '        subject.b();',
                   text: '        subject.b();',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 106,
-                  highlights: [4, 9],
+                  richText:
+                    '        expect(subject.\u003cb\u003etest\u003c/b\u003eb).toBe(\u0026#39;B!AFTER!\u0026#39;);',
                   text: "        expect(subject.testb).toBe('B!AFTER!');",
                   __typename: 'SearchBlobLine',
                 },
-                {
-                  lineNumber: 107,
-                  highlights: [4, 9],
-                  text: '  return (/_spec\\.js$/.test(file));',
-                  __typename: 'SearchBlobLine',
-                },
+                { lineNumber: 107, richText: '', text: '', __typename: 'SearchBlobLine' },
               ],
               matchCountInChunk: 1,
               __typename: 'SearchBlobChunk',
@@ -1594,19 +1586,20 @@ export const mockGetBlobSearchQuery = {
               lines: [
                 {
                   lineNumber: 108,
-                  highlights: [4, 9],
+                  richText: '        subject.c();',
                   text: '        subject.c();',
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 109,
-                  highlights: [4, 9],
+                  richText:
+                    '        expect(subject.\u003cb\u003etest\u003c/b\u003ec).toBe(\u0026#39;|C!|\u0026#39;);',
                   text: "        expect(subject.testc).toBe('|C!|');",
                   __typename: 'SearchBlobLine',
                 },
                 {
                   lineNumber: 110,
-                  highlights: [4, 9],
+                  richText: '      });',
                   text: '      });',
                   __typename: 'SearchBlobLine',
                 },
@@ -1618,7 +1611,6 @@ export const mockGetBlobSearchQuery = {
           fileUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/blob/master/test/spec/fn_spec.js',
           matchCount: 27,
           matchCountTotal: 27,
-          language: 'Javascript',
           path: 'test/spec/fn_spec.js',
           projectPath: 'flightjs/Flight',
           __typename: 'SearchBlobFileType',
@@ -1629,7 +1621,6 @@ export const mockGetBlobSearchQuery = {
           fileUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/blob/master/test/spec/utils_spec.js',
           matchCount: 1,
           matchCountTotal: 1,
-          language: 'Javascript',
           path: 'test/spec/test_utils_spec.js',
           projectPath: 'flightjs/Flight',
           __typename: 'SearchBlobFileType',
@@ -1650,22 +1641,17 @@ export const mockDataForBlobBody = {
       lines: [
         {
           lineNumber: 1,
-          highlights: [4, 9],
+          richText: '',
           text: '',
           __typename: 'SearchBlobLine',
         },
         {
           lineNumber: 2,
-          highlights: [4, 9],
+          richText: 'test1',
           text: 'test1',
           __typename: 'SearchBlobLine',
         },
-        {
-          lineNumber: 3,
-          highlights: [4, 9],
-          text: '  return (/_spec\\.js$/.test(file));',
-          __typename: 'SearchBlobLine',
-        },
+        { lineNumber: 3, richText: '', text: '', __typename: 'SearchBlobLine' },
       ],
       matchCountInChunk: 1,
       __typename: 'SearchBlobChunk',
@@ -1674,19 +1660,19 @@ export const mockDataForBlobBody = {
       lines: [
         {
           lineNumber: 11,
-          highlights: [4, 9],
+          richText: '',
           text: '',
           __typename: 'SearchBlobLine',
         },
         {
           lineNumber: 12,
-          highlights: [4, 9],
+          richText: 'test2',
           text: 'test2',
           __typename: 'SearchBlobLine',
         },
         {
           lineNumber: 13,
-          highlights: [4, 9],
+          richText: '',
           text: '',
           __typename: 'SearchBlobLine',
         },
@@ -1698,19 +1684,19 @@ export const mockDataForBlobBody = {
       lines: [
         {
           lineNumber: 11,
-          highlights: [4, 9],
+          richText: '',
           text: '',
           __typename: 'SearchBlobLine',
         },
         {
           lineNumber: 12,
-          highlights: [4, 9],
+          richText: 'test3',
           text: 'test3',
           __typename: 'SearchBlobLine',
         },
         {
           lineNumber: 13,
-          highlights: [4, 9],
+          richText: '',
           text: '',
           __typename: 'SearchBlobLine',
         },
@@ -1722,19 +1708,19 @@ export const mockDataForBlobBody = {
       lines: [
         {
           lineNumber: 11,
-          highlights: [4, 9],
+          richText: '',
           text: '',
           __typename: 'SearchBlobLine',
         },
         {
           lineNumber: 12,
-          highlights: [4, 9],
+          richText: 'test4',
           text: 'test4',
           __typename: 'SearchBlobLine',
         },
         {
           lineNumber: 13,
-          highlights: [4, 9],
+          richText: '',
           text: '',
           __typename: 'SearchBlobLine',
         },
@@ -1748,45 +1734,7 @@ export const mockDataForBlobBody = {
   matchCountTotal: 2,
   path: 'file/test.js',
   projectPath: 'Testjs/Test',
-  language: 'Javascript',
   __typename: 'SearchBlobFileType',
-};
-
-export const mockDataForBlobChunk = {
-  chunk: {
-    lines: [
-      {
-        lineNumber: '1',
-        highlights: [[6, 10]],
-        text: 'const test = 1;',
-        __typename: 'SearchBlobLine',
-      },
-      {
-        lineNumber: '2',
-        highlights: [[9, 13]],
-        text: 'function test() {',
-        __typename: 'SearchBlobLine',
-      },
-      {
-        lineNumber: '3',
-        highlights: [[13, 17]],
-        text: 'console.log("test")',
-        __typename: 'SearchBlobLine',
-      },
-      {
-        lineNumber: '4',
-        highlights: [[]],
-        text: '}',
-        __typename: 'SearchBlobLine',
-      },
-    ],
-    matchCountInChunk: 1,
-    __typename: 'SearchBlobChunk',
-  },
-  blameLink: 'https://gitlab.com/blame/test.js',
-  fileUrl: 'https://gitlab.com/file/test.js',
-  position: 1,
-  language: 'Javascript',
 };
 
 export const mockSourceBranches = [
@@ -1804,12 +1752,47 @@ export const mockSourceBranches = [
   },
 ];
 
-export const mockgetBlobSearchCountQuery = {
-  data: {
-    blobSearch: {
-      fileCount: 10,
-      matchCount: 123,
-      __typename: 'BlobSearch',
-    },
+export const mockAuthorsAxiosResponse = [
+  {
+    id: 1,
+    username: 'root',
+    name: 'Administrator',
+    state: 'active',
+    locked: false,
+    avatar_url:
+      'https://www.gravatar.com/avatar/8a2ba320206c6d79e89dd41a9081b7ae521d365f2054b3db1ac6462f692b176f?s=80&d=identicon',
+    web_url: 'http://127.0.0.1:3000/root',
+    status_tooltip_html: null,
+    show_status: false,
+    availability: null,
+    path: '/root',
   },
-};
+  {
+    id: 65,
+    username: 'john',
+    name: 'John Doe',
+    state: 'active',
+    locked: false,
+    avatar_url:
+      'https://www.gravatar.com/avatar/d9165b0da62fb9f9a57214a8fcc333101f2d10f494c662b53ffbeded3dcfa0dd?s=80&d=identicon',
+    web_url: 'http://127.0.0.1:3000/john',
+    status_tooltip_html: null,
+    show_status: false,
+    availability: null,
+    path: '/john',
+  },
+  {
+    id: 50,
+    username: 'jane',
+    name: 'Jane Doe',
+    state: 'active',
+    locked: false,
+    avatar_url:
+      'https://www.gravatar.com/avatar/224e81a612a566f3eb211d1d457b2335b662ad0dc7bb8d1b642056dd1b81755c?s=80&d=identicon',
+    web_url: 'http://127.0.0.1:3000/jane',
+    status_tooltip_html: null,
+    show_status: false,
+    availability: null,
+    path: '/jane',
+  },
+];

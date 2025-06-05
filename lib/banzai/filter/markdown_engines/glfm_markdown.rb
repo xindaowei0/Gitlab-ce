@@ -10,7 +10,6 @@ module Banzai
     module MarkdownEngines
       class GlfmMarkdown < Base
         OPTIONS = {
-          alerts: true,
           autolink: true,
           description_lists: true,
           escaped_char_spans: true,
@@ -22,9 +21,9 @@ module Banzai
           math_code: true,
           math_dollars: true,
           multiline_block_quotes: true,
-          placeholder_detection: true,
           relaxed_autolinks: true,
           sourcepos: true,
+          experimental_inline_sourcepos: true,
           smart: false,
           strikethrough: true,
           table: true,
@@ -34,15 +33,6 @@ module Banzai
           unsafe: true
         }.freeze
 
-        # Supports the bare minimum markdown. Usually used for single line
-        # titles.
-        MINIMUM_MARKDOWN = {
-          autolink: true,
-          hardbreaks: false,
-          strikethrough: true,
-          unsafe: false
-        }.freeze
-
         def render(text)
           ::GLFMMarkdown.to_html(text, options: render_options)
         end
@@ -50,19 +40,14 @@ module Banzai
         private
 
         def render_options
-          return MINIMUM_MARKDOWN if minimum_markdown_enabled?
-
-          unless sourcepos_disabled? || headers_disabled? || autolink_disabled? || raw_html_disabled? ||
-              placeholders_disabled?
-            return OPTIONS
-          end
+          return OPTIONS unless sourcepos_disabled? || headers_disabled? || autolink_disabled? || raw_html_disabled?
 
           OPTIONS.merge(
             sourcepos: !sourcepos_disabled?,
+            experimental_inline_sourcepos: sourcepos_disabled? ? false : OPTIONS[:experimental_inline_sourcepos],
             header_ids: headers_disabled? ? nil : OPTIONS[:header_ids],
             autolink: !autolink_disabled?,
             relaxed_autolinks: !autolink_disabled?,
-            placeholder_detection: !placeholders_disabled?,
             unsafe: !raw_html_disabled?
           )
         end
@@ -77,17 +62,6 @@ module Banzai
 
         def raw_html_disabled?
           context[:disable_raw_html]
-        end
-
-        def minimum_markdown_enabled?
-          context[:minimum_markdown]
-        end
-
-        def placeholders_disabled?
-          return true unless context[:project]&.markdown_placeholders_feature_flag_enabled? ||
-            context[:group]&.markdown_placeholders_feature_flag_enabled?
-
-          context[:disable_placeholders] || context[:broadcast_message_placeholders]
         end
       end
     end

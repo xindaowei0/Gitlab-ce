@@ -314,7 +314,7 @@ RSpec.shared_examples 'handling project level terraform module download requests
       :public   | :developer | false | :personal_access_token | 'grants terraform module package file access' | :success
       :public   | :guest     | false | :personal_access_token | 'grants terraform module package file access' | :success
       :private  | :developer | true  | :personal_access_token | 'grants terraform module package file access' | :success
-      :private  | :guest     | true  | :personal_access_token | 'grants terraform module package file access' | :success
+      :private  | :guest     | true  | :personal_access_token | 'rejects terraform module packages access'  | :forbidden
       :private  | :developer | false | :personal_access_token | 'rejects terraform module packages access'  | :not_found
       :private  | :guest     | false | :personal_access_token | 'rejects terraform module packages access'  | :not_found
       :internal | :developer | true  | :personal_access_token | 'grants terraform module package file access' | :success
@@ -327,7 +327,7 @@ RSpec.shared_examples 'handling project level terraform module download requests
       :public   | :developer  | false | :job_token  | 'grants terraform module package file access' | :success
       :public   | :guest      | false | :job_token  | 'grants terraform module package file access' | :success
       :private  | :developer  | true  | :job_token  | 'grants terraform module package file access' | :success
-      :private  | :guest      | true  | :job_token  | 'grants terraform module package file access' | :success
+      :private  | :guest      | true  | :job_token  | 'rejects terraform module packages access'    | :forbidden
       :private  | :developer  | false | :job_token  | 'rejects terraform module packages access'    | :not_found
       :private  | :guest      | false | :job_token  | 'rejects terraform module packages access'    | :not_found
       :internal | :developer  | true  | :job_token  | 'grants terraform module package file access' | :success
@@ -416,9 +416,15 @@ RSpec.shared_examples 'handling project level terraform module download requests
   context 'with invalid package name' do
     let(:headers) { basic_auth_headers }
 
-    [nil, '', '%20', 'unknown'].each do |pkg_name|
+    [nil, '', '%20', 'unknown', '..%2F..', '../..'].each do |pkg_name|
       context "with package name #{pkg_name}" do
         let(:package_name) { pkg_name }
+
+        before do
+          # TODO: remove spec once the feature flag is removed
+          # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+          stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+        end
 
         it_behaves_like 'rejects terraform module packages access', :anonymous, :not_found
       end

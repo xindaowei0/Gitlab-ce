@@ -4,7 +4,6 @@ import htmlMergeRequestsWithTaskList from 'test_fixtures/merge_requests/merge_re
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import initMrPage from 'helpers/init_vue_mr_page_helper';
 import { stubPerformanceWebAPI } from 'helpers/performance';
-import setWindowLocation from 'helpers/set_window_location_helper';
 import axios from '~/lib/utils/axios_utils';
 import MergeRequestTabs, { getActionFromHref } from '~/merge_request_tabs';
 import Diff from '~/diff';
@@ -293,30 +292,6 @@ describe('MergeRequestTabs', () => {
 
       expect(testContext.subject('show')).toBe('/foo/bar/-/merge_requests/1');
     });
-
-    it.each`
-      pathname                                                | action       | expected
-      ${'/group/reports/project/-/merge_requests/1'}          | ${'show'}    | ${'/group/reports/project/-/merge_requests/1'}
-      ${'/group/reports/project/-/merge_requests/1'}          | ${'reports'} | ${'/group/reports/project/-/merge_requests/1/reports'}
-      ${'/group/reports/project/-/merge_requests/1/reports'}  | ${'reports'} | ${'/group/reports/project/-/merge_requests/1/reports'}
-      ${'/group/reports/project/-/merge_requests/1/reports'}  | ${'show'}    | ${'/group/reports/project/-/merge_requests/1'}
-      ${'/group/project/-/merge_requests/1/diffs'}            | ${'commits'} | ${'/group/project/-/merge_requests/1/commits'}
-      ${'/group/project/-/merge_requests/1/commits'}          | ${'diffs'}   | ${'/group/project/-/merge_requests/1/diffs'}
-      ${'/group/project/-/merge_requests/1/reports/security'} | ${'show'}    | ${'/group/project/-/merge_requests/1'}
-      ${'/group/project/-/merge_requests/1/reports/security'} | ${'reports'} | ${'/group/project/-/merge_requests/1/reports'}
-      ${'/group/project/-/merge_requests/1/commits'}          | ${'commits'} | ${'/group/project/-/merge_requests/1/commits'}
-      ${'/group/project/-/merge_requests/1/diffs/'}           | ${'show'}    | ${'/group/project/-/merge_requests/1'}
-      ${'/group/project/-/merge_requests/1/commits.html'}     | ${'show'}    | ${'/group/project/-/merge_requests/1'}
-    `(
-      'updates URL to $expected if current URL is $pathname and new action is $action',
-      ({ pathname, action, expected }) => {
-        setLocation({
-          pathname,
-        });
-
-        expect(testContext.subject(action)).toBe(expected);
-      },
-    );
   });
 
   describe('expandViewContainer', () => {
@@ -454,48 +429,6 @@ describe('MergeRequestTabs', () => {
         expect(window.scrollTo).not.toHaveBeenCalled();
       });
     });
-
-    describe('switching to the diffs tab', () => {
-      describe('Rapid Diffs', () => {
-        let createRapidDiffsApp;
-        let init;
-        let reloadDiffs;
-
-        beforeEach(() => {
-          setWindowLocation('https://example.com?rapid_diffs=true');
-          reloadDiffs = jest.fn();
-          init = jest.fn();
-          createRapidDiffsApp = jest.fn(() => ({
-            init,
-            reloadDiffs,
-          }));
-        });
-
-        it('stats Rapid Diffs app', () => {
-          testContext.class = new MergeRequestTabs({
-            stubLocation,
-            createRapidDiffsApp,
-          });
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          expect(createRapidDiffsApp).toHaveBeenCalledTimes(1);
-          expect(init).toHaveBeenCalledTimes(1);
-          expect(reloadDiffs).toHaveBeenCalledTimes(1);
-        });
-
-        it('creates a single Rapid Diffs app instance', () => {
-          testContext.class = new MergeRequestTabs({
-            stubLocation,
-            createRapidDiffsApp,
-          });
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          testContext.class.tabShown('new', 'not-a-vue-page');
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          expect(createRapidDiffsApp).toHaveBeenCalledTimes(1);
-          expect(init).toHaveBeenCalledTimes(1);
-          expect(reloadDiffs).toHaveBeenCalledTimes(1);
-        });
-      });
-    });
   });
 
   describe('tabs <-> diff interactions', () => {
@@ -569,14 +502,13 @@ describe('MergeRequestTabs', () => {
 
   describe('getActionFromHref', () => {
     it.each`
-      pathName                                               | action
-      ${'/user/pipelines/-/merge_requests/1/diffs'}          | ${'diffs'}
-      ${'/user/diffs/-/merge_requests/1/pipelines'}          | ${'pipelines'}
-      ${'/user/pipelines/-/merge_requests/1/commits'}        | ${'commits'}
-      ${'/user/pipelines/1/-/merge_requests/1/diffs'}        | ${'diffs'}
-      ${'/user/pipelines/-/merge_requests/1'}                | ${'show'}
-      ${'/user/pipelines/-/merge_requests/1/reports'}        | ${'reports'}
-      ${'/group/reports/project/-/merge_requests/1/reports'} | ${'reports'}
+      pathName                                        | action
+      ${'/user/pipelines/-/merge_requests/1/diffs'}   | ${'diffs'}
+      ${'/user/diffs/-/merge_requests/1/pipelines'}   | ${'pipelines'}
+      ${'/user/pipelines/-/merge_requests/1/commits'} | ${'commits'}
+      ${'/user/pipelines/1/-/merge_requests/1/diffs'} | ${'diffs'}
+      ${'/user/pipelines/-/merge_requests/1'}         | ${'show'}
+      ${'/user/pipelines/-/merge_requests/1/reports'} | ${'reports'}
     `('returns $action for $location', ({ pathName, action }) => {
       expect(getActionFromHref(pathName)).toBe(action);
     });

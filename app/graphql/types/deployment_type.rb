@@ -52,7 +52,7 @@ module Types
       description: 'Status of the deployment.'
 
     field :commit,
-      Types::Repositories::CommitType,
+      Types::CommitType,
       description: 'Commit details of the deployment.',
       calls_gitaly: true
 

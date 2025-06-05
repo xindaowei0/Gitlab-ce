@@ -4,7 +4,7 @@ import toggleWhatsNewDrawer from '~/whats_new';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import HelpCenter from '~/super_sidebar/components/help_center.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { FORUM_URL, PROMO_URL, CONTRIBUTE_URL } from '~/constants';
+import { FORUM_URL, PROMO_URL } from '~/constants';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { STORAGE_KEY } from '~/whats_new/utils/notification';
 import { mockTracking } from 'helpers/tracking_helper';
@@ -77,7 +77,7 @@ describe('HelpCenter component', () => {
     },
     {
       text: HelpCenter.i18n.contribute,
-      href: CONTRIBUTE_URL,
+      href: helpPagePath('', { anchor: 'contribute-to-gitlab' }),
       extraAttrs: trackingAttrs('contribute_to_gitlab'),
     },
     {
@@ -130,7 +130,7 @@ describe('HelpCenter component', () => {
         expect(findDropdownGroup(0).props('group').items).toEqual([
           {
             text: HelpCenter.i18n.version,
-            href: helpPagePath('update/_index.md'),
+            href: helpPagePath('update/index.md'),
             version: '16.0',
             extraAttrs: trackingAttrs('version_help_dropdown'),
           },
@@ -181,7 +181,7 @@ describe('HelpCenter component', () => {
       let button;
 
       beforeEach(() => {
-        button = findButton('Keyboard shortcuts');
+        button = findButton('Keyboard shortcuts ?');
       });
 
       it('shows the keyboard shortcuts modal', () => {
@@ -191,7 +191,7 @@ describe('HelpCenter component', () => {
       });
 
       it('should have Snowplow tracking attributes', () => {
-        expect(findButton('Keyboard shortcuts').dataset).toEqual(
+        expect(findButton('Keyboard shortcuts ?').dataset).toEqual(
           expect.objectContaining({
             trackAction: 'click_button',
             trackLabel: 'keyboard_shortcuts_help',
@@ -205,7 +205,7 @@ describe('HelpCenter component', () => {
       beforeEach(() => {
         createWrapper({ ...sidebarData, show_version_check: true });
 
-        findButton("What's new").click();
+        findButton("What's new 5").click();
       });
 
       it('shows the "What\'s new" slideout', () => {
@@ -221,7 +221,7 @@ describe('HelpCenter component', () => {
       it('should have Snowplow tracking attributes', () => {
         createWrapper({ ...sidebarData, display_whats_new: true });
 
-        expect(findButton("What's new").dataset).toEqual(
+        expect(findButton("What's new 5").dataset).toEqual(
           expect.objectContaining({
             trackAction: 'click_button',
             trackLabel: 'whats_new',
@@ -255,7 +255,7 @@ describe('HelpCenter component', () => {
 
         describe('when "What\'s new" drawer got opened', () => {
           beforeEach(() => {
-            findButton("What's new").click();
+            findButton("What's new 5").click();
           });
 
           it('does not render notification dot', () => {

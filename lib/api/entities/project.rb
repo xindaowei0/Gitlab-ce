@@ -41,9 +41,6 @@ module API
         end
       end
 
-      expose :marked_for_deletion_at, if: ->(project, _) { project.adjourned_deletion? }
-      expose :marked_for_deletion_at, as: :marked_for_deletion_on, if: ->(project, _) { project.adjourned_deletion? }
-
       expose :packages_enabled, documentation: { type: 'boolean' }
       expose :empty_repo?, as: :empty_repo, documentation: { type: 'boolean' }
       expose :archived?, as: :archived, documentation: { type: 'boolean' }
@@ -63,11 +60,9 @@ module API
       expose(:jobs_enabled, documentation: { type: 'boolean' }) { |project, options| project.feature_available?(:builds, options[:current_user]) }
       expose(:snippets_enabled, documentation: { type: 'boolean' }) { |project, options| project.feature_available?(:snippets, options[:current_user]) }
       expose(:container_registry_enabled, documentation: { type: 'boolean' }) { |project, options| project.feature_available?(:container_registry, options[:current_user]) }
-      expose(:service_desk_enabled, documentation: { type: 'boolean' }) { |project, options| ::ServiceDesk.enabled?(project) }
-
-      expose :service_desk_address, documentation: { type: 'string', example: 'address@example.com' },
-        if: ->(project, options) { Ability.allowed?(options[:current_user], :admin_issue, project) } do |project|
-        ::ServiceDesk::Emails.new(project).address
+      expose :service_desk_enabled, documentation: { type: 'boolean' }
+      expose :service_desk_address, documentation: { type: 'string', example: 'address@example.com' }, if: ->(project, options) do
+        Ability.allowed?(options[:current_user], :admin_issue, project)
       end
 
       expose(:can_create_merge_request_in, documentation: { type: 'boolean' }) do |project, options|
@@ -129,6 +124,7 @@ module API
         expose :keep_latest_artifacts_available?, as: :keep_latest_artifact, documentation: { type: 'boolean' }
         expose :restrict_user_defined_variables, documentation: { type: 'boolean' }
         expose :ci_pipeline_variables_minimum_override_role, documentation: { type: 'string' }
+        expose :runners_token, documentation: { type: 'string', example: 'b8547b1dc37721d05889db52fa2f02' }
         expose :runner_token_expiration_interval, documentation: { type: 'integer', example: 3600 }
         expose :group_runners_enabled, documentation: { type: 'boolean' }
         expose :auto_cancel_pending_pipelines, documentation: { type: 'string', example: 'enabled' }
@@ -138,11 +134,6 @@ module API
           project.auto_devops.nil? ? 'continuous' : project.auto_devops.deploy_strategy
         end
         expose :ci_push_repository_for_job_token_allowed, documentation: { type: 'boolean' }
-      end
-
-      with_options if: ->(_, _) { Ability.allowed?(options[:current_user], :read_runners_registration_token, project) } do
-        # Runner token settings
-        expose :runners_token, documentation: { type: 'string', example: 'b8547b1dc37721d05889db52fa2f02' }
       end
 
       expose :ci_config_path, documentation: { type: 'string', example: '' }, if: ->(project, options) { Ability.allowed?(options[:current_user], :read_code, project) }
@@ -161,7 +152,6 @@ module API
       expose :remove_source_branch_after_merge, documentation: { type: 'boolean' }
       expose :printing_merge_request_link_enabled, documentation: { type: 'boolean' }
       expose :merge_method, documentation: { type: 'string', example: 'merge' }
-      expose :merge_request_title_regex, documentation: { type: 'string', example: '/Title of merge request/' }
       expose :squash_option, documentation: { type: 'string', example: 'default_off' }
       expose :enforce_auth_checks_on_uploads, documentation: { type: 'boolean' }
       expose :suggestion_commit_message, documentation: { type: 'string', example: 'Suggestion message' }
@@ -174,8 +164,6 @@ module API
       expose :warn_about_potentially_unwanted_characters, documentation: { type: 'boolean' }
 
       expose :autoclose_referenced_issues, documentation: { type: 'boolean' }
-
-      expose :max_artifacts_size, documentation: { type: 'integer' }
 
       # rubocop: disable CodeReuse/ActiveRecord
       def self.preload_resource(project)

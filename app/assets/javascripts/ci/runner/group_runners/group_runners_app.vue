@@ -10,6 +10,7 @@ import {
   fromSearchToVariables,
   isSearchFiltered,
 } from 'ee_else_ce/ci/runner/runner_search_utils';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import groupRunnersCountQuery from 'ee_else_ce/ci/runner/graphql/list/group_runners_count.query.graphql';
 import groupRunnersQuery from 'ee_else_ce/ci/runner/graphql/list/group_runners.query.graphql';
 
@@ -59,6 +60,7 @@ export default {
     RunnerDashboardLink: () =>
       import('ee_component/ci/runner/components/runner_dashboard_link.vue'),
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     newRunnerPath: {
       type: String,
@@ -93,10 +95,7 @@ export default {
   apollo: {
     runners: {
       query: groupRunnersQuery,
-      // Runners can be updated by users directly in this list.
-      // A "cache and network" policy prevents outdated filtered
-      // results.
-      fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
+      fetchPolicy: fetchPolicies.NETWORK_ONLY,
       variables() {
         return this.variables;
       },
@@ -226,7 +225,7 @@ export default {
           variant="confirm"
           data-testid="new-group-runner-button"
         >
-          {{ s__('Runners|Create group runner') }}
+          {{ s__('Runners|New group runner') }}
         </gl-button>
         <registration-dropdown
           :allow-registration-token="allowRegistrationToken"
@@ -267,7 +266,6 @@ export default {
         :checkable="true"
         :loading="runnersLoading"
         @deleted="onDeleted"
-        @toggledPaused="onToggledPaused"
       >
         <template #runner-job-status-badge="{ runner }">
           <runner-job-status-badge

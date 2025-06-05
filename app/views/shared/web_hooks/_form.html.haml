@@ -2,6 +2,19 @@
 
 .js-vue-webhook-form{ data: webhook_form_data(hook) }
 .form-group
+  = form.label :name, s_('Webhooks|Name (optional)'), class: 'label-bold'
+  = form.text_field :name, value: hook.name, class: 'form-control gl-form-input gl-form-input-xl'
+.form-group
+  = form.label :description, s_('Webhooks|Description (optional)'), class: 'label-bold'
+  = form.text_area :description, value: hook.description, class: 'form-control gl-form-input gl-form-input-xl', rows: 4, maxlength: 2048
+.form-group
+  = form.label :token, s_('Webhooks|Secret token'), class: 'label-bold'
+  = form.password_field :token, value: hook.masked_token, autocomplete: 'new-password', class: 'form-control gl-form-input gl-form-input-xl'
+  %p.form-text.gl-text-subtle
+    - code_start = '<code>'.html_safe
+    - code_end = '</code>'.html_safe
+    = s_('Webhooks|Used to validate received payloads. Sent with the request in the %{code_start}X-Gitlab-Token%{code_end} HTTP header.').html_safe % { code_start: code_start, code_end: code_end }
+.form-group
   = form.label :url, s_('Webhooks|Trigger'), class: 'label-bold'
   %ul.list-unstyled
     %li.gl-pb-3
@@ -67,7 +80,7 @@
       - access_token_help_link = link_to s_('Which project or group access token events trigger webhooks'), help_page_path('user/project/integrations/webhook_events.md', anchor: 'project-and-group-access-token-events')
       = form.gitlab_ui_checkbox_component :resource_access_token_events,
           integration_webhook_event_human_name(:resource_access_token_events),
-          help_text: s_('Webhooks|An access token expires in the next 7 days. %{help_link}?').html_safe % { help_link: access_token_help_link }
+          help_text: s_('Webhooks|An access token is going to expire in the next 7 days. %{help_link}?').html_safe % { help_link: access_token_help_link }
     = render_if_exists 'shared/web_hooks/vulnerability_events', form: form
 
 .form-group

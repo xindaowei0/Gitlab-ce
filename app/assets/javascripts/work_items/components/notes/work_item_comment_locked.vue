@@ -3,7 +3,7 @@ import { GlLink, GlIcon } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { issuableTypeText } from '~/issues/constants';
-import { WORK_ITEM_TYPE_NAME_TASK } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_VALUE_TASK } from '~/work_items/constants';
 
 export default {
   components: {
@@ -14,7 +14,7 @@ export default {
     workItemType: {
       required: false,
       type: String,
-      default: WORK_ITEM_TYPE_NAME_TASK,
+      default: WORK_ITEM_TYPE_VALUE_TASK,
     },
     isProjectArchived: {
       required: false,
@@ -26,12 +26,15 @@ export default {
     archivedProjectDocsPath: helpPagePath('user/project/working_with_projects', {
       anchor: 'archive-a-project',
     }),
-    lockedIssueDocsPath: helpPagePath('user/discussions/_index.md', {
+    lockedIssueDocsPath: helpPagePath('user/discussions/index.md', {
       anchor: 'prevent-comments-by-locking-the-discussion',
     }),
     projectArchivedWarning: __('This project is archived and cannot be commented on.'),
   },
   computed: {
+    issuableDisplayName() {
+      return this.workItemType.replace(/_/g, ' ');
+    },
     lockedIssueWarning() {
       return sprintf(__('The discussion in this %{noteableTypeText} is locked.'), {
         noteableTypeText: this.noteableTypeText,

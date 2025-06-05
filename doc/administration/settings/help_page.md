@@ -2,15 +2,13 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Customize the Help page message
 ---
 
-{{< details >}}
+# Customize the Help page message
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 In large organizations, it is useful to have information about who to contact or where
 to go for help. You can customize and display this information on the GitLab `/help` page.
@@ -28,21 +26,14 @@ You can add a help message, which is shown at the top of the GitLab `/help` page
 
 You can now see the message on `/help`.
 
-{{< alert type="note" >}}
-
+NOTE:
 By default, `/help` is visible to unauthenticated users. However, if the
 [**Public** visibility level](visibility_and_access_controls.md#restrict-visibility-levels)
 is restricted, `/help` is visible only to authenticated users.
 
-{{< /alert >}}
-
 ## Add a help message to the sign-in page
 
-{{< history >}}
-
-- Additional text to show on the sign-in page [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/410885) in GitLab 17.0.
-
-{{< /history >}}
+> - Additional text to show on the sign-in page [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/410885) in GitLab 17.0.
 
 To add a help message to the sign-in page, [customize your sign-in and register pages](../appearance.md#customize-your-sign-in-and-register-pages).
 
@@ -86,12 +77,22 @@ sourced from the [`doc` directory](https://gitlab.com/gitlab-org/gitlab/-/tree/m
 
 When redirecting `/help`, GitLab:
 
-- Uses the specified URL as the base URL for the redirect.
-- Constructs the full URL by:
-  - Adding the version number (`${VERSION}`).
-  - Adding the documentation path.
-  - Removing any `.md` file extensions.
+- Redirects requests to the specified URL.
+- Appends `ee` and the documentation path, which includes the version number, to the URL.
+- Appends `.html` to the URL, and removes `.md` if necessary.
 
 For example, if the URL is set to `https://docs.gitlab.com`, requests for
 `/help/administration/settings/help_page.md` redirect to:
-`https://docs.gitlab.com/${VERSION}/administration/settings/help_page`.
+`https://docs.gitlab.com/${VERSION}/ee/administration/settings/help_page.html`.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

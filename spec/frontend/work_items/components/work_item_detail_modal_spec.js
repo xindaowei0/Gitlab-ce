@@ -82,11 +82,9 @@ describe('WorkItemDetailModal component', () => {
       isModal: true,
       workItemId,
       workItemIid: '1',
-      workItemFullPath: '',
-      newCommentTemplatePaths: [],
+      modalWorkItemFullPath: '',
       isDrawer: false,
       modalIsGroup: null,
-      isBoard: false,
     });
   });
 

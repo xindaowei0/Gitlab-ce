@@ -19,7 +19,7 @@ module BulkImports
         end
 
         def remove_tmpdir
-          FileUtils.rm_rf(tmpdir)
+          FileUtils.remove_entry(tmpdir) if Dir.exist?(tmpdir)
         end
 
         private

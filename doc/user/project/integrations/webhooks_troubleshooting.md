@@ -1,17 +1,15 @@
 ---
 stage: Foundations
 group: Import and Integrate
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Custom HTTP callbacks, used to send events.
-title: Troubleshooting webhooks
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-{{< details >}}
+# Troubleshooting webhooks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Troubleshoot and resolve common issues with GitLab webhooks.
 
@@ -31,13 +29,10 @@ For information about webhook events and JSON payloads, see [webhook events](web
 Use public tools to inspect and test webhook payloads.
 These tools provide catch-all endpoints for HTTP requests and respond with a `200 OK` status code.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Exercise caution when using public tools, as you might send sensitive data to external services.
 Use test tokens and rotate any secrets inadvertently sent to third parties.
 For enhanced privacy, [create a private webhook receiver](#create-a-private-webhook-receiver).
-
-{{< /alert >}}
 
 Public webhook inspection tools include:
 
@@ -99,11 +94,8 @@ To create a private webhook receiver:
    - -> /
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 To add this receiver, you might need to [allow requests to the local network](../../../security/webhooks.md).
-
-{{< /alert >}}
 
 ## Resolve SSL certificate verification errors
 
@@ -123,15 +115,11 @@ To resolve this issue:
 
 ## Webhook not triggered
 
-{{< history >}}
-
-- Webhooks not triggered in Silent Mode [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393639) in GitLab 16.3.
-
-{{< /history >}}
+> - Webhooks not triggered in Silent Mode [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393639) in GitLab 16.3.
 
 If a webhook is not triggered, verify that:
 
 - The webhook is not [disabled automatically](webhooks.md#auto-disabled-webhooks).
-- The GitLab instance is not in [Silent Mode](../../../administration/silent_mode/_index.md).
+- The GitLab instance is not in [Silent Mode](../../../administration/silent_mode/index.md).
 - The **Push event activities limit** and **Push event hooks limit** settings in the
   [**Admin** area](../../../administration/settings/push_event_activities_limit.md) are set to a value greater than `0`.

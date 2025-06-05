@@ -80,7 +80,7 @@ module API
           requires :token, type: String, desc: "The runner's authentication token"
         end
         delete '/', urgency: :low, feature_category: :runner do
-          authenticate_runner!(ensure_runner_manager: false)
+          authenticate_runner!(ensure_runner_manager: false, update_contacted_at: false)
 
           destroy_conditionally!(current_runner) do
             ::Ci::Runners::UnregisterRunnerService.new(current_runner, params[:token]).execute
@@ -113,14 +113,18 @@ module API
         desc 'Validate authentication credentials' do
           summary "Verify authentication for a registered runner"
           success Entities::Ci::RunnerRegistrationDetails
-          http_codes [[200, 'Credentials are valid'], [403, 'Forbidden'], [422, 'Runner is orphaned']]
+          http_codes [[200, 'Credentials are valid'], [403, 'Forbidden']]
         end
         params do
           requires :token, type: String, desc: "The runner's authentication token"
           optional :system_id, type: String, desc: "The runner's system identifier"
         end
         post '/verify', urgency: :low, feature_category: :runner do
-          authenticate_runner!
+          # For runners that were created in the UI, we want to update the contacted_at value
+          # only when it starts polling for jobs
+          registering_created_runner = params[:token].start_with?(::Ci::Runner::CREATED_RUNNER_TOKEN_PREFIX)
+
+          authenticate_runner!(update_contacted_at: !registering_created_runner)
           status 200
 
           present current_runner, with: Entities::Ci::RunnerRegistrationDetails
@@ -136,8 +140,7 @@ module API
         post '/reset_authentication_token', urgency: :low, feature_category: :runner do
           authenticate_runner!
 
-          ::Ci::Runners::ResetAuthenticationTokenService.new(runner: current_runner, source: :runner_api).execute!
-
+          current_runner.reset_token!
           present current_runner.token_with_expiration, with: Entities::Ci::ResetTokenResult
         end
       end
@@ -150,8 +153,7 @@ module API
           http_codes [[201, 'Job was scheduled'],
                       [204, 'No job for Runner'],
                       [403, 'Forbidden'],
-                      [409, 'Conflict'],
-                      [422, 'Runner is orphaned']]
+                      [409, 'Conflict']]
         end
         params do
           requires :token, type: String, desc: "Runner's authentication token"
@@ -190,7 +192,7 @@ module API
         parser :build_json, ::Grape::Parser::Json
 
         post '/request', urgency: :low, feature_category: :continuous_integration do
-          authenticate_runner!(creation_state: :finished)
+          authenticate_runner!
 
           unless current_runner.active?
             header 'X-GitLab-Last-Update', current_runner.ensure_runner_queue_value
@@ -378,7 +380,6 @@ module API
 
         desc 'Download the artifacts file for job' do
           http_codes [[200, 'Download allowed'],
-                      [302, 'Found'],
                       [401, 'Unauthorized'],
                       [403, 'Forbidden'],
                       [404, 'Artifact not found']]
@@ -389,11 +390,8 @@ module API
           optional :direct_download, default: false, type: Boolean, desc: 'Perform direct download from remote storage instead of proxying artifacts'
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_jobs,
-          allow_public_access_for_enabled_project_features: [:repository, :builds]
         get '/:id/artifacts', feature_category: :job_artifacts do
           authenticate_job_via_dependent_job!
-          authorize_job_token_policies!(current_job.project)
 
           audit_download(current_job, current_job.artifacts_file&.filename) if current_job.artifacts_file
           present_artifacts_file!(current_job.artifacts_file, supports_direct_download: params[:direct_download])

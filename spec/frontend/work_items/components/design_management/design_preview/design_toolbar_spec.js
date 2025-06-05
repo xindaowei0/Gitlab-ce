@@ -13,21 +13,21 @@ jest.mock('~/lib/utils/common_utils');
 
 describe('DesignToolbar', () => {
   let wrapper;
+  const workItemTitle = 'Test title';
 
   function createComponent({
     isLoading = false,
     design = mockDesign,
     isLatestVersion = true,
-    canUpdateDesign = true,
   } = {}) {
     wrapper = shallowMountExtended(DesignToolbar, {
       propsData: {
+        workItemTitle,
         isLoading,
         design,
         isSidebarOpen: true,
         designFilename: design.filename,
         isLatestVersion,
-        canUpdateDesign,
       },
       isLoggedIn: isLoggedIn(),
     });
@@ -57,7 +57,7 @@ describe('DesignToolbar', () => {
   it('renders issue title and design filename', () => {
     createComponent();
 
-    expect(findDesignTitle()).toContain('My precious issue');
+    expect(findDesignTitle()).toContain(workItemTitle);
     expect(findDesignTitle()).toContain(mockDesign.filename);
   });
 
@@ -73,18 +73,17 @@ describe('DesignToolbar', () => {
     expect(wrapper.findComponent(CloseButton).exists()).toBe(true);
   });
 
-  it.each`
-    canUpdateDesign | shouldRender
-    ${true}         | ${true}
-    ${false}        | ${false}
-  `(
-    'renders archive design button based on canUpdateDesign=$canUpdateDesign',
-    ({ canUpdateDesign, shouldRender }) => {
-      createComponent({ canUpdateDesign });
+  it('renders archive design button', () => {
+    createComponent();
 
-      expect(wrapper.findComponent(ArchiveDesignButton).exists()).toBe(shouldRender);
-    },
-  );
+    expect(wrapper.findComponent(ArchiveDesignButton).exists()).toBe(true);
+  });
+
+  it('does not render archive design button if the version is not the latest', () => {
+    createComponent({ isLatestVersion: false });
+
+    expect(wrapper.findComponent(ArchiveDesignButton).exists()).toBe(false);
+  });
 
   it('renders imported badge when design is imported', () => {
     createComponent();

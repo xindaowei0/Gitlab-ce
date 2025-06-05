@@ -15,13 +15,6 @@ query getModelCandidates(
         ciJob {
           id
           name
-          webPath
-        }
-        creator {
-          id
-          name
-          avatarUrl
-          webUrl
         }
         name
         status

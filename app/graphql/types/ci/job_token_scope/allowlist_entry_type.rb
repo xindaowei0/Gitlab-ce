@@ -23,14 +23,7 @@ module Types
         field :direction,
           GraphQL::Types::String,
           null: true,
-          description: 'Direction of access. Defaults to INBOUND.',
-          deprecated: { reason: 'Outbound job token scope is being removed. This field can only be INBOUND',
-                        milestone: '18.0' }
-
-        field :default_permissions,
-          GraphQL::Types::Boolean,
-          description: 'Indicates whether default permissions are enabled (true) or fine-grained permissions are ' \
-            'enabled (false).'
+          description: 'Direction of access. Defaults to INBOUND.'
 
         field :job_token_policies,
           [Types::Ci::JobTokenScope::PoliciesEnum],
@@ -47,11 +40,6 @@ module Types
           Types::TimeType,
           null: false,
           description: 'When the entry was created.'
-
-        field :autopopulated,
-          GraphQL::Types::Boolean,
-          null: true,
-          description: 'Indicates whether the entry is created by the autopopulation process.'
 
         def source_project
           Gitlab::Graphql::Loaders::BatchModelLoader.new(Project, object.source_project_id).find
@@ -75,14 +63,10 @@ module Types
           end
         end
 
-        def default_permissions
-          object.source_project.job_token_policies_enabled? ? object.default_permissions : true
-        end
-
         def job_token_policies
-          return unless object.source_project.job_token_policies_enabled?
+          return unless Feature.enabled?(:add_policies_to_ci_job_token, object.source_project)
 
-          object.job_token_policies - ::Ci::JobToken::Policies::DEPRECATED_POLICIES.map(&:to_s)
+          object.job_token_policies&.map(&:to_sym)
         end
       end
       # rubocop: enable Graphql/AuthorizeTypes

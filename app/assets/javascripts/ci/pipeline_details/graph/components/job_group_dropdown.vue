@@ -2,14 +2,13 @@
 import {
   GlBadge,
   GlDisclosureDropdown,
-  GlDisclosureDropdownGroup,
+  GlDisclosureDropdownItem,
   GlTooltipDirective,
   GlResizeObserverDirective,
 } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
-import JobDropdownItem from '~/ci/common/private/job_dropdown_item.vue';
-import { FAILED_STATUS } from '~/ci/constants';
-import { JOB_DROPDOWN } from '../constants';
+import { sprintf } from '~/locale';
+import { JOB_DROPDOWN, SINGLE_JOB } from '../constants';
 import JobItem from './job_item.vue';
 
 /**
@@ -20,11 +19,10 @@ import JobItem from './job_item.vue';
  */
 export default {
   components: {
-    JobDropdownItem,
     JobItem,
     GlBadge,
     GlDisclosureDropdown,
-    GlDisclosureDropdownGroup,
+    GlDisclosureDropdownItem,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -53,6 +51,7 @@ export default {
   },
   jobItemTypes: {
     jobDropdown: JOB_DROPDOWN,
+    singleJob: SINGLE_JOB,
   },
   data() {
     return {
@@ -64,8 +63,8 @@ export default {
     computedJobId() {
       return this.pipelineId > -1 ? `${this.group.name}-${this.pipelineId}` : '';
     },
-    dropdownTooltip() {
-      return !this.showTooltip ? this.group?.status?.tooltip || this.group?.status?.text : '';
+    jobStatusText() {
+      return this.jobItemTooltip(this.group);
     },
     placement() {
       // MR !49053:
@@ -75,20 +74,32 @@ export default {
       // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2615
       return this.isMobile ? 'bottom-start' : 'right-start';
     },
-    isFailed() {
-      return this.group?.status?.group === 'failed';
-    },
-    nonFailedJobs() {
-      return this.group?.jobs.filter((job) => job.status?.group !== FAILED_STATUS);
-    },
-    failedJobs() {
-      return this.group?.jobs.filter((job) => job.status?.group === FAILED_STATUS);
-    },
-    hasFailedJobs() {
-      return this.failedJobs.length > 0;
+    moreActionsTooltip() {
+      return !this.showTooltip ? this.jobStatusText : '';
     },
   },
   methods: {
+    pipelineActionRequestComplete() {
+      this.$emit('pipelineActionRequestComplete');
+    },
+    jobItem(job) {
+      return {
+        text: job.name,
+        href: job.status?.detailsPath,
+      };
+    },
+    jobItemTooltip(job) {
+      const { tooltip: statusTooltip } = job.status;
+      const { text: statusText } = job.status;
+
+      if (statusTooltip) {
+        if (this.isDelayedJob) {
+          return sprintf(statusTooltip, { remainingTime: job.remainingTime });
+        }
+        return statusTooltip;
+      }
+      return statusText;
+    },
     handleResize() {
       this.isMobile = GlBreakpointInstance.getBreakpointSize() === 'xs';
     },
@@ -106,7 +117,8 @@ export default {
     :id="computedJobId"
     v-gl-resize-observer="handleResize"
     v-gl-tooltip.viewport.left="{ customClass: 'ci-job-component-tooltip' }"
-    :title="dropdownTooltip"
+    :title="moreActionsTooltip"
+    class="ci-job-group-dropdown"
     block
     fluid-width
     :placement="placement"
@@ -115,45 +127,40 @@ export default {
     @hidden="hideDropdown"
   >
     <template #toggle>
-      <button
-        type="button"
-        :class="[cssClassJobName, { 'ci-job-item-failed': isFailed }]"
-        class="gl-bg-transparent"
-      >
-        <div class="gl-flex gl-items-center gl-justify-between">
+      <button type="button" :class="cssClassJobName" class="gl-w-full gl-bg-transparent gl-pr-4">
+        <div class="gl-flex gl-items-stretch gl-justify-between">
           <job-item
             :type="$options.jobItemTypes.jobDropdown"
             :job="group"
             :stage-name="stageName"
             hide-tooltip
           />
-          <gl-badge variant="muted">
+          <gl-badge variant="muted" class="-gl-ml-5 -gl-mr-2 gl-self-center">
             {{ group.size }}
           </gl-badge>
         </div>
       </button>
     </template>
-    <ul class="gl-m-0 gl-w-34 gl-overflow-y-auto gl-p-0" @click.stop>
-      <gl-disclosure-dropdown-group v-if="hasFailedJobs" data-testid="failed-jobs">
-        <template #group-label>
-          {{ s__('Pipelines|Failed jobs') }}
-        </template>
-        <job-dropdown-item
-          v-for="job in failedJobs"
-          :key="job.id"
-          :job="job"
-          @jobActionExecuted="$emit('pipelineActionRequestComplete')"
-        />
-      </gl-disclosure-dropdown-group>
 
-      <gl-disclosure-dropdown-group :bordered="hasFailedJobs">
-        <job-dropdown-item
-          v-for="job in nonFailedJobs"
-          :key="job.id"
+    <gl-disclosure-dropdown-item
+      v-for="job in group.jobs"
+      :key="job.id"
+      v-gl-tooltip.viewport.left="{
+        title: jobItemTooltip(job),
+        customClass: 'ci-job-component-tooltip',
+      }"
+      :item="jobItem(job)"
+    >
+      <template #list-item>
+        <job-item
+          :is-link="false"
           :job="job"
-          @jobActionExecuted="$emit('pipelineActionRequestComplete')"
+          :type="$options.jobItemTypes.singleJob"
+          css-class-job-name="gl-p-3"
+          hide-tooltip
+          @pipelineActionRequestComplete="pipelineActionRequestComplete"
         />
-      </gl-disclosure-dropdown-group>
-    </ul>
+      </template>
+    </gl-disclosure-dropdown-item>
   </gl-disclosure-dropdown>
 </template>

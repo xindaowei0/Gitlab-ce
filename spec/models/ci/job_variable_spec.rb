@@ -13,10 +13,6 @@ RSpec.describe Ci::JobVariable, feature_category: :continuous_integration do
     it { is_expected.to validate_presence_of(:project_id) }
   end
 
-  it_behaves_like 'encrypted attribute', :value, :db_key_base_32 do
-    let(:record) { create(:ci_job_variable) }
-  end
-
   describe 'partitioning' do
     let(:job_variable) { build(:ci_job_variable, job: ci_build) }
 
@@ -56,19 +52,6 @@ RSpec.describe Ci::JobVariable, feature_category: :continuous_integration do
         expect(described_class.first.partition_id).to eq(ci_testing_partition_id)
         expect(described_class.last.partition_id).to eq(ci_testing_partition_id)
       end
-    end
-  end
-
-  describe '.for_jobs' do
-    it 'fetches job variables for the given jobs' do
-      job_1 = create(:ci_build)
-      job_2 = create(:ci_build)
-      var_1 = create(:ci_job_variable, job: job_1)
-      var_2 = create(:ci_job_variable, job: job_2)
-
-      variables = described_class.for_jobs([job_1, job_2])
-
-      expect(variables).to contain_exactly(var_1, var_2)
     end
   end
 

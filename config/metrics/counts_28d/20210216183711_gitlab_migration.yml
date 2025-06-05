@@ -12,6 +12,9 @@ data_source: database
 instrumentation_class: CountBulkImportsEntitiesMetric
 options:
   source_type: group_entity
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

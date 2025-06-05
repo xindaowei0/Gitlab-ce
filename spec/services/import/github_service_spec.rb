@@ -39,8 +39,6 @@ RSpec.describe Import::GithubService, feature_category: :importers do
         timeout_strategy: timeout_strategy,
         pagination_limit: pagination_limit
       )
-
-    allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:github_import, scope: user).and_return(false)
   end
 
   context 'with an input error' do
@@ -67,22 +65,6 @@ RSpec.describe Import::GithubService, feature_category: :importers do
         message: s_('GithubImport|Import failed because of a GitHub error: Not Found (HTTP 404)'),
         status: :error,
         http_status: :unprocessable_entity
-      )
-    end
-  end
-
-  context 'when the rate limit is reached' do
-    before do
-      allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:github_import, scope: user).and_return(true)
-    end
-
-    it 'returns an error relating to the rate limit' do
-      result = github_importer.execute(access_params, :github)
-
-      expect(result).to include(
-        message: _('This endpoint has been requested too many times. Try again later.'),
-        status: :error,
-        http_status: :too_many_requests
       )
     end
   end
@@ -198,6 +180,7 @@ RSpec.describe Import::GithubService, feature_category: :importers do
 
     before do
       stub_application_setting(import_sources: nil)
+      stub_feature_flags(override_github_disabled: false)
       allow(client).to receive_message_chain(:octokit, :repository).and_return({ status: 200 })
       allow(client).to receive(:repository).and_return(repository_double)
       allow(Gitlab::GithubImport::Settings).to receive(:new).and_call_original
@@ -210,6 +193,18 @@ RSpec.describe Import::GithubService, feature_category: :importers do
         status: :error,
         http_status: :forbidden
       )
+    end
+
+    context 'when override_github_disabled ops flag is enabled for the user' do
+      before do
+        stub_feature_flags(override_github_disabled: user)
+      end
+
+      it 'succeeds' do
+        result = github_importer.execute(access_params, :github)
+
+        expect(result).to include(status: :success)
+      end
     end
   end
 

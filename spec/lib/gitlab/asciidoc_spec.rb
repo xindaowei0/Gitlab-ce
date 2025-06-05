@@ -5,7 +5,6 @@ require 'nokogiri'
 
 module Gitlab
   RSpec.describe Asciidoc, feature_category: :wiki do
-    include RepoHelpers
     include FakeBlobHelpers
 
     before do
@@ -72,47 +71,41 @@ module Gitlab
         items = {
           'link with extra attribute' => {
             input: 'link:mylink"onmouseover="alert(1)[Click Here]',
-            output: <<~HTML
-              <div>
-              <p><a href="mylink">Click Here</a></p>
-              </div>
-            HTML
+            output: "<div>\n<p><a href=\"mylink\">Click Here</a></p>\n</div>"
           },
           'link with unsafe scheme' => {
             input: 'link:data://danger[Click Here]',
-            output: <<~HTML
-              <div>
-              <p><a>Click Here</a></p>
-              </div>
-            HTML
+            output: "<div>\n<p><a>Click Here</a></p>\n</div>"
           },
           'image with onerror' => {
             input: 'image:https://localhost.com/image.png[Alt text" onerror="alert(7)]',
-            output: <<~HTML
-              <div>
-              <p><span><a class="no-attachment-icon" href="https://localhost.com/image.png" target="_blank" rel="noopener noreferrer"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt='Alt text" onerror="alert(7)' decoding="async" class="lazy" data-src="https://localhost.com/image.png"></a></span></p>
-              </div>
-            HTML
-          },
-          'fenced code with inline script' => {
-            input: '```mypre"><script>alert(3)</script>',
-            output: <<~HTML
-              <div>
-              <div>
-              <div class="gl-relative markdown-code-block js-markdown-code">
-              <pre data-canonical-lang="mypre" class="code highlight js-syntax-highlight language-plaintext" v-pre="true"><code></code></pre>
-              <copy-code></copy-code><insert-code-snippet></insert-code-snippet>
-              </div>
-              </div>
-              </div>
-            HTML
+            output: "<div>\n<p><span><a class=\"no-attachment-icon\" href=\"https://localhost.com/image.png\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==\" alt='Alt text\" onerror=\"alert(7)' decoding=\"async\" class=\"lazy\" data-src=\"https://localhost.com/image.png\"></a></span></p>\n</div>"
           }
         }
 
         items.each do |name, data|
           it "does not convert dangerous #{name} into HTML" do
-            expect(render(data[:input], context)).to include(data[:output].strip)
+            expect(render(data[:input], context)).to include(data[:output])
           end
+        end
+
+        # `stub_feature_flags method` runs AFTER declaration of `items` above.
+        # So the spec in its current implementation won't pass.
+        # Move this test back to the items hash when removing `use_cmark_renderer` feature flag.
+        it "does not convert dangerous fenced code with inline script into HTML" do
+          input = '```mypre"><script>alert(3)</script>'
+          output = <<~HTML
+            <div>
+            <div>
+            <div class="gl-relative markdown-code-block js-markdown-code">
+            <pre data-canonical-lang="mypre" class="code highlight js-syntax-highlight language-plaintext" v-pre="true"><code></code></pre>
+            <copy-code></copy-code><insert-code-snippet></insert-code-snippet>
+            </div>
+            </div>
+            </div>
+          HTML
+
+          expect(render(input, context)).to include(output.strip)
         end
 
         it 'does not allow locked attributes to be overridden' do
@@ -648,17 +641,6 @@ module Gitlab
 
           expect(render(input, context)).to include(output.strip)
         end
-
-        it 'does not allow reading arbitrary files via kroki\'s macro blockdiag' do
-          input = <<~ADOC
-            = File Read Test
-
-            blockdiag::/etc/hosts[format=svg]
-          ADOC
-
-          output = render(input, context)
-          expect(output).to include('/etc/hosts')
-        end
       end
     end
 
@@ -1000,75 +982,14 @@ module Gitlab
         end
       end
 
-      it 'times out and tracks the error' do
+      it 'times out when rendering takes too long' do
+        expect(Gitlab::RenderTimeout).to receive(:timeout).and_call_original
         expect(Gitlab::ErrorTracking).to receive(:track_exception).with(
           instance_of(Timeout::Error),
           project_id: context[:project].id, class_name: described_class.name.demodulize
         ).and_call_original
 
-        expect(render('ascii', context)).to eq Banzai::Filter::SanitizationFilter::COMPLEX_MARKDOWN_MESSAGE
-      end
-
-      it 'sanitizes HTML from the returned input' do
-        input = "<b>ascii</b> <script>alert('xss')</script>"
-        expect(render(input, context)).to eq Banzai::Filter::SanitizationFilter::COMPLEX_MARKDOWN_MESSAGE
-      end
-    end
-
-    context 'when using include in code segements' do
-      let_it_be(:project)        { create(:project, :repository) }
-      let_it_be(:ref)            { 'markdown' }
-      let_it_be(:requested_path) { '/' }
-      let_it_be(:commit)         { project.commit(ref) }
-      let_it_be(:context) do
-        {
-          commit: commit,
-          project: project,
-          ref: ref,
-          text_source: :blob,
-          requested_path: requested_path,
-          no_sourcepos: true
-        }
-      end
-
-      let_it_be(:project_files) do
-        {
-          'diagram.puml' => "@startuml\nBob -> Sara : Hello\n@enduml",
-          'code.yaml' => "---\ntest: true"
-        }
-      end
-
-      let(:input) do
-        <<~ADOC
-          [plantuml]
-          ----
-          include::diagram.puml[]
-          ----
-          [,yaml]
-          ----
-          include::code.yaml[]
-          ----
-        ADOC
-      end
-
-      subject(:output) { render(input, context) }
-
-      around do |example|
-        create_and_delete_files(project, project_files, branch_name: ref) do
-          example.run
-        end
-      end
-
-      it 'renders PlanUML' do
-        stub_application_setting(plantuml_enabled: true, plantuml_url: "http://localhost:8080")
-
-        is_expected.to include 'http://localhost:8080/png/U9npA2v9B2efpStXSifFKj2rKmXEB4fKi5BmICt9oUToICrB0Se10EdD34a0'
-      end
-
-      it 'renders code' do
-        is_expected.to include 'language-yaml'
-        is_expected.to include '<span class="na">test</span>'
-        is_expected.to include '<span class="kc">true</span>'
+        expect(render('<b>ascii</b>', context)).to eq '<b>ascii</b>'
       end
     end
 

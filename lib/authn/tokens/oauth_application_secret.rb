@@ -22,13 +22,10 @@ module Authn
         ::API::Entities::Application
       end
 
-      def revoke!(current_user)
+      def revoke!(_current_user)
         raise ::Authn::AgnosticTokenIdentifier::NotFoundError, 'Not Found' if revocable.blank?
 
-        Authz::Applications::ResetSecretService.new(
-          application: revocable,
-          current_user: current_user
-        ).execute
+        raise ::Authn::AgnosticTokenIdentifier::UnsupportedTokenError, 'Revocation not supported for this token type'
       end
     end
   end

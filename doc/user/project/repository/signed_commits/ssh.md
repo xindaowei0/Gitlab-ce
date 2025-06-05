@@ -2,16 +2,17 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Sign commits in your GitLab repository with SSH keys.
-title: Sign commits with SSH keys
+description: "Sign commits in your GitLab repository with SSH keys."
 ---
 
-{{< details >}}
+# Sign commits with SSH keys
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/343879) in GitLab 15.7 [with a flag](../../../../administration/feature_flags.md) named `ssh_commit_signatures`. Enabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/384202) in GitLab 15.8. Feature flag `ssh_commit_signatures` removed.
 
 When you sign commits with SSH keys, GitLab uses the SSH public keys associated
 with your GitLab account to cryptographically verify the commit signature.
@@ -33,20 +34,16 @@ configure Git to begin using the key.
 
 Prerequisites:
 
-- Git 2.34.0 or later.
-- OpenSSH 8.1 or later.
+- Git 2.34.0 or newer.
+- OpenSSH 8.1 or newer.
 
-  {{< alert type="note" >}}
-
+  NOTE:
   OpenSSH 8.7 has broken signing functionality. If you are on OpenSSH 8.7, upgrade to OpenSSH 8.8.
 
-  {{< /alert >}}
-
-- An SSH key with the **Usage type** `Authentication & Signing` or `Signing`.
-  The following SSH key types are supported:
-  - ED25519
-  - RSA
-  - ECDSA
+- A SSH key with the usage type of either **Authentication & Signing** or **Signing**.
+  The SSH key must be one of these types:
+  - [ED25519](../../../ssh.md#ed25519-ssh-keys) (recommended)
+  - [RSA](../../../ssh.md#rsa-ssh-keys)
 
 To configure Git to use your key:
 
@@ -95,7 +92,7 @@ To sign a commit:
 ## Verify commits
 
 You can verify all types of signed commits
-[in the GitLab UI](_index.md#verify-commits). Commits signed
+[in the GitLab UI](../signed_commits/index.md#verify-commits). Commits signed
 with an SSH key can also be verified locally.
 
 ### Verify commits locally
@@ -162,6 +159,6 @@ Removing your SSH key can impact any commits signed with the key:
 
 ## Related topics
 
-- [Sign commits and tags with X.509 certificates](x509.md)
+- [Sign commits and tags with X.509 certificates](../signed_commits/x509.md)
 - [Sign commits with GPG](gpg.md)
 - [Commits API](../../../../api/commits.md)

@@ -18,7 +18,7 @@ module Groups
 
       mark_deleted
 
-      group.projects.includes(:project_feature).find_each do |project|
+      group.projects.includes(:project_feature).each do |project|
         # Execute the destruction of the models immediately to ensure atomic cleanup.
         success = ::Projects::DestroyService.new(project, current_user).execute
 
@@ -115,13 +115,14 @@ module Groups
     # rubocop:enable CodeReuse/ActiveRecord
 
     def publish_event
-      event_data = {
-        group_id: group.id,
-        root_namespace_id: group.root_ancestor&.id.to_i # remove safe navigation and `.to_i` with https://gitlab.com/gitlab-org/gitlab/-/issues/508611
-      }
-      event_data[:parent_namespace_id] = group.parent_id if group.parent_id.present?
+      event = Groups::GroupDeletedEvent.new(
+        data: {
+          group_id: group.id,
+          root_namespace_id: group.root_ancestor&.id.to_i # remove safe navigation and `.to_i` with https://gitlab.com/gitlab-org/gitlab/-/issues/508611
+        }
+      )
 
-      Gitlab::EventStore.publish(Groups::GroupDeletedEvent.new(data: event_data))
+      Gitlab::EventStore.publish(event)
     end
   end
 end

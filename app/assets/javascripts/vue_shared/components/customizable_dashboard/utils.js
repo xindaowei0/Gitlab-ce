@@ -51,18 +51,15 @@ export const getUniquePanelId = () => uniqueId('panel-');
  */
 export const getDashboardConfig = (hydratedDashboard) => {
   const { __typename: dashboardTypename, userDefined, slug, ...dashboardRest } = hydratedDashboard;
-
   return {
     ...dashboardRest,
     version: DASHBOARD_SCHEMA_VERSION,
     panels: hydratedDashboard.panels.map((panel) => {
       const { __typename: panelTypename, id, ...panelRest } = panel;
-      const { __typename: visualizationTypename, ...visualizationRest } = panel.visualization;
-
       return {
         ...panelRest,
         queryOverrides: panel.queryOverrides ?? {},
-        visualization: visualizationRest,
+        visualization: panel.visualization.slug,
       };
     }),
   };
@@ -109,12 +106,3 @@ export const createNewVisualizationPanel = (visualization) => ({
   options: {},
   visualization: cloneWithoutReferences({ ...visualization, errors: null }),
 });
-
-export const dashboardConfigValidator = (config) => {
-  if (config.panels) {
-    if (!Array.isArray(config.panels)) return false;
-    if (!config.panels.every((panel) => panel.id && panel.gridAttributes)) return false;
-  }
-
-  return true;
-};

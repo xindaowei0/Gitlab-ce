@@ -69,9 +69,9 @@ export default {
       />
 
       <div
-        class="gl-flex gl-h-7 gl-items-center gl-border-0 gl-border-b-1 gl-border-t-1 gl-border-solid gl-bg-subtle gl-px-3"
+        class="gl-flex gl-h-7 gl-items-center gl-border-0 gl-border-b-1 gl-border-t-1 gl-border-solid gl-bg-gray-10 gl-px-3"
         :class="{
-          'gl-border-subtle gl-text-disabled': !isPathSelectionAvailable,
+          'gl-border-default gl-text-gray-400': !isPathSelectionAvailable,
           'gl-border-strong': isPathSelectionAvailable,
         }"
       >
@@ -82,8 +82,8 @@ export default {
           ref="newName"
           class="gl-rounded-bl-none gl-rounded-tl-none"
           :class="{
-            '!gl-shadow-inner-1-border-strong': isPathSelectionAvailable,
-            '!gl-shadow-inner-1-border-subtle': !isPathSelectionAvailable,
+            '!gl-shadow-inner-1-gray-200': isPathSelectionAvailable,
+            '!gl-shadow-inner-1-gray-100': !isPathSelectionAvailable,
           }"
           debounce="500"
           data-testid="target-namespace-input"
@@ -97,7 +97,7 @@ export default {
     </div>
     <div
       v-if="isPathSelectionAvailable && (group.flags.isInvalid || validationMessage)"
-      class="gl-m-0 gl-mt-2 gl-text-danger"
+      class="gl-m-0 gl-mt-2 gl-text-red-500"
       role="alert"
     >
       {{ validationMessage }}

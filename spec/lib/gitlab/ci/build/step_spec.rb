@@ -61,18 +61,8 @@ RSpec.describe Gitlab::Ci::Build::Step, feature_category: :continuous_integratio
     context 'with release' do
       let(:job) { create(:ci_build, :release_options) }
 
-      it 'returns glab command line' do
-        expect(subject.script).to match_array([a_string_including("glab -R $CI_PROJECT_PATH release create")])
-      end
-
-      context 'when the FF ci_glab_for_release is disabled' do
-        before do
-          stub_feature_flags(ci_glab_for_release: false)
-        end
-
-        it 'returns release-cli command line' do
-          expect(subject.script).to match_array([a_string_including("release-cli create --name")])
-        end
+      it 'returns the release-cli command line' do
+        expect(subject.script).to eq(["release-cli create --name \"Release $CI_COMMIT_SHA\" --description \"Created using the release-cli $EXTRA_DESCRIPTION\" --tag-name \"release-$CI_COMMIT_SHA\" --ref \"$CI_COMMIT_SHA\" --assets-link \"{\\\"name\\\":\\\"asset1\\\",\\\"url\\\":\\\"https://example.com/assets/1\\\"}\""])
       end
     end
 
@@ -91,31 +81,8 @@ RSpec.describe Gitlab::Ci::Build::Step, feature_category: :continuous_integratio
       let(:pipeline) { create(:ci_pipeline, project: project) }
       let(:job) { create(:ci_build, :release_options, pipeline: pipeline) }
 
-      it 'returns glab scripts with catalog publish' do
-        expect(subject.script).to match_array([a_string_including("glab -R $CI_PROJECT_PATH release create")])
-        expect(subject.script).to match_array([a_string_including("--publish-to-catalog")])
-      end
-
-      context 'when the FF ci_glab_for_release is disabled' do
-        before do
-          stub_feature_flags(ci_glab_for_release: false)
-        end
-
-        it 'returns release-cli script with catalog publish' do
-          expect(subject.script).to match_array([a_string_including("release-cli create")])
-          expect(subject.script).to match_array([a_string_including("--catalog-publish")])
-        end
-      end
-
-      context 'when the FF ci_release_cli_catalog_publish_option is disabled' do
-        before do
-          stub_feature_flags(ci_release_cli_catalog_publish_option: false, ci_glab_for_release: false)
-        end
-
-        it 'returns the release-cli script with catalog publish' do
-          expect(subject.script).to match_array([a_string_including("release-cli create")])
-          expect(subject.script).not_to match_array([a_string_including("--catalog-publish")])
-        end
+      it 'returns the release-cli command line with --catalog-publish' do
+        expect(subject.script).to eq(["release-cli create --name \"Release $CI_COMMIT_SHA\" --description \"Created using the release-cli $EXTRA_DESCRIPTION\" --tag-name \"release-$CI_COMMIT_SHA\" --ref \"$CI_COMMIT_SHA\" --assets-link \"{\\\"name\\\":\\\"asset1\\\",\\\"url\\\":\\\"https://example.com/assets/1\\\"}\" --catalog-publish"])
       end
     end
   end

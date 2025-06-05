@@ -132,20 +132,7 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
     subject { described_class.fields['timelogs'] }
 
     it 'returns timelogs' do
-      is_expected.to have_graphql_arguments(
-        :startDate,
-        :endDate,
-        :startTime,
-        :endTime,
-        :username,
-        :projectId,
-        :groupId,
-        :after,
-        :before,
-        :first,
-        :last,
-        :sort
-      )
+      is_expected.to have_graphql_arguments(:startDate, :endDate, :startTime, :endTime, :username, :projectId, :groupId, :after, :before, :first, :last, :sort)
       is_expected.to have_graphql_type(Types::TimelogType.connection_type)
       is_expected.to have_graphql_resolver(Resolvers::TimelogResolver)
     end
@@ -191,67 +178,47 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
     end
   end
 
-  describe 'issues field' do
-    subject { described_class.fields['issues'] }
+  describe 'jobTokenPoliciesByCategory field' do
+    subject { described_class.fields['jobTokenPoliciesByCategory'] }
 
-    it "finds issues" do
-      expected_fields = %i[
-        after
-        assigneeId
-        assigneeUsername
-        assigneeUsernames
-        assigneeWildcardId
-        authorUsername
-        before
-        closedAfter
-        closedBefore
-        confidential
-        createdAfter
-        createdBefore
-        crmContactId
-        crmOrganizationId
-        dueAfter
-        dueBefore
-        first
-        iid
-        iids
-        in
-        includeArchived
-        labelName
-        last
-        milestoneTitle
-        milestoneWildcardId
-        myReactionEmoji
-        not
-        or
-        search
-        sort
-        state
-        subscribed
-        types
-        updatedAfter
-        updatedBefore
-      ]
+    it 'returns job token policies', :aggregate_failures do
+      is_expected.to have_graphql_type(::Types::Ci::JobTokenScope::JobTokenPolicyCategoryType)
 
-      if Gitlab.ee?
-        expected_fields += %i[
-          epicId
-          epicWildcardId
-          healthStatusFilter
-          includeSubepics
-          iterationCadenceId
-          iterationId
-          iterationTitle
-          iterationWildcardId
-          weight
-          weightWildcardId
-          customField
-          status
-        ]
+      query = <<~GRAPHQL
+        query {
+          jobTokenPoliciesByCategory {
+            text
+            value
+            description
+            policies {
+              text
+              value
+              description
+              type
+            }
+          }
+        }
+      GRAPHQL
+
+      expected_result = ::Ci::JobToken::Policies::POLICIES_BY_CATEGORY.map do |category|
+        {
+          'text' => category[:text],
+          'value' => category[:value].upcase,
+          'description' => category[:description],
+          'policies' => category[:policies].map do |policy|
+            {
+              'text' => policy[:text],
+              'value' => policy[:value].upcase,
+              'description' => policy[:description],
+              'type' => policy[:type].upcase
+            }
+          end
+        }
       end
 
-      is_expected.to have_graphql_arguments(*expected_fields)
-      is_expected.to have_graphql_type(Types::IssueType.connection_type)
+      result = GitlabSchema.execute(query).as_json.dig('data', 'jobTokenPoliciesByCategory')
+
+      expect(result).to eq(expected_result.as_json)
     end
   end
 end

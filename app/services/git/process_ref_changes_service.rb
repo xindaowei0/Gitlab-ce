@@ -2,6 +2,8 @@
 
 module Git
   class ProcessRefChangesService < BaseService
+    PIPELINE_PROCESS_LIMIT = 4
+
     def execute
       changes = params[:changes]
 
@@ -55,7 +57,9 @@ module Git
           create_push_event: !create_bulk_push_event
         }
 
-        options[:process_commit_worker_pool] = process_commit_worker_pool if ref_type == :branch
+        if ref_type == :branch && Feature.enabled?(:throttle_with_process_commit_worker_pool, project)
+          options[:process_commit_worker_pool] = process_commit_worker_pool
+        end
 
         push_service_class.new(
           project,
@@ -68,13 +72,11 @@ module Git
     end
 
     def under_process_limit?(change)
-      return true if process_limit == 0 # 0 allows for unlimited pipelines
-
-      change[:index] < process_limit
+      change[:index] < process_limit || Feature.enabled?(:git_push_create_all_pipelines, project)
     end
 
     def process_limit
-      Gitlab::CurrentSettings.git_push_pipeline_limit
+      PIPELINE_PROCESS_LIMIT
     end
 
     def warn_if_over_process_limit(changes)
@@ -133,10 +135,10 @@ module Git
     end
 
     def perform_housekeeping
-      housekeeping = ::Repositories::HousekeepingService.new(project)
+      housekeeping = Repositories::HousekeepingService.new(project)
       housekeeping.increment!
       housekeeping.execute if housekeeping.needed?
-    rescue ::Repositories::HousekeepingService::LeaseTaken
+    rescue Repositories::HousekeepingService::LeaseTaken
     end
 
     def process_commit_worker_pool

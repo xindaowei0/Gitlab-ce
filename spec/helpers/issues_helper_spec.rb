@@ -10,13 +10,6 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
   let_it_be(:project) { create(:project) }
   let_it_be_with_reload(:issue) { create(:issue, project: project) }
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   describe '#award_user_list' do
     it 'returns a comma-separated list of the first X users' do
       user = build_stubbed(:user, name: 'Joe')
@@ -210,8 +203,6 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
     it 'returns expected result' do
       allow(helper).to receive(:current_user).and_return(current_user)
       allow(helper).to receive(:can?).and_return(true)
-      allow(helper).to receive(:can?).with(current_user, :read_crm_contact, project.crm_group).and_return(true)
-      allow(helper).to receive(:can?).with(current_user, :read_crm_organization, project.crm_group).and_return(false)
       allow(helper).to receive(:image_path).and_return('#')
       allow(helper).to receive(:import_csv_namespace_project_issues_path).and_return('#')
       allow(helper).to receive(:issue_repositioning_disabled?).and_return(true)
@@ -224,8 +215,6 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         can_create_issue: 'true',
         can_edit: 'true',
         can_import_issues: 'true',
-        can_read_crm_contact: 'true',
-        can_read_crm_organization: 'false',
         email: current_user&.notification_email_or_default,
         emails_help_page_path: help_page_path('development/emails.md', anchor: 'email-namespace'),
         export_csv_path: export_csv_project_issues_path(project),
@@ -247,8 +236,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         reset_path: new_issuable_address_project_path(project, issuable_type: 'issue'),
         rss_path: '#',
         show_new_issue_link: 'true',
-        sign_in_path: new_user_session_path,
-        time_tracking_limit_to_hours: "false"
+        sign_in_path: new_user_session_path
       }
 
       expect(helper.project_issues_list_data(project, current_user)).to include(expected)
@@ -285,11 +273,8 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
     it 'returns expected result' do
       allow(helper).to receive(:current_user).and_return(current_user)
       allow(helper).to receive(:can?).and_return(true)
-      allow(helper).to receive(:can?).with(current_user, :read_crm_contact, group.crm_group).and_return(true)
-      allow(helper).to receive(:can?).with(current_user, :read_crm_organization, group.crm_group).and_return(false)
       allow(helper).to receive(:image_path).and_return('#')
       allow(helper).to receive(:url_for).and_return('#')
-      allow(helper).to receive(:licensed_feature_available?).with(:subepics).and_return(false)
 
       assign(:has_issues, false)
       assign(:has_projects, true)
@@ -298,8 +283,6 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         autocomplete_award_emojis_path: autocomplete_award_emojis_path,
         calendar_path: '#',
         can_create_projects: 'true',
-        can_read_crm_contact: 'true',
-        can_read_crm_organization: 'false',
         full_path: group.full_path,
         has_any_issues: false.to_s,
         has_any_projects: true.to_s,
@@ -307,9 +290,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         new_project_path: new_project_path(namespace_id: group.id),
         rss_path: '#',
         sign_in_path: new_user_session_path,
-        group_id: group.id,
-        time_tracking_limit_to_hours: "false",
-        has_subepics_feature: "false"
+        group_id: group.id
       }
 
       expect(helper.group_issues_list_data(group, current_user)).to include(expected)
@@ -498,61 +479,6 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
 
         it { is_expected.to be_truthy }
       end
-    end
-  end
-
-  describe '#has_subepics_feature?' do
-    subject(:has_subepics_feature) { helper.has_subepics_feature?(namespace) }
-
-    context 'when namespace is a group project' do
-      let_it_be(:namespace) { create(:project, namespace: group) }
-
-      context 'when subepics feature is licensed and available for group' do
-        before do
-          allow(namespace.group).to receive(:licensed_feature_available?).with(:subepics).and_return(true)
-        end
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'when subepics feature is not licensed for group' do
-        before do
-          allow(namespace.group).to receive(:licensed_feature_available?).with(:subepics).and_return(false)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-    end
-
-    context 'when namespace is a group' do
-      let_it_be(:namespace) { group }
-
-      context 'when subepics feature is licensed and available' do
-        before do
-          allow(namespace).to receive(:licensed_feature_available?).with(:subepics).and_return(true)
-        end
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'when subepics feature is not licensed' do
-        before do
-          allow(namespace).to receive(:licensed_feature_available?).with(:subepics).and_return(false)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-    end
-
-    context 'when namespace is neither a group nor has a group' do
-      let_it_be(:namespace) { create(:namespace) }
-
-      before do
-        allow(namespace).to receive(:is_a?).with(Group).and_return(false)
-        allow(namespace).to receive(:respond_to?).with(:group).and_return(false)
-      end
-
-      it { is_expected.to be_falsey }
     end
   end
 end

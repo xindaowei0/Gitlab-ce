@@ -16,7 +16,7 @@ class IssuableBaseService < ::BaseContainerService
     @callbacks = available_callbacks.filter_map do |callback_class|
       callback_params = params.slice(*callback_class::ALLOWED_PARAMS)
 
-      next if callback_params.empty? && !execute_without_params(callback_class)
+      next if callback_params.empty?
 
       callback_class.new(issuable: issuable, current_user: current_user, params: callback_params)
     end
@@ -29,23 +29,6 @@ class IssuableBaseService < ::BaseContainerService
     available_callbacks.each do |callback_class|
       callback_class::ALLOWED_PARAMS.each { |p| params.delete(p) }
     end
-  end
-
-  # Helper method, that is being used when we initialize the callbacks,
-  # to dynamically determine if a callback class can be executed without params
-  def execute_without_params(callback_class)
-    # We should update execute without params only during creation.
-    # During update the services are not build to run without params.
-    return false unless create_service?
-
-    callback_class.execute_without_params?
-  end
-
-  # Method to determine if this is a create service for a WorkItem or Issue
-  def create_service?
-    class_name = self.class.name
-
-    class_name.include?('WorkItems::CreateService') || class_name.include?('Issues::CreateService')
   end
 
   def self.constructor_container_arg(value)
@@ -233,7 +216,6 @@ class IssuableBaseService < ::BaseContainerService
 
       after_create(issuable)
       set_crm_contacts(issuable, add_crm_contact_emails)
-      execute_triggers
       execute_hooks(issuable)
 
       users_to_invalidate = issuable.allows_reviewers? ? issuable.assignees | issuable.reviewers : issuable.assignees
@@ -278,10 +260,6 @@ class IssuableBaseService < ::BaseContainerService
   def after_update(issuable, old_associations)
     handle_description_updated(issuable)
     handle_label_changes(issuable, old_associations[:labels])
-  end
-
-  def execute_triggers
-    # This is overridden in EE
   end
 
   def handle_description_updated(issuable)
@@ -350,7 +328,6 @@ class IssuableBaseService < ::BaseContainerService
           old_associations: old_associations
         )
 
-        execute_triggers
         issuable.update_project_counter_caches if update_project_counters
       end
     end
@@ -376,13 +353,11 @@ class IssuableBaseService < ::BaseContainerService
 
   def transaction_create(issuable)
     issuable.save.tap do |saved|
-      run_after_create_callbacks(issuable) if saved
+      if saved
+        @callbacks.each(&:after_create)
+        @callbacks.each(&:after_save)
+      end
     end
-  end
-
-  def run_after_create_callbacks(_issuable)
-    @callbacks.each(&:after_create)
-    @callbacks.each(&:after_save)
   end
 
   def update_task(issuable)

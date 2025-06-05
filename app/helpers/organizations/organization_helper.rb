@@ -91,6 +91,7 @@ module Organizations
       {
         organization_gid: organization.to_global_id,
         new_group_path: new_groups_organization_path(organization),
+        groups_path: groups_organization_path(organization),
         new_project_path: new_project_path,
         can_create_group: can?(current_user, :create_group, organization),
         can_create_project: current_user&.can_create_project?,
@@ -122,16 +123,11 @@ module Organizations
         groups_and_projects_organization_path:
           groups_and_projects_organization_path(organization, { display: 'groups' }),
         groups_organization_path: groups_organization_path(organization),
-        available_visibility_levels: available_visibility_levels_for_group(organization),
+        available_visibility_levels: available_visibility_levels(Group),
         restricted_visibility_levels: restricted_visibility_levels,
         path_maxlength: ::Namespace::URL_MAX_LENGTH,
         path_pattern: Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX_JS
       }
-    end
-
-    def available_visibility_levels_for_group(organization)
-      group = Group.new(organization: organization)
-      available_visibility_levels(group)
     end
 
     # See UsersHelper#admin_users_paths for inspiration to this method

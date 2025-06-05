@@ -2,7 +2,7 @@
 
 RSpec.shared_examples 'diffs stream tests' do
   it 'streams the response' do
-    go
+    send_request
 
     expect(response).to have_gitlab_http_status(:success)
   end
@@ -12,7 +12,7 @@ RSpec.shared_examples 'diffs stream tests' do
       let(:offset) { 1 }
 
       it 'streams diffs except the offset' do
-        go
+        send_request
 
         diff_files_array = diff_files.to_a
         expect(response.body).not_to include(diff_files_array.first.new_path)
@@ -24,10 +24,9 @@ RSpec.shared_examples 'diffs stream tests' do
       let(:offset) { diff_files.size }
 
       it 'no diffs are streamed' do
-        go
+        send_request
 
-        expect(response.body).to not_include('diff-file')
-        expect(response.body).to include('server-timings')
+        expect(response.body).to be_empty
       end
     end
   end
@@ -39,7 +38,7 @@ RSpec.shared_examples 'diffs stream tests' do
     end
 
     it 'prints out error message' do
-      go
+      send_request
 
       expect(response.body).to include('something went wrong')
     end
@@ -51,7 +50,7 @@ RSpec.shared_examples 'diffs stream tests' do
     end
 
     it 'returns a 404 status' do
-      go
+      send_request
 
       expect(response).to have_gitlab_http_status(:not_found)
     end

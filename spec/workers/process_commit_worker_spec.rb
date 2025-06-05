@@ -22,6 +22,16 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
     expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: described_class)).to eq(1000)
   end
 
+  context 'when concurrency_limit_process_commit_worker is disabled' do
+    before do
+      stub_feature_flags(concurrency_limit_process_commit_worker: false)
+    end
+
+    it 'does not have a concurrency limit' do
+      expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: described_class)).to eq(0)
+    end
+  end
+
   describe '#perform' do
     subject(:perform) { worker.perform(project_id, user_id, commit.to_hash, default) }
 
@@ -39,7 +49,7 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
         let(:project_id) { -1 }
 
         it 'does not close related issues' do
-          expect { perform }.to not_change { Issues::CloseWorker.jobs.size }
+          expect { perform }.to change { Issues::CloseWorker.jobs.size }.by(0)
 
           perform
         end
@@ -73,26 +83,6 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
       end
 
       context 'when commit is not a merge request merge commit' do
-        context 'when commit has work_item reference' do
-          let(:work_item) { create(:work_item, :task, project: project) }
-          let(:work_item_url) { Gitlab::UrlBuilder.build(work_item) }
-
-          before do
-            allow(commit).to receive_messages(
-              safe_message: "Ref #{work_item_url}",
-              author: author
-            )
-          end
-
-          it 'creates cross references', :sidekiq_inline do
-            expect(work_item_url).to match(%r{/work_items/\d+})
-
-            expect { perform }.to change { Note.count }.by(1)
-            created_note = Note.last
-            expect(created_note.note).to match(/mentioned in commit/)
-          end
-        end
-
         context 'when commit has issue reference' do
           before do
             allow(commit).to receive_messages(

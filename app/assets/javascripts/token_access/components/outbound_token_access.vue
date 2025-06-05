@@ -12,6 +12,7 @@ import {
 import { createAlert } from '~/alert';
 import { __, s__, n__, sprintf } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import ConfirmActionModal from '~/vue_shared/components/confirm_action_modal.vue';
 import addProjectCIJobTokenScopeMutation from '../graphql/mutations/add_project_ci_job_token_scope.mutation.graphql';
@@ -21,7 +22,7 @@ import getCIJobTokenScopeQuery from '../graphql/queries/get_ci_job_token_scope.q
 import getProjectsWithCIJobTokenScopeQuery from '../graphql/queries/get_projects_with_ci_job_token_scope.query.graphql';
 import TokenAccessTable from './token_access_table.vue';
 
-// Note: This component needs to be removed in the post cleanup after disabling of the feature
+// Note: This component will be removed in 18.0, as the outbound access token is getting deprecated
 export default {
   i18n: {
     toggleLabelTitle: s__(
@@ -40,7 +41,7 @@ export default {
     projectsFetchError: __('There was a problem fetching the projects'),
     scopeFetchError: __('There was a problem fetching the job token scope value'),
     outboundTokenAlertDeprecationMessage: s__(
-      `CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is removed. Use the %{boldStart}Authorized groups and projects%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}`,
+      `CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and scheduled for removal in the 18.0 milestone. Use the %{boldStart}Authorized groups and projects%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}`,
     ),
     disableToggleWarning: s__('CICD|Disabling this feature is a permanent change.'),
     removeNamespaceModalTitle: __('Remove %{namespace}'),
@@ -50,7 +51,7 @@ export default {
     removeNamespaceModalActionText: s__('CICD|Remove group or project'),
   },
   deprecationDocumentationLink: helpPagePath('ci/jobs/ci_job_token', {
-    anchor: 'limit-your-projects-job-token-access-removed',
+    anchor: 'limit-your-projects-job-token-access-deprecated',
   }),
   components: {
     GlAlert,
@@ -67,6 +68,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: {
     fullPath: {
       default: '',
@@ -112,7 +114,7 @@ export default {
   },
   computed: {
     ciJobTokenHelpPage() {
-      return helpPagePath('ci/jobs/ci_job_token#limit-your-projects-job-token-access-removed');
+      return helpPagePath('ci/jobs/ci_job_token#limit-your-projects-job-token-access-deprecated');
     },
     disableTokenToggle() {
       return !this.jobTokenScopeEnabled;
@@ -275,11 +277,7 @@ export default {
             <gl-button size="small" disabled>{{ $options.i18n.addProject }}</gl-button>
           </template>
 
-          <token-access-table
-            :items="projects"
-            :show-policies="false"
-            @removeItem="projectToRemove = $event"
-          />
+          <token-access-table :items="projects" @removeItem="projectToRemove = $event" />
           <confirm-action-modal
             v-if="projectToRemove"
             modal-id="outbound-token-access-remove-confirm-modal"

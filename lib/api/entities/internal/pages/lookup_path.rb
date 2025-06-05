@@ -12,7 +12,7 @@ module API
             :source,
             :unique_host,
             :root_directory,
-            :primary_domain
+            :default_domain_redirect
         end
       end
     end

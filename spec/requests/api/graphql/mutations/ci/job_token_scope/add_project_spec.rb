@@ -31,7 +31,7 @@ RSpec.describe 'CiJobTokenScopeAddProject', feature_category: :continuous_integr
             fullPath
           }
           target {
-            ... on CiJobTokenAccessibleProject {
+            ... on Project {
               fullPath
             }
           }

@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Sigstore for keyless signing and verification
 ---
 
-{{< details >}}
+# Use Sigstore for keyless signing and verification
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
 The [Sigstore](https://www.sigstore.dev/) project provides a CLI called
 [Cosign](https://docs.sigstore.dev/quickstart/quickstart-cosign/) which can be used for keyless signing of container images built
@@ -36,9 +34,9 @@ Prerequisites:
 
 - You must use a version of Cosign that is `>= 2.0.1`.
 
-**Known issues**
+**Limitations**
 
-- The `id_tokens` portion of the CI/CD configuration file must be located in the project that is being built and signed. AutoDevOps, CI files included from another repository, and child pipelines are not supported. Work to remove this limitation is being tracked in [epic 11637](https://gitlab.com/groups/gitlab-org/-/epics/11637).
+- The `id_tokens` portion of the CI/CD configuration file must be located in the project that is being built and signed. AutoDevOps, CI files included from another repository, and child pipelines are not supported. Work to remove this limitation is being tracked in [issue 411317](https://gitlab.com/gitlab-org/gitlab/-/issues/411317).
 
 **Best practices**:
 
@@ -108,7 +106,8 @@ To learn more about verifying signed images/artifacts, see [Cosign Verifying doc
 
 #### Container images
 
-The following example demonstrates how to verify a signed container image in GitLab CI. Use the previously described [command-line arguments](#verification).
+The example below demonstrates how to verify a signed container image in GitLab CI. The command-line arguments are
+described [above](#verification).
 
 ```yaml
 verify_image:
@@ -129,7 +128,8 @@ verify_image:
 #### Build artifacts
 
 The example below demonstrates how to verify a signed build artifact in GitLab CI. Verifying an artifact requires both
-the artifact itself and the `cosign.bundle` file produced by `cosign sign-blob`. Use the previously described [command-line arguments](#verification).
+the artifact itself and the `cosign.bundle` file produced by `cosign sign-blob`. The command-line arguments are
+described [above](#verification).
 
 ```yaml
 verify_artifact:
@@ -156,7 +156,7 @@ You can use Sigstore and npm, together with GitLab CI/CD, to digitally sign buil
 CLI provenance generation allows users to trust and verify that the package they are downloading and using is from you and the
 build system that built it.
 
-For more information on how to publish npm packages, see [GitLab npm package registry](../../user/packages/npm_registry/_index.md).
+For more information on how to publish npm packages, see [GitLab npm package registry](../../user/packages/npm_registry/index.md).
 
 ### Sigstore
 
@@ -173,7 +173,7 @@ needed to make it safer to distribute and use open source software.
 
 ### Generating provenance in GitLab CI/CD
 
-Now that Sigstore supports GitLab OIDC as previously described, you can use npm provenance together with GitLab CI/CD and Sigstore to
+Now that Sigstore supports GitLab OIDC as described above, you can use npm provenance together with GitLab CI/CD and Sigstore to
 generate and sign provenance for your npm packages in a GitLab CI/CD pipeline.
 
 #### Prerequisites
@@ -269,7 +269,6 @@ predicate:
       CI_PROJECT_ID: '45821955'
       CI_PROJECT_NAME: npm-provenance-example
       CI_PROJECT_NAMESPACE: strongjz
-      CI_PROJECT_NAMESPACE_SLUG: strongjz
       CI_PROJECT_NAMESPACE_ID: '36018'
       CI_PROJECT_PATH: strongjz/npm-provenance-example
       CI_PROJECT_PATH_SLUG: strongjz-npm-provenance-example

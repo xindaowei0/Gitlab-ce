@@ -6,6 +6,8 @@ module Packages
       include ::Gitlab::Utils::StrongMemoize
 
       ERROR_REASON_INVALID_PARAMETER = :invalid_parameter
+      ERROR_RESPONSE_PACKAGE_PROTECTED =
+        ServiceResponse.error(message: 'Package protected.', reason: :package_protected)
       ERROR_RESPONSE_UNAUTHORIZED = ServiceResponse.error(message: 'Unauthorized', reason: :unauthorized)
 
       def execute
@@ -43,6 +45,8 @@ module Packages
       private
 
       def package_protected?
+        return false if Feature.disabled?(:packages_protected_packages_pypi, project)
+
         super(package_name: params[:name], package_type: :pypi)
       end
 

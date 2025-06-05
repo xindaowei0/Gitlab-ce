@@ -17,7 +17,7 @@ module Resolvers
       private
 
       def unconditional_includes
-        [:pipelines]
+        [:trigger_requests]
       end
     end
   end

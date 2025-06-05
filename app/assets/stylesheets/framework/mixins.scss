@@ -192,7 +192,7 @@
 */
 @mixin build-log($background: $black) {
   background: $background;
-  @apply gl-text-disabled;
+  color: $gray-200;
   white-space: pre;
   overflow-x: auto;
   font-size: 12px;
@@ -365,6 +365,22 @@
   text-align: center;
 }
 
+@mixin middle-dot-divider {
+  &::after {
+    // Duplicate `content` property used as a fallback
+    content: '\00B7'; // middle dot fallback if browser does not support alternative content
+    content: '\00B7' / ''; // tell screen readers to ignore the content https://www.w3.org/TR/css-content-3/#accessibility
+    padding: 0 0.375rem;
+    font-weight: $gl-font-weight-bold;
+  }
+
+  &:last-child {
+    &::after {
+      display: none;
+    }
+  }
+}
+
 @mixin devise-errors {
   h2 {
     margin-top: 0;
@@ -419,40 +435,5 @@
 @mixin gl-dark-invert-keep-hue {
   .gl-dark & {
     filter: invert(0.8) hue-rotate(180deg);
-  }
-}
-
-/**
-* CI/CD Job item failed status background
-*
-* Sets background color of items to visually
-* highlight failed jobs in the UI.
-*/
-@mixin ci-job-item-failed-status-bg {
-  --ci-job-item-failed: var(--gl-color-red-50);
-
-  .gl-dark & {
-    --ci-job-item-failed: var(--gl-action-danger-background-color-active);
-  }
-
-  background: var(--ci-job-item-failed);
-}
-
-/**
-* Translucent glass background
-*
-* Sets background color to semi transparent
-* with a glass shine though apperance
-*
-* Respects user preference setting for transparency
-*/
-@mixin translucent-glass-background($bgcolor: var(--gl-background-color-default)) {
-  @media (prefers-reduced-transparency: no-preference) {
-    background-color: rgb(from #{$bgcolor} r g b / 92%) !important;
-    backdrop-filter: blur(24px);
-
-    .gl-dark & {
-      background-color: rgb(from #{$bgcolor} r g b / 84%) !important;
-    }
   }
 }

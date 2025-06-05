@@ -37,23 +37,11 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       end
 
       context 'when GitLab issues enabled' do
-        it 'redirects to work items index page' do
+        it 'renders the "index" template' do
           get :index, params: { namespace_id: project.namespace, project_id: project }
 
-          expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
-        end
-
-        context 'when work_item_planning_view: false' do
-          before do
-            stub_feature_flags(work_item_planning_view: false)
-          end
-
-          it 'renders the "index" template' do
-            get :index, params: { namespace_id: project.namespace, project_id: project }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to render_template(:index)
-          end
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to render_template(:index)
         end
       end
 
@@ -89,26 +77,14 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         project.add_developer(user)
       end
 
-      it 'redirects to work items index page' do
-        get :index, params: { namespace_id: project.namespace, project_id: project }
-
-        expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
+      it_behaves_like 'set sort order from user preference' do
+        let(:sorting_param) { 'updated_asc' }
       end
 
-      context 'when work_item_planning_view: false' do
-        before do
-          stub_feature_flags(work_item_planning_view: false)
-        end
+      it "returns index" do
+        get :index, params: { namespace_id: project.namespace, project_id: project }
 
-        it "returns index" do
-          get :index, params: { namespace_id: project.namespace, project_id: project }
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-
-        it_behaves_like 'set sort order from user preference' do
-          let(:sorting_param) { 'updated_asc' }
-        end
+        expect(response).to have_gitlab_http_status(:ok)
       end
 
       it "returns 301 if request path doesn't match project path" do
@@ -502,50 +478,46 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
   end
 
   describe 'POST #move' do
-    shared_examples 'move issue request' do
-      before do
-        sign_in(user)
-        project.add_developer(user)
-      end
-
-      context 'when moving issue to another private project' do
-        let_it_be(:another_project) { create(:project, :private) }
-
-        context 'when user has access to move issue' do
-          before do
-            another_project.add_reporter(user)
-          end
-
-          it 'moves issue to another project' do
-            move_issue
-
-            expect(response).to have_gitlab_http_status :ok
-            expect(another_project.issues).not_to be_empty
-          end
-        end
-
-        context 'when user does not have access to move issue' do
-          it 'responds with 404' do
-            move_issue
-
-            expect(response).to have_gitlab_http_status :not_found
-          end
-        end
-
-        def move_issue
-          post :move,
-            params: {
-              namespace_id: project.namespace.to_param,
-              project_id: project,
-              id: issue.iid,
-              move_to_project_id: another_project.id
-            },
-            format: :json
-        end
-      end
+    before do
+      sign_in(user)
+      project.add_developer(user)
     end
 
-    it_behaves_like 'move issue request'
+    context 'when moving issue to another private project' do
+      let_it_be(:another_project) { create(:project, :private) }
+
+      context 'when user has access to move issue' do
+        before do
+          another_project.add_reporter(user)
+        end
+
+        it 'moves issue to another project' do
+          move_issue
+
+          expect(response).to have_gitlab_http_status :ok
+          expect(another_project.issues).not_to be_empty
+        end
+      end
+
+      context 'when user does not have access to move issue' do
+        it 'responds with 404' do
+          move_issue
+
+          expect(response).to have_gitlab_http_status :not_found
+        end
+      end
+
+      def move_issue
+        post :move,
+          params: {
+            namespace_id: project.namespace.to_param,
+            project_id: project,
+            id: issue.iid,
+            move_to_project_id: another_project.id
+          },
+          format: :json
+      end
+    end
   end
 
   describe 'PUT #reorder' do
@@ -1419,7 +1391,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
             message: 'Application_Rate_Limiter_Request',
             env: :issues_create_request_limit,
             remote_ip: '0.0.0.0',
-            method: 'POST',
+            request_method: 'POST',
             path: "/#{project.full_path}/-/issues",
             user_id: user.id,
             username: user.username

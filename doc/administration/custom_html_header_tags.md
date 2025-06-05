@@ -3,21 +3,15 @@ stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn how to modify the HTML header tags of your GitLab instance.
-title: Custom HTML header tags
 ---
 
-{{< details >}}
+# Custom HTML header tags
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153877) in GitLab 17.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153877) in GitLab 17.1.
 
 If you self-manage a GitLab instance in the EU, or any jurisdiction that
 requires a cookie consent banner, additional HTML header tags are needed to
@@ -45,9 +39,9 @@ must extend the `script_src` and `style_src`.
 
 To add a custom HTML header tag:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add your configuration. For example:
 
@@ -68,9 +62,7 @@ To add a custom HTML header tag:
 
 1. Save the file, and then [reconfigure](restart_gitlab.md#reconfigure-a-linux-package-installation) and [restart](restart_gitlab.md#restart-a-linux-package-installation) GitLab.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (Source)" >}}
+:::TabTitle Self-compiled (Source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -96,6 +88,4 @@ To add a custom HTML header tag:
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

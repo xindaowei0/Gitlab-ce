@@ -6,8 +6,6 @@ module API
       feature_category :system_access
       AUDIT_SOURCE = :api_admin_token
 
-      helpers Gitlab::InternalEventsTracking
-
       helpers do
         def identify_token(plaintext)
           token = ::Authn::AgnosticTokenIdentifier.token_for(plaintext, AUDIT_SOURCE)
@@ -15,18 +13,14 @@ module API
 
           token
         end
-
-        def track_admin_api_usage_event
-          track_internal_event(
-            'use_admin_token_api',
-            user: current_user,
-            namespace: current_user.namespace
-          )
-        end
       end
 
       before do
         authenticated_as_admin!
+
+        if Feature.disabled?(:admin_agnostic_token_finder, current_user)
+          render_api_error!("'admin_agnostic_token_finder' feature flag is disabled", :not_found)
+        end
       end
 
       rescue_from ArgumentError do |e|
@@ -38,7 +32,8 @@ module API
       end
       namespace 'admin/token' do
         desc 'Get information about a token.' do
-          detail 'This feature was introduced in GitLab 17.5.'
+          detail 'This feature was introduced in GitLab 17.5.
+                  This feature is gated by the :admin_agnostic_token_finder feature flag.'
           failure [
             { code: 401, message: 'Unauthorized' },
             { code: 403, message: 'Forbidden' },
@@ -52,15 +47,14 @@ module API
           identified_token = identify_token(params[:token])
           render_api_error!({ error: 'Not found' }, :not_found) if identified_token.revocable.nil?
 
-          track_admin_api_usage_event
-
           status :ok
 
           present identified_token.revocable, with: identified_token.present_with, current_user: current_user
         end
 
         desc 'Revoke a token.' do
-          detail 'This feature was introduced in GitLab 17.7.'
+          detail 'This feature was introduced in GitLab 17.7.
+                  This feature is gated by the :admin_agnostic_token_finder and api_admin_token_revoke feature flags.'
           failure [
             { code: 401, message: 'Unauthorized' },
             { code: 403, message: 'Forbidden' },
@@ -81,12 +75,7 @@ module API
 
           response = identified_token.revoke!(current_user)
 
-          if response.success?
-            track_admin_api_usage_event
-            no_content!
-          else
-            render_api_error!({ error: response.message }, :bad_request)
-          end
+          response.success? ? no_content! : render_api_error!({ error: response.message }, :bad_request)
         end
       end
     end

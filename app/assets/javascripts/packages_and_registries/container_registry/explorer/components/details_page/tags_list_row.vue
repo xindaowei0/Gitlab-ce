@@ -7,9 +7,7 @@ import {
   GlDisclosureDropdown,
   GlBadge,
   GlLink,
-  GlPopover,
 } from '@gitlab/ui';
-import ImmutableBadge from 'ee_component/packages_and_registries/container_registry/explorer/components/details_page/immutable_badge.vue';
 import { localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { n__ } from '~/locale';
@@ -33,7 +31,6 @@ import {
   SIGNATURE_BADGE_TOOLTIP,
   DOCKER_MEDIA_TYPE,
   OCI_MEDIA_TYPE,
-  MinimumAccessLevelText,
 } from '../../constants/index';
 import SignatureDetailsModal from './signature_details_modal.vue';
 
@@ -50,8 +47,6 @@ export default {
     TimeAgoTooltip,
     DetailsRow,
     SignatureDetailsModal,
-    GlPopover,
-    ImmutableBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -100,8 +95,8 @@ export default {
       return [
         {
           text: this.$options.i18n.REMOVE_TAG_BUTTON_TITLE,
-          variant: 'danger',
           extraAttrs: {
+            class: '!gl-text-red-500',
             'data-testid': 'single-delete-button',
           },
           action: () => {
@@ -162,27 +157,12 @@ export default {
     isDockerOrOciMediaType() {
       return this.tag.mediaType === DOCKER_MEDIA_TYPE || this.tag.mediaType === OCI_MEDIA_TYPE;
     },
-    isProtected() {
-      return (
-        this.tag.protection?.minimumAccessLevelForDelete != null ||
-        this.tag.protection?.minimumAccessLevelForPush != null
-      );
-    },
-    tagRowId() {
-      return `${this.tag.name}_badge`;
-    },
-    accessLevelForDelete() {
-      return MinimumAccessLevelText[this.tag.protection?.minimumAccessLevelForDelete];
-    },
-    accessLevelForPush() {
-      return MinimumAccessLevelText[this.tag.protection?.minimumAccessLevelForPush];
-    },
   },
 };
 </script>
 
 <template>
-  <list-item v-bind="$attrs" :selected="selected">
+  <list-item v-bind="$attrs" :selected="selected" :disabled="disabled">
     <template #left-action>
       <gl-form-checkbox
         v-if="tag.userPermissions.destroyContainerRepositoryTag"
@@ -203,34 +183,6 @@ export default {
           {{ tag.name }}
         </div>
 
-        <template v-if="isProtected">
-          <gl-badge
-            :id="tagRowId"
-            boundary="viewport"
-            class="gl-ml-4"
-            data-testid="protected-badge"
-          >
-            {{ __('protected') }}
-          </gl-badge>
-          <gl-popover :target="tagRowId" data-testid="protected-popover">
-            <strong>{{ s__('ContainerRegistry|This tag is protected') }}</strong>
-            <br />
-            <br />
-            <ul class="gl-m-0 gl-list-none gl-p-0">
-              <li>
-                <strong>{{ s__('ContainerRegistry|Minimum role to push: ') }}</strong>
-                {{ accessLevelForPush }}
-              </li>
-              <li>
-                <strong>{{ s__('ContainerRegistry|Minimum role to delete: ') }}</strong>
-                {{ accessLevelForDelete }}
-              </li>
-            </ul>
-          </gl-popover>
-        </template>
-
-        <immutable-badge :tag="tag" :tag-row-id="tagRowId" />
-
         <clipboard-button
           v-if="tag.location"
           :title="$options.i18n.COPY_IMAGE_PATH_TITLE"
@@ -245,17 +197,13 @@ export default {
           v-if="isInvalidTag"
           v-gl-tooltip.d0="$options.i18n.MISSING_MANIFEST_WARNING_TOOLTIP"
           name="warning"
-          class="gl-mr-2"
-          variant="warning"
+          class="gl-mr-2 gl-text-orange-500"
         />
       </div>
+    </template>
 
-      <gl-badge
-        v-if="signatures.length"
-        v-gl-tooltip.d0="$options.i18n.SIGNATURE_BADGE_TOOLTIP"
-        class="sm:gl-ml-3"
-        data-testid="signed-badge"
-      >
+    <template v-if="signatures.length" #left-after-toggle>
+      <gl-badge v-gl-tooltip.d0="$options.i18n.SIGNATURE_BADGE_TOOLTIP" class="gl-ml-4">
         {{ s__('ContainerRegistry|Signed') }}
       </gl-badge>
     </template>

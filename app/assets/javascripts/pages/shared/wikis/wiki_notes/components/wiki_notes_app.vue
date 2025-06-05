@@ -1,10 +1,10 @@
 <script>
 import { GlAlert } from '@gitlab/ui';
-import { cloneDeep } from 'lodash';
-import { produce } from 'immer';
 import { __ } from '~/locale';
 import wikiPageQuery from '~/wikis/graphql/wiki_page.query.graphql';
 import SkeletonNote from '~/vue_shared/components/notes/skeleton_note.vue';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { TYPENAME_PROJECT, TYPENAME_GROUP } from '~/graphql_shared/constants';
 import eventHub, { EVENT_EDIT_WIKI_DONE, EVENT_EDIT_WIKI_START } from '../../event_hub';
 import OrderedLayout from './ordered_layout.vue';
 import PlaceholderNote from './placeholder_note.vue';
@@ -29,12 +29,28 @@ export default {
     SkeletonNote,
     PlaceholderNote,
   },
-  inject: ['containerId', 'noteCount', 'queryVariables'],
+  inject: ['pageInfo', 'containerId', 'containerType', 'noteCount'],
   apollo: {
     wikiPage: {
       query: wikiPageQuery,
       variables() {
-        return this.queryVariables;
+        const {
+          pageInfo: { slug },
+          containerId,
+          containerType,
+        } = this;
+
+        const wikiArgs = {
+          slug,
+        };
+
+        if (containerType === 'project') {
+          wikiArgs.projectId = convertToGraphQLId(TYPENAME_PROJECT, containerId);
+        } else if (containerType === 'group') {
+          wikiArgs.namespaceId = convertToGraphQLId(TYPENAME_GROUP, containerId);
+        }
+
+        return wikiArgs;
       },
       update(data) {
         return data?.wikiPage?.discussions?.nodes || [];
@@ -45,7 +61,7 @@ export default {
       },
       result({ data }) {
         this.noteableId = data?.wikiPage?.id || '';
-        this.discussions = cloneDeep(data?.wikiPage?.discussions?.nodes) || [];
+        this.discussions = data?.wikiPage?.discussions?.nodes || [];
       },
     },
   },
@@ -67,17 +83,6 @@ export default {
     wikiPageData() {
       return this.$apollo.queries.wikiPage;
     },
-    isLoading() {
-      return this.$apollo.queries.wikiPage.loading;
-    },
-    queryData() {
-      const { defaultClient: cache } = this.$apollo.provider.clients;
-
-      return cache.readQuery({
-        query: wikiPageQuery,
-        variables: this.queryVariables,
-      });
-    },
   },
   mounted() {
     eventHub.$on(EVENT_EDIT_WIKI_START, () => {
@@ -95,84 +100,21 @@ export default {
     removePlaceholder() {
       this.placeholderNote = {};
     },
+    async updateDiscussions(discussion) {
+      this.discussions = [
+        ...this.discussions,
+        {
+          ...discussion,
+          replyId: discussion.id,
+          resolvable: false,
+          resolved: false,
+          resolvedAt: null,
+          resolvedBy: null,
+        },
+      ];
+    },
     getDiscussionKey(key, stringModifier) {
       return [key, stringModifier].join('-');
-    },
-    handleDeleteNote(noteId, discussionId) {
-      const discussionIndex = this.discussions.findIndex(
-        (discussion) => discussion.id === discussionId,
-      );
-
-      if (discussionIndex === -1) return;
-
-      const discussion = this.discussions[discussionIndex];
-      const isLastNote = discussion.notes.nodes.length === 1;
-
-      // Update local state
-      if (isLastNote) {
-        // Remove entire discussion if it's the last note
-        this.discussions = this.discussions.filter(({ id }) => id !== discussionId);
-      } else {
-        // Remove only the specific note
-        this.discussions[discussionIndex].notes.nodes = discussion.notes.nodes.filter(
-          ({ id }) => id !== noteId,
-        );
-      }
-
-      this.updateCache({ discussionId, noteId, isLastNote });
-    },
-
-    updateCache({ discussion, discussionId, noteId, isLastNote }) {
-      if (!this.$apollo.provider) return;
-      const { defaultClient: cache } = this.$apollo.provider.clients;
-
-      const queryData = cache.readQuery({
-        query: wikiPageQuery,
-        variables: this.queryVariables,
-      });
-
-      if (!queryData) return;
-
-      let data;
-      if (discussion) {
-        data = produce(queryData, (draft) => {
-          draft.wikiPage.discussions.nodes.push({
-            ...discussion,
-            replyId: null,
-            resolvable: false,
-            resolved: false,
-            resolvedAt: null,
-            resolvedBy: null,
-          });
-        });
-      } else {
-        data = produce(queryData, (draft) => {
-          const cachedDiscussionIndex = draft.wikiPage.discussions.nodes.findIndex(
-            (d) => d.id === discussionId,
-          );
-
-          if (cachedDiscussionIndex === -1) return;
-
-          if (isLastNote) {
-            // Remove entire discussion if it's the last note
-            draft.wikiPage.discussions.nodes = draft.wikiPage.discussions.nodes.filter(
-              (d) => d.id !== discussionId,
-            );
-          } else {
-            // Remove only the specific note
-            draft.wikiPage.discussions.nodes[cachedDiscussionIndex].notes.nodes =
-              draft.wikiPage.discussions.nodes[cachedDiscussionIndex].notes.nodes.filter(
-                (note) => note.id !== noteId,
-              );
-          }
-        });
-      }
-
-      cache.writeQuery({
-        query: wikiPageQuery,
-        variables: this.queryVariables,
-        data,
-      });
     },
   },
 };
@@ -183,12 +125,11 @@ export default {
     <ordered-layout :slot-keys="slotKeys">
       <template #form>
         <wiki-comment-form
-          v-if="!isLoading"
           :noteable-id="noteableId"
-          :note-id="noteableId"
+          :note-id="containerId"
           @creating-note:start="setPlaceHolderNote"
           @creating-note:done="removePlaceholder"
-          @creating-note:success="(discussion) => updateCache({ discussion })"
+          @creating-note:success="updateDiscussions"
         />
       </template>
       <template v-if="placeholderNote.body" #place-holder-note>
@@ -218,7 +159,6 @@ export default {
               :key="getDiscussionKey(discussion.id, 'discussion')"
               :noteable-id="noteableId"
               :discussion="discussion.notes.nodes"
-              @note-deleted="(noteId) => handleDeleteNote(noteId, discussion.id)"
             />
           </template>
         </ul>

@@ -5,6 +5,9 @@ import { GRAPHQL_PAGE_SIZE, LIST_KEY_CREATED_AT } from '~/ml/model_registry/cons
 import { queryToObject, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import LoadOrErrorOrShow from '~/ml/model_registry/components/load_or_error_or_show.vue';
+import ModelsTable from '~/ml/model_registry/components/models_table.vue';
+import ModelVersionsTable from '~/ml/model_registry/components/model_versions_table.vue';
+import CandidatesTable from '~/ml/model_registry/components/candidates_table.vue';
 
 export default {
   name: 'SearchableTable',
@@ -12,17 +15,25 @@ export default {
     RegistrySearch,
     LoadOrErrorOrShow,
     GlKeysetPagination,
+    ModelsTable,
+    ModelVersionsTable,
+    CandidatesTable,
   },
   directives: {
     GlTooltip,
   },
   props: {
-    table: {
-      type: Object,
-      required: true,
-      default: null,
+    modelVersions: {
+      type: Array,
+      required: false,
+      default: () => [],
     },
-    items: {
+    models: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    candidates: {
       type: Array,
       required: false,
       default: () => [],
@@ -50,6 +61,11 @@ export default {
       type: Array,
       required: false,
       default: () => [],
+    },
+    canWriteModelRegistry: {
+      type: Boolean,
+      required: true,
+      default: false,
     },
   },
   data() {
@@ -143,7 +159,19 @@ export default {
       @filter:clear="filters = []"
     />
     <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
-      <component :is="table" v-if="items.length" :items="items" data-testid="dynamicTable" />
+      <model-versions-table
+        v-if="modelVersions.length"
+        :items="modelVersions"
+        can-write-model-registry
+        @model-versions-update="submitFilters"
+      />
+      <models-table
+        v-else-if="models.length"
+        :items="models"
+        can-write-model-registry
+        @models-update="submitFilters"
+      />
+      <candidates-table v-else-if="candidates.length" :items="candidates" />
       <slot v-else name="empty-state"></slot>
       <gl-keyset-pagination
         v-if="pageInfo.hasPreviousPage || pageInfo.hasNextPage"

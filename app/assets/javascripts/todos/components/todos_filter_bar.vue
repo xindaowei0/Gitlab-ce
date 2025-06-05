@@ -15,11 +15,12 @@ import {
 import Tracking from '~/tracking';
 import {
   TODO_TARGET_TYPE_ISSUE,
+  TODO_TARGET_TYPE_WORK_ITEM,
   TODO_TARGET_TYPE_MERGE_REQUEST,
   TODO_TARGET_TYPE_DESIGN,
   TODO_TARGET_TYPE_ALERT,
+  TODO_TARGET_TYPE_EPIC,
   TODO_TARGET_TYPE_SSH_KEY,
-  TODO_TARGET_TYPE_WIKI_PAGE,
   TODO_ACTION_TYPE_ASSIGNED,
   TODO_ACTION_TYPE_MENTIONED,
   TODO_ACTION_TYPE_BUILD_FAILED,
@@ -45,7 +46,7 @@ import AuthorToken from './filtered_search_tokens/author_token.vue';
 export const SORT_OPTIONS = [
   {
     value: 'CREATED',
-    text: s__('Todos|Recommended'),
+    text: s__('Todos|Created'),
   },
   {
     value: 'UPDATED',
@@ -58,12 +59,21 @@ export const SORT_OPTIONS = [
 ];
 const LEGAL_SORT_OPTIONS = SORT_OPTIONS.map(({ value }) => value);
 
+/**
+ * The IDs must match the ones defined in the `todo_actions_options` method in
+ * `app/helpers/todos_helper.rb`.
+ */
 export const TARGET_TYPES = [
   {
     // eslint-disable-next-line @gitlab/require-i18n-strings
     id: 'Issue',
     value: TODO_TARGET_TYPE_ISSUE,
     title: s__('Todos|Issue'),
+  },
+  {
+    id: 'WorkItem', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
+    value: TODO_TARGET_TYPE_WORK_ITEM,
+    title: s__('Todos|Work item'),
   },
   {
     id: 'MergeRequest',
@@ -82,14 +92,15 @@ export const TARGET_TYPES = [
   },
   {
     // eslint-disable-next-line @gitlab/require-i18n-strings
+    id: 'Epic', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
+    value: TODO_TARGET_TYPE_EPIC,
+    title: s__('Todos|Epic'),
+  },
+  {
+    // eslint-disable-next-line @gitlab/require-i18n-strings
     id: 'Key',
     value: TODO_TARGET_TYPE_SSH_KEY,
     title: s__('Todos|SSH key'),
-  },
-  {
-    id: 'WikiPage::Meta',
-    value: TODO_TARGET_TYPE_WIKI_PAGE,
-    title: s__('Todos|Wiki page'),
   },
 ];
 
@@ -104,7 +115,7 @@ export const ACTION_TYPES = [
   },
   {
     id: '2',
-    value: `${TODO_ACTION_TYPE_MENTIONED};${TODO_ACTION_TYPE_DIRECTLY_ADDRESSED}`,
+    value: TODO_ACTION_TYPE_MENTIONED,
     title: s__('Todos|Mentioned'),
   },
   {
@@ -126,6 +137,11 @@ export const ACTION_TYPES = [
     id: '6',
     value: TODO_ACTION_TYPE_UNMERGEABLE,
     title: s__('Todos|Unmergeable'),
+  },
+  {
+    id: '7',
+    value: TODO_ACTION_TYPE_DIRECTLY_ADDRESSED,
+    title: s__('Todos|Directly addressed'),
   },
   {
     id: '8',
@@ -224,11 +240,7 @@ const FILTERS = [
       return value;
     },
     toUrlValueResolver: (value) => {
-      const { id } = ACTION_TYPES.find((option) => {
-        // For combined values like "mentioned;directly_addressed" use their first value's id for the URL
-        const optionMainValue = option.value.split(';')[0];
-        return optionMainValue === value;
-      });
+      const { id } = ACTION_TYPES.find((option) => option.value === value);
       return id;
     },
   },
@@ -327,7 +339,7 @@ export default {
       return Object.fromEntries(
         FILTERS.map(({ apiParam, tokenType }) => {
           const selectedValue = this.filterTokens.find((token) => token.type === tokenType);
-          return [apiParam, selectedValue ? selectedValue.value.data.split(';') : []];
+          return [apiParam, selectedValue ? [selectedValue.value.data] : []];
         }),
       );
     },
@@ -447,7 +459,7 @@ export default {
 </script>
 
 <template>
-  <div class="todos-filters" data-testid="todos-filtered-search-container">
+  <div class="todos-filters">
     <gl-alert
       v-if="showFullTextSearchWarning"
       variant="warning"

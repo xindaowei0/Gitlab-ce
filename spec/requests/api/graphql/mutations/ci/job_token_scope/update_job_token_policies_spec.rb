@@ -13,7 +13,6 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
     {
       project_path: project.full_path,
       target_path: target_path,
-      default_permissions: true,
       job_token_policies: policies
     }
   end
@@ -27,14 +26,13 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             fullPath
           }
           target {
-            ... on CiJobTokenAccessibleProject {
+            ... on Project {
               fullPath
             }
-            ... on CiJobTokenAccessibleGroup {
+            ... on Group {
               fullPath
             }
           }
-          defaultPermissions
           jobTokenPolicies
         }
       QL
@@ -43,17 +41,11 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
 
   let(:mutation_response) { graphql_mutation_response(:ci_job_token_scope_update_policies) }
 
-  before do
-    allow_next_found_instance_of(Project) do |project|
-      allow(project).to receive(:job_token_policies_enabled?).and_return(true)
-    end
-  end
-
   context 'when policies are updated for a target project' do
     let_it_be(:target_project) { create(:project, :private) }
     let_it_be(:target_path) { target_project.full_path }
 
-    let(:policies) { %w[READ_DEPLOYMENTS READ_PACKAGES] }
+    let(:policies) { %w[READ_CONTAINERS READ_PACKAGES] }
 
     context 'when user does not have permissions to admin project' do
       let_it_be(:current_user) { create(:user, guest_of: target_project) }
@@ -82,8 +74,7 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             :ci_job_token_project_scope_link,
             source_project: project,
             target_project: target_project,
-            default_permissions: false,
-            job_token_policies: %w[read_deployments],
+            job_token_policies: %w[read_containers],
             direction: :inbound
           )
         end
@@ -97,7 +88,6 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             'fullPath')).to eq(project.full_path)
           expect(mutation_response.dig('ciJobTokenScopeAllowlistEntry', 'target',
             'fullPath')).to eq(target_project.full_path)
-          expect(mutation_response.dig('ciJobTokenScopeAllowlistEntry', 'defaultPermissions')).to be(true)
           expect(mutation_response.dig('ciJobTokenScopeAllowlistEntry', 'jobTokenPolicies')).to eq(policies)
         end
 
@@ -117,15 +107,13 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
           end
         end
 
-        context 'when job token policies are disabled' do
+        context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
           before do
-            allow_next_found_instance_of(Project) do |project|
-              allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-            end
+            stub_feature_flags(add_policies_to_ci_job_token: false)
           end
 
           it_behaves_like 'a mutation that returns top-level errors',
-            errors: ['job token policies are disabled.']
+            errors: ["`add_policies_to_ci_job_token` feature flag is disabled."]
         end
       end
     end
@@ -135,7 +123,7 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
     let_it_be(:target_group) { create(:group, :private) }
     let_it_be(:target_path) { target_group.full_path }
 
-    let(:policies) { %w[READ_DEPLOYMENTS READ_PACKAGES] }
+    let(:policies) { %w[READ_CONTAINERS READ_PACKAGES] }
 
     context 'when user does not have permissions to admin project' do
       let_it_be(:current_user) { create(:user, guest_of: target_group) }
@@ -164,8 +152,7 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             :ci_job_token_group_scope_link,
             source_project: project,
             target_group: target_group,
-            default_permissions: false,
-            job_token_policies: %w[read_deployments]
+            job_token_policies: %w[read_containers]
           )
         end
 
@@ -178,7 +165,6 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             'fullPath')).to eq(project.full_path)
           expect(mutation_response.dig('ciJobTokenScopeAllowlistEntry', 'target',
             'fullPath')).to eq(target_group.full_path)
-          expect(mutation_response.dig('ciJobTokenScopeAllowlistEntry', 'defaultPermissions')).to be(true)
           expect(mutation_response.dig('ciJobTokenScopeAllowlistEntry', 'jobTokenPolicies')).to eq(policies)
         end
 
@@ -198,15 +184,13 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
           end
         end
 
-        context 'when job token policies are disabled' do
+        context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
           before do
-            allow_next_found_instance_of(Project) do |project|
-              allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-            end
+            stub_feature_flags(add_policies_to_ci_job_token: false)
           end
 
           it_behaves_like 'a mutation that returns top-level errors',
-            errors: ['job token policies are disabled.']
+            errors: ["`add_policies_to_ci_job_token` feature flag is disabled."]
         end
       end
     end

@@ -4,12 +4,13 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard > Todo target states', :js, feature_category: :team_planning do
+RSpec.describe 'Dashboard > Todo target states', feature_category: :team_planning do
   let_it_be(:user)    { create(:user) }
   let_it_be(:author)  { create(:user) }
   let_it_be(:project) { create(:project, :public, developers: user) }
 
   before do
+    stub_feature_flags(todos_vue_application: false)
     sign_in(user)
   end
 
@@ -18,7 +19,7 @@ RSpec.describe 'Dashboard > Todo target states', :js, feature_category: :team_pl
     create_todo issue_closed
     visit dashboard_todos_path
 
-    within_testid 'todo-item-list-container' do
+    page.within '.todos-list' do
       expect(page).to have_content('Closed')
     end
   end
@@ -28,7 +29,7 @@ RSpec.describe 'Dashboard > Todo target states', :js, feature_category: :team_pl
     create_todo issue_open
     visit dashboard_todos_path
 
-    within_testid 'todo-item-list-container' do
+    page.within '.todos-list' do
       expect(page).not_to have_content('Open')
     end
   end
@@ -38,7 +39,7 @@ RSpec.describe 'Dashboard > Todo target states', :js, feature_category: :team_pl
     create_todo mr_merged
     visit dashboard_todos_path
 
-    within_testid 'todo-item-list-container' do
+    page.within '.todos-list' do
       expect(page).to have_content('Merged')
     end
   end
@@ -48,7 +49,7 @@ RSpec.describe 'Dashboard > Todo target states', :js, feature_category: :team_pl
     create_todo mr_closed
     visit dashboard_todos_path
 
-    within_testid 'todo-item-list-container' do
+    page.within '.todos-list' do
       expect(page).to have_content('Closed')
     end
   end
@@ -58,7 +59,7 @@ RSpec.describe 'Dashboard > Todo target states', :js, feature_category: :team_pl
     create_todo mr_open
     visit dashboard_todos_path
 
-    within_testid 'todo-item-list-container' do
+    page.within '.todos-list' do
       expect(page).not_to have_content('Open')
     end
   end

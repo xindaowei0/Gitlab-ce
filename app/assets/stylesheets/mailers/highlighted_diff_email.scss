@@ -92,8 +92,8 @@ $highlighted-gc-bg: #eaf2f5;
   padding: 0 5px;
   text-align: right;
   width: 35px;
-  background-color: $gl-background-color-subtle;
-  color: $gl-color-alpha-dark-24;
+  background-color: $gray-10;
+  color: $t-gray-a-24;
   border-right: 1px solid $gray-50;
 
   &.old {
@@ -130,8 +130,8 @@ $highlighted-gc-bg: #eaf2f5;
   }
 
   &.match {
-    color: $gl-color-alpha-dark-24;
-    background-color: $gl-background-color-subtle;
+    color: $t-gray-a-24;
+    background-color: $gray-10;
   }
 }
 
@@ -144,7 +144,7 @@ blockquote,
   color: $gl-text-color-subtle;
   padding: 0 0 0 15px;
   margin: 0;
-  border-left: 3px solid $gl-border-color-default;
+  border-left: 3px solid $gray-100;
 }
 
 span.highlight_word {

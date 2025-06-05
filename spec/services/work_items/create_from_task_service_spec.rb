@@ -5,9 +5,7 @@ require 'spec_helper'
 RSpec.describe WorkItems::CreateFromTaskService, feature_category: :team_planning do
   let_it_be(:project) { create(:project) }
   let_it_be(:developer) { create(:user, developer_of: project) }
-  let_it_be(:list_work_item, refind: true) do
-    create(:work_item, project: project, description: "- [ ] Item to be converted\n    second line\n    third line")
-  end
+  let_it_be(:list_work_item, refind: true) { create(:work_item, project: project, description: "- [ ] Item to be converted\n    second line\n    third line") }
 
   let(:work_item_to_update) { list_work_item }
   let(:link_params) { {} }
@@ -23,13 +21,6 @@ RSpec.describe WorkItems::CreateFromTaskService, feature_category: :team_plannin
     }.merge(type_params)
   end
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   shared_examples 'CreateFromTask service with invalid params' do
     it { is_expected.to be_error }
 
@@ -43,9 +34,7 @@ RSpec.describe WorkItems::CreateFromTaskService, feature_category: :team_plannin
   end
 
   describe '#execute' do
-    subject(:service_result) do
-      described_class.new(work_item: work_item_to_update, current_user: current_user, work_item_params: params).execute
-    end
+    subject(:service_result) { described_class.new(work_item: work_item_to_update, current_user: current_user, work_item_params: params).execute }
 
     context 'when work item params are valid' do
       it { is_expected.to be_success }
@@ -53,8 +42,8 @@ RSpec.describe WorkItems::CreateFromTaskService, feature_category: :team_plannin
       it 'creates a work item and creates parent link to the original work item' do
         expect do
           service_result
-        end.to change { WorkItem.count }.by(1).and(
-          change { WorkItems::ParentLink.count }.by(1)
+        end.to change(WorkItem, :count).by(1).and(
+          change(WorkItems::ParentLink, :count).by(1)
         )
 
         expect(work_item_to_update.reload.work_item_children).not_to be_empty
@@ -76,8 +65,8 @@ RSpec.describe WorkItems::CreateFromTaskService, feature_category: :team_plannin
         it 'creates a work item and creates parent link to the original work item' do
           expect do
             service_result
-          end.to change { WorkItem.count }.by(1).and(
-            change { WorkItems::ParentLink.count }.by(1)
+          end.to change(WorkItem, :count).by(1).and(
+            change(WorkItems::ParentLink, :count).by(1)
           )
         end
       end
@@ -90,8 +79,8 @@ RSpec.describe WorkItems::CreateFromTaskService, feature_category: :team_plannin
         it 'takes ID value over the work item type object' do
           expect do
             service_result
-          end.to change { WorkItem.count }.by(1).and(
-            change { WorkItems::ParentLink.count }.by(1)
+          end.to change(WorkItem, :count).by(1).and(
+            change(WorkItems::ParentLink, :count).by(1)
           )
           created_work_item = WorkItem.last
           expect(created_work_item.work_item_type).to eq(task_type)

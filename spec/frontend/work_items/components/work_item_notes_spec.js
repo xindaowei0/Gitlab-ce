@@ -3,15 +3,10 @@ import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import setWindowLocation from 'helpers/set_window_location_helper';
+import { setHTMLFixture } from 'helpers/fixtures';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
-import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
-import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
-import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
-import { Mousetrap } from '~/lib/mousetrap';
-import { ISSUABLE_COMMENT_OR_REPLY, keysFor } from '~/behaviors/shortcuts/keybindings';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import SystemNote from '~/work_items/components/notes/system_note.vue';
 import WorkItemNotes from '~/work_items/components/work_item_notes.vue';
 import WorkItemDiscussion from '~/work_items/components/notes/work_item_discussion.vue';
@@ -28,19 +23,15 @@ import { DEFAULT_PAGE_SIZE_NOTES, WIDGET_TYPE_NOTES } from '~/work_items/constan
 import { ASC, DESC } from '~/notes/constants';
 import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
+  mockWorkItemNotesResponse,
   workItemQueryResponse,
   mockWorkItemNotesByIidResponse,
-  mockWorkItemNotesResponse,
   mockMoreWorkItemNotesResponse,
   workItemNotesCreateSubscriptionResponse,
   workItemNotesUpdateSubscriptionResponse,
   workItemNotesDeleteSubscriptionResponse,
   mockWorkItemNotesResponseWithComments,
-} from 'ee_else_ce_jest/work_items/mock_data';
-
-jest.mock('~/lib/utils/resize_observer', () => ({
-  scrollToTargetOnResize: jest.fn(),
-}));
+} from '../mock_data';
 
 const mockWorkItemId = workItemQueryResponse.data.workItem.id;
 const mockWorkItemIid = workItemQueryResponse.data.workItem.iid;
@@ -64,12 +55,7 @@ const firstSystemNodeId = mockNotesWidgetResponse.discussions.nodes[0].notes.nod
 const mockDiscussions = mockWorkItemNotesWidgetResponseWithComments.discussions.nodes;
 
 const mockWorkItemNoteResponse = {
-  data: {
-    note: {
-      id: mockDiscussions[0].notes.nodes[0].id,
-      discussion: { id: mockDiscussions[0].id, notes: mockDiscussions[0].notes },
-    },
-  },
+  data: { note: mockDiscussions[0].notes.nodes[0] },
 };
 
 describe('WorkItemNotes component', () => {
@@ -84,8 +70,8 @@ describe('WorkItemNotes component', () => {
   const findNotesLoading = () => wrapper.findComponent(WorkItemNotesLoading);
   const findActivityHeader = () => wrapper.findComponent(WorkItemNotesActivityHeader);
   const findSystemNoteAtIndex = (index) => findAllSystemNotes().at(index);
-  const findAllWorkItemDiscussions = () => wrapper.findAllComponents(WorkItemDiscussion);
-  const findWorkItemDiscussionAtIndex = (index) => findAllWorkItemDiscussions().at(index);
+  const findAllWorkItemCommentNotes = () => wrapper.findAllComponents(WorkItemDiscussion);
+  const findWorkItemCommentNoteAtIndex = (index) => findAllWorkItemCommentNotes().at(index);
   const findDeleteNoteModal = () => wrapper.findComponent(GlModal);
   const findWorkItemAddNote = () => wrapper.findComponent(WorkItemAddNote);
 
@@ -114,24 +100,11 @@ describe('WorkItemNotes component', () => {
     workItemIid = mockWorkItemIid,
     defaultWorkItemNotesQueryHandler = workItemNotesQueryHandler,
     deleteWINoteMutationHandler = deleteWorkItemNoteMutationSuccessHandler,
-    canCreateNote = false,
     isGroup = false,
-    isDrawer = false,
     isModal = false,
     isWorkItemConfidential = false,
-    parentId = null,
-    propsData = {},
   } = {}) => {
-    setHTMLFixture(`
-      <div class="work-item-overview">
-        <div class="js-work-item-description">
-          <p>Work Item Description</p>
-        </div>
-        <div id="root"></div>
-      </div>
-    `);
     wrapper = shallowMount(WorkItemNotes, {
-      attachTo: '#root',
       apolloProvider: createMockApollo([
         [workItemNoteQuery, workItemNoteQueryHandler],
         [workItemNotesByIidQuery, defaultWorkItemNotesQueryHandler],
@@ -145,16 +118,12 @@ describe('WorkItemNotes component', () => {
       },
       propsData: {
         fullPath: 'test-path',
-        uploadsPath: '/group/project/uploads',
         workItemId,
         workItemIid,
         workItemType: 'task',
-        isDrawer,
+        reportAbusePath: '/report/abuse/path',
         isModal,
         isWorkItemConfidential,
-        parentId,
-        canCreateNote,
-        ...propsData,
       },
       stubs: {
         GlModal: stubComponent(GlModal, { methods: { show: showModal } }),
@@ -163,11 +132,8 @@ describe('WorkItemNotes component', () => {
   };
 
   beforeEach(() => {
+    setHTMLFixture('<div id="content-body"></div>');
     createComponent();
-  });
-
-  afterEach(() => {
-    resetHTMLFixture();
   });
 
   it('has the work item note activity header', () => {
@@ -187,7 +153,6 @@ describe('WorkItemNotes component', () => {
       createComponent();
 
       expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
     });
 
     it('skips query for target note if invalid note_id in URL', () => {
@@ -196,7 +161,6 @@ describe('WorkItemNotes component', () => {
       createComponent();
 
       expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
     });
 
     it('skips query for target note if note_id is for a synthetic note', () => {
@@ -205,57 +169,6 @@ describe('WorkItemNotes component', () => {
       createComponent();
 
       expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
-    });
-
-    it('skips preview note if modal is open', async () => {
-      const mockPreviewNote = {
-        id: 'gid://gitlab/Note/174',
-        discussion: { id: 'discussion-1' },
-      };
-
-      createComponent({
-        propsData: {
-          previewNote: mockPreviewNote,
-          isModal: true,
-        },
-      });
-
-      await waitForPromises();
-
-      // Preview note should not be rendered when modal is open
-      const discussions = wrapper.findAllComponents(WorkItemDiscussion);
-      expect(discussions.length).toBe(0);
-
-      // Should still show loading state
-      expect(findNotesLoading().exists()).toBe(true);
-      expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
-    });
-
-    it('skips preview note if open in drawer', async () => {
-      const mockPreviewNote = {
-        id: 'gid://gitlab/Note/174',
-        discussion: { id: 'discussion-1' },
-      };
-
-      createComponent({
-        propsData: {
-          previewNote: mockPreviewNote,
-          isDrawer: true,
-        },
-      });
-
-      await waitForPromises();
-
-      // Preview note should not be rendered when modal is open
-      const discussions = wrapper.findAllComponents(WorkItemDiscussion);
-      expect(discussions.length).toBe(0);
-
-      // Should still show loading state
-      expect(findNotesLoading().exists()).toBe(true);
-      expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
     });
 
     it('makes query for target note if note_id in URL', () => {
@@ -263,7 +176,6 @@ describe('WorkItemNotes component', () => {
 
       createComponent();
 
-      expect(scrollToTargetOnResize).toHaveBeenCalled();
       expect(workItemNoteQueryHandler).toHaveBeenCalledWith({
         id: 'gid://gitlab/Note/174',
       });
@@ -276,9 +188,9 @@ describe('WorkItemNotes component', () => {
 
       await waitForPromises();
 
-      expect(findWorkItemDiscussionAtIndex(0).props('discussion')).toEqual(
-        mockWorkItemNoteResponse.data.note.discussion,
-      );
+      expect(findWorkItemCommentNoteAtIndex(0).props('discussion')).toEqual([
+        mockWorkItemNoteResponse.data.note,
+      ]);
     });
   });
 
@@ -380,15 +292,15 @@ describe('WorkItemNotes component', () => {
 
     it('should have work item notes', () => {
       expect(workItemNotesWithCommentsQueryHandler).toHaveBeenCalled();
-      expect(findAllWorkItemDiscussions()).toHaveLength(mockDiscussions.length);
+      expect(findAllWorkItemCommentNotes()).toHaveLength(mockDiscussions.length);
     });
 
     it('should pass all the correct props to work item comment note', () => {
       const commentIndex = 0;
-      const firstDiscussion = findWorkItemDiscussionAtIndex(commentIndex);
+      const firstCommentNote = findWorkItemCommentNoteAtIndex(commentIndex);
 
-      expect(firstDiscussion.props()).toMatchObject({
-        discussion: mockDiscussions[commentIndex],
+      expect(firstCommentNote.props()).toMatchObject({
+        discussion: mockDiscussions[commentIndex].notes.nodes,
         autocompleteDataSources: autocompleteDataSources({
           fullPath: 'test-path',
           iid: mockWorkItemIid,
@@ -407,7 +319,7 @@ describe('WorkItemNotes component', () => {
     });
     await waitForPromises();
 
-    findWorkItemDiscussionAtIndex(0).vm.$emit('deleteNote', { id: '1', isLastNote: false });
+    findWorkItemCommentNoteAtIndex(0).vm.$emit('deleteNote', { id: '1', isLastNote: false });
     expect(showModal).toHaveBeenCalled();
   });
 
@@ -422,7 +334,7 @@ describe('WorkItemNotes component', () => {
     it('sends the mutation with correct variables', () => {
       const noteId = 'some-test-id';
 
-      findWorkItemDiscussionAtIndex(0).vm.$emit('deleteNote', { id: noteId });
+      findWorkItemCommentNoteAtIndex(0).vm.$emit('deleteNote', { id: noteId });
       findDeleteNoteModal().vm.$emit('primary');
 
       expect(deleteWorkItemNoteMutationSuccessHandler).toHaveBeenCalledWith({
@@ -433,22 +345,22 @@ describe('WorkItemNotes component', () => {
     });
 
     it('successfully removes the note from the discussion', async () => {
-      expect(findWorkItemDiscussionAtIndex(0).props('discussion').notes.nodes).toHaveLength(2);
+      expect(findWorkItemCommentNoteAtIndex(0).props('discussion')).toHaveLength(2);
 
-      findWorkItemDiscussionAtIndex(0).vm.$emit('deleteNote', {
+      findWorkItemCommentNoteAtIndex(0).vm.$emit('deleteNote', {
         id: mockDiscussions[0].notes.nodes[0].id,
       });
       findDeleteNoteModal().vm.$emit('primary');
 
       await waitForPromises();
-      expect(findWorkItemDiscussionAtIndex(0).props('discussion').notes.nodes).toHaveLength(1);
+      expect(findWorkItemCommentNoteAtIndex(0).props('discussion')).toHaveLength(1);
     });
 
     it('successfully removes the discussion from work item if discussion only had one note', async () => {
-      const secondDiscussion = findWorkItemDiscussionAtIndex(1);
+      const secondDiscussion = findWorkItemCommentNoteAtIndex(1);
 
-      expect(findAllWorkItemDiscussions()).toHaveLength(2);
-      expect(secondDiscussion.props('discussion').notes.nodes).toHaveLength(1);
+      expect(findAllWorkItemCommentNotes()).toHaveLength(2);
+      expect(secondDiscussion.props('discussion')).toHaveLength(1);
 
       secondDiscussion.vm.$emit('deleteNote', {
         id: mockDiscussions[1].notes.nodes[0].id,
@@ -457,7 +369,7 @@ describe('WorkItemNotes component', () => {
       findDeleteNoteModal().vm.$emit('primary');
 
       await waitForPromises();
-      expect(findAllWorkItemDiscussions()).toHaveLength(1);
+      expect(findAllWorkItemCommentNotes()).toHaveLength(1);
     });
   });
 
@@ -468,7 +380,7 @@ describe('WorkItemNotes component', () => {
     });
     await waitForPromises();
 
-    findWorkItemDiscussionAtIndex(0).vm.$emit('deleteNote', {
+    findWorkItemCommentNoteAtIndex(0).vm.$emit('deleteNote', {
       id: mockDiscussions[0].notes.nodes[0].id,
     });
     findDeleteNoteModal().vm.$emit('primary');
@@ -514,7 +426,7 @@ describe('WorkItemNotes component', () => {
     });
     await waitForPromises();
 
-    expect(findWorkItemDiscussionAtIndex(0).props('isWorkItemConfidential')).toBe(true);
+    expect(findWorkItemCommentNoteAtIndex(0).props('isWorkItemConfidential')).toBe(true);
   });
 
   describe('when project context', () => {
@@ -532,7 +444,7 @@ describe('WorkItemNotes component', () => {
         defaultWorkItemNotesQueryHandler: workItemNotesWithCommentsQueryHandler,
       });
       await waitForPromises();
-      expect(findAllWorkItemDiscussions().at(0).props('isExpandedOnLoad')).toBe(true);
+      expect(findAllWorkItemCommentNotes().at(0).props('isExpandedOnLoad')).toBe(true);
     });
 
     it('should be collapsed when the discussion is resolved', async () => {
@@ -543,7 +455,7 @@ describe('WorkItemNotes component', () => {
       });
 
       await waitForPromises();
-      expect(findAllWorkItemDiscussions().at(0).props('isExpandedOnLoad')).toBe(false);
+      expect(findAllWorkItemCommentNotes().at(0).props('isExpandedOnLoad')).toBe(false);
     });
 
     it('should be expanded when the notes are resolved but the target note hash has note id', async () => {
@@ -558,7 +470,7 @@ describe('WorkItemNotes component', () => {
       await waitForPromises();
       await nextTick();
 
-      expect(findAllWorkItemDiscussions().at(0).props('isExpandedOnLoad')).toBe(true);
+      expect(findAllWorkItemCommentNotes().at(0).props('isExpandedOnLoad')).toBe(true);
     });
   });
 
@@ -591,152 +503,6 @@ describe('WorkItemNotes component', () => {
           isGroup: true,
         }),
       );
-    });
-  });
-
-  it('passes the `parentId` prop down to the `WorkItemAddNote` component', async () => {
-    createComponent({ parentId: 'example-id' });
-    await waitForPromises();
-
-    expect(findWorkItemAddNote().props('parentId')).toBe('example-id');
-  });
-
-  describe('when hideFullscreenMarkdownButton prop is true', () => {
-    beforeEach(async () => {
-      createComponent({
-        defaultWorkItemNotesQueryHandler: workItemNotesWithCommentsQueryHandler,
-        propsData: { hideFullscreenMarkdownButton: true },
-      });
-      await waitForPromises();
-    });
-
-    it('passes prop to work-item-add-note', () => {
-      expect(findWorkItemAddNote().props('hideFullscreenMarkdownButton')).toBe(true);
-    });
-    it('passes prop to work-item-discussion', () => {
-      expect(findAllWorkItemDiscussions().at(0).props('hideFullscreenMarkdownButton')).toBe(true);
-    });
-  });
-
-  describe('r key (reply) shortcut', () => {
-    const triggerReplyShortcut = async () => {
-      Mousetrap.trigger(keysFor(ISSUABLE_COMMENT_OR_REPLY)[0]);
-      await nextTick();
-    };
-
-    beforeEach(async () => {
-      window.gon.current_user_id = 1;
-      createComponent({
-        defaultWorkItemNotesQueryHandler: jest
-          .fn()
-          .mockResolvedValue(mockWorkItemNotesResponseWithComments()),
-        canCreateNote: true,
-      });
-
-      jest.spyOn(gfmEventHub, '$emit');
-      jest.spyOn(wrapper.vm, 'appendText').mockImplementation(() => {});
-
-      await waitForPromises();
-    });
-
-    it('emits `quote-reply` event on $root when reply quotes an existing discussion', async () => {
-      jest.spyOn(CopyAsGFM, 'selectionToGfm').mockReturnValueOnce('foo');
-      jest.spyOn(wrapper.vm, 'getDiscussionIdFromSelection').mockReturnValue('discussion-1');
-      await triggerReplyShortcut();
-
-      expect(gfmEventHub.$emit).toHaveBeenCalledWith('quote-reply', {
-        discussionId: 'discussion-1',
-        text: 'foo',
-        event: expect.any(Object),
-      });
-    });
-
-    it.each`
-      sortDirection | description
-      ${ASC}        | ${'oldest-first'}
-      ${DESC}       | ${'newest-first'}
-    `(
-      'calls on appendText on work-item-add-note form with discussion sort direction set to $description',
-      async ({ sortDirection }) => {
-        jest.spyOn(CopyAsGFM, 'selectionToGfm').mockReturnValueOnce('foo');
-
-        findActivityHeader().vm.$emit('changeSort', sortDirection);
-        await nextTick();
-
-        await triggerReplyShortcut();
-
-        expect(gfmEventHub.$emit).not.toHaveBeenCalledWith();
-        expect(wrapper.vm.appendText).toHaveBeenCalledWith('foo');
-      },
-    );
-  });
-
-  describe('up-arrow key (edit last note) shortcut', () => {
-    const setupComponent = async ({
-      notesResponse = mockWorkItemNotesResponseWithComments(),
-    } = {}) => {
-      window.gon.current_user_id = 1;
-
-      jest.clearAllMocks();
-
-      jest.spyOn(gfmEventHub, '$emit').mockImplementation(jest.fn());
-      jest.spyOn(gfmEventHub, '$on').mockImplementation(jest.fn());
-
-      createComponent({
-        defaultWorkItemNotesQueryHandler: jest.fn().mockResolvedValue(notesResponse),
-        canCreateNote: true,
-      });
-
-      await waitForPromises();
-    };
-
-    it('attaches `edit-current-user-last-note` event listener on mount', async () => {
-      await setupComponent();
-
-      expect(gfmEventHub.$on).toHaveBeenCalledWith(
-        'edit-current-user-last-note',
-        wrapper.vm.editCurrentUserLastNote,
-      );
-    });
-
-    it('emits `edit-note` on markdown-editor event-hub with last user note', async () => {
-      const mockLastNote =
-        mockWorkItemNotesWidgetResponseWithComments.discussions.nodes[1].notes.nodes[0];
-      await setupComponent();
-
-      const registeredHandler = gfmEventHub.$on.mock.calls.find(
-        (call) => call[0] === 'edit-current-user-last-note',
-      )[1];
-
-      const mockEvent = {
-        target: wrapper.findComponent(WorkItemAddNote).element,
-      };
-
-      await registeredHandler(mockEvent);
-
-      expect(gfmEventHub.$emit).toHaveBeenCalledWith('edit-note', {
-        note: {
-          ...mockLastNote,
-        },
-      });
-    });
-
-    it('does not emit `edit-note` on markdown-editor event-hub when no last user note is found', async () => {
-      await setupComponent({
-        notesResponse: mockWorkItemNotesByIidResponse,
-      });
-
-      const registeredHandler = gfmEventHub.$on.mock.calls.find(
-        (call) => call[0] === 'edit-current-user-last-note',
-      )[1];
-
-      const mockEvent = {
-        target: wrapper.findComponent(WorkItemAddNote).element,
-      };
-
-      await registeredHandler(mockEvent);
-
-      expect(gfmEventHub.$emit).not.toHaveBeenCalledWith('edit-note');
     });
   });
 });

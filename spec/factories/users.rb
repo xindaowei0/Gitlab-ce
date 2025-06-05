@@ -6,6 +6,7 @@ FactoryBot.define do
     name { generate(:name) }
     username { generate(:username) }
     password { User.random_password }
+    role { 'software_developer' }
     confirmed_at { Time.now }
     confirmation_token { nil }
     can_create_group { true }
@@ -22,9 +23,7 @@ FactoryBot.define do
 
       if assign_ns
         org = user&.namespace&.organization ||
-          Organizations::Organization
-            .where(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
-            .order(:created_at).first ||
+          Organizations::Organization.order(:created_at).first ||
           # We create an organization next even though we are building here. We need to ensure
           # that an organization exists so other entities can belong to the same organization
           create(:organization)
@@ -39,15 +38,9 @@ FactoryBot.define do
 
     trait :with_namespace do
       # rubocop: disable RSpec/FactoryBot/InlineAssociation -- We need to pass an Organization to this method
-      namespace { assign_personal_namespace(create(:organization)) }
+      # TODO: Remove usage of default organization https://gitlab.com/gitlab-org/gitlab/-/issues/446293
+      namespace { assign_personal_namespace(create(:organization, :default)) }
       # rubocop: enable RSpec/FactoryBot/InlineAssociation
-    end
-
-    trait :with_organization do
-      after(:create) do |user|
-        organization = create(:organization)
-        create(:organization_user, user: user, organization: organization)
-      end
     end
 
     trait :admin do
@@ -127,7 +120,6 @@ FactoryBot.define do
       name { 'Service account user' }
       user_type { :service_account }
       skip_confirmation { true }
-      email { "#{User::SERVICE_ACCOUNT_PREFIX}_#{generate(:username)}@#{User::NOREPLY_EMAIL_DOMAIN}" }
     end
 
     trait :migration_bot do

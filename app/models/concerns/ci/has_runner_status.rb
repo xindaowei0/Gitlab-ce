@@ -5,7 +5,7 @@ module Ci
     extend ActiveSupport::Concern
 
     included do
-      scope :offline, -> { where(contacted_at: ..online_contact_time_deadline) }
+      scope :offline, -> { where(arel_table[:contacted_at].lteq(online_contact_time_deadline)) }
       scope :never_contacted, -> { where(contacted_at: nil) }
       scope :online, -> { where(arel_table[:contacted_at].gt(online_contact_time_deadline)) }
 
@@ -32,12 +32,9 @@ module Ci
 
     def status
       return :stale if stale?
-      return :never_contacted if contacted_at.nil?
+      return :never_contacted unless finished_creation_state?
 
-      # NOTE: We can't use finished_creation_state? here as we need to check cached value
-      return :online if online? && creation_state == 'finished'
-
-      :offline
+      online? ? :online : :offline
     end
 
     def online?

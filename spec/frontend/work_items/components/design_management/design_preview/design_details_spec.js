@@ -7,6 +7,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
 import getDesignQuery from '~/work_items/components/design_management/graphql/design_details.query.graphql';
+import getLocalDesignQuery from '~/work_items/components/design_management/graphql/local_design.query.graphql';
 import archiveDesignMutation from '~/work_items/components/design_management/graphql/archive_design.mutation.graphql';
 import createImageDiffNoteMutation from '~/work_items/components/design_management/graphql/create_image_diff_note.mutation.graphql';
 import repositionImageDiffNoteMutation from '~/work_items/components/design_management/graphql/reposition_image_diff_note.mutation.graphql';
@@ -33,7 +34,6 @@ import {
   mockArchiveDesignMutationResponse,
   mockCreateImageNoteDiffResponse,
   mockRepositionImageNoteDiffResponse,
-  mockAllVersions,
 } from '../mock_data';
 
 jest.mock('~/alert');
@@ -47,7 +47,7 @@ const MOCK_ROUTE = {
   path: '/work_items/1/designs/Screenshot_from_2024-03-28_10-24-43.png',
   query: {},
   params: {
-    id: 'Screenshot_from_2024-03-28_10-24-43.png',
+    id: 'image_name.png',
   },
 };
 
@@ -108,8 +108,6 @@ describe('DesignDetails', () => {
       },
       propsData: {
         iid: workItemIid,
-        allDesigns: [mockDesign],
-        allVersions: mockAllVersions,
         ...props,
       },
       mocks: {
@@ -141,7 +139,10 @@ describe('DesignDetails', () => {
 
     it('calls get design query', () => {
       expect(getDesignQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/DesignManagement::DesignAtVersion/33.1',
+        fullPath: 'gitlab-org/gitlab-shell',
+        iid: workItemIid,
+        filenames: ['image_name.png'],
+        atVersion: null,
       });
     });
 
@@ -275,8 +276,11 @@ describe('DesignDetails', () => {
         store: expect.anything(),
         todos: [],
         query: {
-          query: getDesignQuery,
-          variables: { id: 'gid://gitlab/DesignManagement::DesignAtVersion/33.1' },
+          query: getLocalDesignQuery,
+          variables: {
+            filenames: [MOCK_ROUTE.params.id],
+            atVersion: null,
+          },
         },
       });
     });
@@ -292,7 +296,10 @@ describe('DesignDetails', () => {
 
     it('updates storeand closes the form when mutation is completed', async () => {
       const mockDesignVariables = {
-        id: 'gid://gitlab/DesignManagement::DesignAtVersion/33.1',
+        fullPath: 'gitlab-org/gitlab-shell',
+        iid: '1',
+        filenames: ['image_name.png'],
+        atVersion: null,
       };
 
       findDesignReplyForm().vm.$emit('note-submit-complete', {
@@ -304,7 +311,7 @@ describe('DesignDetails', () => {
       expect(updateStoreAfterAddImageDiffNote).toHaveBeenCalledWith(
         expect.anything(),
         mockCreateImageNoteDiffResponse.data.createImageDiffNote,
-        getDesignQuery,
+        getLocalDesignQuery,
         mockDesignVariables,
       );
 

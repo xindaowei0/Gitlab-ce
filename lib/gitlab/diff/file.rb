@@ -71,7 +71,9 @@ module Gitlab
       end
 
       def line_code(line)
-        line.legacy_id(file_path)
+        return if line.meta?
+
+        Gitlab::Git.diff_line_code(file_path, line.new_pos, line.old_pos)
       end
 
       def line_for_line_code(code)
@@ -338,7 +340,11 @@ module Gitlab
       end
 
       def content_changed?
-        return blobs_changed? if diff_refs && new_blob
+        if Feature.enabled?(:show_diff_if_head_sha_commit_is_missing, self.repository.project)
+          return blobs_changed? if diff_refs && new_blob
+        else
+          return blobs_changed? if diff_refs # rubocop:disable Style/IfInsideElse -- Disabling this for the duration of the flag for better readability
+        end
 
         return false if new_file? || deleted_file? || renamed_file?
 
@@ -447,25 +453,11 @@ module Gitlab
       end
 
       def ai_reviewable?
-        diffable? && text?
+        diffable? && !deleted_file?
       end
 
-      def modified_file?
-        new_file? || deleted_file? || content_changed?
-      end
-
-      def diffable_text?
-        !too_large? && diffable? && text? && !whitespace_only?
-      end
-
-      def whitespace_only?
-        !collapsed? && diff_lines_for_serializer.nil? && (added_lines != 0 || removed_lines != 0)
-      end
-
-      def image_diff?
-        return false if different_type? || external_storage_error?
-
-        DiffViewer::Image.can_render?(self, verify_binary: !stored_externally?)
+      def text_diff?
+        modified_file? && text?
       end
 
       private
@@ -495,6 +487,10 @@ module Gitlab
           line_count -= 1 if line_count > 0 && blob.lines.last.blank?
           line_count
         end
+      end
+
+      def modified_file?
+        new_file? || deleted_file? || content_changed?
       end
 
       # We can't use Object#try because Blob doesn't inherit from Object, but

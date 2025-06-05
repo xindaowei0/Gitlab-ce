@@ -1,8 +1,4 @@
 {
-  "AccessLevelInterface": [
-    "ContainerProtectionAccessLevel",
-    "ContainerProtectionTagRule"
-  ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
     "AlertManagementPrometheusIntegration"
@@ -27,13 +23,9 @@
     "AbuseReportNote",
     "Note"
   ],
-  "CiJobInterface": [
-    "CiJob",
-    "CiJobMinimalAccess"
-  ],
   "CiJobTokenScopeTarget": [
-    "CiJobTokenAccessibleGroup",
-    "CiJobTokenAccessibleProject"
+    "Group",
+    "Project"
   ],
   "CiRunnerCloudProvisioning": [
     "CiRunnerGkeProvisioning",
@@ -60,14 +52,6 @@
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
   ],
-  "CustomRoleInterface": [
-    "AdminMemberRole",
-    "MemberRole"
-  ],
-  "DependencyInterface": [
-    "Dependency",
-    "DependencyAggregation"
-  ],
   "DependencyLinkMetadata": [
     "NugetDependencyLinkMetadata"
   ],
@@ -79,17 +63,6 @@
     "Blob",
     "Submodule",
     "TreeEntry"
-  ],
-  "EventTargetType": [
-    "Design",
-    "Issue",
-    "MergeRequest",
-    "Milestone",
-    "Note",
-    "Project",
-    "Snippet",
-    "UserCore",
-    "WikiPage"
   ],
   "Eventable": [
     "BoardEpic",
@@ -119,10 +92,6 @@
     "GoogleCloudLoggingConfigurationType",
     "InstanceGoogleCloudLoggingConfigurationType"
   ],
-  "GroupInterface": [
-    "Group",
-    "GroupMinimalAccess"
-  ],
   "Issuable": [
     "Epic",
     "Issue",
@@ -137,34 +106,15 @@
     "AbuseReportLabel",
     "Label"
   ],
-  "MarkdownPaths": [
-    "GroupNamespaceMarkdownPaths",
-    "ProjectNamespaceMarkdownPaths",
-    "UserNamespaceMarkdownPaths"
-  ],
   "MemberInterface": [
     "GroupMember",
     "PendingGroupMember",
     "PendingProjectMember",
     "ProjectMember"
   ],
-  "MemberRoleInterface": [
-    "MemberRole",
-    "StandardRole"
-  ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
-  ],
-  "NamespacesLinkPaths": [
-    "GroupNamespaceLinks",
-    "ProjectNamespaceLinks",
-    "UserNamespaceLinks"
-  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
-    "CountableVulnerability",
     "Design",
     "Epic",
     "EpicIssue",
@@ -182,10 +132,8 @@
   "OrchestrationPolicy": [
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
-    "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
-    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -203,21 +151,6 @@
   "PendingMemberInterface": [
     "PendingGroupMember",
     "PendingProjectMember"
-  ],
-  "PipelineInterface": [
-    "Pipeline",
-    "PipelineMinimalAccess"
-  ],
-  "PolicyAttributesUnion": [
-    "ApprovalPolicyAttributesType",
-    "PipelineExecutionPolicyAttributesType",
-    "PipelineExecutionScheduledPolicyAttributesType",
-    "ScanExecutionPolicyAttributesType",
-    "VulnerabilityManagementPolicyAttributesType"
-  ],
-  "ProjectInterface": [
-    "Project",
-    "ProjectMinimalAccess"
   ],
   "Registrable": [
     "CiSecureFileRegistry",
@@ -266,13 +199,9 @@
     "Milestone"
   ],
   "Todoable": [
-    "AddOnUser",
     "AlertManagementAlert",
-    "AutocompletedUser",
     "BoardEpic",
     "Commit",
-    "CountableVulnerability",
-    "CurrentUser",
     "Design",
     "Epic",
     "EpicIssue",
@@ -280,15 +209,9 @@
     "Issue",
     "Key",
     "MergeRequest",
-    "MergeRequestAssignee",
-    "MergeRequestAuthor",
-    "MergeRequestParticipant",
-    "MergeRequestReviewer",
     "Namespace",
     "Project",
-    "UserCore",
     "Vulnerability",
-    "WikiPage",
     "WorkItem"
   ],
   "User": [
@@ -300,11 +223,6 @@
     "MergeRequestParticipant",
     "MergeRequestReviewer",
     "UserCore"
-  ],
-  "UserLevelPermissions": [
-    "GroupNamespaceUserLevelPermissions",
-    "ProjectNamespaceUserLevelPermissions",
-    "UserNamespaceUserLevelPermissions"
   ],
   "VulnerabilityDetail": [
     "VulnerabilityDetailBase",
@@ -333,33 +251,21 @@
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
   ],
-  "VulnerabilityStatisticInterface": [
-    "VulnerabilityNamespaceStatisticType",
-    "VulnerabilityStatisticType"
-  ],
-  "WorkItemCustomFieldValue": [
-    "WorkItemNumberFieldValue",
-    "WorkItemSelectFieldValue",
-    "WorkItemTextFieldValue"
-  ],
   "WorkItemWidget": [
     "WorkItemWidgetAssignees",
     "WorkItemWidgetAwardEmoji",
     "WorkItemWidgetColor",
     "WorkItemWidgetCrmContacts",
     "WorkItemWidgetCurrentUserTodos",
-    "WorkItemWidgetCustomFields",
     "WorkItemWidgetDescription",
     "WorkItemWidgetDesigns",
     "WorkItemWidgetDevelopment",
     "WorkItemWidgetEmailParticipants",
-    "WorkItemWidgetErrorTracking",
     "WorkItemWidgetHealthStatus",
     "WorkItemWidgetHierarchy",
     "WorkItemWidgetIteration",
     "WorkItemWidgetLabels",
     "WorkItemWidgetLinkedItems",
-    "WorkItemWidgetLinkedResources",
     "WorkItemWidgetMilestone",
     "WorkItemWidgetNotes",
     "WorkItemWidgetNotifications",
@@ -370,17 +276,13 @@
     "WorkItemWidgetStatus",
     "WorkItemWidgetTestReports",
     "WorkItemWidgetTimeTracking",
-    "WorkItemWidgetVerificationStatus",
-    "WorkItemWidgetVulnerabilities",
     "WorkItemWidgetWeight"
   ],
   "WorkItemWidgetDefinition": [
     "WorkItemWidgetDefinitionAssignees",
-    "WorkItemWidgetDefinitionCustomFields",
     "WorkItemWidgetDefinitionGeneric",
     "WorkItemWidgetDefinitionHierarchy",
     "WorkItemWidgetDefinitionLabels",
-    "WorkItemWidgetDefinitionStatus",
     "WorkItemWidgetDefinitionWeight"
   ]
 }

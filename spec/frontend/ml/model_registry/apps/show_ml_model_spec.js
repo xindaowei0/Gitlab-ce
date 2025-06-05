@@ -269,8 +269,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     it('shows model version list when clicks versions tabs', async () => {
       await createWrapper({ mountFn: mountExtended });
 
-      findVersionsTab().vm.$emit('click');
-      await waitForPromises();
+      await findVersionsTab().vm.$emit('click');
 
       expect(findTabs().props('value')).toBe(1);
       expect(findModelDetail().exists()).toBe(false);
@@ -281,8 +280,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     it('shows candidate list when user clicks candidates tab', async () => {
       await createWrapper({ mountFn: mountExtended });
 
-      findCandidateTab().vm.$emit('click');
-      await waitForPromises();
+      await findCandidateTab().vm.$emit('click');
 
       expect(findTabs().props('value')).toBe(2);
       expect(findModelDetail().exists()).toBe(false);
@@ -311,8 +309,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
       });
 
       it(`on click on ${tab}, navigates to ${JSON.stringify(navigatedTo)}`, async () => {
-        tab().vm.$emit('click');
-        await waitForPromises();
+        await tab().vm.$emit('click');
 
         expect(findTabs().props('value')).toBe(navigatedTo);
       });
@@ -362,8 +359,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     const findAvatar = () => wrapper.findComponent(GlAvatar);
     const findLatestVersionLink = () => wrapper.findByTestId('sidebar-latest-version-link');
     const findVersionCount = () => wrapper.findByTestId('sidebar-version-count');
-    const findExperiment = () => wrapper.findByTestId('sidebar-experiment');
-    const findExperimentLabel = () => wrapper.findByTestId('sidebar-experiment-label');
 
     it('displays sidebar author link', () => {
       expect(findSidebarAuthorLink().attributes('href')).toBe('path/to/user');
@@ -393,22 +388,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
       expect(findVersionCount().text()).toBe('1');
     });
 
-    describe('displays experiment information', () => {
-      it('displays experiment', () => {
-        expect(findExperiment().exists()).toBe(true);
-      });
-
-      it('displays experiment label', () => {
-        expect(findExperimentLabel().text()).toBe('Default experiment');
-      });
-
-      it('shows a link to the default experiment', () => {
-        expect(findExperimentLabel().findComponent(GlLink).attributes('href')).toBe(
-          'path/to/experiment',
-        );
-      });
-    });
-
     describe('when model does not get loaded', () => {
       const error = new Error('Failure!');
       beforeEach(() => createWrapper({ modelDetailsResolver: jest.fn().mockRejectedValue(error) }));
@@ -423,10 +402,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
 
       it('does not display sidebar version count', () => {
         expect(findVersionCount().text()).toBe('None');
-      });
-
-      it('does not display sidebar experiment information', () => {
-        expect(findExperiment().exists()).toBe(false);
       });
     });
   });

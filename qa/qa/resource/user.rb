@@ -7,7 +7,8 @@ module QA
 
       attr_reader :unique_id
       attr_writer :username, :password, :ldap_user
-      attr_accessor :provider,
+      attr_accessor :admin,
+        :provider,
         :extern_uid,
         :expect_fabrication_success,
         :hard_delete_on_api_removal,
@@ -20,11 +21,10 @@ module QA
         :first_name,
         :last_name,
         :email,
-        :commit_email,
-        :is_admin
+        :commit_email
 
       def initialize
-        @is_admin = false
+        @admin = false
         @hard_delete_on_api_removal = false
         @unique_id = SecureRandom.hex(8)
         @expect_fabrication_success = true
@@ -35,7 +35,7 @@ module QA
       end
 
       def admin?
-        is_admin
+        api_resource&.dig(:is_admin) || false
       end
 
       def username
@@ -143,7 +143,7 @@ module QA
 
       def api_post_body
         {
-          admin: is_admin,
+          admin: admin,
           email: email,
           password: password,
           username: username,

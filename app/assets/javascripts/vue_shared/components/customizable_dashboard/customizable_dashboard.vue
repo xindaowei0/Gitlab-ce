@@ -8,7 +8,7 @@ import { s__, __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
-import { EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER } from './constants';
+import { EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER, DASHBOARD_STATUS_BETA } from './constants';
 import GridstackWrapper from './gridstack_wrapper.vue';
 import AvailableVisualizationsDrawer from './dashboard_editor/available_visualizations_drawer.vue';
 import {
@@ -88,8 +88,8 @@ export default {
     showEditDashboardButton() {
       return this.editingEnabled && !this.editing;
     },
-    statusBadgeType() {
-      return this.dashboard?.status || null;
+    showBetaBadge() {
+      return this.dashboard.status === DASHBOARD_STATUS_BETA;
     },
     dashboardDescription() {
       return this.dashboard.description;
@@ -210,7 +210,6 @@ export default {
 
       this.$emit('save', this.dashboard.slug, this.dashboard);
     },
-    // eslint-disable-next-line vue/no-unused-properties -- confirmDiscardIfChanged() is part of the component's public API.
     async confirmDiscardIfChanged() {
       // Implicityly confirm if no changes were made
       if (!this.changesMade) return true;
@@ -286,7 +285,7 @@ export default {
         </h2>
         <div v-else class="gl-flex gl-items-center">
           <h2 data-testid="dashboard-title" class="gl-my-0">{{ dashboard.title }}</h2>
-          <gl-experiment-badge v-if="statusBadgeType" class="gl-ml-3" :type="statusBadgeType" />
+          <gl-experiment-badge v-if="showBetaBadge" class="gl-ml-3" type="beta" />
         </div>
 
         <div
@@ -343,16 +342,15 @@ export default {
           </gl-form-group>
         </div>
       </div>
-      <div>
-        <gl-button
-          v-if="showEditDashboardButton"
-          icon="pencil"
-          class="gl-mr-2"
-          data-testid="dashboard-edit-btn"
-          @click="startEdit"
-          >{{ s__('Analytics|Edit') }}</gl-button
-        >
-      </div>
+
+      <gl-button
+        v-if="showEditDashboardButton"
+        icon="pencil"
+        class="gl-mr-2"
+        data-testid="dashboard-edit-btn"
+        @click="startEdit"
+        >{{ s__('Analytics|Edit') }}</gl-button
+      >
     </section>
     <div class="-gl-mx-3">
       <div class="gl-flex">
@@ -360,7 +358,7 @@ export default {
           <section
             v-if="showFilters"
             data-testid="dashboard-filters"
-            class="gl-flex gl-flex-row gl-flex-wrap gl-gap-5 gl-px-3 gl-pb-3 gl-pt-4"
+            class="gl-flex gl-flex-col gl-gap-5 gl-px-3 gl-pb-3 gl-pt-4 md:gl-flex-row"
           >
             <slot name="filters"></slot>
           </section>

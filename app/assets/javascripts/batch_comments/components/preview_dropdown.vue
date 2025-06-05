@@ -1,11 +1,8 @@
 <script>
 import { GlIcon, GlDisclosureDropdown, GlButton } from '@gitlab/ui';
-import { mapState, mapActions } from 'pinia';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
-import { useBatchComments } from '~/batch_comments/store';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import PreviewItem from './preview_item.vue';
 import DraftsCount from './drafts_count.vue';
 
@@ -18,9 +15,9 @@ export default {
     GlButton,
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['viewDiffsFileByFile']),
-    ...mapState(useBatchComments, ['draftsCount', 'sortedDrafts']),
-    ...mapVuexGetters(['getNoteableData']),
+    ...mapState('diffs', ['viewDiffsFileByFile']),
+    ...mapGetters('batchComments', ['draftsCount', 'sortedDrafts']),
+    ...mapGetters(['getNoteableData']),
     listItems() {
       const sortedDraftCount = this.sortedDrafts.length - 1;
       return this.sortedDrafts.map((item, index) => ({
@@ -34,8 +31,8 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, ['goToFile']),
-    ...mapActions(useBatchComments, ['scrollToDraft']),
+    ...mapActions('diffs', ['goToFile']),
+    ...mapActions('batchComments', ['scrollToDraft']),
     isOnLatestDiff(draft) {
       return draft.position?.head_sha === this.getNoteableData.diff_head_sha;
     },
@@ -77,7 +74,7 @@ export default {
     </template>
 
     <template #list-item="{ item }">
-      <preview-item :draft="item" />
+      <preview-item :draft="item" :is-last="item.last" />
     </template>
   </gl-disclosure-dropdown>
 </template>

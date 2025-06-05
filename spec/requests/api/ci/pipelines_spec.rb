@@ -835,74 +835,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         end
       end
 
-      context 'with gitlab-ci.yml including inputs' do
-        let(:inputs) do
-          {
-            deploy_strategy: 'blue-green',
-            job_stage: 'deploy',
-            test_script: ['echo "test"'],
-            parallel_jobs: 3,
-            allow_failure: true,
-            test_rules: [
-              { if: '$CI_PIPELINE_SOURCE == "web"' }
-            ]
-          }
-        end
-
-        before do
-          stub_ci_pipeline_yaml_file(
-            File.read(Rails.root.join('spec/lib/gitlab/ci/config/yaml/fixtures/complex-included-ci.yml'))
-          )
-        end
-
-        shared_examples 'creating a succesful pipeline' do
-          it 'creates a pipeline using inputs' do
-            expect { post_request }.to change { Ci::Pipeline.count }.by(1)
-
-            expect(response).to have_gitlab_http_status(:created)
-
-            pipeline = Ci::Pipeline.find(json_response['id'])
-
-            expect(pipeline.builds.map { |b| "#{b.name} #{b.allow_failure}" }).to contain_exactly(
-              'my-job-build 1/3 false', 'my-job-build 2/3 false', 'my-job-build 3/3 false',
-              'my-job-test true', 'my-job-deploy false'
-            )
-          end
-        end
-
-        context 'when passing parameters as JSON' do
-          let(:headers) do
-            { 'Content-Type' => 'application/json' }
-          end
-
-          subject(:post_request) do
-            post api("/projects/#{project.id}/pipeline", user),
-              headers: headers,
-              params: { ref: project.default_branch, inputs: inputs }.to_json
-          end
-
-          it_behaves_like 'creating a succesful pipeline'
-        end
-
-        context 'when passing parameters as form data' do
-          let(:headers) do
-            { 'Content-Type' => 'application/x-www-form-urlencoded' }
-          end
-
-          let(:transformed_values) do
-            inputs.transform_values { |value| value.is_a?(String) ? value : value.to_json }
-          end
-
-          subject(:post_request) do
-            post api("/projects/#{project.id}/pipeline", user),
-              headers: headers,
-              params: { ref: project.default_branch, inputs: transformed_values }
-          end
-
-          it_behaves_like 'creating a succesful pipeline'
-        end
-      end
-
       context 'without gitlab-ci.yml' do
         context 'without auto devops enabled' do
           before do
@@ -972,7 +904,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Not found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
 
       context 'with coverage' do
@@ -994,7 +926,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Project Not Found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
 
@@ -1069,7 +1001,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Project Not Found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
   end
@@ -1095,11 +1027,11 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response).to contain_exactly({
-            "variable_type" => "env_var",
-            "key" => "foo",
-            "value" => "bar",
-            "raw" => false
-          })
+                                                     "variable_type" => "env_var",
+                                                     "key" => "foo",
+                                                     "value" => "bar",
+                                                     "raw" => false
+                                                   })
         end
       end
     end
@@ -1121,11 +1053,11 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response).to contain_exactly({
-            "variable_type" => "env_var",
-            "key" => "foo",
-            "value" => "bar",
-            "raw" => false
-          })
+                                                     "variable_type" => "env_var",
+                                                     "key" => "foo",
+                                                     "value" => "bar",
+                                                     "raw" => false
+                                                   })
         end
       end
 
@@ -1232,13 +1164,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       put api("/projects/#{project.id}/pipelines/#{pipeline.id}/metadata", current_user), params: { name: name }
     end
 
-    it_behaves_like 'enforcing job token policies', :admin_pipelines do
-      let(:request) do
-        put api("/projects/#{source_project.id}/pipelines/#{pipeline.id}/metadata"),
-          params: { name: name, job_token: target_job.token }
-      end
-    end
-
     context 'authorized user' do
       let(:current_user) { create(:user) }
 
@@ -1326,7 +1251,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Project Not Found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
 
@@ -1343,7 +1268,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:forbidden)
         expect(json_response['message']).to eq 'hello world'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
   end
@@ -1365,14 +1290,14 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['status']).to eq('canceling')
         end
-      end
 
-      context 'when cancel_gracefully is not supported by the runner' do
-        it 'cancels builds', :sidekiq_inline do
-          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+        context 'when cancel_gracefully is not supported by the runner' do
+          it 'cancels builds', :sidekiq_inline do
+            post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['status']).to eq('canceled')
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['status']).to eq('canceled')
+          end
         end
       end
     end

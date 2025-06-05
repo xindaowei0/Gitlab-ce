@@ -2,41 +2,27 @@
 stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Troubleshooting tips for common problems in Code Suggestions.
-title: Troubleshooting Code Suggestions
+description: "Troubleshooting tips for common problems in Code Suggestions."
 ---
 
-{{< details >}}
+# Troubleshooting Code Suggestions
 
-- Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< history >}}
-
-- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Changed to include GitLab Duo Core in GitLab 18.0.
-
-{{< /history >}}
+> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 When working with GitLab Duo Code Suggestions, you might encounter the following issues.
 
 You can run a [health check](../../../gitlab_duo/turn_on_off.md) to test if your instance meets the requirements to run Code Suggestions.
-
-For more information on troubleshooting GitLab Duo, see:
-
-- [Troubleshooting GitLab Duo](../../../gitlab_duo/troubleshooting.md).
-- [GitLab Duo Chat troubleshooting](../../../gitlab_duo_chat/troubleshooting.md).
-- [Troubleshooting GitLab Duo Self-Hosted](../../../../administration/gitlab_duo_self_hosted/troubleshooting.md).
 
 ## Suggestions are not displayed
 
 If suggestions are not displayed, ensure that you:
 
 - Have [configured GitLab Duo correctly](../../../gitlab_duo/turn_on_off.md).
-- Are using a [supported language](supported_extensions.md#supported-languages-by-ide)
+- Are using a [supported language](supported_extensions.md#supported-languages)
   and [editor extension](supported_extensions.md#supported-editor-extensions).
 - Have [configured your editor extension correctly](set_up.md#configure-editor-extension).
 
@@ -61,7 +47,7 @@ Token validation failed in Language Server:
 ```
 
 If GitLab has access to the [cloud server](../../../ai_features.md), try
-[manually synchronizing your license](../../../../subscriptions/manage_subscription.md#manually-synchronize-subscription-data).
+[manually synchronizing your license](../../../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data).
 
 ## Authentication troubleshooting
 
@@ -81,10 +67,10 @@ For non-Code Suggestions troubleshooting for VS Code, see [Troubleshooting the G
 
 ### Suggestions not displayed in VS Code or GitLab Web IDE
 
-If you are on GitLab Self-Managed, ensure that Code Suggestions for the [GitLab Web IDE](../../web_ide/_index.md) is enabled. The same settings apply to VS Code as local IDE.
+If you are a self-managed user, ensure that Code Suggestions for the [GitLab Web IDE](../../../project/web_ide/index.md) is enabled. The same settings apply to VS Code as local IDE.
 
 1. On the left sidebar, select **Extensions > GitLab Workflow**.
-1. Select **Settings** ({{< icon name="settings" >}}), and then select **Extension Settings**.
+1. Select **Settings** (**{settings}**), and then select **Extension Settings**.
 1. In **GitLab > Duo Code Suggestions**, select the **GitLab Duo Code Suggestions**
    checkbox.
 
@@ -111,7 +97,7 @@ as taking longer to resolve. To disable streaming:
 1. In VS Code, on the top bar, go to **Code > Settings > Settings**.
 1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file:
 
-   ![The icons on the top right corner of VS Code, including 'Open Settings.'](img/open_settings_v17_5.png)
+   ![The icons on the top right corner of VS Code, including 'Open Settings.'](../../../../editor_extensions/visual_studio_code/img/open_settings_v17_5.png)
 1. In your `settings.json` file, add this line, or set it to `false` it already exists:
 
    ```json
@@ -122,11 +108,7 @@ as taking longer to resolve. To disable streaming:
 
 ### Error: Direct connection fails
 
-{{< history >}}
-
-- Direct connection [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13252) in GitLab 17.2.
-
-{{< /history >}}
+> - Direct connection [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13252) in GitLab 17.2.
 
 To reduce latency, the Workflow extension tries to send suggestion completion requests directly to GitLab Cloud Connector,
 bypassing the GitLab instance. This network connection does not use the proxy and certificate settings of the VS Code extension.
@@ -187,44 +169,13 @@ GitLab Language Server process are invalid. To re-enable Code Suggestions:
 The following documentation is for Code Suggestions-specific troubleshooting for
 Microsoft Visual Studio.
 
-For non-Code Suggestions troubleshooting for Microsoft Visual Studio, see
-[Visual Studio troubleshooting](../../../../editor_extensions/visual_studio/visual_studio_troubleshooting.md).
-
-### IntelliCode is missing
-
-Code Suggestions requires the IntelliCode component of Visual Studio. If the component
-is missing, you might see an error like this when you start Visual Studio:
-
-```plaintext
-SetSite failed for package [VisualStudioPackage]Source: 'Microsoft.VisualStudio.Composition'
-Description: Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase"
-but found 0 after applying applicable constraints.
-
-Microsoft.VisualStudio.Composition.CompositionFailedException:
-Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase"
-but found 0 after applying applicable constraints.
-
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports(ImportDefinition importDefinition)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports[T,TMetadataView](String contractName, ImportCardinality cardinality)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExport[T,TMetadataView](String contractName)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExportedValue[T]()
-  at Microsoft.VisualStudio.ComponentModelHost.ComponentModel.GetService[T]()
-[...]
-```
-
-To fix this problem, install the IntelliCode component:
-
-1. In the Windows start menu, search for the **Visual Studio Installer** and open it.
-1. Select your Visual Studio instance, then select **Modify**.
-1. In the **Individual components** tab, search for **IntelliCode**.
-1. Select the component's checkbox, then on the bottom right, select **Modify**.
-1. Wait for the Visual Studio Installer to finish the installation.
+For non-Code Suggestions troubleshooting for Microsoft Visual Studio, see [Visual Studio troubleshooting](../../../../editor_extensions/visual_studio/visual_studio_troubleshooting.md).
 
 ### Suggestions not displayed in Microsoft Visual Studio
 
 1. Ensure you have properly [set up the extension](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension#setup).
 1. From the **Tools > Options** menu, find the **GitLab** option. Ensure **Log Level** is set to **Debug**.
-1. In **View > Output**, open the extension log. Change the dropdown list to **GitLab Extension** as the log filter.
+1. Open the extension log in **View > Output** and change the dropdown list to **GitLab Extension** as the log filter.
 1. Verify that the debug log contains similar output:
 
 ```shell

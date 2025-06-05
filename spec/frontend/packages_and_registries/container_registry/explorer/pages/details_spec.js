@@ -309,7 +309,7 @@ describe('Details Page', () => {
           runCleanupPoliciesHelpPagePath: helpPagePath(
             'administration/packages/container_registry',
             {
-              anchor: 'run-the-cleanup-policy',
+              anchor: 'run-the-cleanup-policy-now',
             },
           ),
         });
@@ -394,6 +394,7 @@ describe('Details Page', () => {
       await waitForApolloRequestRender();
 
       expect(findDetailsHeader().props('disabled')).toBe(true);
+      expect(findTagsList().props('disabled')).toBe(true);
     });
 
     it('shows a status alert', async () => {

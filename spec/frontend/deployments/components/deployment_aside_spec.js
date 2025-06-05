@@ -5,9 +5,6 @@ import mockEnvironmentFixture from 'test_fixtures/graphql/deployments/graphql/qu
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import ShowMore from '~/vue_shared/components/show_more.vue';
 import DeploymentAside from '~/deployments/components/deployment_aside.vue';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { CLICK_PIPELINE_LINK_ON_DEPLOYMENT_PAGE } from '~/deployments/utils';
 
 const {
   data: {
@@ -19,9 +16,8 @@ const {
     project: { environment },
   },
 } = mockEnvironmentFixture;
-const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-describe('~/deployments/components/deployment_aside.vue', () => {
+describe('~/deployments/components/deployment_header.vue', () => {
   let wrapper;
 
   const findSidebarToggleButton = () => wrapper.findByTestId('deployment-sidebar-toggle-button');
@@ -29,9 +25,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
   const findSidebarItems = () => wrapper.findByTestId('deployment-sidebar-items');
   const findUrlButtonWrapper = () => wrapper.findByTestId('deployment-url-button-wrapper');
   const findTriggererItem = () => wrapper.findByTestId('deployment-triggerer-item');
-  const findPipelineSection = () => wrapper.findByTestId('deployment-pipeline');
-  const findPipelineLink = () => wrapper.findByTestId('deployment-pipeline-link');
-  const findJobLink = () => wrapper.findByTestId('deployment-job');
 
   const createComponent = ({ propsData = {} } = {}) => {
     wrapper = mountExtended(DeploymentAside, {
@@ -70,28 +63,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
       expect(link.text()).toContain(deployment.triggerer.name);
     });
 
-    it('shows a section with a link to the Pipeline', () => {
-      expect(findPipelineSection().exists()).toBe(true);
-      expect(findPipelineSection().text()).toContain('Pipeline');
-
-      expect(findPipelineLink().exists()).toBe(true);
-      expect(findPipelineLink().attributes('href')).toBe(deployment.job.pipeline.path);
-      expect(findPipelineLink().text()).toBe(`#${getIdFromGraphQLId(deployment.job.pipeline.id)}`);
-    });
-
-    it('should call trackEvent method when pipeline link is clicked', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      await findPipelineLink().vm.$emit('click');
-
-      expect(trackEventSpy).toHaveBeenCalledTimes(1);
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        CLICK_PIPELINE_LINK_ON_DEPLOYMENT_PAGE,
-        {},
-        undefined,
-      );
-    });
-
     it('shows a link to the tags of a deployment', () => {
       deployment.tags.forEach((tag) => {
         const link = wrapper.findByRole('link', { name: tag.name });
@@ -110,30 +81,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
       const ref = wrapper.findByTestId('deployment-ref');
 
       expect(ref.find('span').text()).toBe('Branch');
-    });
-  });
-
-  describe('link to the job page', () => {
-    it('displays a link when webPath is available', () => {
-      createComponent();
-
-      expect(findJobLink().attributes('href')).toBe(deployment.job.webPath);
-      expect(findJobLink().text()).toBe(deployment.job.name);
-    });
-
-    it('displays job name without a link when webPath is not available', () => {
-      const deploymentWithNoJobPath = {
-        ...deployment,
-        job: {
-          ...deployment.job,
-          webPath: null,
-        },
-      };
-
-      createComponent({ propsData: { deployment: deploymentWithNoJobPath } });
-
-      expect(findJobLink().attributes('href')).toBeUndefined();
-      expect(findJobLink().text()).toBe(deploymentWithNoJobPath.job.name);
     });
   });
 

@@ -50,8 +50,6 @@ import {
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TITLE_ENVIRONMENT,
-  TOKEN_TYPE_SUBSCRIBED,
-  TOKEN_TITLE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -77,9 +75,9 @@ import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers
 import IssuableByEmail from '~/issuable/components/issuable_by_email.vue';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import issuableEventHub from '~/issues/list/eventhub';
-import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import { AutocompleteCache } from '../../utils/autocomplete_cache';
 import { i18n, BRANCH_LIST_REFRESH_INTERVAL } from '../constants';
+import searchLabelsQuery from '../queries/search_labels.query.graphql';
 import MergeRequestStatistics from './merge_request_statistics.vue';
 import MergeRequestMoreActionsDropdown from './more_actions_dropdown.vue';
 import EmptyState from './empty_state.vue';
@@ -120,14 +118,12 @@ export default {
     IssuableMilestone,
     IssuableByEmail,
     DiscussionsBadge,
-    NewResourceDropdown: () =>
-      import('~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   inject: {
-    autocompleteAwardEmojisPath: { default: '' },
+    autocompleteAwardEmojisPat: { default: '' },
     fullPath: { default: '' },
     hasAnyMergeRequests: { default: false },
     hasScopedLabelsFeature: { default: false },
@@ -143,10 +139,7 @@ export default {
     initialEmail: { default: '' },
     getMergeRequestsQuery: { default: undefined },
     getMergeRequestsCountsQuery: { default: undefined },
-    getMergeRequestsApprovalsQuery: { default: undefined },
     isProject: { default: true },
-    groupId: { default: undefined },
-    showNewResourceDropdown: { default: undefined },
   },
   data() {
     return {
@@ -192,29 +185,6 @@ export default {
       skip() {
         return !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsQuery;
       },
-    },
-    // The approvals data gets loaded in a seperate request so that if it timesout due to
-    // the large amount of data getting processed on the backend we can still render the
-    // merge request list.
-    // The data here gets stored in cache and then loaded through the `@client` directives
-    // in the merge request query.
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
-    mergeRequestApprovals: {
-      query() {
-        return this.getMergeRequestsApprovalsQuery;
-      },
-      variables() {
-        return this.queryVariables;
-      },
-      skip() {
-        return (
-          !this.hasAnyMergeRequests ||
-          isEmpty(this.pageParams) ||
-          !this.getMergeRequestsApprovalsQuery
-        );
-      },
-      manual: true,
-      result() {},
     },
     mergeRequestCounts: {
       query() {
@@ -451,26 +421,6 @@ export default {
           token: DateToken,
           operators: OPERATORS_IS,
         },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: __('Explicitly subscribed'),
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: __('Explicitly unsubscribed'),
-            },
-          ],
-        },
       ].filter(Boolean);
     },
     showPaginationControls() {
@@ -480,11 +430,7 @@ export default {
       );
     },
     sortOptions() {
-      return getSortOptions({
-        hasManualSort: false,
-        hasMergedDate: this.state === STATUS_MERGED,
-        hasDueDate: false,
-      });
+      return getSortOptions({ hasManualSort: false, hasMergedDate: this.state === STATUS_MERGED });
     },
     tabCounts() {
       const { openedMergeRequests, closedMergeRequests, mergedMergeRequests, allMergeRequests } =
@@ -521,12 +467,6 @@ export default {
     },
     isBulkEditButtonDisabled() {
       return this.showBulkEditSidebar || !this.mergeRequests.length;
-    },
-    resourceDropdownQueryVariables() {
-      return { fullPath: this.fullPath };
-    },
-    currentTabCount() {
-      return this.tabCounts[this.state] || 0;
     },
   },
   watch: {
@@ -761,9 +701,6 @@ export default {
         target_branch: mergeRequest.targetBranch,
       });
     },
-    handleDismissAlert() {
-      this.mergeRequestsError = null;
-    },
   },
   STATUS_OPEN,
 };
@@ -801,7 +738,6 @@ export default {
       @sort="handleSort"
       @filter="handleFilter"
       @update-legacy-bulk-edit="handleUpdateLegacyBulkEdit"
-      @dismiss-alert="handleDismissAlert"
     >
       <template #nav-actions>
         <div class="gl-flex gl-gap-3">
@@ -834,15 +770,7 @@ export default {
             {{ $options.i18n.newMergeRequest }}
           </gl-button>
 
-          <new-resource-dropdown
-            v-if="showNewResourceDropdown"
-            resource-type="merge-request"
-            :group-id="groupId"
-            :query-variables="resourceDropdownQueryVariables"
-            with-local-storage
-          />
-
-          <merge-request-more-actions-dropdown :count="currentTabCount" />
+          <merge-request-more-actions-dropdown />
         </div>
       </template>
 
@@ -851,7 +779,7 @@ export default {
         <gl-link
           v-if="issuable.state === $options.STATUS_OPEN && isMergeRequestBroken(issuable)"
           v-gl-tooltip
-          :href="issuable.webPath"
+          :href="issuable.webUrl"
           :title="__('Cannot be merged automatically')"
           data-testid="merge-request-cannot-merge"
         >
@@ -865,7 +793,7 @@ export default {
 
       <template #target-branch="{ issuable = {} }">
         <span
-          v-if="defaultBranch && issuable.targetBranch !== defaultBranch"
+          v-if="issuable.targetBranch !== defaultBranch"
           class="project-ref-path gl-inline-block gl-max-w-26 gl-truncate gl-align-bottom"
           data-testid="target-branch"
         >
@@ -887,21 +815,13 @@ export default {
       </template>
 
       <template #statistics="{ issuable = {} }">
-        <li
-          v-if="issuable.upvotes || issuable.downvotes"
-          class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
-        >
-          <merge-request-statistics :merge-request="issuable" class="gl-flex" />
+        <li v-if="issuable.upvotes || issuable.downvotes" class="!gl-mr-0">
+          <merge-request-statistics :merge-request="issuable" />
         </li>
       </template>
 
       <template #approval-status="{ issuable = {} }">
-        <li
-          v-if="
-            issuable.approvalsRequired || (issuable.approvedBy && issuable.approvedBy.nodes.length)
-          "
-          class="!gl-mr-0"
-        >
+        <li v-if="issuable.approvalsRequired || issuable.approvedBy.nodes.length" class="!gl-mr-0">
           <approval-count :merge-request="issuable" full-text class="gl-mt-1" />
         </li>
       </template>

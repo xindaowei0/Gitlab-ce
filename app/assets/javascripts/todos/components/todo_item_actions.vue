@@ -2,29 +2,22 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { reportToSentry } from '~/ci/utils';
 import { s__ } from '~/locale';
-import { InternalEvents } from '~/tracking';
-import { updateGlobalTodoCount } from '~/sidebar/utils';
+import Tracking from '~/tracking';
 import { INSTRUMENT_TODO_ITEM_CLICK, TODO_STATE_DONE, TODO_STATE_PENDING } from '../constants';
 import markAsDoneMutation from './mutations/mark_as_done.mutation.graphql';
 import markAsPendingMutation from './mutations/mark_as_pending.mutation.graphql';
-import ToggleSnoozedStatus from './toggle_snoozed_status.vue';
 
 export default {
   components: {
-    ToggleSnoozedStatus,
     GlButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [Tracking.mixin()],
   props: {
     todo: {
       type: Object,
-      required: true,
-    },
-    isSnoozed: {
-      type: Boolean,
       required: true,
     },
   },
@@ -61,9 +54,8 @@ export default {
       });
     },
     async toggleStatus() {
-      this.trackEvent(INSTRUMENT_TODO_ITEM_CLICK, {
+      this.track(INSTRUMENT_TODO_ITEM_CLICK, {
         label: this.isDone ? 'mark_pending' : 'mark_done',
-        property: this.todo.action,
       });
       const mutation = this.isDone ? markAsPendingMutation : markAsDoneMutation;
       const showError = this.isDone ? this.showMarkAsPendingError : this.showMarkAsDoneError;
@@ -74,21 +66,15 @@ export default {
           variables: {
             todoId: this.todo.id,
           },
-          optimisticResponse: () => {
-            if (!this.isSnoozed) {
-              updateGlobalTodoCount(this.isDone ? +1 : -1);
-            }
-
-            return {
-              toggleStatus: {
-                todo: {
-                  id: this.todo.id,
-                  state: this.isDone ? TODO_STATE_PENDING : TODO_STATE_DONE,
-                  __typename: 'Todo',
-                },
-                errors: [],
+          optimisticResponse: {
+            toggleStatus: {
+              todo: {
+                id: this.todo.id,
+                state: this.isDone ? TODO_STATE_PENDING : TODO_STATE_DONE,
+                __typename: 'Todo',
               },
-            };
+              errors: [],
+            },
           },
         });
 
@@ -96,7 +82,7 @@ export default {
           reportToSentry(this.$options.name, new Error(data.errors.join(', ')));
           showError();
         } else {
-          this.$emit('change');
+          this.$emit('change', this.todo.id, this.isDone);
         }
       } catch (failure) {
         reportToSentry(this.$options.name, failure);
@@ -112,21 +98,11 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-gap-2">
-    <toggle-snoozed-status
-      :todo="todo"
-      :is-snoozed="isSnoozed"
-      :is-pending="isPending"
-      @snoozed="$emit('change')"
-      @un-snoozed="$emit('change')"
-    />
-    <gl-button
-      v-gl-tooltip.hover
-      data-testid="toggle-status-button"
-      :icon="isDone ? 'redo' : 'check'"
-      :aria-label="isDone ? $options.i18n.markAsPending : $options.i18n.markAsDone"
-      :title="tooltipTitle"
-      @click="toggleStatus"
-    />
-  </div>
+  <gl-button
+    v-gl-tooltip.hover
+    :icon="isDone ? 'redo' : 'check'"
+    :aria-label="isDone ? $options.i18n.markAsPending : $options.i18n.markAsDone"
+    :title="tooltipTitle"
+    @click.prevent="toggleStatus"
+  />
 </template>

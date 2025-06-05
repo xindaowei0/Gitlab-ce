@@ -2,16 +2,14 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hosted runners on Windows
 ---
 
-{{< details >}}
+# Hosted runners on Windows
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-- Status: Beta
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
+**Status:** Beta
 
 Hosted runners on Windows autoscale by launching virtual machines on
 the Google Cloud Platform. This solution uses an
@@ -20,7 +18,7 @@ developed by GitLab for the [custom executor](https://docs.gitlab.com/runner/exe
 Hosted runners on Windows are in [beta](../../../policy/development_stages_support.md#beta).
 
 We want to keep iterating to get Windows runners in a stable state and
-[generally available](../../../policy/development_stages_support.md#generally-available).
+[generally available](../../../policy/development_stages_support.md#generally-available-ga).
 You can follow our work towards this goal in the
 [related epic](https://gitlab.com/groups/gitlab-org/-/epics/2162).
 
@@ -35,13 +33,13 @@ GitLab offers the following machine type for hosted runners on Windows.
 ## Supported Windows versions
 
 The Windows runner virtual machine instances do not use the GitLab Docker executor. This means that you can't specify
-[`image`](../../yaml/_index.md#image) or [`services`](../../yaml/_index.md#services) in your pipeline configuration.
+[`image`](../../../ci/yaml/index.md#image) or [`services`](../../../ci/yaml/index.md#services) in your pipeline configuration.
 
 You can execute your job in one of the following Windows versions:
 
-| Version      | Status |
-|--------------|--------|
-| Windows 2022 | `GA`   |
+| Version      | Status        |
+|--------------|---------------|
+| Windows 2022 | `GA`          |
 
 You can find a full list of available pre-installed software in
 the [pre-installed software documentation](https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/-/blob/main/cookbooks/preinstalled-software/attributes/default.rb).

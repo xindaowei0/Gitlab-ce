@@ -72,17 +72,8 @@ module Namespaces
       override :sync_traversal_ids
       def sync_traversal_ids
         super
-        wrap_sync_traversal_ids
-      end
-
-      override :sync_traversal_ids_on_create
-      def sync_traversal_ids_on_create
-        super
-        wrap_sync_traversal_ids
-      end
-
-      def wrap_sync_traversal_ids
         return if is_a?(Namespaces::UserNamespace)
+        return unless Feature.enabled?(:namespace_descendants_cache_expiration, self, type: :gitlab_com_derisk)
 
         ids = [id]
         ids.concat((saved_changes[:parent_id] - [parent_id]).compact) if saved_changes[:parent_id]
@@ -91,6 +82,7 @@ module Namespaces
 
       def invalidate_descendants_cache
         return if is_a?(Namespaces::UserNamespace)
+        return unless Feature.enabled?(:namespace_descendants_cache_expiration, self, type: :gitlab_com_derisk)
 
         Namespaces::Descendants.expire_for([parent_id, id].compact)
       end

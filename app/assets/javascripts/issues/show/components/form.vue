@@ -22,6 +22,10 @@ export default {
     LockedWarning,
   },
   props: {
+    endpoint: {
+      type: String,
+      required: true,
+    },
     formState: {
       type: Object,
       required: true,
@@ -54,6 +58,11 @@ export default {
     projectNamespace: {
       type: String,
       required: true,
+    },
+    canAttachFile: {
+      type: Boolean,
+      required: false,
+      default: true,
     },
     enableAutocomplete: {
       type: Boolean,
@@ -198,10 +207,11 @@ export default {
       v-model="formData.description"
       :markdown-preview-path="markdownPreviewPath"
       :markdown-docs-path="markdownDocsPath"
+      :can-attach-file="canAttachFile"
       :enable-autocomplete="enableAutocomplete"
       @input="updateDescriptionDraft"
     />
 
-    <edit-actions :form-state="formState" />
+    <edit-actions :endpoint="endpoint" :form-state="formState" :issuable-type="issuableType" />
   </form>
 </template>

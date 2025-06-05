@@ -8,12 +8,10 @@ module PreviewMarkdown
       container: resource_parent,
       current_user: current_user,
       params: markdown_service_params
-    ).execute do |text|
-      view_context.markdown(text, markdown_context_params)
-    end
+    ).execute
 
     render json: {
-      body: result[:rendered_html],
+      body: view_context.markdown(result[:text], markdown_context_params),
       references: {
         users: result[:users],
         suggestions: SuggestionSerializer.new.represent_diff(result[:suggestions]),

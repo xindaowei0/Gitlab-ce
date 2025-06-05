@@ -1,20 +1,17 @@
 <script>
-import { GlSprintf, GlIcon } from '@gitlab/ui';
-import { SHORT_DATE_FORMAT } from '~/vue_shared/constants';
-import { s__ } from '~/locale';
-import { formatDate, newDate } from '~/lib/utils/datetime_utility';
+import { GlTruncateText } from '@gitlab/ui';
+import { __ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
 
 export default {
   name: 'ProjectListItemDescription',
   i18n: {
-    scheduledDeletion: s__('Projects|Scheduled for deletion on %{date}'),
+    showMore: __('Show more'),
+    showLess: __('Show less'),
   },
+  truncateTextToggleButtonProps: { class: '!gl-text-sm' },
   components: {
-    ListItemDescription,
-    GlSprintf,
-    GlIcon,
+    GlTruncateText,
   },
   directives: {
     SafeHtml,
@@ -26,12 +23,6 @@ export default {
     },
   },
   computed: {
-    isPendingDeletion() {
-      return Boolean(this.project.markedForDeletionOn);
-    },
-    formattedDate() {
-      return formatDate(newDate(this.project.permanentDeletionDate), SHORT_DATE_FORMAT);
-    },
     showDescription() {
       return this.project.descriptionHtml && !this.project.archived;
     },
@@ -40,13 +31,19 @@ export default {
 </script>
 
 <template>
-  <div v-if="isPendingDeletion" class="md gl-mt-2 gl-text-sm gl-text-secondary">
-    <gl-icon name="calendar" />
-    <gl-sprintf :message="$options.i18n.scheduledDeletion">
-      <template #date>
-        {{ formattedDate }}
-      </template>
-    </gl-sprintf>
-  </div>
-  <list-item-description v-else-if="showDescription" :description-html="project.descriptionHtml" />
+  <gl-truncate-text
+    v-if="showDescription"
+    :lines="2"
+    :mobile-lines="2"
+    :show-more-text="$options.i18n.showMore"
+    :show-less-text="$options.i18n.showLess"
+    :toggle-button-props="$options.truncateTextToggleButtonProps"
+    class="gl-mt-2 gl-max-w-88"
+  >
+    <div
+      v-safe-html="project.descriptionHtml"
+      class="md md-child-content-text-subtle gl-text-sm"
+      data-testid="project-description"
+    ></div>
+  </gl-truncate-text>
 </template>

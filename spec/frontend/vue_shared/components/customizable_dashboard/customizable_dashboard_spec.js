@@ -210,7 +210,7 @@ describe('CustomizableDashboard', () => {
       expect(findDashboardDescription().findComponent(GlLink).exists()).toBe(false);
     });
 
-    it('does not render the `Experiment/Beta` badge', () => {
+    it('does not render the `Beta` badge', () => {
       expect(findExperimentBadge().exists()).toBe(false);
     });
   });
@@ -274,16 +274,6 @@ describe('CustomizableDashboard', () => {
     });
   });
 
-  describe('when a dashboard is an experiment', () => {
-    beforeEach(() => {
-      createWrapper({}, { loadedDashboard: { ...betaDashboard, status: 'experiment' } });
-    });
-
-    it('renders the `Experiment` badge', () => {
-      expect(findExperimentBadge().props().type).toBe('experiment');
-    });
-  });
-
   describe('when mounted with the $route.editing param', () => {
     beforeEach(() => {
       createWrapper({}, { routeParams: { editing: true } });
@@ -342,14 +332,14 @@ describe('CustomizableDashboard', () => {
     });
 
     it('shows an input element with the title as value', () => {
-      expect(findTitleInput().props()).toMatchObject({
+      expect(findTitleInput().attributes()).toMatchObject({
         value: 'Analytics Overview',
-        required: true,
+        required: '',
       });
     });
 
     it('shows an input element with the description as value', () => {
-      expect(findDescriptionInput().props('value')).toBe('This is a dashboard');
+      expect(findDescriptionInput().attributes('value')).toBe('This is a dashboard');
     });
 
     it('emits an event when title is edited', async () => {

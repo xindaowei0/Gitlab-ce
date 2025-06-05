@@ -3,6 +3,7 @@ import { GlButton, GlLink } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { updateHistory } from '~/lib/utils/url_utility';
 import { fetchPolicies } from '~/lib/graphql';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { upgradeStatusTokenConfig } from 'ee_else_ce/ci/runner/components/search_tokens/upgrade_status_token_config';
 import {
   fromUrlQueryToSearch,
@@ -59,6 +60,7 @@ export default {
     RunnerDashboardLink: () =>
       import('ee_component/ci/runner/components/runner_dashboard_link.vue'),
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     newRunnerPath: {
       type: String,
@@ -74,10 +76,6 @@ export default {
       required: false,
       default: null,
     },
-    canAdminRunners: {
-      type: Boolean,
-      required: true,
-    },
   },
   data() {
     return {
@@ -91,10 +89,7 @@ export default {
   apollo: {
     runners: {
       query: allRunnersQuery,
-      // Runners can be updated by users directly in this list.
-      // A "cache and network" policy prevents outdated filtered
-      // results.
-      fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
+      fetchPolicy: fetchPolicies.NETWORK_ONLY,
       variables() {
         return this.variables;
       },
@@ -186,14 +181,14 @@ export default {
 
       return url.href;
     },
-    onUpdated(event) {
-      // When a runner becomes paused or is deleted, the tab count can
+    onToggledPaused() {
+      // When a runner becomes Paused, the tab count can
       // become stale, refetch outdated counts.
       this.refetchCounts();
-
-      if (event?.message) {
-        this.$root.$toast?.show(event.message);
-      }
+    },
+    onDeleted({ message }) {
+      this.refetchCounts();
+      this.$root.$toast?.show(message);
     },
     refetchCounts() {
       this.$apollo.getClient().refetchQueries({ include: [allRunnersCountQuery] });
@@ -216,11 +211,10 @@ export default {
       <template #title>{{ s__('Runners|Runners') }}</template>
       <template #actions>
         <runner-dashboard-link />
-        <gl-button v-if="canAdminRunners" :href="newRunnerPath" variant="confirm">
-          {{ s__('Runners|Create instance runner') }}
+        <gl-button :href="newRunnerPath" variant="confirm">
+          {{ s__('Runners|New instance runner') }}
         </gl-button>
         <registration-dropdown
-          v-if="canAdminRunners"
           :allow-registration-token="allowRegistrationToken"
           :registration-token="registrationToken"
           :type="$options.INSTANCE_TYPE"
@@ -253,9 +247,8 @@ export default {
       <runner-list
         :runners="runners.items"
         :loading="runnersLoading"
-        :checkable="canAdminRunners"
-        @toggledPaused="onUpdated"
-        @deleted="onUpdated"
+        :checkable="true"
+        @deleted="onDeleted"
       >
         <template #runner-job-status-badge="{ runner }">
           <runner-job-status-badge
@@ -272,8 +265,8 @@ export default {
           <runner-actions-cell
             :runner="runner"
             :edit-url="runner.editAdminUrl"
-            @toggledPaused="onUpdated"
-            @deleted="onUpdated"
+            @toggledPaused="onToggledPaused"
+            @deleted="onDeleted"
           />
         </template>
       </runner-list>

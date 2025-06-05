@@ -182,7 +182,7 @@ RSpec.describe Admin::GroupsController, "routing" do
   end
 end
 
-RSpec.describe Admin::OrganizationsController, "routing", feature_category: :organization do
+RSpec.describe Admin::OrganizationsController, "routing", feature_category: :cell do
   it "to #index" do
     expect(get("/admin/organizations")).to route_to('admin/organizations#index')
   end
@@ -211,12 +211,5 @@ end
 RSpec.describe Admin::RunnersController, "routing" do
   it "to #runner_setup_scripts" do
     expect(get("/admin/runners/runner_setup_scripts")).to route_to('admin/runners#runner_setup_scripts')
-  end
-end
-
-RSpec.describe Admin::ApplicationSettingsController, 'routing', feature_category: :global_search do
-  it 'redirects /search to #search' do
-    expect(get('/admin/application_settings/search')).to route_to('admin/application_settings#search')
-    expect(patch('/admin/application_settings/search')).to route_to('admin/application_settings#search')
   end
 end

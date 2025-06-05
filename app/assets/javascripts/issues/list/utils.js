@@ -23,7 +23,6 @@ import {
   TOKEN_TYPE_LABEL,
   TOKEN_TYPE_EPIC,
   TOKEN_TYPE_WEIGHT,
-  TOKEN_TYPE_STATE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { DEFAULT_PAGE_SIZE } from '~/vue_shared/issuable/list/constants';
 import {
@@ -129,7 +128,6 @@ export const getSortOptions = ({
   hasIssueWeightsFeature,
   hasManualSort = true,
   hasMergedDate = false,
-  hasDueDate = true,
 } = {}) => {
   const sortOptions = [
     {
@@ -172,7 +170,7 @@ export const getSortOptions = ({
         descending: MILESTONE_DUE_DESC,
       },
     },
-    hasDueDate && {
+    {
       id: 6,
       title: __('Due date'),
       sortDirection: {
@@ -276,12 +274,9 @@ const getOperatorFromUrlParamKey = (tokenType, urlParamKey) =>
     Object.values(filterObj).includes(urlParamKey),
   )[0];
 
-export const getFilterTokens = (locationSearch, options = {}) =>
+export const getFilterTokens = (locationSearch) =>
   Array.from(new URLSearchParams(locationSearch).entries())
-    .filter(
-      ([key]) =>
-        urlParamKeys.includes(key) && (options.includeStateToken || key !== TOKEN_TYPE_STATE),
-    )
+    .filter(([key]) => urlParamKeys.includes(key))
     .map(([key, data]) => {
       const type = getTokenTypeFromUrlParamKey(key);
       const operator = getOperatorFromUrlParamKey(type, key);
@@ -521,7 +516,6 @@ export function mapWorkItemWidgetsToIssuableFields({
 
     activeItem.title = workItem.title;
     activeItem.confidential = workItem.confidential;
-    activeItem.type = workItem?.workItemType?.name?.toUpperCase();
   });
 }
 

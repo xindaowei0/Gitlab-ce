@@ -1,16 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Upgrading self-compiled instances
 ---
 
-{{< details >}}
+# Upgrading self-compiled instances
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Upgrading self-compiled instances to a later version of GitLab requires several steps, many specific to self-compiled
 installations.
@@ -165,13 +163,10 @@ than what you are running. You may also have to enable some
 extensions. For more information, see the
 [PostgreSQL requirements](../install/requirements.md#postgresql)
 
-{{< alert type="warning" >}}
+WARNING:
+GitLab 17.0 requires PostgreSQL 14. GitLab 17.5 is compatible with up to PostgreSQL 16.
 
-GitLab 18.0 requires PostgreSQL 16.
-
-{{< /alert >}}
-
-To upgrade PostgreSQL, refer to its [documentation](https://www.postgresql.org/docs/16/upgrading.html).
+To upgrade PostgreSQL, refer to its [documentation](https://www.postgresql.org/docs/11/upgrading.html).
 
 ### Update the GitLab codebase
 
@@ -231,11 +226,7 @@ There might be new configuration options available for
 
 #### New configuration for `database.yml`
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119139) in GitLab 16.0 to have `ci:` section in `config/database.yml.postgresql`.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119139) in GitLab 16.0 to have `ci:` section in `config/database.yml.postgresql`.
 
 There might be new configuration options available for
 [`database.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/database.yml.postgresql).
@@ -468,4 +459,4 @@ cd /home/git/gitlab
 sudo -u git -H bundle exec rake gitlab:backup:restore RAILS_ENV=production
 ```
 
-If you have more than one backup `*.tar` file, add `BACKUP=timestamp_of_backup` to the previous code block.
+If you have more than one backup `*.tar` file, add `BACKUP=timestamp_of_backup` to the above.

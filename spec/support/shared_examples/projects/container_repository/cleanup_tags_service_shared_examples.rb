@@ -194,24 +194,6 @@ RSpec.shared_examples 'when running a container_expiration_policy' do
   end
 end
 
-RSpec.shared_examples 'with protected rule having pattern ^\d{1,2}-\d{1,2}-stable$' do
-  |delete_expectations:, service_response_extra: {}, supports_caching: false, extra_params: {}|
-
-  before do
-    patterns = [::Gitlab::UntrustedRegexp.new('^\d{1,2}-\d{1,2}-stable$')]
-    allow(service).to receive(:protected_patterns_for_delete).and_return(patterns)
-  end
-
-  let(:params) do
-    { 'name_regex_delete' => '.*' }.merge(extra_params)
-  end
-
-  it_behaves_like 'removing the expected tags',
-    service_response_extra: service_response_extra,
-    supports_caching: supports_caching,
-    delete_expectations: delete_expectations
-end
-
 RSpec.shared_examples 'not removing anything' do |service_response_extra: {}, supports_caching: false|
   it 'does not remove anything' do
     expect(Projects::ContainerRepository::DeleteTagsService).not_to receive(:new)

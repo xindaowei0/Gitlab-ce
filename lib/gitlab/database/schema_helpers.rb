@@ -20,14 +20,6 @@ module Gitlab
         execute("ALTER FUNCTION #{quote_table_name(function_name)} RESET ALL")
       end
 
-      def reset_all_trigger_functions(table_name)
-        triggers = find_table_triggers(table_name)
-
-        triggers.each do |trigger|
-          reset_trigger_function(trigger['function_name'])
-        end
-      end
-
       def function_exists?(name)
         !!connection.select_value("SELECT 1 FROM pg_proc WHERE proname = '#{name}'")
       end
@@ -42,7 +34,7 @@ module Gitlab
         SQL
       end
 
-      def trigger_exists?(table_name, name, schema = nil)
+      def trigger_exists?(table_name, name)
         result = connection.select_value(<<~SQL.squish)
           SELECT true
           FROM pg_catalog.pg_trigger trgr
@@ -50,7 +42,7 @@ module Gitlab
               ON trgr.tgrelid = rel.oid
             INNER JOIN pg_catalog.pg_namespace nsp
               ON nsp.oid = rel.relnamespace
-          WHERE nsp.nspname = #{connection.quote(schema || connection.current_schema)}
+          WHERE nsp.nspname = #{connection.quote(current_schema)}
             AND rel.relname = #{connection.quote(table_name)}
             AND trgr.tgname = #{connection.quote(name)}
         SQL
@@ -143,21 +135,6 @@ module Gitlab
 
       def optional_clause(flag, clause)
         flag ? clause : ""
-      end
-
-      def find_table_triggers(table_name)
-        schema_qualified_table = "#{quote_table_name(current_schema)}.#{quote_table_name(table_name)}"
-
-        triggers_query = <<~SQL
-          SELECT DISTINCT
-            p.proname AS function_name
-          FROM pg_trigger tr
-          JOIN pg_proc p ON tr.tgfoid = p.oid
-          WHERE tr.tgisinternal IS FALSE
-            AND tr.tgrelid = '#{schema_qualified_table}'::regclass
-        SQL
-
-        select_all(triggers_query).to_a
       end
     end
   end

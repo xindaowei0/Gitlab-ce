@@ -9,8 +9,6 @@ import createStore from '~/code_navigation/store';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highlight_worker?worker';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
-import CompactCodeDropdown from 'ee_else_ce/repository/components/code_dropdown/compact_code_dropdown.vue';
-import initFileTreeBrowser from '~/repository/file_tree_browser';
 import App from './components/app.vue';
 import Breadcrumbs from './components/header_area/breadcrumbs.vue';
 import ForkInfo from './components/fork_info.vue';
@@ -23,6 +21,7 @@ import projectShortPathQuery from './queries/project_short_path.query.graphql';
 import refsQuery from './queries/ref.query.graphql';
 import createRouter from './router';
 import { updateFormAction } from './utils/dom';
+import { setTitle } from './utils/title';
 import { generateHistoryUrl } from './utils/url_utility';
 import { generateRefDestinationPath } from './utils/ref_switcher_utils';
 import initHeaderApp from './init_header_app';
@@ -45,10 +44,8 @@ export default function setupVueRepositoryList() {
     userId,
     explainCodeAvailable,
     targetBranch,
-    refType,
   } = dataset;
-  const router = createRouter(projectPath, escapedRef, fullName);
-  initFileTreeBrowser(router, { projectPath, ref, refType });
+  const router = createRouter(projectPath, escapedRef);
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: commitsQuery,
@@ -160,7 +157,7 @@ export default function setupVueRepositoryList() {
 
     if (!refSwitcherEl) return false;
 
-    const { projectId, projectRootPath, refType: switcherRefType } = refSwitcherEl.dataset;
+    const { projectId, projectRootPath, refType } = refSwitcherEl.dataset;
 
     return new Vue({
       el: refSwitcherEl,
@@ -168,7 +165,7 @@ export default function setupVueRepositoryList() {
         return createElement(RefSelector, {
           props: {
             projectId,
-            value: switcherRefType ? joinPaths('refs', switcherRefType, ref) : ref,
+            value: refType ? joinPaths('refs', refType, ref) : ref,
             useSymbolicRefNames: true,
             queryParams: { sort: 'updated_desc' },
           },
@@ -187,27 +184,14 @@ export default function setupVueRepositoryList() {
 
     if (!codeDropdownEl) return false;
 
-    const {
-      sshUrl,
-      httpUrl,
-      kerberosUrl,
-      xcodeUrl,
-      directoryDownloadLinks,
-      newWorkspacePath,
-      projectId,
-    } = codeDropdownEl.dataset;
-
-    const CodeDropdownComponent =
-      gon.features.directoryCodeDropdownUpdates && gon.features.blobRepositoryVueHeaderApp
-        ? CompactCodeDropdown
-        : CodeDropdown;
+    const { sshUrl, httpUrl, kerberosUrl, xcodeUrl, directoryDownloadLinks } =
+      codeDropdownEl.dataset;
 
     return new Vue({
       el: codeDropdownEl,
       router,
-      apolloProvider,
       render(createElement) {
-        return createElement(CodeDropdownComponent, {
+        return createElement(CodeDropdown, {
           props: {
             sshUrl,
             httpUrl,
@@ -215,9 +199,6 @@ export default function setupVueRepositoryList() {
             xcodeUrl,
             currentPath: this.$route.params.path,
             directoryDownloadLinks: JSON.parse(directoryDownloadLinks),
-            projectId,
-            projectPath,
-            newWorkspacePath,
           },
         });
       },
@@ -230,6 +211,10 @@ export default function setupVueRepositoryList() {
   initBlobControlsApp();
   initRefSwitcher();
   initForkInfo();
+
+  router.afterEach(({ params: { path } }) => {
+    setTitle(path, ref, fullName);
+  });
 
   const breadcrumbEl = document.getElementById('js-repo-breadcrumb');
 

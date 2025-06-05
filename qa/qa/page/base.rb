@@ -456,14 +456,6 @@ module QA
       end
 
       class << self
-        def skip_selectors_check!
-          @check_selectors = false
-        end
-
-        def check_selectors?
-          @check_selectors.nil? ? true : @check_selectors
-        end
-
         def path
           raise NotImplementedError
         end
@@ -473,7 +465,6 @@ module QA
         end
 
         def errors
-          return [] unless check_selectors?
           return ["Page class does not have views / elements defined!"] if views.empty?
 
           views.flat_map(&:errors)
@@ -560,7 +551,7 @@ module QA
 
       def wait_for_gitlab_to_respond
         wait_until(sleep_interval: 5, message: '502 - GitLab is taking too much time to respond') do
-          Capybara.page.has_no_text?(/GitLab is taking too much time to respond|Waiting for GitLab to boot/)
+          Capybara.page.has_no_text?('GitLab is taking too much time to respond')
         end
       end
     end

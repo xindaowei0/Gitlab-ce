@@ -1,9 +1,10 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting groups
 ---
+
+# Troubleshooting groups
 
 ## Validation errors on namespaces and groups
 
@@ -29,11 +30,8 @@ Group.find_by_sql("SELECT * FROM namespaces WHERE name LIKE '%oup'")
 
 If transferring a group doesn't work through the UI or API, you may want to attempt the transfer in a [Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 user = User.find_by_username('<username>')
@@ -63,11 +61,8 @@ end
 At times, a group deletion may get stuck. If needed, in a [Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session),
 you can attempt to delete a group using the following command:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 GroupDestroyWorker.new.perform(group_id, user_id)
@@ -112,9 +107,3 @@ This error typically occurs when a user attempts to remove the `container_regist
 1. Unarchive the project.
 1. Delete the `container_registry` images.
 1. Archive the project.
-
-## Group owner unable to approve pending users with `Awaiting user signup` badge
-
-Email invitations to non-GitLab users are listed under `Pending members` with the `Awaiting user signup` status.
-When the user registers for GitLab.com, the status updates to `Pending owner action` and the group Owner can
-complete the approval process.

@@ -1,8 +1,8 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import Visibility from 'visibilityjs';
-import { GlLoadingIcon } from '@gitlab/ui';
-import mockPipelineSummaryQueryResponse from 'test_fixtures/graphql/pipelines/get_pipeline_summary.query.graphql.json';
+import { GlLoadingIcon, GlLink } from '@gitlab/ui';
+import mockPipelineMetadataQueryResponse from 'test_fixtures/graphql/pipelines/get_pipeline_metadata.query.graphql.json';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -14,7 +14,7 @@ import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue'
 import PipelineSummary from '~/ci/common/pipeline_summary/pipeline_summary.vue';
 
 import { PIPELINE_POLL_INTERVAL_DEFAULT } from '~/ci/constants';
-import getPipelineSummaryQuery from '~/ci/common/pipeline_summary/graphql/queries/get_pipeline_summary.query.graphql';
+import getPipelineMetadataQuery from '~/ci/common/pipeline_summary/graphql/queries/get_pipeline_metadata.query.graphql';
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
@@ -22,23 +22,22 @@ jest.mock('visibilityjs');
 
 describe('PipelineSummary', () => {
   let wrapper;
-  const pipelineSummaryHandler = jest.fn().mockResolvedValue(mockPipelineSummaryQueryResponse);
+  const pipelineMetadataHandler = jest.fn().mockResolvedValue(mockPipelineMetadataQueryResponse);
 
   const {
     data: {
       project: { pipeline },
     },
-  } = mockPipelineSummaryQueryResponse;
+  } = mockPipelineMetadataQueryResponse;
 
   const defaultProps = {
     fullPath: 'project/path',
     iid: '12',
     pipelineEtag: '/etag',
-    includeCommitInfo: true,
   };
 
   const createComponent = ({ props = {} } = {}) => {
-    const handlers = [[getPipelineSummaryQuery, pipelineSummaryHandler]];
+    const handlers = [[getPipelineMetadataQuery, pipelineMetadataHandler]];
     const mockApollo = createMockApollo(handlers);
 
     wrapper = mountExtended(PipelineSummary, {
@@ -54,13 +53,11 @@ describe('PipelineSummary', () => {
 
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findPipelineMiniGraph = () => wrapper.findComponent(PipelineMiniGraph);
+  const findPipelineText = () => wrapper.findComponent(GlLink);
   const findStatusIcon = () => wrapper.findComponent(CiIcon);
   const findTimeAgo = () => wrapper.findComponent(TimeAgoTooltip);
-  const findPipelineText = () => wrapper.findByTestId('pipeline-path');
-  const findCommitInfo = () => wrapper.findByTestId('commit-info');
-  const findCommitPath = () => wrapper.findByTestId('commit-path');
 
-  const getPollInterval = () => wrapper.vm.$apollo.queries.pipeline.pollInterval;
+  const getPollInterval = () => wrapper.vm.$apollo.queries.pipelineInfo.pollInterval;
 
   describe('mounted', () => {
     beforeEach(() => {
@@ -99,10 +96,9 @@ describe('PipelineSummary', () => {
       expect(findPipelineMiniGraph().exists()).toBe(true);
 
       expect(findPipelineMiniGraph().props()).toMatchObject({
-        downstreamPipelines: pipeline.downstream.nodes,
-        pipelinePath: pipeline.detailedStatus.detailsPath,
-        pipelineStages: pipeline.stages.nodes,
-        upstreamPipeline: expect.any(Object),
+        fullPath: defaultProps.fullPath,
+        iid: defaultProps.iid,
+        pipelineEtag: defaultProps.pipelineEtag,
       });
     });
 
@@ -111,46 +107,15 @@ describe('PipelineSummary', () => {
     });
   });
 
-  describe('commit info', () => {
-    describe('when commit info is included', () => {
-      beforeEach(async () => {
-        await createComponent();
-      });
-
-      it('renders the commit info', () => {
-        expect(findCommitInfo().exists()).toBe(true);
-      });
-
-      it('links to the correct commit path', () => {
-        expect(findCommitPath().exists()).toBe(true);
-        expect(findCommitPath().attributes().href).toBe(pipeline.commit.webPath);
-      });
-    });
-
-    describe('when commit info is not included', () => {
-      beforeEach(async () => {
-        await createComponent({ props: { includeCommitInfo: false } });
-      });
-
-      it('does not render the commit info', () => {
-        expect(findCommitInfo().exists()).toBe(false);
-      });
-
-      it('does not render the commit path', () => {
-        expect(findCommitPath().exists()).toBe(false);
-      });
-    });
-  });
-
   describe('polling', () => {
     beforeEach(async () => {
       Visibility.hidden.mockReturnValue(true);
-      pipelineSummaryHandler.mockResolvedValue(mockPipelineSummaryQueryResponse);
+      pipelineMetadataHandler.mockResolvedValue(mockPipelineMetadataQueryResponse);
       await createComponent();
     });
 
     it('increases the poll interval after each query call', () => {
-      expect(pipelineSummaryHandler).toHaveBeenCalled();
+      expect(pipelineMetadataHandler).toHaveBeenCalled();
       expect(getPollInterval()).toBeGreaterThan(PIPELINE_POLL_INTERVAL_DEFAULT);
     });
 

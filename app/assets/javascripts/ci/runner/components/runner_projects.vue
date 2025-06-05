@@ -1,9 +1,10 @@
 <script>
 import { GlSearchBoxByType, GlSkeletonLoader } from '@gitlab/ui';
+import { sprintf, formatNumber } from '~/locale';
 import { createAlert } from '~/alert';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import runnerProjectsQuery from '../graphql/show/runner_projects.query.graphql';
 import {
+  I18N_ASSIGNED_PROJECTS,
   I18N_CLEAR_FILTER_PROJECTS,
   I18N_FILTER_PROJECTS,
   I18N_NO_PROJECTS_FOUND,
@@ -24,7 +25,6 @@ export default {
     GlSkeletonLoader,
     RunnerAssignedItem,
     RunnerPagination,
-    CrudComponent,
   },
   props: {
     runner: {
@@ -78,18 +78,10 @@ export default {
     loading() {
       return this.$apollo.queries.projects.loading;
     },
-    canReadRunnerProjects() {
-      if (this.loading || Boolean(this.search)) {
-        return true;
-      }
-
-      /*
-       * When runner.projectCount > 0 but runner.projects.nodes is empty the
-       * user might not have read access to the projects assigned to the runner
-       * (e.g. users with read_admin_cicd custom admin role). We do not want to
-       * render the list in this case.
-       */
-      return !(this.projects.count > 0 && this.projects.items.length < 1);
+    heading() {
+      return sprintf(I18N_ASSIGNED_PROJECTS, {
+        projectCount: formatNumber(this.projects.count),
+      });
     },
   },
   methods: {
@@ -112,48 +104,42 @@ export default {
 </script>
 
 <template>
-  <crud-component
-    v-if="canReadRunnerProjects"
-    :title="s__('Runner|Assigned Projects')"
-    :count="projects.count"
-    icon="project"
-    body-class="!gl-mx-0"
-  >
+  <div class="gl-border-t-1 gl-border-t-default gl-border-t-solid">
+    <h3 class="gl-mt-5 gl-text-lg">
+      {{ heading }}
+    </h3>
     <gl-search-box-by-type
       :is-loading="loading"
       :clear-button-title="$options.I18N_CLEAR_FILTER_PROJECTS"
       :placeholder="$options.I18N_FILTER_PROJECTS"
       debounce="500"
-      class="gl-m-5"
+      class="gl-w-28"
       :value="search"
       @input="onSearchInput"
     />
 
-    <div v-if="!projects.items.length && loading" class="gl-p-5">
+    <div v-if="!projects.items.length && loading" class="gl-py-5">
       <gl-skeleton-loader v-for="i in $options.RUNNER_DETAILS_PROJECTS_PAGE_SIZE" :key="i" />
     </div>
     <template v-else-if="projects.items.length">
-      <ul class="content-list gl-border-t gl-border-t-section">
-        <runner-assigned-item
-          v-for="project in projects.items"
-          :key="project.id"
-          :href="project.webUrl"
-          :name="project.name"
-          :full-name="project.nameWithNamespace"
-          :avatar-url="project.avatarUrl"
-          :description="project.description"
-          :is-owner="isOwner(project.id)"
-        />
-      </ul>
-    </template>
-    <div v-else class="gl-mt-4 gl-px-5 gl-text-subtle">{{ $options.I18N_NO_PROJECTS_FOUND }}</div>
-
-    <template #pagination>
-      <runner-pagination
-        :disabled="loading"
-        :page-info="projects.pageInfo"
-        @input="onPaginationInput"
+      <runner-assigned-item
+        v-for="(project, i) in projects.items"
+        :key="project.id"
+        :class="{ 'gl-border-t-1 gl-border-t-default gl-border-t-solid': i !== 0 }"
+        :href="project.webUrl"
+        :name="project.name"
+        :full-name="project.nameWithNamespace"
+        :avatar-url="project.avatarUrl"
+        :description="project.description"
+        :is-owner="isOwner(project.id)"
       />
     </template>
-  </crud-component>
+    <div v-else class="gl-py-5 gl-text-subtle">{{ $options.I18N_NO_PROJECTS_FOUND }}</div>
+
+    <runner-pagination
+      :disabled="loading"
+      :page-info="projects.pageInfo"
+      @input="onPaginationInput"
+    />
+  </div>
 </template>

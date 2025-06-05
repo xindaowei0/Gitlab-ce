@@ -4,10 +4,10 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::ResyncHasVulnerabilities, feature_category: :vulnerability_management do
   let(:project_settings) { table(:project_settings) }
-  let(:findings) { table(:vulnerability_occurrences, database: :sec) }
-  let(:vulnerabilities) { table(:vulnerabilities, database: :sec) }
-  let(:identifiers) { table(:vulnerability_identifiers, database: :sec) }
-  let(:scanners) { table(:vulnerability_scanners, database: :sec) }
+  let(:findings) { table(:vulnerability_occurrences) }
+  let(:vulnerabilities) { table(:vulnerabilities) }
+  let(:identifiers) { table(:vulnerability_identifiers) }
+  let(:scanners) { table(:vulnerability_scanners) }
   let!(:user) { table(:users).create!(email: 'author@example.com', username: 'author', projects_limit: 10) }
   let(:organizations) { table(:organizations) }
   let(:namespaces) { table(:namespaces) }
@@ -108,6 +108,7 @@ RSpec.describe Gitlab::BackgroundMigration::ResyncHasVulnerabilities, feature_ca
     finding = findings.create!(
       scanner_id: scanner.id,
       primary_identifier_id: primary_identifier.id,
+      project_fingerprint: SecureRandom.hex(20),
       location_fingerprint: SecureRandom.hex(20),
       uuid: SecureRandom.uuid,
       name: 'name',

@@ -86,7 +86,6 @@ RSpec.describe 'View on environment', :js, feature_category: :groups_and_project
         end
 
         it 'has a "View on env" button' do
-          click_button 'File actions'
           expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
         end
       end
@@ -101,7 +100,6 @@ RSpec.describe 'View on environment', :js, feature_category: :groups_and_project
         end
 
         it 'has a "View on env" button' do
-          click_button 'File actions'
           expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
         end
       end

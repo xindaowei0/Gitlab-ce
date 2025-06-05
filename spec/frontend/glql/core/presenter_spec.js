@@ -1,7 +1,6 @@
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import BoolPresenter from '~/glql/components/presenters/bool.vue';
 import HealthPresenter from '~/glql/components/presenters/health.vue';
-import HtmlPresenter from '~/glql/components/presenters/html.vue';
 import IssuablePresenter from '~/glql/components/presenters/issuable.vue';
 import LabelPresenter from '~/glql/components/presenters/label.vue';
 import LinkPresenter from '~/glql/components/presenters/link.vue';
@@ -25,11 +24,7 @@ import {
   MOCK_MILESTONE,
   MOCK_USER,
   MOCK_ASSIGNEES,
-  MOCK_MR_ASSIGNEES,
-  MOCK_MR_REVIEWERS,
   MOCK_ITERATION,
-  MOCK_MR_AUTHOR,
-  MOCK_WORK_ITEM,
 } from '../mock_data';
 
 const MOCK_LINK = { title: 'title', webUrl: 'url' };
@@ -44,15 +39,11 @@ describe('componentForField', () => {
     ${'object'}    | ${MOCK_LINK}            | ${LinkPresenter}       | ${'LinkPresenter'}
     ${'date'}      | ${'2021-01-01'}         | ${TimePresenter}       | ${'TimePresenter'}
     ${'user'}      | ${MOCK_USER}            | ${UserPresenter}       | ${'UserPresenter'}
-    ${'user'}      | ${MOCK_MR_AUTHOR}       | ${UserPresenter}       | ${'UserPresenter'}
     ${'users'}     | ${MOCK_ASSIGNEES}       | ${CollectionPresenter} | ${'CollectionPresenter'}
-    ${'users'}     | ${MOCK_MR_ASSIGNEES}    | ${CollectionPresenter} | ${'CollectionPresenter'}
-    ${'users'}     | ${MOCK_MR_REVIEWERS}    | ${CollectionPresenter} | ${'CollectionPresenter'}
     ${'label'}     | ${MOCK_LABELS.nodes[0]} | ${LabelPresenter}      | ${'LabelPresenter'}
     ${'labels'}    | ${MOCK_LABELS}          | ${CollectionPresenter} | ${'CollectionPresenter'}
     ${'milestone'} | ${MOCK_MILESTONE}       | ${MilestonePresenter}  | ${'MilestonePresenter'}
     ${'issue'}     | ${MOCK_ISSUE}           | ${IssuablePresenter}   | ${'IssuablePresenter'}
-    ${'work_item'} | ${MOCK_WORK_ITEM}       | ${IssuablePresenter}   | ${'IssuablePresenter'}
     ${'epic'}      | ${MOCK_EPIC}            | ${IssuablePresenter}   | ${'IssuablePresenter'}
     ${'iteration'} | ${MOCK_ITERATION}       | ${IterationPresenter}  | ${'IterationPresenter'}
   `('returns $presenterName for data type: $dataType', ({ field, presenter }) => {
@@ -61,10 +52,9 @@ describe('componentForField', () => {
 
   describe('if field name is passed', () => {
     it.each`
-      fieldName         | field            | presenter          | presenterName
-      ${'healthStatus'} | ${'onTrack'}     | ${HealthPresenter} | ${'HealthPresenter'}
-      ${'state'}        | ${'opened'}      | ${StatePresenter}  | ${'StatePresenter'}
-      ${'lastComment'}  | ${'lastComment'} | ${HtmlPresenter}   | ${'HtmlPresenter'}
+      fieldName         | field        | presenter          | presenterName
+      ${'healthStatus'} | ${'onTrack'} | ${HealthPresenter} | ${'HealthPresenter'}
+      ${'state'}        | ${'opened'}  | ${StatePresenter}  | ${'StatePresenter'}
     `('returns $presenterName for field name: $fieldName', ({ fieldName, field, presenter }) => {
       expect(componentForField(field, fieldName)).toBe(presenter);
     });

@@ -1,17 +1,14 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
-title: Repository checks
 ---
 
-{{< details >}}
+# Repository checks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 You can use [`git fsck`](https://git-scm.com/docs/git-fsck) to verify the integrity of all data
 committed to a repository. GitLab administrators can:
@@ -51,7 +48,7 @@ Instead of checking repositories manually, GitLab can be configured to run the c
 When enabled, GitLab periodically runs a repository check on all project repositories and wiki
 repositories to detect possible data corruption. A project is checked no more than once per month, and new projects aren't checked for at least 24 hours.
 
-GitLab Self-Managed administrators can configure the frequency of repository checks. To edit the frequency:
+Administrators can configure the frequency of repository checks. To edit the frequency:
 
 - For Linux package installations, edit `gitlab_rails['repository_check_worker_cron']` in
   `/etc/gitlab/gitlab.rb`.
@@ -67,14 +64,8 @@ Repositories with known check failures can be found at
 
 ## Run a check using the command line
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
 You can run [`git fsck`](https://git-scm.com/docs/git-fsck) using the command line on repositories on
-[Gitaly servers](gitaly/_index.md). To locate the repositories:
+[Gitaly servers](gitaly/index.md). To locate the repositories:
 
 1. Go to the storage location for repositories:
    - For Linux package installations, repositories are stored in the `/var/opt/gitlab/git-data/repositories` directory
@@ -95,13 +86,7 @@ You can run [`git fsck`](https://git-scm.com/docs/git-fsck) using the command li
 
 ## What to do if a check failed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-If a repository check fails, locate the error in the [`repocheck.log` file](logs/_index.md#repochecklog) on disk at:
+If a repository check fails, locate the error in the [`repocheck.log` file](logs/index.md#repochecklog) on disk at:
 
 - `/var/log/gitlab/gitlab-rails` for Linux package installations.
 - `/home/git/gitlab/log` for self-compiled installations.
@@ -115,12 +100,6 @@ If periodic repository checks cause false alarms, you can clear all repository c
 1. Select **Clear all repository checks**.
 
 ## Troubleshooting
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 When working with repository checks, you might encounter the following issues.
 

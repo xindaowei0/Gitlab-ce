@@ -32,7 +32,6 @@ domains:
       - code_suggestions # Also in CodeSuggestions
       - cloud_connector # Also in CloudConnector
       - duo_workflow
-      - knowledge_graph
 
   Analytics:
     description:
@@ -67,6 +66,7 @@ domains:
     description: Authorization layer
     feature_categories:
       - permissions
+      - system_access
 
   Backup:
     description: Backup and restore
@@ -177,7 +177,7 @@ domains:
     feature_categories:
       - user_management
       - groups_and_projects
-      - permissions
+      - system_access
 
   MergeRequests:
     description: Code collaboration and review including diffs, MR widgets and mergeability checks
@@ -213,12 +213,6 @@ domains:
       - portfolio_management
       - code_review_workflow
       - insider_threat
-
-  Notifications:
-    description: Messaging and notifications in the app.
-    feature_categories:
-      - notifications
-      - acquisition
 
   Observability:
     description:

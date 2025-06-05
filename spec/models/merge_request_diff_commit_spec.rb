@@ -24,47 +24,16 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
   describe '#to_hash' do
     subject { merge_request.commits.first }
 
-    context 'when disable_message_attribute_on_mr_diff_commits is false' do
-      # Both these feature flags are can interact to suppress display of the message
-      #   attribute. Without disabling both feature flags, we can not prove the
-      #  isolated case of disable_message_attribute_on_mr_diff_commits.
-      #
-      before do
-        stub_feature_flags(disable_message_attribute_on_mr_diff_commits: false)
-        stub_feature_flags(optimized_commit_storage: false)
-      end
+    it 'returns the same results as Commit#to_hash, except for parent_ids' do
+      commit_from_repo = project.repository.commit(subject.sha)
+      commit_from_repo_hash = commit_from_repo.to_hash.merge(parent_ids: [])
 
-      it 'returns the same results as Commit#to_hash, except for parent_ids' do
-        commit_from_repo = project.repository.commit(subject.sha)
-        commit_from_repo_hash = commit_from_repo.to_hash.merge(parent_ids: [])
-
-        expect(subject.to_hash).to eq(commit_from_repo_hash)
-      end
-    end
-
-    context 'when disable_message_attribute_on_mr_diff_commits is true' do
-      before do
-        # Strictly speaking, we don't need to set this flag to `true` but let's
-        #   be explicit.
-        #
-        stub_feature_flags(disable_message_attribute_on_mr_diff_commits: true)
-        stub_feature_flags(optimized_commit_storage: false)
-      end
-
-      it 'returns the same results as Commit#to_hash, except for parent_ids and message' do
-        commit_from_repo = project.repository.commit(subject.sha)
-        commit_from_repo_hash = commit_from_repo.to_hash.merge(parent_ids: [], message: "")
-
-        expect(subject.to_hash).to eq(commit_from_repo_hash)
-      end
+      expect(subject.to_hash).to eq(commit_from_repo_hash)
     end
   end
 
   describe '.create_bulk' do
-    subject { described_class.create_bulk(merge_request_diff_id, commits, project, skip_commit_data: skip_commit_data) }
-
     let(:merge_request_diff_id) { merge_request.merge_request_diff.id }
-    let(:skip_commit_data) { false }
     let(:commits) do
       [
         project.commit('5937ac0a7beb003549fc5fd26fc247adbce4a52e'),
@@ -99,6 +68,8 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
       ]
     end
 
+    subject { described_class.create_bulk(merge_request_diff_id, commits) }
+
     it 'inserts the commits into the database en masse' do
       expect(ApplicationRecord).to receive(:legacy_bulk_insert)
         .with(described_class.table_name, rows)
@@ -108,7 +79,8 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
 
     it 'creates diff commit users' do
       diff = create(:merge_request_diff, merge_request: merge_request)
-      described_class.create_bulk(diff.id, [commits.first], project)
+
+      described_class.create_bulk(diff.id, [commits.first])
 
       commit_row = described_class
         .find_by(merge_request_diff_id: diff.id, relative_order: 0)
@@ -118,19 +90,6 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
 
       expect(commit_row.commit_author).to eq(commit_user_row)
       expect(commit_row.committer).to eq(commit_user_row)
-    end
-
-    context 'when "skip_commit_data: true"' do
-      let(:skip_commit_data) { true }
-
-      it 'inserts the commits into the database en masse' do
-        rows_with_empty_messages = rows.map { |h| h.merge(message: '') }
-
-        expect(ApplicationRecord).to receive(:legacy_bulk_insert)
-          .with(described_class.table_name, rows_with_empty_messages)
-
-        subject
-      end
     end
 
     context 'with dates larger than the DB limit' do
@@ -161,60 +120,10 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
         subject
       end
     end
-
-    context 'with add_organization_to_diff_commit_users feature flag' do
-      let(:test_project) { create(:project) }
-      let(:test_diff) { create(:merge_request_diff) }
-      let(:organization_id) { test_project.organization_id }
-      let(:commits) do
-        [double(:commit, to_hash: {
-          id: 'test123',
-          author_name: 'Feature Test Author',
-          author_email: 'feature@test.com',
-          committer_name: 'Feature Test Committer',
-          committer_email: 'committer@test.com',
-          authored_date: Time.current,
-          committed_date: Time.current,
-          message: 'Test commit'
-        })]
-      end
-
-      context 'when enabled' do
-        it 'uses organization_id in hash lookup' do
-          users_hash = {
-            ['Feature Test Author', 'feature@test.com', organization_id] =>
-              instance_double(MergeRequest::DiffCommitUser, id: 1),
-            ['Feature Test Committer', 'committer@test.com', organization_id] =>
-              instance_double(MergeRequest::DiffCommitUser, id: 2)
-          }
-
-          allow(MergeRequest::DiffCommitUser).to receive(:bulk_find_or_create).and_return(users_hash)
-
-          expect { described_class.create_bulk(test_diff.id, commits, test_project) }.not_to raise_error
-        end
-      end
-
-      context 'when disabled' do
-        it 'uses name and email only in hash lookup' do
-          stub_feature_flags(add_organization_to_diff_commit_users: false)
-          users_hash = {
-            ['Feature Test Author', 'feature@test.com'] =>
-              instance_double(MergeRequest::DiffCommitUser, id: 1),
-            ['Feature Test Committer', 'committer@test.com'] =>
-              instance_double(MergeRequest::DiffCommitUser, id: 2)
-          }
-
-          allow(MergeRequest::DiffCommitUser).to receive(:bulk_find_or_create).and_return(users_hash)
-
-          expect { described_class.create_bulk(test_diff.id, commits, test_project) }.not_to raise_error
-        end
-      end
-    end
   end
 
   describe '.prepare_commits_for_bulk_insert' do
-    it 'returns the commit hashes and unique user triples' do
-      organization_id = create(:organization).id
+    it 'returns the commit hashes and unique user tuples' do
       commit = double(:commit, to_hash: {
         parent_ids: %w[foo bar],
         author_name: 'a' * 1000,
@@ -222,15 +131,18 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
         committer_name: 'Alice',
         committer_email: 'alice@example.com'
       })
-      hashes, triples = described_class.prepare_commits_for_bulk_insert([commit], organization_id)
+
+      hashes, tuples = described_class.prepare_commits_for_bulk_insert([commit])
+
       expect(hashes).to eq([{
         author_name: 'a' * 512,
         author_email: 'a' * 512,
         committer_name: 'Alice',
         committer_email: 'alice@example.com'
       }])
-      expect(triples)
-        .to include(['a' * 512, 'a' * 512, organization_id], ['Alice', 'alice@example.com', organization_id])
+
+      expect(tuples)
+        .to include(['a' * 512, 'a' * 512], %w[Alice alice@example.com])
     end
   end
 end

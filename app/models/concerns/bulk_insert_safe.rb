@@ -172,9 +172,11 @@ module BulkInsertSafe
           returns
         end
 
+      composite_primary_key = ::Gitlab.next_rails? && composite_primary_key?
+
       # Handle insertions for tables with a composite primary key
       primary_keys = connection.schema_cache.primary_keys(table_name)
-      unique_by = primary_keys if unique_by.blank? && (composite_primary_key? || primary_key != primary_keys)
+      unique_by = primary_keys if unique_by.blank? && (composite_primary_key || primary_key != primary_keys)
 
       transaction do
         items.each_slice(batch_size).flat_map do |item_batch|
@@ -203,7 +205,7 @@ module BulkInsertSafe
           attributes[name] = item.read_attribute(name)
         end
 
-        _bulk_insert_reject_primary_key!(attributes, item.class)
+        _bulk_insert_reject_primary_key!(attributes, item.class.primary_key)
 
         yield attributes if block_given?
 
@@ -211,19 +213,10 @@ module BulkInsertSafe
       end
     end
 
-    def _bulk_insert_reject_primary_key!(attributes, model_class)
-      primary_key = model_class.primary_key
-      existing_pk = attributes.delete(primary_key)
-      if existing_pk
-        if model_class.columns_hash[primary_key].serial?
-          raise PrimaryKeySetError, "Primary key set: #{primary_key}:#{existing_pk}\n" \
-            "#{primary_key} is a serial primary key, this is probably a mistake"
-        else
-          # If the PK is serial, then we need to delete it from attributes to avoid setting
-          # explicit NULLs in the insert statement. If the PK is not serial, then we'll use
-          # the value set in the attributes.
-          attributes[primary_key] = existing_pk
-        end
+    def _bulk_insert_reject_primary_key!(attributes, primary_key)
+      if existing_pk = attributes.delete(primary_key)
+        raise PrimaryKeySetError, "Primary key set: #{primary_key}:#{existing_pk}\n" \
+          "Bulk-inserts are only supported for rows that don't already have PK set"
       end
     end
 

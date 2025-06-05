@@ -1,18 +1,16 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Topics API
 ---
 
-{{< details >}}
+# Topics API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-Use this API to interact with project topics. For more information, see [project topics](../user/project/project_topics.md).
+Interact with project topics using the REST API.
 
 ## List topics
 
@@ -247,11 +245,7 @@ curl --request DELETE \
 
 ## Merge topics
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95501) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95501) in GitLab 15.4.
 
 You must be an administrator to merge a source topic into a target topic.
 When you merge topics, you delete the source topic and move all assigned projects to the target topic.
@@ -267,11 +261,8 @@ Supported attributes:
 | `source_topic_id` | integer | Yes      | ID of source project topic |
 | `target_topic_id` | integer | Yes      | ID of target project topic |
 
-{{< alert type="note" >}}
-
+NOTE:
 The `source_topic_id` and `target_topic_id` must belong to the same organization.
-
-{{< /alert >}}
 
 Example request:
 

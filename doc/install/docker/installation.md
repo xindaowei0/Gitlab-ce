@@ -1,17 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn about the prerequisites, strategies, and steps for installing GitLab in a Docker container.
-title: Install GitLab in a Docker container
 ---
 
-{{< details >}}
+# Install GitLab in a Docker container
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 To install GitLab in a Docker container, use Docker Compose, Docker Engine, or Docker Swarm mode.
 
@@ -69,13 +66,6 @@ To change the server's SSH port:
    the new port.
 
 ## Create a directory for the volumes
-
-{{< alert type="warning" >}}
-
-Specific recommendations exist for volumes hosting Gitaly data. NFS-based filesystems can
-cause performance issues and so [EFS is not recommended](../aws/_index.md#elastic-file-system-efs).
-
-{{< /alert >}}
 
 Create a directory for the configuration files, logs,
 and data files. The directory can be in your user's home directory (for example
@@ -155,6 +145,7 @@ install, and upgrade your Docker-based GitLab installation:
 1. Create a `docker-compose.yml` file. For example:
 
    ```yaml
+   version: '3.6'
    services:
      gitlab:
        image: gitlab/gitlab-ee:<version>-ee.0
@@ -176,18 +167,16 @@ install, and upgrade your Docker-based GitLab installation:
        shm_size: '256m'
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Read the [Pre-configure Docker container](configuration.md#pre-configure-docker-container) section
    to see how the `GITLAB_OMNIBUS_CONFIG` variable works.
-
-   {{< /alert >}}
 
    Here is another `docker-compose.yml` example with GitLab running on a custom
    HTTP and SSH port. Notice that the `GITLAB_OMNIBUS_CONFIG` variables match the
    `ports` section:
 
    ```yaml
+   version: '3.6'
    services:
      gitlab:
        image: gitlab/gitlab-ee:<version>-ee.0
@@ -281,14 +270,12 @@ process with:
 and the password from the following command:
 
    ```shell
-   sudo docker exec -it gitlab grep 'Password:' /etc/gitlab/initial_root_password
+   sudo docker exec -it gitlab grep 'Password:' 
+   /etc/gitlab/initial_root_password
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The password file is automatically deleted in the first container restart after 24 hours.
-
-{{< /alert >}}
 
 ### Install GitLab by using Docker Swarm mode
 
@@ -306,6 +293,7 @@ Here's an example that deploys GitLab with four runners as a [stack](https://doc
 1. Create a `docker-compose.yml` file:
 
    ```yaml
+   version: "3.6"
    services:
      gitlab:
        image: gitlab/gitlab-ee:<version>-ee.0
@@ -341,7 +329,7 @@ Here's an example that deploys GitLab with four runners as a [stack](https://doc
        file: ./root_password.txt
    ```
 
-   To reduce complexity, the previous example excludes the `network` configuration.
+   To reduce complexity, the example above excludes the `network` configuration.
    You can find more information in the official [Compose file reference](https://docs.docker.com/compose/compose-file/).
 
 1. Create a `gitlab.rb` file:

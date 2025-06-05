@@ -17,6 +17,10 @@ module WikiHelper
     add_to_breadcrumbs(_('Wiki'), wiki_path(page.wiki))
   end
 
+  def link_to_wiki_page(page, **options)
+    link_to page.human_title, wiki_page_path(page.wiki, page), **options
+  end
+
   def wiki_sidebar_toggle_button
     render Pajamas::ButtonComponent.new(
       icon: 'chevron-double-lg-left',
@@ -72,17 +76,6 @@ module WikiHelper
       icon: "sort-#{icon_class}",
       button_options: { class: link_class, title: title }
     )
-  end
-
-  def wiki_404_messages
-    title = s_("Wiki404|This page doesn't exist")
-    writable_body = s_("Wiki404|Would you like to create it?")
-    readonly_body = s_('Wiki404|Use the sidebar to find a different page.')
-
-    {
-      writable: { title: title, body: writable_body },
-      readonly: { title: title, body: readonly_body }
-    }
   end
 
   def wiki_empty_state_messages(wiki)
@@ -181,7 +174,7 @@ module WikiHelper
       slug: page.slug,
       path: wiki_page_path(page.wiki, page),
       wiki_path: wiki_path(page.wiki),
-      help_path: help_page_path('user/project/wiki/_index.md'),
+      help_path: help_page_path('user/project/wiki/index.md'),
       markdown_help_path: help_page_path('user/markdown.md'),
       markdown_preview_path: wiki_page_path(page.wiki, page, action: :preview_markdown),
       create_path: wiki_path(page.wiki, action: :create)

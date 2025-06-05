@@ -1,6 +1,5 @@
 <script>
-import { colorFromDefaultPalette, colorFromDarkPalette } from '@gitlab/ui/dist/utils/charts/theme';
-import { darkModeEnabled } from '~/lib/utils/color_utils';
+import { colorFromDefaultPalette } from '@gitlab/ui/dist/utils/charts/theme';
 import { roundOffFloat } from '~/lib/utils/common_utils';
 import { formatNumber } from '~/locale';
 
@@ -12,8 +11,6 @@ export default {
      *   label: string;
      *   value: number;
      *   formattedValue: number | string;
-     *   color: string;
-     *   hideLabel: boolean,
      * }[]
      */
     sections: {
@@ -30,11 +27,10 @@ export default {
     computedSections() {
       return this.sections.map((section, index) => {
         const percentage = section.value / this.sectionsCombinedValue;
+
         return {
           ...section,
-          backgroundColor:
-            section.color ??
-            (darkModeEnabled() ? colorFromDarkPalette(index) : colorFromDefaultPalette(index)),
+          backgroundColor: colorFromDefaultPalette(index),
           cssPercentage: `${roundOffFloat(percentage * 100, 4)}%`,
           srLabelPercentage: formatNumber(percentage, {
             style: 'percent',
@@ -42,9 +38,6 @@ export default {
           }),
         };
       });
-    },
-    sectionLabels() {
-      return this.computedSections.filter((s) => !s.hideLabel);
     },
   },
 };
@@ -69,7 +62,7 @@ export default {
     <div class="gl-mt-5">
       <div class="-gl-mx-3 -gl-my-3 gl-flex gl-flex-wrap gl-items-center">
         <div
-          v-for="{ id, label, backgroundColor, formattedValue } in sectionLabels"
+          v-for="{ id, label, backgroundColor, formattedValue } in computedSections"
           :key="id"
           class="gl-flex gl-items-center gl-p-3"
           :data-testid="`percentage-bar-legend-section-${id}`"

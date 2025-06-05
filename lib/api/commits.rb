@@ -3,14 +3,10 @@ require 'mime/types'
 
 module API
   class Commits < ::API::Base
-    include ::API::Concerns::AiWorkflowsAccess
-    include APIGuard
     include PaginationParams
     include Helpers::Unidiff
 
     helpers ::API::Helpers::NotesHelpers
-
-    allow_ai_workflows_access
 
     feature_category :source_code_management
 
@@ -353,7 +349,7 @@ module API
         ]
       end
       params do
-        requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag to be cherry-picked'
+        requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag to be cherry picked'
         requires :branch,
           type: String,
           desc: 'The name of the branch',

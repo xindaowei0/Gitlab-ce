@@ -1,10 +1,11 @@
 <script>
-import { GlIntersectionObserver, GlButton, GlLink } from '@gitlab/ui';
+import { GlLoadingIcon, GlIntersectionObserver, GlButton, GlLink } from '@gitlab/ui';
 import LockedBadge from '~/issuable/components/locked_badge.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { findNotesWidget } from '../utils';
+import { isNotesWidget } from '../utils';
+import WorkItemActions from './work_item_actions.vue';
 import TodosToggle from './shared/todos_toggle.vue';
 import WorkItemStateBadge from './work_item_state_badge.vue';
 import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
@@ -13,6 +14,8 @@ export default {
   components: {
     LockedBadge,
     GlIntersectionObserver,
+    GlLoadingIcon,
+    WorkItemActions,
     TodosToggle,
     ConfidentialityBadge,
     WorkItemStateBadge,
@@ -26,6 +29,10 @@ export default {
       type: Object,
       required: true,
     },
+    fullPath: {
+      type: String,
+      required: true,
+    },
     isStickyHeaderShowing: {
       type: Boolean,
       required: true,
@@ -34,7 +41,22 @@ export default {
       type: Boolean,
       required: true,
     },
+    updateInProgress: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    parentWorkItemConfidentiality: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     showWorkItemCurrentUserTodos: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    isModal: {
       type: Boolean,
       required: false,
       default: false,
@@ -44,22 +66,48 @@ export default {
       required: false,
       default: () => [],
     },
+    workItemAuthorId: {
+      type: Number,
+      required: false,
+      default: 0,
+    },
+    isGroup: {
+      type: Boolean,
+      required: true,
+    },
+    allowedChildTypes: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
   },
   computed: {
     canUpdate() {
       return this.workItem.userPermissions?.updateWorkItem;
     },
+    canDelete() {
+      return this.workItem.userPermissions?.deleteWorkItem;
+    },
     isDiscussionLocked() {
-      return findNotesWidget(this.workItem)?.discussionLocked;
+      return this.workItem.widgets?.find(isNotesWidget)?.discussionLocked;
     },
     workItemType() {
       return this.workItem.workItemType?.name;
+    },
+    workItemTypeId() {
+      return this.workItem.workItemType?.id;
+    },
+    projectFullPath() {
+      return this.workItem.namespace?.fullPath;
     },
     workItemState() {
       return this.workItem.state;
     },
     newTodoAndNotificationsEnabled() {
       return this.glFeatures.notificationsTodosButtons;
+    },
+    widgets() {
+      return this.workItem.widgets;
     },
   },
   WORKSPACE_PROJECT,
@@ -80,13 +128,8 @@ export default {
         <div
           class="work-item-sticky-header-text gl-mx-auto gl-flex gl-items-center gl-gap-3 gl-px-5 xl:gl-px-6"
         >
-          <work-item-state-badge
-            v-if="workItemState"
-            :work-item-state="workItemState"
-            :promoted-to-epic-url="workItem.promotedToEpicUrl"
-            :duplicated-to-work-item-url="workItem.duplicatedToWorkItemUrl"
-            :moved-to-work-item-url="workItem.movedToWorkItemUrl"
-          />
+          <work-item-state-badge v-if="workItemState" :work-item-state="workItemState" />
+          <gl-loading-icon v-if="updateInProgress" />
           <confidentiality-badge
             v-if="workItem.confidential"
             :issuable-type="workItemType"
@@ -105,7 +148,7 @@ export default {
             v-if="canUpdate"
             category="secondary"
             data-testid="work-item-edit-button-sticky"
-            class="shortcut-edit-wi-description gl-shrink-0"
+            class="shortcut-edit-wi-description"
             @click="$emit('toggleEditMode')"
           >
             {{ __('Edit') }}
@@ -120,11 +163,43 @@ export default {
           />
           <work-item-notifications-widget
             v-if="newTodoAndNotificationsEnabled"
+            :full-path="fullPath"
             :work-item-id="workItem.id"
             :subscribed-to-notifications="workItemNotificationsSubscribed"
+            :can-update="canUpdate"
             @error="$emit('error')"
           />
-          <slot name="actions"></slot>
+          <work-item-actions
+            :full-path="fullPath"
+            :work-item-id="workItem.id"
+            :work-item-iid="workItem.iid"
+            :hide-subscribe="newTodoAndNotificationsEnabled"
+            :subscribed-to-notifications="workItemNotificationsSubscribed"
+            :work-item-type="workItemType"
+            :work-item-type-id="workItemTypeId"
+            :can-delete="canDelete"
+            :can-update="canUpdate"
+            :is-confidential="workItem.confidential"
+            :is-discussion-locked="isDiscussionLocked"
+            :is-parent-confidential="parentWorkItemConfidentiality"
+            :work-item-reference="workItem.reference"
+            :work-item-create-note-email="workItem.createNoteEmail"
+            :work-item-state="workItem.state"
+            :is-modal="isModal"
+            :work-item-author-id="workItemAuthorId"
+            :is-group="isGroup"
+            :widgets="widgets"
+            :allowed-child-types="allowedChildTypes"
+            @deleteWorkItem="$emit('deleteWorkItem')"
+            @toggleWorkItemConfidentiality="
+              $emit('toggleWorkItemConfidentiality', !workItem.confidential)
+            "
+            @error="$emit('error')"
+            @promotedToObjective="$emit('promotedToObjective')"
+            @workItemTypeChanged="$emit('workItemTypeChanged')"
+            @workItemStateUpdated="$emit('workItemStateUpdated')"
+            @toggleReportAbuseModal="$emit('toggleReportAbuseModal', true)"
+          />
         </div>
       </div>
     </transition>

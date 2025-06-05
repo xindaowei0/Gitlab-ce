@@ -12,13 +12,13 @@ RSpec.describe 'Projects > Files > User views files page', feature_category: :so
   end
 
   it 'user sees folders and submodules sorted together, followed by files', :js do
-    rows = all('th.tree-item-file-name').map(&:text)
+    rows = all('td.tree-item-file-name').map(&:text)
     tree = project.repository.tree
 
     folders = tree.trees.map(&:name)
     files = tree.blobs.map(&:name)
     submodules = tree.submodules.map do |submodule|
-      "#{submodule.name}\n@ #{submodule.id[0..7]}"
+      submodule.name + " @ " + submodule.id[0..7]
     end
 
     sorted_titles = (folders + submodules).sort + files

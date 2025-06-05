@@ -10,7 +10,6 @@ export const COMMENT_FORM = {
   wiki: __('Wiki'),
   internalComment: __('Add internal note'),
   issue: __('issue'),
-  incident: __('incident'),
   startThread: __('Start thread'),
   startInternalThread: __('Start internal thread'),
   mergeRequest: __('merge request'),
@@ -52,8 +51,6 @@ export const COMMENT_FORM = {
     saveThread: __('Add thread to review'),
     saveComment: __('Add comment to review'),
   },
-  addToReview: __('Add to review'),
-  startReview: __('Start review'),
   addCommentNow: __('Add comment now'),
   addThreadNow: __('Add thread now'),
 };

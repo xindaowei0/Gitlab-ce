@@ -254,7 +254,7 @@
   font-size: 0.875rem;
   font-weight: $gl-font-weight-normal;
   padding: 8px 0;
-  @apply gl-bg-dropdown gl-border gl-border-dropdown gl-rounded-base gl-shadow-md gl-text-default;
+  @apply gl-bg-dropdown gl-border gl-border-dropdown gl-rounded-base gl-shadow-md;
 
   &.dropdown-open-top {
     margin-bottom: $dropdown-vertical-offset;
@@ -387,7 +387,7 @@
         flex-direction: column;
 
         .reference {
-          @apply gl-text-disabled;
+          color: $gray-300;
           margin-top: $gl-padding-4;
         }
       }
@@ -706,7 +706,7 @@
   width: $gl-spacing-scale-5;
   height: $gl-spacing-scale-3;
   border-radius: $border-radius-base;
-  border: 1px solid var(--gl-dropdown-background-color);
+  border: 1px solid var(--white, $white);
 }
 
 .git-revision-dropdown {
@@ -826,7 +826,7 @@
       color: $dropdown-title-btn-color;
 
       &:hover {
-        @apply gl-text-disabled;
+        color: $gray-300;
       }
     }
   }

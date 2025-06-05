@@ -2,77 +2,53 @@
 stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Dependency list export API
 ---
 
-{{< details >}}
+# Dependency list export API
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Every call to this endpoint requires authentication.
 
-## Create a dependency list export
+## Create a pipeline-level dependency list export
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/333463) in GitLab 16.4 [with a flag](../administration/feature_flags.md) named `merge_sbom_api`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/425312) in GitLab 16.7. Feature flag `merge_sbom_api` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/333463) in GitLab 16.4 [with a flag](../administration/feature_flags.md) named `merge_sbom_api`. Enabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/425312) in GitLab 16.7. Feature flag `merge_sbom_api` removed.
 
 Create a new CycloneDX JSON export for all the project dependencies detected in a pipeline.
 
-If an authenticated user does not have the [read_dependency](../user/custom_roles/abilities.md#vulnerability-management)
-permission, this request returns a `403 Forbidden` status code.
+If an authenticated user does not have permission to [read_dependency](../user/custom_roles.md#available-permissions),
+this request returns a `403 Forbidden` status code.
 
 SBOM exports can be only accessed by the export's author.
 
 ```plaintext
-POST /projects/:id/dependency_list_exports
-POST /groups/:id/dependency_list_exports
 POST /pipelines/:id/dependency_list_exports
 ```
 
 | Attribute           | Type              | Required   | Description                                                                                                                  |
 | ------------------- | ----------------- | ---------- | -----------------------------------------------------------------------------------------------------------------------------|
-| `id`                | integer           | yes        | The ID of the project, group, or pipeline that the authenticated user has access to. |
-| `export_type`       | string            | yes        | Format of the export. See [export types](#export-types) for a list of accepted values. |
-| `send_email`        | boolean           | no         | When set to `true`, sends an email notification to the user who requested the export when the export completes. |
+| `id`                | integer           | yes        | The ID of the pipeline which the authenticated user has access to. |
+| `export_type`       | string            | yes        | This must be set to `sbom`. |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <private_token>" "https://gitlab.example.com/api/v4/pipelines/1/dependency_list_exports" --data "export_type=sbom"
 ```
 
-The created dependency list export is automatically deleted at the time specified in the `expires_at` field.
+The created dependency list export is automatically deleted after 1 hour.
 
 Example response:
 
 ```json
 {
   "id": 2,
-  "status": "running",
   "has_finished": false,
-  "export_type": "sbom",
-  "send_email": false,
-  "expires_at": "2025-04-06T09:35:38.746Z",
   "self": "http://gitlab.example.com/api/v4/dependency_list_exports/2",
   "download": "http://gitlab.example.com/api/v4/dependency_list_exports/2/download"
 }
 ```
-
-### Export types
-
-Exports can be requested in different file formats. Some formats are only available for certain objects.
-
-| Export Type | Description | Available for |
-| ----------- | ----------- | ------------- |
-| `dependency_list` | A standard JSON object that lists the dependencies as key-value pairs. | Projects |
-| `sbom` | A [CycloneDX](https://cyclonedx.org/) 1.4 bill of materials | Pipelines |
-| `json_array` | A flat JSON array that contains component objects. | Groups |
-| `csv` | A comma-separated values (CSV) document. | Projects, Groups |
 
 ## Get single dependency list export
 

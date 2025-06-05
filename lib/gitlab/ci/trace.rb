@@ -174,7 +174,7 @@ module Gitlab
             raise AlreadyArchivedError, 'Could not write to the archived trace'
           elsif current_path
             File.open(current_path, mode)
-          elsif Gitlab::CurrentSettings.ci_job_live_trace_enabled?
+          elsif Feature.enabled?(:ci_enable_live_trace, job.project)
             Gitlab::Ci::Trace::ChunkedIO.new(job)
           else
             File.open(ensure_path, mode)
@@ -245,7 +245,9 @@ module Gitlab
       end
 
       def ensure_directory
-        FileUtils.mkdir_p(default_directory)
+        unless Dir.exist?(default_directory)
+          FileUtils.mkdir_p(default_directory)
+        end
       end
 
       def current_path

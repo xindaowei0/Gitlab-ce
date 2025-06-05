@@ -1,18 +1,15 @@
 ---
 stage: Create
 group: Code Review
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use code intelligence to find all uses of an object in your project.
-title: Code intelligence
-description: Type signatures, symbol documentation, and go-to definition.
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Use code intelligence to find all uses of an object in your project."
 ---
 
-{{< details >}}
+# Code intelligence
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Code intelligence adds code navigation features common to interactive
 development environments (IDE), including:
@@ -53,21 +50,12 @@ To see how your language is best supported, review the
 
 ### With the CI/CD component
 
-{{< history >}}
-
-- Python support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/301111) in GitLab 17.9.
-- .Net/C# support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/372243) in GitLab 18.0.
-
-{{< /history >}}
-
-GitLab provides a [CI/CD component](../../ci/components/_index.md) to configure code intelligence
+GitLab provides a [CI/CD component](../../ci/components/index.md) to configure code intelligence
 in your `.gitlab-ci.yml` file. The component supports these languages:
 
 - Go version 1.21 or later.
 - TypeScript or JavaScript.
 - Java 8, 11, 17, and 21.
-- Python
-- .Net/C#
 
 To contribute more languages to the component, open a merge request in the
 [Code intelligence component project](https://gitlab.com/components/code-intelligence).
@@ -83,15 +71,15 @@ To contribute more languages to the component, open a merge request in the
 
 1. For configuration instructions for the [code intelligence component](https://gitlab.com/components/code-intelligence),
    check the `README` for each supported language.
-1. For more configuration details, see [Use a component](../../ci/components/_index.md#use-a-component).
+1. For more configuration details, see [Use a component](../../ci/components/index.md#use-a-component).
 
 ### Add CI/CD jobs for code intelligence
 
 To enable code intelligence for a project, add GitLab CI/CD jobs to your project's `.gitlab-ci.yml`.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="With a SCIP indexer" >}}
+:::TabTitle With a SCIP indexer
 
 1. Add a job to your `.gitlab-ci.yml` configuration. This job generates the
 SCIP index and converts it to LSIF for use in GitLab:
@@ -124,9 +112,7 @@ SCIP index and converts it to LSIF for use in GitLab:
 1. Depending on your CI/CD configuration, you might need to run the job manually,
    or wait for it to run as part of an existing pipeline.
 
-{{< /tab >}}
-
-{{< tab title="With a LSIF indexer" >}}
+:::TabTitle With a LSIF indexer
 
 1. Add a job (`code_navigation`) to your `.gitlab-ci.yml` configuration to generate the index:
 
@@ -146,18 +132,13 @@ SCIP index and converts it to LSIF for use in GitLab:
 1. Depending on your CI/CD configuration, you might need to run the job manually,
    or wait for it to run as part of an existing pipeline.
 
-{{< /tab >}}
+::EndTabs
 
-{{< /tabs >}}
-
-{{< alert type="note" >}}
-
-GitLab limits the artifact produced by the code generation jobs to 200 MB by the
+NOTE:
+GitLab limits the artifact produced by the code generation jobs to 100 MB by the
 [(`ci_max_artifact_size_lsif`)](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact)
-artifact application limit. On GitLab Self-Managed instances, an instance administrator
+artifact application limit. On self-managed installations, an instance administrator
 can change this value.
-
-{{< /alert >}}
 
 ## View code intelligence results
 

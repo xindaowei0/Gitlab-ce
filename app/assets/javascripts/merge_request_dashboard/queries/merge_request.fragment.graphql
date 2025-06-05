@@ -1,7 +1,6 @@
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 #import "~/graphql_shared/fragments/milestone.fragment.graphql"
 #import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
-#import "~/graphql_shared/fragments/label.fragment.graphql"
 #import "ee_else_ce/merge_request_dashboard/queries/merge_request_approval.fragment.graphql"
 
 fragment MergeRequestDashboardFragment on MergeRequest {
@@ -9,8 +8,6 @@ fragment MergeRequestDashboardFragment on MergeRequest {
   reference(full: true)
   title
   webUrl
-  draft
-  state
   author {
     ...User
   }
@@ -41,22 +38,8 @@ fragment MergeRequestDashboardFragment on MergeRequest {
       ...CiIcon
     }
   }
-  labels {
-    nodes {
-      ...Label
-    }
-  }
-  resolvedDiscussionsCount
-  resolvableDiscussionsCount
-  commitCount
-  sourceBranchExists
-  targetBranchExists
-  conflicts
-  mergedAt
+  userNotesCount
   createdAt
   updatedAt
-  mergeabilityChecks {
-    status
-  }
   ...MergeRequestApprovalFragment
 }

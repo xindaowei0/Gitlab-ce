@@ -4,13 +4,6 @@ html {
   }
 }
 
-// Do not change or manually disable this
-// Instead, call `- disable_fixed_body_scroll` inside your page's HAML template if you need to hide the scroll
-// Custom class is used instead of Tailwind so people can discover this, do not replace this with Tailwind analog
-.body-fixed-scrollbar {
-  overflow-y: scroll;
-}
-
 .container-fluid {
   &.limit-container-width {
     .flash-container.sticky {
@@ -88,6 +81,33 @@ html {
       margin-top: $gl-padding-8;
     }
   }
+
+  /* Stripe the background colors so that adjacent alert-warnings are distinct from one another */
+  .alert-warning {
+    transition: background-color 0.15s, border-color 0.15s;
+    background-color: $orange-500;
+    border-color: $orange-500;
+
+    &:only-of-type {
+      background-color: $orange-500;
+      border-color: $orange-500;
+    }
+
+    + .alert-warning {
+      background-color: $orange-600;
+      border-color: $orange-600;
+
+      + .alert-warning {
+        background-color: $orange-700;
+        border-color: $orange-700;
+
+        + .alert-warning {
+          background-color: $orange-800;
+          border-color: $orange-800;
+        }
+      }
+    }
+  }
 }
 
 .gl--flex-full {
@@ -132,7 +152,8 @@ html {
   padding-left: $gl-padding;
   padding-right: $gl-padding;
   box-shadow: none;
-  @apply gl-bg-subtle gl-border-l;
+  background-color: $gray-10;
+  border-left: 1px solid $gray-100;
 
   @include media-breakpoint-down(sm) {
     min-width: unset;
@@ -152,7 +173,7 @@ html {
 
 /*
  * These are used by the `Tab width` user preference in
- * `https://gitlab.com/-/profile/preferences`. The `css_class_for_user` method in
+ * `https://gitlab.com/-/profile/preferences`. The `css_class_for_user` method in 
  * `lib/gitlab/tab_width.rb` is used to add one of these classes to the `body` element.
 */
 

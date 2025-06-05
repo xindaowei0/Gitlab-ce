@@ -1,35 +1,17 @@
-import { omit } from 'lodash';
+import { __, sprintf } from '~/locale';
 
 const dataSourceTransformers = {
   issues: (data) => (data.project || data.group).issues,
-  mergeRequests: (data) => (data.project || data.group).mergeRequests,
-  workItems: (data) => {
-    const { workItems } = structuredClone(data.project || data.group);
-    for (const workItem of workItems.nodes || []) {
-      for (const widget of workItem.widgets || []) {
-        Object.assign(workItem, omit(widget, ['type', '__typename']));
-      }
-      delete workItem.widgets;
-    }
-
-    return workItems;
-  },
 };
 
-const transformForDataSource = (data) => {
-  for (const [source, transformer] of Object.entries(dataSourceTransformers)) {
-    const transformed = transformer(data);
-    if (transformed) return { source, transformed };
-  }
-  return undefined;
+const transformForDataSource = (data, source = 'issues') => {
+  const dataSource = dataSourceTransformers[source];
+  if (!dataSource) throw new Error(sprintf(__('Unknown data source: %{source}'), { source }));
+  return dataSource(data);
 };
 
 const transformField = (data, field) => {
-  if (field.transform)
-    return {
-      ...data,
-      nodes: data.nodes.map((node) => field.transform(node)),
-    };
+  if (field.transform) return field.transform(data);
   return data;
 };
 
@@ -38,13 +20,9 @@ const transformFields = (data, fields) => {
 };
 
 export const transform = (data, config) => {
-  let source = config.source || 'issues';
   let transformed = data;
-
-  ({ transformed, source } = transformForDataSource(transformed) || {});
+  transformed = transformForDataSource(transformed, config.source);
   transformed = transformFields(transformed, config.fields);
 
-  // eslint-disable-next-line no-param-reassign
-  if (source) config.source = source;
   return transformed;
 };

@@ -37,20 +37,14 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Decli
       cached_references = placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id)
       expect(cached_references).to contain_exactly(
         ['Event', instance_of(Integer), 'author_id', source_user.id],
-        ["ResourceStateEvent", instance_of(Integer), "user_id", source_user.id],
         ['MergeRequest::Metrics', instance_of(Integer), 'latest_closed_by_id', source_user.id]
       )
     end
 
     it 'imports the declined event' do
       expect { importer.execute(declined_event) }
-        .to change { merge_request.resource_state_events.count }.from(0).to(1)
-        .and change { merge_request.events.count }.from(0).to(1)
+        .to change { merge_request.events.count }.from(0).to(1)
         .and change { merge_request.resource_state_events.count }.from(0).to(1)
-
-      state_event = merge_request.resource_state_events.first
-      expect(state_event.user_id).to eq(source_user.mapped_user_id)
-      expect(state_event.state).to eq('closed')
 
       metrics = merge_request.metrics.reload
       expect(metrics.latest_closed_by_id).to eq(source_user.mapped_user_id)
@@ -69,25 +63,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Decli
       expect_log(stage: 'import_declined_event', message: 'finished', iid: merge_request.iid, event_id: 7)
 
       importer.execute(declined_event)
-    end
-
-    context 'when declined event has no associated user' do
-      let(:declined_event) { super().merge(decliner_username: nil) }
-
-      it 'does not set a decliner' do
-        expect_log(
-          stage: 'import_declined_event',
-          message: 'skipped due to missing user',
-          iid: merge_request.iid,
-          event_id: 7
-        )
-
-        expect { importer.execute(declined_event) }
-          .to not_change { merge_request.events.count }
-          .and not_change { merge_request.resource_state_events.count }
-
-        expect(merge_request.metrics.reload.latest_closed_by).to be_nil
-      end
     end
 
     context 'when user contribution mapping is disabled' do

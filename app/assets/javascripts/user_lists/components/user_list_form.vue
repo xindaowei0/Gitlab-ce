@@ -37,7 +37,7 @@ export default {
       'gl-border-t-solid',
       'gl-border-default',
       'gl-border-1',
-      'gl-bg-subtle',
+      'gl-bg-gray-10',
     ],
   },
   translations: {

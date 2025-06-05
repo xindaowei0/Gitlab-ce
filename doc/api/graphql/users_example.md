@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Query users by using GraphQL
 ---
 
-{{< details >}}
+# Query users by using GraphQL
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can query a subset of users in a GitLab instance by using:
 
@@ -21,10 +19,10 @@ You can query a subset of users in a GitLab instance by using:
 
 1. Open GraphiQL:
    - For GitLab.com, use: `https://gitlab.com/-/graphql-explorer`
-   - For GitLab Self-Managed, use: `https://gitlab.example.com/-/graphql-explorer`
+   - For self-managed GitLab, use: `https://gitlab.example.com/-/graphql-explorer`
 1. Copy the following text and paste it in the left window.
    This query looks for a subset of users in a GitLab instance by username.
-   Alternately, you can use their [Global IDs](_index.md#global-ids).
+   Alternately, you can use their [Global ID](../../development/api_graphql_styleguide.md#global-ids).
 
    ```graphql
     {
@@ -50,12 +48,9 @@ You can query a subset of users in a GitLab instance by using:
 
 1. Select **Play**.
 
-{{< alert type="note" >}}
-
+NOTE:
 [The GraphQL API returns a GlobalID, rather than a standard ID](getting_started.md#queries-and-mutations).
 It also expects a GlobalID as an input rather than a single integer.
-
-{{< /alert >}}
 
 This query returns the specified information for the three users with the listed username.
 
@@ -108,5 +103,5 @@ the output includes:
 
 ## Related topics
 
-- [GraphQL API reference](reference/_index.md)
+- [GraphQL API reference](reference/index.md)
 - [GraphQL-specific entities, like fragments and interfaces](https://graphql.org/learn/)

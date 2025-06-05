@@ -21,7 +21,7 @@ module Tooling
 
       TEMPLATE_SOURCE_REGEX = %r{\s*template\s+sourced\s+from\s+(https?://\S+)}i
 
-      MAINTENANCE_POLICY_URL = 'https://docs.gitlab.com/policy/maintenance/'
+      MAINTENANCE_POLICY_URL = 'https://docs.gitlab.com/ee/policy/maintenance.html'
 
       MAINTENANCE_POLICY_MESSAGE = <<~MSG
       See the [release and maintenance policy](#{MAINTENANCE_POLICY_URL}) for more information.
@@ -36,7 +36,7 @@ module Tooling
       MSG
 
       VERSION_WARNING_MESSAGE = <<~MSG
-      Backporting to older releases requires an [exception request process](https://docs.gitlab.com/policy/maintenance/#backporting-to-older-releases)
+      Backporting to older releases requires an [exception request process](https://docs.gitlab.com/ee/policy/maintenance.html#backporting-to-older-releases)
       MSG
 
       FAILED_VERSION_REQUEST_MESSAGE = <<~MSG
@@ -77,8 +77,6 @@ module Tooling
         return if has_flaky_failure_label? || has_only_documentation_changes?
 
         fail PIPELINE_EXPEDITED_ERROR_MESSAGE if has_pipeline_expedited_label?
-
-        return unless has_tier_3_label?
 
         status = package_and_test_bridge_and_pipeline_status
 
@@ -147,10 +145,6 @@ module Tooling
 
       def bug_fixes_only?
         has_bug_label? || has_only_documentation_changes?
-      end
-
-      def has_tier_3_label?
-        helper.mr_has_labels?('pipeline::tier-3')
       end
 
       def has_only_documentation_changes?

@@ -88,7 +88,7 @@
 
 .md-suggestion-diff {
   display: table !important;
-  @apply gl-border #{!important};
+  border: 1px solid $border-color !important;
 
   td {
     border: 0 !important;
@@ -109,9 +109,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  @apply gl-bg-section;
-  @apply gl-border;
-  @apply gl-border-section;
+  background-color: $gray-10;
+  border: 1px solid $border-color;
   border-radius: $gl-border-radius-base $gl-border-radius-base 0 0;
 }
 

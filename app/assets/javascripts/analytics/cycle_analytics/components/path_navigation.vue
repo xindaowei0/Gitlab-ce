@@ -46,6 +46,10 @@ export default {
       });
     },
   },
+  popoverOptions: {
+    triggers: 'hover',
+    placement: 'bottom',
+  },
 };
 </script>
 <template>
@@ -54,7 +58,7 @@ export default {
     <template #default="{ pathItem, pathId }">
       <gl-popover
         v-if="showPopover(pathItem)"
-        placement="bottom"
+        v-bind="$options.popoverOptions"
         :target="pathId"
         :css-classes="['stage-item-popover']"
         data-testid="stage-item-popover"

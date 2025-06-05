@@ -27,16 +27,11 @@ const getApolloProvider = (apolloProviderOption) => {
  * has a data attribute named `data-view-model`, the content of that attributed will be
  * converted from json and passed on to the component as a prop. The root component is then
  * responsible for setting up it's children, injections, and other desired features.
- * If the element has a data attribute named `data-provide`
- * the content of that attribute will be
- * converted from json and passed on to the component as a provide values.
  *
  * @param {string} selector css selector for where to build
  * @param {Vue.component} component The Vue compoment to be built as the root of the app
  * @param {{withApolloProvider: boolean|VueApollo}} options. extra options to be passed to the vue app
  *      withApolloProvider: if true, instantiates a default apolloProvider. Also accepts and instance of VueApollo
- * @param {{name: string}} Name of the app
-
  *
  * @example
  * ```html
@@ -44,25 +39,13 @@ const getApolloProvider = (apolloProviderOption) => {
  * ```
  *
  * ```javascript
- * initSimpleApp('#mount-here', MyApp, { withApolloProvider: true, name: 'MyAppRoot' })
+ * initSimpleApp('#mount-here', MyApp, { withApolloProvider: true })
  * ```
  *
  * This will mount MyApp as root on '#mount-here'. It will receive {'some': 'object'} as it's
  * view model prop.
- *
- * @example
- * ```html
- * <div id='#mount-here' data-provide="{'some': 'object'}" />
- * ```
- *
- * ```javascript
- * initSimpleApp('#mount-here', MyApp, { withApolloProvider: true, name: 'MyAppRoot' })
- * ```
- *
- * This will mount MyApp as root on '#mount-here'. It will receive {'some': 'object'} as it's
- * provide values.
  */
-export const initSimpleApp = (selector, component, { withApolloProvider, name } = {}) => {
+export const initSimpleApp = (selector, component, { withApolloProvider } = {}) => {
   const element = document.querySelector(selector);
 
   if (!element) {
@@ -70,13 +53,10 @@ export const initSimpleApp = (selector, component, { withApolloProvider, name } 
   }
 
   const props = element.dataset.viewModel ? JSON.parse(element.dataset.viewModel) : {};
-  const provide = element.dataset.provide ? JSON.parse(element.dataset.provide) : {};
 
   return new Vue({
     el: element,
     apolloProvider: getApolloProvider(withApolloProvider),
-    name,
-    provide,
     render(h) {
       return h(component, { props });
     },

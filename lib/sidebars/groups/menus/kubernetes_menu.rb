@@ -23,7 +23,8 @@ module Sidebars
         def render?
           clusterable = context.group
 
-          can?(context.current_user, :read_cluster, clusterable)
+          clusterable.certificate_based_clusters_enabled? &&
+            can?(context.current_user, :read_cluster, clusterable)
         end
 
         override :extra_container_html_options
