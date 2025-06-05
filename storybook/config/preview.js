@@ -21,7 +21,7 @@ Vue.use(VueApollo);
 Vue.use(Vuex);
 
 stylesheetsRequireCtx('./application.scss');
-stylesheetsRequireCtx('./application_utilities.scss');
+stylesheetsRequireCtx('./_application_utilities.scss');
 import('../../app/assets/builds/tailwind.css');
 stylesheetsRequireCtx('./highlight/themes/white.scss');
 stylesheetsRequireCtx('./lazy_bundles/gridstack.scss');

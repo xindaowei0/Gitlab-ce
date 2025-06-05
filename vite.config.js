@@ -130,6 +130,7 @@ export default defineConfig({
     ),
     'process.env.PDF_JS_WORKER_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_PUBLIC_PATH),
     'process.env.PDF_JS_CMAPS_UBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
+    'process.platform': JSON.stringify(process.platform),
   },
   server: {
     // this fixes Vite server being unreachable on some configurations

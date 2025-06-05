@@ -124,10 +124,10 @@ function resolveCompilationTargets(filter) {
     ],
     // This is explicitly compiled to ensure that we do not end up with actual class definitions in this file
     // See scripts/frontend/check_page_bundle_mixins_css_for_sideeffects.js
-    [
-      'app/assets/stylesheets/page_bundles/_mixins_and_variables_and_functions.scss',
-      { ignore: [] },
-    ],
+    // [
+    //   'app/assets/stylesheets/page_bundles/_mixins_and_variables_and_functions.scss',
+    //   { ignore: [] },
+    // ],
     // TODO: Figure out why _these_ are compiled from within the highlight folder.
     [
       'app/assets/stylesheets/highlight/{diff_custom_colors_addition.scss,diff_custom_colors_deletion.scss}',

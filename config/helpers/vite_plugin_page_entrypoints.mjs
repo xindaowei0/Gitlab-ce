@@ -24,7 +24,7 @@ export function PageEntrypointsPlugin() {
   const entrypoints = Object.entries(generateEntries()).reduce((acc, [entryName, imports]) => {
     const modulePath = imports[imports.length - 1];
     const importPath = modulePath.startsWith('./') ? `~/${modulePath.substring(2)}` : modulePath;
-    acc[`${entryName}.js`] = {
+    acc[`javascripts/entrypoints/${entryName.replace('.index', '')}.js`] = {
       virtual: `${comment}/* ${modulePath} */ import '${importPath}';\n`,
       actual: `${importPath.replace('~/', `${actualDirRoot}/`)}`,
     };

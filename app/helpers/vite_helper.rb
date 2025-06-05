@@ -37,7 +37,7 @@ module ViteHelper
     options[:extname] = false
 
     stylesheet_link_tag(
-      ViteRuby.instance.manifest.path_for("stylesheets/styles.#{path}.scss", type: :stylesheet),
+      ViteRuby.instance.manifest.path_for("stylesheets/#{path}.css", type: :stylesheet),
       **options
     )
   end
@@ -45,6 +45,6 @@ module ViteHelper
   def universal_path_to_stylesheet(path, **options)
     return ActionController::Base.helpers.stylesheet_path(path, **options) unless vite_enabled?
 
-    ViteRuby.instance.manifest.path_for("stylesheets/styles.#{path}.scss", **options)
+    ViteRuby.instance.manifest.path_for("stylesheets/#{path}.css", **options)
   end
 end

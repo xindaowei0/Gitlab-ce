@@ -27,15 +27,14 @@ export function StylePlugin({ shouldWatch = false } = {}) {
   const eeImagesPath = path.resolve(ROOT_PATH, 'ee/app/assets/images');
   const jhImagesPath = path.resolve(ROOT_PATH, 'jh/app/assets/images');
 
-  const stylesheetDir = '/stylesheets/';
-
   const styles = resolveCompilationTargetsForVite();
 
-  const inputOptions = {};
+  const inputOptions = {
+    'stylesheets/tailwind.css': path.join(ROOT_PATH, 'app/assets/builds/tailwind.css'),
+  };
 
   Object.entries(styles).forEach(([source, importPath]) => {
-    inputOptions[`styles.${source}`] = importPath;
-    inputOptions[`stylesheets/styles.${source}`] = importPath;
+    inputOptions[`stylesheets/${source}`] = importPath;
   });
 
   return {
@@ -58,24 +57,6 @@ export function StylePlugin({ shouldWatch = false } = {}) {
           },
         },
       };
-    },
-    load(id) {
-      if (!id.startsWith('styles.')) {
-        return undefined;
-      }
-      const fixedId = id.replace('styles.', '').replace('.scss', '.css').replace(/\?.+/, '');
-
-      if (fixedId === 'tailwind.css') {
-        return `@import '${path.join(ROOT_PATH, 'app/assets/builds/tailwind.css')}';`;
-      }
-
-      return styles[fixedId] ? `@import '${styles[fixedId]}';` : '// Does not exist';
-    },
-    resolveId(source) {
-      if (!source.startsWith(`${stylesheetDir}styles.`)) {
-        return undefined;
-      }
-      return { id: source.replace(stylesheetDir, '') };
     },
   };
 }
