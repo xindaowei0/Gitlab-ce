@@ -5,11 +5,18 @@ module Packages
     class GenerateDistributionKeyService
       include Gitlab::Utils::StrongMemoize
 
+      NEWLINE_REGEX = /\R/
+      INVALID_PASSPHRASE_ERROR = ServiceResponse.error(
+        message: 'Passphrase contains invalid characters', reason: :invalid_passphrase
+      ).freeze
+
       def initialize(params: {})
         @params = params
       end
 
       def execute
+        return INVALID_PASSPHRASE_ERROR if invalid_passphrase?
+
         using_pinentry do |ctx|
           # Generate key
           ctx.generate_key generate_key_params
@@ -92,6 +99,10 @@ module Packages
             Passphrase: passphrase
           }.map { |k, v| "#{k}: #{v}\n" }.join +
           '</GnupgKeyParms>'
+      end
+
+      def invalid_passphrase?
+        params[:passphrase]&.match?(NEWLINE_REGEX)
       end
     end
   end
