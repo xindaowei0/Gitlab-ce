@@ -83,9 +83,35 @@
   opacity: 0;
   @apply gl-rounded-base;
   animation-name: board-column-flash-border;
-  animation-duration: 1.2s;
+  animation-duration: 20s;
   animation-fill-mode: forwards;
   animation-timing-function: ease-in-out;
+}
+
+.board-column-not-applicable::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -1px;
+  right: -1px;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.5;
+  background-color: $orange-300;
+  @apply gl-rounded-base;
+}
+
+.board-column-not-applicable-content {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -1px;
+  right: -1px;
+  height: 100%;
+  text-align: center;
+  z-index: 1;
+  padding: 100px;
 }
 
 @keyframes board-column-flash-border {

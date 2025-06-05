@@ -55,6 +55,11 @@ export default {
       type: Number,
       required: true,
     },
+    notApplicableLists: {
+      type: Array,
+      required: false,
+      default: () => [],
+    }
   },
   data() {
     return {
@@ -71,6 +76,9 @@ export default {
     },
     highlighted() {
       return this.highlightedLists.includes(this.list.id);
+    },
+    notApplicableList() {
+      return this.notApplicableLists.includes(this.list.id);
     },
     isListDraggable() {
       return isListDraggable(this.list);
@@ -131,6 +139,8 @@ export default {
           :filter-params="filters"
           :show-new-form="showNewForm"
           :column-index="columnIndex"
+          :not-applicable-list="notApplicableList"
+          @flash-list="$emit('flash-list', $event)"
           @toggleNewForm="toggleNewForm"
           @setFilters="$emit('setFilters', $event)"
           @cannot-find-active-item="$emit('cannot-find-active-item')"

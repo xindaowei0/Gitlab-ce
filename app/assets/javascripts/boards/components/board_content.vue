@@ -91,6 +91,7 @@ export default {
     return {
       boardHeight: null,
       highlightedLists: [],
+      notApplicableLists: [],
       columnsThatCannotFindActiveItem: 0,
     };
   },
@@ -148,6 +149,14 @@ export default {
       setTimeout(() => {
         this.highlightedLists = this.highlightedLists.filter((id) => id !== listId);
       }, flashAnimationDuration);
+    },
+    flashList(listId) {
+      this.notApplicableLists.push(listId);
+
+      setTimeout(() => {
+        this.notApplicableLists = this.notApplicableLists.filter((id) => id !== listId);
+      }, flashAnimationDuration);
+
     },
     dismissError() {
       setError({ message: null, captureError: false });
@@ -283,6 +292,7 @@ export default {
         :list="list"
         :filters="filterParams"
         :highlighted-lists="highlightedLists"
+        :not-applicable-lists="notApplicableLists"
         :data-draggable-item-type="$options.draggableItemTypes.list"
         :class="{ '!gl-hidden sm:!gl-inline-block': addColumnFormVisible }"
         :last="isLastList(index)"
@@ -290,6 +300,7 @@ export default {
         :lists="boardListsById"
         :can-admin-list="canAdminList"
         @highlight-list="highlightList"
+        @flash-list="flashList"
         @setActiveList="$emit('setActiveList', $event)"
         @setFilters="$emit('setFilters', $event)"
         @addNewListAfter="$emit('setAddColumnFormVisibility', $event)"

@@ -78,6 +78,11 @@ export default {
       required: false,
       default: false,
     },
+    notApplicableList: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     columnIndex: {
       type: Number,
       required: true,
@@ -94,6 +99,7 @@ export default {
       updateIssueOrderInProgress: false,
       dragCancelled: false,
       hasMadeDrawerAttempt: false,
+      notApplicable: true,
     };
   },
   apollo: {
@@ -343,6 +349,9 @@ export default {
       // observe every 6 item of 10 to achieve smooth loading state
       return index !== 0 && index % 6 === 0;
     },
+    inApplicableListType(type, toListType) {
+      return type === 'INCIDENT' && toListType === 'assignee';
+    },
     onReachingListBottom() {
       if (!this.isLoadingMore && this.hasNextPage) {
         this.showCount = true;
@@ -372,10 +381,15 @@ export default {
       from,
       to,
       item: {
-        dataset: { draggableItemType, itemId, itemIid },
+        dataset: { draggableItemType, itemId, itemIid, type },
       },
     }) {
       if (draggableItemType !== DraggableItemTypes.card) {
+        return;
+      }
+
+      if (this.inApplicableListType(type, to.dataset.boardType)) {
+        this.$emit('flash-list', to.dataset.listId);
         return;
       }
 
@@ -713,8 +727,12 @@ export default {
   <div
     v-show="!list.collapsed"
     class="board-list-component gl-relative gl-flex gl-h-full gl-min-h-0 gl-flex-col"
+    :class="{'board-column-not-applicable': notApplicableList}"
     data-testid="board-list-cards-area"
   >
+    <div v-if="notApplicableList" class="board-column-not-applicable-content">
+      <strong>Not available for this item</strong>
+    </div>
     <div
       v-if="loading"
       class="gl-mt-4 gl-text-center"
@@ -766,6 +784,7 @@ export default {
         :item="item"
         :column-index="columnIndex"
         :data-draggable-item-type="$options.draggableItemTypes.card"
+        :data-type="item.type"
         :show-work-item-type-icon="!isEpicBoard"
         @setFilters="$emit('setFilters', $event)"
       >
