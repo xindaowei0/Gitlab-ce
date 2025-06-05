@@ -3131,14 +3131,16 @@
 
 .setup:rules:generate-frontend-fixtures-mapping:
   rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-dot-com-ee-schedule-default-branch-maintenance
-    - <<: *if-default-branch-refs
-      changes:
-        - ".gitlab/ci/setup.gitlab-ci.yml"
-        - ".gitlab/ci/test-metadata.gitlab-ci.yml"
-        - "scripts/rspec_helpers.sh"
+    - when: always
+    # when:
+    # - <<: *if-not-ee
+    #   when: never
+    # - <<: *if-dot-com-ee-schedule-default-branch-maintenance
+    # - <<: *if-default-branch-refs
+    #   changes:
+    #     - ".gitlab/ci/setup.gitlab-ci.yml"
+    #     - ".gitlab/ci/test-metadata.gitlab-ci.yml"
+    #     - "scripts/rspec_helpers.sh"
 
 ###################
 # Preflight rules #
