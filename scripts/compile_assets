@@ -7,6 +7,12 @@ source "$(dirname "$0")/utils.sh"
 yarn_install_script
 GITLAB_ASSETS_HASH=$(bin/rake gitlab:assets:hash_sum)
 
+# Set CACHE_ASSETS_AS_PACKAGE to CACHE_TEST_ASSETS_AS_PACKAGE to enable istanbul coverage tracking
+if [[ -n "${CACHE_TEST_ASSETS_AS_PACKAGE}" ]]; then
+  echo "Setting CACHE_ASSETS_AS_PACKAGE as ${CACHE_TEST_ASSETS_AS_PACKAGE} from CACHE_TEST_ASSETS_AS_PACKAGE"
+  CACHE_ASSETS_AS_PACKAGE="${CACHE_TEST_ASSETS_AS_PACKAGE}"
+fi
+
 echo "GITLAB_ASSETS_HASH: ${GITLAB_ASSETS_HASH}"
 echo "CACHE_ASSETS_AS_PACKAGE: ${CACHE_ASSETS_AS_PACKAGE}"
 
