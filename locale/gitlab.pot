@@ -26708,6 +26708,9 @@ msgstr ""
 msgid "File upload error."
 msgstr ""
 
+msgid "File with this name already exists for the given recipe revision, package reference, and package revision"
+msgstr ""
+
 msgid "FileUpload|Drop your file here or %{linkStart}click to upload%{linkEnd}."
 msgstr ""
 
