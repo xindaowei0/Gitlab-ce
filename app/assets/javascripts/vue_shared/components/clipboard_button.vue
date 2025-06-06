@@ -105,7 +105,7 @@ export default {
       return {
         placement: this.tooltipPlacement,
         container: this.tooltipContainer,
-        boundary: this.tooltipBoundary,
+        boundary: this.tooltipBoundary || 'viewport',
       };
     },
     sanitizedLocalTitle() {
@@ -135,7 +135,7 @@ export default {
   <gl-button
     :id="id"
     ref="copyButton"
-    v-gl-tooltip.hover.focus.click.viewport.html="tooltipDirectiveOptions"
+    v-gl-tooltip.hover.focus.click.html="tooltipDirectiveOptions"
     :class="cssClass"
     :title="sanitizedLocalTitle"
     :data-clipboard-text="clipboardText"

@@ -3,8 +3,10 @@ import { GlBadge, GlIcon, GlCollapsibleListbox } from '@gitlab/ui';
 import { debounce, isArray } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
-import { sprintf } from '~/locale';
+import { sprintf, __ } from '~/locale';
 import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
+import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
+import toast from '~/vue_shared/plugins/global_toast';
 import {
   ALL_REF_TYPES,
   SEARCH_DEBOUNCE_MS,
@@ -27,6 +29,7 @@ export default {
     GlIcon,
     GlCollapsibleListbox,
     ProtectedBadge,
+    ClipboardButton,
   },
   inheritAttrs: false,
   props: {
@@ -263,6 +266,13 @@ export default {
     isSelectedGroup(text) {
       return text === this.i18n.selected;
     },
+    onCopyToClipboard() {
+      if (this.selectedRef.includes(`refs/${TAG_REF_TYPE}`)) {
+        toast(__('Tag name copied to clipboard.'));
+        return;
+      }
+      toast(__('Branch name copied to clipboard.'));
+    },
   },
 };
 </script>
@@ -290,10 +300,26 @@ export default {
       @select="selectRef"
     >
       <template #group-label="{ group }">
-        {{ group.text }}
-        <gl-badge v-if="!isSelectedGroup(group.text)" data-testid="count">{{
-          totalCountText(group.options.length)
-        }}</gl-badge>
+        <div class="gl-flex gl-items-center gl-justify-between gl-pb-1">
+          <div>
+            {{ group.text }}
+            <gl-badge v-if="!isSelectedGroup(group.text)" data-testid="count">{{
+              totalCountText(group.options.length)
+            }}</gl-badge>
+          </div>
+
+          <clipboard-button
+            v-if="isSelectedGroup(group.text)"
+            :text="selectedRefForDisplay"
+            :title="__('Copy selected ref')"
+            category="tertiary"
+            tooltip-boundary="scrollParent"
+            tooltip-placement="left"
+            css-class="gl-mr-2"
+            size="small"
+            @click="onCopyToClipboard"
+          />
+        </div>
       </template>
       <template #list-item="{ item }">
         {{ item.text }}

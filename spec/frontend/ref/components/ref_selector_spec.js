@@ -17,6 +17,8 @@ import {
 } from '~/lib/utils/http_status';
 import { sprintf } from '~/locale';
 import RefSelector from '~/ref/components/ref_selector.vue';
+import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
+import toast from '~/vue_shared/plugins/global_toast';
 import {
   X_TOTAL_HEADER,
   DEFAULT_I18N,
@@ -29,12 +31,13 @@ import {
 import createStore from '~/ref/stores/';
 
 Vue.use(Vuex);
+jest.mock('~/vue_shared/plugins/global_toast');
 
 describe('Ref selector component', () => {
   const branchRefTypeMock = { name: 'refs/heads/test_branch' };
   const tagRefTypeMock = { name: 'refs/tags/test_tag' };
   const protectedBranchMock = { name: 'protected_mock_branch', protected: true };
-  const protectedTagMock = { name: 'protected_tag_mock', protected: true };
+  const protectedTagMock = { name: 'refs/tags/protected_tag_mock', protected: true };
   const fixtures = {
     branches: [branchRefTypeMock, tagRefTypeMock, protectedBranchMock, ...branches],
     tags: [protectedTagMock, ...tags],
@@ -832,6 +835,43 @@ describe('Ref selector component', () => {
       expect(findCountBadges().length).toBe(2);
       expect(findCountBadges().at(0).text()).toBe('2');
       expect(findCountBadges().at(1).text()).toBe('3');
+    });
+  });
+
+  describe('copy button in selected group', () => {
+    const findCopyButton = () => wrapper.findComponent(ClipboardButton);
+
+    beforeEach(() => {
+      createComponent();
+      return waitForRequests();
+    });
+
+    it('does not show copy button when no ref is selected', () => {
+      // Don't select anything, just check that no copy button exists
+      expect(findCopyButton().exists()).toBe(false);
+    });
+
+    it('shows copy button in selected group when a ref is selected', async () => {
+      await selectFirstBranch();
+
+      expect(findCopyButton().props()).toMatchObject({
+        text: fixtures.branches[0].name,
+        tooltipBoundary: 'scrollParent',
+        title: 'Copy selected ref',
+        tooltipPlacement: 'left',
+        category: 'tertiary',
+        size: 'small',
+      });
+    });
+
+    it('shows a toast message when copy button is clicked', async () => {
+      await selectFirstBranch();
+      findCopyButton().vm.$emit('click');
+      expect(toast).toHaveBeenCalledWith('Branch name copied to clipboard.');
+
+      await selectFirstTag();
+      findCopyButton().vm.$emit('click');
+      expect(toast).toHaveBeenCalledWith('Tag name copied to clipboard.');
     });
   });
 });
