@@ -1,0 +1,12 @@
+query workItemCommentTemplatesPaths($fullPath: ID!, $iid: String!) {
+  workspace: namespace(fullPath: $fullPath) {
+    id
+    workItem(iid: $iid) {
+      id
+      commentTemplatesPaths {
+        text
+        href
+      }
+    }
+  }
+}

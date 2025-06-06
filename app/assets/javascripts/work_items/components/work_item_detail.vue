@@ -54,6 +54,7 @@ import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.
 import workspacePermissionsQuery from '../graphql/workspace_permissions.query.graphql';
 import { findHierarchyWidgetDefinition } from '../utils';
 import { updateWorkItemCurrentTodosWidget } from '../graphql/cache_utils';
+import workItemCommentTemplatesPathsQuery from '../graphql/work_item_comment_templates_paths.query.graphql';
 
 import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
 import uploadDesignMutation from './design_management/graphql/upload_design.mutation.graphql';
@@ -208,6 +209,7 @@ export default {
       info: getParameterByName('resolves_discussion'),
       showSidebar: true,
       truncationEnabled: true,
+      fetchedCommentTemplatePaths: null,
     };
   },
   apollo: {
@@ -582,6 +584,36 @@ export default {
     canPasteDesign() {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
+    commentTemplatePaths() {
+      // Use the fetched paths if available, otherwise fall back to the prop value
+      return this.fetchedCommentTemplatePaths || this.newCommentTemplatePaths;
+    },
+  },
+  watch: {
+    workItemIid: {
+      immediate: true,
+      handler(newVal, oldValue) {
+        if (newVal !== oldValue) {
+          this.fetchCommentTemplatePaths();
+        }
+      },
+    },
+    workItemFullPath: {
+      immediate: true,
+      handler(newVal, oldValue) {
+        if (newVal !== oldValue) {
+          this.fetchCommentTemplatePaths();
+        }
+      },
+    },
+    workItemId: {
+      immediate: true,
+      handler(newVal) {
+        if (newVal) {
+          this.fetchCommentTemplatePaths();
+        }
+      },
+    },
   },
   mounted() {
     addShortcutsExtension(ShortcutsWorkItems);
@@ -855,6 +887,35 @@ export default {
       this.trackEvent('change_work_item_description_truncation', {
         label: this.truncationEnabled.toString(), // New user truncation setting
       });
+    },
+    async fetchCommentTemplatePaths() {
+      if (!this.workItemIid || !this.workItemFullPath) return;
+
+      try {
+        const { data } = await this.$apollo.query({
+          query: workItemCommentTemplatesPathsQuery,
+          variables: {
+            fullPath: this.workItemFullPath,
+            iid: this.workItemIid,
+          },
+          fetchPolicy: 'no-cache',
+        });
+
+        const commentTemplatesPaths = data?.workspace?.workItem?.commentTemplatesPaths;
+
+        if (commentTemplatesPaths) {
+          this.fetchedCommentTemplatePaths = commentTemplatesPaths;
+        } else {
+          // If query succeeds but data is not in the expected format, use the existing prop value
+          this.fetchedCommentTemplatePaths = null;
+        }
+      } catch (error) {
+        // Silently fail and use the default newCommentTemplatePaths prop instead
+        this.fetchedCommentTemplatePaths = null;
+        Sentry.captureException(
+          new Error(`Failed to fetch comment template paths: ${error.message}`),
+        );
+      }
     },
   },
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
@@ -1236,7 +1297,7 @@ export default {
               :can-create-note="canCreateNote"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
-              :new-comment-template-paths="newCommentTemplatePaths"
+              :new-comment-template-paths="commentTemplatePaths"
               class="gl-pt-5"
               :use-h2="!isModalOrDrawer"
               :small-header-style="isModal"
@@ -1257,7 +1318,7 @@ export default {
       :active-item="activeChildItem"
       :open="isItemSelected"
       :issuable-type="activeChildItemType"
-      :new-comment-template-paths="newCommentTemplatePaths"
+      :new-comment-template-paths="commentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeChildItem = null"
       @workItemDeleted="deleteChildItem"

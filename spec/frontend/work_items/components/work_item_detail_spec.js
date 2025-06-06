@@ -1,6 +1,7 @@
 import { GlAlert, GlEmptyState, GlIntersectionObserver } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -36,6 +37,7 @@ import workItemUpdatedSubscription from '~/work_items/graphql/work_item_updated.
 import getAllowedWorkItemChildTypes from '~/work_items/graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '~/work_items/graphql/workspace_permissions.query.graphql';
 import workItemLinkedItemsQuery from '~/work_items/graphql/work_item_linked_items.query.graphql';
+import workItemCommentTemplatesPathsQuery from '~/work_items/graphql/work_item_comment_templates_paths.query.graphql';
 
 import {
   workItemByIidResponseFactory,
@@ -110,6 +112,49 @@ describe('WorkItemDetail component', () => {
     .fn()
     .mockResolvedValue(workItemLinkedItemsResponse);
 
+  const mockCommentTemplatePaths = [
+    {
+      text: 'Your comment templates',
+      href: '/-/profile/comment_templates',
+    },
+    {
+      text: 'Project comment templates',
+      href: '/gitlab-org/gitlab-shell/-/comment_templates',
+    },
+    {
+      text: 'Group comment templates',
+      href: '/groups/gitlab-org/-/comment_templates',
+    },
+  ];
+
+  const workItemCommentTemplatesSuccessHandler = jest.fn().mockResolvedValue({
+    data: {
+      workspace: {
+        id: 'gid://gitlab/Namespace/1',
+        workItem: {
+          id: 'gid://gitlab/WorkItem/1',
+          commentTemplatesPaths: mockCommentTemplatePaths,
+        },
+      },
+    },
+  });
+
+  const workItemCommentTemplatesNullHandler = jest.fn().mockResolvedValue({
+    data: {
+      workspace: {
+        id: 'gid://gitlab/Namespace/1',
+        workItem: {
+          id: 'gid://gitlab/WorkItem/1',
+          commentTemplatesPaths: null,
+        },
+      },
+    },
+  });
+
+  const workItemCommentTemplatesErrorHandler = jest
+    .fn()
+    .mockRejectedValue(new Error('GraphQL error'));
+
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findWorkItemLoading = () => wrapper.findComponent(WorkItemLoading);
@@ -151,6 +196,7 @@ describe('WorkItemDetail component', () => {
     updateInProgress = false,
     workItemId = '',
     workItemIid = '1',
+    workItemFullPath = 'group/project',
     handler = successHandler,
     workItemByIdHandler = workItemByIdQueryHandler,
     mutationHandler,
@@ -163,6 +209,8 @@ describe('WorkItemDetail component', () => {
     uploadDesignMutationHandler = uploadSuccessDesignMutationHandler,
     hasLinkedItemsEpicsFeature = true,
     showSidebar = true,
+    commentTemplatesHandler = workItemCommentTemplatesSuccessHandler,
+    newCommentTemplatePaths = [],
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -174,15 +222,17 @@ describe('WorkItemDetail component', () => {
         [workspacePermissionsQuery, workspacePermissionsHandler],
         [uploadDesignMutation, uploadDesignMutationHandler],
         [workItemLinkedItemsQuery, workItemLinkedItemsSuccessHandler],
+        [workItemCommentTemplatesPathsQuery, commentTemplatesHandler],
       ]),
       isLoggedIn: isLoggedIn(),
       propsData: {
-        workItemFullPath: 'group/project',
+        workItemFullPath,
         workItemId,
         isModal,
         workItemIid,
         isDrawer,
         modalIsGroup,
+        newCommentTemplatePaths,
       },
       data() {
         return {
@@ -854,6 +904,79 @@ describe('WorkItemDetail component', () => {
       expect(findNotesWidget().exists()).toBe(true);
       expect(findNotesWidget().props('isWorkItemConfidential')).toBe(confidential);
       expect(findNotesWidget().props('canCreateNote')).toBeDefined();
+    });
+
+    describe('comment templates', () => {
+      it('does not fetch comment templates if `workItemIid` is not provided', async () => {
+        createComponent({ workItemIid: null });
+        await waitForPromises();
+
+        expect(workItemCommentTemplatesSuccessHandler).not.toHaveBeenCalled();
+      });
+
+      it('does not fetch comment templates if `workItemFullPath` is not provided', async () => {
+        createComponent({ workItemFullPath: '' });
+        await waitForPromises();
+
+        expect(workItemCommentTemplatesSuccessHandler).not.toHaveBeenCalled();
+      });
+
+      it('fetches comment templates paths when `workItemIid` and `workItemFullPath` are provided', async () => {
+        createComponent();
+        await waitForPromises();
+
+        expect(workItemCommentTemplatesSuccessHandler).toHaveBeenCalledWith({
+          fullPath: 'group/project',
+          iid: '1',
+        });
+      });
+
+      it('passes fetched comment template paths to WorkItemNotes component', async () => {
+        createComponent();
+        await waitForPromises();
+
+        expect(findNotesWidget().props('newCommentTemplatePaths')).toEqual(
+          mockCommentTemplatePaths,
+        );
+      });
+
+      it('uses prop `newCommentTemplatePaths` value if the query fails and does not show UI error', async () => {
+        jest.spyOn(Sentry, 'captureException');
+
+        const newCommentTemplatePaths = [
+          { text: 'Default template', href: '/groups/gitlab-org/-/comment_templates' },
+        ];
+
+        createComponent({
+          commentTemplatesHandler: workItemCommentTemplatesErrorHandler,
+          newCommentTemplatePaths,
+        });
+        await waitForPromises();
+
+        expect(workItemCommentTemplatesErrorHandler).toHaveBeenCalledWith({
+          fullPath: 'group/project',
+          iid: '1',
+        });
+
+        // Should have captured the error in Sentry
+        expect(Sentry.captureException).toHaveBeenCalled();
+
+        // Prop value is used and passed to the UI
+        expect(findNotesWidget().props('newCommentTemplatePaths')).toEqual(newCommentTemplatePaths);
+      });
+
+      it('uses prop `newCommentTemplatePaths` value  if the query returns null', async () => {
+        const newCommentTemplatePaths = [
+          { text: 'Default template', href: '/groups/gitlab-org/-/comment_templates' },
+        ];
+        createComponent({
+          commentTemplatesHandler: workItemCommentTemplatesNullHandler,
+          newCommentTemplatePaths,
+        });
+        await waitForPromises();
+
+        expect(findNotesWidget().props('newCommentTemplatePaths')).toEqual(newCommentTemplatePaths);
+      });
     });
   });
 
