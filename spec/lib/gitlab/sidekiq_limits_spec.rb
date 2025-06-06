@@ -22,21 +22,47 @@ RSpec.describe Gitlab::SidekiqLimits, feature_category: :scalability do
       end
     end
 
-    context 'when the worker matches a rule selector' do
-      let(:worker_name) { 'PipelineProcessWorker' }
-
-      it 'returns limits' do
-        limits = described_class.limits_for(worker_name)
-        expect(limits.map(&:name)).to include(:main_db_duration_limit_per_worker, :ci_db_duration_limit_per_worker)
-        expect(limits.map(&:threshold).uniq).to eq([3000])
-      end
-    end
-
     context 'when the worker is a generic worker' do
       it 'returns catchall limits' do
         limits = described_class.limits_for(worker_name)
-        expect(limits.map(&:name)).to include(:main_db_duration_limit_per_worker, :ci_db_duration_limit_per_worker)
-        expect(limits.map(&:threshold).uniq).to eq([1000])
+        expect(limits.map(&:name)).to include(:main_db_duration_limit_per_worker, :ci_db_duration_limit_per_worker,
+          :sec_db_duration_limit_per_worker)
+        expect(limits.map(&:threshold).uniq).to eq([20_000])
+      end
+    end
+
+    context 'when the worker matches a rule selector' do
+      let(:rule) do
+        {
+          main_db_duration_limit_per_worker: {
+            resource_key: 'db_main_duration_s',
+            metadata: {
+              db_config_name: 'main'
+            },
+            scopes: [
+              'worker_name'
+            ],
+            rules: [
+              {
+                selector: Gitlab::SidekiqConfig::WorkerMatcher.new("worker_name=PipelineProcessWorker"),
+                threshold: 3000,
+                interval: 60
+              }
+            ]
+          }
+        }
+      end
+
+      let(:worker_name) { 'PipelineProcessWorker' }
+
+      before do
+        stub_const("#{described_class}::DEFAULT_SIDEKIQ_LIMITS", rule)
+      end
+
+      it 'returns limits' do
+        limits = described_class.limits_for(worker_name)
+        expect(limits.map(&:name)).to include(:main_db_duration_limit_per_worker)
+        expect(limits.map(&:threshold).uniq).to eq([3000])
       end
     end
 
