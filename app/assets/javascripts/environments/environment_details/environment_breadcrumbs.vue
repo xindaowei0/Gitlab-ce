@@ -7,8 +7,9 @@ export default {
   },
   props: {
     staticBreadcrumbs: {
-      type: Array,
-      required: true,
+      type: Object,
+      required: false,
+      default: () => ({ items: [] }),
     },
   },
   computed: {
@@ -36,7 +37,7 @@ export default {
       if (!this.isLoaded) {
         return [];
       }
-      const breadCrumbs = [...this.staticBreadcrumbs, this.rootRoute];
+      const breadCrumbs = [...this.staticBreadcrumbs.items, this.rootRoute];
 
       if (!this.isRootRoute) {
         breadCrumbs.push(this.logsRoute);

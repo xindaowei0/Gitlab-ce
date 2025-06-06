@@ -44,7 +44,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
         },
         toolbox: {
           resources: {
-            requests: { cpu: "50m", memory: "128Mi" }
+            requests: { cpu: "50m", memory: "128Mi" },
+            limits: { cpu: "1100m", memory: "1Gi" }
           }
         }
       },
@@ -139,7 +140,7 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
           }
         },
         "gitlab-shell": {
-          minReplicas: 2,
+          minReplicas: 1,
           resources: {
             requests: { cpu: "60m", memory: "32Mi" }
           },
@@ -158,7 +159,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
         },
         toolbox: {
           resources: {
-            requests: { cpu: "50m", memory: "128Mi" }
+            requests: { cpu: "50m", memory: "128Mi" },
+            limits: { cpu: "1100m", memory: "1Gi" }
           }
         }
       },
