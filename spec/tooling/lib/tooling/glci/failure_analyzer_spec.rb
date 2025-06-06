@@ -2,18 +2,18 @@
 
 require 'fast_spec_helper'
 require_relative '../../../../../tooling/lib/tooling/glci/failure_analyzer'
-require_relative '../../../../../tooling/lib/tooling/glci/failure_categories/download_job_trace'
-require_relative '../../../../../tooling/lib/tooling/glci/failure_categories/job_trace_to_failure_category'
-require_relative '../../../../../tooling/lib/tooling/glci/failure_categories/report_job_failure'
 
 RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
   let(:job_id)                { '12345' }
   let(:trace_path)            { 'path/to/trace.log' }
   let(:failure_category_hash) { { failure_category: 'test_failures', pattern: ".+a test pattern.+" } }
 
-  let(:download_instance)    { instance_double(Tooling::Glci::FailureCategories::DownloadJobTrace) }
-  let(:categorizer_instance) { instance_double(Tooling::Glci::FailureCategories::JobTraceToFailureCategory) }
-  let(:reporter_instance)    { instance_double(Tooling::Glci::FailureCategories::ReportJobFailure) }
+  let(:download_instance)    { instance_double(GitlabQuality::TestTooling::FailureCategories::DownloadJobTrace) }
+  let(:categorizer_instance) do
+    instance_double(GitlabQuality::TestTooling::FailureCategories::JobTraceToFailureCategory)
+  end
+
+  let(:reporter_instance) { instance_double(GitlabQuality::TestTooling::FailureCategories::ReportJobFailure) }
 
   subject(:analyzer) { described_class.new }
 
@@ -24,9 +24,12 @@ RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
     allow(File).to receive(:exist?).and_call_original
     allow(File).to receive(:exist?).with(nil).and_return(false)
 
-    allow(Tooling::Glci::FailureCategories::DownloadJobTrace).to receive(:new).and_return(download_instance)
-    allow(Tooling::Glci::FailureCategories::JobTraceToFailureCategory).to receive(:new).and_return(categorizer_instance)
-    allow(Tooling::Glci::FailureCategories::ReportJobFailure).to receive(:new).and_return(reporter_instance)
+    allow(GitlabQuality::TestTooling::FailureCategories::DownloadJobTrace).to receive(:new)
+      .and_return(download_instance)
+    allow(GitlabQuality::TestTooling::FailureCategories::JobTraceToFailureCategory).to receive(:new)
+      .and_return(categorizer_instance)
+    allow(GitlabQuality::TestTooling::FailureCategories::ReportJobFailure).to receive(:new)
+      .and_return(reporter_instance)
 
     allow(download_instance).to receive(:download).and_return(trace_path)
     allow(categorizer_instance).to receive(:process).with(trace_path).and_return(failure_category_hash)
@@ -42,10 +45,10 @@ RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
 
         expect do
           result = analyzer.analyze_job(job_id)
-        end.to output("[GCLI Failure Analyzer] Missing job trace. Exiting.\n").to_stderr
+        end.to output("[GLCI Failure Analyzer] Missing job trace. Exiting.\n").to_stderr
 
-        expect(Tooling::Glci::FailureCategories::JobTraceToFailureCategory).not_to have_received(:new)
-        expect(Tooling::Glci::FailureCategories::ReportJobFailure).not_to have_received(:new)
+        expect(GitlabQuality::TestTooling::FailureCategories::JobTraceToFailureCategory).not_to have_received(:new)
+        expect(GitlabQuality::TestTooling::FailureCategories::ReportJobFailure).not_to have_received(:new)
 
         expect(result).to eq({})
       end
@@ -59,9 +62,9 @@ RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
 
         expect do
           result = analyzer.analyze_job(job_id)
-        end.to output("[GCLI Failure Analyzer] Missing failure category. Exiting.\n").to_stderr
+        end.to output("[GLCI Failure Analyzer] Missing failure category. Exiting.\n").to_stderr
 
-        expect(Tooling::Glci::FailureCategories::ReportJobFailure).not_to have_received(:new)
+        expect(GitlabQuality::TestTooling::FailureCategories::ReportJobFailure).not_to have_received(:new)
         expect(result).to eq({})
       end
     end
@@ -89,7 +92,7 @@ RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
       it 'creates a ReportJobFailure instance with job_id and the flaky test failure category' do
         analyzer.analyze_job(job_id)
 
-        expect(Tooling::Glci::FailureCategories::ReportJobFailure).to have_received(:new).with(
+        expect(GitlabQuality::TestTooling::FailureCategories::ReportJobFailure).to have_received(:new).with(
           job_id: job_id,
           failure_category: 'test_already_failed_on_default_branch'
         )
@@ -122,7 +125,7 @@ RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
     it 'creates a DownloadJobTrace instance' do
       analyzer.analyze_job(job_id)
 
-      expect(Tooling::Glci::FailureCategories::DownloadJobTrace).to have_received(:new)
+      expect(GitlabQuality::TestTooling::FailureCategories::DownloadJobTrace).to have_received(:new)
     end
 
     it 'calls download on the DownloadJobTrace instance' do
@@ -134,7 +137,7 @@ RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
     it 'creates a JobTraceToFailureCategory instance' do
       analyzer.analyze_job(job_id)
 
-      expect(Tooling::Glci::FailureCategories::JobTraceToFailureCategory).to have_received(:new)
+      expect(GitlabQuality::TestTooling::FailureCategories::JobTraceToFailureCategory).to have_received(:new)
     end
 
     it 'calls process on the JobTraceToFailureCategory instance with the trace path' do
@@ -146,7 +149,7 @@ RSpec.describe Tooling::Glci::FailureAnalyzer, feature_category: :tooling do
     it 'creates a ReportJobFailure instance with job_id and failure_category' do
       analyzer.analyze_job(job_id)
 
-      expect(Tooling::Glci::FailureCategories::ReportJobFailure).to have_received(:new).with(
+      expect(GitlabQuality::TestTooling::FailureCategories::ReportJobFailure).to have_received(:new).with(
         job_id: job_id,
         failure_category: failure_category_hash[:failure_category]
       )

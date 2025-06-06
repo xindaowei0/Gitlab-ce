@@ -25,7 +25,9 @@
 require 'csv'
 require 'optparse'
 require 'uri'
-require_relative 'failure_analyzer'
+
+require 'gitlab_quality/test_tooling/failure_categories/download_job_trace'
+require 'gitlab_quality/test_tooling/failure_categories/job_trace_to_failure_category'
 
 module Tooling
   module Glci
@@ -86,14 +88,16 @@ module Tooling
         end
 
         begin
-          trace_path = Tooling::Glci::FailureCategories::DownloadJobTrace.new.download
+          trace_path = GitlabQuality::TestTooling::FailureCategories::DownloadJobTrace.new(max_attempts: 1,
+            retry_delay: 0).download
           return unless trace_path
 
-          failure_category_hash = Tooling::Glci::FailureCategories::JobTraceToFailureCategory.new.process(trace_path)
+          failure_category_hash =
+            GitlabQuality::TestTooling::FailureCategories::JobTraceToFailureCategory.new.process(trace_path)
           return if failure_category_hash.empty?
 
           puts "[Local Batch Failure Analyzer] Job ##{job_id} categorized as: " \
-            "#{failure_category_hash[:failure_category]} (matching pattern: \"#{failure_category_hash[:pattern]}\")"
+            "#{failure_category_hash[:failure_category]} (matching pattern: \"#{failure_category_hash[:pattern]}\")\n\n"
         rescue StandardError => e
           warn "[Local Batch Failure Analyzer] Error: #{e}"
           nil

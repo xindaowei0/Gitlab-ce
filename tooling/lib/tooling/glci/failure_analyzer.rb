@@ -7,9 +7,9 @@
 #
 # You'll have to follow the instructions for the individual classes we're calling.
 
-require_relative 'failure_categories/download_job_trace'
-require_relative 'failure_categories/job_trace_to_failure_category'
-require_relative 'failure_categories/report_job_failure'
+require 'gitlab_quality/test_tooling/failure_categories/download_job_trace'
+require 'gitlab_quality/test_tooling/failure_categories/job_trace_to_failure_category'
+require 'gitlab_quality/test_tooling/failure_categories/report_job_failure'
 
 module Tooling
   module Glci
@@ -30,21 +30,23 @@ module Tooling
             File.exist?(ENV['RSPEC_TEST_ALREADY_FAILED_ON_DEFAULT_BRANCH_MARKER_PATH'])
           failure_category_hash = { failure_category: 'test_already_failed_on_default_branch', pattern: 'N/A' }
         else
-          trace_path = Tooling::Glci::FailureCategories::DownloadJobTrace.new.download
+          trace_path = GitlabQuality::TestTooling::FailureCategories::DownloadJobTrace.new.download
 
           unless trace_path
-            warn "[GCLI Failure Analyzer] Missing job trace. Exiting."
+            warn "[GLCI Failure Analyzer] Missing job trace. Exiting."
             return {}
           end
 
-          failure_category_hash = Tooling::Glci::FailureCategories::JobTraceToFailureCategory.new.process(trace_path)
+          failure_category_hash =
+            GitlabQuality::TestTooling::FailureCategories::JobTraceToFailureCategory.new.process(trace_path)
+
           if failure_category_hash.empty?
-            warn "[GCLI Failure Analyzer] Missing failure category. Exiting."
+            warn "[GLCI Failure Analyzer] Missing failure category. Exiting."
             return {}
           end
         end
 
-        Tooling::Glci::FailureCategories::ReportJobFailure.new(
+        GitlabQuality::TestTooling::FailureCategories::ReportJobFailure.new(
           job_id: job_id,
           failure_category: failure_category_hash[:failure_category]
         ).report
@@ -57,7 +59,7 @@ end
 
 if __FILE__ == $PROGRAM_NAME
   if ARGV.empty?
-    warn "[GCLI Failure Analyzer] Error: Missing job ID"
+    warn "[GLCI Failure Analyzer] Error: Missing job ID"
     warn "Usage: #{$PROGRAM_NAME} <job_id>"
     warn "Example: #{$PROGRAM_NAME} 12345"
     exit 1
@@ -69,13 +71,13 @@ if __FILE__ == $PROGRAM_NAME
 
     failure_category_hash = failure_analyzer.analyze_job(job_id)
     if failure_category_hash.empty?
-      puts "[GCLI Failure Analyzer] Did not find a failure category for job ##{job_id}."
+      puts "[GLCI Failure Analyzer] Did not assign a failure category to job ##{job_id}."
     else
-      puts "[GCLI Failure Analyzer] Job ##{job_id} categorized as: " \
+      puts "[GLCI Failure Analyzer] Job ##{job_id} categorized as: " \
         "#{failure_category_hash[:failure_category]} (matching pattern: \"#{failure_category_hash[:pattern]}\")"
     end
   rescue StandardError => e
-    warn "[GCLI Failure Analyzer] Error: #{e.message} #{e.backtrace}"
+    warn "[GLCI Failure Analyzer] Error: #{e.message} #{e.backtrace}"
     exit 1
   end
 end

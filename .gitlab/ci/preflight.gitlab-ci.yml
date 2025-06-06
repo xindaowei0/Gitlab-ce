@@ -24,6 +24,8 @@ rails-production-server-boot-puma-example:
   extends:
     - .rails-production-server-boot
   script:
+    - echo "GitLab is not responding" # Should match the job to the `gitlab_unavailable` failure category
+    - exit 1
     - |
       function test_puma_config_example() {
         cp config/puma.rb.example config/puma.rb
