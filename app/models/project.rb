@@ -2923,6 +2923,12 @@ class Project < ApplicationRecord
     super && !marked_for_deletion?
   end
 
+  def self_or_ancestors_archived?
+    return true if archived?
+
+    Project.self_or_ancestors_archived.where(id: id).exists?
+  end
+
   def renamed?
     persisted? && path_changed?
   end

@@ -1311,6 +1311,51 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#self_or_ancestors_archived?' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:subgroup) { create(:group, parent: group) }
+    let_it_be(:project_without_group) { create(:project) }
+
+    let_it_be_with_reload(:project_in_group) { create(:project, group: group) }
+    let_it_be_with_reload(:project_in_subgroup) { create(:project, group: subgroup) }
+
+    context 'when project itself is archived' do
+      it 'returns true' do
+        project_in_group.update!(archived: true)
+
+        expect(project_in_group.self_or_ancestors_archived?).to eq(true)
+      end
+    end
+
+    context 'when project is not archived but parent group is archived' do
+      it 'returns true' do
+        group.archive
+
+        expect(project_in_group.self_or_ancestors_archived?).to eq(true)
+      end
+    end
+
+    context 'when project is not archived but parent subgroup is archived' do
+      it 'returns true' do
+        subgroup.archive
+
+        expect(project_in_subgroup.self_or_ancestors_archived?).to eq(true)
+      end
+    end
+
+    context 'when neither project nor any ancestor group is archived' do
+      it 'returns false' do
+        expect(project_in_subgroup.self_or_ancestors_archived?).to eq(false)
+      end
+    end
+
+    context 'when project has no group and is not archived' do
+      it 'returns false' do
+        expect(project_without_group.self_or_ancestors_archived?).to eq(false)
+      end
+    end
+  end
+
   describe '#ci_pipelines' do
     let_it_be(:project) { create(:project) }
 
