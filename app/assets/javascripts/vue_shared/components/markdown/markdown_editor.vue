@@ -194,9 +194,7 @@ export default {
   mounted() {
     this.autofocusTextarea();
 
-    // Second argument (`true`) is passed to identify
-    // that the input event was emitted on component mount.
-    this.$emit('input', this.markdown, true);
+    this.$emit('input', this.markdown);
     this.saveDraft();
 
     this.setFacade?.({

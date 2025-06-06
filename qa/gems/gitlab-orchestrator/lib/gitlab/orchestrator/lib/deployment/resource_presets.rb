@@ -61,7 +61,7 @@ module Gitlab
                     resources: resources("300m", "300Mi")
                   },
                   toolbox: {
-                    resources: resources("50m", "128Mi", no_limits: true)
+                    resources: resources("50m", "128Mi", "1100m", "1Gi")
                   }
                 },
                 registry: {
@@ -114,7 +114,7 @@ module Gitlab
                   # TODO: if limits are defined, git operations start failing in e2e tests, investigate potential cause
                   # https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/3699
                   "gitlab-shell": {
-                    minReplicas: 2,
+                    minReplicas: 1,
                     resources: resources("60m", "32Mi", no_limits: true),
                     hpa: cpu_utilization
                   },
@@ -124,7 +124,7 @@ module Gitlab
                   # Toolbox create peak load during startup but then consumes very little
                   # Set high limit value but don't request full amount to avoid unnecessary lock
                   toolbox: {
-                    resources: resources("50m", "128Mi", no_limits: true)
+                    resources: resources("50m", "128Mi", "1100m", "1Gi")
                   }
                 },
                 registry: {
