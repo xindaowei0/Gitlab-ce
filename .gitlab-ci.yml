@@ -232,6 +232,11 @@ variables:
   CI_FETCH_REPO_GIT_STRATEGY: "none"
   FORCE_COLOR: 1
   CLICOLOR_FORCE: 1
+  GIT_TRACE_PERFORMANCE: 1
+  GIT_TRACE_SETUP: 1
+  GIT_TRACE_PACKET: 1
+  # GIT_CURL_VERBOSE: 1
+  GIT_TRACE_CURL: 1
 
   FLAKY_RSPEC_SUITE_REPORT_PATH: rspec/flaky/report-suite.json
   FRONTEND_FIXTURES_MAPPING_PATH: crystalball/frontend_fixtures_mapping.json
