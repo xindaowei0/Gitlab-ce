@@ -1849,8 +1849,7 @@
 
 .qa:rules:e2e-blocking-base-after:
   rules:
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
+    - <<: *if-merge-request-targeting-stable-branch-is-tier-3
     - <<: *if-ruby-branch
     - <<: *if-rails-next-branch
     - <<: *if-force-ci
@@ -1999,12 +1998,11 @@
         BABEL_ENV: "istanbul" # This sets the environmental variable enabling `istanbul` plugin in Babel
         # https://gitlab.com/gitlab-org/gitlab/-/blob/master/babel.config.js
         QA_RUN_IN_PARALLEL: "false"
+    - <<: *if-merge-request-targeting-stable-branch
+      when: never
 
 .qa:rules:e2e:test-on-cng:
   rules:
-    # TODO: Enable for stable branches once cng is fully enabled in mr pipelines
-    - <<: *if-merge-request-targeting-stable-branch
-      when: never
     # TODO: Check security fork is able to build cng images before enabling
     - <<: *if-security-merge-request
       when: never
