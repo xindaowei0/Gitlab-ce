@@ -5,7 +5,7 @@ module Resolvers
     type Types::LabelType.connection_type, null: true
 
     def resolve
-      bulk_load_labels
+      object.labels.empty? ? bulk_load_labels : object.labels
     end
 
     def object
