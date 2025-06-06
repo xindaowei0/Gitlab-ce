@@ -2386,6 +2386,12 @@ msgstr ""
 msgid "AISummary|View summary"
 msgstr ""
 
+msgid "AI|A catalog of AI agent workflows."
+msgstr ""
+
+msgid "AI|AI Workflows Catalog"
+msgstr ""
+
 msgid "AI|Accept & Insert"
 msgstr ""
 
@@ -2507,6 +2513,9 @@ msgid "AI|What does the selected code mean?"
 msgstr ""
 
 msgid "AI|When a merge request is created, automatically starts an Amazon Q review"
+msgstr ""
+
+msgid "AI|Workflow Catalog"
 msgstr ""
 
 msgid "AI|Write a brief description and have AI fill in the details."
@@ -70566,6 +70575,9 @@ msgid "WorkItem|ticket"
 msgstr ""
 
 msgid "Workflow"
+msgstr ""
+
+msgid "Workflow Catalog"
 msgstr ""
 
 msgid "Workflow started successfully"

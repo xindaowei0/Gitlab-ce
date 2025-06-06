@@ -1,0 +1,13 @@
+{
+  duoWorkflowWorkflows {
+    nodes {
+      id
+      goal
+      humanStatus
+      workflowDefinition
+      createdAt
+      updatedAt
+      userId
+    }
+  }
+}

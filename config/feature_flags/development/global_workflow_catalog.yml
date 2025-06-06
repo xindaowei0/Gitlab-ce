@@ -1,0 +1,8 @@
+---
+name: global_workflow_catalog
+introduced_by_url:
+rollout_issue_url:
+milestone: ''
+type: development
+group: group::workflow catalog
+default_enabled: false
