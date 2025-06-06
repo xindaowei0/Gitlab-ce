@@ -4487,9 +4487,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|To remove %{boldStart}%{modelName}%{boldEnd}, you must first remove it from the following AI Feature(s):"
 msgstr ""
 
-msgid "AdminSelfHostedModels|View AI-native features"
-msgstr ""
-
 msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr ""
 
@@ -31219,9 +31216,6 @@ msgstr ""
 msgid "History of authentications"
 msgstr ""
 
-msgid "Home"
-msgstr ""
-
 msgid "Home page URL"
 msgstr ""
 
@@ -40004,10 +39998,16 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+msgid "Name can contain only lowercase or uppercase letters, digits, emoji, spaces, dots, underscores, dashes, or pluses."
+msgstr ""
+
 msgid "Name can't be blank"
 msgstr ""
 
 msgid "Name is already taken."
+msgstr ""
+
+msgid "Name must start with a letter, digit, emoji, or underscore."
 msgstr ""
 
 msgid "Name of the Jenkins project."
@@ -44706,9 +44706,6 @@ msgstr ""
 msgid "Personal access token is required."
 msgstr ""
 
-msgid "Personal homepage"
-msgstr ""
-
 msgid "Personal namespaces"
 msgstr ""
 
@@ -44955,9 +44952,6 @@ msgstr ""
 msgid "PipelineEditor|Current content in the Edit tab will be used for the simulation."
 msgstr ""
 
-msgid "PipelineEditor|Editor accessibility guide"
-msgstr ""
-
 msgid "PipelineEditor|Git push event to the default branch"
 msgstr ""
 
@@ -45105,12 +45099,6 @@ msgstr ""
 msgid "PipelineSchedules|Last Pipeline"
 msgstr ""
 
-msgid "PipelineSchedules|Learn how to take ownership"
-msgstr ""
-
-msgid "PipelineSchedules|Learn how to take ownership."
-msgstr ""
-
 msgid "PipelineSchedules|Learn more in the %{linkStart}scheduled pipelines documentation.%{linkEnd}"
 msgstr ""
 
@@ -45171,12 +45159,6 @@ msgstr ""
 msgid "PipelineSchedules|Target"
 msgstr ""
 
-msgid "PipelineSchedules|The owner of the pipeline schedule \"%{schedule_description}\" no longer has permission. Without an owner, the pipeline will not run. Take ownership so the pipeline runs on schedule."
-msgstr ""
-
-msgid "PipelineSchedules|The owner of the pipeline schedule %{schedule_link} no longer has permission."
-msgstr ""
-
 msgid "PipelineSchedules|There was a problem deleting the pipeline schedule."
 msgstr ""
 
@@ -45187,12 +45169,6 @@ msgid "PipelineSchedules|There was a problem playing the pipeline schedule."
 msgstr ""
 
 msgid "PipelineSchedules|There was a problem taking ownership of the pipeline schedule."
-msgstr ""
-
-msgid "PipelineSchedules|View pipeline schedule"
-msgstr ""
-
-msgid "PipelineSchedules|Without an owner, the pipeline will not run. Take ownership so the pipeline runs on schedule."
 msgstr ""
 
 msgid "PipelineSchedules|You have exceeded the maximum number of pipeline schedules for your plan. To create a new schedule, either increase your plan limit or delete an existing schedule."
@@ -47875,12 +47851,6 @@ msgstr ""
 msgid "Project name"
 msgstr ""
 
-msgid "Project name can contain only lowercase or uppercase letters, digits, emoji, spaces, dots, underscores, dashes, or pluses."
-msgstr ""
-
-msgid "Project name must start with a letter, digit, emoji, or underscore."
-msgstr ""
-
 msgid "Project navigation"
 msgstr ""
 
@@ -49016,9 +48986,6 @@ msgid "ProjectTemplates|Tencent Serverless Framework/NextjsSSR"
 msgstr ""
 
 msgid "ProjectTemplates|iOS (Swift)"
-msgstr ""
-
-msgid "ProjectToolCoverageDetails|Manage configuration"
 msgstr ""
 
 msgid "ProjectTransfer|An error occurred fetching the transfer locations, please refresh the page and try again."
@@ -55320,7 +55287,7 @@ msgstr ""
 msgid "SecurityInventory|This group doesn't have any subgroups."
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage: %{coverage}"
+msgid "SecurityInventory|Tool coverage: %{coverage}%%"
 msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
@@ -55574,9 +55541,6 @@ msgid "SecurityOrchestration|Choose approver type"
 msgstr ""
 
 msgid "SecurityOrchestration|Choose exception branches"
-msgstr ""
-
-msgid "SecurityOrchestration|Choose optimization preset %{linkStart}Help me choose%{linkEnd}"
 msgstr ""
 
 msgid "SecurityOrchestration|Choose specific role"
@@ -56116,9 +56080,6 @@ msgid "SecurityOrchestration|Scan execution policies using `custom` scan action 
 msgstr ""
 
 msgid "SecurityOrchestration|Scan execution policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Scan execution strategy"
 msgstr ""
 
 msgid "SecurityOrchestration|Scan will automatically choose a runner to run on because there are no tags exist on runners. You can %{linkStart}create a new tag in settings%{linkEnd}."
@@ -64504,7 +64465,7 @@ msgstr ""
 msgid "Tool Coverage"
 msgstr ""
 
-msgid "ToolCoverage|Project coverage"
+msgid "ToolCoverageDetails|Manage configuration"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
@@ -67760,12 +67721,6 @@ msgstr ""
 msgid "Violation"
 msgstr ""
 
-msgid "Violation Details"
-msgstr ""
-
-msgid "Virtual registry"
-msgstr ""
-
 msgid "VirtualRegistries|API endpoints rate limit"
 msgstr ""
 
@@ -68037,19 +67992,7 @@ msgstr ""
 msgid "Vulnerabilities|%{link_start}Download the export%{link_end}."
 msgstr ""
 
-msgid "Vulnerabilities|All records must be instances of Vulnerability"
-msgstr ""
-
 msgid "Vulnerabilities|Follow the link below to download the export."
-msgstr ""
-
-msgid "Vulnerabilities|Internal tracking failed: %{message}"
-msgstr ""
-
-msgid "Vulnerabilities|Missing required attributes: %{attributes}"
-msgstr ""
-
-msgid "Vulnerabilities|No valid vulnerabilities to track"
 msgstr ""
 
 msgid "Vulnerabilities|The vulnerabilities list was successfully exported for %{exportable}."
@@ -74209,9 +74152,6 @@ msgid "nounSeries|%{item}, and %{lastItem}"
 msgstr ""
 
 msgid "objective"
-msgstr ""
-
-msgid "of"
 msgstr ""
 
 msgid "on or after"
