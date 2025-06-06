@@ -10,4 +10,16 @@ RSpec.describe 'layouts/minimal', feature_category: :notifications do
       expect(rendered).not_to render_template('layouts/_broadcast')
     end
   end
+
+  context 'when @hide_empty_navbar is true' do
+    before do
+      assign(:hide_empty_navbar, true)
+    end
+
+    it 'does not render the empty navbar' do
+      render
+
+      expect(rendered).not_to render_template('layouts/header/_empty')
+    end
+  end
 end
