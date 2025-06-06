@@ -124,6 +124,7 @@ export default {
       errorsLimit: 2,
       isErrorsSectionExpanded: false,
       shouldShowEmptyInvitesAlert: false,
+      hasErrorDuringInvite: false,
     };
   },
   computed: {
@@ -293,6 +294,7 @@ export default {
         if (error) {
           this.errorReason = response.data.reason;
           this.showErrors(message);
+          this.hasErrorDuringInvite = true;
         } else if (this.hasUsersWithWarning) {
           markLocalStorageForQueuedAlert();
         } else if (!this.hasInvalidMembers) {
@@ -389,6 +391,7 @@ export default {
     :root-group-id="rootId"
     :users-limit-dataset="usersLimitDataset"
     :full-path="fullPath"
+    :has-error-during-invite="hasErrorDuringInvite"
     @close="onClose"
     @cancel="onCancel"
     @reset="resetFields"
