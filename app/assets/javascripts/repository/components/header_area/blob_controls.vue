@@ -11,7 +11,12 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import initSourcegraph from '~/sourcegraph';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { keysFor, START_SEARCH_PROJECT_FILE } from '~/behaviors/shortcuts/keybindings';
+import { shortcircuitPermalinkButton } from '~/blob/utils';
+import {
+  keysFor,
+  START_SEARCH_PROJECT_FILE,
+  PROJECT_FILES_COPY_FILE_PERMALINK,
+} from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK, BLAME_BUTTON_CLICK } from '~/tracking/constants';
@@ -35,6 +40,8 @@ export default {
   i18n: {
     findFile: __('Find file'),
     blame: __('Blame'),
+    permalink: __('Permalink'),
+    permalinkTooltip: __('Go to permalink'),
     errorMessage: __('An error occurred while loading the blob controls.'),
   },
   buttonClassList: 'sm:gl-w-auto gl-w-full sm:gl-mt-0 gl-mt-3',
@@ -162,18 +169,35 @@ export default {
           this.blobInfo.simpleViewer?.fileType !== EMPTY_FILE)
       );
     },
+    rawPath() {
+      return this.blobInfo.externalStorageUrl || this.blobInfo.rawPath;
+    },
     shortcuts() {
+      const findFileKey = keysFor(START_SEARCH_PROJECT_FILE)[0];
+      const permalinkKey = keysFor(PROJECT_FILES_COPY_FILE_PERMALINK)[0];
+
       return {
-        findFile: keysFor(START_SEARCH_PROJECT_FILE)[0],
+        findFile: findFileKey,
+        permalink: permalinkKey,
       };
+    },
+    findFileShortcutKey() {
+      return this.shortcuts.findFile;
     },
     findFileTooltip() {
       if (shouldDisableShortcuts()) return null;
 
       const { description } = START_SEARCH_PROJECT_FILE;
-      const shortcutKey = this.shortcuts.findFile;
+      return this.formatTooltipWithShortcut(description, this.shortcuts.findFile);
+    },
+    permalinkShortcutKey() {
+      return this.shortcuts.permalink;
+    },
+    permalinkTooltip() {
+      if (shouldDisableShortcuts()) return null;
 
-      return this.formatTooltipWithShortcut(description, shortcutKey);
+      const description = this.$options.i18n.permalinkTooltip;
+      return this.formatTooltipWithShortcut(description, this.shortcuts.permalink);
     },
     showWebIdeLink() {
       return !this.blobInfo.archived && this.blobInfo.editBlobPath;
@@ -196,11 +220,17 @@ export default {
   watch: {
     blobInfo() {
       initSourcegraph();
+      this.$nextTick(() => {
+        this.initShortcuts();
+      });
     },
   },
   methods: {
     formatTooltipWithShortcut(description, key) {
       return sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
+    },
+    initShortcuts() {
+      shortcircuitPermalinkButton();
     },
     handleFindFile() {
       this.trackEvent(FIND_FILE_BUTTON_CLICK);
@@ -247,8 +277,7 @@ export default {
     />
     <gl-button
       v-gl-tooltip.html="findFileTooltip"
-      :title="findFileTooltip"
-      :aria-keyshortcuts="shortcuts.findFile"
+      :aria-keyshortcuts="findFileShortcutKey"
       data-testid="find"
       :class="[$options.buttonClassList, 'gl-hidden sm:gl-inline-flex']"
       @click="handleFindFile"

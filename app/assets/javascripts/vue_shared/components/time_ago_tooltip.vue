@@ -42,17 +42,10 @@ export default {
       required: false,
       default: false,
     },
-    showDateWhenOverAYear: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   computed: {
     timeAgo() {
-      return this.timeFormatted(this.time, this.dateTimeFormat, {
-        showDateWhenOverAYear: this.showDateWhenOverAYear,
-      });
+      return this.timeFormatted(this.time, this.dateTimeFormat);
     },
     tooltipText() {
       return this.enableTruncation ? undefined : this.tooltipTitle(this.time);
