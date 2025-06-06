@@ -10,19 +10,17 @@ const apolloProvider = new VueApollo({
   defaultClient: createDefaultClient(),
 });
 
-export default async function initBrowserComponent(router, options) {
+export default async function initBrowserComponent(router) {
   const el = document.getElementById('js-file-browser');
   if (!el) return false;
 
-  const { projectPath, ref, refType } = options;
   return new Vue({
     el,
     pinia,
     router,
     apolloProvider,
-    provide: { apolloProvider },
     render(h) {
-      return h(FileBrowser, { props: { projectPath, currentRef: ref, refType } });
+      return h(FileBrowser);
     },
   });
 }

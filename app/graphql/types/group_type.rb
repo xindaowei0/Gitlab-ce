@@ -4,11 +4,9 @@ module Types
   class GroupType < NamespaceType
     graphql_name 'Group'
 
-    include ::Namespaces::DeletableHelper
+    include ::NamespacesHelper
 
     implements ::Types::Namespaces::GroupInterface
-
-    connection_type_class Types::CountableConnectionType
 
     authorize :read_group
 
@@ -319,13 +317,15 @@ module Types
     field :work_item, Types::WorkItemType,
       resolver: Resolvers::Namespaces::WorkItemResolver,
       experiment: { milestone: '16.4' },
-      description: 'Find a work item by IID directly associated with the group.'
+      description: 'Find a work item by IID directly associated with the group. Returns `null` if the ' \
+        '`namespace_level_work_items` feature flag is disabled.'
 
     field :work_item_state_counts,
       Types::WorkItemStateCountsType,
       null: true,
       experiment: { milestone: '16.7' },
-      description: 'Counts of work items by state for the namespace.',
+      description: 'Counts of work items by state for the namespace. Returns `null` if the ' \
+        '`namespace_level_work_items` feature flag is disabled.',
       resolver: Resolvers::Namespaces::WorkItemStateCountsResolver
 
     field :autocomplete_users,
@@ -371,9 +371,7 @@ module Types
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
-      description: "For groups pending deletion, returns the group's scheduled deletion date. " \
-        'For groups not pending deletion, returns a theoretical date based on current settings ' \
-        'if marked for deletion today.',
+      description: 'Date when group will be deleted if delayed group deletion is enabled.',
       experiment: { milestone: '16.11' }
 
     def label(title:)
@@ -480,7 +478,7 @@ module Types
     def permanent_deletion_date
       return unless group.adjourned_deletion?
 
-      permanent_deletion_date_formatted(group) || permanent_deletion_date_formatted
+      permanent_deletion_date_formatted(Date.current)
     end
 
     private

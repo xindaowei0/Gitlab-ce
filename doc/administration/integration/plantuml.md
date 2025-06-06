@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: no
 description: Configure PlantUML integration with GitLab Self-Managed.
 title: PlantUML
 ---
@@ -166,7 +165,7 @@ Prerequisites:
 
 #### Installation
 
-PlantUML recommends to install Tomcat 10.1 or later. The scope of this page only
+PlantUML recommends to install Tomcat 10.1 or above. The scope of this page only
 includes setting up a basic Tomcat server. For more production-ready configurations,
 see the [Tomcat Documentation](https://tomcat.apache.org/tomcat-10.1-doc/index.html).
 

@@ -74,7 +74,7 @@ export default {
     :count="items.length"
     is-collapsible
     persist-collapsed-state
-    class="!gl-mt-5"
+    class="!gl-mt-5 gl-overflow-hidden"
     :body-class="{ '!gl-m-[-1px] !gl-p-0': items.length || isPreview }"
     @collapsed="isCollapsed = true"
     @expanded="isCollapsed = false"
@@ -116,8 +116,7 @@ export default {
               :data-testid="`table-row-${itemIndex}`"
             >
               <td v-for="field in fields" :key="field.key">
-                <!-- eslint-disable-next-line @gitlab/vue-no-new-non-primitive-in-template -->
-                <component :is="presenter.forField(item, field.key, { displayAsLink: true })" />
+                <component :is="presenter.forField(item, field.key)" />
               </td>
             </tr>
           </template>

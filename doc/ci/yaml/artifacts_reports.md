@@ -139,8 +139,8 @@ GitLab cannot display the combined results of multiple `browser_performance` rep
 
 Use `coverage_report:` to collect [coverage report](../testing/_index.md) in Cobertura or JaCoCo formats.
 
-The `coverage_format:` Can be either [`cobertura`](../testing/code_coverage/cobertura.md) or
-[`jacoco`](../testing/code_coverage/jacoco.md).
+The `coverage_format:` Can be either [`cobertura`](../testing/test_coverage_visualization/cobertura.md) or
+[`jacoco`](../testing/test_coverage_visualization/jacoco.md).
 
 Cobertura was originally developed for Java, but there are many third-party ports for other languages such as
 JavaScript, Python, and Ruby.
@@ -347,8 +347,8 @@ rspec:
 
 GitLab can display the results of one or more reports in:
 
-- The merge request [**Test summary** panel](../testing/unit_test_reports.md#view-test-results-in-merge-requests).
-- The [pipeline **Tests** tab](../testing/unit_test_reports.md#view-test-results-in-pipelines).
+- The merge request [code quality widget](../testing/unit_test_reports.md#unit-test-reporting-workflow).
+- The [full report](../testing/unit_test_reports.md#view-unit-test-reports-on-gitlab).
 
 Some JUnit tools export to multiple XML files. You can specify multiple test report paths in a single job to
 concatenate them into a single file. Use either:

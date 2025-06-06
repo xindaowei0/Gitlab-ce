@@ -137,7 +137,7 @@ export default {
       is-modal
       :work-item-id="displayedWorkItemId"
       :work-item-iid="displayedWorkItemIid"
-      :work-item-full-path="workItemFullPath"
+      :modal-work-item-full-path="workItemFullPath"
       class="gl-isolate -gl-mt-3 gl-bg-inherit gl-p-5"
       @close="hide"
       @deleteWorkItem="deleteWorkItem"

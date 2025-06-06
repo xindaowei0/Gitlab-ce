@@ -118,6 +118,15 @@
     # subset of update jobs only applicable for backport MRs to verify patch upgrade paths
     - *mr-stable-branch-code-patterns
 
+.rules:test:gitlab-backport-mr:
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_PROJECT_PATH = "gitlab-org/gitlab" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^[\d-]+-stable(-ee|-jh)?$/'
+
+.rules:test:gitlab-backport-mr-never:
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_PROJECT_PATH = "gitlab-org/gitlab" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^[\d-]+-stable(-ee|-jh)?$/'
+      when: never
+
 # ------------------------------------------
 # Report
 # ------------------------------------------

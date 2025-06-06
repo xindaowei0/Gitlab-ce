@@ -18,7 +18,7 @@ It can differ slightly from one instance to another due to compression, housekee
 
 ## Size calculation
 
-The project overview page shows the size of all files in the repository, including repository files,
+The **Project overview** page shows the size of all files in the repository, including repository files,
 artifacts, and LFS. This size is updated every 15 minutes.
 
 The size of a repository is determined by computing the accumulated size of all files in the repository.
@@ -230,7 +230,7 @@ exported `.tar.gz` or local repository:
 
    ```ruby
    p.repository.expire_all_method_caches
-   UpdateProjectStatisticsWorker.perform_async(p.id, ["commit_count","repository_size","storage_size","lfs_objects_size","container_registry_size"])
+   UpdateProjectStatisticsWorker.perform_async(p.id, ["commit_count","repository_size","storage_size","lfs_objects_size"])
    ```
 
 1. To check the total artifact storage space:
