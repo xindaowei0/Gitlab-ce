@@ -49018,6 +49018,9 @@ msgstr ""
 msgid "ProjectTemplates|iOS (Swift)"
 msgstr ""
 
+msgid "ProjectToolCoverageDetails|Manage configuration"
+msgstr ""
+
 msgid "ProjectTransfer|An error occurred fetching the transfer locations, please refresh the page and try again."
 msgstr ""
 
@@ -55317,7 +55320,7 @@ msgstr ""
 msgid "SecurityInventory|This group doesn't have any subgroups."
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage: %{coverage}%%"
+msgid "SecurityInventory|Tool coverage: %{coverage}"
 msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
@@ -62677,9 +62680,6 @@ msgstr ""
 msgid "Third Party Advisory Link"
 msgstr ""
 
-msgid "This %{issuableType} is confidential and should only be visible to team members with at least the Planner role."
-msgstr ""
-
 msgid "This %{issuable} is hidden because its author has been banned."
 msgstr ""
 
@@ -63023,9 +63023,6 @@ msgid "This issue cannot be assigned to a confidential epic because it is public
 msgstr ""
 
 msgid "This issue cannot be made public because it belongs to a confidential epic."
-msgstr ""
-
-msgid "This issue is confidential and should only be visible to team members with at least the Planner role."
 msgstr ""
 
 msgid "This issue is currently blocked by the following issues:"
@@ -64501,7 +64498,7 @@ msgstr ""
 msgid "Tool Coverage"
 msgstr ""
 
-msgid "ToolCoverageDetails|Manage configuration"
+msgid "ToolCoverage|Project coverage"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
@@ -65086,6 +65083,9 @@ msgid "Turn on"
 msgstr ""
 
 msgid "Turn on confidentiality"
+msgstr ""
+
+msgid "Turn on confidentiality: Limit visibility to team members with at least the Planner role."
 msgstr ""
 
 msgid "Two-Factor Authentication"
@@ -70427,12 +70427,6 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} has open child items. If you close this %{workItemType}, they will remain open."
 msgstr ""
 
-msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role"
-msgstr ""
-
-msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role"
-msgstr ""
-
 msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"
 msgstr ""
 
@@ -70467,6 +70461,9 @@ msgid "WorkItem|Turn off confidentiality"
 msgstr ""
 
 msgid "WorkItem|Turn on confidentiality"
+msgstr ""
+
+msgid "WorkItem|Turn on confidentiality: Limit visibility to team members with at least the Planner role."
 msgstr ""
 
 msgid "WorkItem|Type"
@@ -74191,6 +74188,9 @@ msgid "nounSeries|%{item}, and %{lastItem}"
 msgstr ""
 
 msgid "objective"
+msgstr ""
+
+msgid "of"
 msgstr ""
 
 msgid "on or after"

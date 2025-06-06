@@ -189,9 +189,8 @@ export default {
     confidentialityCheckboxLabel() {
       return sprintfWorkItem(
         s__(
-          'WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role',
+          'WorkItem|Turn on confidentiality: Limit visibility to team members with at least the Planner role.',
         ),
-        this.childrenTypeText,
       );
     },
     confidentialityCheckboxTooltip() {

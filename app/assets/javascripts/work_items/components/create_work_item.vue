@@ -418,9 +418,8 @@ export default {
     makeConfidentialText() {
       return sprintf(
         s__(
-          'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role',
+          'WorkItem|Turn on confidentiality: Limit visibility to team members with at least the Planner role.',
         ),
-        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName] },
       );
     },
     titleText() {
