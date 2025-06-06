@@ -31,7 +31,9 @@ export default {
     GlTab,
     GlTabs,
     HighlightBar,
-    TimelineTab,
+    TimelineTab: () => {
+      return gon.features?.hideIncidentManagementFeatures ? {} : { TimelineTab };
+    },
     IncidentMetricTab: () =>
       import('ee_component/issues/show/components/incidents/incident_metric_tab.vue'),
   },
@@ -69,6 +71,9 @@ export default {
       const { tabId } = this.$route.params;
       return tabId ? this.tabMapping.tabNamesToIndex[tabId] : 0;
     },
+    hideIncidentManagementFeatures() {
+      return gon.features.hideIncidentManagementFeatures;
+    },
     tabMapping() {
       const availableTabs = [TAB_NAMES.SUMMARY];
 
@@ -79,7 +84,9 @@ export default {
         availableTabs.push(TAB_NAMES.ALERTS);
       }
 
-      availableTabs.push(TAB_NAMES.TIMELINE);
+      if (!this.hideIncidentManagementFeatures) {
+        availableTabs.push(TAB_NAMES.TIMELINE);
+      }
 
       const tabNamesToIndex = {};
       const tabIndexToName = {};
@@ -167,7 +174,11 @@ export default {
       >
         <alert-details-table :alert="alert" :loading="loading" />
       </gl-tab>
-      <gl-tab :title="$options.i18n.timelineTitle" data-testid="timeline-tab">
+      <gl-tab
+        v-if="!hideIncidentManagementFeatures"
+        :title="$options.i18n.timelineTitle"
+        data-testid="timeline-tab"
+      >
         <timeline-tab />
       </gl-tab>
     </gl-tabs>

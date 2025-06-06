@@ -127,7 +127,6 @@ describe('Pipeline New Form', () => {
       expect(findPipelineInputsForm().props()).toMatchObject({
         queryRef: `refs/heads/${defaultProps.refParam}`,
         emitModifiedOnly: true,
-        emptySelectionText: 'Select inputs to create a new pipeline.',
       });
     });
 

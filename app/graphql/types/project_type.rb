@@ -876,8 +876,12 @@ module Types
     end
 
     def container_protection_tag_rules
-      # Immutable tag rules are added in EE extension
-      object.container_registry_protection_tag_rules.mutable
+      rules = object.container_registry_protection_tag_rules
+
+      return rules.mutable unless Feature.enabled?(:container_registry_immutable_tags, object)
+
+      # mutable tag rules come first before immutable
+      rules.mutable + rules.immutable
     end
 
     {
@@ -1057,7 +1061,7 @@ module Types
     def permanent_deletion_date
       return unless project.adjourned_deletion_configured?
 
-      permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
+      permanent_deletion_date_formatted(project.marked_for_deletion_on || Date.current)
     end
 
     private

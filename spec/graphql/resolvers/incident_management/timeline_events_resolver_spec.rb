@@ -22,6 +22,10 @@ RSpec.describe 'Resolvers::IncidentManagement::TimelineEventsResolver' do
 
   subject(:resolved_timeline_events) { sync(resolve_timeline_events(args, current_user: current_user).to_a) }
 
+  before do
+    stub_feature_flags(hide_incident_management_features: false)
+  end
+
   specify do
     expect(resolver).to have_nullable_graphql_type(Types::IncidentManagement::TimelineEventType.connection_type)
   end
@@ -56,6 +60,18 @@ RSpec.describe 'Resolvers::IncidentManagement::TimelineEventsResolver' do
       it 'returns the timeline event' do
         expect(resolved_timeline_event).to eq(first_timeline_event)
       end
+    end
+  end
+
+  describe 'when feature flag `hide_incident_management_features` is enabled' do
+    before do
+      stub_feature_flags(hide_incident_management_features: true)
+    end
+
+    it 'raises error' do
+      result = resolve_timeline_events(args, current_user: current_user)
+      expect(result).to be_a(GraphQL::ExecutionError)
+      expect(result.message).to eq("Field 'incidentManagementTimelineEvents' doesn't exist on type 'Project'.")
     end
   end
 

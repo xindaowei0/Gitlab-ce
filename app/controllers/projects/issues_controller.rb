@@ -60,6 +60,7 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
     push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
+    push_frontend_feature_flag(:hide_incident_management_features, project)
   end
 
   before_action only: [:index, :show] do
@@ -438,7 +439,7 @@ class Projects::IssuesController < Projects::ApplicationController
       errors: result.errors,
       http_status: result.http_status
     )
-    error_method_name = :"render_#{result.http_status}"
+    error_method_name = "render_#{result.http_status}".to_sym
 
     if respond_to?(error_method_name, true)
       send(error_method_name) # rubocop:disable GitlabSecurity/PublicSend

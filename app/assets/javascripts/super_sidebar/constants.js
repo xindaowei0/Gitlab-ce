@@ -71,7 +71,6 @@ export const FIFTEEN_MINUTES_IN_MS = 900000;
 
 export const STORAGE_KEY = {
   projects: 'frequent-projects',
-  groups: 'frequent-groups',
 };
 
 export const CONTEXT_NAMESPACE_GROUPS = 'groups';

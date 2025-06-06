@@ -167,9 +167,16 @@ When you use merge request pipelines, you can use:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188008) in GitLab 18.1
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188008) in GitLab 18.1 with a flag named `protect_merge_request_pipelines`. Disabled by default.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 You can control access to [protected CI/CD variables](../variables/_index.md#protect-a-cicd-variable)
 and [protected runners](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information)
