@@ -66,7 +66,6 @@ Migration/UpdateLargeTable:
   - :security_scans
   - :uploads
   - :vulnerabilities
-  - :zoekt_repositories
   DeniedMethods:
   - :change_column_type_concurrently
   - :rename_column_concurrently
