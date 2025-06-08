@@ -139,7 +139,7 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
           }
         },
         "gitlab-shell": {
-          minReplicas: 2,
+          minReplicas: 1,
           resources: {
             requests: { cpu: "60m", memory: "32Mi" }
           },

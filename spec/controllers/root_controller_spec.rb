@@ -182,59 +182,13 @@ RSpec.describe RootController, feature_category: :shared do
         end
       end
 
-      context 'who has customized their dashboard setting for personal homepage' do
-        before do
-          user.dashboard = 'homepage'
-        end
-
-        context 'with `personal_homepage` feature flag disabled (default)' do
-          before do
-            stub_feature_flags(personal_homepage: false)
-          end
-
-          it 'renders the default dashboard' do
-            get :index
-
-            expect(response).to render_template 'dashboard/projects/index'
-          end
-        end
-
-        context 'with `personal_homepage` feature flag enabled' do
-          before do
-            stub_feature_flags(personal_homepage: true)
-          end
-
-          it 'renders the new homepage' do
-            get :index
-
-            expect(response).to render_template 'root/index'
-          end
-        end
-      end
-
       context 'who uses the default dashboard setting', :aggregate_failures do
-        context 'with `personal_homepage` feature flag disabled (default)' do
-          before do
-            stub_feature_flags(personal_homepage: false)
-          end
+        render_views
 
-          it 'renders the default dashboard' do
-            get :index
+        it 'renders the default dashboard' do
+          get :index
 
-            expect(response).to render_template 'dashboard/projects/index'
-          end
-        end
-
-        context 'with `personal_homepage` feature flag enabled' do
-          before do
-            stub_feature_flags(personal_homepage: true)
-          end
-
-          it 'redirects to the default dashboard' do
-            get :index
-
-            expect(response).to redirect_to dashboard_projects_path
-          end
+          expect(response).to render_template 'dashboard/projects/index'
         end
       end
     end
