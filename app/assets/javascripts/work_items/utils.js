@@ -3,6 +3,7 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { joinPaths, queryToObject } from '~/lib/utils/url_utility';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { parseBoolean } from '~/lib/utils/common_utils';
+import { getDraft } from '~/lib/utils/autosave';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import {
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
@@ -12,6 +13,7 @@ import {
   NEW_WORK_ITEM_GID,
   NEW_WORK_ITEM_IID,
   STATE_CLOSED,
+  WIDGET_TYPE_TITLE,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_COLOR,
@@ -417,6 +419,114 @@ export const getNewWorkItemAutoSaveKey = ({ fullPath, workItemType }) => {
     return `new-${fullPath}-${workItemType.toLowerCase()}-${queryParamString}-draft`;
   }
   return `new-${fullPath}-${workItemType.toLowerCase()}-draft`;
+};
+
+export const getRecentAvailableWidgets = ({ fullPath, availableWorkItemTypes }) => {
+  const availableWidgets = {
+    [WIDGET_TYPE_TITLE]: [],
+    [WIDGET_TYPE_DESCRIPTION]: [],
+    [WIDGET_TYPE_ASSIGNEES]: [],
+    [WIDGET_TYPE_CRM_CONTACTS]: [],
+    [WIDGET_TYPE_LABELS]: [],
+    [WIDGET_TYPE_WEIGHT]: [],
+    [WIDGET_TYPE_MILESTONE]: [],
+    [WIDGET_TYPE_ITERATION]: [],
+    [WIDGET_TYPE_START_AND_DUE_DATE]: [],
+    [WIDGET_TYPE_HEALTH_STATUS]: [],
+    [WIDGET_TYPE_COLOR]: [],
+    [WIDGET_TYPE_STATUS]: [],
+    [WIDGET_TYPE_HIERARCHY]: [],
+    [WIDGET_TYPE_CUSTOM_FIELDS]: [],
+  };
+
+  // Widget configuration mapping
+  const widgetConfigs = [
+    { type: WIDGET_TYPE_TITLE, finder: (workItem) => workItem.title },
+    { type: WIDGET_TYPE_DESCRIPTION, finder: findDescriptionWidget },
+    { type: WIDGET_TYPE_ASSIGNEES, finder: findAssigneesWidget },
+    { type: WIDGET_TYPE_CRM_CONTACTS, finder: findCrmContactsWidget },
+    { type: WIDGET_TYPE_LABELS, finder: findLabelsWidget },
+    { type: WIDGET_TYPE_WEIGHT, finder: findWeightWidget },
+    { type: WIDGET_TYPE_MILESTONE, finder: findMilestoneWidget },
+    { type: WIDGET_TYPE_ITERATION, finder: findIterationWidget },
+    { type: WIDGET_TYPE_START_AND_DUE_DATE, finder: findStartAndDueDateWidget },
+    { type: WIDGET_TYPE_HEALTH_STATUS, finder: findHealthStatusWidget },
+    { type: WIDGET_TYPE_COLOR, finder: findColorWidget },
+    { type: WIDGET_TYPE_STATUS, finder: findStatusWidget },
+    { type: WIDGET_TYPE_HIERARCHY, finder: findHierarchyWidget },
+    { type: WIDGET_TYPE_CUSTOM_FIELDS, finder: findCustomFieldsWidget },
+  ];
+
+  availableWorkItemTypes.forEach((workItemType) => {
+    const autosaveKeyForType = getNewWorkItemAutoSaveKey({ fullPath, workItemType });
+    const draft = getDraft(autosaveKeyForType);
+    if (draft) {
+      const draftObject = JSON.parse(draft);
+      const workItem = draftObject.draftData?.workspace?.workItem;
+
+      // Process each widget type
+      widgetConfigs.forEach(({ type, finder }) => {
+        const widgetData = finder(workItem);
+        if (widgetData) {
+          availableWidgets[type].push({
+            updatedAt: draftObject.updatedAt,
+            data: widgetData,
+          });
+        }
+      });
+    }
+  });
+
+  // Sort each widget type by updatedAt
+  Object.keys(availableWidgets).forEach((widgetType) => {
+    availableWidgets[widgetType].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+  });
+
+  // Helper function to check if a widget has a value present
+  const hasValue = (data, widgetType) => {
+    if (!data) return false;
+
+    const valueCheckers = {
+      [WIDGET_TYPE_TITLE]: (d) => d.title && d.title.trim() !== '',
+      [WIDGET_TYPE_DESCRIPTION]: (d) => d.description && d.description.trim() !== '',
+      [WIDGET_TYPE_ASSIGNEES]: (d) => d.assignees?.nodes?.length > 0,
+      [WIDGET_TYPE_CRM_CONTACTS]: (d) => d.contacts?.nodes?.length > 0,
+      [WIDGET_TYPE_LABELS]: (d) => d.labels?.nodes?.length > 0,
+      [WIDGET_TYPE_WEIGHT]: (d) => d.weight !== null && d.weight !== undefined,
+      [WIDGET_TYPE_MILESTONE]: (d) => d.milestone !== null,
+      [WIDGET_TYPE_ITERATION]: (d) => d.iteration !== null,
+      [WIDGET_TYPE_START_AND_DUE_DATE]: (d) =>
+        d.dueDate !== null || d.startDate !== null || d.isFixed === true,
+      [WIDGET_TYPE_HEALTH_STATUS]: (d) => d.healthStatus !== null && d.healthStatus !== undefined,
+      [WIDGET_TYPE_COLOR]: (d) => d.color !== null && d.color !== undefined,
+      [WIDGET_TYPE_STATUS]: (d) => d.status !== null && d.status !== undefined,
+      [WIDGET_TYPE_HIERARCHY]: (d) => d.parent !== null,
+      [WIDGET_TYPE_CUSTOM_FIELDS]: (d) => d.customFieldValues?.length > 0,
+    };
+
+    const checker = valueCheckers[widgetType];
+    return checker ? checker(data) : false;
+  };
+
+  // Only keep the first draft for each widget type
+  const recentWidgets = Object.entries(availableWidgets).reduce((acc, [key, arr]) => {
+    if (arr.length === 0) {
+      return { ...acc, [key]: null };
+    }
+
+    // Find the first item that has a value present
+    const itemWithValue = arr.find((item) => hasValue(item.data, key));
+
+    // If found, use it; otherwise fall back to the first item (most recent)
+    const selectedItem = itemWithValue || arr[0];
+
+    return {
+      ...acc,
+      [key]: selectedItem.data,
+    };
+  }, {});
+
+  return recentWidgets;
 };
 
 export const isItemDisplayable = (item, showClosed) => {

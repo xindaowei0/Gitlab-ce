@@ -201,7 +201,13 @@ export const updateNewWorkItemCache = (input, cache) => {
     const isQueryDataValid = !isEmpty(newData) && newData?.workspace?.workItem;
 
     if (isQueryDataValid && autosaveKey) {
-      updateDraft(autosaveKey, JSON.stringify(newData));
+      updateDraft(
+        autosaveKey,
+        JSON.stringify({
+          updatedAt: Date.now(),
+          draftData: newData,
+        }),
+      );
     }
   } catch (e) {
     Sentry.captureException(e);

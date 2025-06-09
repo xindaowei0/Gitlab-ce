@@ -11,6 +11,7 @@ export const STATE_EVENT_CLOSE = 'CLOSE';
 
 export const TRACKING_CATEGORY_SHOW = 'workItems:show';
 
+export const WIDGET_TYPE_TITLE = 'TITLE';
 export const WIDGET_TYPE_ASSIGNEES = 'ASSIGNEES';
 export const WIDGET_TYPE_DESCRIPTION = 'DESCRIPTION';
 export const WIDGET_TYPE_ERROR_TRACKING = 'ERROR_TRACKING';

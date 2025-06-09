@@ -282,6 +282,7 @@ export default {
             workItemType: workItemType.name,
             workItemTypeId: workItemType.id,
             workItemTypeIconName: workItemType.iconName,
+            availableWorkItemTypes: this.allowedWorkItemTypes,
             workItemTitle,
             workItemDescription,
           });
@@ -877,6 +878,7 @@ export default {
         workItemType: this.selectedWorkItemTypeName,
         workItemTypeId: this.selectedWorkItemTypeId,
         workItemTypeIconName: this.selectedWorkItemTypeIconName,
+        availableWorkItemTypes: this.allowedWorkItemTypes,
       });
     },
     onParentMilestone(parentMilestone) {
